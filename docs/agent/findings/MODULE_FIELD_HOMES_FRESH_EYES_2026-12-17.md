@@ -12,12 +12,12 @@ on fresh `origin/main` `66056d1d8` (`66056d1d81420186f277761848eb07c9c794c796`).
 non-blank) were read word for word. Every named path, module id, field home, commit, gate and claim was
 checked against the tree and the pages it points to or overlaps: `HIDE_MODULE.md`,
 `MODULES_AND_OVERLAPS.md`, `RULINGS_2026-12-13.md`, `docs/decisions/decisions.json`,
-`DATA_DICTIONARY_2026-12-16.md`, and the source and tests named below. The page was not edited; no
-code or copy changed.
+`DATA_DICTIONARY_2026-12-16.md`, and the source and tests named below. The read did not edit the source
+page; no code or copy changed. The follow-up fix is recorded under **Fix status** below.
 
 **Result: 11 breaks.**
 
-**Fix status:** not fixed in this read-only job; all 11 are left open for a follow-up.
+**Fix status:** all 11 breaks fixed in commit `d7b466500` (2026-12-17); none left open.
 
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
@@ -32,6 +32,31 @@ code or copy changed.
 | 38-40 | "`ModuleOwned` ... renders `null` when the owning module is hidden". | `ModuleOwned.tsx:43,49` returns null only when `!isModulePanelOn(moduleId) && !previewHidden`; with `previewHiddenPanels` on (`ModuleBadgeInspector.tsx:123-174`), it renders children and tags the DOM while the module is hidden; `moduleOwned.render.test.tsx:43-62` asserts that exception. | Say it renders null when hidden unless the badge inspector's Preview hidden panels switch is on. |
 | 41-42 | "`isAppRouteEnabled(id)` gates a door to a route." | It also gates route-less modules, panels and buttons: `AnimalEditorModal.tsx:1236` (`pedigree-cards`), `HerdScreen.tsx:1546` (`pedigree-cards`), `HerdScreen.tsx:1316` (`cages`), `SpeciesHubBlocks.tsx:501,1070` (`cages`), `SpeciesDashboardScreen.tsx:257,461,805` (`binder`, `qr-codes`, `genetics`), and `ImportExportHubScreen.tsx:364-576` (framework modules). `isModulePanelOn` is the panel helper (`moduleHiderIds.ts:728-733`). | Say it gates any module's doors and panels, not only routes. |
 | 72-75 | "`hiddenModuleFieldHomes.render.test.tsx` — ... `shows` is hidden with its hub card". | The test only asserts `MODULE_STATUS.shows === 'hidden'` and `isAppRouteEnabled('shows') === false` (`hiddenModuleFieldHomes.render.test.tsx:86-91`); it does not render or assert the hub card. The hub card gate is `SpeciesHubBlocks.tsx:1184` (`if (!isAppRouteEnabled('shows')) return null;`); the separate `speciesDashboardShowsBlockModule.render.test.tsx:41-60` only tests the card when `shows` is on. | Say the test checks the switch and route, and point to `SpeciesHubBlocks.tsx:1184` for the card gate (or add a hub-off test). |
+
+### Fix status — applied 2026-12-17
+
+All 11 breaks are fixed in commit `d7b466500` (follow-up WO on fresh `origin/main` `224dd78e8`). Only
+`docs/agent/rules/MODULE_FIELD_HOMES.md` and this findings page changed; no code, tests or other pages
+changed.
+
+| Break | Lines | Status | Fix commit and change |
+| --- | --- | --- | --- |
+| 1 | 5, 13 | Fixed | `d7b466500` — dated the ruling 2026-12-13 and added Last-Edited 2026-12-17. |
+| 2 | 16-18 | Fixed | `d7b466500` — Shows now names the show list, entry form, remark cards and results; the past/upcoming split and task link are marked not built. |
+| 3 | 17-18, 64-65 | Fixed | `d7b466500` — says the profile `Show Legs / GC` readout stays and the editor `Show Legs Won` field is still gated on `shows`. |
+| 4 | 21-24 | Fixed | `d7b466500` — says a button is owned by a module, a stub module only when no real module exists; `e-legs` owns the button and its `/e-legs/` route. |
+| 5 | 30-32, 63-64 | Fixed | `d7b466500` — says the displayed count is in `Animal.legsCount`, sourced from `ShowAnimalResult.legsEarned` and `CareLog.showLegEarned`; `effectiveLegs` is the max. |
+| 6 | 60-62 | Fixed | `d7b466500` — names `ShowAnimalResult`; judge name and certificate number are optional; `legsEarned` is 0-20 via `finiteNonNegInt`. |
+| 7 | 66 | Fixed | `d7b466500` — says `e-legs` is hidden and has its own `/e-legs/` route, not active. |
+| 8 | 53 | Fixed | `d7b466500` — table row renamed to For-Sale Showcase panel (`AnimalEditorShowcasePanel`); notes standard pedigree print uses active `pedigree-print`. |
+| 9 | 38-40 | Fixed | `d7b466500` — says `ModuleOwned` renders null when hidden unless Preview hidden panels is on; tags `data-module-owner` and `data-module-label` when it renders. |
+| 10 | 41-42 | Fixed | `d7b466500` — says `isAppRouteEnabled` gates any module's doors and panels, not only routes. |
+| 11 | 72-75 | Fixed | `d7b466500` — says the test checks hidden status and route; hub card gate is `SpeciesHubBlocks.tsx:1184`, not asserted by this test. |
+
+**Left open: none.** The noted observations below stay notes, not breaks. Fix job checks on fresh
+`origin/main` `224dd78e8`: `npm run audit:docs -- --check` exit 0 (4627 files scanned, 70 README(s), 0
+finding(s)); `npm run verify:agent-doc-links` PASS (3391 Markdown links across 496 files and 216
+fragments); `git diff --check` exit 0.
 
 ### What matched
 
@@ -93,8 +118,10 @@ code or copy changed.
 
 **Basis:** branch `work/module-field-homes-fresh-eyes-2026-12-17` from fresh `origin/main`
 `66056d1d81420186f277761848eb07c9c794c796` (`66056d1d8`), clean tree. Subject:
-`docs/agent/rules/MODULE_FIELD_HOMES.md`, 77 lines, 60 non-blank. Subject not edited; only this
-findings page and two README rows were added.
+`docs/agent/rules/MODULE_FIELD_HOMES.md`, 77 lines, 60 non-blank. Subject not edited by the read; only
+this findings page and two README rows were added. The follow-up fix job on fresh `origin/main`
+`224dd78e8` (`224dd78e83c6dbb75dfc5335a576efbdaa4d187e`) edited the source page in `d7b466500` and
+recorded the fix status above; no code, tests or other pages changed.
 
 ### Commands run
 
