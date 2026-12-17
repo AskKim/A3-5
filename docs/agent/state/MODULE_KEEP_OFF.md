@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The keep-off list — modules that may not quietly come back
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -15,9 +15,9 @@ reason. The normal gates run it, so a landing cannot pass it.
 A module goes on this list when a ruling or an unproven claim took it off, not just because it is
 hidden. A module cut for size or scope does not belong here.
 
-To take a module off the list: get a new decision from Kim, record it, and delete its row in the same
-change that switches the module on. The list is the notice. It lives on this page, not inside the
-module, so it stays readable while the module is off.
+To take a module off the list: get a new decision from Kim, record it, cite where it is recorded in
+the row, and delete its row in the same change that switches the module on. The list is the notice.
+It lives on this page, not inside the module, so it stays readable while the module is off.
 
 ### The list
 
@@ -28,12 +28,12 @@ module, so it stays readable while the module is off.
 | `judge` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Judge's Notebook stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
 | `genetics` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Genetics Lab stays off for now, by Kim's decision. It is not bundled with the other four, and it may return on its own with its own proof. |
 | `calendar` | Same decision `2026-12-14-five-hidden-modules-are-not-a-bundle`: Calendar stays off for now, by Kim's decision, and it may return on its own with its own proof. It also has no door in the app, so switching it on alone opens a screen nobody can reach until that door is built. |
-| `shows` | Kim, 2026-12-13: Shows goes out of sight and returns later with legs and judges. Its hub card left with it, so a lone switch leaves a screen with no way in. |
-| `e-legs` | Kim, 2026-12-13: E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. One switch owns both the E-Legs screen and the Herd E-Legs button. |
-| `journal` | Kim, 2026-12-12: off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
+| `shows` | Kim, 2026-12-13 (recorded in the `MODULE_STATUS.shows` comment in `src/app/moduleHiderIds.ts`): Shows goes out of sight and returns later with legs and judges. Its hub card belongs to `shows` and leaves and returns with the screen. |
+| `e-legs` | Kim, 2026-12-13 (recorded in the `MODULE_STATUS['e-legs']` comment in `src/app/moduleHiderIds.ts`): E-Legs is hidden and the legs an animal earned stay on the animal. The screen returns with legs and judges. One switch owns both the E-Legs screen and the Herd E-Legs button. |
+| `journal` | Kim, 2026-12-12 (recorded in the `MODULE_STATUS.journal` comment in `src/app/moduleHiderIds.ts`): off by choice for the lean V3 release. Turning it on needs a real door in the same change, or it is a screen with no way in. |
 | `wool` | Kim, 2026-12-15 (WOOL-HIDE-1): "wool has a ton of problems and is a very specialty situation that I'm not qualified to assess if it is even correct." The Wool & Fiber panel and its IAGARB scoring ship hidden until the module is proved right. |
-| `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
-| `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
+| `cages` | Kim, 2026-12-15 at 10:37 and 10:46 CST (HIDE-CAGES-1; recorded on the state page `docs/agent/state/hide-cages-1.md`): the Cages module goes into a module and is hidden for V3. The species hub cage block, the animal profile/editor cage fields and the Bench cage walkthrough leave the app; stored cage assignments, backups, CSV import/export and restores stay. |
+| `growth` | Kim, 2026-12-15 10:27 CST (HIDE-GROWTH-1; recorded on the state page `docs/agent/state/hide-growth-1.md`): "I believe growth and survival lab is already in a module and it needs hidden." Growth & Survival Lab ships hidden with its doors and its outcome-dialog milestone card off; stored weights, target curves and milestones stay readable. |
 
 `evans-importer` was on this list from 2026-12-14 until 2026-12-15, when Bea ordered the hidden Evans
 `.HTM` reader removed rather than renamed. It is no longer a registered module, so its row is gone; a
@@ -76,11 +76,12 @@ word in place.
 ### For a later run
 
 - A new keep-off row is a decision, never a tidiness edit. Name the ruling or the unproven claim in the
-  reason column, with its date.
+  reason column, with its date, and cite where the ruling is recorded.
 - Removing a row and switching the module on happen in one change, with the decision named in the
   commit message.
 - This page is the plain-text notice the module system asks for: it lives outside the module that is
   switched off, so a keeper and the next agent can still read why the module is off.
-- `binder-export` is not on this list, because no ruling took it off; it is a scope cut. It still
-  writes nothing to a backup while it is off: every backup path passes `includeBinders` from the
-  module switch, so the archive holds no binder file and the saved line names none (defect BIND-2).
+- `binder-export` is not on this list, because no ruling took it off; it is a scope cut. The species
+  and hub backup exports pass `includeBinders` from the module switch, so those archives hold no
+  binder file and the saved line names none (defect BIND-2). The support-bundle data export does not
+  pass that switch, so its archive can still hold binder files while `binder-export` is off.

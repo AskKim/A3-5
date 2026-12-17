@@ -75,7 +75,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
   read its summary only and query the rest.
 - `docs/agent/team/LANDED.md` is big: grep it, do not open it.
 - Memory, restore, heaps: read `docs/agent/findings/MEMORY_MAP.md` and the memory-map folder first.
-- Recaps: `docs/agent/rules/RECAP.md` and `docs/agent/team/RECAP_TEMPLATE.md`.
+- Recaps: `docs/agent/rules/RECAP.md` and `AskKim/buffy` `agent/RECAP_TEMPLATE.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`.
 
 If you are stuck, the answer is usually in `docs/agent/`. If it is not, add it there in the same change

@@ -23,6 +23,8 @@ rule pages it points to or overlaps: [`AGENTS.md`](../../../AGENTS.md),
 
 **Result: 8 breaks.**
 
+**Fix status:** all 8 breaks fixed in commit `2266f63f6` (2026-12-17); none left open.
+
 | Line | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 7, 15 | "Buffy runs the order of work and decides when a piece is finished." and "Buffy owns: the run plan, the work-order loop, the landing order, and the human queue." | `team/README.md` §The ladder names six people: "Bea and Bo are the assistants; Casey, Terry, Jamie and Frank work the queue with Kim." `START_AS_A_NEW_ASSISTANT.md:72` says "Bea and Bo are assistants; Bo is this one's predecessor in the same seat." `START_FAST.md:37-38` says "Bo is Buffy B. You sign `bea`, `bo`, `terry`, `jamie`, `frank` or `casey` — the roster is closed." `WIRE_HOWTO.md:12-17` uses Buffy A/B/C only as old aliases in parentheses; `scripts/lib/teamWire.ts:39,48-50` has the six person authors plus `chats` and maps only `buffy a`→`bea` and `buffy b`→`bo`. No current rule page defines a "Buffy" role; only `DECISIONS.md:85` still uses the name ("A higher-tier model's coding suggestions come to Buffy to judge and shape"). | Name the current team role or person and cite the page that defines it, instead of "Buffy". |
@@ -92,14 +94,25 @@ conflicts kept both incoming rows and the `OWNERSHIP` row, and no break changed.
 `docs/agent/team/OWNERSHIP.md`, 25 lines, 13 non-blank. Subject not edited; only this findings page
 and two README rows were added.
 
+### Fix status
+
+- Break 1 (lines 7, 15) — fixed in `2266f63f6`: "Buffy" is replaced by the assistants Bea and Bo, linked to `team/README.md` §The ladder; line 15 names the assistants and points to `REMAINING_WORK.md`, `humanAttentionRegister.ts` and `LANDING.md`.
+- Break 2 (line 7) — fixed in `2266f63f6`: "decides when a piece is finished" is replaced by the completion test in `AGENTS.md` §5.4 and §8 (goal checked in the running app and commits on `main`).
+- Break 3 (line 9) — fixed in `2266f63f6`: the agent claims its plan file before starting when one exists, and writes a work order file only for a non-trivial feature (`WORK_ORDER_PROTOCOL.md`).
+- Break 4 (line 13) — fixed in `2266f63f6`: Kim's catch-all is limited to the decisions the record names as hers (owner register `humanAttentionRegister.ts` and `DECISIONS.md`), and Bea's final authority on taste calls after the three-step order is noted, with "a fix is not an owner row".
+- Break 5 (line 15) — fixed in `2266f63f6`: the plan queue is `REMAINING_WORK.md`, the owner queue is `humanAttentionRegister.ts`, and landings follow the Merge Train order in `LANDING.md`.
+- Break 6 (line 17) — fixed in `2266f63f6`: one branch and one landing through the Merge Train (`LANDING.md`), not a pull request.
+- Break 7 (line 17) — fixed in `2266f63f6`: "only when the order says land" is dropped; the agent lands its own branch when its gates are green.
+- Break 8 (line 19) — fixed in `2266f63f6`: the master-prompt rule now carries the explicit-user-confirmation exception and points to `AGENTS.md` §1.
+
 ### Commands run
 
 | Command | Result |
 | --- | --- |
 | `npm run rules:load` | Exit 0; loaded `AGENTS.md`, `GEMINI.md`, `prompts/master_system_prompt.md` in that order and wrote the receipt. |
 | `npm run plans:sync` | PASS at `0df4f93b8`; one warning for the stale claim `workorder-android-sign-in-return`. |
-| `npm run audit:docs -- --check` | Exit 0; 4622 files scanned, 70 README(s), 0 finding(s), final run after this page, both README rows and the merged main. |
-| `npm run verify:agent-doc-links` | PASS; 3337 Markdown links across 491 files and 216 fragments, final run after this page, both README rows and the merged main. |
+| `npm run audit:docs -- --check` | Exit 0; 4625 files scanned, 70 README(s), 0 finding(s), final run after the fix commits and the merged main. |
+| `npm run verify:agent-doc-links` | PASS; 3363 Markdown links across 494 files and 216 fragments, final run after the fix commits and the merged main. |
 | `npm run verify:licence` | PASS; AGPL-3.0-or-later licence, Apache-2.0 option and CI check intact. |
 | `git diff --check` | Exit 0. |
 
