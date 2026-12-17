@@ -55,13 +55,14 @@ Those three lines sit at three different heights. That is the first gap.
    **Medium**, because the result is a slow or crashing app, not lost data.
 
 5. **Apple is tight everywhere, and we guess blind there.** Apple shares one pool of memory across
-   the whole system, so an 8 GB Mac is as tight as a phone. Apple devices also refuse to say how much
-   memory they have: the two ways a page can ask exist only in Chrome-family browsers, so on every
-   Mac, iPad and iPhone both answers are empty. Our code then guesses from the operating system
-   version, and on a Mac that guess lands on the top tier, which means the **biggest** photo cache,
-   24 photos and 16 MB. The biggest cache is handed out exactly where nothing was measured. Severity:
-   **Medium**, and the fix is small: unknown should mean a middle tier, with a keeper setting to go
-   lower.
+   the whole system, so an 8 GB Mac is as tight as a phone. Safari and every iOS browser report
+   neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A Mac
+   running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
+   figure, desktop goes straight to tier 5 (`src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+   which means the **biggest** photo cache, 24 photos and 16 MB; tablet and phone fall back to the
+   iOS/Android version instead. The biggest cache is handed out exactly where nothing was measured.
+   Severity: **Medium**, and the fix is small: unknown should mean a middle tier, with a keeper
+   setting to go lower.
 
 **One new check.** We already test for the locks API, the idle callback and the random UUID by hand,
 each time an agent remembers. A static check makes it a rule instead: fail the gate when code calls a
@@ -83,7 +84,7 @@ It costs no runtime, and it protects every future feature.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-12. Read this before you claim the app "supports old browsers", and before
+**Last-Edited:** 2026-12-17. Read this before you claim the app "supports old browsers", and before
 you add a web API call anywhere in `src/`.
 
 ### 1. The three floors, as measured
@@ -112,12 +113,13 @@ band. Any fix here is a rendering check, and it belongs with gap 2, not with a c
 
 ### 3. Gap 2 — nothing runs on the floor (High)
 
-The browser gates — `scripts/verify-reflow-browser.ts`, `scripts/click-through-browser.ts`,
-`scripts/browser-harness.ts` — launch one Chromium, whatever the host installed. That proves today's
-Chrome, and nothing about the floor.
+The browser gates — `scripts/verify-reflow-browser.ts` and `scripts/click-through-browser.ts` — and
+the third browser check `scripts/proof-factory-reset-browser.ts` (`proof:factory-reset`) all use the
+shared harness `scripts/browser-harness.ts`, which launches Playwright's Chromium only, whatever the
+host installed. That proves today's Chrome, and nothing about the floor.
 
 Runtime APIs are the real floor risk, because `build.target` downlevels syntax only and never touches
-an API. The current state, checked on 2026-12-12:
+an API. The current state, checked on 2026-12-17:
 
 - `src/utils/es2018Shims.ts` is imported first in `src/main.tsx` and covers `globalThis`,
   `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Array.prototype.at`,
@@ -128,11 +130,16 @@ an API. The current state, checked on 2026-12-12:
   probe with a timeout and a fallback path.
 - `requestIdleCallback` (absent in Safari entirely) has a 3.5 s timer fallback, covered by
   `src/hooks/__tests__/idleMaintenanceEffect.test.tsx`.
-- `crypto.randomUUID` has a pure-JS v4 fallback in `src/domain/models/helpers.ts`.
+- `crypto.randomUUID` has a pure-JS v4 fallback (`generateUuid`) in `src/domain/models/helpers.ts`,
+  and the engine callers guard the API. But `src/components/breeding/KindlingCsvImportCard.tsx:55`
+  calls `crypto.randomUUID()` directly with no feature test; it must use `generateUuid()` or a
+  feature test. Chrome 68, Safari 12 and Firefox 63 on the syntax floor have no
+  `crypto.randomUUID` (Chrome 92 / Safari 15.4).
 - `ResizeObserver` (Chrome 64, Safari 13.1) is guarded by an existence test at
   `src/utils/useVirtualWindow.ts:223`; the painter simply does not observe on an older engine.
-- `showOpenFilePicker` / `showSaveFilePicker` (Chrome 86) are capability-tested in
-  `src/engine/bridge/platformBridge.ts:211` before use.
+- `showOpenFilePicker` (Chrome 86) is capability-tested in
+  `src/engine/bridge/platformBridge.ts:211` before use. `showSaveFilePicker` is only named in the
+  interface comment at `src/engine/bridge/platformBridge.interface.ts:53` and is not used.
 
 So the discipline is real, and it is a habit, not a gate. That is the hole.
 
@@ -182,15 +189,17 @@ hardest, and the floor cannot be called supported while a module that cannot be 
 holding a large allocation.
 
 **Apple is not only phones, and the default points the wrong way.** Apple shares one pool of memory
-across the whole system, so an 8 GB Mac is as tight as a phone. Worse, Apple devices do not report
-their memory to a web page: `navigator.deviceMemory` and `performance.memory` exist only in
-Chrome-family browsers, so on every Mac, iPad and iPhone both signals are null. The tier then falls
-back to the OS version, and on desktop it lands on tier 5, which `getPhotoCacheBudgetForTier`
-(`src/hooks/workspaceStore/photoCacheBudget.ts`) maps to the **largest** cache: 24 photos, 16 MiB. Its
-own comment admits it: a non-finite probe "falls through to the largest budget". So the biggest cache
-is chosen exactly where nothing was measured, on the platform with the least spare memory. Unknown
-should mean a middle tier, with a keeper setting to go lower. The shell matters too: a `WKWebView`
-gets a smaller share than a browser tab, so the Apple shell must hold less than the browser, never the
+across the whole system, so an 8 GB Mac is as tight as a phone. Worse, Safari and every iOS browser
+report neither memory signal: `navigator.deviceMemory` and `performance.memory` are absent there. A
+Mac running Chrome or Edge exposes them, and the detector uses whichever is present. With no memory
+figure, desktop goes straight to tier 5 (`src/engine/primitives/deviceCapabilityTiers.ts:406-415`),
+which `getPhotoCacheBudgetForTier` (`src/hooks/workspaceStore/photoCacheBudget.ts`) maps to the
+**largest** cache: 24 photos, 16 MiB; tablet and phone fall back to the iOS/Android version instead.
+Its own comment admits it: a non-finite probe "falls through to the largest budget". So the biggest
+cache is chosen exactly where nothing was measured, on the platform with the least spare memory.
+Unknown should mean a middle tier, with a keeper setting to go lower. The shell matters too: a
+`WKWebView` gets a smaller share than a browser tab, so the Apple shell must hold less than the
+browser, never the
 same. Before anyone claims the floor is supported, measure that case, or say plainly that a large
 herd needs a newer browser.
 
@@ -218,6 +227,11 @@ code keeps it.
 ### 7. What is not covered here
 
 The pre-release verification page (`src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md`) already
-lists the free real-device services — BrowserStack's open-source programme, TestingBot, Browserling —
-and a target legacy matrix. Gap 2 is not a missing tool; it is that no release step has ever used one
-of them. Wiring one of them into a release is an owner decision about time, not capability.
+lists the free services and a target legacy matrix: BrowserStack Open Source Program — free
+lifetime access to real legacy Android devices (Android 8+), older iPhones/iPads and older desktop
+browsers for public open-source repositories; TestingBot Open Source Program — free forever for
+active open-source projects (AGPL-3.0 qualifies), with physical iOS/Android devices; and
+Browserling — instant, zero-signup 3-minute live virtual machines in older desktop browsers (Chrome,
+Firefox, Edge, Safari) to verify no white-screen crashes occur. Gap 2 is not a missing tool; it is
+that no release step has ever used one of them. Wiring one of them into a release is an owner
+decision about time, not capability.
