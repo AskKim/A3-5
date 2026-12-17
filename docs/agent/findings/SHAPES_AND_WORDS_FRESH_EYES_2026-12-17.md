@@ -17,6 +17,9 @@ code and the calendar code. The source page was not edited; docs only. No code o
 
 **Result: 5 breaks.**
 
+**Fix status (2026-12-17):** all 5 breaks fixed in `6b081535d` on
+`docs/agent/rules/SHAPES_AND_WORDS.md`; none left open.
+
 | Lines | What the page says | What the tree shows | Proposed wording |
 | --- | --- | --- | --- |
 | 18 | "Ten kinds of thing keep turning up in record-keeping apps." | The section lists eleven: Subject (20), Item (22), Event (24), Container event (26), Measurement (28), Document (30), Link (32), Party (34), Place (36), File (38), Setting (40). Both README index rows repeat "the ten groupings" (`docs/README.md:328,552`; `docs/agent/README.md:168`). | "Eleven kinds of thing keep turning up in record-keeping apps. The app has most of them, sometimes without naming them." |
@@ -111,6 +114,16 @@ non-blank), unchanged at the read tip and at the landing merge: last commit `ad8
 rechecked on the merged tree. Read-only on the source page; docs only; no code, copy, gate or test
 changed.
 
+### Fix status
+
+All 5 breaks are fixed in commit `6b081535d`; none left open, and no other page or code changed.
+
+- Break 1 (line 18) — fixed in `6b081535d`: the intro says "Eleven kinds of thing" above the eleven groupings.
+- Break 2 (lines 42-48) — fixed in `6b081535d`: the heading is "The shapes the engine is missing"; "Place can wait" stays as the deferred one.
+- Break 3 (line 60) — fixed in `6b081535d`: the backup list reads "the workspace records, photos and printable binder pages".
+- Break 4 (line 78) — fixed in `6b081535d`: hidden means out of the menu and every door; source and tests stay; screen, stubbed panels and `public/` payloads leave the keeper build; nothing is commented out and nothing is deleted.
+- Break 5 (line 80) — fixed in `6b081535d`: the pre-flight launcher prompts live in real files under `prompts/preflight/uni/`; a completed single-use step retires in place with an `AGENT_SKIP_LINE` line; nothing is commented out.
+
 **Commands and probes.**
 
 | Check | Result |
@@ -149,3 +162,8 @@ changed.
 **Checks for this findings page.** On the merged tree: `npm run audit:docs -- --check` PASS (4,636
 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,260 links across
 504 files, 140 fragments) and `git diff --check` PASS. No source-page edit, code or copy change.
+
+**Fix-phase checks (2026-12-17).** `npm run audit:docs -- --check` PASS (4,645 files scanned, 70
+READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,280 links across 510 files, 140
+fragments) and `git diff --check` PASS. Fix commit `6b081535d` edits only
+`docs/agent/rules/SHAPES_AND_WORDS.md`; the status commit edits only this findings page.
