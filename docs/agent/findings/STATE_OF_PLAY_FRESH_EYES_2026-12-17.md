@@ -15,6 +15,8 @@ changed.
 
 **Result: 9 breaks.**
 
+**Fix status (2026-12-17, commit `b3a79dff6`).** All nine breaks are fixed in [`STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md) in `b3a79dff6`; the read below is kept as written. Docs only; no code changed.
+
 | Line | What the page says | What the tree and latest pages show | Fix in one sentence |
 | --- | --- | --- | --- |
 | 13 | "Three things nobody has checked yet: the delete dialog on screen, the certificate screens, and the photo limits on a weak phone." | The delete dialog has since been walked and quoted at 390 × 844 and 1280 × 900 in [`DELETE_RESTORE_WHOLE_2026-12-16.md`](./DELETE_RESTORE_WHOLE_2026-12-16.md) (first and second delete steps, both widths; screenshots recorded in [`delete-restore-fresh-eyes-2026-12-16.md`](../state/delete-restore-fresh-eyes-2026-12-16.md)). The certificate/pedigree print dialog has a PASS in [`REGRESSION_WALK_2026-12-14.md`](../REGRESSION_WALK_2026-12-14.md) line 25 (four doors, `anyClipped false`). Only the weak-phone photo limit still has no check in the latest pages. | Name only what is still unchecked (the photo limit on a weak phone), or update the list to match the walks already recorded. |
@@ -26,6 +28,18 @@ changed.
 | 96 | "Not verified: the delete-in-use dialog and the certificate screens on a real screen..." | The delete-in-use dialog was walked at 390 × 844 and 1280 × 900 in [`DELETE_RESTORE_WHOLE_2026-12-16.md`](./DELETE_RESTORE_WHOLE_2026-12-16.md): the first step is headed `Delete Willow Whole?` and lists `Willow Whole is used in these records:` with `Breeding records: 1`, `Active pedigrees: 1`, `Care records: 2`, `Open chores: 6`, and the second step gives the full clearing warning. The certificate/pedigree print dialog also has a PASS in [`REGRESSION_WALK_2026-12-14.md`](../REGRESSION_WALK_2026-12-14.md) line 25. | Remove the delete-in-use dialog from "Not verified" and narrow the certificate line to whatever part still lacks a recorded walk. |
 | 96 | "...and the tier limits against a real 25 percent-image workspace." | Decision `2026-12-13-photo-tiers-protect-memory-not-browsers` in [`decisions.json`](../../decisions/decisions.json) says the 25 percent estimate "was never properly tested". Row T3 of [`workorder-mvp-transfer-importers-and-photos.yaml`](../../plans/workorder-mvp-transfer-importers-and-photos.yaml) says the old 25 percent estimate "is deleted and replaced by a measured ladder" and the work order repeats: "do not quote the estimate again anywhere." No measured ladder numbers exist yet; the device run waits on owner row `device-real-device-smoke`. | Remove the 25 percent wording and say the measured photo-tier ladder, opened on the oldest device, is not verified. |
 | 100 | The branch `freebuff/3bd52159473ec2ed6d199d8f` "carries 31 unlanded commits ... It is left in place as a record, not as a landing." | `git ls-remote origin refs/heads/freebuff/3bd52159473ec2ed6d199d8f` returns nothing on fresh `origin/main`; the named branch is not on `origin`. | Remove the branch warning, or mark it historical and say the branch is no longer on `origin`. |
+
+**Fix status by row (2026-12-17).** Each break is fixed in `b3a79dff6`:
+
+- Line 13 — fixed in `b3a79dff6`: the unchecked line now names only the photo limits on a weak phone.
+- Line 50 — fixed in `b3a79dff6`: the Evans row now asks for flat `.XPEDX` files from the XML export and a printed pedigree PDF; the HTML export request is gone.
+- Lines 67-69 — fixed in `b3a79dff6`: the samples are now the three 2026-12-14 files plus the invented messy set added on 2026-12-16.
+- Lines 73-74 — fixed in `b3a79dff6`: the importers stay unproven until a real export is read by a built importer; Kim's Evans file has arrived, no `.XPEDX` reader is built yet, and no real Everbreed export has arrived.
+- Line 78 — fixed in `b3a79dff6`: the 6,973-test reading is now a dated `ee8331ab6` reading, with links to the later 8,306-test (`1909ebfbe`) and 8,475-test readings.
+- Lines 84-86 — fixed in `b3a79dff6`: the landing order now records `#32`, `#27`, `#30` and `#26` on `main` (`#27` brought Storage Stress), `#31` not on `main`, and that the old shared-render reason no longer holds.
+- Line 96 (delete and certificate items) — fixed in `b3a79dff6`: the walked delete-in-use dialog and certificate screens are removed from "Not verified".
+- Line 96 (25 percent estimate) — fixed in `b3a79dff6`: "Not verified" now names the measured photo-tier ladder in a photo-heavy workspace on the oldest device; the retired 25 percent wording is gone.
+- Line 100 — fixed in `b3a79dff6`: the page records that the branch carried 31 unlanded commits, is no longer on `origin`, and warns against landing a copy whole.
 
 ### What matched
 
