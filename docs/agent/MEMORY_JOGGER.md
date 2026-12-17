@@ -15,10 +15,12 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
 
-- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
+- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `docs/agent/rules/OFF_HOURS.md`
+- You can read everything everywhere, including the running front end, with your own browser; the screen-walk recipe is `docs/agent/rules/BROWSER_EVIDENCE.md`.
+- Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `docs/agent/rules/WORKING_TOGETHER.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
-- The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`
+- The wire and the Dev chat box artifact are read on a timer, a couple of times a day; the wire is a mailbox, not a doorbell. `docs/agent/team/CHANNEL.md`
 - The repo is the record; a chat can be lost. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The landing path is `npm run land`; the Merge button does not work. `docs/agent/rules/LANDING.md`
 - Kim does not do landings; she gets the tip. `docs/agent/team/LANDED.md`
@@ -31,7 +33,8 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
-- Living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
+- You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/Misc` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/Misc` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `docs/agent/team/MISC_BRIDGE.md`
+- A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `docs/agent/team/MISC_BRIDGE.md`
 - Scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
 - Recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
 
