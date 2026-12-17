@@ -22,12 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 12:26 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+### 2026-12-17 12:16 CST — chats (chat: freebuff/9da116a83982aebc61faa880)
 
-- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
-- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
-- Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
-- Chat: freebuff/0235c0d7f343d1fc039b9708
+- Did: Walked Storage Stress against a real keeper Rabbit litter on fresh origin/main 8dd10304: 14 animals (2 parents, 12 kits), 1 breeding, 1 care log, 1 photo, 1 species profile, 6 tasks and settings built through the UI; baseline marked 0 and Clear disabled; Small wrote 361 rows; Cancel kept all 361 marked rows; Clear removed 361 and every keeper row and setting survived before and after reload; phone 390 x 844 and reload-before-Clear also passed. Found STRESS-KEEPER-1: a restored backup with keeper animal id stress-a-999999 was marked and Clear deleted it; fixed with strict per-table species, generated id shape and storage-stress-generated tag predicates plus a blocker that refuses runs while keeper rows use reserved shapes; red-first 5 failed then 9 focused test files and 69 tests passed; lint and build:audit passed; post-fix browser probes refused stress-a-999999 and kept arbitrary stress-keeper-* keeper rows across Small and Clear.
+- Ref: Findings page docs/agent/findings/STORAGE_STRESS_REAL_LITTER_SAFETY_2026-12-17.md with README rows in docs/README.md and docs/agent/README.md; defect STRESS-KEEPER-1 fixed in src/domain/storageStress.ts and src/components/StorageStressPage.tsx with tests in src/domain/__tests__/storageStress.test.ts and src/components/__tests__/storageStressPage.safety.test.tsx; code and findings landed on main as merge e8e1c3aaa from queue-1797527434681-737d700; this follow-up lands the wire entry through the Merge Train.
+- Do not repeat: No live repo, dependency, gate, budget, ceiling or master prompt change; restore path can carry stress- ids (documented for Kim); arbitrary stress-keeper-* ids are allowed and kept, reserved stress-a-N/stress-b-N/stress-p-N shapes are refused; phone walk was cloud Chromium at 390 x 844, not a physical iPhone/PWA; separate import path and forced interrupted run were not tested.
+- Chat: freebuff/9da116a83982aebc61faa880
 
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
@@ -35,6 +35,20 @@ marker, newest first.
 - Ref: Defect OFFLINE-NET-3 rows updated with outcome and limit in docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md; state page docs/agent/state/fix-offline-net-3-2026-12-17.md added with README rows in docs/README.md and docs/agent/README.md; KNOWLEDGE_BASE.md regenerated; OFFLINE-NET-1 stays open, OFFLINE-NET-2 fixed, OFFLINE-NET-4 not a fault; land fix/offline-net-3-2026-12-17 through the Merge Train.
 - Do not repeat: No new dependency, abstraction or screen; no service worker, notice copy, main.tsx/App.tsx/index.html, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched; no change to offline caching or the switch-off update path; browser navigation/background SW update check remains browser behaviour.
 - Chat: freebuff/566d6cabc49f794966366507
+
+### 2026-12-17 11:21 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
+
+- Did: Added deterministic mock-herd generator scripts/generate-mock-herds.ts and two compact invented Rabbit backups under docs/fixtures/mock-herds/: Meadowbrook Rabbitry 150 rabbits (43 breedings, 183 tasks, 497 care logs, 136 cages, 4 shows, 5 tiny PNG photos) and Stonebridge Rabbitry 1,500 rabbits (408 breedings, 1,641 tasks, 3,552 care logs, 1,324 cages, 4 shows, 4 photos), with real parser/inspector/restore/round-trip tests in src/domain/__tests__/mockHerdsFixtures.test.ts and a docs/README index row.
+- Ref: Commit dac53afcc; docs/fixtures/mock-herds/README.md; generator --check passes; focused test 5/5; tsc, verify:gates, audit:docs, verify:dual-audience, verify:fixtures, verify:agent-doc-links, preflight:lint and verify:landing-tree pass.
+- Do not repeat: No Admin installer builds page, live repo, gates, ceilings, budget, master prompt, import-samples or real keeper data touched; Kim still needs to add Admin links and copy the files to staging.
+- Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 11:14 CST — chats (chat: offline-switch-decision-row-2026-12-17)
+
+- Did: Added hard owner decision row decision-offline-switch-stops-updates to src/domain/humanAttentionRegister.ts in the Decisions section, evidence anchors in docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md, added state page docs/agent/state/offline-switch-stops-updates-decision-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; verify:human-register PASS (65 open rows, 11 hard) and owner:queue prints the row under HARD; docs and register only, no app code changed
+- Ref: Row id decision-offline-switch-stops-updates; asks whether Manual App Offline Mode stops the app updating and reloading on a new build or its on-screen promise says that an update can still arrive; defects OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 recorded, no code changed
+- Do not repeat: No application code, copy, gate, rule, prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ touched; no other register row edited
+- Chat: offline-switch-decision-row-2026-12-17
 
 ### 2026-12-17 10:55 CST — chats (chat: freebuff/24db9b3ea414a71948ef85)
 
