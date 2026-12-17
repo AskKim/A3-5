@@ -258,14 +258,20 @@ export function createDesktopBridgeDelegates(
         }
       : undefined,
     printDocument: invokeFn
-      ? async (options) =>
-          Boolean(
-            await invokeFn<boolean>('bridge_print_document', {
+      ? async (options) => {
+          const result = await invokeFn<boolean | { ok?: boolean; status?: string; error?: string }>(
+            'bridge_print_document',
+            {
               title: options.title,
               htmlContent: options.htmlContent,
               orientation: options.orientation,
-            })
-          )
+            }
+          );
+          // The shell returns `{ ok, status }`: true means the print window opened and asked
+          // WebView2 to print, not that the keeper pressed Print. An older boolean still maps.
+          if (typeof result === 'boolean') return result;
+          return Boolean(result?.ok);
+        }
       : undefined,
     invokeStorageBridge: invokeFn
       ? async (operation) => {

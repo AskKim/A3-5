@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "print",
+  "description": "Print window capability: lets the static print page close its own window after printing.",
+  "windows": ["print-*"],
+  "permissions": ["core:window:allow-close"]
+}

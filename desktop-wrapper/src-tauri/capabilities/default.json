@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Main window and print window capability for the Pedigree Windows shell.",
-  "windows": ["main", "print-*"],
+  "description": "Main window capability for the Pedigree Windows shell. Print windows use their own print capability.",
+  "windows": ["main"],
   "permissions": ["core:default", "notification:default"]
 }

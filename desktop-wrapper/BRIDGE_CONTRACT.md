@@ -19,9 +19,27 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_open_external`
 
 The fifth hook is the back-press event: the shell emits `app://back-press` to the `main`
-window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through
-`window.__TAURI__.event.listen` when the global Tauri API is available. No extra command name is
-added.
+window (tray **Back** item) and `desktopBridgeAdapter.ts` subscribes through the Tauri event
+plugin (`plugin:event|listen`, with `window.__TAURI__.event.listen` as an older fallback). No
+extra command name is added.
+
+### `bridge_print_document` result shape (WIN-PRINT-BOOTS-APP-1)
+
+The command opens a print window on the static page `desktop-print.html` from `dist/`. That page
+never starts the React PWA and never touches app storage. The window label is
+`print-<millis>-<sequence>`; the sequence number keeps two prints in the same millisecond apart.
+The window-state plugin skips labels that start with `print-`, so print windows are never recorded
+in its state file. The static page closes its own window after the print dialog closes, through
+`plugin:window|close` (capability `print`, permission `core:window:allow-close`).
+
+The command returns JSON, not a bare boolean:
+
+- window opened and asked to print: `{ "ok": true, "status": "opened", "label": "print-<millis>-<sequence>" }`
+- window could not be created: `{ "ok": false, "status": "failed", "error": "<reason>" }`
+
+`status: "opened"` is honest: the keeper still presses Print in the WebView2 dialog. It does not
+mean the document came out of the printer. The adapter maps `ok` to the boolean `printDocument`
+contract, so `true` means the print window opened, and a failed result is `false`.
 
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
