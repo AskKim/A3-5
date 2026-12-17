@@ -18,6 +18,18 @@ source page was not edited; no code or copy changed.
 
 **Result: 2 breaks.**
 
+**Fix status (2026-12-17, commit `af78970ba`).** Both breaks are fixed in
+[`DOC_INDEX_ROWS.md`](../rules/DOC_INDEX_ROWS.md) in `af78970ba` after re-checking
+`scripts/check-doc-index.ts` on fresh `origin/main` `b19c06a7a`; neither was moot, and the source
+page is the only file changed by the fix. The read below is kept as written.
+
+- **Lines 51-53 — fixed in `af78970ba`:** the rule-named scan now says external URLs are skipped,
+  wildcard and `<placeholder>` skips apply only for explicit paths, and relative links are resolved
+  literally.
+- **Lines 54-56 — fixed in `af78970ba`:** the issue text now says the search uses
+  `doc-index-check in:body`, edits the first match's body in place, and opens a `Doc index check`
+  issue with the `doc-index-check` label only when label creation succeeds.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 51-53 | "**Rule-named pages:** scans `docs/agent/rules/*.md` outside fenced code for explicit `docs/...md` paths and relative Markdown links resolving under `docs/`; skips external URLs, wildcards and `<placeholder>` paths." | `scripts/check-doc-index.ts:245-285` uses `docsPathToken` at `:249`, whose character class excludes `*` and `<`, so explicit inline-code wildcard and placeholder paths produce no match. But `record` at `:251-262` only skips targets containing `...` or `//`, and relative Markdown links are recorded at `:278-282` after `resolveLink` (`:123-147`) without wildcard or placeholder checks. A synthetic probe of one rule with inline `docs/agent/state/*.md` and `docs/agent/state/<name>.md` plus links `[w](../state/*.md)` and `[p](../state/<name>.md)` returned no finding for the inline paths but two `missing-rule-page` findings for `docs/agent/state/*.md` and `docs/agent/state/<name>.md` (`SAMPLE.md:4` and `:5`). External URLs are skipped in `resolveLink` (`:127-135`), and fenced lines are toggled at `:269-273`. | Say wildcards and `<placeholder>` paths are skipped for explicit `docs/...md` paths while relative Markdown links are resolved literally (or add the same skip to relative Markdown links). |
