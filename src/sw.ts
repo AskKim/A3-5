@@ -54,7 +54,7 @@ interface ServiceWorkerFetchEventLike extends Event {
 }
 
 interface ServiceWorkerMessageEventLike extends Event {
-  data?: unknown;
+  data?: { type?: string; on?: boolean };
 }
 
 declare global {
@@ -237,6 +237,41 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
   return !lastSegment.includes('.');
 }
 
+/**
+ * Manual Offline Mode (OFFLINE-NET-1). A worker cannot read the page's `localStorage`, so the page
+ * posts `{ type: 'OFFLINE', on }` at boot and on every toggle. The flag stays in memory and
+ * is mirrored in its own small cache so a restarted worker still knows the switch; the cache name
+ * is outside the workbox/precache purge pattern.
+ */
+const MANUAL_OFFLINE_CACHE = 'pedigree-manual-offline';
+let manualOffline = false;
+let manualOfflineKnown = false;
+
+function manualOfflineKey(): string {
+  return new URL('__manual-offline', scopeUrl()).toString();
+}
+
+async function persistManualOffline(on: boolean): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
+  } catch {
+    // Cache Storage unavailable: the in-memory flag still answers this worker session.
+  }
+}
+
+async function isManualOffline(): Promise<boolean> {
+  if (manualOfflineKnown) return manualOffline;
+  try {
+    const stored = await caches.match(manualOfflineKey(), { cacheName: MANUAL_OFFLINE_CACHE });
+    if (stored) manualOffline = (await stored.text()) === '1';
+  } catch {
+    // Cache Storage unavailable: treat the switch as off and keep network-first.
+  }
+  manualOfflineKnown = true;
+  return manualOffline;
+}
+
 /** The precached shell for a navigation, or a real 404 document with a 404 status. */
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
   const base = scopeUrl().pathname;
@@ -249,29 +284,28 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     const shell = new URL(routeName ? `${routeName}/index.html` : 'index.html', scopeUrl()).toString();
     // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
     // address to its canonical path after boot, so one screen never has two indexable bodies.
-    const cached = freshReload ? undefined : await caches.match(shell, { ignoreSearch: true });
-    // IMP-618: ask the origin FIRST, and keep the precache for a dead network.
-    //
-    // Precache-first meant an installed copy or an open tab could boot the shell the previous deploy
-    // emitted long after that shell's route chunks were removed from the origin: the page rendered, the
-    // route fetched `SettingsRouteView-CbFROSxp.js`, got a 404, and crashed. A navigation that reaches
-    // the network now gets the deployed `index.html`, whose manifest names chunks that exist. Offline
-    // answers are unchanged: the same precached shell, and the same landing-shell fallback below.
-    try {
-      const live = await fetch(request);
-      // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
-      if (live) return live;
-    } catch {
-      // Offline or the request failed: fall through to the copies this device already holds.
+    const offline = await isManualOffline();
+    const useCache = offline || !freshReload;
+    const cached = useCache ? await caches.match(shell, { ignoreSearch: true }) : undefined;
+    // IMP-618: ask the origin FIRST, and keep the precache for a dead network. While Manual Offline
+    // Mode is on the origin is not asked at all: the cached shell answers the navigation.
+    if (!offline) {
+      try {
+        const live = await fetch(request);
+        // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
+        if (live) return live;
+      } catch {
+        // Offline or the request failed: fall through to the copies this device already holds.
+      }
     }
     if (cached) return cached;
     // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
     // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
     // An offline cold open of a screen therefore answers with the precached landing shell, and the
     // app resolves the route from the path; an unknown path still gets the 404 document below.
-    const landingShell = freshReload
-      ? undefined
-      : await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true });
+    const landingShell = useCache
+      ? await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true })
+      : undefined;
     if (landingShell) return landingShell;
   }
 
@@ -370,9 +404,15 @@ registerRoute(
 // mid-save; a manual Apply Update & Reload sends the same request.
 // (Kept below for the page's SKIP_WAITING message.)
 self.addEventListener('message', (event) => {
-  const data = (event as ServiceWorkerMessageEventLike).data as { type?: string } | undefined;
+  const data = (event as ServiceWorkerMessageEventLike).data;
   if (data?.type === 'SKIP_WAITING') {
     void workerSelf().skipWaiting();
+    return;
+  }
+  if (data?.type === 'OFFLINE') {
+    manualOffline = Boolean(data.on);
+    manualOfflineKnown = true;
+    void persistManualOffline(manualOffline);
     return;
   }
   // IMP-618 A: the page proved its shell is stale and asks for a fresh precache. Drop the build
