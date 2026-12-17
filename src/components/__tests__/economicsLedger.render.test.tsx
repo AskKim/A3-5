@@ -8,7 +8,7 @@
  * project book with its inline feed log. Handlers are spied; no modal child is opened.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
@@ -33,12 +33,14 @@ vi.mock('../../utils/webFileActions', async (importOriginal) => ({
   downloadTextFile: vi.fn(async () => undefined),
 }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({
-    optimizeImageFile: vi.fn(async () => {
-      throw new Error('Could not decode image');
-    }),
+const optimizerState = vi.hoisted(() => ({
+  optimizeImageFile: vi.fn(async () => {
+    throw new Error('Could not decode image');
   }),
+}));
+
+vi.mock('../../app/ports/imageOptimizer', () => ({
+  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
 }));
 
 // 4-H and FFA books are separate switches, both off in the shipped build; this suite exercises the
@@ -54,6 +56,16 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
 });
 
 const TS = '2026-01-15T12:00:00.000Z';
+
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
 
 const ledgerEntry = (overrides: Partial<LedgerEntry> & Pick<LedgerEntry, 'id'>): LedgerEntry => ({
   species: 'Rabbit',
@@ -334,14 +346,30 @@ describe('EconomicsLedgerScreen ledger tab', () => {
 
   it('exports the ledger and the yields as CSV files', async () => {
     renderEconomics();
+    const ledgerExport = deferAnswer<void>();
+    vi.mocked(downloadTextFile).mockReturnValueOnce(ledgerExport.promise);
 
     fireEvent.click(screen.getByRole('button', { name: /Export Ledger CSV/ }));
     await waitFor(() => expect(downloadTextFile).toHaveBeenCalledTimes(1));
+    const ledgerPortAnswer = vi.mocked(downloadTextFile).mock.results[0]?.value;
+    expect(ledgerPortAnswer).toBe(ledgerExport.promise);
+    await act(async () => {
+      ledgerExport.resolve();
+      await ledgerPortAnswer;
+    });
     expect(vi.mocked(downloadTextFile).mock.calls[0][0]).toMatch(/-economic-ledger-.*\.csv$/);
 
     fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+    const yieldsExport = deferAnswer<void>();
+    vi.mocked(downloadTextFile).mockReturnValueOnce(yieldsExport.promise);
     fireEvent.click(screen.getByRole('button', { name: /Export Yields CSV/ }));
     await waitFor(() => expect(downloadTextFile).toHaveBeenCalledTimes(2));
+    const yieldsPortAnswer = vi.mocked(downloadTextFile).mock.results[1]?.value;
+    expect(yieldsPortAnswer).toBe(yieldsExport.promise);
+    await act(async () => {
+      yieldsExport.resolve();
+      await yieldsPortAnswer;
+    });
     expect(vi.mocked(downloadTextFile).mock.calls[1][0]).toMatch(/-processing-yields-.*\.csv$/);
     expect(screen.getByText('Exported 2 processing logs to CSV.')).toBeTruthy();
   });
@@ -373,11 +401,18 @@ describe('EconomicsLedgerScreen ledger tab', () => {
 
     const fileInput = screen.getByRole('dialog').querySelector('input[type="file"]') as HTMLInputElement;
     const file = new File([new Uint8Array([0xff, 0xd8])], 'receipt.jpg', { type: 'image/jpeg' });
+    const receiptAnswer = deferAnswer<never>();
+    optimizerState.optimizeImageFile.mockReturnValueOnce(receiptAnswer.promise);
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Could not decode image')
-    );
+    await waitFor(() => expect(optimizerState.optimizeImageFile).toHaveBeenCalledTimes(1));
+    const receiptPortAnswer = optimizerState.optimizeImageFile.mock.results[0]?.value;
+    expect(receiptPortAnswer).toBe(receiptAnswer.promise);
+    await act(async () => {
+      receiptAnswer.reject(new Error('Could not decode image'));
+      await expect(receiptPortAnswer).rejects.toThrow('Could not decode image');
+    });
+    expect(screen.getByRole('alert').textContent).toContain('Could not decode image');
   });
 });
 
