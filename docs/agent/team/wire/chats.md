@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
 
+### 2026-12-17 15:41 CST — chats (chat: c097d89)
+
+- Did: F13 of workorder-test-signals-and-fixtures on branch freebuff/097d8934fb3f33eb6ffa77e3 from fresh origin/main 29ca2c79a: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed). The 22 text-wait tests now wait on the parse port's recorded call and settled preview promise before reading the rendered counts or controls, keeping every screen assertion (test commit ecf716a9a). Removing the port call failed all 22 at the parse-port wait with assertion errors (plus the unchanged same-named staging test at its parse-call-arguments wait); removing setArchivePreview(parsed) failed all 22 at screen assertions; restored passed 32 of 32 with the default 1 s timeout and none raised.
+- Ref: Row F13 marked [DONE] and rewritten to the real signal; claim c097d89 released; branch freebuff/097d8934fb3f33eb6ffa77e3 lands through the Merge Train.
+- Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: c097d89
+
 ### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
 
 - Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
@@ -49,6 +56,12 @@ marker, newest first.
 - Do not repeat: No store-row write exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/8f304e48099e7fbd027afa81
 
+### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
+
+- Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
+- Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s4b-sqlite-idb-dumps
 ### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
 
 - Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
