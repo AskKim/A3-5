@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md) on fresh
+This is a read-only check of `docs/agent/team/RECAP_TEMPLATE.md` (since moved to `AskKim/buffy` `agent/RECAP_TEMPLATE.md`) on fresh
 `origin/main` `12ab1dc2e` (`12ab1dc2e896c06a321529cf78f16778e718f2b6`). All 89 lines (57 non-blank) were read.
 Every named path, command, link, count and claim was checked against the tree, including the newest Recaps it
 says to keep, the wake-card and jogger checks, the wire/ask files, the fixtures, reflow, timers and watchers.
