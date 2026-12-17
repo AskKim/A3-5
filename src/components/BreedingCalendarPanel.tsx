@@ -539,6 +539,11 @@ export function BreedingCalendarPanel({
                 Strictly opt-in. Moon phases and holidays always work offline; enabling weather
                 fetches your 7-day forecast from Open-Meteo only when online and caches locally.
               </p>
+              {!isOnline && (
+                <p role="status" className="text-[11px] text-[var(--workspace-muted)] pt-1">
+                  No connection. Saved forecast stays on this device; reconnect and press Retry.
+                </p>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -590,6 +595,15 @@ export function BreedingCalendarPanel({
                     aria-hidden="true"
                   />
                   Refresh
+                </button>
+              )}
+              {!isOnline && weatherConfig.enabled && weatherConfig.latitude !== null && (
+                <button
+                  type="button"
+                  onClick={() => void handleRefreshForecast()}
+                  className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+                >
+                  Retry
                 </button>
               )}
             </div>

@@ -102,6 +102,26 @@ describe('BreedingCalendarPanel weather drawer', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('shows one plain no-connection sentence and a Retry while offline, keeping the cached days (NETWORK-GAIN-LOSS-1-C)', () => {
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      renderPanel();
+
+      expect(
+        screen.getByText(
+          'No connection. Saved forecast stays on this device; reconnect and press Retry.'
+        )
+      ).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+      expect(screen.getByText(/Clear Sky\s*·\s*0%/)).toBeTruthy();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
+    }
+  });
+
   it('explains a failed refresh in plain words and keeps the cached days visible', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
 
