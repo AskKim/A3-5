@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-17 06:06 CST — bo
+
+- Did: Wrote docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md, its state page docs/agent/state/offload-candidates-2026-12-17.md, and README rows, naming eight recurring chores to offload to repo schedules best first
+- Ref: Findings only, no job built: wire/ask index rebuild, full doc-claims and dead-link sweep, generated catalog and queue-page refresh, state/findings index check, owner-register liveness digest, failed-branch unmerged report, orphan docs and retired wake cards are safe to build now; AskKim/Pedigree backup/staging branch listing needs Kim's call; never the live deploy path of AskKim/Pedigree, prompts, scorecard, export/, import/, upload/ or old/
+- Do not repeat: Kim or Bo: pick a candidate to build; Kim: decide the AskKim/Pedigree branch listing and any deletion there; no workflow, rule, prompt, scorecard, deploy file or budget changed
+
 ### 2026-12-17 05:29 CST — bo
 
 - Did: Landed backup branch pruning through the Merge Train as 3dabaef49: branch commit ffc8a2750 on queue-1797505799190-ffc8a27 merged fresh origin/main d02029ba61 and resolved additive README rows; checks tsc, 17 focused tests, verify:gates, preflight:lint, gen-preflight, verify:bundle-budget and verify:landing-tree PASS
