@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 09:43 CST — chats (chat: ask-per-assistant-2026-12-17)
+
+- Did: Asked Bea and Casey by ask line to move their own per-assistant memory and task content from AskKim/staging todo/bea.md and todo/casey.md into AskKim/buffy agent/per-assistant/<name>/memory.md and tasks.md, keeping existing entries and the folder README layout, and to leave a pointer in their staging todo file like Bo did.
+- Ref: Two ask entries in docs/agent/team/ask/bo.md for Bea and Casey; the helper rebuilt docs/agent/team/ask/INDEX.md; this landing.
+- Do not repeat: No bea or casey file written and no answer given for them; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file touched.
+- Chat: ask-per-assistant-2026-12-17
+
 ### 2026-12-17 09:38 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 48 network back after a queue on fresh origin/main 6eb286214, production keeper build assets/index-kUTxZhcR.js (builtAt 2026-12-17T15:11:54.748Z, commit 6eb28621, dev false, base /, entry sha256 aa8da082057414788ac8d870e6928b10a3f9e59e3aa6b97dd7ecd607e1ebddf1, 378,402 B, precache 128 entries / 4407.78 KiB): the app has a local delta outbox in IndexedDB pedigree_sync_v1 -> sync_outbox, not a draining network send queue (cloud-sync and p2p-sync hidden in keeper build; no online/focus drain). Manual Offline Mode ON plus network cut queued add/edit rabbit (Job48 Queue Rabbit -> Job48 Queue Raised), weight 6.25 lb, care log, breeding + litter (2 kits), task add/complete (Job48 queue chore), photo, CSV export, pre-import backup and own-roster import merge (Job48 Import Rabbit); outbox 0 -> 32 -> 34 -> 34 -> 39 -> 39 unique op ids, 0 duplicate op ids, no drain/removal/replay. Network back with switch ON made 0 server hits (focus 5,015 ms); switch OFF made 27 GET update/shell probes and no data upload; cut-only pass added Job48 Cut Rabbit, Job48 cut weight and Job48 cut chore; final backup 6 animals / 8 tasks / 1 breeding / 3 care logs / 1 photo and pre-import backup 296 animals / 14 tasks / 4 breedings / 10 care logs / 2 photos both had 0 duplicate ids or natural keys; 0 failed/console/page/HTTP errors, all 214 server requests GET; done condition MET - nothing arrived twice, no duplicate defect id. Note: outbox panel showed 0 ops while IDB held 39; Reload Sync Outbox State not pressed. Limits: headless desktop 1280 x 900 only, single device no receiver, manual update check skipped, backup not restored, scratch removed, no app code or copy changed.
