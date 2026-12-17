@@ -13,7 +13,7 @@ path, command, link, count, table row and named commit was checked against the t
 script and its test, and the pages this page points to: `START_AS_A_NEW_ASSISTANT.md`,
 `AGENT_READING_MAP.md`, `AGENT_EXPECTATIONS.md`, `WORK_ORDER_PROTOCOL.md`, `PLAN_LIFECYCLE.md`,
 `LANDING.md` and `NIGHT_RUN_2026-12-13.md` in `AskKim/buffy`. The read did not edit the source page;
-no code or copy changed.
+no code or copy changed. The follow-up fix is recorded under **Fix status** below.
 
 **Result: 4 breaks.**
 
@@ -23,6 +23,20 @@ no code or copy changed.
 | 18-19 | The report is state "not advice"; "Every line is read from a file in this repo, so the report is only as stale as the tree. It changes nothing." | The Repo block (branch, this tree, `main`, working tree) is read from git, not a file (`scripts/start-here.ts:84-90`). The gate outcome is measured by running `npm run verify:gates` (`scripts/start-here.ts:58-70`), and that gate half includes `verify:audit-budget -- --build` (`scripts/gates.json`), which builds the all-modules bundle and then the release bundle and leaves `dist/` as the release build (`scripts/verify-audit-budget.ts:12-17`), plus ignored build output. Tracked files do not change. | Say lines come from repo files and git, the gate outcome runs live, and the default run can rebuild `dist/` while tracked files stay unchanged. |
 | 29 | The night's record has "the open owner rows with their ids". | `NIGHT_RUN_2026-12-13.md` in `AskKim/buffy` ("Open owner rows") counts 37 rows (10 hard, 27 soft) but lists ids only for the 10 hard rows; the 27 soft rows are not named or given ids. | Say the hard owner rows with their ids (37 open in all). |
 | 49-50 | "A source it cannot read stops the command with that path and exit 2; it never prints a zero in its place." | A missing required file stops with its path and exit 2 through `read()` and `fail()` (`scripts/start-here.ts:30-38`). A source that exists but cannot be parsed throws from `main()` with no `try/catch` (empty `gates.json` list, bad JSON, no `## 1.` reading order, no coverage floor, missing budget field), so Node exits 1; a `JSON.parse` error names no path (`scripts/start-here.ts:73-109`, `scripts/lib/start-here.ts:104-190`). The tests assert the throws only, not the exit code. | Say a missing source stops with that path and exit 2, and a malformed source throws and exits 1; or say the command stops with a non-zero exit and the path. |
+
+### Fix status — applied 2026-12-17
+
+All four breaks are fixed in commit `98bd29b00` (follow-up WO on fresh `origin/main` `210ce54f5`).
+No break needed a ruling and none is left open. No code or `decisions.json` changed.
+
+| Break | Lines | Status | Commit and change |
+| --- | --- | --- | --- |
+| 1 | 5 | Fixed | `98bd29b00` — `Last-Edited Timestamp` set to 2026-12-17. |
+| 2 | 18-19 | Fixed | `98bd29b00` — lines come from repo files and git, the gate outcome is measured live, and the default run can rebuild `dist/` while tracked files do not change. |
+| 3 | 29 | Fixed | `98bd29b00` — the night's record line says the hard owner rows with their ids (37 open in all). |
+| 4 | 49-50 | Fixed | `98bd29b00` — a missing source stops with that path and exit 2; a source that exists but cannot be parsed stops with an error and exit 1; it never prints a zero in its place. |
+
+**Left open: none.**
 
 ### What matched
 
@@ -84,7 +98,8 @@ no code or copy changed.
 **Basis.** Fresh `origin/main` `c794326ff`; `docs/agent/rules/START_HERE.md` last changed in
 `a2fe26cb8` (2026-12-17) and is 59 lines (44 non-blank). The read started on `69473a9c6` and was
 re-read on `c794326ff` after `a2fe26cb8` changed the page. Read-only check; no source page, code,
-copy, `TAG_READINESS` or `docs/decisions/decisions.json` edited.
+copy, `TAG_READINESS` or `docs/decisions/decisions.json` edited. The follow-up fix, in `98bd29b00`,
+edits only `START_HERE.md` and this findings page.
 
 **Commands run.**
 
