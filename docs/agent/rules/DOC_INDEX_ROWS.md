@@ -49,12 +49,13 @@ page: [`docs/agent/state/doc-index-check-2026-12-17.md`](../state/doc-index-chec
   `state/` and `findings/` table row check, stale-row detection in both READMEs, and the
   rule-named-page existence check. `verify:agent-doc-links` stays the CI gate for dead links.
 - **Rule-named pages:** scans `docs/agent/rules/*.md` outside fenced code for explicit `docs/...md`
-  paths and relative Markdown links resolving under `docs/`; skips external URLs, wildcards and
-  `<placeholder>` paths.
+  paths and relative Markdown links resolving under `docs/`; skips external URLs, and skips wildcards
+  and `<placeholder>` paths only for explicit paths; relative links are resolved literally.
 - **Issue:** label `doc-index-check`, title `Doc index check`, body marker
-  `<!-- doc-index-check -->`. The script searches open issues for the marker, edits the first match
-  in place, and opens the issue (with the label) only when none exists. Exit code is 0 after a
-  normal run, clean or not; findings are issue content, never a red scheduled run.
+  `<!-- doc-index-check -->`. The script searches open issues for `doc-index-check in:body`, edits
+  the first match's body in place, and when none exists opens a `Doc index check` issue with the
+  `doc-index-check` label only when label creation succeeds. Exit code is 0 after a normal run,
+  clean or not; findings are issue content, never a red scheduled run.
 - **Tests:** `src/domain/__tests__/docIndexCheck.test.ts` covers the clean report, missing rows in
   both READMEs, wrong-table placement, stale rows, missing rule-named pages, audit output parsing
   and formatter output. `npm run workflows:write` keeps the workflow catalog synced;
