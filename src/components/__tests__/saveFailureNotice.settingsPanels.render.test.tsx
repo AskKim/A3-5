@@ -65,12 +65,16 @@ describe('save failure short line — settings and the import/backup/sync/diagno
 
     const line = shortLine();
     expect(line?.textContent).toContain('Not saved.');
-    // In the sticky save bar that holds "Save App Preferences", not at the top of the page.
-    const saveBar = screen
-      .getByRole('button', { name: /Save App Preferences/ })
-      .closest('.sticky');
-    expect(saveBar).not.toBeNull();
-    expect(saveBar?.contains(line as HTMLElement)).toBe(true);
+    // Near the top of Settings, above the preference form, and no sticky Save bar remains.
+    expect(screen.queryByRole('button', { name: /Save App Preferences/ })).toBeNull();
+    expect(line?.closest('.sticky.bottom-4')).toBeNull();
+    const form = document.querySelector('form');
+    expect(form).not.toBeNull();
+    expect(
+      line && form
+        ? (line.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+        : false
+    ).toBe(true);
 
     // A later save succeeding clears it (the success notice runs the same clear).
     act(() => clearSaveFailureNotice());

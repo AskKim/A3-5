@@ -19,8 +19,6 @@
  * 6. Backup, Sync, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
-import { Save } from 'lucide-react';
-
 import { AdminBuildStamp } from './AdminBuildStamp';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { SampleDataNotice } from './SampleDataNotice';
@@ -193,6 +191,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
   return (
     <div className="space-y-6">
       <AdminBuildStamp />
+      <SaveFailureNotice scope="settings" />
       <SettingsOverviewPanel {...bindings} />
 
       {/* Workspace Data: sample-data visibility and its one-click lifecycle */}
@@ -299,27 +298,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
           </div>
         </div>
 
-        {/* =========================================================================
-            Primary Submit / Save Action Bar
-           ========================================================================= */}
-        <div className="sticky bottom-4 z-20 p-4 rounded-2xl bg-[var(--workspace-surface)]/95 backdrop-blur-md border border-[var(--workspace-border)] shadow-xl flex flex-wrap items-center justify-between gap-3">
-          <div className="basis-full">
-            <SaveFailureNotice scope="settings" />
-          </div>
-          <div className="text-xs text-[var(--workspace-muted)]">
-            Changes to identity, species preferences, and units are saved to your local database.
-          </div>
-
-          <div className="flex items-center gap-3">
-            <button
-              type="submit"
-              className="min-h-[44px] px-6 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2 hover:opacity-95 shadow-xs transition-opacity"
-            >
-              <Save className="w-4 h-4" aria-hidden="true" />
-              <span>Save App Preferences</span>
-            </button>
-          </div>
-        </div>
       </form>
 
       <footer className="pt-1 text-center">
