@@ -209,13 +209,14 @@ export async function reloadFromNetwork(): Promise<boolean> {
   return false;
 }
 
-const BUILD_CHECK_TIMEOUT_MS = 8_000;
 const SHELL_CLASS =
   'flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border px-3 py-1.5 text-[11px] font-mono tabular-nums';
 const CLOCK_OFF_SENTENCE =
   'This device\'s clock is off, so this check cannot confirm the app is current.';
 const OFFLINE_SENTENCE =
   'Could not check while offline. The app is using the copy already installed. Connect to the internet and check again.';
+// NETWORK-GAIN-LOSS-1: a slow or flaky signal must not leave the stamp on `checking…` forever.
+const BUILD_CHECK_TIMEOUT_MS = 8_000;
 
 function isOfflineNow(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -258,9 +259,12 @@ export function AdminBuildStamp() {
       setCheckedJustNow(false);
     }
     let notFound = false;
-    let checkTimer: ReturnType<typeof setTimeout> | null = null;
-    const checkController = new AbortController();
-    const onExternalAbort = () => checkController.abort();
+    const timeoutController = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutTimer = timeoutController
+      ? setTimeout(() => timeoutController.abort(), BUILD_CHECK_TIMEOUT_MS)
+      : null;
+    const abortOnParent = () => timeoutController?.abort();
+    signal?.addEventListener('abort', abortOnParent);
     const settleOffline = () => {
       setClockOff(false);
       setRemoteEntry(null);
@@ -275,27 +279,11 @@ export function AdminBuildStamp() {
         settleOffline();
         return;
       }
-      // NETWORK-GAIN-LOSS-1-I: a stalled manifest must end the check with a plain answer and an
-      // enabled Check for update button, not an endless Checking… spinner.
-      signal?.addEventListener('abort', onExternalAbort);
-      checkTimer = setTimeout(() => checkController.abort(), BUILD_CHECK_TIMEOUT_MS);
-      const stalled = new Promise<never>((_resolve, reject) => {
-        checkController.signal.addEventListener('abort', () => {
-          reject(
-            signal?.aborted
-              ? new DOMException('Aborted', 'AbortError')
-              : new Error('build check timed out')
-          );
-        });
+      const response = await fetch(buildJsonCheckUrl(), {
+        method: 'GET',
+        cache: 'no-store',
+        signal: timeoutController ? timeoutController.signal : signal,
       });
-      const response = await Promise.race([
-        fetch(buildJsonCheckUrl(), {
-          method: 'GET',
-          cache: 'no-store',
-          signal: checkController.signal,
-        }),
-        stalled,
-      ]);
       if (isOfflineNow()) {
         settleOffline();
         return;
@@ -356,8 +344,8 @@ export function AdminBuildStamp() {
       setRemoteCommit(null);
       setState('could-not-check');
     } finally {
-      if (checkTimer !== null) clearTimeout(checkTimer);
-      signal?.removeEventListener('abort', onExternalAbort);
+      if (timeoutTimer !== null) clearTimeout(timeoutTimer);
+      signal?.removeEventListener('abort', abortOnParent);
       if (manual) setCheckingNow(false);
     }
   };
