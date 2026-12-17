@@ -25,67 +25,18 @@
 
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { EXTRACTION_TREES } from './lib/extraction-packages';
+import {
+  buildRehearsalVitestSource,
+  createRehearsalTempRoot,
+  REHEARSAL_VITEST_CONFIG,
+} from './lib/extractionRehearsal';
 import { ENGINE_DIR, FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 import { buildNodeCliCommand } from './lib/processCommand';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const FILES_TO_COPY = ['tsconfig.json', 'tsconfig.engine.json', 'vitest.setup.jsdom.ts'];
-const REHEARSAL_VITEST_CONFIG = 'vitest.rehearsal.config.ts';
-
-/**
- * The runner config written into the isolated copy: the repo's aliases, its `node`/`jsdom` split by
- * the per-file pragma, and no coverage floors (the copy is three trees, not the app).
- */
-const REHEARSAL_VITEST_SOURCE = `import fs from 'node:fs';
-import path from 'node:path';
-import { defineConfig } from 'vitest/config';
-
-const ROOT = import.meta.dirname;
-const JSDOM = /@vitest-environment\\s+jsdom/;
-
-function tests(dir: string, out: string[] = []): string[] {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) tests(full, out);
-    else if (/\.test\.tsx?$/.test(entry.name)) out.push(path.relative(ROOT, full).split(path.sep).join('/'));
-  }
-  return out;
-}
-
-const trees = ${JSON.stringify(EXTRACTION_TREES)};
-const all = trees.flatMap((tree) => tests(path.join(ROOT, tree)));
-const jsdom = all.filter((file) => JSDOM.test(fs.readFileSync(path.join(ROOT, file), 'utf8'))).sort();
-const node = all.filter((file) => !jsdom.includes(file)).sort();
-
-export default defineConfig({
-  resolve: {
-    alias: {
-      '@': path.resolve(ROOT, './src'),
-      '@engine': path.resolve(ROOT, '${ENGINE_DIR}'),
-      '@features': path.resolve(ROOT, '${FEATURES_DIR}'),
-      '@utils': path.resolve(ROOT, '${UTILS_DIR}'),
-    },
-  },
-  test: {
-    testTimeout: 15000,
-    projects: [
-      { extends: true, test: { name: 'node', environment: 'node', include: node } },
-      {
-        extends: true,
-        test: {
-          name: 'jsdom',
-          environment: 'jsdom',
-          include: jsdom,
-          setupFiles: [path.resolve(ROOT, './vitest.setup.jsdom.ts')],
-        },
-      },
-    ],
-  },
-});
-`;
 
 /**
  * The include list is the third copy of "what leaves": a tree added to `EXTRACTION_TREES` that the
@@ -170,7 +121,7 @@ function copyDirRecursive(srcDir: string, destDir: string): void {
   }
 }
 
-const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'engine-extraction-rehearsal-'));
+const tempRoot = createRehearsalTempRoot();
 
 try {
   for (const relDir of EXTRACTION_TREES) {
@@ -199,7 +150,15 @@ try {
   // The suite half. Same aliases and same `@vitest-environment jsdom` split as `vitest.config.ts`,
   // minus the coverage floors: this copy holds three trees, so a floor measured over the whole app
   // would be meaningless here. The runner's exit code is the verdict.
-  fs.writeFileSync(path.join(tempRoot, REHEARSAL_VITEST_CONFIG), REHEARSAL_VITEST_SOURCE);
+  fs.writeFileSync(
+    path.join(tempRoot, REHEARSAL_VITEST_CONFIG),
+    buildRehearsalVitestSource({
+      trees: EXTRACTION_TREES,
+      engineDir: ENGINE_DIR,
+      featuresDir: FEATURES_DIR,
+      utilsDir: UTILS_DIR,
+    })
+  );
   const vitest = buildNodeCliCommand(ROOT, 'vitest', 'vitest', [
     'run',
     '--config',

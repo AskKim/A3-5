@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:audit": "PEDIGREE_HIDDEN_AUDIT=1 vite build",
+    "build:audit": "tsx scripts/build-audit.ts",
     "preview": "vite preview",
     "preview:restart": "tsx scripts/preview-restart.ts",
     "pedigree:from-backup": "node --import tsx scripts/pedigree-from-backup.mjs",

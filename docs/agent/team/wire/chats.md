@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-16 23:01 CST — chats (chat: freebuff/de5c6eb6f460b4d6f3856b5c)
+
+- Did: Fixed CI-WINDOWS-GATES-3: verify:extraction now canonicalizes its temp root and uses a relative jsdom setup file, and build:audit sets PEDIGREE_HIDDEN_AUDIT in Node via scripts/build-audit.ts instead of a POSIX VAR=1 prefix; added deterministic tests in windowsGates.test.ts.
+- Ref: Run 49977755906 job 154051252632 on main dffb6a12c; verified focused tests 9/9, tsc --noEmit, and all 56 verify:gates green; landing through the Merge Train.
+- Do not repeat: Nothing from Kim before merge; after landing, rerun Build Windows Installer on the new main tip to confirm the two gates are green on windows-latest.
+- Chat: freebuff/de5c6eb6f460b4d6f3856b5c
+
 ### 2026-12-16 22:20 CST — chats (chat: freebuff/613e74ac2db9de55a52f519f)
 
 - Did: Final rerun after the plan summary refresh: npm run verify:coverage PASS, statements 93.97, branches 83.52, functions 91.85, lines 95.35, 8,420 tests passed; released claim c613e74 so rows 8-14 are free.
