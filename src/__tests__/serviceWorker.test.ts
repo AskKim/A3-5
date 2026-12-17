@@ -631,6 +631,30 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(deleted).toEqual(['workbox-precache-v2', 'workbox-runtime-x']);
   });
 
+  it('keeps the precache when a fresh-precache request arrives while offline', async () => {
+    const deleteMock = vi.fn(async () => true);
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => ['workbox-precache-v2', 'pedigree-workspace-rows']),
+      delete: deleteMock,
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    expect(port.postMessage).toHaveBeenCalledWith({
+      type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+      cleared: 0,
+      offline: true,
+    });
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
   it('serves the landing shell from the precache when the network is down', async () => {
     const { match } = stubCaches({ match: async () => new Response('landing shell') });
     vi.stubGlobal(
