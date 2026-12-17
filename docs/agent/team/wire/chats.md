@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 13:00 CST — chats (chat: freebuff/2c077bf441dd8aea6ef6f005)
+
+- Did: Added one hard owner decision row decision-offline-outbox-drain-or-stop to src/domain/humanAttentionRegister.ts (Decisions section): in the keeper build the outbox is a local change log with no reachable drain transport, so queued offline operations stay in IndexedDB after the network returns and the switch is turned off; the row asks whether the keeper gets a reachable way to drain or clear the offline outbox or the app stops queueing when no transport exists; defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 recorded and no code changed; added state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md and its README rows.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; outcome docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md (landed 2f64f5ba2); state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md; docs/README.md and docs/agent/README.md rows; KNOWLEDGE_BASE.md regenerated footprint; no other register row, app code, rule, prompt, scorecard, deploy file, budget, ceiling, verify threshold, AskKim/Pedigree, export/, import/, upload/ or old/ changed.
+- Do not repeat: Do not repeat the job 48 walk or the defect-job outcome; do not edit any other register row; next is Kim's answer on a reachable drain or clear control versus stopping queueing without a transport.
+- Chat: freebuff/2c077bf441dd8aea6ef6f005
+
 ### 2026-12-17 12:16 CST — chats (chat: freebuff/322d9227a579a1482bb63702)
 
 - Did: Bumped Gradle 8.13 to 8.14.9 across the Android wrapper distributionUrl, every CI setup-gradle pin and reusable default, verify-android, android-wrapper README and the dependabot note; AGP 8.13.2 and Kotlin stay unchanged; gradlew, gradlew.bat and gradle-wrapper.jar stay unchanged because the 8.13 wrapper launched 8.14.9 in the CodeQL gradlew builds.
