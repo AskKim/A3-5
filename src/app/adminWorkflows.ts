@@ -109,6 +109,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Safely previews (`dry_run: true` by default) and extracts an uploaded `.zip` archive into a folder (default `android-wrapper/`), then deletes the `.zip` and commits (via PR on `main`).',
   },
   {
+    file: '.github/workflows/report-failed-branches.yml',
+    name: 'Failed Branch Unmerged Report',
+    group: 'Repository ops & promotion',
+    humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
+  },
+  {
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
