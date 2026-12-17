@@ -16,6 +16,8 @@ The page names no Markdown links, paths, commands or URLs; only the title token 
 
 **Result: 5 breaks.**
 
+**Fix status:** all 5 breaks fixed in commit `c7fa81ed4` (2026-12-17); none needed a ruling.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 52 | "Reflow. Every screen at 400% and 200% zoom." | `scripts/verify-reflow-browser.ts:534-542` skips hidden modules in the shipping build and skips `calendar` through `plan.limit`; `scripts/reflow-app-routes.ts:133-139` marks `calendar` not shipped ("no door on purpose"). `npm run verify:reflow` prints 34 `flex-1` controls, 16 link-openable routes swept and 11 routes the browser sweep does not measure (`genetics, calendar, feed, crm, judge, development, prompts, suggestions, admin, hider-helper, workflows`); the browser script notes hidden deep-linkable screens are reported, not measured. | Say "every shipped keeper screen with a link or door, plus every screen with a door, at 400% and 200% zoom; hidden modules and no-door screens such as `calendar` are named and not measured." |
@@ -74,8 +76,10 @@ The page names no Markdown links, paths, commands or URLs; only the title token 
 **Basis.** Fresh `origin/main` `12ab1dc2e896c06a321529cf78f16778e718f2b6`, fetched at the start of the read.
 The landing merged fresh `origin/main` `a5230c33e` first; that merge changes no target page or named source
 page. `docs/agent/team/RECAP_TEMPLATE.md` is 89 lines (57 non-blank), last changed in `8d66ba4af` on
-2026-12-16 16:00:21 UTC. The source page, `AGENTS.md`, code and tests were left untouched; only this findings
-page and the two index rows were added.
+2026-12-16 16:00:21 UTC. The read phase left the source page untouched and added only this findings page
+and the two index rows. Fix phase starts from fresh `origin/main` `7fd570fef6ca22d7e31d8717bb3c8b62c49ce866`;
+commit `c7fa81ed4` edits only the source page, and the fix-status commit edits only this findings page.
+`AGENTS.md`, code and tests stay untouched.
 
 **Commands and probes.**
 
@@ -127,6 +131,17 @@ page and the two index rows were added.
 | 78-83 | §8 one-line rows: wire poll, evening recap/start-page recheck, chat watchers, app watchers | break 5: no cursor/poll marker, no evening recap/start-page timer, no chat/app watcher record or count |
 | 85-89 | §9 Where I was cold | no reading schedule or recall test in tree; conditional "say so" applies; note |
 
-**Checks for this findings page.** `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS; `AGENTS.md`, the source page, code and tests are untouched.
+**Checks for this findings page.** Read phase: `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS. Fix phase: `npm run audit:docs -- --check` PASS (4,623 files scanned, 70 READMEs, 0 findings), `npm run verify:agent-doc-links` PASS (3,351 links across 493 files, 216 fragments) and `git diff --check` PASS; `npm run verify:wire-index` and `verify:wire` PASS (7 files, 335 entries), `verify:ask-index` and `verify:ask` PASS (6 files, 22 entries, 2 open), `verify:wake-cards` PASS (1 card, 3 fields, jogger pointer), `verify:human-register` PASS (61 open rows, 10 hard, 51 soft) and `verify:fixtures` PASS (4 samples). `AGENTS.md`, code and tests are untouched.
 
-**Fix status.** Not a fix job; source page not edited. All 5 breaks are open for a follow-up order.
+### Fix status
+
+All 5 breaks are fixed in commit `c7fa81ed4`; none needed a ruling. The title line and the nine sections remain
+in order, with no tenth.
+
+- Break 1 (line 52) — fixed in `c7fa81ed4`: reflow now says every shipped keeper screen with a link or door at 400% and 200% zoom, and that hidden modules and no-door screens such as the calendar are named and not measured.
+- Break 2 (line 53) — fixed in `c7fa81ed4`: split into fixture labels (every import sample named in the samples README with its origin and the "not real software" sentence) and edge-case data sets (the 22 JSON test barns read by the messy-import and legacy-v4 restore tests), with separate phrases "check the fixture labels" and "run the edge cases".
+- Break 3 (lines 60-64) — fixed in `c7fa81ed4`: every "needs your hands" item is also a row in `src/domain/humanAttentionRegister.ts`, the single owner queue, with its id, path or state.
+- Break 4 (lines 73-76) — fixed in `c7fa81ed4`: section 8 uses the three wake-card fields (wire mark, next step, proof line), names the three wake ways from `CHANNEL.md` (scheduled wake every 20 minutes, event watcher, background command), says timer state, next fire and last-fired times are platform-only and not recorded in the tree, and keeps the own-card rule.
+- Break 5 (lines 80-83) — fixed in `c7fa81ed4`: dropped the unsupported wire poll marker, evening recap/start-page recheck, chat watcher and app watcher lines; replaced with wire mark, channel read timer, wake ways, and a line saying watcher counts and last-fired times are not recorded in the tree.
+
+None left open.
