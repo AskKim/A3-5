@@ -605,6 +605,8 @@ assistant embeds. Edit the page, never the primer.
 - `plans/handoff-<topic>.yaml` — an in-progress feature. Its `status:` list is the checkpoint; a
   handoff is deleted once every item and every verification check passes. Do not start new backlog
   work while one is open.
+- [`plans/claims/README.md`](./plans/claims/README.md) — the claim procedure: claim files, commands,
+  labels, quiet claims and what `verify:plans` checks.
 
 ### Release and operations
 
@@ -703,3 +705,6 @@ The layer and folder READMEs describe the code inside them:
 
 [`archive/`](./archive/) holds superseded material (AI Studio export dumps, screenshots) kept for
 history only. Nothing in the archive is build input; `npm run verify` does not read it.
+
+[`archive/README.md`](./archive/README.md) is the map of archived pages: what each one holds and the
+page that replaced it.
