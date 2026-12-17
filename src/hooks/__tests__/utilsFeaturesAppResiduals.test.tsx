@@ -234,6 +234,10 @@ describe('es2018Shims', () => {
     const legacy = { trimLeft: () => 'L', trimRight: () => 'R' };
     expect(Reflect.apply(trimStart, legacy, [])).toBe('L');
     expect(Reflect.apply(trimEnd, legacy, [])).toBe('R');
+    // A string-like object without either legacy name takes the regex path.
+    const plain = { toString: () => '\uFEFF  x  \u00A0' };
+    expect(Reflect.apply(trimStart, plain, [])).toBe('x  \u00A0');
+    expect(Reflect.apply(trimEnd, plain, [])).toBe('\uFEFF  x');
   });
 
   it('flattens arrays to the default depth, a given depth and skips holes', () => {
@@ -245,12 +249,13 @@ describe('es2018Shims', () => {
     expect(Reflect.apply(flat, [1, , 3], [])).toEqual([1, 3]);
   });
 
-  it('maps and flattens through flatMap, and refuses a non-function callback', () => {
+  it('maps and flattens through flatMap, skips holes, and refuses a non-function callback', () => {
     const host = makeLegacyHost();
     ensureEs2018Globals(host);
     const flatMap = asFn((host.Array as { prototype: Record<string, unknown> }).prototype.flatMap);
     expect(Reflect.apply(flatMap, [1, 2], [(v: number) => [v, v]])).toEqual([1, 1, 2, 2]);
     expect(Reflect.apply(flatMap, [1], [(v: number) => v + 1])).toEqual([2]);
+    expect(Reflect.apply(flatMap, [1, , 3], [(v: number) => v * 2])).toEqual([2, 6]);
     expect(() => Reflect.apply(flatMap, [1], ['nope'])).toThrow(TypeError);
   });
 
@@ -264,6 +269,7 @@ describe('es2018Shims', () => {
     expect(Reflect.apply(arrayAt, [1, 2, 3], ['x'])).toBe(1);
     expect(Reflect.apply(stringAt, 'abc', [-1])).toBe('c');
     expect(Reflect.apply(stringAt, 'abc', [9])).toBeUndefined();
+    expect(Reflect.apply(stringAt, 'abc', [Number.NaN])).toBe('a');
   });
 
   it('replaces every match, supports a replacer and refuses a non-global RegExp', () => {
@@ -272,6 +278,7 @@ describe('es2018Shims', () => {
     const replaceAll = asFn((host.String as { prototype: Record<string, unknown> }).prototype.replaceAll);
     expect(Reflect.apply(replaceAll, 'a-b-a', ['a', 'c'])).toBe('c-b-c');
     expect(Reflect.apply(replaceAll, 'ab', ['a', (m: string, i: number) => `${m}${i}`])).toBe('a0b');
+    expect(Reflect.apply(replaceAll, 'a-a', ['a', (m: string, i: number) => `${m}${i}`])).toBe('a0-a2');
     expect(Reflect.apply(replaceAll, 'ab', ['', '-'])).toBe('-a-b-');
     expect(Reflect.apply(replaceAll, 'a-a', [/a/g, 'x'])).toBe('x-x');
     expect(() => Reflect.apply(replaceAll, 'a', [/a/, 'x'])).toThrow(TypeError);
@@ -288,6 +295,26 @@ describe('es2018Shims', () => {
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(ran).toBe(true);
+  });
+
+  it('falls back to setTimeout for queueMicrotask when the host Promise has no resolve', async () => {
+    const host = makeLegacyHost();
+    delete (host.Promise as Record<string, unknown>).resolve;
+    ensureEs2018Globals(host);
+    const queueMicrotask = asFn(host.queueMicrotask);
+    let ran = false;
+    queueMicrotask(() => {
+      ran = true;
+    });
+    expect(ran).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(ran).toBe(true);
+  });
+
+  it('skips installing a shim when a host constructor has no prototype', () => {
+    const host: Record<string, unknown> = { String: {}, Array: {}, Blob: {} };
+    expect(() => ensureEs2018Globals(host)).not.toThrow();
+    expect(typeof host.queueMicrotask).toBe('function');
   });
 
   it('survives a frozen prototype and a host with no writable globalThis', () => {
@@ -343,6 +370,70 @@ describe('es2018Shims blob readers', () => {
     expect(isFileReaderSupported()).toBe(true);
     expect((await readBlobAsArrayBuffer(blob)).byteLength).toBe(6);
     expect(await readBlobAsText(blob)).toBe('reader-text');
+  });
+
+  it('treats a non-string FileReader text result as empty and falls back on a text read error or abort', async () => {
+    class NullResultReader {
+      result: ArrayBuffer | string | null = null;
+      error: Error | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+      readAsArrayBuffer() {}
+      readAsText() {
+        this.result = null;
+        this.onload?.();
+      }
+    }
+    vi.stubGlobal('FileReader', NullResultReader);
+    expect(await readBlobAsText({} as Blob)).toBe('');
+
+    class ErrorTextReader {
+      result: ArrayBuffer | string | null = null;
+      error: Error | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+      readAsArrayBuffer() {}
+      readAsText() {
+        this.onerror?.();
+      }
+    }
+    vi.stubGlobal('FileReader', ErrorTextReader);
+    class FallbackResponse {
+      async text() {
+        return 'fallback-text';
+      }
+    }
+    vi.stubGlobal('Response', FallbackResponse);
+    expect(await readBlobAsText({} as Blob)).toBe('fallback-text');
+
+    class AbortTextReader {
+      result: ArrayBuffer | string | null = null;
+      error: Error | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      onabort: (() => void) | null = null;
+      readAsArrayBuffer() {}
+      readAsText() {
+        this.onabort?.();
+      }
+    }
+    vi.stubGlobal('FileReader', AbortTextReader);
+    expect(await readBlobAsText({} as Blob)).toBe('fallback-text');
+  });
+
+  it('falls through to the structured refusal when the Response reader itself throws', async () => {
+    vi.stubGlobal('FileReader', undefined);
+    class FailingResponse {
+      async arrayBuffer(): Promise<ArrayBuffer> {
+        throw new Error('blocked');
+      }
+    }
+    vi.stubGlobal('Response', FailingResponse);
+    await expect(readBlobAsArrayBuffer({} as Blob)).rejects.toThrow(
+      'Blob binary reader is unavailable in this browser.'
+    );
   });
 
   it('falls through to Response when FileReader returns the wrong result type or fails', async () => {
