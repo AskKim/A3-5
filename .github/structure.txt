@@ -26,6 +26,7 @@ Pedigree/
 │   │   ├── ci-reusable.yml
 │   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)
 │   │   ├── cleanup-failed-branches.yml
+│   │   ├── doc-index-check.yml            <-- Daily 09:53 UTC doc index row check; reports to one rolling issue, never edits files
 │   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
 │   │   ├── export_repo_to_md.yml

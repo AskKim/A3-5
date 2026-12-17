@@ -6,7 +6,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
 - Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
 
-## Top-Level Workflows (19)
+## Top-Level Workflows (20)
 
 | Workflow | Purpose |
 | --- | --- |
@@ -15,6 +15,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/ci.yml` | Two independent jobs. `verify`: full test suite + coverage floor, all `scripts/gates.json` gates, the keeper build, mobile reflow, `schema-guard`. `build-size`: the keeper build, the chunk graph, hidden-module omission, the audit-build ceiling and both bundle directions — it has no `needs:` on `verify`, so a red gate cannot skip a size check. |
 | `workflows/ci-reusable.yml` | Modular PR/dispatch trial calling `reusable-*` (paths filter, actionlint, repo guard, build, PWA audit, APK, round-trip, license, smoke). |
 | `workflows/land-queue.yml` | Single-writer Merge Train (`queue-* -> main` via `scripts/merge-train.ts`); skips polls cleanly when unconfigured or idle. After a drain its script asks `deploy-pages.yml` to run once, which publishes the dev Pages site. |
+| `workflows/doc-index-check.yml` | Every day at 09:53 UTC (`53 9 * * *`) and manual dispatch: checks every `docs/agent/state/*.md` and `docs/agent/findings/*.md` page has its row in the `docs/agent/README.md` tables and its entry in `docs/README.md` (via `audit:docs`), no README entry is stale, and every page a rule in `docs/agent/rules/` names exists; reports to one rolling issue labelled `doc-index-check` and never edits a repository file. |
 | `workflows/cleanup-failed-branches.yml` | Every 6 hours (`17 */6 * * *`) real cleanup plus manual dispatch of `failed-*` Merge Train branches: deletes only a branch whose changes are all on current `origin/main` after a fresh fetch (`git cherry` shows no `+` lines, including patch-equivalent and merge-only branches), keeps any branch with a `+` line, a fetch or ref error, the two named branches and every other prefix, and updates one rolling issue with the kept-unmerged list. |
 | `workflows/codeql.yml` | Advanced CodeQL for `actions`, `javascript-typescript` and `java-kotlin`; the wrapper is really built with the PWA staged first, so `:app:verifyWebAssets` passes. |
 | `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
