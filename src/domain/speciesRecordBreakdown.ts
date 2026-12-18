@@ -11,8 +11,8 @@
 
 import type { WorkspaceSnapshot } from './models';
 import {
+  collectSampleManagedAnimalIds,
   isSameSpecies,
-  isSampleRecordAnimal,
   isSampleTestingId,
   pluralizeSpeciesLabel,
 } from './models/helpers';
@@ -52,9 +52,10 @@ function buildSpeciesRecordBreakdowns(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): { all: SpeciesRecordBreakdown; testing: SpeciesRecordBreakdown } {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const seedAnimalIds = new Set(
     snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a))
+      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
       .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
@@ -278,8 +279,9 @@ export function countSpeciesTestingAnimals(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a)
+    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
   ).length;
 }
 

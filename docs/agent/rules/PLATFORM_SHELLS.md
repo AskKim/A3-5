@@ -5,18 +5,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-The app has to run in a browser, inside the Android WebView shell, and in the Apple and desktop
-containers that come later. Each of those ships a different way to print, to store a backup and to
-hand a file to the user, so the code talks to one bridge contract instead of to each shell. This page
+The app has to run in a browser, inside the Android WebView shell, in the Windows Tauri desktop
+shell (`desktop-wrapper/`), and in the Apple and other desktop containers that come later. Each of
+those ships a different way to print, to store a backup and to hand a file to the user, so the code
+talks to one bridge contract instead of to each shell. This page
 is the detail behind the one-line rule in [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells); the rule itself stays in the always-loaded
 file, the names and shapes live here.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-03 · **Canonical source:** [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells).
+**Last-Edited:** 2026-12-14 · **Canonical source:** [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells).
 
-The rule — capability sniffing in `@engine/bridge/*`, never a platform or user-agent check, and no
-shell-specific import in `@features/*` or `@domain/*` — is [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells). This page holds only what
+The rule — capability sniffing in `@engine/bridge/*`, never a platform or user-agent check in
+feature code, and no shell-specific import in `@features/*` or `@domain/*` — is [`AGENTS.md` §4.1](../../../AGENTS.md#41-browser-android-webview-apple--desktop-shells). This page holds only what
 each shell offers behind that one contract.
 
 ### 1. Standard modern browsers (Chrome, Edge, Firefox, Safari)
@@ -25,22 +26,24 @@ each shell offers behind that one contract.
   the browser name.
 - Primary storage: `SQLite WASM` backed by `OPFS` when available; fallback to `IndexedDB` (`IDB`) with
   transactional safety, quota recovery, and portable export/restore.
-- File exports: use the Web Share API (`navigator.share`) when available, falling back to programmatic
-  `Blob` downloads.
+- File exports: Save actions write a `Blob` download (or the native bridge); Share actions use the Web
+  Share API (`navigator.share`) when available and fall back to a `Blob` download.
 
 ### 2. Android WebView hybrid shell (APK)
 
 - Detect the native bridge via `window.AndroidBridge` / `window.pedigreeNative`.
 - Native printing: forward styled HTML to `PrintBridge.kt` for high-resolution offscreen rendering and
   system print spooling.
-- Native backup vault: replicate encrypted/binary snapshots to native app storage
-  (`NativeBackupVault.kt`).
+- Native backup vault: mirror unencrypted backup snapshots to native app storage
+  (`NativeBackupVault.kt`), keeping the latest five.
 - Hardware back button: intercept Android system back navigation via `BackNavigationBridge.kt`.
 
 ### 3. Apple (iOS / macOS) and desktop shells (Electron / Tauri)
 
 - Provide standard bridge abstractions (`@engine/bridge/*`) that native containers implement without
-  modifying core application code.
+  modifying core application code. The Windows Tauri shell in `desktop-wrapper/` implements the
+  desktop bridge (`exportBinary`, `printDocument`, native storage, external links, OAuth); Electron
+  remains a fallback contract.
 - Adapt feature detection for desktop windowing, local filesystem permissions and native menus.
 
 ### 4. iOS storage is not a browser-storage problem

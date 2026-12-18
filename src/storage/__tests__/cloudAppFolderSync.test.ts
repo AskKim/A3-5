@@ -700,9 +700,11 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   }): {
     assign: Mock<(url: string) => void>;
     replaceState: Mock<(data: unknown, title: string, url: string) => void>;
+    pOAuth: Mock<(url: string, pendingKey: string) => Promise<boolean>>;
   } {
     const assign = vi.fn<(url: string) => void>();
     const replaceState = vi.fn<(data: unknown, title: string, url: string) => void>();
+    const pOAuth = vi.fn(async (_url: string, _pendingKey: string) => true);
     const win: Record<string, unknown> = {
       crypto: options.crypto ?? globalThis.crypto,
       location: {
@@ -712,7 +714,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
         assign,
       },
       history: { replaceState },
-      ...(options.tauri ? { __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
+      ...(options.tauri ? { __pOAuth: pOAuth, __TAURI_INTERNALS__: { invoke: vi.fn() } } : {}),
       ...(options.loopbackRedirectUri
         ? {
             __PEDIGREE_DESKTOP_CONFIG__: {
@@ -723,7 +725,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     };
     if (options.pedigreeNative) win.pedigreeNative = options.pedigreeNative;
     vi.stubGlobal('window', win);
-    return { assign, replaceState };
+    return { assign, replaceState, pOAuth };
   }
 
   beforeEach(() => {
@@ -801,7 +803,7 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   });
 
   it('uses the configured loopback redirect URI in the desktop shell', async () => {
-    const { assign } = stubWindow({
+    const { assign, pOAuth } = stubWindow({
       tauri: true,
       loopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
     });
@@ -810,18 +812,25 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
 
     const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
     expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
-    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(assign).not.toHaveBeenCalled();
+    expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
+    const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe(
       'http://127.0.0.1:45871/oauth/callback'
     );
   });
 
   it('ignores a non-loopback redirect configuration in the desktop shell', async () => {
-    const { assign } = stubWindow({ tauri: true, loopbackRedirectUri: 'https://evil.example/cb' });
+    const { assign, pOAuth } = stubWindow({
+      tauri: true,
+      loopbackRedirectUri: 'https://evil.example/cb',
+    });
 
     await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
 
-    const url = new URL(String(assign.mock.calls[0][0]));
+    expect(assign).not.toHaveBeenCalled();
+    expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
+    const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
   });
 
@@ -856,6 +865,43 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
       JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
     );
     stubWindow({ href: 'https://app.example/pedigree/?state=other&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+  });
+
+  it('ignores a native result for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
+    stubWindow({});
+    expect(
+      await consumeCloudOAuthPkceCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_1',
+      })
+    ).toEqual({ handled: false });
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    expect(
+      await consumeCloudOAuthPkceCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_1',
+      })
+    ).toEqual({ handled: false });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+  });
+
+  it('ignores a browser callback for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_1&code=auth-code' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_1&code=auth-code' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
   });

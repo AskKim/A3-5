@@ -122,25 +122,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 736 TypeScript/TSX/CSS files, 254,107 lines.
-- **Tests:** 764 test files, 214,710 lines, run by Vitest.
-- **Module split:** 736 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 655 content-specific modules.
-- **npm scripts:** 128 declared in `package.json`.
+- **Source files:** 748 TypeScript/TSX/CSS files, 258,710 lines.
+- **Tests:** 823 test files, 233,706 lines, run by Vitest.
+- **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
+- **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 306 | 106,370 |
-| `src/domain/` | 171 | 75,498 |
-| `src/storage/` | 48 | 22,233 |
-| `src/hooks/` | 69 | 18,735 |
-| `src/engine/` | 43 | 12,744 |
-| `src/app/` | 55 | 7,032 |
-| `src/utils/` | 16 | 4,533 |
+| `src/components/` | 310 | 108,469 |
+| `src/domain/` | 174 | 76,420 |
+| `src/storage/` | 48 | 22,508 |
+| `src/hooks/` | 69 | 18,769 |
+| `src/engine/` | 44 | 12,846 |
+| `src/app/` | 59 | 8,084 |
+| `src/utils/` | 16 | 4,589 |
 | `src/features/` | 22 | 2,679 |
-| `src/App.tsx/` | 1 | 1,564 |
+| `src/App.tsx/` | 1 | 1,565 |
 | `src/native/` | 1 | 1,413 |
-| `src/index.css/` | 1 | 780 |
-| `src/sw.ts/` | 1 | 413 |
+| `src/index.css/` | 1 | 790 |
+| `src/sw.ts/` | 1 | 465 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
 
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 43 | 5.8% |
-| Non-content features (`src/features/`) | 22 | 3.0% |
-| Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 171 | 23.2% |
-| App composition (`src/app/`) | 55 | 7.5% |
-| Storage adapters (`src/storage/`) | 48 | 6.5% |
+| Engine foundation (`src/engine/`) | 44 | 5.9% |
+| Non-content features (`src/features/`) | 22 | 2.9% |
+| Reusable utilities (`src/utils/`) | 16 | 2.1% |
+| Domain engines (`src/domain/`) | 174 | 23.3% |
+| App composition (`src/app/`) | 59 | 7.9% |
+| Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 69 | 9.4% |
-| UI screens (`src/components/`) | 306 | 41.6% |
+| State hooks (`src/hooks/`) | 69 | 9.2% |
+| UI screens (`src/components/`) | 310 | 41.4% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 736 | 100% |
+| **Total** | 748 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 106 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
@@ -1002,20 +1002,27 @@ first use and nothing before the first paint.
 API under a slot key, caps 150 MB/file and 300 MB total, notifies open clients and redirects to the
 import hub), precache from `self.__WB_MANIFEST` plus outdated-cache cleanup, a CacheFirst route for the
 same-origin OCR engine, and the navigation fallback with a denylist. No cross-origin request is made or
-cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `splash/**`
-(iOS launch plates the app never fetches), `ocr/**` (6.8 MiB fetched on first scan), the
-registry/rationale/ledger-prose chunks, and the prerendered screen pages (`<screen>/index.html`):
+cached: fonts are self-hosted and precached. `globIgnores` excludes install screenshots, `social-card.png`,
+`splash/**` (iOS launch plates the app never fetches), `privacy.html`, `desktop-print.html`/`.js`,
+`ocr/**` (6.8 MiB fetched on first scan), and the prerendered screen pages (`<screen>/index.html`):
 those pages are served for crawlers, which are online, so they are not precached — an offline cold
 open of a screen answers with the precached landing shell and the app resolves the route from the
-path (2026-12-11: −9 pages, −170 KiB of install). A full build precached **142 entries / 4,439 KiB**
-after the Admin and developer-console cuts and the duplicate-icon fix below.
+path (2026-12-11: −9 pages, −170 KiB of install). On 2026-12-17 (ADMIN-DEV-BULLETPROOF-1) the
+Admin cluster and `DevelopmentRouteView` were taken out of `globIgnores` under Kim's ruling, so the
+dev preview build precached **136 entries / 4,910 KiB** and the keeper build **129 entries /
+4,562 KiB** (keeper has no Admin cluster because `admin` is hidden there).
 
-**Admin is owner-only and online-only by design.** Admin is the owner's development tool, not a
-breeder screen, so it is left out of the precache and has no runtime cache either: an offline open
-fails cleanly instead of serving a restored copy. A breeder's self-rescue tools live on the
-**Developer** page linked from Settings, not in Admin. Do not add Admin to the precache or to a
-runtime cache without the owner's word. The Developer console chunk (`DevelopmentRouteView`) keeps
-a small `on-demand-chunks` cache of its own; Admin has no part in it. The six install icons were
+**Admin is owner-only, but no longer online-only (Kim ruled 2026-12-17).** Kim ruled that Admin and
+Developer must be reachable offline and after an update: "admin and dev have to be bullet proof, we
+can't do a rescue if we can't get in." The Admin cluster (`AdminScreen`, `AdminWorkflowsScreen`,
+`HideModuleHelperPage`, `SuggestionsBacklogScreen`, `PromptsDirectoryScreen`) and the Developer
+screen (`DevelopmentRouteView`) are precached in both build directions that emit them. Admin stays
+hidden from keepers through `MODULE_STATUS` (`admin` is `hidden` in the keeper build); this change
+only makes its files available offline, not visible. The Developer console keeps its
+`on-demand-chunks` runtime route as a fallback. The service-worker fresh-precache refresh never
+deletes the old precache: the old copy is the only offline copy if the device reports online but the
+network is unreachable, and the new worker fills its own precache on install (option 4 of the
+findings page). The six install icons were
 also precached twice (once by `globPatterns`, once by `includeAssets`, and the manifest icons again
 by the plugin default); a
 duplicate is not a size problem but a broken install, so `verify:chunks` now fails on any repeated
@@ -1132,7 +1139,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 56 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 57 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1174,6 +1181,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:silent-catches`
 - `npm run verify:merge-integrity`
 - `npm run verify:memory`
+- `npm run verify:hands-off`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
 - `npm run verify:ask`
@@ -1195,11 +1203,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-128 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+130 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (74)**
+**Verification gates (75)**
 
 | Script | Command |
 | --- | --- |
@@ -1258,6 +1266,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
+| `npm run verify:hands-off` | `tsx scripts/verify-hands-off.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
@@ -1329,11 +1338,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
 
-**Other (23)**
+**Other (24)**
 
 | Script | Command |
 | --- | --- |
-| `npm run build:audit` | `PEDIGREE_HIDDEN_AUDIT=1 vite build` |
+| `npm run build:audit` | `tsx scripts/build-audit.ts` |
 | `npm run preview:restart` | `tsx scripts/preview-restart.ts` |
 | `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
@@ -1350,6 +1359,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run proof:factory-reset` | `tsx scripts/proof-factory-reset-browser.ts` |
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
+| `npm run check:doc-index` | `tsx scripts/check-doc-index.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
 | `npm run ask:index` | `tsx scripts/ask-index.ts` |
 | `npm run ask:append` | `tsx scripts/ask-append.ts` |
@@ -1365,9 +1375,9 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 270 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1393,10 +1403,10 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `playwright` | `^1.65.1` | 13 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
 | `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
-| `typescript` | `^7.0.2` | 0 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
-| `vite` | `^8.4.2` | 11 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
+| `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
+| `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 5 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1567,10 +1577,12 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 108 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 110 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
+| 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 | 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
 | 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
@@ -1581,8 +1593,6 @@ usually a scar.
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
-| 2026-12-16 | `SEAM-11-2` has one owner: `herd` owns the Grand Champion number through `Animal.grandChampionNumber` (`animals.grand_champion_number`). The record shows it as identity and never hides it when `shows` or `e-legs` are off; one shared display helper and one format print it across every screen and CSV. |
-| 2026-12-16 | `SEAM-11-1` has one owner: `herd` owns the displayed leg count through `Animal.legsCount` (`animals.legs_count`). Legs stay a field on the animal, not a module. `ShowAnimalResult.legsEarned` (`shows`) and `CareLog.showLegEarned` (`e-legs`) are source records, not second owners; one documented count rule must make every screen and CSV show the same number. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

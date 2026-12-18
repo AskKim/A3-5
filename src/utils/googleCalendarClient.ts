@@ -365,11 +365,13 @@ export function shouldTrySilentGoogleCalendarAuth(): boolean {
 /** True only for a loopback IPv4 callback with an explicit port. */
 function isLoopbackOAuthRedirectUri(value: string): boolean {
   try {
-    const parsed = new URL(value);
-    if (parsed.protocol !== 'http:' || parsed.hostname !== '127.0.0.1') return false;
-    if (!parsed.port || !/^\d+$/.test(parsed.port)) return false;
-    const port = Number(parsed.port);
-    return port >= 1 && port <= 65535;
+    const url = new URL(value);
+    return (
+      url.protocol === 'http:' &&
+      url.hostname === '127.0.0.1' &&
+      /^[1-9]\d{0,4}$/.test(url.port) &&
+      Number(url.port) <= 65535
+    );
   } catch {
     // Capability probe: an unparsable configured URI is ignored and the page URI is used.
     return false;
@@ -480,7 +482,14 @@ export async function startGoogleCalendarOAuthRedirect(
     include_granted_scopes: 'true',
   });
   if (options.prompt) params.set('prompt', options.prompt);
-  window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
+  const desktopStart = (
+    window as unknown as {
+      __pOAuth?: (url: string, pendingKey: string) => Promise<boolean>;
+    }
+  ).__pOAuth;
+  if (await desktopStart?.(authUrl, GOOGLE_CALENDAR_PKCE_PENDING_SS_KEY)) return;
+  window.location.assign(authUrl);
 }
 
 export interface GoogleCalendarOAuthCallbackResult {
@@ -499,7 +508,14 @@ export interface GoogleCalendarOAuthCallbackResult {
 export async function consumeGoogleCalendarOAuthCallback(
   nativeResult?: NativeOAuthRedirectResult
 ): Promise<GoogleCalendarOAuthCallbackResult> {
-  if (typeof window === 'undefined') return { handled: false };
+  // A result whose state carries another flow's prefix (for example `cpcloud_`) belongs to that
+  // consumer; ignore it and leave this flow's pending request untouched.
+  if (
+    typeof window === 'undefined' ||
+    (nativeResult?.state && !nativeResult.state.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX))
+  ) {
+    return { handled: false };
+  }
 
   let rawPending: string | null = null;
   try {
@@ -508,8 +524,12 @@ export async function consumeGoogleCalendarOAuthCallback(
     // Deliberately silent: without session storage there is no pending redirect to finish.
     return { handled: false };
   }
+  let returnedState: string | null = (nativeResult && nativeResult.state) || null;
+  if (returnedState && !returnedState.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)) {
+    return { handled: false };
+  }
   if (!rawPending) {
-    if (nativeResult) {
+    if (returnedState) {
       return {
         handled: true,
         error: 'Google sign-in expired or was already used. Press Connect to try again.',
@@ -518,15 +538,13 @@ export async function consumeGoogleCalendarOAuthCallback(
     return { handled: false };
   }
 
-  let returnedState: string | null = null;
   let code: string | null = null;
   let oauthError: string | null = null;
   let url: URL | null = null;
   if (nativeResult) {
-    returnedState = nativeResult.state ?? null;
-    code = nativeResult.code ?? null;
+    code = nativeResult.code || null;
     if (nativeResult.outcome === 'cancelled' || nativeResult.outcome === 'error') {
-      oauthError = nativeResult.error ?? (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
+      oauthError = nativeResult.error || (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
     }
   } else {
     url = new URL(window.location.href);
@@ -570,7 +588,7 @@ export async function consumeGoogleCalendarOAuthCallback(
     return { handled: true, error: 'The saved Google sign-in request could not be read. Press Connect to try again.' };
   }
 
-  if (nativeResult?.outcome === 'error') {
+  if (nativeResult && nativeResult.outcome === 'error') {
     if (pending.prompt === 'none' && (nativeResult.error === 'interaction_required' || nativeResult.error === 'access_denied')) {
       writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
       return { handled: true, needsInteraction: true };
@@ -586,7 +604,7 @@ export async function consumeGoogleCalendarOAuthCallback(
     }
     return { handled: true, error: 'Google sign-in could not be completed. Press Connect to try again.' };
   }
-  if (nativeResult?.outcome === 'cancelled') {
+  if (nativeResult && nativeResult.outcome === 'cancelled') {
     if (pending.prompt === 'none') {
       writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
       return { handled: true, needsInteraction: true };

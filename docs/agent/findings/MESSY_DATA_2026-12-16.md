@@ -26,7 +26,7 @@ files. They can never prove that the app reads a real Evans or Everbreed export.
 [`KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md`](./KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md),
 [`IMPORT_RECEIPT_WORDS.md`](./IMPORT_RECEIPT_WORDS.md),
 [`EVANS_XPEDX_FORMAT.md`](./EVANS_XPEDX_FORMAT.md),
-[`REGRESSION_WALK_2026-12-14.md`](../REGRESSION_WALK_2026-12-14.md),
+[`audits/REGRESSION_WALK_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/REGRESSION_WALK_2026-12-14.md),
 [`walk-rows-2-and-4-at-tip-2026-12-15.md`](../state/walk-rows-2-and-4-at-tip-2026-12-15.md),
 [`calendar-date-window-2026-12-15.md`](../state/calendar-date-window-2026-12-15.md) and
 [`open-filter-and-calendar-picker-2026-12-16.md`](../state/open-filter-and-calendar-picker-2026-12-16.md).
@@ -54,7 +54,7 @@ files were re-walked on `b4c1ef55`; every screenshot linked below is from that b
 | [`blank-name.csv`](../../fixtures/import-samples/messy-2026-12-16/blank-name.csv) | Review warning: `In "blank-name.csv", 1 rows named no animal and were skipped.` Receipt: `Came in: 1 animal row from a 2-row file.` / `New animal added: 1.` / `Left out: 1 row — no animal name or ear tag, so it was skipped.` Herd: `BLANK-1` (named after its tag), Doe. | **Right data.** Tag-only row named after its tag; blank row skipped and counted. The `1 rows` wording is already recorded in `walk-rows-2-and-4-at-tip-2026-12-15.md`; not re-filed. | — (wording note already on record) |
 | [`mixed-dates.csv`](../../fixtures/import-samples/messy-2026-12-16/mixed-dates.csv) | Warning: `In "mixed-dates.csv", 2 birth dates could be day or month first and were read month first.` Herd has 3 animals. Profiles: `Date One` `12/03/2024` → `DOB Dec 3, 2024`; `Date Two` `2024-03-12` → `DOB Mar 12, 2024`; `Date Three` `3/12/24` → `DOB Mar 12, 2024`. | **Right with warning.** The ambiguous dates were read month-first and the file warning says so; no silent guess. | — |
 | [`number-as-word.csv`](../../fixtures/import-samples/messy-2026-12-16/number-as-word.csv) | Review: all 5 columns mapped, no warning. Receipt: `New animal added: 1.` Herd: `Number Sex` / `NUM-1` / `Unknown · New Zealand Red · Active`; `Bucks (0)`, `Does (0)`. | **Wrong.** The Sex cell `3` was stored as `Unknown` with no warning or refusal. | **MESSY-5** |
-| [`everbreed-shape.csv`](../../fixtures/import-samples/messy-2026-12-16/everbreed-shape.csv) | Review: `Animals & Ancestors 4`, `4 parent links`, `We matched 9 of 11 columns — map the remaining 2`, `Not imported: Rabbit ID, Date Acquired.` Receipt: `Came in: 4 animal rows from a 4-row file.` / `New animals added: 4.` / `Left out: 0 rows`. Toast says `4 new animals (0 parent links)` and `Removed 327 ... starter Rabbit records`. Herd: 4 rabbits, with Cinder and Dusk showing `2/14` known ancestors; rows read `New Zealand Red Red` (Breed `New Zealand Red` plus Variety `Red`). | **Right, with two known notes.** Four animals and their parent links landed; the two unmapped columns were named before Merge. The toast's `0 parent links` is the sample-purge net count already recorded in `REGRESSION_WALK_2026-12-14.md`; not re-filed. `New Zealand Red Red` repeats because Breed and Color both carry Red; values are faithful. | — (known note already on record) |
+| [`everbreed-shape.csv`](../../fixtures/import-samples/messy-2026-12-16/everbreed-shape.csv) | Review: `Animals & Ancestors 4`, `4 parent links`, `We matched 9 of 11 columns — map the remaining 2`, `Not imported: Rabbit ID, Date Acquired.` Receipt: `Came in: 4 animal rows from a 4-row file.` / `New animals added: 4.` / `Left out: 0 rows`. Toast says `4 new animals (0 parent links)` and `Removed 327 ... starter Rabbit records`. Herd: 4 rabbits, with Cinder and Dusk showing `2/14` known ancestors; rows read `New Zealand Red Red` (Breed `New Zealand Red` plus Variety `Red`). | **Right, with two known notes.** Four animals and their parent links landed; the two unmapped columns were named before Merge. The toast's `0 parent links` is the sample-purge net count already recorded in `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md`; not re-filed. `New Zealand Red Red` repeats because Breed and Color both carry Red; values are faithful. | — (known note already on record) |
 | [`evans-shape.XPEDX`](../../fixtures/import-samples/messy-2026-12-16/evans-shape.XPEDX) | Forced into the external importer's file input: `Skipped unsupported file(s) (evans-shape.XPEDX). Save Excel sheets as CSV; export other programs' pedigrees as CSV.` `Merge 0 Animals Into This App` is disabled; workspace stays 293 sample animals. The input's `accept` list is `.csv,.tsv,.txt,.json,.zip`, so a normal file picker does not offer `.XPEDX`. | **Refused, as expected for a reader that does not ship.** No `.XPEDX` reader exists (`EVANS_XPEDX_FORMAT.md`); no data was written. The CSV conversion advice was not tested against real Evans software and claims nothing about it. | — (refusal) |
 | [`calendar-defects.ics`](../../fixtures/import-samples/messy-2026-12-16/calendar-defects.ics) | Review with `Show every calendar entry`: `3 entries in calendar-defects.ics · 2 matched · 2 ready · 1 skipped` and `The date window left out 1 entry.` Three rows are listed: the folded all-day match `2026-12-20` (with `Adds 6 chores: ...`), the timed match `2026-12-22T14:30:00Z` (no chore line), and `Vet visit, hoof trim; Dec 20` on `2026-12-21` skipped with `This title is not a pairing, so there is nothing to save.` `Create 2 pairings` reports `Created 2 breeding records. 1 entry skipped.` Hub: `5 breedings`, `13 chores` (7 → 13). Breeding ledger: Tansy pair `Bred Dec 20, 2026 · Due Jan 20, 2027`; Ember Cross pair `Bred 2026-12-22T14:30:00Z · Due Unset`. | Mixed. **Right:** folded SUMMARY matched; escaped punctuation skipped with its reason; the all-day pair saved with due date and 6 chores. **Wrong:** two of the six VEVENTs are missing from every count (MESSY-3); the timed UTC event saved a timestamp, `Due Unset` and no chores (MESSY-4); the impossible date is called `date window left out` (MESSY-6). | **MESSY-3, MESSY-4, MESSY-6** |
 
@@ -167,7 +167,7 @@ with a plain skip reason; `matchCalendarEvents` reports it as `unparsed` with
 `skipKind: 'missing-title'`; `resolveCalendarImportPlan` uses the reason
 `This calendar entry has no title, so there is nothing to save.` The unclosed `cal-unclosed`
 entry is recovered and matched on `2026-12-24` with its 6 chores. On `calendar-defects.ics` with
-the Rabbit sample herd the review now reads
+the Rabbit sample herd the review at that build read
 `5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
 `The date window left out 1 entry.` (the impossible date, MESSY-6, unchanged), and lists all five
 in-window rows: the folded, timed and recovered unclosed pairings, the escaped-text skip, and
@@ -197,6 +197,16 @@ at the bottom named both `Skipped Vet visit, hoof trim; Dec 20 — This title is
 there is nothing to save.` and `Skipped Entry with no title — This calendar entry has no title, so
 there is nothing to save.` No page errors; the two console errors were the known preview-tunnel
 manifest 403 and Cloudflare beacon CSP lines.
+
+**Later-build note (fresh main, 2026-12-16).** The `5 entries in calendar-defects.ics · 3 matched ·
+3 ready · 2 skipped` and `The date window left out 1 entry.` figures in the fix and browser-check
+paragraphs above were recorded at commit `091aee692` / build `091aee69`, before MESSY-6 was fixed
+in `f126c708f`. On fresh main the review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, lists `2026-12-32` as a skipped row with the reason
+`This calendar entry has a date that could not be read, so there is nothing to save.`, and
+`Create 3 pairings` reports `Created 3 breeding records. 3 entries skipped.` See the MESSY-6
+section below and [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 **Fixed screenshots:**
 [`messy-3-review-counts-390.png`](../state/messy-3-calendar-entries-2026-12-16/messy-3-review-counts-390.png),
@@ -236,8 +246,17 @@ keeper loses the due date and every chore the import exists to create.
  `Copper Creek Rabbitry Ember Cross × Copper Creek Firestorm` / `Bred Dec 22, 2026 · Due Jan 22,
  2027`, and Tasks lists all six Ember Cross chores. The red-first test is
  `src/domain/__tests__/calendarImportMessy4.test.ts`; it failed on unmodified main with
- `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 is
- untouched.
+ `expected '2026-12-22T14:30:00Z' to be '2026-12-22'` and passes after the fix. MESSY-6 was
+ untouched by this fix and was later fixed in `f126c708f` (see the MESSY-6 section below).
+
+**Later-build note (fresh main, 2026-12-16).** On fresh main the same review reads
+`6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` and
+`The date window left out no entries.`, and `Create 3 pairings` reports
+`Created 3 breeding records. 3 entries skipped.` Older builds recorded
+`5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped` and
+`Created 3 breeding records. 2 entries skipped.` The timed row `2026-12-22` with six chores,
+the ledger `Bred Dec 22, 2026 · Due Jan 22, 2027`, and Hub `6 breedings` / `25 chores` match
+this fix; see [`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
 
 **Old screenshots:** [`08-calendar-defects-review-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-review-390.png),
 [`08-calendar-defects-after-create-390.png`](../state/messy-data-2026-12-16/08-calendar-defects-after-create-390.png),
@@ -332,6 +351,11 @@ Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts
 [`messy-6-skipped-list-390.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-skipped-list-390.png),
 [`messy-6-review-counts-1280.png`](../state/messy-6-impossible-calendar-date-2026-12-16/messy-6-review-counts-1280.png).
 
+**Fresh-main check (2026-12-16).** The same `6 entries in calendar-defects.ics · 3 matched · 3
+ready · 3 skipped`, `The date window left out no entries.`, `2026-12-32` skipped row and reason,
+and `Created 3 breeding records. 3 entries skipped.` were seen at 390 × 844 and 1280 × 900 in
+[`../state/messy-1-4-6-fresh-eyes-2026-12-16.md`](../state/messy-1-4-6-fresh-eyes-2026-12-16.md).
+
 ### Wording notes that are already on record (not re-filed)
 
 - `blank-name.csv` shows `1 rows named no animal and were skipped.` The grammar is already visible
@@ -339,7 +363,7 @@ Browser check on the fixed build at 390 × 844 and 1280 × 900 showed the counts
   (preview warnings, line 2). The data result (tag fallback, skip count) is right.
 - `everbreed-shape.csv` shows `4 new animals (0 parent links)` after `Removed 327 ... starter
   Rabbit records`. That net-count behaviour is already recorded in
-  [`REGRESSION_WALK_2026-12-14.md`](../REGRESSION_WALK_2026-12-14.md) under "The sample-data import
+  [`audits/REGRESSION_WALK_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/REGRESSION_WALK_2026-12-14.md) under "The sample-data import
   path counts net parent links". The four parent links did land (preview shows `4 parent links`;
   Cinder and Dusk show `2/14` known ancestors in Herd).
 - The `Everbreed` row displays `New Zealand Red Red` because the invented sample has both
@@ -442,7 +466,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
   checks aside from the new defects above.
 - [`walk-rows-2-and-4-at-tip-2026-12-15.md`](../state/walk-rows-2-and-4-at-tip-2026-12-15.md):
   already records the exact `1 rows named no animal and were skipped.` wording.
-- [`REGRESSION_WALK_2026-12-14.md`](../REGRESSION_WALK_2026-12-14.md): already records that a
+- [`audits/REGRESSION_WALK_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/REGRESSION_WALK_2026-12-14.md): already records that a
   Rabbit-sample-herd import reports `0 parent links` in the toast because
   `countPlatformImportGained` runs after the sample purge, while the imported animals carry their
   links. Our Everbreed run shows `4 parent links` in the preview and `2/14` known ancestors on
@@ -464,7 +488,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 
 - Fixtures: `npm run verify:fixtures` (PASS, 4 samples) before commit `004f0e505`.
 - This job touched only docs, fixtures and screenshots: this page, the `docs/README.md` row,
-  `docs/agent/state/IDLE_WORK.md` job 9 done line, one `bo` wire entry in
+  `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) job 9 done line, one `bo` wire entry in
   `docs/agent/team/wire/bo.md` with its generated `INDEX.md`, the fixture folder and the 28
   screenshots. No `src/` file, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list
   or `AskKim/Pedigree` file was changed.

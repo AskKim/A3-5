@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Job 5 of `docs/agent/state/IDLE_WORK.md`: every error message a keeper can reach, named with its
+Job 5 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): every error message a keeper can reach, named with its
 screen and its exact words, and marked for whether it is a plain sentence with a way out.
 
 **Tier A, look-and-record.** No app code, gate, ceiling, budget or count moved. The only files in
@@ -202,7 +202,7 @@ by giving the browser a Share API that rejects with a permission error, as a rea
   `URL.createObjectURL` throwing `Download blocked by browser policy`.
 - **Source sweep:** every remaining keeper route and `role="alert"`/error state was read in `src/`
   for exact strings. Hidden modules and admin-door-only screens were skipped using `MODULE_STATUS`
-  in `src/app/moduleHiderIds.ts`, the same rule as `docs/agent/EMPTY_STATES_2026-12-14.md`.
+  in `src/app/moduleHiderIds.ts`, the same rule as `AskKim/buffy` `audits/EMPTY_STATES_2026-12-14.md`.
 - **Scope of the count:** refusal and failure messages a keeper can read (including blocking warning
   dialogs and the one failure that shows no message at all). Pure confirmations (`Delete "X"? This
   cannot be undone.`, `Close without saving?`, `Delete Clover for good?`), empty states, success

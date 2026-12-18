@@ -99,16 +99,16 @@ check('Gradle wrapper jar is a valid archive', () => {
   }
 });
 
-check('Gradle wrapper pins 8.13', () =>
+check('Gradle wrapper pins 8.14.9', () =>
   containsIn(
     'android-wrapper/gradle/wrapper/gradle-wrapper.properties',
-    'gradle-8.13-bin.zip',
-    'the gradle-8.13-bin.zip distribution'
+    'gradle-8.14.9-bin.zip',
+    'the gradle-8.14.9-bin.zip distribution'
   )
 );
 
 check('CI pins the same Gradle version', () =>
-  containsIn('.github/workflows/build-android-apk.yml', 'gradle-version: "8.13"', 'gradle-version: "8.13"')
+  containsIn('.github/workflows/build-android-apk.yml', 'gradle-version: "8.14.9"', 'gradle-version: "8.14.9"')
 );
 
 check('Release version is aligned across manifests', () => {
@@ -286,6 +286,93 @@ check('Native bridge name matches the TypeScript contract', () => {
   const bridgeTs = read('src/native/pedigreeBridge.ts');
   if (bridgeTs === null) return 'missing src/native/pedigreeBridge.ts';
   return bridgeTs.includes(bridgeName) ? null : `src/native/pedigreeBridge.ts never references "${bridgeName}"`;
+});
+
+/**
+ * APK-SHIPPED-GOOGLE-OAUTH-CLIENT-1: every workflow that builds the web bundle for the Android
+ * wrapper (or the release web bundle that the wrapper packages) must pass the public OAuth client
+ * ID from the repository variable, never a literal value. An empty variable leaves the manual
+ * Settings field in place; a missing env line ships a bundle whose Connect button is disabled.
+ */
+const OAUTH_CLIENT_VAR = 'VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID';
+const OAUTH_CLIENT_ENV_VALUE = `\${{ vars.${OAUTH_CLIENT_VAR} }}`;
+const APK_RELEASE_WEB_BUILD_WORKFLOWS = [
+  '.github/workflows/build-android-apk.yml',
+  '.github/workflows/release.yml',
+  '.github/workflows/reusable-android-apk.yml',
+  '.github/workflows/reusable-release.yml',
+] as const;
+
+interface WorkflowStep {
+  name: string;
+  block: string;
+}
+
+/** Splits a workflow into its step entries (list items indented inside a job step list). */
+function workflowSteps(workflow: string): WorkflowStep[] {
+  const steps: WorkflowStep[] = [];
+  let current: string[] | null = null;
+  let indent = 0;
+  const flush = () => {
+    if (!current) return;
+    const block = current.join('\n');
+    const name = /^\s*-\s+name:\s*(.+?)\s*$/m.exec(current[0])?.[1] ?? 'unnamed step';
+    steps.push({ name: name.replace(/^['"]|['"]$/g, ''), block });
+    current = null;
+  };
+  for (const line of workflow.split(/\r?\n/)) {
+    const item = /^(\s*)-\s+/.exec(line);
+    if (item && item[1].length >= 4) {
+      flush();
+      current = [line];
+      indent = item[1].length;
+      continue;
+    }
+    if (!current) continue;
+    if (line.trim() === '' || line.length - line.trimStart().length > indent) {
+      current.push(line);
+    } else {
+      flush();
+    }
+  }
+  flush();
+  return steps;
+}
+
+function stripWorkflowComments(block: string): string {
+  return block
+    .split(/\r?\n/)
+    .map((line) => line.replace(/\s+#.*$/, ''))
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+}
+
+function stepRunsWebBuild(block: string): boolean {
+  const code = stripWorkflowComments(block);
+  if (/(?:npm|bun)\s+run\s+build(?:\s|$)/.test(code)) return true;
+  return code.includes('inputs.build-command') && code.includes('build_cmd');
+}
+
+check('APK and release web builds pass the Google OAuth client ID repo variable', () => {
+  for (const workflowPath of APK_RELEASE_WEB_BUILD_WORKFLOWS) {
+    const workflow = read(workflowPath);
+    if (workflow === null) return `missing ${workflowPath}`;
+    const buildSteps = workflowSteps(workflow).filter((step) => stepRunsWebBuild(step.block));
+    if (buildSteps.length === 0) return `${workflowPath} has no Vite web build step to check`;
+    for (const step of buildSteps) {
+      const valueLine = stripWorkflowComments(step.block)
+        .split(/\r?\n/)
+        .map((line) => /^\s*([A-Z0-9_]+):\s*(.+?)\s*$/.exec(line))
+        .find((match) => match?.[1] === OAUTH_CLIENT_VAR);
+      if (!valueLine) {
+        return `${workflowPath} step "${step.name}" must pass ${OAUTH_CLIENT_VAR} from the repo variable (${OAUTH_CLIENT_ENV_VALUE}), so the wrapped web build carries the client ID`;
+      }
+      if (valueLine[2] !== OAUTH_CLIENT_ENV_VALUE) {
+        return `${workflowPath} step "${step.name}" must use ${OAUTH_CLIENT_ENV_VALUE}; never hardcode a Google OAuth client ID`;
+      }
+    }
+  }
+  return null;
 });
 
 const BRIDGE_CONFORMANCE_SPEC = `${ENGINE_DIR}/bridge/__tests__/bridgeConformance.test.ts`;

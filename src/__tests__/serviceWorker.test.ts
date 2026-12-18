@@ -10,7 +10,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Behavioural suite for `src/sw.ts`. The worker has no exports and runs its whole body at import:
- * it precaches, registers four routes and adds four listeners. The harness therefore mocks the two
+ * it precaches, registers four routes and adds its fetch, message and activate listeners. The harness therefore mocks the two
  * workbox modules, builds the worker-only members of `self` (`__WB_MANIFEST`, `registration.scope`,
  * `skipWaiting`, `clients`), installs a `caches` double, and imports the module once per test with
  * `vi.resetModules()` after capturing every registered listener and route.
@@ -568,13 +568,14 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
-  it('never answers a recovery reload from the precache it called stale', async () => {
-    // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. The old precache names
-    // the file the deploy removed, so this answer must come from the origin or not at all.
+// Renumbered from NETWORK-GAIN-LOSS-1-H: main's open edge-case rows use H-N.
+  it('prefers the origin answer on a recovery reload instead of the precache it called stale', async () => {
+    // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. When the origin answers,
+    // its answer wins (including its 404); the old precache does not mask it.
     const { match } = stubCaches({
       match: async (key) => {
         const name = String(key);
-        if (name.endsWith('Settings/index.html') || name.endsWith('/index.html')) {
+        if (name.endsWith('settings/index.html') || name.endsWith('/index.html')) {
           return new Response('old precached shell');
         }
         if (name.endsWith('404.html')) return new Response('cached not-found page');
@@ -583,13 +584,11 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => {
-        throw new TypeError('offline');
-      })
+      vi.fn(async () => new Response('origin not found', { status: 404 }))
     );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
-    const url = new URL(`${SCOPE}Settings/?fresh=1700000000000`);
+    const url = new URL(`${SCOPE}settings/?fresh=1700000000000`);
 
     const response = await respondToNavigation({
       request: navigateRequest(`${url.pathname}${url.search}`),
@@ -597,23 +596,60 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     });
 
     expect(response.status).toBe(404);
-    await expect(response.text()).resolves.toBe('cached not-found page');
+    await expect(response.text()).resolves.toBe('origin not found');
     const shells = match.mock.calls.map((call) => String(call[0]));
     expect(shells.some((key) => /index\.html$/.test(key))).toBe(false);
   });
 
-  it('drops the precache when the page asks for a fresh one, and answers how much went', async () => {
-    // IMP-618 A: the stale page asks the worker to drop the caches it would answer from; the worker
-    // deletes build output only and reports how many caches went.
+  it('keeps the cached shell when a recovery reload finds no network (NETWORK-GAIN-LOSS-1-O)', async () => {
+    // Kim's Chrome on Android chain: an update is grabbed, the network is lost, and the refresh
+    // carries `?fresh=`. With the fetch dead the worker must fall back to the shell it already
+    // holds instead of answering the app with its cached 404 Page not found document.
+    const { match } = stubCaches({
+      match: async (key) => {
+        const name = String(key);
+        if (name.endsWith('settings/index.html')) return new Response('cached settings shell');
+        if (name.endsWith('404.html')) return new Response('cached not-found page');
+        return undefined;
+      },
+    });
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+    const url = new URL(`${SCOPE}settings/?fresh=1700000000000`);
+
+    const response = await respondToNavigation({
+      request: navigateRequest(`${url.pathname}${url.search}`),
+      url,
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(match).toHaveBeenCalledWith(`${SCOPE}settings/index.html`, { ignoreSearch: true });
+  });
+
+  it('keeps the precache when the page asks for a fresh one, and reports nothing deleted', async () => {
+    // ADMIN-DEV-BULLETPROOF-1 option 4: the old precache is the only offline copy until a fresh
+    // worker installs its own, so this handler never deletes caches.
     const deleted: string[] = [];
+    const keys = vi.fn(async () => ['workbox-precache-v2', 'workbox-runtime-x', 'pedigree-workspace-rows']);
     vi.stubGlobal('caches', {
-      keys: vi.fn(async () => ['workbox-precache-v2', 'workbox-runtime-x', 'pedigree-workspace-rows']),
+      keys,
       delete: vi.fn(async (key: string) => {
         deleted.push(key);
         return true;
       }),
       match: vi.fn(async () => undefined),
       open: vi.fn(),
+    });
+    const update = vi.fn(async () => undefined);
+    Object.defineProperty(self, 'registration', {
+      configurable: true,
+      value: { scope: SCOPE, update, waiting: null, installing: null, active: null },
     });
     const port = { postMessage: vi.fn() };
     const worker = await bootWorker();
@@ -625,10 +661,123 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     await vi.waitFor(() =>
       expect(port.postMessage).toHaveBeenCalledWith({
         type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
-        cleared: 2,
+        cleared: 0,
+        refreshed: false,
       })
     );
-    expect(deleted).toEqual(['workbox-precache-v2', 'workbox-runtime-x']);
+    expect(update).toHaveBeenCalledTimes(1);
+    expect(keys).not.toHaveBeenCalled();
+    expect(deleted).toEqual([]);
+  });
+
+  it('keeps the only offline copy when the fresh-worker update fails (online but unreachable)', async () => {
+    const deleted: string[] = [];
+    const keys = vi.fn(async () => ['workbox-precache-v2']);
+    vi.stubGlobal('caches', {
+      keys,
+      delete: vi.fn(async (key: string) => {
+        deleted.push(key);
+        return true;
+      }),
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const order: string[] = [];
+    const update = vi.fn(async () => {
+      order.push('update');
+      throw new TypeError('Failed to fetch');
+    });
+    Object.defineProperty(self, 'registration', {
+      configurable: true,
+      value: { scope: SCOPE, update, waiting: null, installing: null, active: null },
+    });
+    const port = {
+      postMessage: vi.fn(() => {
+        order.push('reply');
+      }),
+    };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 0,
+        refreshed: false,
+      })
+    );
+    expect(order).toEqual(['update', 'reply']);
+    expect(keys).not.toHaveBeenCalled();
+    expect(deleted).toEqual([]);
+  });
+
+  it('reports a fresh worker only after update finds one, and keeps the old precache too', async () => {
+    const deleteMock = vi.fn(async () => true);
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => ['workbox-precache-v2']),
+      delete: deleteMock,
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    const registration: {
+      scope: string;
+      waiting: { state: string } | null;
+      installing: { state: string } | null;
+      active: null;
+      update: () => Promise<void>;
+    } = {
+      scope: SCOPE,
+      waiting: null,
+      installing: null,
+      active: null,
+      update: vi.fn(async () => {
+        registration.waiting = { state: 'installed' };
+      }),
+    };
+    Object.defineProperty(self, 'registration', { configurable: true, value: registration });
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    await vi.waitFor(() =>
+      expect(port.postMessage).toHaveBeenCalledWith({
+        type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+        cleared: 0,
+        refreshed: true,
+      })
+    );
+    expect(registration.update).toHaveBeenCalledTimes(1);
+    expect(deleteMock).not.toHaveBeenCalled();
+  });
+
+  it('keeps the precache when a fresh-precache request arrives while offline', async () => {
+    const deleteMock = vi.fn(async () => true);
+    vi.stubGlobal('caches', {
+      keys: vi.fn(async () => ['workbox-precache-v2', 'pedigree-workspace-rows']),
+      delete: deleteMock,
+      match: vi.fn(async () => undefined),
+      open: vi.fn(),
+    });
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    const port = { postMessage: vi.fn() };
+    const worker = await bootWorker();
+
+    worker.listenerFor('message')(
+      { data: { type: 'PEDIGREE_REFRESH_PRECACHE' }, ports: [port] } as unknown as Event
+    );
+
+    expect(port.postMessage).toHaveBeenCalledWith({
+      type: 'PEDIGREE_REFRESH_PRECACHE_DONE',
+      cleared: 0,
+      offline: true,
+    });
+    expect(deleteMock).not.toHaveBeenCalled();
   });
 
   it('serves the landing shell from the precache when the network is down', async () => {
@@ -807,6 +956,88 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
   });
 });
 
+describe('Manual Offline Mode navigation (OFFLINE-NET-1)', () => {
+  function tellWorker(worker: WorkerBoot, on: boolean): void {
+    worker.listenerFor('message')({ data: { type: 'OFFLINE', on } } as unknown as Event);
+  }
+
+  it('serves the cached shell without the network while the switch is on', async () => {
+    const { match } = stubCaches({
+      match: async (key) =>
+        String(key).endsWith('settings/index.html')
+          ? new Response('cached settings shell')
+          : undefined,
+    });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    tellWorker(worker, true);
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/settings/');
+    const response = await respondToNavigation({
+      request,
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(match).toHaveBeenCalledWith(`${SCOPE}settings/index.html`, { ignoreSearch: true });
+  });
+
+  it('stays network-first when the switch is off', async () => {
+    stubCaches({ match: async () => new Response('cached settings shell') });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    tellWorker(worker, true);
+    tellWorker(worker, false);
+    const [, respondToNavigation] = worker.routes[0];
+
+    const request = navigateRequest('/settings/');
+    const response = await respondToNavigation({
+      request,
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('network shell');
+    expect(fetchMock).toHaveBeenCalledWith(request);
+  });
+
+  it('remembers the switch after the worker restarts', async () => {
+    const stored = new Map<string, Response>();
+    const match = vi.fn(async (key: RequestInfo | URL, query?: { cacheName?: string }) => {
+      if (query?.cacheName) return stored.get(String(key))?.clone();
+      return String(key).endsWith('settings/index.html')
+        ? new Response('cached settings shell')
+        : undefined;
+    });
+    const open = vi.fn(async () => ({
+      put: async (key: RequestInfo | URL, response: Response) => {
+        stored.set(String(key), response.clone());
+      },
+      match: async (key: RequestInfo | URL) => stored.get(String(key))?.clone(),
+    }));
+    vi.stubGlobal('caches', { match, open });
+    const fetchMock = vi.fn(async () => new Response('network shell'));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const first = await bootWorker();
+    tellWorker(first, true);
+    await vi.waitFor(() => expect(stored.size).toBe(1));
+
+    const restarted = await bootWorker();
+    const [, respondToNavigation] = restarted.routes[0];
+    const response = await respondToNavigation({
+      request: navigateRequest('/settings/'),
+      url: new URL(`${APP_ORIGIN}/settings/`),
+    });
+
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
 describe('runtime caches — the files kept out of the precache stay usable offline', () => {
   it('matches only same-origin diagnostics chunks for the first route', async () => {
     const worker = await bootWorker();
@@ -854,7 +1085,7 @@ describe('runtime caches — the files kept out of the precache stay usable offl
       '/A3-5/assets/index-a1b2c3.js',
       '/A3-5/assets/HerdScreen-a1b2c3.js',
       '/A3-5/assets/DevelopmentRouteViewHelper-a1b2c3.js',
-      // Admin is owner-only and online-only by design: no route, no cache (KB chapter 06).
+      // Admin is precached now (ADMIN-DEV-BULLETPROOF-1), so it needs no runtime route here.
       '/A3-5/assets/AdminScreen-a1b2c3.js',
       '/A3-5/assets/AdminWorkflowsScreen-a1b2c3.js',
       '/A3-5/assets/HideModuleHelperPage-a1b2c3.js',
@@ -966,13 +1197,13 @@ describe('runtime caches — the files kept out of the precache stay usable offl
 });
 
 describe('worker lifecycle messages', () => {
-  it('takes control on install so one reload picks up a deployment', async () => {
+  it('leaves a new worker waiting on install until the page asks it to take over', async () => {
     const worker = await bootWorker();
 
-    worker.listenerFor('install')({} as unknown as Event);
-
-    // Without this the new worker sits in `waiting` and the old precache keeps serving a reload.
-    expect(bootHandles.skipWaiting).toHaveBeenCalledTimes(1);
+    // A new build must wait while the page finishes any open dialog or save; taking control on
+    // install would reload the page mid-write before the update guard can run.
+    expect(() => worker.listenerFor('install')).toThrow('no "install" listener was registered');
+    expect(bootHandles.skipWaiting).not.toHaveBeenCalled();
   });
 
   it('activates a waiting worker when the page asks it to', async () => {

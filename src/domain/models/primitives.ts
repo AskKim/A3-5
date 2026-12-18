@@ -138,9 +138,9 @@ export type WeightUnit = 'lbs_oz' | 'lbs_oz_hash' | 'lbs' | 'grams' | 'kg';
 
 /** Selectable weight units with display labels. */
 export const WEIGHT_UNIT_OPTIONS: ReadonlyArray<{ value: WeightUnit; label: string; shortLabel: string }> = [
-  { value: 'lbs_oz', label: 'Pounds & Oz', shortLabel: 'lbs / oz' },
-  { value: 'lbs_oz_hash', label: 'Pounds # Oz (7#6)', shortLabel: 'lb#oz' },
-  { value: 'lbs', label: 'Decimal Pounds', shortLabel: 'lbs' },
+  { value: 'lbs_oz', label: 'Pounds & Oz', shortLabel: 'Pounds & Oz' },
+  { value: 'lbs_oz_hash', label: 'Pounds # Oz (7#6)', shortLabel: 'Pounds # Oz' },
+  { value: 'lbs', label: 'Decimal Pounds', shortLabel: 'Decimal Pounds' },
   { value: 'kg', label: 'Kilograms (Metric)', shortLabel: 'kg' },
   { value: 'grams', label: 'Grams (Metric)', shortLabel: 'g' },
 ];

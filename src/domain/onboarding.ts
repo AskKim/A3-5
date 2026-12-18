@@ -28,6 +28,7 @@
 import { hasNonTestingWorkspaceData } from './backupStatus';
 
 import {
+  collectSampleManagedAnimalIds,
   countSpeciesTestingRecords,
   isSampleSpeciesMemo,
   isSameSpecies,
@@ -69,10 +70,10 @@ function countNonSeedIds(rows: readonly { id: string }[] | undefined): number {
  * Pure: no storage access, no clock, no side effects.
  */
 export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
-  const sampleAnimalIds = new Set(
-    snapshot.animals.filter((animal) => isSampleTestingId(animal.id)).map((animal) => animal.id)
-  );
-  const sampleAnimalCount = sampleAnimalIds.size;
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  const sampleAnimalCount = snapshot.animals.filter(
+    (animal) => isSampleTestingId(animal.id) || sampleManagedIds.has(animal.id)
+  ).length;
 
   const sampleSpeciesNames = snapshot.speciesProfiles
     .filter((profile) => countSpeciesTestingRecords(snapshot, profile.name) > 0)
@@ -97,7 +98,8 @@ export function evaluateSetupState(snapshot: WorkspaceSnapshot): SetupState {
   ).length;
 
   const realRecordCount =
-    countNonSeedIds(snapshot.animals) +
+    snapshot.animals.length -
+    sampleAnimalCount +
     countNonSeedIds(snapshot.breedings) +
     countNonSeedIds(snapshot.cages) +
     countNonSeedIds(snapshot.tasks) +
@@ -151,8 +153,11 @@ export function hasCompletedSetup(settings: WorkspaceSettings): boolean {
  * this so a sample row under a species that is no longer configured is still counted and removed.
  */
 export function countSampleRecords(snapshot: WorkspaceSnapshot): number {
+  const managedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const seedAnimalIds = new Set(
-    snapshot.animals.filter((a) => isSampleTestingId(a.id)).map((a) => a.id)
+    snapshot.animals
+      .filter((a) => isSampleTestingId(a.id) || managedIds.has(a.id))
+      .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
     snapshot.breedings.filter((b) => isSampleTestingId(b.id)).map((b) => b.id)
@@ -161,8 +166,7 @@ export function countSampleRecords(snapshot: WorkspaceSnapshot): number {
     (snapshot.feedBatches ?? []).filter((f) => isSampleTestingId(f.id)).map((f) => f.id)
   );
 
-  let count = 0;
-  for (const a of snapshot.animals) if (isSampleTestingId(a.id)) count += 1;
+  let count = snapshot.animals.filter((a) => seedAnimalIds.has(a.id)).length;
   for (const p of snapshot.animalPhotos ?? []) {
     if (isSampleTestingId(p.id) || seedAnimalIds.has(p.animalId)) count += 1;
   }
@@ -221,8 +225,9 @@ export function collectSampleSpeciesNames(snapshot: WorkspaceSnapshot): string[]
   for (const sp of snapshot.speciesProfiles) {
     if (countSpeciesTestingRecords(snapshot, sp.name) > 0) push(sp.name);
   }
+  const managedIds = collectSampleManagedAnimalIds(snapshot.animals);
   for (const a of snapshot.animals) {
-    if (isSampleTestingId(a.id)) push(a.species);
+    if (isSampleTestingId(a.id) || managedIds.has(a.id)) push(a.species);
   }
   for (const b of snapshot.breedings) {
     if (isSampleTestingId(b.id)) push(b.species);

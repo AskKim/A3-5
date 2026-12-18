@@ -20,7 +20,7 @@ on:
       gradle-version:
         description: Gradle version installed by setup-gradle
         type: string
-        default: "8.13"
+        default: "8.14.9"
       java-version:
         description: JDK version
         type: string
@@ -83,6 +83,8 @@ jobs:
         env:
           INSTALL: ${{ inputs.install-command }}
           BUILD: ${{ inputs.build-command }}
+          # Public OAuth client ID; empty leaves the manual Settings field in the app.
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
         run: |
           set -euo pipefail
           read -r -a install_cmd <<< "$INSTALL"

@@ -1095,9 +1095,11 @@ describe('encrypted archive exports', () => {
 
 describe('restore refusal', () => {
   it('reports a refused JSON restore instead of claiming success', async () => {
-    const onImportJson = vi.fn(async () => {
-      throw new Error('the workspace refused this backup');
+    let refuseImport!: (error: Error) => void;
+    const importAttempt = new Promise<string[] | undefined>((_, reject) => {
+      refuseImport = reject;
     });
+    const onImportJson = vi.fn(() => importAttempt);
     renderHub({ initialSection: 'imports', onImportJson });
 
     const file = new File(['{"animals":[]}'], 'backup.json', { type: 'application/json' });
@@ -1108,14 +1110,16 @@ describe('restore refusal', () => {
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
+    // The import port's rejected promise is the write signal; the hub's sentence is read after it.
+    await waitFor(() => expect(onImportJson).toHaveBeenCalledTimes(1));
+    refuseImport(new Error('the workspace refused this backup'));
+    await expect(importAttempt).rejects.toThrow('the workspace refused this backup');
+
     // The hub says its own plain sentence for a backup that read fine and then could not be restored;
     // the thrown parser text is never shown.
-    await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain(
-        '"backup.json" could not be restored.'
-      )
-    );
-    expect(screen.getByRole('alert').textContent).not.toMatch(/refused this backup/i);
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('"backup.json" could not be restored.');
+    expect(alert.textContent).not.toMatch(/refused this backup/i);
   });
 });
 

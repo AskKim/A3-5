@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # What an assistant can do without spending agent hours
 
-**Last-Edited Timestamp:** 2026-12-14
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -14,9 +14,9 @@ in a cloud browser and read or click the page.
 - **Read the whole repo.** Every file, every branch, every commit, read and searched. A plain fetch
   needs no credentials, so `git show origin/main:path`, `git log` and `git blame` answer almost every
   question about what the tree holds and when it changed.
-- **Commit files to a branch.** The GitHub app pushes commits to the branch this chat owns. That is a
-  branch, not `main`: the Merge Train moves a branch onto `main`, and that is a landing with its own
-  command.
+- **Commit files to a branch.** The connected GitHub app pushes commits to a branch. To land, push a
+  `queue-<unix_ms>-<shortsha>` branch: the Merge Train merges only `queue-*` branches onto `main`,
+  and that is a landing with its own command.
 - **Open the preview and use it.** The server starts in the sandbox bound to `0.0.0.0`, the chat shows
   the port, and the preview panel opens the page in a cloud browser. There the assistant reads the
   screen, clicks a control, types in a field and takes a screenshot.
@@ -30,14 +30,16 @@ from the owner. Those need the Merge Train, the owner's hand, or her decision.
   Fetch `origin/main` explicitly when ancestry looks wrong; a stale tracking ref reads as "not landed"
   when the landing is fine.
 - **Write a branch:** `cloud_git` fetches, pulls and pushes commits. Commit with plain `git`, then push
-  the chat's branch. `main` refuses a direct push; `npm run land` is the only door, and its rules are in
-  [`LANDING.md`](./LANDING.md).
+  a `queue-*` branch: in a cloud chat, `cloud_git push` to `refs/heads/queue-<unix_ms>-<shortsha>` and
+  check `origin/main` by hand; where the shell has push credentials, `npm run land`. `main` refuses a
+  direct push and the Merge Train is its only writer; its rules are in [`LANDING.md`](./LANDING.md).
 - **Drive the preview:** start the server on `0.0.0.0` in the background, show the port, then open the
   page. The cloud browser reaches the chat's own preview origin and nothing else, which is why a build
   is served there rather than a hand-made page. For the click recipe, the banners that eat a click and
   the dialogs that block one, read [`BROWSER_EVIDENCE.md`](./BROWSER_EVIDENCE.md).
-- **Runner deltas:** the tool names above are Freebuff's; each runner's own page is under
-  [`docs/agent/platforms/`](../platforms/).
+- **Runner deltas:** the tool names above are Freebuff's; the platform delta pages are under
+  [`docs/agent/platforms/`](../platforms/), and Codex CLI, Devin CLI and Aider read the root rule files
+  directly and have no page there.
 - **When the hours really are gone** — no chat open at all — the page is
-  [`OFF_HOURS.md`](./OFF_HOURS.md): what still works from a plain shell, and what has to wait for a
+  `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`: what still works from a plain shell, and what has to wait for a
   window.

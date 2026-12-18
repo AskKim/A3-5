@@ -12,8 +12,8 @@ page alone.
 
 - **Which chat and plan.** The chat that owns working copy
   `freebuff/8ba98f9bc7f28e7f75061f15`. There is no `docs/plans/` file: the job came as a direct
-  request, so the request is the plan. The finding is item 6, last item ("Old-format backup
-  fixture"), in
+  request, so the request is the plan. The finding is the "Old-format backup fixture" section
+  after finding 6, in
   [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](../findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md).
 - **What was wrong.** Every checked-in fixture on `main` was current `exportWorkspaceBackupJson()`
   shape, so nothing proved the app could still open a backup made by an earlier build.
@@ -42,15 +42,16 @@ page alone.
 
 **Chat and plan.** Branch `freebuff/8ba98f9bc7f28e7f75061f15`. No `docs/plans/` file: direct request.
 Finding source:
-`docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`, finding 6, last item
-"Old-format backup fixture".
+`docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`, the "Old-format backup
+fixture" section after finding 6.
 
 **Fixture shape source.** `git tag -l` is empty; no state page under `docs/agent/state/` documents an
 older export; the samples repo `AskKim/registration-samples` is private. The shape comes from the
 restore parser history at commit `1345ef9c2` (`chore: standardize project rules and configuration`,
 `src/domain/syncAndExports.ts`), whose docstring names current v5 and legacy Kotlin demo v3/v4 JSON
-backups with `earTag` → `tattoo`, epoch millis → ISO dates, `Buck`/`Doe`, and `profile`/`speciesConfigs`
-support. That legacy handling now lives in `src/domain/workspaceBackupParsing.ts`.
+backups with `earTag` → `tattoo`, epoch millis → ISO dates and `Buck`/`Doe` with strict species
+scoping; `profile`/`speciesConfigs` support is in the parser code. That legacy handling now lives in
+`src/domain/workspaceBackupParsing.ts`.
 
 **Done.**
 
@@ -84,14 +85,15 @@ budget or keep-off list. No real keeper data, email address or key in the fixtur
 with `ENOENT` on the missing fixture path (1 failed). Green after adding the fixture: 1 test passed.
 Focused suites (`legacyV4FixtureRestore`, `importMessyFiles`, `backupVault`, `reportsPhase1`,
 `backupArchive`, `backupArchiveBranches`, `backupArchiveGuards`, `archiveInspector`,
-`schemaStampGuard`): 9 files / 92 tests passed. `npx tsc --noEmit` exit 0. `npm run build` exit 0.
+`schemaStampGuard`): 9 files / 94 tests passed. `npx tsc --noEmit` exit 0. `npm run build` exit 0.
 `npm run verify:chunks` PASS. `npm run verify:gates` PASS. `npm run audit:docs -- --check` PASS.
 
 **Branch and landing state.** Commit `1feea833a` holds the fixture, test, README update and
 hook-refreshed `KNOWLEDGE_BASE.md`; `1ce5e6098` holds this state page, the docs index row and the
-wire entry; `23dd3a401` merges `origin/main` `733f288cc` (all nine checks green on that tip) with the
-`docs/README.md` row conflict resolved keeping both rows and `npm run wire:index` rebuilt. The branch
-was queued as `queue-1797329382207-23dd3a4` and landed on `main` as merge commit `9a05a7dbd`;
-`merge-train` status: `success — Landed on main as 9a05a7d`.
+wire entry; `23dd3a401` merges `origin/main` `733f288cc` (all checks green on that tip) with the
+`docs/README.md` row conflict resolved keeping both rows and `npm run wire:index` rebuilt; `d0ac9a277`
+records the landing on this state page. The branch was queued as `queue-1797329382207-23dd3a4` and
+landed on `main` as merge commit `9a05a7dbd`; `merge-train` status: `success — Landed on main as
+9a05a7d`.
 
 **Waits on whom.** Nothing. Landed on `main` as `9a05a7dbd`.

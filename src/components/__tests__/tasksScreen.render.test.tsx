@@ -11,7 +11,7 @@
  * proves the list, the filter, the three store calls and the add form, not the styling.
  */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
 import { formatReadableDate, todayDateIso } from '../../domain/models';
@@ -25,17 +25,26 @@ import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
 
 afterEach(cleanup);
 
-function renderScreen(overrides: { tasks?: WorkspaceTask[]; snapshot?: WorkspaceSnapshot } = {}) {
+function renderScreen(
+  overrides: {
+    tasks?: WorkspaceTask[];
+    snapshot?: WorkspaceSnapshot;
+    onDeleteTask?: (taskId: string) => Promise<void> | void;
+    onSaveTask?: (draft: unknown) => Promise<boolean>;
+    onToggleTaskCompleted?: (task: WorkspaceTask) => Promise<boolean> | boolean;
+  } = {}
+) {
   const snapshot = overrides.snapshot ?? makeCompactSampleSnapshot();
   const activeData = overrides.tasks
     ? activeDataFrom(snapshot, undefined, { tasks: overrides.tasks })
     : activeDataFrom(snapshot);
+  const onDeleteTask = vi.fn(overrides.onDeleteTask ?? (() => undefined));
   const handlers = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
-    onSaveTask: vi.fn(async () => true),
-    onToggleTaskCompleted: vi.fn(),
-    onDeleteTask: vi.fn(),
+    onSaveTask: vi.fn(overrides.onSaveTask ?? (async () => true)),
+    onToggleTaskCompleted: vi.fn(overrides.onToggleTaskCompleted ?? (() => true)),
+    onDeleteTask,
   };
   render(<TasksScreen activeData={activeData} settings={makeSettings()} {...handlers} />);
   return { activeData, ...handlers };
@@ -236,6 +245,80 @@ describe('Tasks screen', () => {
     ).toBeTruthy();
   });
 
+  it('clears only open overdue tasks after a counted, named confirmation', async () => {
+    const today = todayDateIso();
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const overdueB = task({ id: 'overdue-b', title: 'Fix hutch', dueDateIso: '2020-01-02' });
+    const doneOld = task({
+      id: 'done-old',
+      title: 'Old done chore',
+      dueDateIso: '2020-01-03',
+      completed: true,
+    });
+    const dueToday = task({ id: 'due-today', title: 'Feed today', dueDateIso: today });
+    const future = task({ id: 'future', title: 'Future chore', dueDateIso: '2099-01-01' });
+    const noDate = task({ id: 'nodate', title: 'No date chore', dueDateIso: '' });
+    const { onDeleteTask } = renderScreen({
+      tasks: [overdueA, overdueB, doneOld, dueToday, future, noDate],
+    });
+
+    const clearButton = screen.getByRole('button', { name: 'Clear overdue tasks' });
+    expect(clearButton.hasAttribute('disabled')).toBe(false);
+    fireEvent.click(clearButton);
+
+    const confirm = screen.getByRole('group', { name: 'Confirm clear overdue tasks' });
+    expect(within(confirm).getByText('Clear 2 overdue (outdated) tasks? They will be deleted.')).toBeTruthy();
+    expect(within(confirm).getByText(/Order feed/)).toBeTruthy();
+    expect(within(confirm).getByText(/Fix hutch/)).toBeTruthy();
+    expect(
+      within(confirm).queryByText(/Old done chore|Feed today|Future chore|No date chore/)
+    ).toBeNull();
+
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Keep tasks' }));
+    expect(onDeleteTask).not.toHaveBeenCalled();
+    expect(screen.queryByRole('group', { name: 'Confirm clear overdue tasks' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    await screen.findByText('Cleared 2 overdue tasks.');
+    expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
+      'overdue-a',
+      'overdue-b',
+    ]);
+  });
+
+  it('waits for each overdue delete before it reports the clear, and reports a failed delete', async () => {
+    const overdueA = task({ id: 'overdue-a', title: 'Order feed', dueDateIso: '2020-01-01' });
+    const overdueB = task({ id: 'overdue-b', title: 'Fix hutch', dueDateIso: '2020-01-02' });
+    let releaseFirst: () => void = () => {};
+    const onDeleteTask = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            releaseFirst = resolve;
+          })
+      )
+      .mockRejectedValueOnce(new Error('delete failed'));
+    renderScreen({ tasks: [overdueA, overdueB], onDeleteTask });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
+    expect(onDeleteTask).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+    releaseFirst();
+    await screen.findByText('Could not clear all overdue tasks. Try again.');
+    expect(onDeleteTask).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/Cleared/)).toBeNull();
+  });
+
+  it('disables the overdue clear when nothing is overdue', () => {
+    renderScreen({ tasks: [task({ id: 'future', dueDateIso: '2099-01-01' })] });
+    expect(
+      screen.getByRole('button', { name: 'Clear overdue tasks' }).hasAttribute('disabled')
+    ).toBe(true);
+  });
+
   it('starts the next chore with no linked animal and today as its due date', async () => {
     const { onSaveTask, activeData } = renderScreen({ tasks: [] });
     const animal = activeData.activeAnimals[0]!;
@@ -262,5 +345,70 @@ describe('Tasks screen', () => {
     expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
       todayDateIso()
     );
+  });
+
+  it('keeps the row and names it when the store refuses or throws on a tick', async () => {
+    const openTask = task({ id: 'open-1', title: 'Fill water bottles' });
+    const onToggleTaskCompleted = vi
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockRejectedValueOnce(new Error('offline'));
+    renderScreen({ tasks: [openTask], onToggleTaskCompleted });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
+    expect(
+      await screen.findByText('Could not mark "Fill water bottles" done. It was not saved.')
+    ).toBeTruthy();
+    expect(onToggleTaskCompleted).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Fill water bottles')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
+    await waitFor(() => expect(onToggleTaskCompleted).toHaveBeenCalledTimes(2));
+    expect(
+      screen.getByText('Could not mark "Fill water bottles" done. It was not saved.')
+    ).toBeTruthy();
+  });
+
+  it('names a failed reopen on a completed chore', async () => {
+    const doneTask = task({ id: 'done-1', title: 'Clean nest box', completed: true });
+    renderScreen({
+      tasks: [doneTask],
+      onToggleTaskCompleted: vi.fn(async () => false),
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    fireEvent.click(screen.getByRole('button', { name: /Reopen Clean nest box/i }));
+    expect(
+      await screen.findByText('Could not reopen "Clean nest box". It was not saved.')
+    ).toBeTruthy();
+  });
+
+  it('holds a ticked chore with its Done notice until the filter changes', async () => {
+    renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
+
+    fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
+    expect(await screen.findByText('Done: Fill water bottles.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Undo Fill water bottles' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'All' }));
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Undo Fill water bottles' })).toBeNull()
+    );
+  });
+
+  it('does not send a blank chore and keeps the form open when the save is refused', async () => {
+    const onSaveTask = vi.fn(async () => false);
+    renderScreen({ tasks: [], onSaveTask });
+
+    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    const title = screen.getByLabelText('Chore title');
+    fireEvent.change(title, { target: { value: '   ' } });
+    fireEvent.submit(title.closest('form') as HTMLFormElement);
+    expect(onSaveTask).not.toHaveBeenCalled();
+
+    fireEvent.change(title, { target: { value: 'Weigh the litter' } });
+    fireEvent.submit(title.closest('form') as HTMLFormElement);
+    await waitFor(() => expect(onSaveTask).toHaveBeenCalledTimes(1));
+    expect(screen.getByLabelText('Chore title')).toBeTruthy();
+    expect((screen.getByLabelText('Chore title') as HTMLInputElement).value).toBe('Weigh the litter');
   });
 });

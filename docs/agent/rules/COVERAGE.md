@@ -23,8 +23,23 @@ This is one page made from two: the ratchet's closing record (`COVERAGE_DARK_LIN
 
 | Part | Source page | Dated | What it holds |
 | --- | --- | --- | --- |
-| Part 1 | `COVERAGE_DARK_LINES.md` | 2026-12-03 merged tip | The lines closed by tests with the test and the IMP id, and the ten lines unreachable by design with the call-site reason that makes no public caller able to take them, plus the re-measurement snippet. |
+| Part 1 | `COVERAGE_DARK_LINES.md` | 2026-12-03 merged tip | The lines closed by tests with the test and the IMP id, and the ten lines unreachable by design with the call-site reason that makes no public caller able to take them, plus the re-measurement snippet, plus the residual unreachable arms recorded by the later coverage children (2026-12-10 to 2026-12-13). |
 | Part 2 | `COVERAGE_POST_SPLIT_BASELINE.md` | measured 2026-12-10 at `1b8e1fee` and `5e853b24` | Whole-repo and both-sides-of-the-split figures, per-layer and per-folder tables, the dark-statement map, the biggest uncovered pots, the zero-statement non-targets, suite health, every closed child and its rows, the native app shard, the ratchet, the re-measurement recipe and the handoff audit. |
+
+The archived source pages live in `AskKim/buffy` under `archive/agent/`:
+`archive/agent/COVERAGE_DARK_LINES.md` and `archive/agent/COVERAGE_POST_SPLIT_BASELINE.md`.
+
+**Dated note (2026-12-17):** Line numbers in the unreachable-arm tables below are as measured at the
+tip each section names. On current `main`, `ShellModals.tsx` has five `Suspense` blocks at 123, 165,
+202, 227 and 310; `usePedigreeScreenBindings.tsx` declares `FounderAndHeritabilityPanel` at 56,
+cleans up `pendingPinchFrame` at 926 and has `if (!sl) continue` at 1036; `HerdScreen.tsx` has
+`lazyNamedRoute` declarations at 135-151 and cancelled guards at 458, 514, 562 and 626;
+`pedigreeImportEngine.ts` has the guards at 614 and 891; `SpeciesDashboardScreen.tsx` has the guards
+at 367, 647 and 649. `src/components/routes/` now has 29 files (index, types, 27 route modules) and
+27 routes; `routeTable.test.tsx` explicitly mounts six routes (`hider-helper`, `suggestions`,
+`prompts`, `calendar`, `e-legs`, `tasks`) and its heading sweep renders all 27, so the other 21
+descriptors are not explicitly mounted. The counts in the 2026-12-03, 2026-12-10 and 2026-12-11
+rows stay as the records of those dates.
 
 **Where the two disagree:** Part 1 states its dark-line counts at the 2026-12-03 merged tip ("statement counts from the full 457-file run") and says `src/storage/pwaUpdateManager.ts` and `src/components/PWAInstallButton.tsx` now measure 100% of statements. Part 2 measures the tree on 2026-12-10 over 502 test files. The 2026-12-10 figures are the newer reading and are the one to quote for a percentage; the 2026-12-03 rows stay because each names the test, the line numbers and the IMP id that closed it, which no later page repeats.
 
@@ -57,12 +72,16 @@ Re-measure the list itself with:
 ```bash
 npx vitest run --coverage --coverage.reporter=json --coverage.reportsDirectory=/tmp/cov
 node -e 'const m=require("/tmp/cov/coverage-final.json");
-for (const f of ["src/domain/geneticsEngine.ts"]) {
+for (const f of ["src/domain/genetics/alleleInference.ts", "src/domain/genetics/genotypeParsing.ts", "src/domain/genetics/pairingSimulation.ts", "src/domain/genetics/speciesSpecs.ts"]) {
   const x=m[Object.keys(m).find(k=>k.endsWith(f))];
   console.log(f, Object.entries(x.s).filter(([,n])=>n===0)
     .map(([i])=>x.statementMap[i].start.line).sort((a,b)=>a-b).join(","));
 }'
 ```
+
+**Dated note (2026-12-17):** `src/domain/geneticsEngine.ts` is now a 52-line re-export facade
+(60 lines at the 2026-12-10 measurement). The logic moved to `src/domain/genetics/` in `e8d842fbf`
+(2026-12-05) and was slimmed in `d429f39ae` (2026-12-13). The rows below are the 2026-12-03 record.
 
 #### Closed by tests (previously dark)
 
@@ -153,14 +172,32 @@ statements in those files are backlog, not listed here.
 | `src/hooks/useWorkspaceStore.ts` | 481, `window.location.search` in the history effect | Startup hydration clears the query string before that effect's first run, so it always reads empty. |
 | `src/hooks/useWorkspaceStore.ts` | 580-584, `stepBack` on a one-entry non-home stack | The history fixtures always keep a previous entry to go back to. |
 | `src/hooks/useWorkspaceStore.ts` | 1032-1051, the feed-tag auto-purge timer | It waits 2.5 s for a visible document before it runs; the purge it calls has its own suite. |
-| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 194-195, 486-487, 492, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
-| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 566, the `continue` in `removeAllSampleData` | `collectSampleSpeciesNames` lists only a species that holds testing records, so the purge never comes back empty. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 216-217, 528-529, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
 | `src/hooks/workspaceStore/useBreeding.ts` | branches only: the Google Calendar queue arms and the personal-message plurals | The queue arm needs the hidden `ics-calendar` module route forced on, which this harness cannot do honestly; the plurals need a message count the UI cannot set. |
 | `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | Reached since 2026-12-11 by `backupTransfersResiduals.test.ts`: a 14.6 MB notes fixture takes the re-encode arm and a 16 MB one takes the refusal, so this row is no longer dark. Kept as the record that the arm is honest. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 191, the writable-calendar list success arm | No suite reaches the connect flow with a resolved calendar list; every one stops at the token or the failure answer. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`, and the suite renders in jsdom. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
+
+##### Residual arms in row M3 H1 (2026-12-18)
+
+Found by row M3 H1 of `workorder-coverage-repo-sweep-3` (`useWorkspaceStoreRefusals.test.ts`). The
+memory-monitor interval formerly listed at line 208 is now covered: the suite installs a stub
+`performance.memory` and runs the interval callback low then high, and it also hides the global to
+cover line 223's missing-host return. What remains dark in `src/hooks/useWorkspaceStore.ts`:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 197, the default no-op `reloadFromAdapterSilentlyRef` | `useSnapshotReload` overwrites the ref during the first render before any user action can queue a mutation, so the initial async no-op is never called. |
+| `src/hooks/useWorkspaceStore.ts` | 314, the default no-op `scheduleBackgroundCloudSyncRef` | `useBackupRestoreSlice` replaces the ref during render before any save can call `recordOutboxOps`, so the initial `() => {}` never runs. |
+| `src/hooks/useWorkspaceStore.ts` | 503, `typeof window === 'undefined'` return in `addressBarHrefFor` | The hook and its suite run in jsdom, where `window` always exists; hiding `window` would break React itself. |
+| `src/hooks/useWorkspaceStore.ts` | 1087, `if (!currentSnapshot) return` in the feed auto-purge effect | The effect returns unless `hasSnapshotReady` is true and `hasSnapshotReady` is `Boolean(snapshot)`; `snapshotRef.current` is assigned that same snapshot every render, so the ref is never null at this guard. |
+| `src/hooks/useWorkspaceStore.ts` | 1101, `if (feedAutoPurgeRanRef.current) return` inside the 2.5 s timer | The ref is set true only inside this callback and the effect cleanup clears the timer on every re-run and unmount, so no second live timer can see it true. |
+| `src/hooks/useWorkspaceStore.ts` | 1242, 1417, the null-`adapterRef` arms of `loadFreshSnapshot` and `engineName` | `adapterRef.current` is filled in the first render (from options or the default factory) and never cleared, so the fallback arm is unreachable. |
+
+The remaining one-armed history branches (393, 530, 544, 558, 563, 593, 597, 618, 703, 1093) are
+ordinary backlog, not unreachable guards.
 
 ##### Residual arms in the third store-hooks child
 
@@ -227,6 +264,8 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 | `src/components/SpeciesDashboardScreen.tsx` | 735, the "Assign Anyway" guard | The button renders only while a capacity confirmation is pending. |
 | `src/components/SpeciesHubBlocks.tsx` | 888, `return null` for an unknown block id | `orderedBlockIds` yields only ids an editor knows, so no other id reaches the block switch. |
 | `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
+| `src/storage/localSyncFolderHandles.ts` | 171, `if (settled) return` inside the 7 s sync IndexedDB open timer; 255, `if (closed) return` in `withSyncIdb`'s `safeClose`; 719, the no-handle return in `queryHandleReadWritePermission` | Every settle path of `openSyncIdb` clears its timer (`finishReject:184`, `onsuccess:231`, both catches), so the timer callback never sees `settled`; `safeClose` has one caller in one `finally`, so it cannot run twice; all callers of `queryHandleReadWritePermission` (`getPersistedBackupSyncStatus`, `pushBackupPayloadToSyncFolder`, `resumePersistedDirectorySyncIfGranted`) check `record.handle` before the call. Covered by `localSyncFolderHandlesInternals.test.ts` and `localSyncFolderHandlesArms.test.ts` (S6b, 2026-12-17). |
+| `src/storage/vetDocsFolder.ts` | 502, `if (entry.kind !== 'directory') return null` in `asSubdirectoryHandle`; 524-525, the `entries.length >= maxEntries` guard at the top of `visit` | The only caller of `asSubdirectoryHandle` (line 540) runs inside `if (handle.kind === 'directory')`, so the non-directory arm cannot fire; and the loop-head cap check (530-533) breaks before any recursive `visit` call once the list is full, so a recursive call always enters with `entries.length < maxEntries` (the initial call starts at 0 against a minimum cap of 1). The rest of the row's statements and branch arms are covered by `vetDocsFolderInternals.test.ts`, `vetDocsFolderBranches.test.ts`, `vetDocsFolder.test.ts` and `vetDocsFolderArms.test.ts` (S8b, 2026-12-18). |
 | `src/components/routes/*.tsx` | every `render` arm outside the three mounted routes (e.g. `herd.tsx` 23-44, `pedigree.tsx` 23-53) | Each arm only calls `lazyNamedRoute(() => import('../Screen'))`, so entering it in jsdom pulls that screen's chunk and its store. `routeTable.test.tsx` mounts three routes and checks the three maps for all twenty-seven; C3 (2026-12-11) left the rest as loaders rather than mounting every screen. |
 
 ##### Residual arms in the second repo-wide child's storage and engine rows
@@ -238,9 +277,10 @@ no honest caller can take them.
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
 | `src/engine/primitives/qrCodec.ts` | 109-134, the hand-written UTF-8 encoder inside `encodeUtf8Bytes` | It runs only on a runtime with no `TextEncoder`. Every browser this app supports, and Node in the suite, has one, so a test that removed it would be testing the removal, not the encoder. |
-| `src/storage/crashLogStore.ts` | 704-712, the diagnostics IndexedDB `blocked` and 6 s timeout answers | They need a second tab holding the upgrade open, or a browser that never answers; a stub IndexedDB would prove the stub, not the crash log. The open-error and transaction-abort paths are covered. |
+| `src/storage/crashLogStore.ts` | 712-713, the `IndexedDB unavailable` rejection inside `openLogsIdbNamed`; 717, `if (settled) return` inside the 6 s open timer | All four callers of `openLogsIdb()` (`persistEntryToIdb:785`, `pruneExpiredDiagnosticLogs:852`, `listDiagnosticLogs:912`, `clearAllDiagnosticLogs:1000`) check `getSafeIndexedDb()` immediately before the call, so the inner guard needs the browser global to flip between two synchronous reads. Every settle path clears the open timer (`onblocked:747`, `onsuccess:760`, `onerror:769`, `catch:777`, upgrade error:739), so it never fires after the open settled. The blocked, timeout, late-success, late-blocked and late-error arms are covered by `crashLogStoreInternals.test.ts` and `crashLogStoreArms.test.ts` (S5b, 2026-12-17). |
 | `src/storage/webSqliteAdapter.ts` | 889, the `if (!this.db) return` guard at the top of `streamSalvageStoreBatches` | The generator is called from one place, the migration-failure rescue, which runs only while `this.db` is open. A test could set `db` to null by hand, but that proves the setter, not the salvage stream. |
 | `src/storage/storageProtection.ts` | 291-295, `req.onblocked` on the rolling-backup IndexedDB open; 299-303, the `onsuccess` that closes a request whose timeout already settled | Both need a second tab holding the upgrade open (`blocked`), or a timer that fires before the open answers (the late `onsuccess`). fake-indexeddb answers at once, so a test would prove the fake, not the backup open. |
+| `src/storage/cloudAppFolderSync.ts` | 83, the `if (set.has(fileName)) return` in `rememberSeenRemoteChunkName`; 264, the `if (newOpIds.length === 0) return state` in `appendUploadedOpIds`; 614, the `typeof window === 'undefined'` return in `isAndroidWrapperHost`; 763, the duplicate `state` prefix return in `consumeCloudOAuthPkceCallback` | 83: the download loop checks `seenNames.has(file.name)` before it calls `rememberSeenRemoteChunkName`, and the upload path passes a freshly generated chunk name the provider echoes, so the set can hold the name only if a provider renames an upload to an already-seen chunk name. 264: both callers pass a non-empty list — `collectedRemoteOps` is guarded by `length > 0`, and `planIncrementalCloudDeltaChunks` emits chunks only for pending operations. 614: `isAndroidWrapperHost` has one caller (`resolveCloudOAuthRedirectUri` line 651) after the `typeof window === 'undefined'` return at line 650. 763: the entry guard at line 740 already returns `{ handled: false }` for any `nativeResult.state` without the `cpcloud_` prefix, and `state` is otherwise null. Covered by `cloudAppFolderSyncRefusals.test.ts` (S7c, 2026-12-18); the remaining 20 branch arms are ordinary backlog. |
 
 Re-measured 2026-12-12 over the whole storage and engine suites (110 files, 1349 tests):
 `src/storage/webSqliteAdapter.ts` 95.46% lines, `src/storage/storageProtection.ts` 95.13%,
@@ -266,9 +306,15 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/domain/importers/pedigreeOcrLayoutAndPreview.ts` | 767, `if (!inc) continue` in the conflict loop | The same shape as line 785 above, in the OCR preview builder. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 641, the `|| existingSnapshot.animals.find(...)` fallback in the photo loop | A photo is queued only for an animal this run resolved, and every resolved animal is in `animalsById`; the fallback would need a queue entry written by hand. |
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 642, `if (!ownerAnimal \|\| queuedList.length === 0) continue` | Both halves are impossible for the reason above: the queue is written only with a resolved id and a first entry. |
-| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 789 of `pedigreeImportCore.ts`. |
+| `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 891 of `pedigreeImportEngine.ts`. |
 | `src/domain/backupVaultMerge.ts` | 409, the collision branch that renames a packed photo path | The path always ends in the photo's own index (`01`, `02`, ...), and indices are unique inside one archive, so two photos can never compute the same path. |
 | `src/domain/reportGenerators/reports/birthCalendarReports.ts` | 109, `if (b.ultrasoundResult === 'Negative' && !hasScan) return false` | `hasScan` is true whenever `ultrasoundResult` is set, so a Negative result always has a scan and the guard can never fire. It is a leftover second guard over the same test at line 108. |
+| `src/hooks/workspaceStore/useBreeding.ts` | 260, the `?? 1` fallback arm on `kit._rev` in `updateBreedingOutcomeAction` | Every kit in `allKits` comes from `planLitterKitRecords` or `planLitterStillbornRecords`; both planners set `_rev: 1` for a new kit and `_rev: kitRev` (the numeric result of `nextEntityRev`) for an updated one, so `kit._rev` is always a number. All other branch arms are covered by `src/hooks/__tests__/breeding.test.ts` (H2, 2026-12-18). |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 337, the default `isMounted: () => boolean = () => true` callback in private `runDeferredStartupProbes` | `runDeferredStartupProbes` is not exported and its only caller, the hook, always passes its own `isMounted` function, so the default arrow is never invoked. Covered and measured by `startupHydrationArms.test.ts` (M3 H3, 2026-12-18), which leaves only this statement and its default-arg arm dark. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 464, `if (bootStartedRef.current) return;` | The effect has an empty dependency list, so React runs it once per mount and the cleanup sets `bootStartedRef.current = false` before any remount; no public path starts the effect twice without a cleanup. The single-boot test pins one boot per mount, and `startupHydrationArms.test.ts` covers the rest of the hook. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 513, right arm of `loaded.speciesProfiles \|\| []` | The adapter and the rolling-backup loader both require `speciesProfiles` to be an array, and `evaluateSetupState` dereferences it unconditionally; a snapshot with a missing list cannot pass a valid workspace contract, so this defensive fallback is unreachable through an honest snapshot. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 549 and 556-558, the `typeof window === 'undefined'` arms for `window.location.search` and `window.location.pathname` | The hook mounts inside React in a browser or jsdom, where `window` always exists; removing it would remove the DOM that `renderHook` needs, so the no-window arm is unreachable and the app never runs this effect without a window. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 574, the final `?? null` in `(pathHintName ?? deepTarget.route?.trim() ?? null)` | `parseAppDeepLinkParams` always returns `route` as a string (empty when absent), so `deepTarget.route?.trim()` is never nullish; the final null fallback is defensive only. |
 
 ##### Why these are kept rather than deleted
 
@@ -373,9 +419,10 @@ collapsing average.
 | `src/domain/syncOutbox/` | 3 | 99.0% | 74.6% | 100% | 3 |
 | `src/domain/syncAndExports/` | 1 | 100% | 79.4% | 100% | 0 |
 
-The per-file target lists, ordered by dark statements, live in
-`docs/plans/handoff-coverage-post-split.yaml` under `targets:` — one block per child area, each
-with the full path and the statement/branch/function numbers.
+The per-file target lists, ordered by dark statements, were in
+`docs/plans/handoff-coverage-post-split.yaml` under `targets:` at `e9745a18^` — one block per child
+area, each with the full path and the statement/branch/function numbers. The file was removed with
+the plan in `e9745a18`.
 
 ##### What the fresh-eyes audit corrected
 
@@ -401,8 +448,9 @@ with the full path and the statement/branch/function numbers.
    (`id`, `label`); the dark remainder is the `lazyNamedRoute` wrapper and the `render`
    callbacks. A table-driven metadata suite plus a render of three representative descriptors is
    the honest gain; a loader whose body is only `import()` is unreachable by design.
-6. **`geneticsEngine.ts` is a facade.** It is a 60-line re-export module with 0 statements, so
-   its logic is measured under `src/domain/genetics/` (98.7% statements) and is not a target.
+6. **`geneticsEngine.ts` is a facade.** It is a 52-line re-export module (60 lines at the
+   2026-12-10 measurement) with 0 statements, so its logic is measured under
+   `src/domain/genetics/` (98.7% statements) and is not a target.
 
 Unaffected by the audit: the whole-repo, per-layer, per-folder and hotspot figures all
 reproduced exactly on the second run.
@@ -565,7 +613,7 @@ of statement headroom, so no ratchet was part of this child.
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
 moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
-`COVERAGE_POST_SPLIT_BASELINE.md` under the second store-hooks child. The rest of `src/hooks` was
+`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks` was
 framed as the successor `workorder-coverage-store-hooks-3`, not scope here. Re-measured on
 2026-12-11 at `3fb45bc9` before that child was written: 51 files still hold a dark statement, 308
 dark in total (not the eleven files guessed here), so the child groups them into eight rows.
@@ -648,7 +696,7 @@ headroom, so no ratchet was part of this child.
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 82 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
 idle maintenance, task/calendar and shell effects), whose suite took the cheap and honest arms first;
-the arms that no honest caller can take are recorded in `COVERAGE_POST_SPLIT_BASELINE.md` under the
+the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 third store-hooks child.
 
 #### The second repo-wide sweep child, closed 2026-12-11
@@ -721,7 +769,7 @@ Per-file pairs (statements / branches / functions, then dark statements):
 | `domain/importers/pedigreeOcrLayoutAndPreview.ts` | 91.89 / 71.53 / 100.00 | 92.12 / 71.88 / 100.00 | 34 -> 33 |
 | `domain/importers/herdBossRunState.ts` | 84.97 / 73.15 / 73.08 | 88.08 / 81.48 / 76.92 | 29 -> 23 |
 | `domain/importers/herdBossSecondaryAndPhotos.ts` | 89.41 / 63.06 / 77.78 | 91.95 / 70.27 / 77.78 | 25 -> 19 |
-| `domain/importers/evansPedigreeImporter.ts` | 90.13 / 76.00 / 81.82 | 90.13 / 76.00 / 81.82 | 23 -> 23 |
+| `domain/importers/evansPedigreeImporter.ts` (historical; removed in `2782073b4`) | 90.13 / 76.00 / 81.82 | 90.13 / 76.00 / 81.82 | 23 -> 23 |
 | `domain/importers/herdBossTables.ts` | 86.71 / 67.09 / 100.00 | 98.27 / 79.75 / 100.00 | 23 -> 3 |
 | `domain/importers/pedigreeOcrParser.ts` | 88.14 / 77.08 / 100.00 | 94.33 / 81.77 / 100.00 | 23 -> 11 |
 
@@ -801,7 +849,7 @@ tests). Across the child and the five extensions the repo went from 3,720 dark s
 | `components/settings-sync/CalendarSection.tsx` | 76.19 / 55.56 / 74.19 | 76.19 / 55.56 / 74.19 | 10 -> 10 |
 | `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 85.33 / 95.35 | 98.28 / 85.33 / 95.35 | 4 -> 4 |
 
-The arms still dark in these two rows are all recorded in `COVERAGE_POST_SPLIT_BASELINE.md`: the jsdom
+The arms still dark in these two rows are all recorded in `docs/agent/COVERAGE_DARK_LINES.md`: the jsdom
 `TouchList` handlers, the unreferenced lazy founder-panel thunk, the centered-zoom branch whose callers
 all need a live viewport, the pinch-frame cancel that needs a touch event, the unreachable photo-slot
 lookup, and the UI-disabled guards in the development and species screens. The importer parse effect that
@@ -969,7 +1017,7 @@ statements fell from 4,574 to 3,720. Every area floor still holds with more head
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 3,521 dark statements still left outside the boot-locked `src/App.tsx`, `src/main.tsx` and
-`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `COVERAGE_POST_SPLIT_BASELINE.md` under the
+`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
 repo-wide sweep child.
 
 #### The storage child, closed 2026-12-10
@@ -1068,7 +1116,7 @@ constructed; the chunk reload's `beforeunload` arms in `lazyRoute.tsx` need a pa
 rest of `src/app`, `src/native` and `src/utils` (moduleHiderIds, moduleSharedCode, the reminders port,
 webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the successor child
 `handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
-`COVERAGE_POST_SPLIT_BASELINE.md` as unreachable by design.
+`docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
 
 #### The scripts child, closed 2026-12-10
 
@@ -1093,7 +1141,7 @@ remaining dark lines in `module-cycles.ts` are the Windows path-separator replac
 runner cannot take. The CLI entry points under `scripts/*.ts` are not measured on purpose: each is a
 gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
 would run its side effects during the test. Each one is written down in
-`COVERAGE_POST_SPLIT_BASELINE.md`.
+`docs/agent/COVERAGE_DARK_LINES.md`.
 
 #### The third components child, closed 2026-12-10
 
@@ -1124,7 +1172,7 @@ Eight new suites ran 106 tests, all green: `herdOverlays`, `animalProfileView`, 
 assertion was weakened or deleted, and no threshold, exclude or include list moved. The components
 floors (84/75/77/84) already hold the gain, so no ratchet is part of this child.
 
-Dark paths that stay, with their reasons in `COVERAGE_POST_SPLIT_BASELINE.md`, are the arms no
+Dark paths that stay, with their reasons in `docs/agent/COVERAGE_DARK_LINES.md`, are the arms no
 honest caller can take. The remaining dark arms in these eight files are ordinary backlog for the
 next components child, not recorded as unreachable.
 
@@ -1138,8 +1186,9 @@ workspace.
 `src/native/` had no shard of its own: the bridge tests ran only inside the whole-suite run, and the
 release-freshness contract that gates the Android build sat in `src/domain/__tests__`, the pool
 `coverage:scripts` runs for the scorecard's own tooling. The two have different owners, so
-`preflightReleaseSweepFreshness` moved to `src/native/releaseSweepFreshness.test.ts` and `native`
-became a coverage area like the others:
+`src/domain/__tests__/preflightReleaseSweepFreshness.test.ts` moved to
+`src/native/releaseSweepFreshness.test.ts` in `37ea2cd1e`, and `native` became a coverage area like
+the others:
 
 ```bash
 npm run coverage:native     # COVERAGE_AREA=native; include src/native/**/*.{ts,tsx}, no floor
@@ -1266,7 +1315,7 @@ Nine suites ran 106 tests, all green: the new `routeTable`, `animalEditorGenetic
 threshold, exclude or include list moved. The components floor (84/75/77/84) already holds the gain,
 so no ratchet was part of this child.
 
-Dark paths that stay, each with its reason in `COVERAGE_POST_SPLIT_BASELINE.md`: the 22 route
+Dark paths that stay, each with its reason in `docs/agent/COVERAGE_DARK_LINES.md`: the 22 route
 descriptors the table suite does not mount, because mounting one loads its screen chunk, and every
 loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellModals`, because a
 stubbed import resolves before the fallback paints; and the negative-weight arm in

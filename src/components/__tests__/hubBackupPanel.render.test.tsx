@@ -39,6 +39,18 @@ describe('HubBackupPanel', () => {
     expect(button(/Verified Pre-Upgrade Snapshot/)).toBeTruthy();
   });
 
+  it('offers a checkbox to leave sample animals and sample data out of backups', () => {
+    const { container } = renderHub({ section: 'backup' });
+    const toggle = container.querySelector(
+      '[id$="-backup-exclude-sample"]'
+    ) as HTMLInputElement;
+    expect(toggle).toBeTruthy();
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(toggle);
+    expect(toggle.checked).toBe(true);
+    expect(screen.getByText(/Leave sample animals and sample data out of backups/)).toBeTruthy();
+  });
+
   it('reveals the backup passphrase only when backup encryption is on', () => {
     const { container } = renderHub({ section: 'backup' });
     expect(container.querySelector('[id$="-backup-passphrase"]')).toBeNull();

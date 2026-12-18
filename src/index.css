@@ -271,6 +271,16 @@ label:has(> input[type='checkbox']) {
   min-height: 24px;
 }
 
+/*
+ * First run owns the whole screen. The shell nav links and the Settings button stay on dead doors
+ * while Getting Started holds every route (the gate on every route is unchanged), so they hide
+ * while the wizard is on the page and come back when setup finishes.
+ */
+body:has([data-g]) nav,
+body:has([data-g]) [aria-label='Settings'] {
+  display: none;
+}
+
 @media (forced-colors: active) {
   :focus-visible {
     outline: 2px solid Highlight;

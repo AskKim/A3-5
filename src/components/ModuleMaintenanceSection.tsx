@@ -31,7 +31,7 @@
  */
 
 import { useCallback, useMemo, useState } from 'react';
-import { ClipboardCopy, ScanEye } from 'lucide-react';
+import { Copy, Eye } from 'lucide-react';
 import {
   clearSandboxModuleOverrides,
   CONTENT_MODULE_IDS,
@@ -216,7 +216,7 @@ export function ModuleMaintenanceSection() {
               onChange={(event) => setBadgesEnabled(event.target.checked)}
               className="h-4 w-4 accent-[var(--workspace-sage)]"
             />
-            <ScanEye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+            <Eye className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
             <span>Show Module Badges</span>
           </label>
           <label className="inline-flex items-center gap-2 text-xs font-semibold text-[var(--workspace-ink)]">
@@ -374,7 +374,7 @@ export function ModuleMaintenanceSection() {
             onClick={handleCopy}
             className="min-h-[36px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
           >
-            <ClipboardCopy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>{copyState === 'copied' ? 'Copied' : 'Copy MODULE_STATUS'}</span>
           </button>
         </div>

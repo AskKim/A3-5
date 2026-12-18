@@ -26,6 +26,9 @@ This page is two source pages kept whole, so no fact was lost in the merge. Each
 | A | `SWEEP_ALREADY_RULED_OUT.md` | Last-Edited 2026-12-05; each row carries the tip and the date it was measured on | The campaign handoff: the project, the verified state at its tip, every landed fix, every ruled-out surface with its check, the retired items, the rescans, the open leads and the next entry points. |
 | B | `FULL_SWEEP_PHASES.md` | Measured 2026-12-03 on `fe71eb90`; Android run `47536229256` on 2026-12-05 | The no-root setup for the browser and YAML rows, the Phase 2 repo and Git inventory table, and the Phase 3 agent-environment table. |
 
+The archived source pages live in `AskKim/buffy` under `archive/agent/`: `SWEEP_ALREADY_RULED_OUT.md`
+and `FULL_SWEEP_PHASES.md`.
+
 Where the two pages touch, no number disagrees: Part A carries the gate and suite figures for its own tip, and Part B carries the environment recipe and the inventory prompts, not a second set of the same figures. One pointer crossed between them — Part B's Phase 2 note says to read `SWEEP_ALREADY_RULED_OUT.md` before Phase 1 on the storage layer; that page is Part A below, and the pointer in this page opens that part directly. Each part keeps its own SPDX lines inline with its body; the pair at the top of this page covers the merged page.
 
 Contents:
@@ -99,7 +102,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 36 chained gates and every one is green |
+| Types and invariant gates | `npm run verify:gates` | PASS — `verify:sweep-parity` counts 59 chained gates and every one is green |
 | Full suite under the coverage floors | `npm run verify:coverage` | PASS — 475 test files, 4,600 tests green under the unchanged floors, measured on the tree this landing carries: 89.04% statements (46,224/51,908), 77.32% branches (38,760/50,127), 83.9% functions (9,089/10,833), 90.9% lines (42,798/47,078). A landing that adds a file moves them; re-run rather than reuse the row |
 | Production build | `npm run build` | PASS — `dist/` written, then deleted after the build-only checks |
 | Chunk graph | `npm run verify:chunks` (after `build`) | PASS — 121 chunks, 688 static edges, 0 cycles, largest code chunk 371 KiB, precache 152 entries / 5,592 KiB, boot 32 chunks / 1,291 KiB, every bundle budget held |
@@ -107,7 +110,7 @@ that tree in the same cycle. A later tip invalidates the numbers, not the comman
 | Improvement registry | — | RETIRED 2026-12-04 — the registry, `IMPROVEMENTS.md` and `verify:improvements` were deleted; `npm run verify:decisions` is the ledger gate now, and rows below that name the old gate record the tip they were taken |
 | Entry claims | — | RETIRED 2026-12-04 — the entry/claim pair went with the improvement registry; `npm run verify:inventory` is the surviving file-catalog gate (262 files) |
 | Prompt text | `npm run preflight:lint` | RETIRED 2026-12-04 — `promptRegistry`, `PROMPT_CHANGES.md` and `verify:prompts` were deleted; prompt text is hand-authored under `prompts/**` and the launcher's step lists render from the manifest |
-| Plans | `npm run verify:plans` | PASS — 7 open plan files, 0 live claims, 1 quiet claim, each hold reconciled with its claim |
+| Plans | `npm run verify:plans` | PASS — 18 open plan files, 0 live claims, 1 quiet claim, each hold reconciled with its claim |
 
 ```bash
 npm run verify    # gates, then the full suite under the floors
@@ -146,7 +149,7 @@ set — `verify:gates`, `build`, `verify:chunks`, `verify:hidden-omission` — w
 | IMP-589 | CSV import reads a lone dot triplet as a decimal (`1.234` was 1234) and refuses a file that ends inside a quoted field instead of importing the rest of the line as one cell; the engine weight parser reads a grouping comma (`1,234 lbs` was 454 g). | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts` |
 | IMP-588 | Date arithmetic refuses a non-finite day offset: `addDaysIso` returned the literal string `NaN-NaN-NaN`, which passed every `if (!iso)` guard and was stored as a real due date; it now answers `''`, the same "no date" a missing base date gets. | `src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts` |
 | IMP-591 | A task whose due date is impossible (`2026-13-01`, `2026-02-30`) exported `DTSTART:20261301` / `DTSTART:20260230` — a value no calendar client can parse, so the event was dropped on import while the export reported success. The three emitters now gate on `isRealIsoCalendarDate`, which keeps the `YYYY-MM-DD` shape and confirms the day exists. | `src/domain/__tests__/calendarImpossibleDueDate.test.ts` |
-| IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` and `docs/HUMAN_ACK.md` are now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge, and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the five commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
+| IMP-600 | A merge rebuilt four of the six derived documents, and the pre-push check rebuilt all six inside a throwaway worktree — so `verify:knowledge-base` and `verify:human-ack` passed on a tree no commit carried, and `main`'s tip was red for the next chat (twice in one morning). `KNOWLEDGE_BASE.md` is now part of `scripts/post-git-merge.sh` and staged with the commit that carries the merge (`HUMAN_ACK.md` was retired on 2026-12-09), and `scripts/pre-merge-check.ts` refuses the commits being landed when their own renders are stale, naming the four commands that fix them. | `src/domain/__tests__/postGitMergeHook.test.ts` |
 | IMP-590 | A cloud 403 whose body merely contained the word "space" ("Workspace not found", "namespace not found") was classified as a storage-quota failure, which pauses automated sync and schedules pruning of older cloud backups; the hint is now `storage space` / `out of space`. A peer wire payload declaring a protocol kind this app does not speak is refused instead of applied as if it were v1, and a mistyped pairing code reports the pairing-code message instead of `Unexpected token …`. | `src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts`, `src/domain/__tests__/p2pWireKindAndTokenErrors.test.ts` |
 | IMP-612 | Saving a species calendar code another species owns keeps the code it had: the writer refuses a taken code instead of deleting the old entry and dropping the new one. The registry row was restored in this landing after a stale-base landing deleted it. | `src/domain/__tests__/calendarImportSettings.test.ts` |
 
@@ -154,7 +157,7 @@ Each witness asserts the fixed behaviour through the real exported function, so 
 turns it red; the landing cycle ran it red first and green after. IMP-600's witness drives the real
 merge hook in a throwaway repository instead, because its failure mode lived in a shell script. `src/storage/localSyncChannels.ts`
 (583), `src/engine/primitives/genericSync.ts` (584 and the wire-kind/parse guard of 590),
-`src/domain/dataHealthCheck.ts` (586), `src/domain/models.ts` (588, one guard in `addDaysIso`),
+`src/domain/dataHealthCheck.ts` (586), `src/domain/models/helpers.ts` (588, one guard in `addDaysIso`),
 `src/domain/cloudAppFolderSync.ts` and `src/domain/p2pSyncProtocol.ts` (590) and
 `src/domain/calendarExport.ts` (591, one date predicate in front of three emitters) are the only
 production files those fixes touched.
@@ -175,7 +178,7 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | IDB connection tracking (`src/engine/storage/browserProbes.ts`) | Reviewed `trackActiveIdbConnection`, `closeTrackedDb`, `trackActiveIdbTransaction` | Every teardown path untracks *and* closes; no connection is left in `activeIdbConnections` after close |
 | Entity writers vs a lightweight-hydrated row | Read the preview guards in `upsertAnimalPhotoRow`, `upsertFeedBatchRow`, `upsertLedgerEntryRow` | All three refill a blanked column from the stored row; only those three tables carry an image the snapshot can blank |
 | Photo readers | Ran the sanitisation probe for `animal_photos` readers | Previews are sanitised on read; nothing to change |
-| Plan rows point at code | Parsed every `- [STATUS] <first field> \| …` row across `docs/plans/*.yaml`, split at `and`/`+` and at a `:line` anchor, then checked each path against the tree | 65 rows in 7 open plan files; 51 carry a path-like first field, 14 are prose (a command, a goal, a milestone); every path resolves except two, and both are files their own row says it creates (`scripts/verify-zero-coverage.ts`, `src/engine/storage/sqliteOpfsVfsAdapter.ts`) — no stale anchor |
+| Plan rows point at code | Parsed every `- [STATUS] <first field> \| …` row across `docs/plans/*.yaml`, split at `and`/`+` and at a `:line` anchor, then checked each path against the tree | 65 rows in the open plan files at this tip; 51 carry a path-like first field, 14 are prose (a command, a goal, a milestone); every path resolves except two, and both are files their own row says it creates (`scripts/verify-zero-coverage.ts`, `src/engine/storage/sqliteOpfsVfsAdapter.ts`) — no stale anchor |
 | CSV cell escaping (`escapeCsvCell`) | Exported cells holding a comma, a double quote, LF, CRLF, a lone quote, an empty string and leading/trailing spaces, then parsed them back with a strict RFC 4180 parser | Every cell round-trips exactly; quoting and quote-doubling follow the format the module's header claims |
 | `shiftMonthKey` (`src/domain/breedingCalendar.ts`) | Grid of four years × twelve months × deltas −25…+25 against independent `year * 12 + month` arithmetic | Zero mismatches, including the negative deltas that break a naive `%` implementation |
 | `computeGregorianEasterDateIso` (`src/domain/breedingCalendar.ts`) | Years 1583–2200 against the Meeus/Jones/Butcher computus, plus a UTC day-of-week check | Zero mismatches and every result is a Sunday |
@@ -212,10 +215,10 @@ here only so the registry count reads correctly — it is not this campaign's fi
 | Cloud persisted state and settings clamps (`normalizeCloudSyncPersistedState`, `normalizeCloudSyncSettings`) | Drove the guards with real payloads: 2,510 op ids plus a blank and two padded duplicates, a non-object state, and `storageTightThresholdPercent: 150` with `provider: 'not-a-provider'` | The list comes back as 2,500 ids (`op-10` … `op-2509`), de-duplicated and without the blank; a non-object state returns the version-1 default; the threshold clamps to 98 and the unknown provider falls back to `google_drive` |
 | The verifiers themselves (`verify:merge-integrity`, `verify:improvements`, `verify:entries`) | Pointed each at a deliberately broken input, then restored the file and ran it again | All three failed with a named cause and exit 1: a `mustExist` path that is not in the tree (`restored path is missing from the tree: src/domain/__tests__/thisFileDoesNotExist.ts`), one edited ledger line (`1 freshness drift(s) between IMPROVEMENTS.md and src/domain/improvementRegistry.ts`), a deleted claim (`imp-586.ts has no claim`) and a mismatched claim token (`imp-588.ts does not carry the token of claims/IMP-588.json`); each returned PASS on the restored tree |
 
-| Derived-document render set (`scripts/post-git-merge.sh` vs the gates that compare renders) | Enumerated every writer in `package.json` and `scripts/` that emits a committed document (`registry-entries`, `regen-ledgers`, `list-modules`, `verify-inventory`, `knowledge-base`, `human-ack`, `hidden-payload-manifest`, `changelog-modules`) and matched each against the merge path and the gate that reads it | **Defect, landed as IMP-600.** Two gate-checked renders — `KNOWLEDGE_BASE.md` (`verify:knowledge-base`) and `docs/HUMAN_ACK.md` (`verify:human-ack`) — were rebuilt by no merge, so any merge landed the pre-merge copy; the tip was red twice on the knowledge base in one morning. The payloads manifest is written at build time from `MODULE_BUILD_PAYLOADS` and is not merge-derived; the changelog needs a human sentence in `moduleChangelog.ts`, which no render can invent |
-| The masking half of the same pipeline (`pre-merge-check.ts --merged`) | Put an unrendered `KNOWLEDGE_BASE.md` in a commit and ran the check: it printed `PASS verify:knowledge-base`, because its render pass had rebuilt the file inside the throwaway worktree | **Defect, landed as IMP-600.** The check now rebuilds and judges the tree at `HEAD` and exits 1 with `the commits being landed carry stale renders: KNOWLEDGE_BASE.md`, printing the five commands. The merged-tree verdict was tried first and rejected on measurement: `origin/main` advanced 5–11 commits during a single check, so it failed every push for a render the pusher cannot commit |
+| Derived-document render set (`scripts/post-git-merge.sh` vs the gates that compare renders) | Enumerated every writer in `package.json` and `scripts/` that emits a committed document (`registry-entries`, `regen-ledgers`, `list-modules`, `verify-inventory`, `knowledge-base`, `human-ack`, `hidden-payload-manifest`, `changelog-modules`) and matched each against the merge path and the gate that reads it | **Defect, landed as IMP-600.** Two gate-checked renders — `KNOWLEDGE_BASE.md` (`verify:knowledge-base`) and `HUMAN_ACK.md` (retired on 2026-12-09; `verify:human-ack`) — were rebuilt by no merge, so any merge landed the pre-merge copy; the tip was red twice on the knowledge base in one morning. The payloads manifest is written at build time from `MODULE_BUILD_PAYLOADS` and is not merge-derived; the changelog needs a human sentence in `moduleChangelog.ts`, which no render can invent |
+| The masking half of the same pipeline (`pre-merge-check.ts --merged`) | Put an unrendered `KNOWLEDGE_BASE.md` in a commit and ran the check: it printed `PASS verify:knowledge-base`, because its render pass had rebuilt the file inside the throwaway worktree | **Defect, landed as IMP-600.** The check now rebuilds and judges the tree at `HEAD` and exits 1 with `the commits being landed carry stale renders: KNOWLEDGE_BASE.md`, printing the four commands. The merged-tree verdict was tried first and rejected on measurement: `origin/main` advanced 5–11 commits during a single check, so it failed every push for a render the pusher cannot commit |
 | `verify:knowledge-base` teeth (mutation probe) | Appended one junk line to `KNOWLEDGE_BASE.md`, ran the gate, restored the file and ran it again | The gate failed naming the file and its fix (`KNOWLEDGE_BASE.md is out of date with the code … Run npm run knowledge:write`), and passed on the restored tree — the gate was sound, the pipeline around it was not |
-| `verify:merge-integrity`'s whole-tree verdict | Two merges this cycle: one whose tree was byte-identical to its second parent (a render commit of mine that origin had already reproduced exactly) reported `replaced its whole tree … discarding 23 file(s)`; a later landing merge genuinely reverted `scripts/post-git-merge.sh` to a four-render list, and the history leg did not name it | The false positive was fixed upstream while this cycle ran (`19b0e22f fix(merge-integrity): count only real whole-tree losses`), so the tree-identity arm is closed by that commit; the real revert is why both renders now live in the merge path — a lost render heals at the next merge instead of landing as a regression |
+| `verify:merge-integrity`'s whole-tree verdict | Two merges this cycle: one whose tree was byte-identical to its second parent (a render commit of mine that origin had already reproduced exactly) reported `replaced its whole tree … discarding 23 file(s)`; a later landing merge genuinely reverted `scripts/post-git-merge.sh` to a four-render list, and the history leg did not name it | The false positive was fixed upstream while this cycle ran (`19b0e22f fix(merge-integrity): count only real whole-tree losses`), so the tree-identity arm is closed by that commit; the real revert is why the derived-document render now lives in the merge path — a lost render heals at the next merge instead of landing as a regression |
 | The Freebuff runner's git surface (environment, not code) | `node -v` → 24.22.1 against `.nvmrc` 26 (2026-12-03); a plain `git push` → `fatal: could not read Username for 'https://github.com'`; after a rejected hosted push, the worktree gitdir held `MERGE_HEAD`/`AUTO_MERGE` and `MM` worktree copies of files the merge had already staged | The Node gap was a `verify:sweep-hygiene` WARN, not a red gate, and CI then installed 26.x (the declared major moved to 24 on 2026-12-04 and to 22 on 2026-12-05, so a native Node 24 Freebuff runner needs Node 22 on `PATH` from `$HOME/.local` for CI-major parity). Hosted pushes go through the authenticated `cloud_git` path only; a rejected one is recovered with `rm -f <gitdir>/{MERGE_HEAD,AUTO_MERGE,MERGE_MSG,MERGE_MODE}`, `git update-index -q --refresh`, `git reset --hard HEAD`, then a fresh merge — never by pushing the half-merged tree |
 
 ##### The `hiddenAuditBuild` episode: retired, then restored by `main`
@@ -700,8 +703,8 @@ the exported function rather than reading it.
   `npx vitest run src/domain/__tests__/exportersRegistry.test.ts` and the widths check described in
   the row — the strict RFC 4180 splitter is the instrument, not a hand count.
 - **Agenda rows still accept an impossible date** — `buildMultiSpeciesAgenda` in
-  `src/domain/calendarExport.ts` keeps the shape-only check at its two `continue` guards (around
-  lines 707 and 736). It sorts and labels rows rather than emitting a calendar value, so the effect
+  `src/domain/calendarExport.ts` keeps the shape-only check at its two `continue` guards (lines
+  829 and 864). It sorts and labels rows rather than emitting a calendar value, so the effect
   is a row dated `2026-13-01` in the agenda, not an unreadable event; widening `isRealIsoCalendarDate`
   into the agenda is a display decision for the owner rather than a defect fix, and it is listed here
   so the asymmetry is not mistaken for an oversight.
@@ -709,7 +712,7 @@ the exported function rather than reading it.
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
 - **Other chats' plans** — `docs/plans/*.yaml` holds the open work other chats own or have released:
-  `npm run verify:plans` reads 7 plan files, 0 live claims and 1 quiet claim at this tip. The live queue,
+  `npm run verify:plans` reads 18 plan files, 0 live claims and 1 quiet claim at this tip. The live queue,
   with each plan's holder and acceptance, is `docs/agent/state/REMAINING_WORK.md`; read that rather
   than guessing from this page, and never take a live claim.
 
@@ -718,7 +721,7 @@ the exported function rather than reading it.
 ```bash
 npm run verify:decisions      # every settled choice is still one valid row (the improvement registry is retired)
 npm run verify:inventory      # every catalogued file is still listed (the entry/claim pair is retired)
-npm run verify:gates          # no gate regressed while a row was re-worded (36 chained gates)
+npm run verify:gates          # no gate regressed while a row was re-worded (59 chained gates)
 npx vitest run src/domain/__tests__/addDaysIsoNonFiniteOffset.test.ts \
   src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts \
   src/domain/__tests__/cloudHttpQuotaHintNarrowing.test.ts \
@@ -734,9 +737,14 @@ npx vitest run src/storage/__tests__/lightweightSnapshotThumbnailCap.test.ts \
   src/domain/__tests__/sameEntityOrderTransitive.test.ts
 ```
 
-Every path this page names resolves on the landing tip with one deliberate exception the page itself
-marks as absent: `src/engine/storage/sqliteOpfsVfsAdapter.ts`, a V4 plan's own creation target. Check
-a new row's paths with `test -e <path>` before landing it, and treat any other miss as a stale row.
+Every current path this page names resolves on the landing tip, apart from the retired or archive-only
+paths the page itself marks: `IMPROVEMENTS.md`, `HUMAN_ACK.md`, `PROMPT_CHANGES.md`,
+`src/domain/improvementRegistry.ts`, `src/domain/improvements/entries/imp-612.ts`,
+`src/domain/improvements/prose/imp-612.ts`, `src/domain/improvements/rationales.ts`,
+`SWEEP_ALREADY_RULED_OUT.md` and `FULL_SWEEP_PHASES.md` (the last two live in `AskKim/buffy` under
+`archive/agent/`), and `src/engine/storage/sqliteOpfsVfsAdapter.ts`, a V4 plan's own creation target.
+Check a new row's paths with `test -e <path>` before landing it, and treat any other miss as a stale
+row.
 
 ##### A merge can strip a record — check the objects, not the worktree
 
@@ -750,33 +758,21 @@ git show origin/main:src/storage/sqliteSnapshotReaders.ts | grep -c 'CASE WHEN (
 git show origin/main:src/storage/localSyncChannels.ts | grep -c lastIssuedLogicalCounter             # 3
 git show origin/main:src/engine/primitives/genericSync.ts | grep -c revisionKey                      # 3
 git show origin/main:src/domain/dataHealthCheck.ts | grep -c 'Number(a.sortOrder)'                  # 1
-git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-57[5689]'        # 4
-git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-58[34]'          # 2
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-57[5689]#'                 # 8
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-58[34]#'                   # 4
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-586#'                     # 2
-git show origin/main:src/domain/models.ts | grep -c "if (!Number.isFinite(daysOffset)) return '';"        # 1
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-588#'                     # 2
+git show origin/main:src/domain/models/helpers.ts | grep -c "if (!Number.isFinite(daysOffset)) return '';"  # 1
 git show origin/main:src/features/csv-importer/csvParser.ts | grep -c 'ends inside a quoted field'     # 1
 git show origin/main:src/engine/codecs/archiveAndCsvUtils.ts | grep -c 'ends inside a quoted field'    # 1
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-589#'                     # 4
 git show origin/main:src/domain/cloudAppFolderSync.ts | grep -c "includes('storage space')"         # 1
 git show origin/main:src/domain/cloudAppFolderSync.ts | grep -c "includes('space')"                # 0
 git show origin/main:src/engine/primitives/genericSync.ts | grep -c 'options.deltaKinds.includes'  # 1
 git show origin/main:src/domain/p2pSyncProtocol.ts | grep -c 'deltaKinds: \[PEDIGREE_P2P_DELTA_KIND\]'  # 1
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-590#'                     # 5
 git show origin/main:src/domain/calendarExport.ts | grep -c 'function isRealIsoCalendarDate'        # 1
 git show origin/main:src/domain/calendarExport.ts | grep -c 'isRealIsoCalendarDate(t.dueDateIso)'    # 1
-git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -cE 'imp-59[01]'         # 2
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-591#'                     # 2
-git show origin/main:scripts/post-git-merge.sh | grep -c 'knowledge:write'                          # 1
-git show origin/main:scripts/post-git-merge.sh | grep -c 'human-ack.mjs'                             # 1
+git show origin/main:scripts/post-git-merge.sh | grep -c 'knowledge:write'                          # 3
 git show origin/main:scripts/pre-merge-check.ts | grep -c 'function staleRenders'                    # 1
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-600#'                     # 2
-git ls-tree --name-only origin/main src/domain/improvements/entries/ | grep -c 'imp-612'           # 1
-git ls-tree --name-only origin/main src/domain/improvements/prose/ | grep -c 'imp-612'             # 1
-git show origin/main:src/domain/improvements/rationales.ts | grep -cE 'IMP-612#'                     # 2
 ```
+
+The improvement-registry entries and rationales this block once checked are retired (2026-12-04), so
+their tripwire commands are gone; the ledger note below stands.
 
 **A landing merge can also revert this page itself.** At `5149762e` on 2026-12-03 `origin/main`'s copy
 of this page read 551 improvements across 758 files with no IMP-588 row, although `db332210` had landed
@@ -787,7 +783,7 @@ by `--ours`/`--theirs` alone. The same merge left three of IMP-564's rationale k
 `src/app/*` invariants a sibling commit had renamed away; pruned here, since the replacement
 invariants carry their own keys.
 
-Restore a stripped record from the commit that landed it
+A stripped record was restored from the commit that landed it
 (`git checkout <landing-commit> -- src/domain/improvements/entries/<id>.ts src/domain/improvements/prose/<id>.ts`)
 rather than re-deriving its text. The ledger and its `npm run regen:entries` script are gone from
 this tree: nothing rebuilds a record today, so the text comes from the commit and nowhere else.
@@ -871,7 +867,7 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 | Android / Kotlin | Latest `build-android-apk.yml` conclusion via `gh run list --workflow=build-android-apk.yml -L 1` (last completed `success`: run `47536229256` on `2026-12-05`), plus `npm run verify:android` for `android-wrapper/**/*.kt` wrapper parity |
 
 Before starting Phase 1 on the storage layer, read
-[`SWEEP_ALREADY_RULED_OUT.md`](./SWEEP_RULED_OUT_AND_PHASES.md#part-a): it names the surfaces a previous sweep
+[Part A of this page](./SWEEP_RULED_OUT_AND_PHASES.md#part-a): it names the surfaces a previous sweep
 already checked by running code, with the result and the tip it was measured on, so the same clean
 surface is not re-derived. Add a row whenever a check rules one out.
 

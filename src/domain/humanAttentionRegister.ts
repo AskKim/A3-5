@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-16';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-17';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -331,15 +331,15 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'decision-install-budget-room',
         title: 'Say what room a new feature gets in the install budget',
         summary:
-          'The install budget is exactly on its ceiling with no slack: `main` measures 4,439 KiB against a 4,439 KiB ceiling, so any new feature is blocked at the door. The import summary queued as W3 needs 2,947 B for its own chunk and cannot land. Moving the Admin documents out of the Admin chunk frees 0 KiB, because `globIgnores` leaves the Admin screens out of the precache: that cluster is about 208 KiB the install budget never counts.',
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
         action:
           'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
         doneWhen:
           'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
         tier: 'hard',
         evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4439' },
-          { path: 'vite.config.ts', contains: "'assets/AdminScreen-*'" },
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
+          { path: 'docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
       {
@@ -808,6 +808,95 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-misc-staging-folders',
+        title: 'Say whether to delete or archive the five old staging folders',
+        summary:
+          'The public `AskKim/staging` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
+        action:
+          'Say whether to delete the five folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
+        doneWhen: 'The five folders are deleted or archived in `AskKim/buffy` as you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-17 docs-move inventory.',
+        evidence: [
+          {
+            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            contains: 'all UNCLEAR: staging shelf rule does not cover it',
+          },
+          {
+            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            contains: 'an archive in `AskKim/buffy`',
+          },
+        ],
+      },
+      {
+        id: 'decision-backup-branches-and-screenshot-rule',
+        title: 'Say whether to keep or delete the two A3-5 backup branches',
+        summary:
+          'Two backup branches wait on your call: `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
+        action:
+          'Say keep or delete for `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. No agent deletes either branch until you choose.',
+        doneWhen: 'Each backup branch is kept or deleted as you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-17 register reconciliation.',
+        evidence: [
+          {
+            path: 'docs/agent/rules/NIGHTLY_UPKEEP.md',
+            contains: '`backup/nightly-upkeep-state`',
+          },
+          {
+            path: 'docs/agent/state/screenshot-cleanup-2026-12-16.md',
+            contains: '`backup/screenshots-before-cleanup-2026-12-16`',
+          },
+          {
+            path: 'scripts/nightly-upkeep.ts',
+            contains: 'Protected paths are never touched: `export/`, `import/`, `upload/`, `old/`',
+          },
+        ],
+      },
+      {
+        id: 'decision-offline-outbox-drain-or-stop',
+        title: 'Decide what the keeper build does with the offline outbox',
+        summary:
+          'In the keeper build the outbox is a local change log, not an automatic send queue: p2p-sync and cloud-sync are hidden and the Sync panel is stubbed out, so no drain transport is reachable and Cloud App-Folder Sync stays disabled by default. Queued offline operations stay in IndexedDB pedigree_sync_v1.sync_outbox after the network returns and the switch is turned off.',
+        action:
+          'Kim’s leaning: the keeper should get settings rather than a hard stop, possibly more than one: one to turn the outbox on or off, and one to see and clear it, each with good description text in keeper words. Default to pruning entries after 30 days, which the keeper can change, because of memory, with a line that older devices have less room. Give two gentle timed notices when offline a long while, and a third by situation if storage pressure or failed saves appear; all are easy to dismiss and never block, and the third offers fixes and encourages a real backup. The warning must say it is not data loss yet. A purge keeps the phone’s data, but the keeper needs a fresh cloud backup next time. The phone must track how likely stale data is to overwrite current data. This area needs aggressive testing from many angles. The defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 are recorded and no code changed.',
+        doneWhen:
+          'The leaning is recorded and built: the keeper has outbox settings, the gentle notices, the honest warnings and fresh-backup reminder, stale-data overwrite tracking, and aggressive testing, or the answer says otherwise.',
+        tier: 'hard',
+        note: 'Kim’s leaning is on the ideas page ideas/keeper-outbox-design-2026-12-17.md in the AskKim/buffy repo (commit b93e9f718).',
+        evidence: [
+          {
+            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            contains: 'all 16 outbox operations queued by 8 offline items stayed in IndexedDB',
+          },
+          {
+            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            contains: 'QUEUE-UI-3',
+          },
+        ],
+      },
+      {
+        id: 'decision-offline-switch-stops-updates',
+        title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
+        summary:
+          'With the switch on and build B deployed, a reload at `/settings/` updated the app from build A to build B and auto-reloaded it, and a stale-shell 404 on Developer forced a `?fresh=` reload from build B to build C, with the switch still on. With the switch off the app updated exactly once. The switch still holds the focus check and the manual update button.',
+        action:
+          'Say whether the switch should stop the app updating and reloading on a new build (gate the service worker and reload paths), or whether its on-screen promise should say that an update can still arrive. The two defect ids OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 are recorded and no code changed.',
+        doneWhen:
+          'The answer is recorded, and either the switch gates updates and reloads or the on-screen promise says that an update can still arrive.',
+        tier: 'hard',
+        evidence: [
+          {
+            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'the done condition is NOT met on the reload path',
+          },
+          {
+            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
+          },
+        ],
+      },
     ],
   },
   {
@@ -1023,7 +1112,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
           {
             path: 'docs/agent/rules/IOS_STORAGE_ROUTING.md',
-            contains: 'purges all client-side storage for sites unvisited for 7 days',
+            contains: 'added to the Home Screen is exempt from the seven-day rule',
           },
         ],
       },
@@ -1037,6 +1126,27 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'One send produces exactly one import, and the service-worker update needs no second reload.',
         tier: 'soft',
         evidence: [{ path: 'src/sw.ts', contains: 'shareTargetInbox' }],
+      },
+      {
+        id: 'device-calendar-final-check',
+        title: 'Import your full 469-event calendar on your own device',
+        summary:
+          'The calendar-import work landed as CAL-BRED-DUE-1 at merge `7e4106c74`, but the full 469-event bunnies calendar was only checked on a 24-event excerpt. You still need to turn on “My calendar titles have no species code” in Settings and pick a fallback species (Rabbit was used), pick animals from your herd for rows with a `?` parent, and import the full calendar with a wider date window.',
+        action:
+          'Turn on “My calendar titles have no species code” in Settings and pick the fallback species. In the calendar import, pick herd animals for any row with a `?` parent, widen the date window, and import the full 469-event bunnies calendar.',
+        doneWhen: 'You say the full calendar imported as expected, or report what went wrong.',
+        tier: 'soft',
+        note: 'CAL-BRED-DUE-1 landed at merge `7e4106c74`; the state page and findings page dated 2026-12-17 hold the proof and what waits.',
+        evidence: [
+          {
+            path: 'docs/agent/state/calendar-import-bred-due-2026-12-17.md',
+            contains: 'My calendar titles have no species code',
+          },
+          {
+            path: 'docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md',
+            contains: 'a Kim-side import of the full `.ics` is the final check',
+          },
+        ],
       },
     ],
   },

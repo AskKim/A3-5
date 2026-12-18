@@ -54,7 +54,7 @@ interface ServiceWorkerFetchEventLike extends Event {
 }
 
 interface ServiceWorkerMessageEventLike extends Event {
-  data?: unknown;
+  data?: { type?: string; on?: boolean };
 }
 
 declare global {
@@ -237,6 +237,41 @@ function isAppNavigation({ request, url }: { request: Request; url: URL }): bool
   return !lastSegment.includes('.');
 }
 
+/**
+ * Manual Offline Mode (OFFLINE-NET-1). A worker cannot read the page's `localStorage`, so the page
+ * posts `{ type: 'OFFLINE', on }` at boot and on every toggle. The flag stays in memory and
+ * is mirrored in its own small cache so a restarted worker still knows the switch; the cache name
+ * is outside the workbox/precache purge pattern.
+ */
+const MANUAL_OFFLINE_CACHE = 'pedigree-manual-offline';
+let manualOffline = false;
+let manualOfflineKnown = false;
+
+function manualOfflineKey(): string {
+  return new URL('__manual-offline', scopeUrl()).toString();
+}
+
+async function persistManualOffline(on: boolean): Promise<void> {
+  try {
+    const cache = await caches.open(MANUAL_OFFLINE_CACHE);
+    await cache.put(manualOfflineKey(), new Response(on ? '1' : '0'));
+  } catch {
+    // Cache Storage unavailable: the in-memory flag still answers this worker session.
+  }
+}
+
+async function isManualOffline(): Promise<boolean> {
+  if (manualOfflineKnown) return manualOffline;
+  try {
+    const stored = await caches.match(manualOfflineKey(), { cacheName: MANUAL_OFFLINE_CACHE });
+    if (stored) manualOffline = (await stored.text()) === '1';
+  } catch {
+    // Cache Storage unavailable: treat the switch as off and keep network-first.
+  }
+  manualOfflineKnown = true;
+  return manualOffline;
+}
+
 /** The precached shell for a navigation, or a real 404 document with a 404 status. */
 async function respondToNavigation({ request, url }: { request: Request; url: URL }): Promise<Response> {
   const base = scopeUrl().pathname;
@@ -249,29 +284,33 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     const shell = new URL(routeName ? `${routeName}/index.html` : 'index.html', scopeUrl()).toString();
     // `?route=` is the permanent alias: it is served the landing shell and the app rewrites the
     // address to its canonical path after boot, so one screen never has two indexable bodies.
-    const cached = freshReload ? undefined : await caches.match(shell, { ignoreSearch: true });
-    // IMP-618: ask the origin FIRST, and keep the precache for a dead network.
-    //
-    // Precache-first meant an installed copy or an open tab could boot the shell the previous deploy
-    // emitted long after that shell's route chunks were removed from the origin: the page rendered, the
-    // route fetched `SettingsRouteView-CbFROSxp.js`, got a 404, and crashed. A navigation that reaches
-    // the network now gets the deployed `index.html`, whose manifest names chunks that exist. Offline
-    // answers are unchanged: the same precached shell, and the same landing-shell fallback below.
-    try {
-      const live = await fetch(request);
-      // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
-      if (live) return live;
-    } catch {
-      // Offline or the request failed: fall through to the copies this device already holds.
+    const offline = await isManualOffline();
+    const useCache = offline || !freshReload;
+    let cached = useCache ? await caches.match(shell, { ignoreSearch: true }) : undefined;
+    // IMP-618: ask the origin FIRST, and keep the precache for a dead network. While Manual Offline
+    // Mode is on the origin is not asked at all: the cached shell answers the navigation.
+    if (!offline) {
+      try {
+        const live = await fetch(request);
+        // Any real answer (including the deploy's own 404 page) is the origin's word, not a failure.
+        if (live) return live;
+      } catch {
+        // Offline or the request failed: fall through to the copies this device already holds.
+      }
+      // NETWORK-GAIN-LOSS-1-H: a `?fresh=` reload after an update can arrive while the network is
+      // dead. Once the origin fetch fails, keep the already-installed shell instead of the 404 page.
+      if (freshReload && !cached) {
+        cached = await caches.match(shell, { ignoreSearch: true });
+      }
     }
     if (cached) return cached;
     // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
     // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
     // An offline cold open of a screen therefore answers with the precached landing shell, and the
     // app resolves the route from the path; an unknown path still gets the 404 document below.
-    const landingShell = freshReload
-      ? undefined
-      : await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true });
+    const landingShell = useCache || freshReload
+      ? await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true })
+      : undefined;
     if (landingShell) return landingShell;
   }
 
@@ -341,11 +380,9 @@ registerRoute(
   cacheFirst('diagnostics-chunks')
 );
 
-// The developer console is deliberately not precached (see `vite.config.ts`): it is not a screen a
-// first visit needs offline, and it costs ~146 KiB of the install budget. This route keeps a first
-// online open, so every later open works offline; a profile that never opened it cannot open it for
-// the first time with no network, and says so with the route error and a retry. The Admin page is
-// deliberately not in this route: it is owner-only and online-only, with no cache of any kind.
+// The developer console is precached now (ADMIN-DEV-BULLETPROOF-1, Kim's 2026-12-17 ruling), so a
+// cold offline open works from the installed copy. This runtime route stays as a fallback for an
+// older copy or a build whose precache was cleared, and it is harmless beside the precache entry.
 registerRoute(
   ({ url }) =>
     url.origin === self.location.origin &&
@@ -365,43 +402,58 @@ registerRoute(
   cacheFirst('ocr-engine')
 );
 
-// A deployed worker takes control on install instead of waiting for the page to ask. A keeper who
-// reloads once after a deployment gets the new precache: this worker activates, claims the page and
-// `cleanupOutdatedCaches()` drops the previous revision, so no cache clear or banner is needed.
-self.addEventListener('install', () => {
-  void workerSelf().skipWaiting();
-});
-
-// Kept as a fallback for a page that still posts the old request.
+// A new worker waits after install until the page sends SKIP_WAITING. The page sends it only once
+// no database write is pending and no dialog is open, so an automatic update cannot reload the page
+// mid-save; a manual Apply Update & Reload sends the same request.
+// (Kept below for the page's SKIP_WAITING message.)
 self.addEventListener('message', (event) => {
-  const data = (event as ServiceWorkerMessageEventLike).data as { type?: string } | undefined;
+  const data = (event as ServiceWorkerMessageEventLike).data;
   if (data?.type === 'SKIP_WAITING') {
     void workerSelf().skipWaiting();
     return;
   }
-  // IMP-618 A: the page proved its shell is stale and asks for a fresh precache. Drop the build
-  // caches this worker would answer from, then let it install the build the origin serves now, so
-  // the recovery reload is filled from the new build rather than the old one.
+  if (data?.type === 'OFFLINE') {
+    manualOffline = Boolean(data.on);
+    manualOfflineKnown = true;
+    void persistManualOffline(manualOffline);
+    return;
+  }
+  // IMP-618 A / ADMIN-DEV-BULLETPROOF-1 option 4: the page proved its shell is stale and asks for a
+  // fresh precache. Keep the old precache until a fresh worker has actually installed: it is the
+  // only offline copy when the device reports online but the network is unreachable, and the new
+  // worker fills its own precache on install (UPDATE-PRECACHE-EMPTY-1 showed deleting the same
+  // Workbox cache after install leaves zero entries). This worker never deletes the precache here.
   if (data?.type !== FRESH_PRECACHE_REQUEST) return;
   const reply = (
     event as unknown as { ports?: Array<{ postMessage(message: unknown): void }> }
   ).ports?.[0];
+  // Offline, the precache is the only app copy the device can open: keep it and tell the page.
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared: 0, offline: true });
+    return;
+  }
   void (async () => {
+    let refreshed = false;
     let cleared = 0;
+    const registration = workerSelf().registration as ServiceWorkerRegistration & {
+      installing?: ServiceWorker | null;
+      waiting?: ServiceWorker | null;
+    };
     try {
-      const keys = await caches.keys();
-      const targets = keys.filter((key) => /workbox|precache/i.test(key));
-      await Promise.all(targets.map((key) => caches.delete(key)));
-      cleared = targets.length;
+      const hadWaiting = Boolean(registration.waiting);
+      await registration.update();
+      // A successful update that found a new worker (installing, or waiting after install) is the
+      // proof that a fresh build exists. A rejected update (online-but-unreachable) leaves the
+      // old precache untouched and reports refreshed: false.
+      const installing = registration.installing;
+      refreshed =
+        (!hadWaiting && Boolean(registration.waiting || installing)) ||
+        installing?.state === 'installed';
     } catch {
-      // Cache Storage unavailable: the page reloads from the network anyway.
+      // Network unreachable or a worker that cannot update: keep the old precache and report false.
+      refreshed = false;
     }
-    try {
-      await workerSelf().registration.update();
-    } catch {
-      // A worker that cannot reach the origin still answers the page below.
-    }
-    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared });
+    reply?.postMessage({ type: FRESH_PRECACHE_DONE, cleared, refreshed });
   })();
 });
 

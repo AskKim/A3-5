@@ -26,7 +26,7 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, Flame, Layers, LayoutGrid, LifeBuoy, Lightbulb, ScrollText, ShieldCheck, Workflow, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
@@ -37,10 +37,13 @@ import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
 import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
+import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
 import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 import type { WorkspaceSnapshot } from './routes/types';
+import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
+import { saveBackupNowAction } from '../app/backupNowAction';
 // Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
 // release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
 // boot-closure entry for a page nobody but the owner opens.
@@ -57,8 +60,9 @@ interface AdminScreenProps {
   onOpenWorkflows: () => void;
   /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
   snapshot?: WorkspaceSnapshot;
-  /** The store handle the Storage Stress page writes through. Absent only in a bare test. */
-  store?: StorageStressStorePort;
+  /** The store handle the Storage Stress page and Back Up Now write through. Absent only in a bare test. */
+  store?: StorageStressStorePort &
+    Partial<Pick<WorkspaceStore, 'hydrateSnapshotForExport' | 'recordBackupExport'>>;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
 }
@@ -103,7 +107,7 @@ const OPERATOR_DOCS = [
     label: 'Agent expectations',
     blurb: 'How any agent reports verification, and when it has to push back instead of agreeing.',
     body: AGENT_EXPECTATIONS_MARKDOWN,
-    icon: ScrollText,
+    icon: FileText,
   },
 ];
 
@@ -124,7 +128,48 @@ export function AdminScreen({
   const [showLostAndFound, setShowLostAndFound] = useState(false);
   const [showStorageStress, setShowStorageStress] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
+  const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
+  const handleBackupNow = async () => {
+    if (backupBusy) return;
+    setBackupBusy(true);
+    setBackupError(null);
+    setBackupFeedback(null);
+    try {
+      if (!snapshot) {
+        throw new Error(
+          'The workspace is not ready to back up yet. Wait for the app to finish opening, then try again.'
+        );
+      }
+      const result = await saveBackupNowAction({
+        liveSnapshot: snapshot,
+        hydrateSnapshotForExport: store?.hydrateSnapshotForExport
+          ? () => store.hydrateSnapshotForExport!(snapshot)
+          : undefined,
+      });
+      await store?.recordBackupExport?.('json', result.filename);
+      const coldWarning =
+        result.unreadableColdCount > 0
+          ? `; ${result.unreadableColdCount} cold-store bundle${result.unreadableColdCount === 1 ? '' : 's'} could not be read`
+          : '';
+      setBackupFeedback(
+        `Saved ${result.filename} (${result.animals} animal${result.animals === 1 ? '' : 's'}, ${result.photos} embedded photo${result.photos === 1 ? '' : 's'}${coldWarning}).`
+      );
+    } catch (err: unknown) {
+      // The rescue card shows this failure in its alert line; no backup file was written.
+      setBackupError(err instanceof Error ? err.message : 'Could not save a workspace backup.');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  if (showInstallerBuilds) {
+    return <AdminInstallerBuildsPage onBackToAdmin={() => setShowInstallerBuilds(false)} />;
+  }
 
   if (showRunPage) {
     return <RunPage onBackToAdmin={() => setShowRunPage(false)} />;
@@ -188,6 +233,57 @@ export function AdminScreen({
           <span>Back to Settings</span>
         </button>
       </header>
+
+      {/*
+        Back Up Now: the one durable rescue action before the V3 tag (Bea's ruling, 2026-12-17
+        18:04, on Kim's tag bar line). It sits in the always-cached Admin rescue screen and calls
+        the existing full-backup builder through the local file save, with no network.
+      */}
+      <section className={CARD_CLASS} aria-labelledby="admin-backup-now-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <div className="flex items-center gap-2">
+              <Download
+                className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]"
+                aria-hidden="true"
+              />
+              <h2
+                id="admin-backup-now-title"
+                className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+              >
+                Back Up Now
+              </h2>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              One press saves a full workspace backup file from the data already on this device,
+              using the local file save. It works offline and never uses the network.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void handleBackupNow()}
+            disabled={backupBusy}
+            aria-busy={backupBusy}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{backupBusy ? 'Backing Up…' : 'Back Up Now'}</span>
+          </button>
+        </div>
+        {backupFeedback && (
+          <p
+            role="status"
+            className="mt-3 text-xs leading-relaxed text-[var(--workspace-ink)]"
+          >
+            {backupFeedback}
+          </p>
+        )}
+        {backupError && (
+          <p role="alert" className="mt-3 text-xs leading-relaxed text-[var(--workspace-danger)]">
+            {backupError}
+          </p>
+        )}
+      </section>
 
       {/*
         The project state card. Every number here is read from data the repo already generates —
@@ -332,7 +428,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <Workflow className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Workflows
               </span>
@@ -366,7 +462,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <LifeBuoy className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <HelpCircle className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Lost &amp; Found
               </span>
@@ -383,7 +479,7 @@ export function AdminScreen({
             className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
           >
             <div className="flex items-center gap-2">
-              <Flame className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
               <span className="text-sm font-semibold text-[var(--workspace-ink)]">
                 Storage Stress
               </span>
@@ -391,6 +487,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Write a named amount of fake herd data into its own species, then clear it again, to see
               where this device breaks.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowInstallerBuilds(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Installer builds
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              The newest Android APK and Windows installer builds on main, with GitHub links and a
+              plain fresh or stale check.
             </p>
           </button>
 

@@ -200,9 +200,9 @@ function buildCountsBlock(entries: PlanEntry[]): string {
     { open: 0, done: 0, owner: 0, claimed: 0, quiet: 0 }
   );
   const summary =
-    `**Provenance.** This block and the table in §2 are generated from \`docs/plans/*.yaml\` and ` +
+    `**Provenance.** This block and sections 1-3 are generated from \`docs/plans/*.yaml\` and ` +
     '\`docs/plans/claims/*.json\` by `npm run plans:index -- --write`; `npm run verify:remaining-work` ' +
-    'fails when the page and the folder disagree, so neither is hand-built. On this tip: ' +
+    'fails when the page and the folder disagree, so they are not hand-built. On this tip: ' +
     `**${open.length} open plan files, ${totals.open} open rows (${totals.done} \`[DONE]\`, ` +
     `${totals.owner} \`[OWNER]\`), ${totals.claimed} claimed, ${totals.quiet} quiet**` +
     ` of ${entries.length} plan files in the folder, with an ${PLAN_CLAIM_QUIET_HOURS}h claim window.` +
@@ -259,9 +259,10 @@ function buildQueueBlock(entries: PlanEntry[]): string {
     'Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is',
     '`[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the',
     'work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` checks the id exists).',
-    '`docs/plans/*.md` files are outside that gate: `verify:plans` reads `handoff-*/plan-*.yaml` only, so',
-    'the five `v4-engine-prep-set-*-of-5-*.md` files and `ai-studio-secrets-setup-guide.md` are not',
-    'counted above and are not listed in the table.',
+    '`docs/plans/*.md` files are outside that gate: `verify:plans` reads top-level `docs/plans/*.yaml` only',
+    '(`workorder-*`, `handoff-*` and legacy `plan-*`), so the five `v4-engine-prep-set-*-of-5-*.md` files,',
+    '`ai-studio-secrets-setup-guide.md` and `suggestions-backlog.md` are not counted above and are not listed',
+    'in the table.',
     '',
     '## 3. Quiet claims',
     '',

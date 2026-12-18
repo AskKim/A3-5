@@ -27,6 +27,7 @@ import type {
 import type {
   WorkspaceStoreAnimalFacade,
   WorkspaceStoreBackupFacade,
+  WorkspaceStoreDataFacade,
   WorkspaceStoreHusbandryFacade,
   WorkspaceStorePhotoFacade,
   WorkspaceStoreSpeciesFacade,
@@ -37,6 +38,7 @@ import type {
 export type HerdScreenStoreSources = WorkspaceStoreAnimalFacade &
   WorkspaceStorePhotoFacade &
   WorkspaceStoreBackupFacade &
+  WorkspaceStoreDataFacade &
   WorkspaceStoreSyncFacade &
   WorkspaceStoreSpeciesFacade &
   WorkspaceStoreHusbandryFacade;
@@ -69,6 +71,7 @@ export type HerdScreenStore = Pick<
   | 'opfsSupported'
   | 'openGrowthCompareForAnimals'
   | 'requestedHerdConflictNonce'
+  | 'resetDatabaseConnection'
   | 'restoreAnimalConflictAlert'
   | 'restoreColdStoreBundle'
   | 'saveAnimal'

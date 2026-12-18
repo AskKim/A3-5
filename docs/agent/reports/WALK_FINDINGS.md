@@ -21,7 +21,7 @@ Where two walks measured the same thing and disagree, both numbers stay and the 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This page merges six walk pages into one. The bodies are verbatim: each source page appears under its own part heading, with its headings demoted two levels, so every number, command, path, defect id and "not walked" line is the source's own. Only the two SPDX lines of a source are dropped, because this page carries the licence header.
+This page merges six walk pages into one. The bodies are verbatim: each source page appears under its own part heading, with its headings demoted two levels, so every number, command, path, defect id and "not walked" line is the source's own. Only the two SPDX lines of a source are dropped, because this page carries the licence header. The six archived source pages live in `AskKim/buffy` under `archive/agent/`.
 
 **Provenance**
 

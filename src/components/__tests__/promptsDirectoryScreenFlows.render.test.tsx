@@ -37,10 +37,33 @@ function manifestOf(entries: PromptCatalogEntry[]): PromptsCatalogManifest {
   return { folderPath: '/prompts', scannedAtIso: TS, entries };
 }
 
-function stubFetch(impl: () => Promise<Response>) {
-  const fetchMock = vi.fn(impl);
+function stubDeferredFetch() {
+  let resolve!: (value: Response) => void;
+  let reject!: (error: Error) => void;
+  const responsePromise = new Promise<Response>((next, fail) => {
+    resolve = next;
+    reject = fail;
+  });
+  const fetchMock = vi.fn((_url?: string) => responsePromise);
   vi.stubGlobal('fetch', fetchMock);
-  return fetchMock;
+  return { fetchMock, responsePromise, resolve, reject };
+}
+
+function stubManifestFetch(body: unknown, ok = true, status = 200) {
+  let markJsonRead!: () => void;
+  const manifestRead = new Promise<void>((next) => {
+    markJsonRead = next;
+  });
+  const fetchMock = vi.fn(async (_url?: string) => ({
+    ok,
+    status,
+    json: async () => {
+      markJsonRead();
+      return body;
+    },
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+  return { fetchMock, manifestRead };
 }
 
 function jsonResponse(body: unknown, ok = true, status = 200): Response {
@@ -140,13 +163,7 @@ describe('PromptsDirectoryScreen — catalogue, search and source preview', () =
 
 describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('shows the scanning state while the manifest request is in flight', async () => {
-    let resolve: (value: Response) => void = () => undefined;
-    stubFetch(
-      () =>
-        new Promise<Response>((next) => {
-          resolve = next;
-        })
-    );
+    const { fetchMock, responsePromise, resolve } = stubDeferredFetch();
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
@@ -155,22 +172,28 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     expect(busy.getAttribute('aria-busy')).toBe('true');
     expect((busy as HTMLButtonElement).disabled).toBe(true);
 
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('assets/prompts-manifest.json');
     resolve(jsonResponse(manifestOf([makeEntry()])));
-    await waitFor(() => expect(screen.getByText(/Live \/prompts\/ scan/)).toBeTruthy());
+    await responsePromise;
+    await waitFor(() => expect(screen.getByText('Extra Prompt')).toBeTruthy());
+    expect(screen.getByText(/Live \/prompts\/ scan/)).toBeTruthy();
   });
 
   it('reports newly detected files and switches the source to the live scan', async () => {
-    stubFetch(async () =>
-      jsonResponse(
-        manifestOf([
-          makeEntry({ filename: 'alpha.md', relativePath: 'prompts/alpha.md', title: 'Alpha Prompt' }),
-          makeEntry({ filename: 'new_prompt.md', relativePath: 'prompts/new_prompt.md' }),
-        ])
-      )
+    const { fetchMock, manifestRead } = stubManifestFetch(
+      manifestOf([
+        makeEntry({ filename: 'alpha.md', relativePath: 'prompts/alpha.md', title: 'Alpha Prompt' }),
+        makeEntry({ filename: 'new_prompt.md', relativePath: 'prompts/new_prompt.md' }),
+      ])
     );
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('assets/prompts-manifest.json');
+    await manifestRead;
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('Newly detected:');
@@ -183,20 +206,21 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   it('reports files that are no longer present after a rescan', async () => {
     // A path the bundled snapshot already lists, so nothing counts as newly detected and every
     // other bundled file is reported as no longer present.
-    stubFetch(async () =>
-      jsonResponse(
-        manifestOf([
-          makeEntry({
-            title: 'Master Prompt Survivor',
-            filename: 'master_system_prompt.md',
-            relativePath: 'prompts/master_system_prompt.md',
-          }),
-        ])
-      )
+    const { fetchMock, manifestRead } = stubManifestFetch(
+      manifestOf([
+        makeEntry({
+          title: 'Master Prompt Survivor',
+          filename: 'master_system_prompt.md',
+          relativePath: 'prompts/master_system_prompt.md',
+        }),
+      ])
     );
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await manifestRead;
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('No longer present:');
@@ -206,10 +230,13 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
 
   it('reports an unchanged scan on a second identical refresh', async () => {
     const entries = [makeEntry({ title: 'Stable Prompt', filename: 'stable.md', relativePath: 'prompts/stable.md' })];
-    stubFetch(async () => jsonResponse(manifestOf(entries)));
+    const { fetchMock, manifestRead } = stubManifestFetch(manifestOf(entries));
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await manifestRead;
     await screen.findByText('Stable Prompt');
     await waitFor(() => expect(screen.queryByRole('status')).toBeTruthy());
 
@@ -222,6 +249,7 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
 
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain('No new scripts found.')
     );
@@ -229,10 +257,12 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   });
 
   it('falls back to the bundled snapshot when the endpoint answers non-OK', async () => {
-    stubFetch(async () => jsonResponse({}, false, 404));
+    const { fetchMock } = stubManifestFetch({}, false, 404);
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('Live folder endpoint unavailable');
@@ -242,22 +272,28 @@ describe('PromptsDirectoryScreen — folder scan refresh', () => {
   });
 
   it('falls back when the manifest body is not a manifest at all', async () => {
-    stubFetch(async () => jsonResponse({ nope: true }));
+    const { fetchMock, manifestRead } = stubManifestFetch({ nope: true });
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await manifestRead;
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('Live folder endpoint unavailable');
   });
 
   it('falls back when the request itself rejects', async () => {
-    stubFetch(async () => {
-      throw new Error('offline');
-    });
+    const { fetchMock, responsePromise, reject } = stubDeferredFetch();
 
     render(<PromptsDirectoryScreen onBackToAdmin={vi.fn()} />);
     fireEvent.click(screen.getByRole('button', { name: /Refresh \/ Check for New Prompts/ }));
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain('assets/prompts-manifest.json');
+    reject(new Error('offline'));
+    await expect(responsePromise).rejects.toThrow('offline');
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('Live folder endpoint unavailable');

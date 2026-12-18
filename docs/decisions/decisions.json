@@ -1457,7 +1457,7 @@
     {
       "id": "2026-12-14-herd-chips-are-filters-not-a-breakdown",
       "decidedOn": "2026-12-14",
-      "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`docs/agent/REGRESSION_WALK_2026-12-14.md`).",
+      "decision": "The herd chips `Bucks` / `Does` / `Kits` / `Juniors` are filters, not a breakdown. They keep their counts and their overlap, and `Active (n)` and `Viewing x-y of n` stay the only totals. No selector and no chip membership changes. `0f209f9a5` grouped the chips under `Sex`, `Age` and `Flags`, and that grouping replaces the single `Filter:` label, because the groups name what each chip narrows and the chips still narrow; the proof is `0f209f9a5` and the 2026-12-14 regression walk (`AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md`).",
       "why": "At phone width the row wraps and `Kits (3)` lands under `Does (3)`, so a keeper can read the young as a fourth pile and add it to the other two, while the counts are the species' own sex and age words and were never wrong. Casey's decision, 2026-12-14, keeping Kim's ruling that the words are the defect and not the numbers; the measurements are in `docs/agent/state/fix-kit-double-count-2026-12-14.md`.",
       "level": "rule",
       "status": "superseded",
@@ -1625,6 +1625,24 @@
       "level": "rule",
       "status": "active",
       "where": "docs/agent/team/DECISIONS.md"
+    },
+    {
+      "id": "2026-12-16-recovery-keys-are-core-identity",
+      "decidedOn": "2026-12-16",
+      "decision": "ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it.",
+      "why": "Lesson 8 of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (Some fields are recovery keys, and they outrank the layout): the ARBA registration number had been treated as a field like any other, and a hideable module could have taken it off. Kim said on 2026-12-16 that lesson 8 belongs in the decision lock log. The 2026-12-16 data dictionary (docs/agent/findings/DATA_DICTIONARY_2026-12-16.md) records registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md"
+    },
+    {
+      "id": "2026-12-17-merge-train-per-drain-build-batching",
+      "decidedOn": "2026-12-17",
+      "decision": "The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`).",
+      "why": "Every queued branch previously paid four full Vite production builds (all-modules + release in verify:audit-budget and dev-preview + keeper in verify:bundle-budget), creating multi-minute serial backlogs across multi-agent queues without adding safety over measuring the combined candidate tree before pushing main.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts"
     }
   ]
 }

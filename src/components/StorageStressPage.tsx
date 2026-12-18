@@ -29,7 +29,7 @@
  * page never opens a second database connection.
  */
 
-import { AlertTriangle, ArrowLeft, Download, Flame, Gauge, ShieldCheck, Trash2 } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, Download, ShieldCheck, Trash2 } from 'lucide-react';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   STORAGE_STRESS_GROWTH,
@@ -38,7 +38,7 @@ import {
   buildStorageStressDataset,
   buildStorageStressGrowthDataset,
   classifyStorageStressFailure,
-  countClearableRows,
+  countKeeperRowsBlockingStorageStress,
   countKeeperRowsInStressWorkspace,
   countStorageStressRows,
   describeStorageStressGrowthCap,
@@ -47,7 +47,10 @@ import {
   estimateStorageStressRunBytes,
   findStorageStressPreset,
   formatStorageStressBytes,
-  isStorageStressRowId,
+  isStorageStressAnimal,
+  isStorageStressBreeding,
+  isStorageStressPhoto,
+  isStorageStressSpeciesProfile,
   selectStorageStressIds,
   storageStressGrowthBatches,
   storageStressGrowthCapReason,
@@ -61,7 +64,7 @@ import {
   type StorageStressPresetId,
   type StorageStressRowSet,
 } from '../domain/storageStress';
-import { removeStressRun, writeStressRun } from '../app/storageStressRun';
+import { removeStressRun, stressRowSetWritten, writeStressRun } from '../app/storageStressRun';
 import type {
   Animal,
   AnimalPhoto,
@@ -160,8 +163,10 @@ interface FailureReport {
   readonly kind: StorageStressFailureKind;
   readonly message: string;
   readonly rows: number;
-  /** The run that failed: a named size, or the growing run that stopped at a stall. */
-  readonly presetId: RunLabel;
+  /** The run that failed: a named size, the growing run, or Clear itself. */
+  readonly presetId: RunLabel | 'clear';
+  /** The time this failed operation took, captured at failure so a later run cannot change it. */
+  readonly elapsedMs: number;
 }
 
 /**
@@ -426,9 +431,9 @@ interface StressRows {
 
 function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
   return {
-    animals: dataset.animals,
-    breedings: dataset.breedings,
-    photos: dataset.photos,
+    animals: dataset.animals.filter(isStorageStressAnimal),
+    breedings: dataset.breedings.filter(isStorageStressBreeding),
+    photos: dataset.photos.filter(isStorageStressPhoto),
   };
 }
 
@@ -436,9 +441,9 @@ function rowsFromDataset(dataset: StorageStressRowSet): StressRows {
 function rowsFromSnapshot(snapshot: WorkspaceSnapshot | null): StressRows {
   if (!snapshot) return { animals: [], breedings: [], photos: [] };
   return {
-    animals: snapshot.animals.filter((row) => isStorageStressRowId(row.id)),
-    breedings: snapshot.breedings.filter((row) => isStorageStressRowId(row.id)),
-    photos: (snapshot.animalPhotos ?? []).filter((row) => isStorageStressRowId(row.id)),
+    animals: snapshot.animals.filter(isStorageStressAnimal),
+    breedings: snapshot.breedings.filter(isStorageStressBreeding),
+    photos: (snapshot.animalPhotos ?? []).filter(isStorageStressPhoto),
   };
 }
 
@@ -465,10 +470,10 @@ function gatherStressProfileIds(
   edgeDatasets: readonly StorageStressRowSet[]
 ): string[] {
   const ids: string[] = (snapshot?.speciesProfiles ?? [])
-    .filter((row) => isStorageStressRowId(row.id))
+    .filter(isStorageStressSpeciesProfile)
     .map((row) => row.id);
   for (const dataset of [lastDataset, ...edgeDatasets]) {
-    if (!dataset) continue;
+    if (!dataset || !isStorageStressSpeciesProfile(dataset.speciesProfile)) continue;
     const id = dataset.speciesProfile.id;
     if (!ids.includes(id)) ids.push(id);
   }
@@ -495,7 +500,7 @@ function mergeRows(primary: StressRows, extra: StressRows): StressRows {
 export function StorageStressPage({ onBackToAdmin, store }: StorageStressPageProps) {
   const snapshot = store?.snapshot ?? null;
   const mountedRef = useRef(true);
-  const lastDatasetRef = useRef<StorageStressDataset | null>(null);
+  const lastDatasetRef = useRef<StorageStressRowSet | null>(null);
   /** Every batch a growth run wrote, so Clear names rows the snapshot never showed. */
   const edgeDatasetsRef = useRef<StorageStressRowSet[]>([]);
   const [phase, setPhase] = useState<RunPhase>('idle');
@@ -570,6 +575,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
   const keeperRows = useMemo(
     () => countKeeperRowsInStressWorkspace(snapshot),
+    [snapshot]
+  );
+  /** Keeper rows in the stress species or using its reserved id shapes: every write is refused. */
+  const blockingKeeperRows = useMemo(
+    () => countKeeperRowsBlockingStorageStress(snapshot),
     [snapshot]
   );
 
@@ -648,11 +658,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           timerRef.current = null;
         }
         persistRun('failed');
+        const stalledMs = Math.max(0, now - startedAtRef.current);
+        setElapsedMs(stalledMs);
         setFailure({
           kind: 'write',
           message: `The device stopped responding for ${Math.round(RUN_STALL_MS / 60_000)} minutes, so this run was stopped. The rows it wrote are kept; Clear removes them.`,
           rows: rowsWrittenRef.current,
           presetId: recordBaseRef.current?.presetId ?? 'small',
+          elapsedMs: stalledMs,
         });
         setPhase('failed');
       }
@@ -679,7 +692,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       const dataset = buildStorageStressDataset(presetId);
       if (!dataset) return;
 
-      const keeper = countKeeperRowsInStressWorkspace(snapshot);
+      const keeper = countKeeperRowsBlockingStorageStress(snapshot);
       if (keeper > 0) {
         setRefusal({ count: keeper });
         setFailure(null);
@@ -747,6 +760,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       startTimer();
 
       let written = 0;
+      let lastProgress = 0;
       try {
         if (!STORAGE_STRESS_STORAGE_PORT.hasLocalBackupStore()) {
           throw new Error(
@@ -761,17 +775,18 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
 
         setPhase('building');
         await yieldToUi();
-        lastDatasetRef.current = dataset;
 
         setPhase('writing');
         const adapter = requireAdapter();
         // Only the rows count from here: the pre-run backup is not part of what this set cost.
         STORAGE_STRESS_STORAGE_PORT.resetRunBytesWritten();
         written = await writeStressRun(adapter, dataset, (done) => {
+          lastProgress = done;
           rowsWrittenRef.current = done;
           lastProgressAtRef.current = Date.now();
           if (mountedRef.current) setRowsWritten(done);
         });
+        lastDatasetRef.current = dataset;
 
         setPhase('estimate');
         const bytesOnDisk = await readStorageEstimate();
@@ -799,7 +814,16 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         // The phase always settles. A failure that returned early left the page busy for ever:
         // the bar full, the counter frozen and every button greyed with no message.
         stopTimer(elapsed);
-        setFailure({ kind: named.kind, message: named.message, rows: written, presetId });
+        // Only the tables that were saved stay marked, so Clear never names unwritten rows.
+        lastDatasetRef.current = stressRowSetWritten(dataset, lastProgress);
+        setRowsWritten(lastProgress);
+        setFailure({
+          kind: named.kind,
+          message: named.message,
+          rows: lastProgress,
+          presetId,
+          elapsedMs: elapsed,
+        });
         setPhase('failed');
       }
     },
@@ -829,7 +853,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     if (busy) return;
     setPendingPress(null);
 
-    const keeper = countKeeperRowsInStressWorkspace(snapshot);
+    const keeper = countKeeperRowsBlockingStorageStress(snapshot);
     if (keeper > 0) {
       setRefusal({ count: keeper });
       setFailure(null);
@@ -918,18 +942,23 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         // The browser paints between batches, so a long run never looks like a hang.
         await yieldToUi();
         const dataset = buildStorageStressGrowthDataset(batch);
-        edgeDatasetsRef.current = [...edgeDatasetsRef.current, dataset];
+        let batchDone = 0;
         try {
           const rowsThisBatch = await writeStressRun(adapter, dataset, (done) => {
+            batchDone = done;
             rowsWrittenRef.current = written + done;
             lastProgressAtRef.current = Date.now();
             if (mountedRef.current) setRowsWritten(written + done);
           });
+          edgeDatasetsRef.current = [...edgeDatasetsRef.current, dataset];
           written += rowsThisBatch;
           batchesDone += 1;
           lastProgressAtRef.current = Date.now();
         } catch (error) {
-          // The refusal is the answer: keep every row that is on disk and stop growing.
+          // The refusal is the answer: keep the tables this batch already saved and stop growing.
+          // The tables it did not save are never marked, counted or named by Clear.
+          const partial = stressRowSetWritten(dataset, batchDone);
+          if (partial) edgeDatasetsRef.current = [...edgeDatasetsRef.current, partial];
           refused = classifyStorageStressFailure(error);
           refusedBatch = batch;
           break;
@@ -973,7 +1002,13 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       persistRun('failed');
       if (!mountedRef.current) return;
       stopTimer(elapsed);
-      setFailure({ kind: named.kind, message: named.message, rows: written, presetId: 'edge' });
+      setFailure({
+        kind: named.kind,
+        message: named.message,
+        rows: written,
+        presetId: 'edge',
+        elapsedMs: elapsed,
+      });
       setPhase('failed');
     }
   }, [
@@ -1019,6 +1054,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     setClearDone(0);
     setPhase('removing');
     startTimer();
+    let removedSoFar = 0;
     try {
       const adapter = requireAdapter();
       const removed = await removeStressRun(
@@ -1030,6 +1066,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           profileIds,
         },
         (done) => {
+          removedSoFar = done;
           lastProgressAtRef.current = Date.now();
           if (mountedRef.current) setClearDone(done);
         }
@@ -1056,10 +1093,16 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       const named = classifyStorageStressFailure(error);
       const elapsed = Date.now() - startedAtRef.current;
       stopTimer(elapsed);
-      setFailure({ kind: named.kind, message: named.message, rows: 0, presetId: 'small' });
+      setFailure({
+        kind: named.kind,
+        message: named.message,
+        rows: removedSoFar,
+        presetId: 'clear',
+        elapsedMs: elapsed,
+      });
       setPhase('failed');
     }
-  }, [busy, requireAdapter, snapshot, startTimer, store, stopTimer]);
+  }, [busy, requireAdapter, snapshot, startTimer, stopTimer]);
 
   const handleExport = useCallback(async () => {
     if (busy || !snapshot) return;
@@ -1076,7 +1119,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
       : (edgeDatasetsRef.current[0]?.speciesProfile ?? null);
     const profile =
       generatedProfile ??
-      snapshot.speciesProfiles.find((row) => row.name === STRESS_SPECIES) ??
+      snapshot.speciesProfiles.find((row) => isStorageStressSpeciesProfile(row)) ??
       null;
     const exportSnapshot: WorkspaceSnapshot = {
       ...snapshot,
@@ -1096,18 +1139,25 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
     return 'The write was refused';
   };
 
-  const markedCount = countClearableRows({
-    snapshotMarkedCount,
-    rowsWrittenByThisPage: rowsWritten,
-    cleared: clearedReport !== null,
-  });
+  // One source of truth for the card, the Clear question and Clear itself: the distinct generated
+  // rows in the snapshot plus the rows this page really wrote (a refused batch only contributes
+  // the tables it already saved). A profile id counts once, and a row is counted only when its
+  // table's strict generated-row predicate accepts it.
+  const lastMarkedDataset = lastDatasetRef.current;
+  const edgeMarkedDatasets = edgeDatasetsRef.current;
+  const markedCount = useMemo(() => {
+    if (clearedReport !== null) return 0;
+    const merged = gatherStressRows(snapshot, lastMarkedDataset, edgeMarkedDatasets);
+    const profileIds = gatherStressProfileIds(snapshot, lastMarkedDataset, edgeMarkedDatasets);
+    return merged.animals.length + merged.breedings.length + merged.photos.length + profileIds.length;
+  }, [snapshot, clearedReport, lastMarkedDataset, edgeMarkedDatasets]);
 
   return (
     <section className="space-y-5" aria-labelledby="storage-stress-title">
       <header className={`${CARD_CLASS} flex flex-wrap items-start justify-between gap-3`}>
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <Flame className="h-5 w-5 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             <h1
               id="storage-stress-title"
               className="font-display text-xl font-bold text-[var(--workspace-ink)]"
@@ -1170,24 +1220,25 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
           Its own species, created for this purpose. Every row it writes has the id prefix{' '}
-          <code className="font-mono">stress-</code> and the tag{' '}
+          <code className="font-mono">stress-</code>, a generated id shape for its table and the tag{' '}
           <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
           rows and nothing else. Keeper rows found there:{' '}
           <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
           remove now:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
         </p>
-        {keeperRows > 0 ? (
+        {blockingKeeperRows > 0 ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            <strong>Refused:</strong> the {STRESS_SPECIES} species holds {keeperRows} row
-            {keeperRows === 1 ? '' : 's'} this tool did not make. This tool never writes into a
-            workspace that holds the keeper&apos;s records. Move those rows, then run again.
+            <strong>Refused:</strong> {blockingKeeperRows} keeper row
+            {blockingKeeperRows === 1 ? '' : 's'} block this tool: inside {STRESS_SPECIES} or using
+            an id shape it reserves. This tool never overwrites or removes a keeper row. Move those
+            rows or change their ids, then run again.
           </p>
         ) : null}
         {refusal ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
             Refused before writing: {refusal.count} keeper row
-            {refusal.count === 1 ? '' : 's'} in {STRESS_SPECIES}. Nothing was written.
+            {refusal.count === 1 ? '' : 's'} block the tool. Nothing was written.
           </p>
         ) : null}
         {spaceRefusal ? (
@@ -1216,7 +1267,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Write a set
           </h2>
           <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[var(--workspace-muted)]">
-            <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
             {deviceLine}
           </span>
         </div>
@@ -1232,7 +1283,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
               <button
                 key={preset.id}
                 type="button"
-                disabled={busy || keeperRows > 0}
+                disabled={busy || blockingKeeperRows > 0}
                 onClick={() => {
                   if (isDetonate) {
                     setPendingPress('detonate');
@@ -1248,7 +1299,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--workspace-ink)]">
-                  {isDetonate ? <Flame className="h-4 w-4" aria-hidden="true" /> : null}
+                  {isDetonate ? <AlertTriangle className="h-4 w-4" aria-hidden="true" /> : null}
                   {PRESET_LABELS[preset.id]}
                   {isSmall ? (
                     <span className="rounded-full border border-[var(--workspace-sage)] px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-[var(--workspace-sage)]">
@@ -1291,11 +1342,11 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            disabled={busy || keeperRows > 0}
+            disabled={busy || blockingKeeperRows > 0}
             onClick={() => setPendingPress('edge')}
             className={`${BUTTON_CLASS} disabled:opacity-50`}
           >
-            <Gauge className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <Activity className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>Find the edge</span>
           </button>
         </div>
@@ -1350,8 +1401,10 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           Remove the set
         </h2>
         <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          Clear deletes every row with the <code className="font-mono">stress-</code> prefix, the
-          photos they hold, the app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
+          Clear deletes only rows this tool made in {STRESS_SPECIES}: the generated{' '}
+          <code className="font-mono">stress-</code> ids carrying the{' '}
+          <code className="font-mono">storage-stress-generated</code> tag, the photos they hold, the
+          app&apos;s duplicate copy and the scratch files. Rows now marked:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount.toLocaleString('en-US')}</strong>.
           Your own records are never touched.
         </p>
@@ -1446,7 +1499,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             id="storage-stress-edge-title"
             className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-[var(--workspace-ink)]"
           >
-            <Gauge className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+            <Activity className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
             {edgeReport.refusalKind
               ? 'Where this phone stopped'
               : edgeReport.capReason
@@ -1545,8 +1598,7 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             {formatDuration(clearedReport.elapsedMs)}. Whole-site browser storage estimate:{' '}
             {describeEstimateChange(clearedReport.estimateChangeBytes)}. It is the whole browser&apos;s
             footprint, not the space the rows returned: deleting rows leaves the SQLite file its size
-            until later writes reuse the freed pages. Only rows with the{' '}
-            <code className="font-mono">stress-</code> prefix were touched.
+            until later writes reuse the freed pages. Only rows this tool made were touched.
           </p>
         </section>
       ) : null}
@@ -1621,12 +1673,14 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
             Failed: {failureTitle(failure.kind)}
           </h2>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            {failure.rows.toLocaleString('en-US')} rows written before the failure,{' '}
-            {RUN_LABELS[failure.presetId]} run, after {formatDuration(elapsedMs)}. Message:{' '}
-            {failure.message}
+            {failure.presetId === 'clear'
+              ? `Clear stopped after ${formatDuration(failure.elapsedMs)} with ${failure.rows.toLocaleString('en-US')} rows removed. Message: ${failure.message}`
+              : `${failure.rows.toLocaleString('en-US')} rows written before the failure, ${RUN_LABELS[failure.presetId]} run, after ${formatDuration(failure.elapsedMs)}. Message: ${failure.message}`}
           </p>
           <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
-            Clear the marked rows to remove the partial set, then try a smaller size.
+            {failure.presetId === 'clear'
+              ? 'The remaining marked rows stay on the page. Press Clear again to remove them.'
+              : 'Clear the marked rows to remove the partial set, then try a smaller size.'}
           </p>
         </section>
       ) : null}

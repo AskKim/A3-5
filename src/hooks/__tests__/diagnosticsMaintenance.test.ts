@@ -297,7 +297,7 @@ describe('resetDatabaseConnectionAction on a bare adapter', () => {
     await resetDatabaseConnectionAction(deps);
 
     expect(setSnapshot).toHaveBeenCalledTimes(1);
-    expect(notices.join(' ')).toContain('Local database connection reset (1 animals & 0 photos intact)');
+    expect(notices.join(' ')).toContain('Local database connection reset (1 animal & 0 photos intact)');
   });
 });
 

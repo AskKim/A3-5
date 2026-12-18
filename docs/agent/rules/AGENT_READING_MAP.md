@@ -53,12 +53,12 @@ table is generated too, so its byte figures cannot drift.
 | [`GEMINI.md`](../../../GEMINI.md) | Generated delta: work-order-protocol pointer and Gemini notes | 3,893 |
 | `FREEBUFF.md` | Freebuff (reached from the pointer in `AGENTS.md` §1, not auto-loaded); generated delta only | 8,115 |
 | `.cursor/rules/project.mdc` | Cursor; generated delta only | 932 |
-| `CLAUDE.md` | Claude Code; generated digest + delta | 3,007 |
-| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,242 |
-| `.windsurfrules` | Windsurf; generated digest + delta | 2,888 |
-| `.clinerules` | Cline; generated digest + delta | 2,801 |
-| `.roorules` | Roo Code (older releases); generated digest + delta | 2,926 |
-| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,926 |
+| `CLAUDE.md` | Claude Code; generated digest + delta | 3,036 |
+| `.github/copilot-instructions.md` | GitHub Copilot; generated digest + delta | 3,271 |
+| `.windsurfrules` | Windsurf; generated digest + delta | 2,917 |
+| `.clinerules` | Cline; generated digest + delta | 2,830 |
+| `.roorules` | Roo Code (older releases); generated digest + delta | 2,955 |
+| `.roo/rules/project.md` | Roo Code (current releases; byte-identical twin); generated digest + delta | 2,955 |
 | Aider `read:` list | Both rule files together | 26,880 |
 
 The per-request cost of the three-file route (`AGENTS.md` + `GEMINI.md` + `prompts/master_system_prompt.md`) is **40,544 B**; `AGENTS.md` alone must stay under 24,000 B.
@@ -74,9 +74,9 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 131,280 | grep the file path you care about |
-| `MODULES.md` | 85,830 | `npm run list:modules` |
-| `KNOWLEDGE_BASE.md` | 149,253 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
+| `EXTRACTION_INVENTORY.md` | 134,222 | grep the file path you care about |
+| `MODULES.md` | 87,227 | `npm run list:modules` |
+| `KNOWLEDGE_BASE.md` | 150,408 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
 `docs/archive/`, `android-wrapper/` on an import-only boot, and `dist/` — read the source, not the
@@ -96,8 +96,8 @@ bundle.
 | Full-sweep procedure | [`FULL_SWEEP_RUNBOOK.md`](./FULL_SWEEP_RUNBOOK.md), mirror [`FULL_SWEEP_SKILL.md`](../../FULL_SWEEP_SKILL.md) |
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
-| A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in [`team/RECAP_TEMPLATE.md`](../team/RECAP_TEMPLATE.md) |
-| No standing order: what an idle agent does | [`IDLE_WORK.md`](../state/IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
+| A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in `AskKim/buffy` `agent/RECAP_TEMPLATE.md` |
+| No standing order: what an idle agent does | `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — the job shapes with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |

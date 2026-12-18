@@ -45,7 +45,10 @@ function describeWeatherRequestFailure(
   const message = err instanceof Error ? err.message : '';
   if (
     err instanceof TypeError ||
-    /failed to fetch|networkerror|network error|load failed|network request failed/i.test(message)
+    err instanceof SyntaxError ||
+    /failed to fetch|networkerror|network error|load failed|network request failed|unexpected token|not valid json/i.test(
+      message
+    )
   ) {
     return WEATHER_CONNECTION_ERROR;
   }

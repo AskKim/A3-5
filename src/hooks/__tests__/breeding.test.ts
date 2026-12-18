@@ -1,4 +1,6 @@
+// @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { renderHook } from '@testing-library/react';
 import type { Animal, WorkspaceSnapshot, WorkspaceTask, BreedingRecord } from '../../domain/models';
 import type { BreedingDeps } from '../workspaceStore/useBreeding';
 import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
@@ -8,13 +10,14 @@ import {
 } from '../../components/herd/herdSelectors';
 import { isAnimalActive, normalizeAnimalStatus, promoteAgedKits } from '../../domain/models/helpers';
 import { prepareHerdBossImport } from '../../domain/importers/herdBossRunState';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import {
   completeBreedingTaskWithOutcomeAction,
   deleteBreedingAction,
   logBreedingAction,
   recalculateBreedingPostBirthTasksAction,
   updateBreedingOutcomeAction,
+  useBreeding,
 } from '../workspaceStore/useBreeding';
 
 const sire = { id: 's1', name: 'Buck', species: 'Rabbit', sex: 'Male', tattoo: 'B1' } as Animal;
@@ -754,6 +757,353 @@ describe('deleteBreedingAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateBreedingOutcomeAction — optional fields, blanks and kit updates', () => {
+  it('saves every optional outcome field when the patch sets them', async () => {
+    const deps = makeDeps();
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 1,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 0,
+      serviceFeeCents: 0,
+      serviceFeeDirection: 'paid',
+      ultrasoundDateIso: '2026-01-25',
+      ultrasoundResult: 'Positive',
+      ultrasoundFetalCount: 0,
+      ultrasoundProjectedDueIso: '2026-01-30',
+      litterWeightMilestones: [],
+    });
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.serviceFeeCents).toBe(0);
+    expect(saved.serviceFeeDirection).toBe('paid');
+    expect(saved.ultrasoundDateIso).toBe('2026-01-25');
+    expect(saved.ultrasoundResult).toBe('Positive');
+    expect(saved.ultrasoundFetalCount).toBe(0);
+    expect(saved.ultrasoundProjectedDueIso).toBe('2026-01-30');
+    expect(saved.litterWeightMilestones).toEqual([]);
+  });
+
+  it('records two stillborn kits with blank workspace names and the dam breeder as fallback', async () => {
+    const deps = makeDeps({
+      animals: [sire, { ...dam, breederName: 'Doe Breeder' } as Animal],
+      speciesProfiles: [
+        { ...makeSpeciesProfile('Rabbit'), recordStillbornOffspring: true } as WorkspaceSnapshot['speciesProfiles'][number],
+      ],
+      settings: { workspaceName: '', breederName: '' } as WorkspaceSnapshot['settings'],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 0,
+      stillbornCount: 2,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 0,
+    });
+    expect(ok).toBe(true);
+    const stillborn = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(stillborn).toHaveLength(2);
+    expect(stillborn.every((kit) => kit.ownerName === '' && kit.breederName === 'Doe Breeder')).toBe(true);
+    expect((deps.notify as unknown as ReturnType<typeof vi.fn>)).toHaveBeenCalledWith(
+      expect.stringContaining('2 stillborn records created')
+    );
+  });
+
+  it('falls back to empty owner and breeder text when the settings and dam have none', async () => {
+    const deps = makeDeps({
+      animals: [sire, { ...dam, breederName: '' } as Animal],
+      speciesProfiles: [
+        { ...makeSpeciesProfile('Rabbit'), recordStillbornOffspring: true } as WorkspaceSnapshot['speciesProfiles'][number],
+      ],
+      settings: { workspaceName: '', breederName: '' } as WorkspaceSnapshot['settings'],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 1,
+      stillbornCount: 1,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 1,
+    });
+    expect(ok).toBe(true);
+    const kits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(2);
+    expect(kits.every((kit) => kit.ownerName === '' && kit.breederName === '')).toBe(true);
+  });
+
+  it('updates an existing litter kit without creating a new record', async () => {
+    const existingKit = {
+      id: 'kit-1',
+      name: 'Doe Kit #1',
+      tattoo: 'D1-K1',
+      species: 'Rabbit',
+      sex: 'Female',
+      status: 'Kit',
+      birthDateIso: '2026-01-30',
+      sireId: 's1',
+      damId: 'd1',
+      notes: 'Auto-registered from Buck × Doe litter.',
+      _rev: 1,
+    } as Animal;
+    const deps = makeDeps({
+      animals: [sire, dam, existingKit],
+      breedings: [breeding({ offspringCreated: false })],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, breeding({ offspringCreated: false }), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 1,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 1,
+    });
+    expect(ok).toBe(true);
+    const savedKits = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(savedKits).toHaveLength(1);
+    expect(savedKits[0].id).toBe('kit-1');
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('1 kit record updated'));
+  });
+
+  it('keeps the outcome when shifting is asked but no chore is stale', async () => {
+    const deps = makeDeps({ tasks: [] });
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Born',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 2,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 0,
+      shiftPostBirthTasksToActualDate: true,
+    });
+    expect(ok).toBe(true);
+    expect(deps.adapter.saveTasksBatch).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith('Litter outcome saved.');
+  });
+
+  it('shifts two post-birth chores when a weaned outcome moves the birth date', async () => {
+    const deps = makeDeps({
+      tasks: [
+        task({ id: 't1', category: 'Weaning', title: 'Wean kits: first litter', dueDateIso: '2026-03-01' }),
+        task({ id: 't2', category: 'Weaning', title: 'Wean kits: first litter', dueDateIso: '2026-03-01' }),
+      ],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Weaned',
+      actualBirthDateIso: '2026-01-30',
+      liveCount: 2,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 2,
+      notes: '',
+      registerJuniorCount: 0,
+      shiftPostBirthTasksToActualDate: true,
+    });
+    expect(ok).toBe(true);
+    const shifted = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as WorkspaceTask[];
+    expect(shifted).toHaveLength(2);
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringContaining('shifted 2 post-birth chores to 2026-01-30')
+    );
+  });
+
+  it('clears two pending chores and reports the plural when the breeding is marked missed', async () => {
+    const deps = makeDeps({
+      tasks: [
+        task({ id: 't1', category: 'Nestbox', title: 'Check nestbox' }),
+        task({ id: 't2', category: 'Nestbox', title: 'Check nestbox' }),
+      ],
+    });
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Missed',
+      actualBirthDateIso: '',
+      liveCount: 0,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      notes: '',
+      registerJuniorCount: 0,
+    });
+    expect(ok).toBe(true);
+    expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t1', 't2']);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+  });
+});
+
+describe('completeBreedingTaskWithOutcomeAction — branch arms', () => {
+  it('refuses a palpation outcome whose result the app cannot read', async () => {
+    const deps = makeDeps();
+    const outcome = { kind: 'palpation_recorded', result: 'Unknown' } as unknown as Parameters<
+      typeof completeBreedingTaskWithOutcomeAction
+    >[2];
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), outcome);
+    expect(ok).toBe(false);
+    expect(deps.adapter.saveTask).not.toHaveBeenCalled();
+  });
+
+  it('clears two pending chores when a checkoff records a miss', async () => {
+    const deps = makeDeps({
+      tasks: [
+        task({ id: 't2', category: 'Nestbox', title: 'Prepare nest box' }),
+        task({ id: 't3', category: 'Nestbox', title: 'Prepare nest box' }),
+      ],
+    });
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task({ id: 't1' }), {
+      kind: 'missed',
+    });
+    expect(ok).toBe(true);
+    expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t2', 't3']);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+  });
+
+  it('saves a weaned outcome with notes and falls back through the stored dates', async () => {
+    const withStoredWeaning = makeDeps({
+      breedings: [
+        breeding({
+          status: 'Born',
+          actualBirthDateIso: '2026-01-29',
+          weanedDateIso: '2026-03-10',
+        }),
+      ],
+    });
+    expect(
+      await completeBreedingTaskWithOutcomeAction(withStoredWeaning, task(), {
+        kind: 'weaned',
+        weaningDateIso: '',
+        weanedCount: 2,
+        notes: '  Weaned all  ',
+      })
+    ).toBe(true);
+    const first = (withStoredWeaning.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as BreedingRecord;
+    expect(first.weanedDateIso).toBe('2026-03-10');
+    expect(first.notes).toContain('Weaned all');
+
+    const withBirthOnly = makeDeps({
+      breedings: [
+        breeding({ status: 'Born', actualBirthDateIso: '2026-01-29', weanedDateIso: '' }),
+      ],
+    });
+    await completeBreedingTaskWithOutcomeAction(withBirthOnly, task(), {
+      kind: 'weaned',
+      weaningDateIso: '',
+      weanedCount: 2,
+    });
+    const second = (withBirthOnly.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as BreedingRecord;
+    expect(second.weanedDateIso).toBe('2026-01-29');
+
+    const withNoDates = makeDeps({
+      breedings: [breeding({ status: 'Born', actualBirthDateIso: '', weanedDateIso: '' })],
+    });
+    await completeBreedingTaskWithOutcomeAction(withNoDates, task(), {
+      kind: 'weaned',
+      weaningDateIso: '',
+      weanedCount: 2,
+    });
+    const third = (withNoDates.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as BreedingRecord;
+    expect(third.weanedDateIso).toBe('');
+  });
+
+  it('uses the stored actual birth date or the expected due date when the birth date is blank', async () => {
+    const storedActual = makeDeps({
+      breedings: [breeding({ status: 'Bred', actualBirthDateIso: '2026-01-28' })],
+    });
+    expect(
+      await completeBreedingTaskWithOutcomeAction(storedActual, task(), {
+        kind: 'birth_recorded',
+        actualBirthDateIso: '',
+        liveCount: 2,
+        stillbornCount: 0,
+        shiftPostBirthTasks: false,
+      })
+    ).toBe(true);
+    const first = (storedActual.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as BreedingRecord;
+    expect(first.actualBirthDateIso).toBe('2026-01-28');
+
+    const expectedDue = makeDeps({
+      breedings: [breeding({ status: 'Bred', actualBirthDateIso: '', expectedDueDateIso: '2026-01-31' })],
+    });
+    expect(
+      await completeBreedingTaskWithOutcomeAction(expectedDue, task(), {
+        kind: 'birth_recorded',
+        actualBirthDateIso: '',
+        liveCount: 2,
+        stillbornCount: 0,
+        shiftPostBirthTasks: false,
+      })
+    ).toBe(true);
+    const second = (expectedDue.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>)
+      .mock.calls[0][0] as BreedingRecord;
+    expect(second.actualBirthDateIso).toBe('2026-01-31');
+  });
+
+  it('shifts two post-birth chores on a birth checkoff and reports the plural', async () => {
+    const deps = makeDeps({
+      tasks: [
+        task({ id: 't-wean-1', category: 'Weaning', title: 'Wean kits: Doe litter', dueDateIso: '2026-01-05' }),
+        task({ id: 't-wean-2', category: 'Weaning', title: 'Wean kits: Doe litter', dueDateIso: '2026-01-05' }),
+      ],
+    });
+    const ok = await completeBreedingTaskWithOutcomeAction(
+      deps,
+      task({ id: 't-birth', category: 'Birth Check', title: 'Check the litter' }),
+      {
+        kind: 'birth_recorded',
+        actualBirthDateIso: '2026-01-30',
+        liveCount: 3,
+        stillbornCount: 0,
+      }
+    );
+    expect(ok).toBe(true);
+    const shifted = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as WorkspaceTask[];
+    expect(shifted).toHaveLength(2);
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringContaining('& shifted 2 post-birth chores.')
+    );
+  });
+});
+
+describe('useBreeding — saveImportedBreedings', () => {
+  it('does nothing for an empty import list', async () => {
+    const deps = makeDeps();
+    const { result } = renderHook(() => useBreeding(deps));
+    await result.current.saveImportedBreedings([]);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
+  it('saves each imported breeding and reloads the adapter once', async () => {
+    const deps = makeDeps();
+    const { result } = renderHook(() => useBreeding(deps));
+    await result.current.saveImportedBreedings([
+      breeding({ id: 'b1' }),
+      breeding({ id: 'b2' }),
+    ]);
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(2);
+    expect(deps.reloadFromAdapter).toHaveBeenCalledTimes(1);
   });
 });
 

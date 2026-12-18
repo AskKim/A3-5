@@ -12,7 +12,7 @@ so no claim was taken. The job: judge every open audit row against the exact `or
 tip and write the judgement down. It changes no app code.
 
 **What is done.**
-[`docs/agent/AUDIT_SWEEP_2026-12-14.md`](../AUDIT_SWEEP_2026-12-14.md) is written: the
+[`audits/AUDIT_SWEEP_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/AUDIT_SWEEP_2026-12-14.md) is written: the
 seven F10 rows, the eighteen open can-waits of the friend-ready floor, the four owner rows
 that name a keeper-visible defect plus one stale row, and the open lines held by the
 `findings/` pages. Every row carries OPEN, FIXED or NOT IN THE FILES and the file and line
@@ -40,7 +40,7 @@ blank six-generation sheet, and the breed-alias ruling.
 
 | File | What it is |
 | --- | --- |
-| `docs/agent/AUDIT_SWEEP_2026-12-14.md` | the sweep itself, row by row |
+| `AskKim/buffy` `audits/AUDIT_SWEEP_2026-12-14.md` | the sweep itself, row by row |
 | `docs/agent/state/audit-sweep-2026-12-14.md` | this page |
 | `docs/README.md`, `docs/agent/README.md` | one index row each |
 
@@ -48,7 +48,7 @@ Nothing under `src/`, no gate, budget, ceiling or deploy file, and neither
 `docs/agent/team/wire/` nor `docs/agent/team/ask/` was written.
 
 **The next exact step.** Review
-[`docs/agent/AUDIT_SWEEP_2026-12-14.md`](../AUDIT_SWEEP_2026-12-14.md) and either land
+[`audits/AUDIT_SWEEP_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/AUDIT_SWEEP_2026-12-14.md) and either land
 `audit-sweep-2026-12-14` or send the row to fix first. The two stale rows want one action
 each: delete `decision-three-open-screens-without-a-page` from
 `src/domain/humanAttentionRegister.ts`, because M4 landed the work, and mark C7 closed on

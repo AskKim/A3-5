@@ -47,6 +47,7 @@ import {
   InstallTapNotice,
 } from '../InstallTapNotice';
 
+import { DesktopSandboxSection } from './DesktopSandboxSection';
 import { buildBackupInstallShortcutsLabels } from './settingsSyncTypes';
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 
@@ -294,6 +295,8 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                       </div>
                     </div>
                   )}
+
+                  {desktopTauriShell && <DesktopSandboxSection />}
 
                   {/* Subsection C: Keyboard Navigation Shortcuts */}
                   <div className="pt-4 border-t border-[var(--workspace-border)] space-y-2.5 text-xs">

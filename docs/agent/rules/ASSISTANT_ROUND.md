@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Most rounds are the owner's rounds, and their reply carries the full owner-facing block.
 Two briefs from another assistant change that shape: one that starts with `AR:` and one that starts with `WO:`.
-Every other brief, including every brief from Kim herself, keeps the full block exactly as now.
-Agents never drop it on their own initiative.
+Every other brief, including every brief from Kim herself, keeps the full block, except a round
+that codes nothing and saves nothing: that is a Q&A round, and it answers directly and drops the
+whole block.
 The owner-facing block is for the owner's rounds; on an assistant-to-assistant round it is tokens spent for nothing.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -23,47 +24,39 @@ The owner-facing block is for the owner's rounds; on an assistant-to-assistant r
 #### Same shape — what the last twenty briefs asked (do not send)
 
 ```text
-AR: Walk the Herd screen again and write a findings page.
-Files: src/components/herd/HerdScreen.tsx.
+WO: Walk the Herd screen again and write a findings page.
+Files: src/components/HerdScreen.tsx.
 Same as the last twenty briefs: look only, name defects, change nothing.
-Deliverable: docs/agent/findings/HERD_WALK_2.md with the worst screen and its exact words.
+Deliverable: a new findings page under docs/agent/findings/ with the worst screen and its exact words.
 ```
 
 #### Different shape — same files, a different question (send this)
 
 ```text
 AR: The Herd screen has no test that pins its empty-state sentence.
-Same files: src/components/herd/HerdScreen.tsx and its render test.
+Same files: src/components/HerdScreen.tsx and src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx.
 Add one test that fails on today's sentence, then make the smallest copy fix.
 Deliverable: the failing-then-passing test and the before and after sentence.
 ```
 
 The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, the `NOW:` clock line and `Need from you:`.
 
-### `AR:` — assistant round
+### `AR:` — work-order round
 
 - The brief starts with `AR:` as its first line.
-- On an `AR:` round the chat drops the whole owner-facing block: `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, the `NOW:` clock line and `Need from you:`.
-- It closes instead with these three short lines, repeated as many times as needed, and nothing else:
-
-  ```
-  DONE <row or thing>: <commit>
-  OPEN <row or thing>: <the one blocker>
-  NEED: <the one thing from the sender, or nothing>
-  ```
-
-- No prose summary and no owner-facing wording.
-- Proof facts are still given when the brief asks for them (checks, counts, file lists).
+- It is a work order: the reply is `ALIGNED`, the order name, and `complete`; the rest of the owner-facing block is dropped.
+- `ALIGNED` is never dropped on an `AR:` round; the owner uses it as her drift check.
 - The wire entry and the state page are unchanged and still required.
 
-### `WO:` — work-order round
+### `WO:` — docs and small jobs round
 
 - The brief starts with `WO:` as its first line.
-- It is not a Q&A round: the chat writes the work-order file.
-- It replies with only `ALIGNED`, the work-order name, and `complete`.
-- `ALIGNED` is never dropped on a `WO:` round; the owner uses it as her drift check.
+- It is a docs or small-job round, not a work order.
+- Its reply ends with the content report the brief asks for; the owner-facing block is dropped.
 
 ### Any other brief
 
-- A brief with neither trigger, including every brief from Kim herself, keeps the full block exactly as now.
-- Agents never drop it on their own initiative.
+- A brief with neither trigger, including every brief from Kim herself, usually keeps the full block exactly as now.
+- The usual case has one exception: a round that codes nothing and saves nothing is a Q&A round. The chat answers directly and drops the whole status block (`ALIGNED`, the `NOW:` clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:`), as `AGENTS.md` §7 and `docs/agent/rules/WORK_ORDER_PROTOCOL.md` say.
+- A Q&A round does not skip reading the rules it needs. If the round turns out to need a save, stop and say so; do not drop the block on a round that saves.
+- Agents never drop the block on their own initiative.

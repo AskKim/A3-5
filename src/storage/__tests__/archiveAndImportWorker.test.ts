@@ -274,6 +274,18 @@ describe('archiveAndImport worker message kinds', () => {
     expect(result.inspection).toBeTruthy();
   });
 
+  it('keeps SyntaxError on a cut-short JSON backup failure reply so the restore door says half a backup', async () => {
+    const reply = await send({
+      id: 'cut-short-json',
+      kind: 'inspectBackupArchive',
+      bytes: new TextEncoder().encode('{"animals":[{"id":"a1"'),
+      fileName: 'cut-short.json',
+      currentSnapshot: snapshot,
+    });
+    expect(reply.message.ok).toBe(false);
+    expect(reply.message).toMatchObject({ ok: false, errorName: 'SyntaxError' });
+  });
+
   it('rejects an unsupported operation with the documented reply', async () => {
     const reply = await send({ id: 'mystery', kind: 'mystery' } as unknown as ArchiveWorkerRequest);
     expect(reply.message).toEqual({

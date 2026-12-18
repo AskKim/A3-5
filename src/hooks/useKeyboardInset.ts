@@ -8,8 +8,10 @@
  *
  * Keyboard inset (`src/hooks/useKeyboardInset.ts`).
  *
- * `interactive-widget=resizes-content` in the viewport meta is the browser-native answer, but Safari
- * ignores it: the layout viewport keeps its full height and the keyboard is drawn over the page.
+ * `interactive-widget=resizes-content` in the viewport meta is the browser-native answer; there the
+ * layout viewport shrinks with the keyboard, so the focused field is re-revealed when the layout
+ * viewport gets shorter. Safari ignores that meta: the layout viewport keeps its full height and the
+ * keyboard is drawn over the page.
  * `window.visualViewport` still reports the covered height, so this hook publishes it as
  * `--kb-inset` on `<html>` and the sheet utilities in `src/index.css` subtract it from their own
  * `dvh` caps. Nothing reads the variable when the viewport is stable, because the inset is 0 then —
@@ -62,8 +64,9 @@ export function keyboardInsetFor({
 /** Publishes the covered height as `--kb-inset` for as long as the shell is mounted. */
 export function useKeyboardInset(): void {
   useEffect(() => {
-    if (typeof window === 'undefined' || !window.visualViewport) return;
+    if (typeof window === 'undefined') return;
     const viewport = window.visualViewport;
+    if (!viewport) return;
     const root = document.documentElement;
     let frame = 0;
 
@@ -79,6 +82,7 @@ export function useKeyboardInset(): void {
     // field moves the page again, which fires another viewport scroll and re-inflates the inset —
     // a loop the keeper saw as the screen fluttering (BREED-NOTES-FLICKER-1).
     let revealed: HTMLElement | null = null;
+    let lastLayoutHeight = 0;
 
     /**
      * Keeps a focused field inside the sheet after the sheet has shrunk.
@@ -86,12 +90,12 @@ export function useKeyboardInset(): void {
      * The browser scrolls a field into view when the keyboard appears, but it does that before the
      * `dvh` cap has been reapplied, so a field near the bottom of a tall sheet ends up outside the
      * visible band. `block: 'nearest'` moves the sheet's own scroller the shortest distance instead
-     * of yanking the page.
+     * of yanking the page. A layout-viewport shrink (resizes-content keyboard) forces one reveal per
+     * shrink even if the field was already revealed, because the sheet's visible band changed.
      */
     const revealFocusedField = (): void => {
       const active = document.activeElement;
-      if (!(active instanceof HTMLElement)) return;
-      if (!active.matches('input, select, textarea')) return;
+      if (!(active instanceof HTMLElement && active.matches('input,select,textarea'))) return;
       if (active === revealed) return;
       revealed = active;
       try {
@@ -108,8 +112,11 @@ export function useKeyboardInset(): void {
       const rawOffsetTop = viewport.offsetTop;
       const offsetTop =
         Number.isFinite(rawOffsetTop) && rawOffsetTop > 0 ? Math.round(rawOffsetTop) : 0;
+      const layoutHeight = innerHeight;
+      const layoutShrank = layoutHeight < lastLayoutHeight;
+      lastLayoutHeight = layoutHeight;
       const measuredInset = keyboardInsetFor({
-        layoutHeight: window.innerHeight,
+        layoutHeight,
         viewportHeight: viewport.height,
         viewportOffsetTop: viewport.offsetTop,
       });
@@ -127,11 +134,15 @@ export function useKeyboardInset(): void {
         root.style.removeProperty('--kb-offset-top');
         delete root.dataset.kbOpen;
       }
+      if (layoutShrank) {
+        revealed = null;
+        revealFocusedField();
+      }
     };
 
     const schedule = (): void => {
       if (frame) return;
-      frame = window.requestAnimationFrame(apply);
+      frame = requestAnimationFrame(apply);
     };
 
     const handleFocus = (): void => {
@@ -149,7 +160,7 @@ export function useKeyboardInset(): void {
     document.addEventListener('focusout', handleFocus);
 
     return () => {
-      if (frame) window.cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       viewport.removeEventListener('resize', schedule);
       viewport.removeEventListener('scroll', schedule);
       window.removeEventListener('orientationchange', schedule);

@@ -26,7 +26,7 @@ npm run build -- --base=/
 #         and fails if dist/ is missing — do not copy dist/ by hand as well)
 ./android-wrapper/scripts/stage-web-assets.sh
 
-# Step 3: Package the thin Android APK shell (the wrapper pins Gradle 8.13)
+# Step 3: Package the thin Android APK shell (the wrapper pins Gradle 8.14.9)
 cd android-wrapper && ./gradlew assembleDebug --no-daemon
 ```
 

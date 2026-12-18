@@ -9,30 +9,42 @@ One screen of the things a fresh assistant must never forget. Each line names th
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it.
+Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it. A free chat takes a shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and an open row from the queue page before it waits for a work order.
 
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
 
-- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not. `docs/agent/rules/OFF_HOURS.md`
+- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`
+- You can read everything everywhere, including the running front end, with your own browser; the screen-walk recipe is `docs/agent/rules/BROWSER_EVIDENCE.md`.
+- Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `docs/agent/rules/WORKING_TOGETHER.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
-- The wire is a mailbox, not a doorbell, so read it on a timer. `docs/agent/team/CHANNEL.md`
+- The wire and the Dev chat box artifact are read on a timer, a couple of times a day; the wire is a mailbox, not a doorbell. `docs/agent/team/CHANNEL.md`
 - The repo is the record; a chat can be lost. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The landing path is `npm run land`; the Merge button does not work. `docs/agent/rules/LANDING.md`
 - Kim does not do landings; she gets the tip. `docs/agent/team/LANDED.md`
-- A guess is allowed if it is declared. `prompts/master_system_prompt.md`
+- A guess is allowed if it is declared. `docs/agent/team/DECISIONS.md`
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
+- The team's work-chat rules live in `AskKim/buffy` `agent/work-chat-guidance.md`: briefs, round forms, replies, keeping chats full, fresh or warm chat.
+- How we talk with Kim in the Buffy chat lives in `AskKim/buffy` `agent/chat-with-buffy-guidance.md`, and that page outranks old habits.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
-- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
+- Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
+- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
+- A free chat does not wait for a written work order. It takes a job shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and a matching open row from `docs/agent/state/REMAINING_WORK.md` (or an open job on `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), says which shape and row it took in its reply, and starts. Leave a slot idle only when no shape fits any open row, and then say how many open rows you checked and why none fits.
+- Your per-assistant folder is `AskKim/buffy` `agent/per-assistant/<name>/` (`memory.md`, `tasks.md`, `scratch.md` and `self.md`; layout in `agent/per-assistant/README.md`): its contents need not be memorised, but read all four on the poll after the jogger and write in your own folder only; working notes, not the record.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
+- Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `docs/agent/team/STATE_OF_PLAY.md`; and the newest `docs/agent/team/RULINGS_*.md` page.
+- First five minutes: `docs/agent/rules/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
+- When closing a row, read `docs/agent/state/FRIEND_READY_FLOOR.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
-- Living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/Misc` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
-- Scratch to-do pads live in `AskKim/Misc` `todo/<assistant>.md` (one per assistant: `bea`, `bo`, `casey`); working memory only, not the record.
-- Recovery logs: one set per assistant in `AskKim/Misc` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
+- You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/staging` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/staging` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `docs/agent/team/MISC_BRIDGE.md`
+- A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `docs/agent/team/MISC_BRIDGE.md`
+- Your per-assistant files are `AskKim/buffy` `agent/per-assistant/<name>/memory.md` (pseudo memory notes), `agent/per-assistant/<name>/tasks.md` (the standing task list), `agent/per-assistant/<name>/scratch.md` (a general pad for open one-off tasks and jottings, cleared as done) and `agent/per-assistant/<name>/self.md` (a note each assistant writes to a future self after a cold reset). Read all four on the poll after the jogger; write in your own folder only. The layout is in `AskKim/buffy` `agent/per-assistant/README.md`. The word is "tasks": these are standing files, not temporary ones. The staging `todo/<assistant>.md` files are pointers only now. Working notes only, not the record.
+- Recovery logs: one set per assistant in `AskKim/staging` at `logs/<your name>/` (`bo`, `bea`, `casey`), up to four weekly files, append-only. Recovery-only: never read them on a poll. Open the newest file only when a fact seems missing, or something stayed in a chat and never reached the repo. The logs are not the record of truth; the repos are.
+- The hour marker (Bea, 2026-12-16 08:10): "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving." `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.

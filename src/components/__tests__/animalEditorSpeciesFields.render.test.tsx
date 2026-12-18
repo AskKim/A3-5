@@ -8,7 +8,7 @@
  * that never blocks a save.
  */
 
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorSpeciesFields } from '../animalEditor/AnimalEditorSpeciesFields';
@@ -60,7 +60,33 @@ function StatefulBreedFields() {
   );
 }
 
-afterEach(cleanup);
+function box(top: number, bottom: number): DOMRect {
+  return {
+    top,
+    bottom,
+    height: bottom - top,
+    left: 0,
+    right: 390,
+    width: 390,
+    x: 0,
+    y: top,
+    toJSON: () => ({}),
+  } as DOMRect;
+}
+
+const originalInnerHeight = window.innerHeight;
+
+afterEach(() => {
+  cleanup();
+  document.documentElement.style.removeProperty('--kb-inset');
+  document.documentElement.style.removeProperty('--kb-offset-top');
+  delete document.documentElement.dataset.kbOpen;
+  Reflect.deleteProperty(window, 'visualViewport');
+  Object.defineProperty(window, 'innerHeight', {
+    configurable: true,
+    value: originalInnerHeight,
+  });
+});
 
 describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
   it('lists ARBA breeds and every mutt type in the breed listbox', () => {
@@ -73,14 +99,14 @@ describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
     expect(values).toContain('Mutt - Wool Type');
   });
 
-  it('offers the chosen breed varieties and Broken bases in the variety datalist', () => {
-    const { container } = renderFields();
-    const varietyList = container.querySelector('datalist#editor-variety-suggestions');
-    const values = Array.from(varietyList?.querySelectorAll('option') ?? []).map((o) => o.value);
+  it('offers the chosen breed varieties and Broken bases in the variety picker', () => {
+    renderFields({ variety: '' });
+    fireEvent.focus(screen.getByLabelText('Variety / Color'));
+    const values = screen.getAllByRole('option').map((o) => o.textContent?.trim());
 
     expect(values).toContain('Chestnut Agouti');
     expect(values).toContain('Broken Black');
-    expect(values.some((value) => /tri-color/i.test(value) && value.startsWith('Broken '))).toBe(false);
+    expect(values.some((value) => /tri-color/i.test(value ?? '') && value?.startsWith('Broken '))).toBe(false);
   });
 
   it('warns when a Broken animal has two solid parents, and stays silent otherwise', () => {
@@ -154,6 +180,35 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(options).not.toContain('Rex');
   });
 
+  it('keeps the open breed options out of the Tab order (R3-3)', () => {
+    renderFields({ breed: '' });
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    fireEvent.focus(input);
+    const listbox = screen.getByRole('listbox', { name: 'Breed options' });
+    const options = within(listbox).getAllByRole('option');
+    expect(options.length).toBeGreaterThan(50);
+    expect(listbox.getAttribute('tabindex')).toBe('-1');
+    expect(options.every((option) => option.tabIndex === -1)).toBe(true);
+
+    const tabbable = Array.from(
+      document.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]'
+      )
+    ).filter(
+      (el) =>
+        !el.hasAttribute('disabled') &&
+        el.tabIndex >= 0 &&
+        !(el.closest('[hidden]') || el.closest('[aria-hidden="true"]'))
+    );
+    const breedIndex = tabbable.indexOf(input);
+    const varietyIndex = tabbable.indexOf(screen.getByLabelText('Variety / Color'));
+    expect(
+      tabbable
+        .slice(breedIndex + 1, varietyIndex)
+        .map((el) => el.getAttribute('aria-label') || el.textContent?.trim())
+    ).toEqual(['Close Breed options']);
+  });
+
   it('opens from the arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {
     renderFields({ breed: '' });
     const input = screen.getByRole('combobox', { name: 'Breed' });
@@ -195,6 +250,108 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
       document.documentElement.style.removeProperty('--kb-inset');
       delete document.documentElement.dataset.kbOpen;
     }
+  });
+
+  it('keeps the Variety list anchored to its field and clear of the footer through keyboard close and dialog scroll (VARIETY-LIST-KEYBOARD-JUMP-1)', async () => {
+    const viewportListeners = new Map<string, () => void>();
+    const viewport = {
+      height: 504,
+      offsetTop: 40,
+      addEventListener: vi.fn((type: string, listener: () => void) => {
+        viewportListeners.set(type, listener);
+      }),
+      removeEventListener: vi.fn(),
+    };
+    Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, value: 844 });
+    const root = document.documentElement;
+    root.style.setProperty('--kb-inset', '300px');
+    root.style.setProperty('--kb-offset-top', '40px');
+    root.dataset.kbOpen = 'true';
+
+    const { container } = render(
+      <div role="dialog" aria-label="Add Rabbit Record">
+        <div data-testid="dialog-scroller" style={{ overflowY: 'auto' }}>
+          <AnimalEditorSpeciesFields
+            speciesProfile={speciesProfile}
+            speciesCages={[]}
+            cagesOccupancySummary={cageSummary}
+            matchedCageEval={null}
+            liveCageCapacityWarning={null}
+            baseId="editor"
+            breed="Holland Lop"
+            setBreed={vi.fn()}
+            variety="Broken Blue"
+            setVariety={vi.fn()}
+            cageLocation=""
+            setCageLocation={vi.fn()}
+            setPendingCapacityWarning={vi.fn()}
+          />
+        </div>
+        <div data-dialog-footer="">
+          <button type="button">Cancel</button>
+          <button type="button">Save Rabbit</button>
+        </div>
+      </div>
+    );
+    const input = screen.getByLabelText('Variety / Color') as HTMLInputElement;
+    const field = input.parentElement as HTMLElement;
+    const scroller = screen.getByTestId('dialog-scroller');
+    const footer = container.querySelector('[data-dialog-footer]') as HTMLElement;
+    Object.defineProperty(field, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(360, 402),
+    });
+    Object.defineProperty(scroller, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(100, 470),
+    });
+    Object.defineProperty(footer, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(470, 510),
+    });
+
+    fireEvent.focus(input);
+    const listbox = screen.getByRole('listbox', { name: 'Variety / Color options' });
+    expect(listbox.parentElement).toBe(field);
+    expect(listbox.getAttribute('data-placement')).toBe('top');
+
+    root.style.removeProperty('--kb-inset');
+    root.style.removeProperty('--kb-offset-top');
+    delete root.dataset.kbOpen;
+    viewport.height = 844;
+    viewport.offsetTop = 0;
+    scroller.scrollTop = 180;
+    Object.defineProperty(field, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(120, 162),
+    });
+    Object.defineProperty(scroller, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(80, 700),
+    });
+    Object.defineProperty(footer, 'getBoundingClientRect', {
+      configurable: true,
+      value: () => box(700, 740),
+    });
+    act(() => {
+      viewportListeners.get('resize')?.();
+      fireEvent.scroll(scroller);
+    });
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        window.requestAnimationFrame(() => resolve())
+      );
+    });
+
+    const after = screen.getByRole('listbox', { name: 'Variety / Color options' });
+    expect(after).toBe(listbox);
+    expect(after.parentElement).toBe(field);
+    expect(after.getAttribute('data-placement')).toBe('bottom');
+    expect(after.className).toContain('top-full');
+    const maxHeight = Number.parseFloat((after as HTMLElement).style.maxHeight);
+    expect(maxHeight).toBeLessThanOrEqual(222);
+    expect(162 + 4 + maxHeight).toBeLessThanOrEqual(700);
   });
 
   it('caps the list at five rows and opens upward when there is no room below (BREED-PICKER-IOS-1)', () => {

@@ -12,7 +12,9 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
+import { withFreshReloadMarker } from './freshShellReload';
 import {
+  type ShellBuildStatus,
   clearFreshReloadPending,
   detectStaleShell,
   freshReloadPending,
@@ -64,6 +66,11 @@ export interface ChunkReloadOptions {
    * other pre-reload asks.
    */
   onRefreshPrecache?: () => void | Promise<unknown>;
+  /**
+   * Host connectivity check for the stale-shell fetch (Manual Offline Mode, OFFLINE-NET-2).
+   * Defaults to true, so a host with no check keeps the same `/build.json` probe as before.
+   */
+  isOnline?: () => boolean;
 }
 
 const noopDiagnostic = (_entry: LazyRouteDiagnosticEntry): void => {};
@@ -96,7 +103,7 @@ function recoverFreshShellOnce(routeLabel: string, options?: ChunkReloadOptions)
   activeChunkReloadDefaults.onDiagnosticEvent({
     level: 'warn',
     category: 'runtime',
-    message: `Corrective action: app copy is stale (${routeLabel}); refreshing the service worker precache before one reload.`,
+    message: `Refreshing stale precache (${routeLabel}).`,
   });
 
   const go = (): void => {
@@ -129,7 +136,10 @@ function finishFreshRecovery(): void {
   }
 }
 
-const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
+type ActiveChunkReloadDefaults = Required<Omit<ChunkReloadOptions, 'isOnline'>> &
+  Pick<ChunkReloadOptions, 'isOnline'>;
+
+const INITIAL_CHUNK_RELOAD_DEFAULTS: ActiveChunkReloadDefaults = {
   reloadSessionKey: DEFAULT_CHUNK_RELOAD_SESSION_KEY,
   pendingBootSessionKey: DEFAULT_PENDING_BOOT_SESSION_KEY,
   cooldownMs: DEFAULT_CHUNK_RELOAD_COOLDOWN_MS,
@@ -141,17 +151,18 @@ const INITIAL_CHUNK_RELOAD_DEFAULTS: Required<ChunkReloadOptions> = {
   onRefreshPrecache: noopApplyUpdate,
 };
 
-let activeChunkReloadDefaults: Required<ChunkReloadOptions> = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
+let activeChunkReloadDefaults: ActiveChunkReloadDefaults = { ...INITIAL_CHUNK_RELOAD_DEFAULTS };
 
 export function configureLazyRouteDefaults(overrides: ChunkReloadOptions): void {
   activeChunkReloadDefaults = {
+    ...activeChunkReloadDefaults,
+    ...overrides,
     reloadSessionKey: overrides.reloadSessionKey || activeChunkReloadDefaults.reloadSessionKey,
     pendingBootSessionKey:
       overrides.pendingBootSessionKey || activeChunkReloadDefaults.pendingBootSessionKey,
-    cooldownMs:
-      typeof overrides.cooldownMs === 'number' && Number.isFinite(overrides.cooldownMs)
-        ? Math.max(0, overrides.cooldownMs)
-        : activeChunkReloadDefaults.cooldownMs,
+    cooldownMs: Number.isFinite(overrides.cooldownMs)
+      ? Math.max(0, overrides.cooldownMs as number)
+      : activeChunkReloadDefaults.cooldownMs,
     onDiagnosticEvent: overrides.onDiagnosticEvent ?? activeChunkReloadDefaults.onDiagnosticEvent,
     onCleanSessionExit:
       overrides.onCleanSessionExit ?? activeChunkReloadDefaults.onCleanSessionExit,
@@ -202,14 +213,14 @@ export function extractChunkFileName(error: unknown, fallback: string): string {
     error instanceof Error ? error.message : typeof error === 'string' ? error : String(error ?? '');
   const fromImport =
     /dynamically imported module:\s*(\S+)/i.exec(message) ??
-    /module script failed:?\s*(\S+)/i.exec(message);
+    /module script failed:?\s*([^\s.]\S*)/i.exec(message);
   if (fromImport) {
     const file = (fromImport[1].split('?')[0].split('/').pop() ?? '').trim();
     if (file) return file;
   }
   const fromChunk = /loading (?:css )?chunk[\s"']*([\w.-]+)["']?\s*failed/i.exec(message);
   if (fromChunk) return fromChunk[1];
-  return `${fallback} screen`;
+  return `the ${fallback} screen file`;
 }
 
 /** The keeper's plain sentence: what happened, which file, the one action, and their records are safe. */
@@ -221,7 +232,7 @@ export function routeChunkSentence(input: {
   const cause = input.staleShell
     ? 'This screen could not load because the app has been updated since this copy was opened.'
     : 'This screen could not load because a file it needs did not download.';
-  return `${cause} It could not fetch ${input.fileName}, which the new version replaced. Reload to get the new version. Your records are safe.`;
+  return `${cause} It could not fetch ${input.fileName}, which the new version replaced. Connect to the internet, then reload to get the new version. Your records are safe.`;
 }
 
 /** Routes already proven unloadable in this page, so the same missing file is never fetched again. */
@@ -271,7 +282,7 @@ export function attemptOneTimeChunkReload(
     onDiagnostic({
       level: 'warn',
       category: 'runtime',
-      message: `Corrective action: Reloading app once to refresh outdated module chunk for "${routeLabel}".`,
+      message: `Reloading for outdated chunk "${routeLabel}".`,
     });
     window.location.reload();
   };
@@ -302,13 +313,17 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
   // IMP-618: a route whose file is already proven gone is not fetched again. One retry is allowed;
   // a loop is not, and neither is a second round trip for an answer the page already holds.
   if (failedRouteChunks.has(routeKey)) {
-    throw new RouteChunkError(routeLabel, `${routeLabel} screen`, getStaleShellStatus() === 'stale');
+    throw new RouteChunkError(routeLabel, `the ${routeLabel} screen file`, getStaleShellStatus() === 'stale');
   }
 
   // The stale-shell question is asked as the route opens, before the chunk can fail — not on boot,
   // which has no screen to be stale on and would make every launch wait on `/build.json`. The answer
-  // is memoised for the life of the page, so a route opened later costs nothing.
-  const shellDetection = detectStaleShell();
+  // is memoised for the life of the page, so a route opened later costs nothing. Manual Offline Mode
+  // holds the check through the host's existing connectivity check (OFFLINE-NET-2).
+  const online = !activeChunkReloadDefaults.isOnline || activeChunkReloadDefaults.isOnline();
+  const shellDetection = online
+    ? detectStaleShell()
+    : Promise.resolve('unknown' as ShellBuildStatus);
 
   try {
     const mod = await loader();
@@ -335,7 +350,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     activeChunkReloadDefaults.onDiagnosticEvent({
       level: 'warn',
       category: 'runtime',
-      message: `Lazy route chunk load retry for "${routeLabel}"`,
+      message: `Chunk retry: "${routeLabel}"`,
       error: firstErr,
     });
 
@@ -344,7 +359,8 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
     if (chunkFailure && getStaleShellStatus() === 'stale') {
       failedRouteChunks.add(routeKey);
       markShellStale();
-      recoverFreshShellOnce(routeLabel);
+      // Offline, keep the refresh notice and the precache: `?fresh=` would hit the network and 404.
+      if (online) recoverFreshShellOnce(routeLabel);
       throw new RouteChunkError(routeLabel, fileName, true);
     }
 
@@ -362,14 +378,14 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
       activeChunkReloadDefaults.onDiagnosticEvent({
         level: 'info',
         category: 'runtime',
-        message: `Corrective action: Recovered lazy route chunk "${routeLabel}" on automatic retry.`,
+        message: `Recovered route chunk "${routeLabel}".`,
       });
       return { default: resolved as React.ComponentType<TProps> };
     } catch (retryErr) {
       activeChunkReloadDefaults.onDiagnosticEvent({
         level: 'error',
         category: 'runtime',
-        message: `Lazy route chunk "${routeLabel}" failed after retry`,
+        message: `Chunk "${routeLabel}" failed`,
         error: retryErr,
       });
       if (isRecoverableChunkError(retryErr)) {
@@ -379,7 +395,7 @@ export async function loadWithSingleRetry<T extends NamedModule, TProps = Record
         // IMP-618 A: the retry proved the file is gone, so retrying again is pointless. Mark the
         // shell stale, ask the worker for a fresh precache and reload once with a marker; the
         // typed error below is what the keeper sees if that reload is already spent.
-        recoverFreshShellOnce(routeLabel);
+        if (online) recoverFreshShellOnce(routeLabel);
         throw new RouteChunkError(routeLabel, missingFile, true);
       }
       throw retryErr;
@@ -417,17 +433,39 @@ export function RouteLoadingFallback({ label }: { label: string }) {
   );
 }
 
+/** Fresh online reload when possible, plain reload offline or when replace is unavailable. */
+function reloadWindowFresh(): void {
+  if (typeof window === 'undefined' || !window.location) return;
+  const loc = window.location;
+  const online = !activeChunkReloadDefaults.isOnline || activeChunkReloadDefaults.isOnline();
+  try {
+    const href = typeof loc.href === 'string' ? loc.href : '';
+    const replace = loc.replace;
+    if (online && href && typeof replace === 'function') {
+      replace.call(loc, withFreshReloadMarker(href, Date.now()));
+      return;
+    }
+  } catch {
+    // Fall through to a plain reload when replace is unavailable or blocked.
+  }
+  if (typeof loc.reload === 'function') loc.reload();
+}
+
 /**
  * The one action a stale chunk offers: hand the reload to the app's updater, then reload, capped so a
  * slow update check can never leave the keeper on a notice with a dead button.
  */
 function applyUpdateThenReload(): void {
-  if (typeof window === 'undefined' || typeof window.location?.reload !== 'function') return;
+  if (
+    typeof window === 'undefined' ||
+    !window.location ||
+    (typeof window.location.reload !== 'function' &&
+      typeof window.location.replace !== 'function')
+  )
+    return;
   activeChunkReloadDefaults.onCleanSessionExit();
   const apply = activeChunkReloadDefaults.onApplyUpdate;
-  const reload = (): void => {
-    window.location.reload();
-  };
+  const reload = (): void => reloadWindowFresh();
   const cap = new Promise<void>((resolve) => {
     setTimeout(resolve, BEFORE_RELOAD_CAP_MS);
   });
@@ -486,7 +524,7 @@ export class RouteErrorBoundary extends React.Component<
       activeChunkReloadDefaults.onDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: `Route "${this.props.routeLabel}" needs a reload: ${error.fileName} is not in this shell's build`,
+        message: `Route "${this.props.routeLabel}" needs reload: ${error.fileName} missing`,
         error,
       });
       return;
@@ -579,7 +617,7 @@ export class RouteErrorBoundary extends React.Component<
             onClick={() => {
               if (looksLikeChunkFailure && typeof window !== 'undefined') {
                 activeChunkReloadDefaults.onCleanSessionExit();
-                window.location.reload();
+                reloadWindowFresh();
                 return;
               }
               this.setState((prev) => ({
@@ -610,7 +648,7 @@ export class RouteErrorBoundary extends React.Component<
             type="button"
             onClick={() => {
               activeChunkReloadDefaults.onCleanSessionExit();
-              window.location.reload();
+              reloadWindowFresh();
             }}
             className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--ui-border)] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[var(--ui-subtle)]"
           >

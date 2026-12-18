@@ -446,6 +446,7 @@ export function createPedigreeImportState(
     const resolvedRealAnimalIds = new Set<string>();
     const csvTables: CsvTableMappingSummary[] = [];
     const unresolvedParentLinks: UnresolvedParentLink[] = [];
+    let csvDateWindowLeftOutCount = 0;
     let parentLinksResolved = 0;
     let placeholderAncestorsCreated = 0;
     /**
@@ -767,6 +768,8 @@ export function createPedigreeImportState(
     registerToken,
     csvTables,
     unresolvedParentLinks,
+    get csvDateWindowLeftOutCount() { return csvDateWindowLeftOutCount; },
+    set csvDateWindowLeftOutCount(v: number) { csvDateWindowLeftOutCount = v; },
     get parentLinksResolved() { return parentLinksResolved; },
     set parentLinksResolved(v: number) { parentLinksResolved = v; },
     get placeholderAncestorsCreated() { return placeholderAncestorsCreated; },
@@ -938,11 +941,7 @@ export function buildPedigreeImportPreview(
           isSampleRecordAnimal(match.animal)
         )
           ? [
-              `Nothing new will be added: all ${animalsById.size} ${
-                animalsById.size === 1
-                  ? 'animal in this file is'
-                  : 'animals in this file are'
-              } already in this workspace.`,
+              `No new animals will be added: all ${animalsById.size} animals in this file already match animals in this workspace.`,
             ]
           : []),
       ],
@@ -961,6 +960,7 @@ export function buildPedigreeImportPreview(
         buildImportedShowEvent(animalId, hint, allKnownAnimalsById.get(animalId), state.ts)
       ),
       csvTables,
+      csvDateWindowLeftOutCount: state.csvDateWindowLeftOutCount,
       unresolvedParentLinks,
       schemaDiagnosticReport: reportLines.join('\n'),
     };

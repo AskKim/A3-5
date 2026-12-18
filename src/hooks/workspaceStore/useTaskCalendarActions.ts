@@ -116,6 +116,8 @@ function exportTasksToCalendarAction(
  *
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
+const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
+
 async function connectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps,
   clientId?: string
@@ -132,6 +134,10 @@ async function connectGoogleCalendarAction(
     } = await loadPedigreeCalendarClient();
 
     const accessToken = getGoogleCalendarAccessToken();
+    if (!getEffectiveOnlineStatus()) {
+      deps.setErrorMessage(GOOGLE_OFFLINE_MESSAGE);
+      return false;
+    }
     if (!accessToken) {
       const cleanClientId = resolveGoogleCalendarClientId(clientId);
       if (!cleanClientId) {
@@ -156,7 +162,9 @@ async function connectGoogleCalendarAction(
     return true;
   } catch (err) {
     const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
-    deps.setErrorMessage(`Could not connect Google Calendar: ${msg}`);
+    deps.setErrorMessage(
+      err instanceof TypeError ? GOOGLE_OFFLINE_MESSAGE : `Could not connect Google Calendar: ${msg}`
+    );
     return false;
   } finally {
     deps.setGoogleSyncBusy(false);

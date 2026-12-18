@@ -393,6 +393,27 @@ describe('useAccessibleDialog residuals', () => {
     );
   }
 
+  function PlainDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+    const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: open, onClose });
+    if (!open) return null;
+    return (
+      <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1}>
+        <button>First</button>
+        <button>Last</button>
+      </div>
+    );
+  }
+
+  function FramedDialog({ open }: { open: boolean }) {
+    const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: open, onClose: () => undefined });
+    if (!open) return null;
+    return (
+      <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1}>
+        <button>Inside</button>
+      </div>
+    );
+  }
+
   beforeEach(() => {
     vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue(
       [{ width: 10, height: 10 }] as unknown as DOMRectList
@@ -451,6 +472,177 @@ describe('useAccessibleDialog residuals', () => {
     unmount();
     await waitFor(() => expect(getOpenDialogCount()).toBe(0));
     unsubscribe();
+  });
+
+  it('marks background siblings inert, skips non-HTML and already-inert siblings, and removes its marks on close', async () => {
+    const view = (open: boolean) => (
+      <div>
+        <button>Behind</button>
+        <svg aria-label="icon" />
+        <span>Old</span>
+        <FramedDialog open={open} />
+      </div>
+    );
+    const { container, rerender } = render(view(false));
+    const behind = screen.getByText('Behind');
+    const icon = container.querySelector('svg')!;
+    const old = screen.getByText('Old');
+    old.setAttribute('inert', '');
+
+    rerender(view(true));
+    await waitFor(() => expect(behind.hasAttribute('inert')).toBe(true));
+    expect(icon.hasAttribute('inert')).toBe(false);
+    expect(old.hasAttribute('inert')).toBe(true);
+    expect(document.body.style.overflow).toBe('hidden');
+
+    rerender(view(false));
+    await waitFor(() => expect(behind.hasAttribute('inert')).toBe(false));
+    expect(old.hasAttribute('inert')).toBe(true);
+    expect(document.body.style.overflow).not.toBe('hidden');
+  });
+
+  it('skips disabled, aria-disabled and hidden controls, focuses the dialog, and keeps Tab inside it', async () => {
+    function LockedDialog() {
+      const dialogRef = useAccessibleDialog<HTMLDivElement>({ isOpen: true, onClose: () => undefined });
+      return (
+        <div ref={dialogRef} role="dialog" aria-modal="true" tabIndex={-1}>
+          <button disabled>Off</button>
+          <button aria-disabled="true">Also off</button>
+          <button style={{ display: 'none' }}>Hidden</button>
+          <button style={{ visibility: 'hidden' }}>Invisible</button>
+        </div>
+      );
+    }
+    render(<LockedDialog />);
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() => expect(document.activeElement).toBe(dialog));
+    const event = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    act(() => {
+      document.dispatchEvent(event);
+    });
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(dialog);
+  });
+
+  it('focuses the first control when no initial target is named, and leaves focus already inside the dialog', async () => {
+    const firstView = render(<PlainDialog open onClose={() => undefined} />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('First')));
+    firstView.unmount();
+
+    render(<PlainDialog open onClose={() => undefined} />);
+    const last = screen.getByText('Last');
+    last.focus();
+    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)));
+    expect(document.activeElement).toBe(last);
+  });
+
+  it('wraps Tab from outside the dialog to the first or last control and from the container to the last', async () => {
+    const { unmount } = render(<PlainDialog open onClose={() => undefined} />);
+    const first = screen.getByText('First');
+    const last = screen.getByText('Last');
+    const outside = document.createElement('button');
+    document.body.appendChild(outside);
+
+    outside.focus();
+    const tabOut = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    act(() => {
+      document.dispatchEvent(tabOut);
+    });
+    expect(tabOut.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(first);
+
+    outside.focus();
+    const shiftTabOut = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.dispatchEvent(shiftTabOut);
+    });
+    expect(document.activeElement).toBe(last);
+
+    screen.getByRole('dialog').focus();
+    const shiftFromContainer = new KeyboardEvent('keydown', {
+      key: 'Tab',
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    act(() => {
+      document.dispatchEvent(shiftFromContainer);
+    });
+    expect(shiftFromContainer.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(last);
+
+    unmount();
+    outside.remove();
+  });
+
+  it('closes only the topmost dialog on Escape, ignores a prevented Escape, and keeps scroll lock until the last closes', async () => {
+    const bottomClose = vi.fn();
+    const topClose = vi.fn();
+    const view = (topOpen: boolean) => (
+      <>
+        <PlainDialog open onClose={bottomClose} />
+        <PlainDialog open={topOpen} onClose={topClose} />
+      </>
+    );
+    const { rerender } = render(view(true));
+    await waitFor(() => expect(getOpenDialogCount()).toBe(2));
+    expect(document.body.style.overflow).toBe('hidden');
+
+    const prevented = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    act(() => {
+      document.addEventListener('keydown', (event) => event.preventDefault(), {
+        once: true,
+        capture: true,
+      });
+      document.dispatchEvent(prevented);
+    });
+    expect(prevented.defaultPrevented).toBe(true);
+    expect(topClose).not.toHaveBeenCalled();
+    expect(bottomClose).not.toHaveBeenCalled();
+
+    act(() => {
+      document.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
+      );
+    });
+    expect(topClose).toHaveBeenCalledTimes(1);
+    expect(bottomClose).not.toHaveBeenCalled();
+
+    rerender(view(false));
+    await waitFor(() => expect(getOpenDialogCount()).toBe(1));
+    expect(document.body.style.overflow).toBe('hidden');
+  });
+
+  it('restores focus to the trigger that opened the dialog after it closes', async () => {
+    const trigger = document.createElement('button');
+    trigger.textContent = 'Open';
+    document.body.appendChild(trigger);
+    trigger.focus();
+
+    const { rerender } = render(<PlainDialog open onClose={() => undefined} />);
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('First')));
+
+    rerender(<PlainDialog open={false} onClose={() => undefined} />);
+    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    trigger.remove();
+  });
+
+  it('keeps notifying other subscribers when one subscriber throws', async () => {
+    const counts: number[] = [];
+    const offBad = subscribeOpenDialogCount((count) => {
+      if (count > 0) throw new Error('subscriber failed');
+    });
+    const offGood = subscribeOpenDialogCount((count) => counts.push(count));
+    const { unmount } = render(<PlainDialog open onClose={() => undefined} />);
+    await waitFor(() => expect(counts[counts.length - 1]).toBe(1));
+    unmount();
+    offBad();
+    offGood();
   });
 });
 
@@ -533,7 +725,7 @@ describe('lazyRoute residuals', () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(onBeforeReload).toHaveBeenCalledTimes(1);
     expect(onCleanExit).toHaveBeenCalledTimes(1);
-    expect(onDiagnosticEvent.mock.calls[0][0].message).toContain('Reloading app once');
+    expect(onDiagnosticEvent.mock.calls[0][0].message).toBe('Reloading for outdated chunk "Herd".');
   });
 
   it('retries a failing loader once and reports a missing export', async () => {

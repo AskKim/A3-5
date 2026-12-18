@@ -147,61 +147,44 @@ interface StoredRollingBackup extends RollingBackupMeta {
   snapshot: WorkspaceSnapshot;
 }
 
-/** Asks the browser for persistent storage, then reports the result. */
-export async function requestPersistentStorage(): Promise<StorageProtectionStatus> {
+async function readStorageStatus(requestPersistence: boolean): Promise<StorageProtectionStatus> {
   const checkedAtIso = getAdjustedNowIsoUtc();
   const isNativeWrapper = isWrappedNativeContainer();
   const nativeInfoPromise = isNativeWrapper
     ? queryNativeContainerInfo(400)
     : Promise.resolve(null);
-
   const storage = getSafeStorageManager();
-  if (!storage) {
-    const nativeContainerInfo = await nativeInfoPromise;
-    return {
-      supported: false,
-      persisted: false,
-      usageBytes: 0,
-      quotaBytes: 0,
-      percentUsed: 0,
-      checkedAtIso,
-      isNativeWrapper,
-      nativeContainerInfo,
-    };
-  }
-
   // Never spoof navigator.storage.persisted() — Android WebView returns false honestly.
   let persisted = false;
-  try {
-    if (typeof storage.persisted === 'function') {
-      persisted = await storage.persisted();
-    }
-    if (!persisted && typeof storage.persist === 'function') {
-      persisted = await storage.persist();
-    }
-  } catch {
-    // Capability probe: navigator.storage.persist() unavailable or rejected.
-    persisted = false;
-  }
-
   let usageBytes = 0;
   let quotaBytes = 0;
-  try {
-    if (typeof storage.estimate === 'function') {
-      const est = await storage.estimate();
-      usageBytes = Number(est.usage) || 0;
-      quotaBytes = Number(est.quota) || 0;
+  if (storage) {
+    try {
+      if (typeof storage.persisted === 'function') {
+        persisted = await storage.persisted();
+      }
+      if (requestPersistence && !persisted && typeof storage.persist === 'function') {
+        persisted = await storage.persist();
+      }
+    } catch {
+      // Capability probe: navigator.storage.persist() unavailable or rejected.
+      persisted = false;
     }
-  } catch {
-    // Ignore estimate failure
+    try {
+      if (typeof storage.estimate === 'function') {
+        const est = await storage.estimate();
+        usageBytes = Number(est.usage) || 0;
+        quotaBytes = Number(est.quota) || 0;
+      }
+    } catch {
+      // Ignore estimate failure
+    }
   }
-
   const nativeContainerInfo = await nativeInfoPromise;
   const percentUsed =
     quotaBytes > 0 ? Math.min(100, Math.round((usageBytes / quotaBytes) * 1000) / 10) : 0;
-
   return {
-    supported: true,
+    supported: Boolean(storage),
     persisted,
     usageBytes,
     quotaBytes,
@@ -212,56 +195,14 @@ export async function requestPersistentStorage(): Promise<StorageProtectionStatu
   };
 }
 
-/** Reads current persistence, usage, quota and rolling-backup state. */
-export async function checkStorageStatus(): Promise<StorageProtectionStatus> {
-  const checkedAtIso = getAdjustedNowIsoUtc();
-  const isNativeWrapper = isWrappedNativeContainer();
-  const nativeInfoPromise = isNativeWrapper
-    ? queryNativeContainerInfo(400)
-    : Promise.resolve(null);
+/** Asks the browser for persistent storage, then reports the result. */
+export function requestPersistentStorage(): Promise<StorageProtectionStatus> {
+  return readStorageStatus(true);
+}
 
-  const storage = getSafeStorageManager();
-  if (!storage) {
-    const nativeContainerInfo = await nativeInfoPromise;
-    return {
-      supported: false,
-      persisted: false,
-      usageBytes: 0,
-      quotaBytes: 0,
-      percentUsed: 0,
-      checkedAtIso,
-      isNativeWrapper,
-      nativeContainerInfo,
-    };
-  }
-  let persisted = false;
-  let usageBytes = 0;
-  let quotaBytes = 0;
-  try {
-    if (typeof storage.persisted === 'function') {
-      persisted = await storage.persisted();
-    }
-    if (typeof storage.estimate === 'function') {
-      const est = await storage.estimate();
-      usageBytes = Number(est.usage) || 0;
-      quotaBytes = Number(est.quota) || 0;
-    }
-  } catch {
-    // Ignore
-  }
-  const nativeContainerInfo = await nativeInfoPromise;
-  const percentUsed =
-    quotaBytes > 0 ? Math.min(100, Math.round((usageBytes / quotaBytes) * 1000) / 10) : 0;
-  return {
-    supported: true,
-    persisted,
-    usageBytes,
-    quotaBytes,
-    percentUsed,
-    checkedAtIso,
-    isNativeWrapper,
-    nativeContainerInfo,
-  };
+/** Reads current persistence, usage, quota and rolling-backup state. */
+export function checkStorageStatus(): Promise<StorageProtectionStatus> {
+  return readStorageStatus(false);
 }
 
 
@@ -283,7 +224,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Corrective action: Rolling backup IndexedDB open timed out after ${ROLLING_IDB_TIMEOUT_MS}ms — bypassing rolling backup`,
+        message: `Rolling backup IndexedDB open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
       });
       reject(new Error('Rolling backup IndexedDB open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
@@ -316,7 +257,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Corrective action: Rolling backup IndexedDB upgrade blocked by another tab — continuing without blocking UI',
+          message: 'Rolling backup IndexedDB upgrade blocked by another tab',
         });
       };
       req.onsuccess = () => {
@@ -435,7 +376,7 @@ export async function saveRollingSnapshotBackup(
     logDiagnosticEvent({
       level: 'warn',
       category: isQuotaExceededError(err) ? 'memory' : 'storage',
-      message: 'Corrective action: Skipped rolling snapshot backup write so primary save remains unaffected',
+      message: 'Skipped rolling snapshot backup write',
       error: err,
     });
   }
@@ -632,6 +573,7 @@ function readPersistedManualOffline(): boolean {
 }
 
 let manualOfflineState: boolean = readPersistedManualOffline();
+notifyServiceWorkerManualOffline(manualOfflineState);
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
 let probeDetailState = '';
 let lastProbeAtIsoState: string | null = null;
@@ -736,6 +678,12 @@ export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
+/** Tells the controlling service worker whether Manual Offline Mode is on (OFFLINE-NET-1). */
+function notifyServiceWorkerManualOffline(enabled: boolean): void {
+  const sw = navigator.serviceWorker;
+  if (sw?.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
+}
+
 /** Toggles manual offline mode for the session and notifies subscribers. */
 export function setManualOfflineMode(enabled: boolean): void {
   manualOfflineState = Boolean(enabled);
@@ -749,10 +697,15 @@ export function setManualOfflineMode(enabled: boolean): void {
   }
   if (manualOfflineState) {
     probeDetailState = 'Manual App Offline Mode active — network actions held locally.';
-  } else if (probeStatusState === 'unreachable') {
-    probeStatusState = 'idle';
+  } else {
+    if (probeStatusState === 'unreachable') {
+      probeStatusState = 'idle';
+    }
+    // NETWORK-GAIN-LOSS-1: turning the switch off clears the active-mode notice even when no
+    // probe ran in between, so the screen never keeps saying manual offline is still active.
     probeDetailState = '';
   }
+  notifyServiceWorkerManualOffline(manualOfflineState);
   notifyConnectivityListeners();
 }
 
@@ -996,7 +949,7 @@ export function usePWAInstall() {
           logDiagnosticEvent({
             level: 'info',
             category: 'runtime',
-            message: 'Corrective action: Used legacy MediaQueryList.addListener fallback for standalone PWA detection',
+            message: 'Used legacy MediaQueryList.addListener fallback',
           });
         }
       }
@@ -1004,7 +957,7 @@ export function usePWAInstall() {
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: 'Corrective action: matchMedia listener unavailable in this browser — continuing without display-mode listener',
+        message: 'matchMedia listener unavailable',
         error: err,
       });
       mq = null;

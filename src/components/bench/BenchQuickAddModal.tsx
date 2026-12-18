@@ -11,15 +11,15 @@
  */
 
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { Check, Plus, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, Check, Plus, Sparkles, X } from 'lucide-react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
 import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isSameSpecies,
-  parseWeightInputToGrams,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   type Animal,
   type BiologicalSex,
   type BreedingRecord,
@@ -27,6 +27,11 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
+import {
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
@@ -88,7 +93,7 @@ export function BenchQuickAddModal({
     () => getSpeciesIdentifierLabels(speciesProfile.name),
     [speciesProfile.name]
   );
-  const weightMeta = useMemo(() => getWeightInputMeta(weightUnit), [weightUnit]);
+  const weightMeta = getWeightInputMeta(weightUnit);
   const breedSuggestions = useMemo(
     () => breedSuggestionsForSpecies(speciesProfile.name, speciesProfile.exampleBreeds),
     [speciesProfile.name, speciesProfile.exampleBreeds]
@@ -110,6 +115,13 @@ export function BenchQuickAddModal({
     () => speciesAnimals.filter((a) => a.sex === 'Male'),
     [speciesAnimals]
   );
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(animals),
+    [animals]
+  );
+  const isSampleParent = (id: string) =>
+    Boolean(id && (isSampleTestingId(id) || sampleManagedIds.has(id)));
+  const sampleParentSelected = isSampleParent(damId) || isSampleParent(sireId);
 
   const recentDamLitters = useMemo(() => {
     if (!damId) return [];
@@ -132,6 +144,7 @@ export function BenchQuickAddModal({
   if (!open) return null;
 
   const parsedWeightGrams = parseWeightInputToGrams(weightInput, weightUnit);
+  const weightError = getWeightInputError(weightInput, weightUnit);
 
   const handleSelectLitter = (litter: BreedingRecord) => {
     setSelectedLitterId(litter.id);
@@ -146,6 +159,10 @@ export function BenchQuickAddModal({
     const cleanTattoo = tattoo.trim();
     if (!cleanName && !cleanTattoo) {
       setErrorMessage('Enter a name or ID/tattoo.');
+      return;
+    }
+    if (weightError) {
+      setErrorMessage(weightError);
       return;
     }
     setErrorMessage('');
@@ -330,6 +347,30 @@ export function BenchQuickAddModal({
             </div>
           </div>
 
+          {sampleParentSelected && (
+            <div
+              role="alert"
+              data-testid="sample-parent-warning"
+              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border-2 border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] flex items-start gap-2.5"
+            >
+              <AlertTriangle
+                className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
+                aria-hidden="true"
+              />
+              <div className="min-w-0 space-y-1">
+                <p className="font-semibold text-[var(--workspace-terracotta)]">
+                  Sample parent selected — this animal will be sample data too
+                </p>
+                <p className="leading-relaxed">
+                  Saving this animal with a sample parent makes the new animal sample data too: it
+                  will be in the sample delete group and removed when you remove sample data, and
+                  it will be left out of backups that exclude sample animals (included only when
+                  you choose to include sample animals).
+                </p>
+              </div>
+            </div>
+          )}
+
           {damId && recentDamLitters.length > 0 && (
             <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-3 space-y-2">
               <div className="text-xs font-semibold flex items-center gap-1.5">
@@ -381,14 +422,10 @@ export function BenchQuickAddModal({
               <input
                 id={`${baseId}-weight`}
                 type="text"
-                inputMode={
-                  weightUnit === 'lbs' || weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
-                    ? 'text'
-                    : 'decimal'
-                }
+                inputMode="text"
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
-                placeholder={weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder}
+                placeholder={weightMeta.placeholder}
                 className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>

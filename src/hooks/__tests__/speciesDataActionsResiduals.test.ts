@@ -17,7 +17,8 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
+import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 
 vi.mock('../../storage/offThreadWorkerClient', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../../storage/offThreadWorkerClient')>();
@@ -47,6 +48,7 @@ import {
   deleteSpeciesTestingDataAction,
   exportTimestampedSpeciesBackupAction,
   migrateAnimalsSpeciesAction,
+  removeAllSampleDataAction,
   seedAllPredefinedSpeciesAction,
   useSpeciesDataActions,
   type SpeciesDataActionsDeps,
@@ -436,5 +438,60 @@ describe('finishing Getting Started on the import path', () => {
 
     expect(recorded.replaced).toEqual([]);
     expect(recorded.notifications).toEqual([]);
+  });
+});
+
+describe('purges that clear sample links', () => {
+  it('keeps several keeper chores linked to sample animals and says how many records were kept', async () => {
+    const recorded = emptyRecorded();
+    const sampleTask = buildFullPredefinedSampleSnapshot().tasks[0];
+    const base = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [makeAnimal('seed-rabbit-1', { species: 'Rabbit' })],
+    });
+    const snapshot: WorkspaceSnapshot = {
+      ...base,
+      tasks: [1, 2].map((n) => ({
+        ...sampleTask,
+        id: `task-keeper-${n}`,
+        species: 'Rabbit',
+        linkedAnimalId: 'seed-rabbit-1',
+        linkedAnimalName: 'Seed One',
+      })),
+    };
+    const deps = makeDeps(snapshot, recorded);
+
+    await removeAllSampleDataAction(deps);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.tasks).toHaveLength(2);
+    expect(next.tasks.every((task) => task.linkedAnimalId === '')).toBe(true);
+    expect(recorded.notifications[0]).toContain(
+      '2 records you had attached to sample animals were kept, with the link cleared.'
+    );
+  });
+
+  it('removes a real animal linked to a sample parent together with the sample data', async () => {
+    const recorded = emptyRecorded();
+    const snapshot = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [
+        makeAnimal('seed-rabbit-1', { species: 'Rabbit' }),
+        makeAnimal('rabbit-real-1', {
+          species: 'Rabbit',
+          sireId: 'seed-rabbit-1',
+          damId: '',
+        }),
+      ],
+    });
+    const deps = makeDeps(snapshot, recorded);
+
+    await removeAllSampleDataAction(deps);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.find((animal) => animal.id === 'rabbit-real-1')).toBeUndefined();
+    expect(next.animals).toHaveLength(0);
+    expect(recorded.notifications[0]).toContain('Removed 2 sample animals');
+    expect(recorded.notifications[0]).not.toContain('sample parent link');
   });
 });

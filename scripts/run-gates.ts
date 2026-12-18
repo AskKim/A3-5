@@ -33,6 +33,8 @@
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildNpmCommand } from './lib/processCommand';
 
 interface GateResult {
   entry: string;
@@ -44,6 +46,8 @@ const ROOT = process.cwd();
 const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
 /** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
 const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:merge-integrity']);
+/** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
+const BUILD_GATES = new Set(['verify:audit-budget']);
 const WORKERS = 4;
 const COVERAGE_NOTICE =
   '\n[verify:gates] PASS — every gate in this half is green.\n' +
@@ -87,14 +91,34 @@ function readGates(): string[] | null {
   return entries;
 }
 
-/** Run one gate through npm, collecting stdout and stderr together so a failure quotes itself. */
-function runGate(entry: string): Promise<GateResult> {
+interface GateCommand {
+  command: string;
+  args: string[];
+  shell: boolean;
+}
+
+/**
+ * The command and invocation options for one gate. Windows cannot start the `npm` shim without a
+ * shell: `npm` is `npm.cmd`, and Node refuses a direct `.cmd` spawn. POSIX keeps no shell so every
+ * argument stays its own argv token.
+ */
+export function buildGateCommand(
+  entry: string,
+  platform: NodeJS.Platform = process.platform
+): GateCommand {
   const { command, extra } = parseEntry(entry);
   const args = ['run', '--silent', command, ...(extra.length > 0 ? ['--', ...extra] : [])];
+  return buildNpmCommand(args, platform);
+}
+
+/** Run one gate through npm, collecting stdout and stderr together so a failure quotes itself. */
+function runGate(entry: string): Promise<GateResult> {
+  const { command, args, shell } = buildGateCommand(entry);
   return new Promise((resolve) => {
-    const child = spawn('npm', args, {
+    const child = spawn(command, args, {
       cwd: ROOT,
       env: process.env,
+      shell,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let output = '';
@@ -114,11 +138,15 @@ function runGate(entry: string): Promise<GateResult> {
 }
 
 async function main(): Promise<void> {
-  const gates = readGates();
-  if (gates === null) {
+  const allGates = readGates();
+  if (allGates === null) {
     process.exitCode = 1;
     return;
   }
+
+  const skipBuild = process.argv.includes('--skip-build');
+  const skipped = skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : [];
+  const gates = skipBuild ? allGates.filter((entry) => !BUILD_GATES.has(parseEntry(entry).command)) : allGates;
 
   const results = new Map<string, GateResult>();
   const first = gates.filter((entry) => WAVE_ONE.has(parseEntry(entry).command));
@@ -153,6 +181,11 @@ async function main(): Promise<void> {
   }
 
   if (failed.length === 0) {
+    if (skipped.length > 0) {
+      process.stdout.write(
+        `[verify:gates] Skipping build gate(s) (--skip-build): ${skipped.join(', ')} (deferred to caller).\n`
+      );
+    }
     process.stdout.write(COVERAGE_NOTICE);
     return;
   }
@@ -169,4 +202,6 @@ async function main(): Promise<void> {
   process.exitCode = 1;
 }
 
-void main();
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  void main();
+}

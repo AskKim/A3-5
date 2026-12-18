@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 17,
+  totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 17,
+  freePlans: 20,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 10,
+  notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -68,7 +68,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 8,
+    openSteps: 9,
     claimedBy: null,
     claimState: "free",
   },
@@ -131,7 +131,16 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 40,
+    openSteps: 29,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-durable-backup-now-1",
+    title: "DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network, reachable off…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
@@ -145,11 +154,29 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
+    name: "workorder-merge-train-speedup-2",
+    title: "Cut multi-agent Merge Train drains down to ~3-5 minutes and eliminate non-code quarantine loops by batching renders and fast gates once per pass, b…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 8,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-mvp-transfer-importers-and-photos",
     title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides whether …",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-network-gain-loss-1",
+    title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 16,
     claimedBy: null,
     claimState: "free",
   },
@@ -167,7 +194,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 27,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
@@ -185,9 +212,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the …",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 12,
-    claimedBy: "c6b38ff",
-    claimState: "quiet",
+    openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
   },
   ],
 } as const satisfies {

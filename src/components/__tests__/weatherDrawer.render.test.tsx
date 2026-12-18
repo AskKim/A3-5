@@ -8,7 +8,7 @@
  * words and the cached 7-day strip stays on screen instead of vanishing.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
 import type { WorkspaceSnapshot, WorkspaceSettings } from '../../domain/models';
@@ -77,6 +77,13 @@ function renderPanel() {
   );
 }
 
+function setBrowserOnline(online: boolean): void {
+  Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => online });
+  act(() => {
+    window.dispatchEvent(new Event(online ? 'online' : 'offline'));
+  });
+}
+
 beforeEach(() => {
   window.localStorage.clear();
   window.localStorage.setItem(CACHE_KEY, JSON.stringify(cachedBundle()));
@@ -102,6 +109,42 @@ describe('BreedingCalendarPanel weather drawer', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it('shows one plain no-connection sentence and a Retry while offline, keeping the cached days (NETWORK-GAIN-LOSS-1-C)', () => {
+    Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => false });
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    try {
+      renderPanel();
+
+      expect(
+        screen.getByText(
+          'No connection. Saved forecast stays on this device; reconnect and press Retry.'
+        )
+      ).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+      expect(screen.getByText(/Clear Sky\s*·\s*0%/)).toBeTruthy();
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
+    }
+  });
+
+  it('shows a Retry button when a forecast timeout leaves the Refresh retry available (NETWORK-GAIN-LOSS-1-G)', async () => {
+    const abort = new Error('aborted');
+    abort.name = 'AbortError';
+    const fetchMock = vi.fn(async () => Promise.reject(abort));
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+
+    await screen.findByText('Weather forecast request timed out after 6 seconds.');
+    const retry = screen.getByRole('button', { name: 'Retry' });
+    await waitFor(() => expect((retry as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(retry);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+  });
+
   it('explains a failed refresh in plain words and keeps the cached days visible', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
 
@@ -115,5 +158,51 @@ describe('BreedingCalendarPanel weather drawer', () => {
     expect(screen.getByText(/Clear Sky\s*·\s*0%/).textContent).toBe(daysBefore);
     expect(screen.getByText(/Overcast\s*·\s*99%/)).toBeTruthy();
     expect(screen.getByText('Copper Creek')).toBeTruthy();
+  });
+
+  it('clears a refresh failure and Retry when the connection returns while the cached forecast is fresh (NETWORK-GAIN-LOSS-1-Q)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
+    try {
+      renderPanel();
+      fireEvent.click(screen.getByRole('button', { name: 'Refresh' }));
+      await screen.findByText(CONNECTION_MESSAGE);
+      expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+
+      setBrowserOnline(false);
+      expect(
+        screen.getByText(
+          'No connection. Saved forecast stays on this device; reconnect and press Retry.'
+        )
+      ).toBeTruthy();
+
+      setBrowserOnline(true);
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull());
+      expect(screen.queryByText(CONNECTION_MESSAGE)).toBeNull();
+      expect(screen.getByText(/Clear Sky\s*·\s*0%/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
+    }
+  });
+
+  it('clears the stale offline Retry sentence when the connection returns with a fresh cached forecast (NETWORK-GAIN-LOSS-1-Q)', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))));
+    try {
+      renderPanel();
+      setBrowserOnline(false);
+      expect(
+        screen.getByText(
+          'No connection. Saved forecast stays on this device; reconnect and press Retry.'
+        )
+      ).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+      await screen.findByText('Offline — showing last cached forecast if available.');
+
+      setBrowserOnline(true);
+      await waitFor(() => expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull());
+      expect(screen.queryByText('Offline — showing last cached forecast if available.')).toBeNull();
+      expect(screen.getByText(/Clear Sky\s*·\s*0%/)).toBeTruthy();
+    } finally {
+      Object.defineProperty(window.navigator, 'onLine', { configurable: true, get: () => true });
+    }
   });
 });

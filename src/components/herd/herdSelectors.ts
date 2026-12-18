@@ -28,6 +28,8 @@ import {
   isAnimalAvailableForSale,
   isAnimalCullPending,
   isSampleRecordAnimal,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   resolveAgeStatus,
   todayDateIso,
 } from '../../domain/models';
@@ -119,8 +121,9 @@ export interface HerdBreedOption {
 }
 
 /**
- * The breeds present in a herd, A–Z, with a count each, so a rabbitry that runs two breeds side by
- * side can pick one. An animal with no breed text is counted but never given a chip of its own.
+ * The named breeds present in a herd, A–Z, with a count each, so a rabbitry that runs two breeds
+ * side by side can pick one. An animal with no breed text is not in this list; the Herd breed view
+ * adds the no-breed group separately with `countHerdNoBreedAnimals`.
  */
 export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
   const byKey = new Map<string, { breed: string; count: number }>();
@@ -133,6 +136,18 @@ export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
     else byKey.set(key, { breed, count: 1 });
   }
   return [...byKey.values()].sort((a, b) => a.breed.localeCompare(b.breed));
+}
+
+/** The breed filter value that scopes the Herd list to animals with no breed text. */
+export const HERD_NO_BREED_FILTER = '__herd_no_breed__';
+
+/** Count the animals whose breed text is empty or only spaces. */
+export function countHerdNoBreedAnimals(animals: Animal[]): number {
+  let count = 0;
+  for (const a of animals) {
+    if (!(a.breed || '').trim()) count += 1;
+  }
+  return count;
 }
 
 export interface HerdFilterTabCounts {
@@ -238,7 +253,7 @@ export interface HerdFilterAndSortInputs {
   statusFilter: HerdStatusFilter;
   filterKey: HerdFilterTab;
   sortBy: HerdSortOption;
-  /** Exact breed text to scope to, or `''` for every breed. */
+  /** Exact breed text to scope to, `HERD_NO_BREED_FILTER` for no breed, or `''` for every breed. */
   breedFilter?: string;
   /** Dropdown sex scope: `all` or one sex. */
   sexFilter?: 'all' | 'Male' | 'Female';
@@ -253,11 +268,13 @@ export interface HerdFilterAndSortInputs {
   fullCarrierAnalysisById: Map<string, AnimalCarrierLineageAnalysis>;
   conflictsByAnimalId: ActiveSpeciesData['conflictsByAnimalId'];
   withdrawalByAnimalId: Map<string, AnimalWithdrawalEvaluation>;
+  sampleManagedIds?: ReadonlySet<string>;
 }
 
 export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Animal[] {
   const {
     animals,
+    sampleManagedIds = collectSampleManagedAnimalIds(animals),
     query,
     statusFilter,
     filterKey,
@@ -275,10 +292,16 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     withdrawalByAnimalId,
   } = inputs;
   const q = query.trim().toLowerCase();
-  const breedKey = breedFilter.trim().toLowerCase();
+  const rawBreedFilter = breedFilter.trim();
+  const noBreedFilter = rawBreedFilter === HERD_NO_BREED_FILTER;
+  const breedKey = noBreedFilter ? '' : rawBreedFilter.toLowerCase();
   const filtered = animals.filter((a) => {
     if (!animalInHerdScope(a, statusFilter)) return false;
-    if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) return false;
+    if (noBreedFilter) {
+      if ((a.breed || '').trim() !== '') return false;
+    } else if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) {
+      return false;
+    }
     if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
     if (ageFilter && resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter) {
       return false;
@@ -297,8 +320,13 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (filterKey === 'Withdrawal' && !withdrawalByAnimalId.get(a.id)?.isActive) return false;
     if (filterKey === 'NeedsAttention' && !doesAnimalNeedAttention(a)) return false;
     if (filterKey === 'NeedsFix' && !a.needsFixLater) return false;
-    // The filter matches the chip: an animal the keeper has edited is theirs, not a sample row.
-    if (filterKey === 'Sample' && !isSampleRecordAnimal(a)) return false;
+    // The filter matches the chip: built-in sample rows plus sample-managed animals.
+    if (
+      filterKey === 'Sample' &&
+      !(isSampleTestingId(a.id) ? isSampleRecordAnimal(a) : sampleManagedIds.has(a.id))
+    ) {
+      return false;
+    }
     if (filterKey === 'Conflicts' && !conflictsByAnimalId.get(a.id)?.hasAnyConflict) {
       return false;
     }

@@ -23,6 +23,9 @@
  * Hard guardrails:
  *   - Zero `-s ours` / `-X ours` on real files; only `scripts/merge-integrity.json#regeneratedPaths`
  *     may be reset to `origin/main` before regeneration.
+ *   - A conflict in `docs/README.md` or `docs/agent/README.md` may resolve only by concatenating
+ *     complete table rows added by both sides inside an existing Markdown table. Any edit or
+ *     deletion of an existing line, non-row text, malformed row, or other file quarantines.
  *   - `refs/heads/queue-<id>` is deleted ONLY after (a) `<incoming_sha>` is confirmed an ancestor
  *     of `origin/main`, OR (b) `refs/heads/failed-<id>` is pushed at `<incoming_sha>`.
  *   - Never `--force` push to `main`.
@@ -38,6 +41,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { summariseBudgetFailure } from './verify-bundle-budget.ts';
@@ -53,8 +57,10 @@ export interface DrainOptions {
   cwd: string;
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
-  /** Override the check commands after merge+commit (defaults to the full Spec 2 guardrail suite). */
+  /** Override the fast per-branch check commands after merge+commit. */
   runChecks?: (cwd: string) => { ok: boolean; detail: string };
+  /** Override the per-drain build check commands (audit-budget + bundle-budget). */
+  runBuildChecks?: (cwd: string) => { ok: boolean; detail: string };
   /** Skip `npm run prepare` / `npm ci` when testing in a synthetic repo without full npm setup. */
   skipNpmInstall?: boolean;
   /** Skip `npm run rules:load` in synthetic repos that do not carry the full rules chain. */
@@ -176,6 +182,220 @@ function isRegeneratedPath(relPath: string, patterns: RegExp[]): boolean {
   return patterns.some((re) => re.test(relPath));
 }
 
+/** Hand-edited index tables whose simultaneous additive row conflicts have one safe answer. */
+const ADDITIVE_ROW_FILES = new Set(['docs/README.md', 'docs/agent/README.md']);
+const ROW_MARKER_SIZE = 9;
+const ROW_MARK_OURS = `${'<'.repeat(ROW_MARKER_SIZE)} TRAIN_OURS`;
+const ROW_MARK_BASE = `${'|'.repeat(ROW_MARKER_SIZE)} TRAIN_BASE`;
+const ROW_MARK_SEP = '='.repeat(ROW_MARKER_SIZE);
+const ROW_MARK_THEIRS = `${'>'.repeat(ROW_MARKER_SIZE)} TRAIN_THEIRS`;
+
+type RowMergeSegment =
+  | { kind: 'text'; lines: string[] }
+  | { kind: 'conflict'; ours: string[]; base: string[]; theirs: string[] };
+
+/** The cells of one pipe-delimited Markdown table row, or null when it is not a complete row. */
+function tableRowCells(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (trimmed.length < 3 || !trimmed.startsWith('|') || !trimmed.endsWith('|')) return null;
+  const cells: string[] = [];
+  let current = '';
+  for (let i = 1; i < trimmed.length - 1; i += 1) {
+    const char = trimmed[i];
+    if (char === '\\' && i + 1 < trimmed.length - 1) {
+      current += char + trimmed[i + 1];
+      i += 1;
+      continue;
+    }
+    if (char === '|') {
+      cells.push(current);
+      current = '';
+    } else {
+      current += char;
+    }
+  }
+  cells.push(current);
+  return cells.length >= 2 ? cells : null;
+}
+
+function isSeparatorRow(line: string): boolean {
+  const cells = tableRowCells(line);
+  return cells !== null && cells.every((cell) => /^:?-{3,}:?$/.test(cell.trim()));
+}
+
+function isExistingTableLine(line: string): boolean {
+  const cells = tableRowCells(line);
+  return cells !== null && cells.some((cell) => cell.trim().length > 0);
+}
+
+/** A complete data row: every cell is filled, and it is not a header separator row. */
+function isCompleteAddedRow(line: string): boolean {
+  if (isSeparatorRow(line)) return false;
+  const cells = tableRowCells(line);
+  return cells !== null && cells.every((cell) => cell.trim().length > 0);
+}
+
+function parseRowMergeSegments(text: string): RowMergeSegment[] | null {
+  const lines = text.split('\n');
+  const segments: RowMergeSegment[] = [];
+  let textLines: string[] = [];
+  let i = 0;
+  const pushText = (): void => {
+    segments.push({ kind: 'text', lines: textLines });
+    textLines = [];
+  };
+  while (i < lines.length) {
+    if (lines[i] !== ROW_MARK_OURS) {
+      textLines.push(lines[i]);
+      i += 1;
+      continue;
+    }
+    pushText();
+    i += 1;
+    const ours: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_BASE) {
+      if (lines[i] === ROW_MARK_OURS || lines[i] === ROW_MARK_THEIRS) return null;
+      ours.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    const base: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_SEP) {
+      if (lines[i] === ROW_MARK_OURS || lines[i] === ROW_MARK_THEIRS) return null;
+      base.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    const theirs: string[] = [];
+    while (i < lines.length && lines[i] !== ROW_MARK_THEIRS) {
+      if (lines[i] === ROW_MARK_OURS) return null;
+      theirs.push(lines[i]);
+      i += 1;
+    }
+    if (i >= lines.length) return null;
+    i += 1;
+    segments.push({ kind: 'conflict', ours, base, theirs });
+  }
+  pushText();
+  return segments;
+}
+
+/** True only when the insertion point sits inside an existing Markdown table. */
+function isInsideExistingTable(previousLines: string[], nextLines: string[]): boolean {
+  if (previousLines.length === 0) return false;
+  const previous = previousLines[previousLines.length - 1];
+  if (!isExistingTableLine(previous)) return false;
+  const next = nextLines.length > 0 ? nextLines[0] : '';
+  if (next.trim() !== '' && isSeparatorRow(next)) return false;
+  for (let i = previousLines.length - 1; i >= 0; i -= 1) {
+    if (!isExistingTableLine(previousLines[i])) break;
+    if (isSeparatorRow(previousLines[i])) return true;
+  }
+  return false;
+}
+
+type AdditiveRowResult = { ok: true; content: string } | { ok: false; reason: string };
+
+/**
+ * Resolve a three-way merge only when every conflict hunk is complete table rows added by both
+ * sides inside an existing table. Anything else returns a reason for the quarantine.
+ */
+function resolveAdditiveRowText(merged: string): AdditiveRowResult {
+  const segments = parseRowMergeSegments(merged);
+  if (!segments) return { ok: false, reason: 'could not read the conflict hunks' };
+  const output: string[] = [];
+  let conflicts = 0;
+  for (let index = 0; index < segments.length; index += 1) {
+    const segment = segments[index];
+    if (segment.kind === 'text') {
+      output.push(...segment.lines);
+      continue;
+    }
+    conflicts += 1;
+    if (segment.base.length > 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    if (segment.ours.length === 0 || segment.theirs.length === 0) {
+      return { ok: false, reason: 'edits or deletes an existing line' };
+    }
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      if (!isCompleteAddedRow(line)) {
+        return { ok: false, reason: 'adds text that is not a complete table row' };
+      }
+    }
+    const nextSegment = segments[index + 1];
+    const nextLines = nextSegment && nextSegment.kind === 'text' ? nextSegment.lines : [];
+    if (!isInsideExistingTable(output, nextLines)) {
+      return { ok: false, reason: 'adds rows outside an existing table' };
+    }
+    const seen = new Set<string>();
+    for (const line of [...segment.ours, ...segment.theirs]) {
+      const key = line.trim();
+      if (seen.has(key)) return { ok: false, reason: 'adds a duplicate table row' };
+      seen.add(key);
+    }
+    output.push(...segment.ours, ...segment.theirs);
+  }
+  if (conflicts === 0) return { ok: false, reason: 'no conflict hunks found' };
+  return { ok: true, content: output.join('\n') };
+}
+
+/** Read the three index stages, validate the conflict strictly, and stage the resolved rows. */
+function resolveAdditiveRowFile(
+  cwd: string,
+  relPath: string
+): { ok: true } | { ok: false; reason: string } {
+  const base = git(cwd, ['show', `:1:${relPath}`]);
+  const ours = git(cwd, ['show', `:2:${relPath}`]);
+  const theirs = git(cwd, ['show', `:3:${relPath}`]);
+  if (base.status !== 0 || ours.status !== 0 || theirs.status !== 0) {
+    return { ok: false, reason: 'one side added or deleted the file, not an additive row conflict' };
+  }
+  const tempDir = fs.mkdtempSync(path.join(tmpdir(), 'merge-train-rows-'));
+  try {
+    const oursPath = path.join(tempDir, 'ours');
+    const basePath = path.join(tempDir, 'base');
+    const theirsPath = path.join(tempDir, 'theirs');
+    fs.writeFileSync(oursPath, ours.stdout, 'utf8');
+    fs.writeFileSync(basePath, base.stdout, 'utf8');
+    fs.writeFileSync(theirsPath, theirs.stdout, 'utf8');
+    const mergeRes = runCmd(
+      'git',
+      [
+        'merge-file',
+        '--diff3',
+        '-p',
+        `--marker-size=${ROW_MARKER_SIZE}`,
+        '-L',
+        'TRAIN_OURS',
+        '-L',
+        'TRAIN_BASE',
+        '-L',
+        'TRAIN_THEIRS',
+        oursPath,
+        basePath,
+        theirsPath,
+      ],
+      cwd
+    );
+    if (!mergeRes.stdout && mergeRes.status !== 0) {
+      return { ok: false, reason: `git merge-file failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}` };
+    }
+    const merged = resolveAdditiveRowText(mergeRes.stdout);
+    if (!merged.ok) return merged;
+    fs.writeFileSync(path.join(cwd, relPath), merged.content, 'utf8');
+    const addRes = git(cwd, ['add', '--', relPath]);
+    if (addRes.status !== 0) {
+      return { ok: false, reason: `could not stage the resolved rows: ${(addRes.stderr || addRes.stdout).trim()}` };
+    }
+    return { ok: true };
+  } finally {
+    fs.rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
 function fileHash(filePath: string): string {
   if (!fs.existsSync(filePath)) return '';
   return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
@@ -214,20 +434,34 @@ function hasConflictMarkersInTree(cwd: string): string[] {
     .filter(Boolean);
 }
 
-function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
-  const steps: { label: string; cmd: string; args: string[] }[] = [
-    // The merged tree's own gate run: one parallel pass over `scripts/gates.json`, which already
-    // carries `verify:merge-integrity` in its first wave.
-    { label: 'verify:gates', cmd: 'npm', args: ['run', 'verify:gates'] },
-    { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
-    { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
-    // The bundle ceiling, measured on the tree that is about to land. `verify:chunks` reads a
-    // `dist/`, and the Pages deploy used to be the only place one existed — so a branch could land
-    // over a budget and leave `main` red until the next deploy. This builds the deploy's own tree
-    // and checks it here, last, so a cheap gate fails first and the 90-second build is paid once per
-    // branch that is otherwise clean. A failure names the ceiling, the measurement and the file.
-    { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] },
-  ];
+/**
+ * Returns true ONLY for strictly non-bundled files (docs, root Markdown, agent rule primers).
+ * Never skips `src/`, `prompts/` (bundled into `prompts-prose`), `scripts/`, `public/`,
+ * `index.html`, `package*.json`, `vite.config.*`, or `tsconfig*.json`.
+ */
+export function isNonBundlePath(relPath: string): boolean {
+  const normalized = relPath.replace(/\\/g, '/').replace(/^\.\//, '');
+  if (normalized === '') return false;
+  if (normalized.startsWith('docs/')) return true;
+  if (normalized.startsWith('.cursor/') || normalized.startsWith('.roo/')) return true;
+  if (
+    normalized === '.windsurfrules' ||
+    normalized === '.clinerules' ||
+    normalized === '.roorules' ||
+    normalized === '.github/copilot-instructions.md'
+  ) {
+    return true;
+  }
+  return !normalized.includes('/') && normalized.endsWith('.md');
+}
+
+interface CheckStep {
+  label: string;
+  cmd: string;
+  args: string[];
+}
+
+function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
   for (const step of steps) {
     const res = runCmd(step.cmd, step.args, cwd);
     if (res.status !== 0) {
@@ -255,6 +489,24 @@ function defaultRunChecks(cwd: string): { ok: boolean; detail: string } {
     }
   }
   return { ok: true, detail: 'all checks passed' };
+}
+
+function defaultRunFastChecks(cwd: string): { ok: boolean; detail: string } {
+  return runCheckSteps(cwd, [
+    // Fast static gates per branch; `verify:audit-budget -- --build` is deferred to once per drain.
+    { label: 'verify:gates', cmd: 'npm', args: ['run', 'verify:gates', '--', '--skip-build'] },
+    { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
+    { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
+  ]);
+}
+
+function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
+  return runCheckSteps(cwd, [
+    // Both build-heavy gates run once per drain on the combined candidate tree (with one-by-one
+    // quarantine fallback if the combined build fails), and are skipped on strictly docs-only diffs.
+    { label: 'verify:audit-budget', cmd: 'npm', args: ['run', 'verify:audit-budget', '--', '--build'] },
+    { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] },
+  ]);
 }
 
 /**
@@ -406,11 +658,375 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const cwd = path.resolve(options.cwd);
   const setStatus = options.setCommitStatus ?? defaultSetCommitStatus;
   const publishPages = options.publishPages ?? defaultPublishPages;
-  const runChecks = options.runChecks ?? defaultRunChecks;
+  const runFastChecks = options.runChecks ?? defaultRunFastChecks;
+  const runBuildChecks =
+    options.runBuildChecks ??
+    (options.runChecks ? () => ({ ok: true, detail: 'skipped (custom runChecks)' }) : defaultRunBuildChecks);
   const processed: DrainItemResult[] = [];
   const seenBranches = new Set<string>();
   let prevLockHash = fileHash(path.join(cwd, 'package-lock.json'));
   let lastLandedSha: string | null = null;
+
+  interface AcceptedBranch {
+    branch: string;
+    incomingSha: string;
+  }
+
+  type MergeAttempt =
+    | { kind: 'accepted'; item: AcceptedBranch; candidateSha: string }
+    | { kind: 'done'; result: DrainItemResult };
+
+  const resetTo = (sha: string): void => {
+    gitOrThrow(cwd, ['reset', '--hard', sha]);
+    gitOrThrow(cwd, ['clean', '-fd']);
+  };
+
+  /**
+   * Merge one `queue-*` branch onto the current local `main` candidate (`lastGoodSha`),
+   * rebuild renders via `post-git-merge.sh`, and run fast per-branch checks.
+   * On any conflict or fast-check failure, resets local `main` to `lastGoodSha` and quarantines
+   * only this branch to `failed-*`.
+   */
+  const tryMergeBranch = async (branch: string, lastGoodSha: string): Promise<MergeAttempt> => {
+    console.log(`[merge-train] Processing ${branch}...`);
+    gitOrThrow(cwd, ['fetch', 'origin', branch]);
+
+    const incomingRef = `origin/${branch}`;
+    const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
+
+    // A retried commit is the commonest landing there is: the branch was cut before an earlier
+    // run merged the same commit, so the merge below would answer "Already up to date" with no
+    // MERGE_HEAD and the commit after it fails with "nothing to commit, working tree clean".
+    // That quarantined three branches on 2026-12-13 whose work was already on `main`. An empty
+    // merge state is not a failure: report it as already landed and delete the branch.
+    const already = proveOnMain(cwd, incomingSha);
+    if (already.proved) {
+      return { kind: 'done', result: await recordAlreadyLanded(cwd, branch, incomingSha, already.landedSha, setStatus) };
+    }
+
+    if (hasConflictMarkersInRef(cwd, incomingRef)) {
+      return {
+        kind: 'done',
+        result: await quarantineBranch(cwd, branch, incomingSha, 'incoming branch contains conflict markers', setStatus),
+      };
+    }
+
+    const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', incomingRef]);
+    const regeneratedPatterns = loadRegeneratedPatterns(cwd);
+
+    const readUnmerged = (): string[] =>
+      gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U'])
+        .split('\n')
+        .map((l) => l.trim())
+        .filter(Boolean);
+    const unmerged = readUnmerged();
+    const hadUnmerged = unmerged.length > 0;
+    const realConflicts = unmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
+    if (mergeRes.status !== 0 && !hadUnmerged) {
+      git(cwd, ['merge', '--abort']);
+      resetTo(lastGoodSha);
+      const reason = `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}`;
+      return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+    }
+
+    let remainingUnmerged = unmerged;
+    if (realConflicts.length > 0) {
+      if (!realConflicts.every((p) => ADDITIVE_ROW_FILES.has(p))) {
+        git(cwd, ['merge', '--abort']);
+        resetTo(lastGoodSha);
+        const reason = `conflict in ${realConflicts.join(', ')}`;
+        return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, reason, setStatus) };
+      }
+      let rowFailure: string | null = null;
+      for (const relPath of realConflicts) {
+        const resolved = resolveAdditiveRowFile(cwd, relPath);
+        if (!resolved.ok) {
+          rowFailure = `conflict in ${relPath}: ${resolved.reason}`;
+          break;
+        }
+        console.log(`[merge-train] resolved additive table rows in ${relPath}`);
+      }
+      if (rowFailure !== null) {
+        git(cwd, ['merge', '--abort']);
+        resetTo(lastGoodSha);
+        return { kind: 'done', result: await quarantineBranch(cwd, branch, incomingSha, rowFailure, setStatus) };
+      }
+      remainingUnmerged = readUnmerged();
+    }
+
+    if (remainingUnmerged.length > 0) {
+      const leftoverReal = remainingUnmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
+      if (leftoverReal.length > 0) {
+        git(cwd, ['merge', '--abort']);
+        resetTo(lastGoodSha);
+        return {
+          kind: 'done',
+          result: await quarantineBranch(
+            cwd,
+            branch,
+            incomingSha,
+            `conflict in ${leftoverReal.join(', ')}`,
+            setStatus
+          ),
+        };
+      }
+      gitOrThrow(cwd, ['checkout', '--ours', '--', ...remainingUnmerged]);
+      gitOrThrow(cwd, ['add', ...remainingUnmerged]);
+    }
+
+    const markerFiles = hasConflictMarkersInTree(cwd);
+    if (markerFiles.length > 0) {
+      git(cwd, ['merge', '--abort']);
+      resetTo(lastGoodSha);
+      return {
+        kind: 'done',
+        result: await quarantineBranch(
+          cwd,
+          branch,
+          incomingSha,
+          `conflict markers remain in ${markerFiles.join(', ')}`,
+          setStatus
+        ),
+      };
+    }
+
+    const currentLockHash = fileHash(path.join(cwd, 'package-lock.json'));
+    if (!options.skipNpmInstall && currentLockHash !== prevLockHash) {
+      const ciRes = runCmd('npm', ['ci', '--no-audit', '--no-fund'], cwd);
+      if (ciRes.status !== 0) {
+        git(cwd, ['merge', '--abort']);
+        resetTo(lastGoodSha);
+        return {
+          kind: 'done',
+          result: await quarantineBranch(cwd, branch, incomingSha, 'npm ci failed after lockfile update', setStatus),
+        };
+      }
+      const prep = runCmd('npm', ['run', 'prepare'], cwd);
+      if (prep.status !== 0) {
+        throw new Error(`npm run prepare failed: ${prep.stderr || prep.stdout}`);
+      }
+      prevLockHash = currentLockHash;
+    }
+
+    gitOrThrow(cwd, ['add', '-A']);
+    // A real merge with nothing staged is still a merge: MERGE_HEAD is there and the commit
+    // records both parents, so it is made and pushed like any other. No merge state and nothing
+    // staged means `git merge` had nothing to do — an empty merge, never a failed commit.
+    const mergeHead = git(cwd, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']);
+    const stagedRes = git(cwd, ['diff', '--cached', '--name-only']);
+    const mergeInProgress = mergeHead.status === 0 && mergeHead.stdout.trim().length > 0;
+    const hasStagedChanges = stagedRes.status === 0 && stagedRes.stdout.trim().length > 0;
+    if (!mergeInProgress && !hasStagedChanges) {
+      const emptyProof = proveOnMain(cwd, incomingSha);
+      if (emptyProof.proved) {
+        return {
+          kind: 'done',
+          result: await recordAlreadyLanded(cwd, branch, incomingSha, emptyProof.landedSha, setStatus),
+        };
+      }
+      // Nothing merged and nothing proved: pushing moves `main` nowhere, and a landing claim
+      // would be false. Keep the branch queued so the next run re-drains it, and end non-green.
+      console.error(`[merge-train] NOT LANDED ${branch}: empty merge and ${emptyProof.why}`);
+      return {
+        kind: 'done',
+        result: { branch, incomingSha, outcome: 'unverified', reason: `empty merge and ${emptyProof.why}` },
+      };
+    }
+
+    // Commit merge M first so verify:merge-integrity Leg 4 sees exact single-side blobs on M.
+    const commitRes = git(cwd, ['commit', '--no-edit', '--no-verify']);
+    if (commitRes.status !== 0) {
+      git(cwd, ['merge', '--abort']);
+      resetTo(lastGoodSha);
+      return {
+        kind: 'done',
+        result: await quarantineBranch(
+          cwd,
+          branch,
+          incomingSha,
+          `git commit failed: ${(commitRes.stderr || commitRes.stdout).trim()}`,
+          setStatus
+        ),
+      };
+    }
+
+    let ranPostMerge = false;
+    if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
+      const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
+      if (postAuto.status !== 0) {
+        resetTo(lastGoodSha);
+        return {
+          kind: 'done',
+          result: await quarantineBranch(
+            cwd,
+            branch,
+            incomingSha,
+            `post-git-merge.sh failed: ${(postAuto.stderr || postAuto.stdout).trim()}`,
+            setStatus
+          ),
+        };
+      }
+      ranPostMerge = true;
+    }
+
+    if (gitOrThrow(cwd, ['status', '--porcelain']).length > 0) {
+      gitOrThrow(cwd, ['add', '-A']);
+      const autoCommit = git(cwd, [
+        'commit',
+        '--no-verify',
+        '-m',
+        'chore(registry): auto-claim, renumber, and rebuild renders',
+      ]);
+      if (autoCommit.status !== 0) {
+        resetTo(lastGoodSha);
+        return {
+          kind: 'done',
+          result: await quarantineBranch(
+            cwd,
+            branch,
+            incomingSha,
+            `auto-claim commit failed: ${(autoCommit.stderr || autoCommit.stdout).trim()}`,
+            setStatus
+          ),
+        };
+      }
+    }
+
+    // `scripts/post-git-merge.sh` already runs `npm run -s rules:load`; only run it here when
+    // that script is absent (e.g. synthetic repos).
+    if (!options.skipRulesLoad && !ranPostMerge) {
+      const rulesRes = runCmd('npm', ['run', 'rules:load'], cwd);
+      if (rulesRes.status !== 0) {
+        resetTo(lastGoodSha);
+        return {
+          kind: 'done',
+          result: await quarantineBranch(cwd, branch, incomingSha, 'npm run rules:load failed', setStatus),
+        };
+      }
+    }
+
+    const checkResult = runFastChecks(cwd);
+    if (!checkResult.ok) {
+      resetTo(lastGoodSha);
+      return {
+        kind: 'done',
+        result: await quarantineBranch(cwd, branch, incomingSha, checkResult.detail, setStatus),
+      };
+    }
+
+    return {
+      kind: 'accepted',
+      item: { branch, incomingSha },
+      candidateSha: gitOrThrow(cwd, ['rev-parse', 'HEAD']),
+    };
+  };
+
+  /**
+   * Run build checks (skipped on strictly non-bundled docs diffs) on the current local `main`
+   * candidate, then fast-forward push `origin main`, prove ancestry, post `success` status, and
+   * delete `queue-*` for every accepted branch. Returns `true` when a multi-branch batch failed
+   * build checks and needs a one-by-one fallback replay.
+   */
+  const finalizeAcceptedBatch = async (
+    accepted: readonly AcceptedBranch[],
+    recordResult: (result: DrainItemResult) => void
+  ): Promise<boolean> => {
+    if (accepted.length === 0) return false;
+
+    const changedFiles = gitOrThrow(cwd, ['diff', '--name-only', 'origin/main..HEAD'])
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const docsOnly = changedFiles.length > 0 && changedFiles.every((file) => isNonBundlePath(file));
+    let buildResult: { ok: boolean; detail: string };
+    if (docsOnly) {
+      console.log('[merge-train] Skipping build checks (docs-only diff)');
+      buildResult = { ok: true, detail: 'docs-only diff' };
+    } else {
+      buildResult = runBuildChecks(cwd);
+    }
+
+    if (!buildResult.ok) {
+      resetTo('origin/main');
+      if (accepted.length > 1) {
+        console.warn(
+          `[merge-train] Combined build checks failed across ${accepted.length} branches (${buildResult.detail}); falling back to one-by-one landing.`
+        );
+        return true;
+      }
+      const sole = accepted[0];
+      recordResult(await quarantineBranch(cwd, sole.branch, sole.incomingSha, buildResult.detail, setStatus));
+      return false;
+    }
+
+    // Strict fast-forward push (never --force).
+    const pushRes = git(cwd, ['push', '--no-verify', 'origin', 'main']);
+    if (pushRes.status !== 0) {
+      resetTo('origin/main');
+      const reason = `push to main rejected: ${(pushRes.stderr || pushRes.stdout).trim()}`;
+      for (const item of accepted) {
+        recordResult(await quarantineBranch(cwd, item.branch, item.incomingSha, reason, setStatus));
+      }
+      return false;
+    }
+
+    for (const item of accepted) {
+      // `success` is written for exactly one fact: <incomingSha> is an ancestor of the `origin/main`
+      // this run just fetched. There is no HEAD fallback — a local commit is not `main`, and one
+      // lost fetch is how a run can claim a landing that never happened. An unproved landing is not
+      // green, so the branch stays queued for the next run and this run says why.
+      const proof = proveOnMain(cwd, item.incomingSha);
+      if (!proof.proved) {
+        try {
+          await setStatus({
+            sha: item.incomingSha,
+            state: 'error',
+            context: 'merge-train',
+            description: `not proved on main: ${proof.why}`,
+          });
+        } catch (err) {
+          console.warn(
+            `[merge-train] WARN: could not set the status: ${err instanceof Error ? err.message : String(err)}`
+          );
+        }
+        console.error(`[merge-train] NOT LANDED ${item.branch}: ${proof.why}`);
+        recordResult({ branch: item.branch, incomingSha: item.incomingSha, outcome: 'unverified', reason: proof.why });
+        continue;
+      }
+      const landedSha = proof.landedSha;
+
+      try {
+        await setStatus({
+          sha: item.incomingSha,
+          state: 'success',
+          context: 'merge-train',
+          description: `Landed on main as ${landedSha.slice(0, 7)}`,
+        });
+      } catch (err) {
+        console.warn(`[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      // `main` has moved: remember the tip. The publish itself is sent once, after the drain, so
+      // one run cannot cancel the build its own next landing asks for.
+      lastLandedSha = landedSha;
+      try {
+        gitOrThrow(cwd, ['push', 'origin', '--delete', item.branch]);
+      } catch (err) {
+        // A queue branch left behind is drained again next run and then lands as a no-op.
+        console.warn(`[merge-train] WARN: could not delete ${item.branch}: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      console.log(
+        `[merge-train] LANDED ${item.branch} (${item.incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`
+      );
+      recordResult({
+        branch: item.branch,
+        incomingSha: item.incomingSha,
+        outcome: 'landed',
+        landedSha,
+      });
+    }
+
+    return false;
+  };
 
   /**
    * One dev Pages publish per drain, on the tip `main` ends at. It runs in a `finally` so a branch
@@ -443,271 +1059,59 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   };
 
   try {
+    if (!options.skipNpmInstall) {
+      const prep = runCmd('npm', ['run', 'prepare'], cwd);
+      if (prep.status !== 0) {
+        throw new Error(`npm run prepare failed: ${prep.stderr || prep.stdout}`);
+      }
+    }
+
     // Re-query once after draining so items enqueued mid-run are also drained before exit.
     for (let pass = 0; pass < 2; pass++) {
       const branches = listQueueBranches(cwd).filter((b) => !seenBranches.has(b));
       if (branches.length === 0) break;
 
+      gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+      gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+      resetTo('origin/main');
+      let lastGoodLocalMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+      const accepted: AcceptedBranch[] = [];
+      const passResults = new Map<string, DrainItemResult>();
+      const recordPassResult = (result: DrainItemResult): void => {
+        passResults.set(result.branch, result);
+      };
+
       for (const branch of branches) {
         seenBranches.add(branch);
-        console.log(`[merge-train] Processing ${branch}...`);
-        gitOrThrow(cwd, ['fetch', 'origin', 'main', branch]);
-        gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
-        gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-        gitOrThrow(cwd, ['clean', '-fd']);
-
-        const incomingRef = `origin/${branch}`;
-        const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
-
-        // A retried commit is the commonest landing there is: the branch was cut before an earlier
-        // run merged the same commit, so the merge below would answer "Already up to date" with no
-        // MERGE_HEAD and the commit after it fails with "nothing to commit, working tree clean".
-        // That quarantined three branches on 2026-12-13 whose work was already on `main`. An empty
-        // merge state is not a failure: report it as already landed and delete the branch.
-        const already = proveOnMain(cwd, incomingSha);
-        if (already.proved) {
-          processed.push(await recordAlreadyLanded(cwd, branch, incomingSha, already.landedSha, setStatus));
-          continue;
+        const attempt = await tryMergeBranch(branch, lastGoodLocalMain);
+        if (attempt.kind === 'done') {
+          recordPassResult(attempt.result);
+        } else {
+          accepted.push(attempt.item);
+          lastGoodLocalMain = attempt.candidateSha;
         }
+      }
 
-        if (hasConflictMarkersInRef(cwd, incomingRef)) {
-          processed.push(
-            await quarantineBranch(cwd, branch, incomingSha, 'incoming branch contains conflict markers', setStatus)
-          );
-          continue;
-        }
-
-        if (!options.skipNpmInstall) {
-          const prep = runCmd('npm', ['run', 'prepare'], cwd);
-          if (prep.status !== 0) {
-            throw new Error(`npm run prepare failed: ${prep.stderr || prep.stdout}`);
-          }
-        }
-
-        const mergeRes = git(cwd, ['merge', '--no-ff', '--no-commit', incomingRef]);
-        const regeneratedPatterns = loadRegeneratedPatterns(cwd);
-
-        const unmergedOut = gitOrThrow(cwd, ['diff', '--name-only', '--diff-filter=U']);
-        const unmerged = unmergedOut
-          .split('\n')
-          .map((l) => l.trim())
-          .filter(Boolean);
-        const hadUnmerged = unmerged.length > 0;
-        const realConflicts = unmerged.filter((p) => !isRegeneratedPath(p, regeneratedPatterns));
-        if (realConflicts.length > 0 || (mergeRes.status !== 0 && !hadUnmerged)) {
-          git(cwd, ['merge', '--abort']);
-          const reason =
-            realConflicts.length > 0
-              ? `conflict in ${realConflicts.join(', ')}`
-              : `merge failed: ${(mergeRes.stderr || mergeRes.stdout).trim()}`;
-          processed.push(await quarantineBranch(cwd, branch, incomingSha, reason, setStatus));
-          continue;
-        }
-
-        if (unmerged.length > 0) {
-          gitOrThrow(cwd, ['checkout', '--ours', '--', ...unmerged]);
-          gitOrThrow(cwd, ['add', ...unmerged]);
-        }
-
-        const markerFiles = hasConflictMarkersInTree(cwd);
-        if (markerFiles.length > 0) {
-          git(cwd, ['merge', '--abort']);
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(
-              cwd,
-              branch,
-              incomingSha,
-              `conflict markers remain in ${markerFiles.join(', ')}`,
-              setStatus
-            )
-          );
-          continue;
-        }
-
-        const currentLockHash = fileHash(path.join(cwd, 'package-lock.json'));
-        if (!options.skipNpmInstall && currentLockHash !== prevLockHash) {
-          const ciRes = runCmd('npm', ['ci', '--no-audit', '--no-fund'], cwd);
-          if (ciRes.status !== 0) {
-            git(cwd, ['merge', '--abort']);
-            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-            gitOrThrow(cwd, ['clean', '-fd']);
-            processed.push(
-              await quarantineBranch(cwd, branch, incomingSha, 'npm ci failed after lockfile update', setStatus)
-            );
-            continue;
-          }
-          prevLockHash = currentLockHash;
-        }
-
-        gitOrThrow(cwd, ['add', '-A']);
-        // A real merge with nothing staged is still a merge: MERGE_HEAD is there and the commit
-        // records both parents, so it is made and pushed like any other. No merge state and nothing
-        // staged means `git merge` had nothing to do — an empty merge, never a failed commit.
-        const mergeHead = git(cwd, ['rev-parse', '-q', '--verify', 'MERGE_HEAD']);
-        const stagedRes = git(cwd, ['diff', '--cached', '--name-only']);
-        const mergeInProgress = mergeHead.status === 0 && mergeHead.stdout.trim().length > 0;
-        const hasStagedChanges = stagedRes.status === 0 && stagedRes.stdout.trim().length > 0;
-        if (!mergeInProgress && !hasStagedChanges) {
-          const emptyProof = proveOnMain(cwd, incomingSha);
-          if (emptyProof.proved) {
-            processed.push(await recordAlreadyLanded(cwd, branch, incomingSha, emptyProof.landedSha, setStatus));
+      const needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
+      if (needsFallback) {
+        for (const item of accepted) {
+          gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+          gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+          resetTo('origin/main');
+          const baseSha = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+          const singleAttempt = await tryMergeBranch(item.branch, baseSha);
+          if (singleAttempt.kind === 'done') {
+            recordPassResult(singleAttempt.result);
           } else {
-            // Nothing merged and nothing proved: pushing moves `main` nowhere, and a landing claim
-            // would be false. Keep the branch queued so the next run re-drains it, and end non-green.
-            console.error(`[merge-train] NOT LANDED ${branch}: empty merge and ${emptyProof.why}`);
-            processed.push({ branch, incomingSha, outcome: 'unverified', reason: `empty merge and ${emptyProof.why}` });
-          }
-          continue;
-        }
-        // Commit merge M first so verify:merge-integrity Leg 4 sees exact single-side blobs on M.
-        const commitRes = git(cwd, ['commit', '--no-edit', '--no-verify']);
-        if (commitRes.status !== 0) {
-          git(cwd, ['merge', '--abort']);
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(
-              cwd,
-              branch,
-              incomingSha,
-              `git commit failed: ${(commitRes.stderr || commitRes.stdout).trim()}`,
-              setStatus
-            )
-          );
-          continue;
-        }
-
-        if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
-          const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
-          if (postAuto.status !== 0) {
-            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-            gitOrThrow(cwd, ['clean', '-fd']);
-            processed.push(
-              await quarantineBranch(
-                cwd,
-                branch,
-                incomingSha,
-                `post-git-merge.sh failed: ${(postAuto.stderr || postAuto.stdout).trim()}`,
-                setStatus
-              )
-            );
-            continue;
+            await finalizeAcceptedBatch([singleAttempt.item], recordPassResult);
           }
         }
+      }
 
-        if (gitOrThrow(cwd, ['status', '--porcelain']).length > 0) {
-          gitOrThrow(cwd, ['add', '-A']);
-          const autoCommit = git(cwd, [
-            'commit',
-            '--no-verify',
-            '-m',
-            'chore(registry): auto-claim, renumber, and rebuild renders',
-          ]);
-          if (autoCommit.status !== 0) {
-            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-            gitOrThrow(cwd, ['clean', '-fd']);
-            processed.push(
-              await quarantineBranch(
-                cwd,
-                branch,
-                incomingSha,
-                `auto-claim commit failed: ${(autoCommit.stderr || autoCommit.stdout).trim()}`,
-                setStatus
-              )
-            );
-            continue;
-          }
-        }
-
-        if (!options.skipRulesLoad) {
-          const rulesRes = runCmd('npm', ['run', 'rules:load'], cwd);
-          if (rulesRes.status !== 0) {
-            gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-            gitOrThrow(cwd, ['clean', '-fd']);
-            processed.push(
-              await quarantineBranch(cwd, branch, incomingSha, 'npm run rules:load failed', setStatus)
-            );
-            continue;
-          }
-        }
-
-        const checkResult = runChecks(cwd);
-        if (!checkResult.ok) {
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(await quarantineBranch(cwd, branch, incomingSha, checkResult.detail, setStatus));
-          continue;
-        }
-
-        // Strict fast-forward push (never --force).
-        const pushRes = git(cwd, ['push', '--no-verify', 'origin', 'main']);
-        if (pushRes.status !== 0) {
-          gitOrThrow(cwd, ['reset', '--hard', 'origin/main']);
-          gitOrThrow(cwd, ['clean', '-fd']);
-          processed.push(
-            await quarantineBranch(
-              cwd,
-              branch,
-              incomingSha,
-              `push to main rejected: ${(pushRes.stderr || pushRes.stdout).trim()}`,
-              setStatus
-            )
-          );
-          continue;
-        }
-
-        // `success` is written for exactly one fact: <incomingSha> is an ancestor of the `origin/main`
-        // this run just fetched. There is no HEAD fallback — a local commit is not `main`, and one
-        // lost fetch is how a run can claim a landing that never happened. An unproved landing is not
-        // green, so the branch stays queued for the next run and this run says why.
-        const proof = proveOnMain(cwd, incomingSha);
-        if (!proof.proved) {
-          try {
-            await setStatus({
-              sha: incomingSha,
-              state: 'error',
-              context: 'merge-train',
-              description: `not proved on main: ${proof.why}`,
-            });
-          } catch (err) {
-            console.warn(
-              `[merge-train] WARN: could not set the status: ${err instanceof Error ? err.message : String(err)}`
-            );
-          }
-          console.error(`[merge-train] NOT LANDED ${branch}: ${proof.why}`);
-          processed.push({ branch, incomingSha, outcome: 'unverified', reason: proof.why });
-          continue;
-        }
-        const landedSha = proof.landedSha;
-
-        try {
-          await setStatus({
-            sha: incomingSha,
-            state: 'success',
-            context: 'merge-train',
-            description: `Landed on main as ${landedSha.slice(0, 7)}`,
-          });
-        } catch (err) {
-          console.warn(`[merge-train] WARN: could not set the landing status: ${err instanceof Error ? err.message : String(err)}`);
-        }
-        // `main` has moved: remember the tip. The publish itself is sent once, after the drain, so
-        // one run cannot cancel the build its own next landing asks for.
-        lastLandedSha = landedSha;
-        try {
-          gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
-        } catch (err) {
-          // A queue branch left behind is drained again next run and then lands as a no-op.
-          console.warn(`[merge-train] WARN: could not delete ${branch}: ${err instanceof Error ? err.message : String(err)}`);
-        }
-        console.log(`[merge-train] LANDED ${branch} (${incomingSha.slice(0, 7)}) -> main (${landedSha.slice(0, 7)})`);
-        processed.push({
-          branch,
-          incomingSha,
-          outcome: 'landed',
-          landedSha,
-        });
+      // Preserve exact FIFO branch order in `summary.processed`.
+      for (const branch of branches) {
+        const res = passResults.get(branch);
+        if (res) processed.push(res);
       }
     }
   } finally {

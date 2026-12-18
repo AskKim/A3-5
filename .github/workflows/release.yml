@@ -134,6 +134,8 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          # Public OAuth client ID for the release ZIP and the APK wrapper bundle.
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
         run: npm run build -- --base=/
 
       # The artifact that ships is the build, so the two gates that read dist/ run
@@ -199,6 +201,7 @@ jobs:
           GOOGLE_SITE_VERIFICATION: ${{ secrets.GOOGLE_SITE_VERIFICATION }}
           BING_SITE_VERIFICATION: ${{ secrets.BING_SITE_VERIFICATION }}
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ vars.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID }}
         run: |
           SUBPATH="/${REPO_NAME:-Pedigree}/"
           npm run build -- --base="$SUBPATH"
@@ -232,10 +235,10 @@ jobs:
           distribution: "temurin"
           java-version: "17"
 
-      - name: Setup Gradle 8.13
+      - name: Setup Gradle 8.14.9
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: "8.13"
+          gradle-version: "8.14.9"
 
       - name: Decode release keystore if secrets are configured
         id: keystore

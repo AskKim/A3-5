@@ -133,7 +133,9 @@ describe('startGoogleCalendarOAuthRedirect', () => {
   });
 
   it('uses the desktop shell loopback redirect URI from configuration when available', async () => {
+    const desktopStart = vi.fn(async (_url: string, _pendingKey: string) => true);
     vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (window as unknown as { __pOAuth?: unknown }).__pOAuth = desktopStart;
     (
       window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
     ).__PEDIGREE_DESKTOP_CONFIG__ = {
@@ -141,13 +143,16 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     };
     try {
       await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
-      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(assignMock).not.toHaveBeenCalled();
+      expect(desktopStart).toHaveBeenCalledWith(expect.any(String), PENDING_KEY);
+      const target = new URL(String(desktopStart.mock.calls[0][0]));
       expect(target.searchParams.get('redirect_uri')).toBe(
         'http://127.0.0.1:45871/oauth/callback'
       );
       const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');
       expect(pending.redirectUri).toBe('http://127.0.0.1:45871/oauth/callback');
     } finally {
+      delete (window as unknown as { __pOAuth?: unknown }).__pOAuth;
       delete (
         window as unknown as {
           __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
@@ -157,7 +162,9 @@ describe('startGoogleCalendarOAuthRedirect', () => {
   });
 
   it('ignores a non-loopback desktop redirect configuration and keeps this page URI', async () => {
+    const desktopStart = vi.fn(async (_url: string, _pendingKey: string) => true);
     vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (window as unknown as { __pOAuth?: unknown }).__pOAuth = desktopStart;
     (
       window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
     ).__PEDIGREE_DESKTOP_CONFIG__ = {
@@ -165,9 +172,12 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     };
     try {
       await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
-      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(assignMock).not.toHaveBeenCalled();
+      expect(desktopStart).toHaveBeenCalledWith(expect.any(String), PENDING_KEY);
+      const target = new URL(String(desktopStart.mock.calls[0][0]));
       expect(target.searchParams.get('redirect_uri')).toBe(`${ORIGIN}${PATH}`);
     } finally {
+      delete (window as unknown as { __pOAuth?: unknown }).__pOAuth;
       delete (
         window as unknown as {
           __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
@@ -191,6 +201,63 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     const silent = new URL(String(assignMock.mock.calls[1][0]));
     expect(silent.searchParams.get('prompt')).toBe('none');
     expect(JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}').prompt).toBe('none');
+  });
+
+  it('falls back to this page when the desktop OAuth start declines', async () => {
+    const desktopStart = vi.fn(async (_url: string, _pendingKey: string) => false);
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    (window as unknown as { __pOAuth?: unknown }).__pOAuth = desktopStart;
+    (
+      window as unknown as { __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string } }
+    ).__PEDIGREE_DESKTOP_CONFIG__ = {
+      oauthLoopbackRedirectUri: 'http://127.0.0.1:45871/oauth/callback',
+    };
+    try {
+      await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+      expect(desktopStart).toHaveBeenCalledWith(expect.any(String), PENDING_KEY);
+      expect(assignMock).toHaveBeenCalledTimes(1);
+      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(target.searchParams.get('redirect_uri')).toBe(
+        'http://127.0.0.1:45871/oauth/callback'
+      );
+    } finally {
+      delete (window as unknown as { __pOAuth?: unknown }).__pOAuth;
+      delete (
+        window as unknown as {
+          __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+        }
+      ).__PEDIGREE_DESKTOP_CONFIG__;
+    }
+  });
+
+  it('ignores desktop redirect configurations that are not a valid 127.0.0.1 loopback port', async () => {
+    vi.stubGlobal('__TAURI_INTERNALS__', { invoke: vi.fn() });
+    const badUris = [
+      'http://localhost:45871/oauth/callback',
+      'http://127.0.0.1:0/oauth/callback',
+      'http://127.0.0.1:99999/oauth/callback',
+      'not a uri',
+    ];
+    try {
+      for (const uri of badUris) {
+        assignMock.mockClear();
+        (
+          window as unknown as {
+            __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+          }
+        ).__PEDIGREE_DESKTOP_CONFIG__ = { oauthLoopbackRedirectUri: uri };
+        await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+        expect(assignMock).toHaveBeenCalledTimes(1);
+        const target = new URL(String(assignMock.mock.calls[0][0]));
+        expect(target.searchParams.get('redirect_uri')).toBe(`${ORIGIN}${PATH}`);
+      }
+    } finally {
+      delete (
+        window as unknown as {
+          __PEDIGREE_DESKTOP_CONFIG__?: { oauthLoopbackRedirectUri?: string };
+        }
+      ).__PEDIGREE_DESKTOP_CONFIG__;
+    }
   });
 });
 
@@ -309,6 +376,46 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
     expect(window.sessionStorage.getItem(PENDING_KEY)).toBeNull();
   });
 
+  it('ignores a Google Calendar native result that belongs to the Cloud Sync flow', async () => {
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_cloud-state',
+      })
+    ).toEqual({ handled: false });
+
+    queuePending('cpcal_state');
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_cloud-state',
+      })
+    ).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('ignores a Google Calendar web callback whose state belongs to the Cloud Sync flow', async () => {
+    queuePending('cpcal_state');
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_x&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('still reports an expired native result that carries the Google Calendar prefix', async () => {
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_state',
+      })
+    ).toEqual({
+      handled: true,
+      error: 'Google sign-in expired or was already used. Press Connect to try again.',
+    });
+  });
+
   it('finishes a native bridge result with the PKCE verifier and native redirect URI', async () => {
     queuePending('cpcal_state', { redirectUri: 'org.askkim.wrapper.oauth:/oauth2redirect' });
     stubLocation(`${ORIGIN}${PATH}`);
@@ -372,9 +479,132 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
     expect(expired.error).toMatch(/Press Connect/);
   });
 
+  it('ignores a native result for the Cloud Sync flow and keeps a pending calendar sign-in', async () => {
+    stubLocation(`${ORIGIN}${PATH}`);
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_1',
+      })
+    ).toEqual({ handled: false });
+
+    queuePending('cpcal_state', {});
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_1',
+      })
+    ).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('ignores a browser callback for the Cloud Sync flow and keeps a pending calendar sign-in', async () => {
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_1&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_1&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
   it('does nothing when the URL is not a sign-in callback', async () => {
     const result = await consumeGoogleCalendarOAuthCallback();
     expect(result.handled).toBe(false);
+  });
+
+  it('maps native sign-in failures to the right message or a silent retry flag', async () => {
+    queuePending('cpcal_state', { prompt: 'none' });
+    expect(
+      await consumeGoogleCalendarOAuthCallback({ outcome: 'error', error: 'interaction_required' })
+    ).toEqual({ handled: true, needsInteraction: true });
+
+    queuePending('cpcal_state', { prompt: 'none' });
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'cancelled',
+        state: 'cpcal_state',
+        error: 'access_denied',
+      })
+    ).toEqual({ handled: true, needsInteraction: true });
+
+    queuePending('cpcal_state', {});
+    const expired = await consumeGoogleCalendarOAuthCallback({
+      outcome: 'error',
+      error: 'sign_in_expired',
+    });
+    expect(expired.error).toMatch(/expired/);
+
+    queuePending('cpcal_state', {});
+    const missing = await consumeGoogleCalendarOAuthCallback({
+      outcome: 'error',
+      error: 'missing_code',
+    });
+    expect(missing.error).toMatch(/did not return a code/);
+
+    queuePending('cpcal_state', {});
+    const generic = await consumeGoogleCalendarOAuthCallback({
+      outcome: 'error',
+      error: 'server_error',
+    });
+    expect(generic.error).toBe('Google sign-in could not be completed. Press Connect to try again.');
+
+    queuePending('cpcal_state', {});
+    const mismatchCancel = await consumeGoogleCalendarOAuthCallback({
+      outcome: 'cancelled',
+      state: 'cpcal_other',
+    });
+    expect(mismatchCancel.error).toMatch(/did not match/);
+  });
+
+  it('reports a refused browser callback, a corrupt pending request and token-exchange failures', async () => {
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&error=server_error`);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+    const refused = await consumeGoogleCalendarOAuthCallback();
+    expect(refused.error).toBe('Google sign-in was refused (server_error).');
+
+    window.sessionStorage.setItem(PENDING_KEY, '{not-json');
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    const corrupt = await consumeGoogleCalendarOAuthCallback();
+    expect(corrupt).toEqual({
+      handled: true,
+      error: 'The saved Google sign-in request could not be read. Press Connect to try again.',
+    });
+
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: 'bad' }, 400)));
+    const refusedExchange = await consumeGoogleCalendarOAuthCallback();
+    expect(refusedExchange.error).toBe('Google refused the token exchange (400).');
+
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ id_token: makeIdToken({ sub: 'user-1' }) }))
+    );
+    const noToken = await consumeGoogleCalendarOAuthCallback();
+    expect(noToken.error).toBe('Google returned no access token.');
+  });
+
+  it('rejects a blank pasted token and ignores an unreadable account label', async () => {
+    expect(() => setGoogleCalendarAccessToken('   ')).toThrow(
+      'Paste a Google OAuth access token first.'
+    );
+
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcal_state&code=auth-code`);
+    vi.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => jsonResponse({ access_token: 'tok-2', id_token: 'header.%%%.sig' }))
+    );
+    const result = await consumeGoogleCalendarOAuthCallback();
+    expect(result.user).toEqual({ uid: undefined, email: null, displayName: null });
+    expect(getGoogleCalendarAccessToken()).toBe('tok-2');
   });
 });
 

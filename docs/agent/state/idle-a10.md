@@ -20,13 +20,13 @@ Pick this up cold with nothing but this page.
 ### The chat and the job
 
 - Chat: Freebuff, branch `freebuff/0b498950ca2290b2438afa9d`, cut from `main` at `bc253bca1`.
-- Job: `docs/agent/state/IDLE_WORK.md`, Tier A item 10 — "Delete and restore at each step. Done when
+- Job: `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), Tier A item 10 — "Delete and restore at each step. Done when
   the file shows the counts a keeper is shown beside the counts that are true."
 - Tier A: no code, no gate, one file.
 
 ## What is done
 
-- The page is written: `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` (both halves, SPDX, stamp).
+- The page is written: `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` (both halves, SPDX, stamp).
 - Measurements were taken on 2026-12-14 with a temporary vitest harness driving the real
   `useWorkspaceStore` over `src/hooks/__tests__/support/memoryStorageAdapter.ts`, seeded with
   `makeCompactSampleSnapshot()`. The harness was deleted after the run (Tier A adds no files);
@@ -53,13 +53,13 @@ Pick this up cold with nothing but this page.
 
 ## Files touched
 
-- `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` (new)
+- `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` (new)
 - `docs/README.md` (one row)
 - `docs/agent/state/idle-a10.md` (this page)
 
 ## Next exact step
 
-Read `docs/agent/DELETE_RESTORE_COUNTS_2026-12-14.md` PART 2, "The defects this job proved". If Kim
+Read `AskKim/buffy` `audits/DELETE_RESTORE_COUNTS_2026-12-14.md` PART 2, "The defects this job proved". If Kim
 says the marker must leave the herd counts, write `docs/plans/workorder-delete-marker-counts.yaml`
 with a failing check first: after `deleteAnimalsBatch([id])`, `countHerdFilterTabCounts(...).archivedCount`
 and the pulse total both fall by one, and `filterAndSortHerdAnimals({statusFilter: 'Archived'})` does

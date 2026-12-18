@@ -19,7 +19,7 @@
  *   build time are the ones the About panel then shows.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminBuildStamp } from '../AdminBuildStamp';
 import {
@@ -260,6 +260,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
+// Renumbered from NETWORK-GAIN-LOSS-1-I: main's open edge-case rows use H-N.
   it('says Could not check, never up to date, when the server response fails', async () => {
     vi.stubEnv('DEV', false);
     vi.stubGlobal('fetch', vi.fn(async () => new Response('blocked', { status: 503 })));
@@ -268,6 +269,46 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
 
     await screen.findByText(/Could not check/i);
     expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('stops checking after a stalled request and leaves the button ready to retry (NETWORK-GAIN-LOSS-1-P)', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        calls += 1;
+        if (calls === 1) return Promise.resolve(jsonResponse(matchingManifest()));
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError'))
+          );
+        });
+      })
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/up to date/i);
+
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /Check for update/i }));
+      expect(screen.getByText('Checking…')).toBeTruthy();
+      expect(
+        (screen.getByRole('button', { name: /Check for update/i }) as HTMLButtonElement).disabled
+      ).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_000);
+      });
+
+      expect(screen.queryByText('Checking…')).toBeNull();
+      expect(screen.getByText(/Could not check/i)).toBeTruthy();
+      expect(
+        (screen.getByRole('button', { name: /Check for update/i }) as HTMLButtonElement).disabled
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says Could not check, never up to date, when the reader cannot tell locally', async () => {
@@ -288,6 +329,73 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
 
     await screen.findByText(/Could not check/i);
     expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('still reloads from the outdated banner when worker and cache cleanup hangs', async () => {
+    const replace = vi.fn();
+    const reload = vi.fn();
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      serviceWorker: {
+        getRegistrations: () => new Promise(() => {}),
+      },
+    });
+    vi.stubGlobal('caches', { keys: async () => [], delete: async () => true });
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace,
+      reload,
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          entry: 'assets/index-c65ba75e.js',
+          commit: DEPLOYED_COMMIT,
+          builtAt: '2026-12-15T19:43:25.000Z',
+          dev: false,
+        })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+
+    await waitFor(() => expect(replace).toHaveBeenCalledTimes(1), { timeout: 2_500 });
+    expect(new URL(String(replace.mock.calls[0]?.[0])).searchParams.has('fresh')).toBe(true);
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('shows a visible reason when the browser blocks the outdated-banner reload', async () => {
+    vi.stubGlobal('navigator', {
+      onLine: true,
+      serviceWorker: { getRegistrations: async () => [] },
+    });
+    vi.stubGlobal('caches', { keys: async () => [], delete: async () => true });
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace: () => {
+        throw new Error('navigation blocked');
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          entry: 'assets/index-c65ba75e.js',
+          commit: DEPLOYED_COMMIT,
+          builtAt: '2026-12-15T19:43:25.000Z',
+          dev: false,
+        })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+
+    await screen.findByText(/Could not reload automatically/i);
   });
 
   it('reloads onto the deployed build and shows its build id and time afterwards', async () => {
@@ -359,5 +467,32 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     const stamp = screen.getByRole('status', { name: 'Build version' });
     expect(stamp.textContent).toContain('c65ba75e');
     expect(stamp.textContent).toContain('built 2026-12-15');
+  });
+
+  it('NETWORK-GAIN-LOSS-1-BUILD-STAMP-HANG-1: a hanging check ends as Could not check, not checking forever', async () => {
+    vi.useFakeTimers();
+    const hangingFetch = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          });
+        })
+    );
+    vi.stubGlobal('fetch', hangingFetch);
+    try {
+      render(<AdminBuildStamp />);
+      expect(screen.getByRole('status', { name: 'Build version' }).textContent).toContain(
+        'checking…'
+      );
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_000);
+      });
+      const stamp = screen.getByRole('status', { name: 'Build version' });
+      expect(stamp.textContent).toContain('Could not check');
+      expect(stamp.textContent).not.toContain('checking…');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Lessons — 2026-12-13 (1 of 2)
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 
 **This is one of two lessons logs.** Bea is writing hers in
 `LESSONS_BEA_2026-12-13.md` (not in the repo tree). The two are merged into one log later, so each
@@ -11,7 +11,7 @@ lesson keeps its own voice and neither is edited into the other. Lesson 8 was re
 
 ## PART 1 — FOR HUMANS
 
-Ten lessons (numbered 1–9 and 11), written down so I stop repeating them. Each one is a rule for how
+Eleven lessons (numbered 1–11), written down so I stop repeating them. Each one is a rule for how
 to run the agents, not a note about the repo. The cost is what it cost that day, in plain terms; the last
 line of each lesson says how to notice the same shape coming.
 
@@ -103,6 +103,17 @@ anything. A ruling that arrives mid-conversation goes to the repo the same hour,
 day. If a page is drafted but unlanded, say so out loud: "not durable yet".
 **How to notice next time.** If the answer needs my memory to be understood, it is not written down.
 
+### 10. The power to look is mine, and a read is not chat work
+**What happened.** I asked Kim whether I could count the repo's screenshots myself, then did it in a
+minute: 1,867 pictures on `main`, 835 named in docs, 1,032 named nowhere, broken down by folder. A
+read that simple never needed a chat.
+**What it cost.** A round trip to Kim and a wait, for a step I can do in one go.
+**The rule.** I can read and search the repo, count files, fetch `origin/main`, read a CI run's jobs
+and logs, use the GitHub app tools, and drive the preview in the browser at 390 and 1280. When the
+next step is to look, look. Hand a chat the work that writes, builds or tests code.
+**How to notice next time.** If the next sentence is "let me check", check. If it is "change it and
+prove it", send it.
+
 ### 11. The files that go stale while I sleep are read at every poll
 **What happened.** A fresh chat reads the start page once and then works from memory. Memory does not
 last a day. The pages that change while a chat is idle were read once and never again.
@@ -111,7 +122,7 @@ last a day. The pages that change while a chat is idle were read once and never 
 list: `docs/agent/MEMORY_JOGGER.md`, your own wake card under `docs/agent/team/wake/`,
 `docs/agent/team/wire/INDEX.md` and your own wire file, `docs/agent/team/ask/INDEX.md`,
 `docs/agent/team/STATE_OF_PLAY.md`, and the newest `docs/agent/team/RULINGS_*.md` page. When looking
-for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`. When closing
+for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`). When closing
 a row, `docs/agent/state/FRIEND_READY_FLOOR.md`. Inside one turn they do not change, so once per poll
 is enough. A fresh read is cheaper than a redone job.
 **How to notice next time.** If you are about to act on something you remember rather than something

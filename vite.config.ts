@@ -693,30 +693,30 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // Browser tab icon only; the offline app never reads it, so it stays out of the
+            // precache to keep the unchanged precache ceiling while weight input ships.
+            'favicon.ico',
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
+            // The Windows shell's static print page and its script: only the Tauri print window
+            // loads them, never the browser app, so they stay out of the precache and install budget.
+            'desktop-print.html',
+            'desktop-print.js',
+            'desktop-sandbox-chooser.html',
+            'desktop-sandbox-chooser.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
             'splash/**',
-            // The Admin page and the two tools only it opens (the workflow chart and the hidden-module
-            // helper) are the owner's own development toolkit, and she wants it online-only: ~141 KiB
-            // off the install budget, no runtime cache either (`src/sw.ts` has no admin route), so an
-            // offline open never shows Admin — it lands on Home instead. Do not add these back to the
-            // precache or to a cache without the owner's word (docs/knowledge/06-platform-build-release.md).
-            'assets/AdminScreen-*',
-            'assets/AdminWorkflowsScreen-*',
-            'assets/HideModuleHelperPage-*',
-            // The other two screens only the Admin page opens. Same rule as the three above, and the
-            // exception was an oversight: they never paint on first load, and the dev preview was
-            // paying ~67 KiB of precache for screens an offline open cannot reach anyway. This also
-            // took the deploy's own `/A3-5/` build back under the recorded dev preview ceiling.
-            'assets/SuggestionsBacklogScreen-*',
-            'assets/PromptsDirectoryScreen-*',
-            // The developer console: diagnostics, probes and dev tools, reached only by tapping
-            // Development. Same rule as the Admin toolkit above.
-            'assets/DevelopmentRouteView-*',
+            // ADMIN-DEV-BULLETPROOF-1: Kim ruled on 2026-12-17 that Admin and Developer have to be
+            // reachable even offline and after an update, because a rescue is impossible without
+            // them. Her ruling overrides the earlier online-only rule for the Admin cluster
+            // (AdminScreen, AdminWorkflowsScreen, HideModuleHelperPage, SuggestionsBacklogScreen,
+            // PromptsDirectoryScreen and the child pages bundled into AdminScreen) and for the
+            // Developer screen (DevelopmentRouteView and its tabs). They stay in the precache so a
+            // stale or offline installed copy can open them; the unrelated hidden modules below
+            // stay excluded.
             // The OCR engine (worker + WASM core + English data, ~6.8 MiB) is fetched on first scan
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
@@ -871,13 +871,22 @@ export default defineConfig(() => {
       }),
     ],
     resolve: {
-      alias: {
-        '@': path.resolve(import.meta.dirname, '.'),
-        '@engine': path.resolve(import.meta.dirname, 'src/engine'),
-        '@features': path.resolve(import.meta.dirname, 'src/features'),
-        '@app': path.resolve(import.meta.dirname, 'src/app'),
-        '@domain': path.resolve(import.meta.dirname, 'src/domain'),
-      },
+      alias: [
+        { find: '@', replacement: path.resolve(import.meta.dirname, '.') },
+        { find: '@engine', replacement: path.resolve(import.meta.dirname, 'src/engine') },
+        { find: '@features', replacement: path.resolve(import.meta.dirname, 'src/features') },
+        // Explicit file: on Windows `src/app` + `.tsx` resolves to `src/App.tsx` through the
+        // case-insensitive filesystem, so the barrel alias must name `index.ts` directly.
+        {
+          find: /^@app$/,
+          replacement: path.resolve(import.meta.dirname, 'src/app/index.ts'),
+        },
+        {
+          find: /^@app\//,
+          replacement: `${path.resolve(import.meta.dirname, 'src/app')}/`,
+        },
+        { find: '@domain', replacement: path.resolve(import.meta.dirname, 'src/domain') },
+      ],
     },
     optimizeDeps: {
       entries: ['index.html'],
@@ -1008,8 +1017,15 @@ export default defineConfig(() => {
                 // over its ceiling; grouping them with the combobox utility chunk the picker
                 // already imports keeps one lazy chunk for the combobox behaviour, with no boot
                 // chunk added and no new static edge for BenchScreen.
+                // `domain/models/weightInput` rides here too (WEIGHT-UNITS-ENTRY-1): all four
+                // screens that import it (AnimalEditor, Bench, Herd, Breeding) already import this
+                // chunk, so it adds no chunk and no new importer edge. It stays out of boot-loaded
+                // `helpers.ts`, so the boot ceiling is unchanged. Its one new edge to
+                // `offThreadWorkerClient` is paid back by `utils/useVirtualWindow.ts` riding here:
+                // Herd and Breeding already import this chunk, and Reports swaps its one edge to
+                // this chunk, so the dev preview stays under its unchanged static-edge ceiling.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -1028,6 +1044,21 @@ export default defineConfig(() => {
                 // byte (all four modules are lazy).
                 name: 'ActionNotice',
                 test: /[\\/]src[\\/]components[\\/](?:ActionNotice|BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$|[\\/]src[\\/]utils[\\/]useActionNotice\.ts$/,                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
+                // Admin Quick Add's pack cache and the Storage Stress adapter port are imported by
+                // two lazy chunks: AdminScreen (through AdminInstallerBuildsPage and StorageStressPage)
+                // and AnimalEditorModal (through the mounted AdminQuickAddPanel). Left alone rolldown
+                // makes a standalone `storageStress` chunk (+1 chunk, +1 precache entry and net +3
+                // static edges), which pushes the dev preview over its edge ceiling. Both chunks
+                // already load `DialogShell`, so grouping these helpers into that existing lazy chunk
+                // adds no chunk, no precache entry, no static edge from either importer and no boot
+                // byte. A keeper build omits AdminScreen and stubs AdminQuickAddPanel to `() => null`,
+                // so none of these modules are in its graph and its DialogShell chunk is unchanged.
+                name: 'DialogShell',
+                test: /[\\/]src[\\/]components[\\/]DialogShell\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                includeDependenciesRecursively: false,
                 priority: 13,
               },
               {

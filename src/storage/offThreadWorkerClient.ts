@@ -161,7 +161,8 @@ function getOrCreateWorker(): Worker | null {
       if (msg.ok) {
         pending.resolve(msg.result);
       } else {
-        pending.reject(new Error(msg.error || 'Archive worker failed.'));
+        const message = msg.error || 'Archive worker failed.';
+        pending.reject(msg.errorName === 'SyntaxError' ? new SyntaxError(message) : new Error(message));
       }
       scheduleIdleTerminateIfEmpty();
     };
@@ -174,7 +175,7 @@ function getOrCreateWorker(): Worker | null {
       logDiagnosticEvent({
         level: 'warn',
         category: 'runtime',
-        message: `Corrective action: Archive worker errored (${message}) — resetting worker pool${
+        message: `Archive worker errored (${message}); resetting worker pool${
           workerDisabled ? ' (switched to main-thread async fallback)' : ''
         }`,
       });

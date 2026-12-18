@@ -8,14 +8,7 @@
  * Pure TypeScript domain helpers (zero DOM dependencies).
  */
 
-import {
-  gramsFromKilograms,
-  gramsFromOunces,
-  gramsFromPounds,
-  gramsFromPoundsOunces,
-  ouncesFromGrams,
-  poundsFromGrams,
-} from '../../engine/primitives/weightUnits';
+import { ouncesFromGrams, poundsFromGrams } from '../../engine/primitives/weightUnits';
 import { randomHexToken } from '../../engine/primitives/randomToken';
 import {
   type AnimalStatus,
@@ -615,44 +608,6 @@ export function resolveSpeciesWeightUnit(
 }
 
 /**
- * Formats integer grams for numeric text input in the active weight unit.
- */
-export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): string {
-  if (!weightGrams || weightGrams <= 0) return '';
-  if (unit === 'grams') return String(Math.round(weightGrams));
-  if (unit === 'kg') return (weightGrams / 1000).toFixed(2);
-  if (unit === 'lbs_oz_hash') {
-    const totalOunces = ouncesFromGrams(weightGrams);
-    const rawLbs = Math.floor(totalOunces / 16);
-    const rawOz = Math.round(totalOunces - rawLbs * 16);
-    const lbs = rawOz === 16 ? rawLbs + 1 : rawLbs;
-    const oz = rawOz === 16 ? 0 : rawOz;
-    return `${lbs}#${oz}`;
-  }
-  return poundsFromGrams(weightGrams).toFixed(2);
-}
-
-/**
- * Returns input labels and example placeholders for a given weight unit.
- */
-export function getWeightInputMeta(unit: WeightUnit): {
-  unitLabel: string;
-  shortUnit: string;
-  placeholder: string;
-} {
-  switch (unit) {
-    case 'grams':
-      return { unitLabel: 'grams', shortUnit: 'g', placeholder: 'e.g. 4650' };
-    case 'kg':
-      return { unitLabel: 'kg', shortUnit: 'kg', placeholder: 'e.g. 18.50' };
-    case 'lbs_oz_hash':
-      return { unitLabel: 'lb#oz or decimal lbs', shortUnit: 'lb#oz', placeholder: 'e.g. 7#6 or 7.38' };
-    default:
-      return { unitLabel: 'decimal lbs', shortUnit: 'lbs', placeholder: 'e.g. 10.25' };
-  }
-}
-
-/**
  * Returns species-appropriate UI labels and placeholders for the `tattoo` identifier field
  * without altering the underlying `animal.tattoo` schema key.
  */
@@ -748,45 +703,6 @@ export function formatPedigreeWeight(
     return 'Unweighed';
   }
   return useArbaLbsOzDot ? formatWeightArbaLbsOzDot(weightGrams) : formatWeight(weightGrams, unit);
-}
-
-/**
- * Parses a weight input string in the user's preferred unit back into integer grams.
- */
-export function parseWeightInputToGrams(input: string, unit: WeightUnit): number {
-  const clean = input.trim();
-  if (!clean) return 0;
-
-  // Rabbitry shorthand: "7#6" -> 7 lb 6 oz, "10#15" -> 10 lb 15 oz
-  const lbOzMatch = /^(\d+(?:\.\d+)?)\s*#\s*(\d+(?:\.\d+)?)$/.exec(clean);
-  if (lbOzMatch) {
-    const lbs = Number(lbOzMatch[1]);
-    const oz = Number(lbOzMatch[2]);
-    if (Number.isFinite(lbs) && Number.isFinite(oz) && (lbs > 0 || oz > 0)) {
-      return gramsFromPoundsOunces(lbs, oz);
-    }
-    return 0;
-  }
-
-  // A named unit is read as written and never guessed: "7 oz", "7lb", "7 lbs". A kit is weighed in
-  // ounces, and typing 7 into a pounds box would otherwise record 7 lb, sixteen times its weight.
-  const unitMatch = /^(\d+(?:\.\d+)?)\s*(lb|lbs|pound|pounds|oz|ounce|ounces)$/i.exec(clean);
-  if (unitMatch) {
-    const amount = Number(unitMatch[1]);
-    if (!Number.isFinite(amount) || amount <= 0) return 0;
-    return /^o/i.test(unitMatch[2])
-      ? gramsFromOunces(amount)
-      : gramsFromPounds(amount);
-  }
-
-  const numeric = Number(clean);
-  // `Number('1e400')` and `Number('Infinity')` pass an `isNaN` check but answer Infinity, and a
-  // gram count has no honest infinite value: it must fall back to "unweighed" like every other
-  // unreadable input, not reach the CSV/JSON writers as `Infinity`.
-  if (!Number.isFinite(numeric) || numeric <= 0) return 0;
-  if (unit === 'grams') return Math.round(numeric);
-  if (unit === 'kg') return gramsFromKilograms(numeric);
-  return gramsFromPounds(numeric);
 }
 
 /**
@@ -1160,6 +1076,28 @@ export function isSampleRecordAnimal(animal: {
 }
 
 /**
+ * Ids of sample-managed animals that sample cleanup removes and sample counts include: built-in
+ * sample animals the keeper has not edited plus every animal with a sample parent. An edited
+ * built-in sample animal stays the keeper's own record, as before.
+ */
+export function collectSampleManagedAnimalIds(
+  animals: readonly Pick<Animal, 'id' | 'sireId' | 'damId' | 'createdAt' | 'updatedAt'>[]
+): Set<string> {
+  const ids = new Set(animals.filter(isSampleRecordAnimal).map((a) => a.id));
+  for (let pass = 0; pass < 3; pass += 1) {
+    for (const a of animals) {
+      if (
+        (isSampleRecordAnimal(a) || !isSampleTestingId(a.id)) &&
+        (ids.has(a.sireId) || ids.has(a.damId))
+      ) {
+        ids.add(a.id);
+      }
+    }
+  }
+  return ids;
+}
+
+/**
  * How many sample animals of `speciesName` the keeper has saved, so a removal prompt can say how
  * many it keeps. Same rule as the Sample chip and the purge: `createdAt` no longer equals `updatedAt`.
  */
@@ -1192,11 +1130,12 @@ export function countSpeciesTestingRecords(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
-  // Only the sample animals the purge will actually remove: an animal the keeper has saved is
-  // theirs, so it is not counted here and the "Remove N sample records" number stays true.
+  // Only the sample animals the purge will actually remove: built-in sample animals the keeper
+  // has not edited plus every sample-managed animal with a sample parent.
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   const seedAnimalIds = new Set(
     snapshot.animals
-      .filter((a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a))
+      .filter((a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id))
       .map((a) => a.id)
   );
   const seedBreedingIds = new Set(
@@ -1308,8 +1247,9 @@ export function countSpeciesTestingAnimals(
   snapshot: WorkspaceSnapshot,
   speciesName: string
 ): number {
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
   return snapshot.animals.filter(
-    (a) => isSameSpecies(a.species, speciesName) && isSampleRecordAnimal(a)
+    (a) => isSameSpecies(a.species, speciesName) && sampleManagedIds.has(a.id)
   ).length;
 }
 

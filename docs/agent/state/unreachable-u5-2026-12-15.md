@@ -14,7 +14,7 @@ gate only on `isAppRouteEnabled('judge')`, so `settings.enableJudgeNotebook` no 
 whether the Rabbit Hub shows the button. This run re-checked that shape against the decisions, ran
 the required proofs, and saved the browser evidence under the path this work order asked for.
 
-**Shape (a) is kept; shape (b) was rejected on evidence.** The owner's live decision
+**Shape (a) is kept; shape (b) was rejected on evidence.** Shape (a) leaves `judge` `hidden` and gates the hub door on `isAppRouteEnabled('judge')`, so the door shows only where the module is on. Shape (b) was a keeper-facing door for the hidden module. The owner's live decision
 `2026-12-14-five-hidden-modules-are-not-a-bundle` keeps `judge` `hidden` for now. The door does not
 fight that: it is drawn only when `isAppRouteEnabled('judge')` is true, so a keeper build (where
 `judge` is `hidden`) shows no Judge's Notebook door at all. With default settings (the notebook
@@ -32,9 +32,9 @@ There was no sideways scroll (`scrollWidth = clientWidth`: 390 = 390, 1280 = 128
 error or console error at either width.
 
 **Proof run on `main` `4bd14acba`:** `npm run build:audit` passed (`auditBuild: true`, `omitted: []`),
-the focused tests passed (2 files, 70 tests), `npx tsc --noEmit` exited 0, `npm run build` exited 0,
-`npm run verify:chunks` passed on the keeper build at base `/` (108 chunks, 620 static edges, largest
-372 KiB, 128 precache entries / 4412 KiB, boot 25 chunks / 1203 KiB), `npm run verify:hidden-omission`
+the focused tests passed (2 files, 71 tests), `npx tsc --noEmit` exited 0, `npm run build` exited 0,
+`npm run verify:chunks` passed on the keeper build at base `/` (108 chunks, 630 static edges, largest
+371 KiB, 129 precache entries / 4584 KiB, boot 25 chunks / 1213 KiB), `npm run verify:hidden-omission`
 passed, and `npm run verify:gates` passed. No source file changed in this run; this run added the
 browser evidence, the report correction and the state/plan/wire record.
 
@@ -61,8 +61,8 @@ plan is open.
   `Judge's Notebook (0)` → activation page (`Enable The Judge's Notebook`); back to hub → `Add sample
   data` → seeded tile `Judge's Notebook` (`0 shows · 0 clubs`).
 - Shape decision: `judge` stays `hidden` in `src/app/moduleHiderIds.ts` (`2026-12-14-five-hidden-modules-are-not-a-bundle`);
-  the hub buttons in `src/components/SpeciesDashboardScreen.tsx:840` and
-  `src/components/speciesDashboard/SpeciesPulseStrip.tsx:297,534` are gated only by
+  the hub buttons in `src/components/SpeciesDashboardScreen.tsx:845` and
+  `src/components/speciesDashboard/SpeciesPulseStrip.tsx:300,537` are gated only by
   `isAppRouteEnabled('judge')`, which is false in a keeper build where the module is hidden. Shape
   (b) was not needed because no keeper-facing door is added for the hidden module, and the audit
   build's active module gets a working door under default settings. The `enableJudgeNotebook`
@@ -70,15 +70,15 @@ plan is open.
   longer controls the hub door.
 - Focused tests (existing default-settings pins added with `970517f42`): `npx vitest run
   src/components/__tests__/componentsScreenPanelsResiduals.test.tsx
-  src/components/__tests__/speciesPulseStrip.render.test.tsx` — 2 files, 70 tests passed. No new
+  src/components/__tests__/speciesPulseStrip.render.test.tsx` — 2 files, 71 tests passed. No new
   source behaviour changed in this run, so there was no new red-first test to add; the existing
   tests fail if either hub door is put back behind `settings.enableJudgeNotebook`.
 - Release build and gates on this tree: `npx tsc --noEmit` exit 0; `npm run build` exit 0;
-  `npm run verify:chunks` PASS — 108 chunks, 620 static edges, 0 cycles, largest code chunk 372 KiB
-  (`index-CfCwkBf9.js`), precache 128 entries / 4412 KiB, boot 25 chunks / 1203 KiB (keeper build,
-  base `/`); `npm run verify:hidden-omission` PASS — 15 hidden screens absent from dist and the
-  precache, 128/132 precache entries, 108/112 chunks; `npm run verify:gates` PASS.
-- Audit build size: `npm run build:audit` exit 0; PWA precache 152 entries (5744.13 KiB).
+  `npm run verify:chunks` PASS — 108 chunks, 630 static edges, 0 cycles, largest code chunk 371 KiB
+  (`index-M6VTedxf.js`), precache 129 entries / 4584 KiB, boot 25 chunks / 1213 KiB (keeper build,
+  base `/`); `npm run verify:hidden-omission` PASS — 16 hidden screens absent from dist and the
+  precache, 129/133 precache entries, 108/112 chunks; `npm run verify:gates` PASS.
+- Audit build size: `npm run build:audit` exit 0; PWA precache 158 entries (6382.14 KiB).
 - Screenshots (6), all under `docs/agent/state/unreachable-u5-2026-12-15/`:
   - 390 × 844: [`u5-390-hub-empty.png`](./unreachable-u5-2026-12-15/u5-390-hub-empty.png),
     [`u5-390-activation.png`](./unreachable-u5-2026-12-15/u5-390-activation.png),
@@ -86,6 +86,6 @@ plan is open.
   - 1280 × 900: [`u5-1280-hub-empty.png`](./unreachable-u5-2026-12-15/u5-1280-hub-empty.png),
     [`u5-1280-activation.png`](./unreachable-u5-2026-12-15/u5-1280-activation.png),
     [`u5-1280-hub-seeded.png`](./unreachable-u5-2026-12-15/u5-1280-hub-seeded.png).
-- Report correction in this run: `docs/agent/reports/AUDIT_BUILD_SCREENS.md` item 3 now says the
+- Report correction in this run: `AskKim/buffy` `audits/AUDIT_BUILD_SCREENS.md` item 3 now says the
   sweep's reach into the Notebook is written down by U6 (`scripts/fixtures/reflow-seed.json` sets
   `enableJudgeNotebook: true`), instead of calling it unwritten.

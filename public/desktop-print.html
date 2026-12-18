@@ -1,0 +1,33 @@
+<!doctype html>
+<!--
+  PART 1 — FOR HUMANS: A small static page the Windows shell opens for printing. It shows one
+  document and calls the system print dialog, then closes its own window. It never starts the app.
+  PART 2 — FOR AI / DEVELOPERS: Served from dist/ as desktop-print.html (source public/). The shell
+  calls window.__pedigreePrint(payload) from desktop-print.js on page load. It imports no app code
+  and touches no storage.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Print</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #111111;
+      }
+      #print-root {
+        display: block;
+      }
+    </style>
+    <style id="print-page-size"></style>
+  </head>
+  <body>
+    <!-- Static print page for the Windows shell. It never starts the React PWA and touches no app storage. -->
+    <main id="print-root"></main>
+    <script src="desktop-print.js" defer></script>
+  </body>
+</html>

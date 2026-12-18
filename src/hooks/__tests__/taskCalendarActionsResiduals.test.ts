@@ -303,6 +303,39 @@ describe('connectGoogleCalendar — every connection answer', () => {
     expect(harness.setGoogleSyncBusy).toHaveBeenLastCalledWith(false);
   });
 
+  it('keeps the page and says there is no connection when Connect is pressed offline (NETWORK-GAIN-LOSS-1-A)', async () => {
+    getEffectiveOnlineStatus.mockReturnValue(false);
+    resolveGoogleCalendarClientId.mockReturnValue('client-123');
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    let connected = true;
+    await act(async () => {
+      connected = await result.current.connectGoogleCalendar();
+    });
+
+    expect(connected).toBe(false);
+    expect(startGoogleCalendarOAuthRedirect).not.toHaveBeenCalled();
+    expect(harness.setErrorMessage).toHaveBeenCalledWith(
+      'No connection. Reconnect, then press Connect to try again.'
+    );
+  });
+
+  it('turns a raw failed-to-fetch error while listing calendars into the plain connection sentence (NETWORK-GAIN-LOSS-1-A)', async () => {
+    getGoogleCalendarAccessToken.mockReturnValue('token-1');
+    listWritableGoogleCalendars.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    await act(async () => {
+      await result.current.connectGoogleCalendar();
+    });
+
+    expect(harness.setErrorMessage).toHaveBeenCalledWith(
+      'No connection. Reconnect, then press Connect to try again.'
+    );
+  });
+
   it('starts the redirect and asks for a silent retry when the tab already consented', async () => {
     resolveGoogleCalendarClientId.mockReturnValue('client-123');
     shouldTrySilentGoogleCalendarAuth.mockReturnValue(true);

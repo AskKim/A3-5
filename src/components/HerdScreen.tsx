@@ -38,7 +38,9 @@ import {
   animalInHerdScope,
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
+  countHerdNoBreedAnimals,
   filterAndSortHerdAnimals,
+  HERD_NO_BREED_FILTER,
   listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
@@ -90,17 +92,18 @@ import {
   CareLog,
   CareLogType,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   countSpeciesTestingRecords,
   isSampleRecordAnimal,
+  isSampleTestingId,
+  collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
-  parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
 } from '../domain/models';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
@@ -245,8 +248,12 @@ export function HerdScreen({
   );
   // A Sample chip is a claim about provenance, so it lasts only while the record is untouched: the
   // first owner edit moves `updatedAt` past `createdAt` and the chip stops.
+  const sampleManagedIds = useMemo(
+    () => collectSampleManagedAnimalIds(snapshot.animals),
+    [snapshot.animals]
+  );
   const isSampleAnimal = (animal: { id: string; createdAt?: string; updatedAt?: string }) =>
-    isSampleRecordAnimal(animal);
+    isSampleTestingId(animal.id) ? isSampleRecordAnimal(animal) : sampleManagedIds.has(animal.id);
   const {
     query,
     setQuery,
@@ -773,9 +780,11 @@ export function HerdScreen({
         fullCarrierAnalysisById,
         conflictsByAnimalId,
         withdrawalByAnimalId,
+        sampleManagedIds,
       }),
     [
       animals,
+      sampleManagedIds,
       query,
       statusFilter,
       filterKey,
@@ -801,13 +810,21 @@ export function HerdScreen({
     [animals, statusFilter]
   );
   const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
+  const noBreedCount = useMemo(
+    () => countHerdNoBreedAnimals(statusScopedAnimals),
+    [statusScopedAnimals]
+  );
+  // The picker needs at least two groups to choose between: named breeds plus the no-breed group.
+  const breedGroupCount = herdBreeds.length + (noBreedCount > 0 ? 1 : 0);
   const selectedBreedGroup = breedFilter
     ? herdBreeds.find((group) => group.breed === breedFilter)
     : undefined;
   const breedChoiceLabel = breedFilter
-    ? selectedBreedGroup
-      ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
-      : breedFilter
+    ? breedFilter === HERD_NO_BREED_FILTER
+      ? `No breed (${noBreedCount})`
+      : selectedBreedGroup
+        ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
+        : breedFilter
     : `All breeds (${statusScopedAnimals.length})`;
   const ageCountByGroup: Record<HerdAgeGroup, number> = {
     Adult: adultCount,
@@ -816,8 +833,8 @@ export function HerdScreen({
   };
 
   useEffect(() => {
-    if (herdViewMode !== 'by-breed' || herdBreeds.length <= 1) setBreedMenuOpen(false);
-  }, [herdViewMode, herdBreeds.length]);
+    if (herdViewMode !== 'by-breed' || breedGroupCount <= 1) setBreedMenuOpen(false);
+  }, [herdViewMode, breedGroupCount]);
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -1419,7 +1436,12 @@ export function HerdScreen({
                 ))}
             </div>
 
-            <div className="max-sm:order-6 lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+            {/* Phone: the sort/actions controls stay after the list (order 6) and flatten into the
+                root column through the outer `contents`; the Add button leaves this group below and
+                takes its own phone slot ahead of the list (order 3). Desktop (sm and up) keeps the
+                outer row as before, with the inner group flattened into the same wrapping row. */}
+            <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
+              <div className="max-sm:order-6 flex flex-wrap items-center gap-1 sm:contents sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1467,7 +1489,7 @@ export function HerdScreen({
                 <option value="by-breed">Herd view: One breed at a time</option>
               </select>
 
-              {herdViewMode === 'by-breed' && herdBreeds.length > 1 && (
+              {herdViewMode === 'by-breed' && breedGroupCount > 1 && (
                 <>
                   <div ref={breedMenuRef} className="relative max-w-full">
                     <button
@@ -1529,6 +1551,25 @@ export function HerdScreen({
                             {group.breed} ({group.count})
                           </button>
                         ))}
+                        {noBreedCount > 0 && (
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={breedFilter === HERD_NO_BREED_FILTER}
+                            onClick={() => {
+                              setBreedFilter(HERD_NO_BREED_FILTER);
+                              setBreedMenuOpen(false);
+                              breedMenuButtonRef.current?.focus();
+                            }}
+                            className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                              breedFilter === HERD_NO_BREED_FILTER
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'hover:bg-[var(--workspace-subtle)]'
+                            }`}
+                          >
+                            No breed ({noBreedCount})
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -1580,18 +1621,22 @@ export function HerdScreen({
                 </ModuleOwned>
               )}
 
+              </div>
+
               {/* An empty herd already shows its own Register First door in the list card; a
                   second Add button here only repeats the same form. The empty Archived view keeps
                   this toolbar button because its card has no Register First door. */}
               {!(animals.length === 0 && statusFilter !== 'Archived') && (
-                <button
-                  type="button"
-                  onClick={beginAddAnimal}
-                  className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
-                >
-                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>Add {speciesProfile.name}</span>
-                </button>
+                <div className="max-sm:order-3 max-w-full">
+                  <button
+                    type="button"
+                    onClick={beginAddAnimal}
+                    className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center justify-center gap-1.5"
+                  >
+                    <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Add {speciesProfile.name}</span>
+                  </button>
+                </div>
               )}
             </div>
           </div>

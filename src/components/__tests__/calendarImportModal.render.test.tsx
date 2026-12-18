@@ -120,6 +120,17 @@ function openFromTheButton() {
   return opener;
 }
 
+function pickRadio(container: HTMLElement, labelText: string): HTMLInputElement {
+  const label = Array.from(container.querySelectorAll('label')).find(
+    (candidate) => candidate.textContent?.trim() === labelText
+  );
+  const input = label?.querySelector('input[type="radio"]');
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error(`radio ${labelText} was not found`);
+  }
+  return input;
+}
+
 describe('CalendarImportModal', () => {
   const bodyText = () => document.body.textContent || '';
 
@@ -210,6 +221,46 @@ describe('CalendarImportModal', () => {
     expect(screen.getByRole('status').textContent).toContain('Created 1 breeding record.');
   });
 
+  it('consumes the matching Due entry after its Bred entry is created, so it is not offered twice', async () => {
+    const pairingIcs = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'BEGIN:VEVENT',
+      'DTSTART;VALUE=DATE:20261203',
+      'UID:bred-1',
+      'SUMMARY:Bred - Copper Creek Buck x Daisy',
+      'END:VEVENT',
+      'BEGIN:VEVENT',
+      'DTSTART;VALUE=DATE:20270103',
+      'UID:due-1',
+      'SUMMARY:Due - Copper Creek Buck x Daisy',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 1);
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={settings}
+        initialIcsText={pairingIcs}
+        onCreateBreedings={onCreateBreedings}
+      />
+    );
+    expect(screen.getByRole('button', { name: 'Create 1 pairing' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Create 1 pairing' }));
+    await waitFor(() => expect(onCreateBreedings).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Created 1 breeding record. 1 entry skipped.'
+      )
+    );
+    expect(screen.queryByRole('button', { name: 'Create 1 pairing' })).toBeNull();
+    expect(screen.queryByText(/Due - Copper Creek Buck x Daisy/)).toBeNull();
+  });
+
   it('moves focus into the dialog on open and keeps Tab inside it', async () => {
     // jsdom has no layout, and the house dialog hook only traps the elements the browser would paint.
     const rects = vi
@@ -279,7 +330,7 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Nothing matched/)).toBeNull();
   });
 
-  it('reads Kim\u2019s unprefixed Bred and Due titles, and keeps the unmatched one skipped', () => {
+  it('reads Kim\u2019s unprefixed Bred and Due titles, and shows the one missing name with its species', () => {
     render(
       <CalendarImportModal
         open
@@ -295,10 +346,77 @@ describe('CalendarImportModal', () => {
       />
     );
     expect(document.body.textContent).toContain('2 matched');
-    expect(document.body.textContent).toContain('2 ready');
-    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+    expect(document.body.textContent).toContain('1 ready');
+    expect(document.body.textContent).toContain('2 skipped');
+    // The row with one missing animal is shown by default now so the keeper can choose Create.
     expect(document.body.textContent).toContain('Bred - Copper Creek Buck x Dasey');
-    expect(document.body.textContent).toContain('Add a species code at the start');
+    expect(document.body.textContent).toContain('No Rabbit animal matches dam "Dasey".');
+    fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
+  });
+
+  it('shows missing-animal pairings by default, offers Create, and keeps a ? placeholder skipped', async () => {
+    const fallbackSettings = {
+      ...settings,
+      titlesHaveNoSpeciesCode: true,
+      defaultSpeciesName: 'Rabbit',
+    };
+    const onCreateBreedings = vi.fn(async (_rows: CalendarImportApplyRow[]) => 3);
+    render(
+      <CalendarImportModal
+        open
+        onClose={vi.fn()}
+        speciesProfiles={profiles}
+        animals={animals}
+        settings={fallbackSettings}
+        todayIso="2026-12-16"
+        onCreateBreedings={onCreateBreedings}
+        initialEvents={[
+          { id: 'm1', summary: 'Bred - New Dam x New Sire', dateIso: '2026-12-01' },
+          { id: 'm2', summary: 'Bred - Daisy x Another Sire', dateIso: '2026-12-02' },
+          { id: 'm3', summary: 'Bred - ? Doe x B478', dateIso: '2026-12-03' },
+          { id: 'm4', summary: 'T033 - Due (Jake)', dateIso: '2026-12-31' },
+        ]}
+      />
+    );
+    const body = () => document.body.textContent || '';
+    expect(body()).toContain('4 entries in Google Calendar · 0 matched · 2 ready · 2 skipped');
+    expect(body()).toContain('Bred - New Dam x New Sire');
+    expect(body()).toContain('Bred - Daisy x Another Sire');
+    expect(body()).toContain('T033 - Due (Jake)');
+    expect(body()).toContain('unknown parent');
+
+    const placeholderDecision = screen.getByRole('group', {
+      name: 'Decision for Bred - ? Doe x B478',
+    });
+    expect(pickRadio(placeholderDecision, 'Create the animals the title names').disabled).toBe(
+      true
+    );
+    const oneMissingDecision = screen.getByRole('group', {
+      name: 'Decision for Bred - Daisy x Another Sire',
+    });
+    fireEvent.click(pickRadio(oneMissingDecision, 'Create the animals the title names'));
+    fireEvent.click(screen.getByRole('button', { name: 'Create 3 pairings' }));
+    await waitFor(() => expect(onCreateBreedings).toHaveBeenCalledTimes(1));
+    const rows = onCreateBreedings.mock.calls[0]?.[0] ?? [];
+    expect(rows.map((row) => row.eventId)).toEqual(['m1', 'm2', 'm4']);
+    expect(rows[0]).toMatchObject({
+      sireName: 'New Sire',
+      damName: 'New Dam',
+      bredDateIso: '2026-12-01',
+    });
+    expect(rows[0].sire).toBeNull();
+    expect(rows[0].dam).toBeNull();
+    expect(rows[1]).toMatchObject({
+      sireName: 'Another Sire',
+      damName: 'Daisy',
+      bredDateIso: '2026-12-02',
+    });
+    expect(rows[1].dam?.id).toBe('a-doe');
+    expect(rows[2]).toMatchObject({
+      sireName: 'Jake',
+      damName: 'T033',
+      bredDateIso: '2026-11-30',
+    });
   });
 
   it('says what was read and why each kind stayed skipped when no pairing rows exist', () => {
@@ -320,13 +438,15 @@ describe('CalendarImportModal', () => {
     );
     const text = document.body.textContent || '';
     expect(text).toContain('Read 5 entries in Google Calendar — no breeding pairings ready.');
-    expect(text).toContain('4 titles are not a pairing');
+    expect(text).toContain('3 titles are not a pairing');
     expect(text).toContain('1 pairing title names an animal that is not in your herd');
+    expect(text).toContain('1 title names a species, but the herd does not match both animals');
     expect(text).not.toContain('0 matched');
     expect(text).not.toContain('Nothing matched');
     // The tick still reveals every entry and its own reason.
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(document.body.textContent).toContain('T057 - Kindled (Jake)');
+    expect(document.body.textContent).toContain('T057 - Due (Jake)');
     expect(document.body.textContent).toContain('Dasey');
   });
 
@@ -409,7 +529,7 @@ describe('CalendarImportModal', () => {
       />
     );
     fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
-    expect(document.body.textContent).toContain('Clear 2 outdated tasks? They will be deleted.');
+    expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));
     expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([

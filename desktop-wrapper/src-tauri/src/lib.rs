@@ -7,8 +7,13 @@
 use base64::Engine as _;
 use serde_json::json;
 use std::fs;
+use std::io::{Read, Write};
+use std::net::{Shutdown, TcpListener};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread::{self, JoinHandle};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::menu::{Menu, MenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::webview::PageLoadEvent;
@@ -16,41 +21,172 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
-/// Loopback OAuth redirect URI injected into the app as desktop configuration.
-/// The owner must register this exact URI on the existing Google OAuth client.
-const OAUTH_LOOPBACK_REDIRECT_URI: &str = "http://127.0.0.1:45871/oauth/callback";
+mod oauth_loopback;
+mod sandboxes;
+mod shell_naming;
 
-fn safe_file_name(filename: &str) -> String {
-    let base = Path::new(filename)
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("export.bin");
-    let cleaned: String = base
-        .chars()
-        .filter(|ch| !matches!(ch, '/' | '\\' | '\0'))
-        .collect();
-    let trimmed = cleaned.trim();
-    if trimmed.is_empty() {
-        "export.bin".to_string()
-    } else {
-        trimmed.to_string()
+use oauth_loopback::{
+    http_response_for_request, is_allowed_oauth_authorize_url, OAuthCallbackPayload,
+    OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
+};
+use sandboxes::{
+    is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root,
+    sanitize_sandbox_id, SandboxEntry, SandboxManifest, SANDBOX_MANIFEST_FILE,
+};
+use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
+
+/// Static page in `dist/` that shows one document and calls the system print dialog.
+/// It never starts the app, so a print never opens the PWA or its storage a second time.
+const PRINT_WINDOW_PAGE: &str = "desktop-print.html";
+
+/// One active loopback listener at a time; a new sign-in stops the old one first.
+static OAUTH_LISTENER: Mutex<Option<OAuthListener>> = Mutex::new(None);
+
+struct OAuthListener {
+    stop: Arc<AtomicBool>,
+    join: Option<JoinHandle<()>>,
+}
+
+fn stop_oauth_listener() {
+    if let Ok(mut guard) = OAUTH_LISTENER.lock() {
+        if let Some(mut listener) = guard.take() {
+            listener.stop.store(true, Ordering::SeqCst);
+            if let Some(join) = listener.join.take() {
+                let _ = join.join();
+            }
+        }
     }
 }
 
-fn safe_storage_key(key: &str) -> Result<String, String> {
-    if key.is_empty()
-        || key.len() > 200
-        || key.contains('/')
-        || key.contains('\\')
-        || key.contains("..")
-        || key.chars().any(|ch| ch.is_control())
-    {
-        return Err("Invalid storage key".to_string());
+fn emit_oauth_result(app: &AppHandle, payload: OAuthCallbackPayload) {
+    let _ = app.emit_to(
+        "main",
+        "app://oauth-callback",
+        json!({
+            "outcome": payload.outcome,
+            "code": payload.code,
+            "state": payload.state,
+            "error": payload.error,
+        }),
+    );
+}
+
+fn run_oauth_listener(app: AppHandle, listener: TcpListener, stop: Arc<AtomicBool>) {
+    let _ = listener.set_nonblocking(true);
+    let started = Instant::now();
+    loop {
+        if stop.load(Ordering::SeqCst) {
+            return;
+        }
+        if started.elapsed() > Duration::from_secs(OAUTH_LOOPBACK_TIMEOUT_SECS) {
+            emit_oauth_result(
+                &app,
+                OAuthCallbackPayload {
+                    outcome: "error",
+                    code: None,
+                    state: None,
+                    error: Some("sign_in_expired".to_string()),
+                },
+            );
+            return;
+        }
+        match listener.accept() {
+            Ok((mut stream, _addr)) => {
+                let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+                let mut buffer = [0u8; 16384];
+                let mut read = 0usize;
+                loop {
+                    match stream.read(&mut buffer[read..]) {
+                        Ok(0) => break,
+                        Ok(count) => {
+                            read += count;
+                            if buffer[..read].windows(4).any(|window| window == b"\r\n\r\n")
+                                || read == buffer.len()
+                            {
+                                break;
+                            }
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let request = String::from_utf8_lossy(&buffer[..read]);
+                let (response, payload) = http_response_for_request(&request);
+                let _ = stream.write_all(response.as_bytes());
+                let _ = stream.flush();
+                let _ = stream.shutdown(Shutdown::Both);
+                if let Some(payload) = payload {
+                    if !stop.load(Ordering::SeqCst) {
+                        emit_oauth_result(&app, payload);
+                    }
+                    return;
+                }
+            }
+            Err(err) if err.kind() == std::io::ErrorKind::WouldBlock => {
+                thread::sleep(Duration::from_millis(20));
+            }
+            Err(_) => return,
+        }
     }
-    Ok(key.to_string())
+}
+
+/// Starts desktop sign-in in the system browser and listens once on 127.0.0.1:45871.
+///
+/// The main webview never navigates to the provider. The listener captures `code` and `state`
+/// (or an OAuth error), writes a plain HTML page for the browser, closes, and emits
+/// `app://oauth-callback` to the `main` window. Result shape: `BRIDGE_CONTRACT.md` §2.
+#[tauri::command]
+async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_json::Value, String> {
+    if !is_allowed_oauth_authorize_url(&auth_url) {
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": "Sign-in URL is not an allowed Google or Microsoft authorize address."
+        }));
+    }
+    stop_oauth_listener();
+    let listener = match TcpListener::bind(OAUTH_LOOPBACK_ADDR) {
+        Ok(listener) => listener,
+        Err(err) => {
+            return Ok(json!({
+                "ok": false,
+                "status": "failed",
+                "error": format!(
+                    "Port 45871 is already in use or cannot be opened ({err}). Close the other program and try again, or paste an access token."
+                )
+            }));
+        }
+    };
+    let stop = Arc::new(AtomicBool::new(false));
+    let thread_stop = Arc::clone(&stop);
+    let thread_app = app.clone();
+    let join = thread::spawn(move || run_oauth_listener(thread_app, listener, thread_stop));
+    if let Err(err) = app.opener().open_url(&auth_url, None::<&str>) {
+        stop.store(true, Ordering::SeqCst);
+        let _ = join.join();
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": format!("Could not open the system browser ({err}).")
+        }));
+    }
+    if let Ok(mut guard) = OAUTH_LISTENER.lock() {
+        *guard = Some(OAuthListener {
+            stop,
+            join: Some(join),
+        });
+    }
+    Ok(json!({ "ok": true, "status": "started" }))
 }
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            return Ok(guard
+                .sandboxes_root
+                .join(&guard.manifest.active_id)
+                .join("bridge-storage"));
+        }
+    }
     app.path()
         .app_data_dir()
         .map(|dir| dir.join("bridge-storage"))
@@ -74,6 +210,9 @@ fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 /// Save As: validates the filename, decodes the bytes and writes them atomically.
+///
+/// Cancelling the Save dialog is a quiet no-op, the same as a browser download that is not
+/// confirmed. Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_export_binary`.
 #[tauri::command]
 async fn bridge_export_binary(
     app: AppHandle,
@@ -84,11 +223,18 @@ async fn bridge_export_binary(
     byte_length: usize,
 ) -> Result<serde_json::Value, String> {
     let safe_name = safe_file_name(&filename);
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(base64_data.as_bytes())
-        .map_err(|err| err.to_string())?;
+    let bytes = match base64::engine::general_purpose::STANDARD.decode(base64_data.as_bytes()) {
+        Ok(bytes) => bytes,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
     if bytes.len() != byte_length {
-        return Err("Export byte length mismatch".to_string());
+        return Ok(json!({
+            "ok": false,
+            "status": "failed",
+            "error": "Export byte length mismatch"
+        }));
     }
     let picked = app
         .dialog()
@@ -96,22 +242,33 @@ async fn bridge_export_binary(
         .set_file_name(&safe_name)
         .blocking_save_file();
     let Some(target) = picked else {
-        return Ok(json!({ "ok": false, "error": "Save dialog canceled" }));
+        return Ok(json!({ "ok": true, "status": "canceled" }));
     };
-    let path = target.into_path().map_err(|err| err.to_string())?;
-    write_atomic(&path, &bytes)?;
-    Ok(json!({ "ok": true }))
+    let path = match target.into_path() {
+        Ok(path) => path,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
+    if let Err(err) = write_atomic(&path, &bytes) {
+        return Ok(json!({ "ok": false, "status": "failed", "error": err }));
+    }
+    Ok(json!({ "ok": true, "status": "saved" }))
 }
 
-/// Print: opens a visible window showing the document and calls the system print dialog.
+/// Print: opens a visible static print window showing the document and calls the system print dialog.
 /// WebView2 does not print a hidden document silently; the keeper sees the print window.
+///
+/// The window loads `dist/desktop-print.html`, never `index.html`, so the PWA and its storage
+/// (SQLite WASM on OPFS, IndexedDB) are not started a second time. The static page closes its own
+/// window after the print dialog closes. Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_print_document`.
 #[tauri::command]
 async fn bridge_print_document(
     app: AppHandle,
     title: Option<String>,
     html_content: String,
     orientation: Option<String>,
-) -> Result<bool, String> {
+) -> Result<serde_json::Value, String> {
     let safe_title = title
         .unwrap_or_else(|| "Print".to_string())
         .replace(['\r', '\n', '\t'], " ")
@@ -124,42 +281,59 @@ async fn bridge_print_document(
     } else {
         safe_title
     };
-    let label = format!(
-        "print-{}",
-        SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .map(|duration| duration.as_millis())
-            .unwrap_or(0)
-    );
-    if let Some(existing) = app.get_webview_window(&label) {
-        let _ = existing.close();
-    }
+    let now_millis = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0);
+    let label = next_print_window_label(now_millis);
 
     let page_size = if orientation.as_deref() == Some("landscape") {
         "A4 landscape"
     } else {
         "A4 portrait"
     };
-    let title_json = serde_json::to_string(&print_title).map_err(|err| err.to_string())?;
-    let html_json = serde_json::to_string(&html_content).map_err(|err| err.to_string())?;
+    let payload = json!({
+        "title": print_title.clone(),
+        "html": html_content,
+        "pageSize": page_size,
+        "label": label.clone(),
+    });
+    let payload_json = serde_json::to_string(&payload).map_err(|err| err.to_string())?;
     let script = format!(
-        r#"(function(){{var html={html_json};document.open();document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+{title_json}+'</title><style>@page{{size:{page_size};}}html,body{{margin:0;padding:0;background:#fff;}}</style></head><body>'+html+'</body></html>');document.close();setTimeout(function(){{window.focus();window.print();}},250);}})();"#
+        r#"if (typeof window.__pedigreePrint === 'function') {{ window.__pedigreePrint({payload_json}); }}"#
     );
 
     let script_for_load = script.clone();
-    let window = WebviewWindowBuilder::new(&app, label, WebviewUrl::App("index.html".into()))
-        .title(print_title)
-        .inner_size(900.0, 1100.0)
-        .on_page_load(move |webview, payload| {
-            if payload.event() == PageLoadEvent::Finished {
-                let _ = webview.eval(&script_for_load);
-            }
-        })
-        .build()
-        .map_err(|err| err.to_string())?;
+    let mut builder = WebviewWindowBuilder::new(
+        &app,
+        &label,
+        WebviewUrl::App(PRINT_WINDOW_PAGE.into()),
+    )
+    .title(print_title)
+    .inner_size(900.0, 1100.0);
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            builder = builder.data_directory(guard.sandboxes_root.join("_print"));
+        }
+    }
+    let window = match builder
+    .on_page_load(move |webview, payload| {
+        if payload.event() == PageLoadEvent::Finished {
+            let _ = webview.eval(&script_for_load);
+        }
+    })
+    .build()
+    {
+        Ok(window) => window,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
     let _ = window.show();
     let _ = window.set_focus();
-    Ok(true)
+    // "opened" is honest: the print window exists and was asked to print. The keeper still
+    // presses Print in the WebView2 dialog, and the static page closes the window afterwards.
+    Ok(json!({ "ok": true, "status": "opened", "label": label }))
 }
 
 /// Native storage bridge: atomic read/write/delete/list in the app-data directory.
@@ -224,6 +398,450 @@ async fn bridge_open_external(app: AppHandle, url: String) -> Result<bool, Strin
     Ok(true)
 }
 
+const CHOOSER_WINDOW_PAGE: &str = "desktop-sandbox-chooser.html";
+const SKIP_CHOOSER_ONCE_FILE: &str = "_skip_chooser_once";
+
+struct SandboxManagerInner {
+    sandboxes_root: PathBuf,
+    is_portable: bool,
+    is_admin_test: bool,
+    product_name: String,
+    manifest: SandboxManifest,
+    init_script: String,
+}
+
+struct SandboxManager {
+    inner: Mutex<SandboxManagerInner>,
+}
+
+fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
+    let entries: Vec<serde_json::Value> = inner
+        .manifest
+        .sandboxes
+        .iter()
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "name": entry.name,
+                "createdAt": entry.created_at,
+            })
+        })
+        .collect();
+    json!({
+        "ok": true,
+        "isPortable": inner.is_portable,
+        "isAdminTest": inner.is_admin_test,
+        "productName": inner.product_name,
+        "sandboxesRoot": inner.sandboxes_root.to_string_lossy(),
+        "activeId": inner.manifest.active_id,
+        "askOnLaunch": inner.manifest.ask_on_launch,
+        "sandboxes": entries,
+    })
+}
+
+fn save_sandbox_manifest(inner: &SandboxManagerInner) -> Result<(), String> {
+    let entries: Vec<serde_json::Value> = inner
+        .manifest
+        .sandboxes
+        .iter()
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "name": entry.name,
+                "createdAt": entry.created_at,
+            })
+        })
+        .collect();
+    let payload = json!({
+        "activeId": inner.manifest.active_id,
+        "askOnLaunch": inner.manifest.ask_on_launch,
+        "sandboxes": entries,
+    });
+    let bytes = serde_json::to_vec_pretty(&payload).map_err(|err| err.to_string())?;
+    write_atomic(&inner.sandboxes_root.join(SANDBOX_MANIFEST_FILE), &bytes)
+}
+
+fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
+    let raw = fs::read_to_string(path).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let active_id = value.get("activeId")?.as_str()?.to_string();
+    let ask_on_launch = value
+        .get("askOnLaunch")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let arr = value.get("sandboxes")?.as_array()?;
+    let mut sandboxes = Vec::new();
+    for item in arr {
+        let id = item.get("id")?.as_str()?.to_string();
+        if !is_valid_sandbox_id(&id) {
+            continue;
+        }
+        let name = item.get("name")?.as_str()?.to_string();
+        let created_at = item
+            .get("createdAt")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        sandboxes.push(SandboxEntry {
+            id,
+            name,
+            created_at,
+        });
+    }
+    if sandboxes.is_empty() {
+        return None;
+    }
+    let resolved_active = if sandboxes.iter().any(|s| s.id == active_id) {
+        active_id
+    } else {
+        sandboxes[0].id.clone()
+    };
+    Some(SandboxManifest {
+        active_id: resolved_active,
+        ask_on_launch,
+        sandboxes,
+    })
+}
+
+fn now_epoch_secs_string() -> String {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs().to_string())
+        .unwrap_or_else(|_| "0".to_string())
+}
+
+fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxManager, String> {
+    let exe_path = std::env::current_exe().map_err(|err| err.to_string())?;
+    let exe_dir = exe_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+    let app_local_data_dir = app.path().app_local_data_dir().map_err(|err| err.to_string())?;
+    let (sandboxes_root, is_portable) = resolve_sandboxes_root(&exe_dir, &app_local_data_dir);
+    fs::create_dir_all(&sandboxes_root).map_err(|err| err.to_string())?;
+
+    let identifier = app.config().identifier.clone();
+    let is_admin_test = identifier.ends_with(".admintest");
+    let product_name = app
+        .config()
+        .product_name
+        .clone()
+        .unwrap_or_else(|| "The Free Pedigree Project".to_string());
+
+    let manifest_path = sandboxes_root.join(SANDBOX_MANIFEST_FILE);
+    let manifest = if let Some(loaded) = load_manifest_from_disk(&manifest_path) {
+        loaded
+    } else {
+        let first_id = "default".to_string();
+        let legacy_ebwebview = app_local_data_dir.join("EBWebView");
+        let _ = migrate_legacy_ebwebview_if_needed(
+            &sandboxes_root,
+            Some(&legacy_ebwebview),
+            is_admin_test,
+            &first_id,
+        );
+        let first_dir = sandboxes_root.join(&first_id);
+        fs::create_dir_all(&first_dir).map_err(|err| err.to_string())?;
+        let created = SandboxManifest {
+            active_id: first_id.clone(),
+            ask_on_launch: false,
+            sandboxes: vec![SandboxEntry {
+                id: first_id,
+                name: "Default".to_string(),
+                created_at: now_epoch_secs_string(),
+            }],
+        };
+        let tmp_inner = SandboxManagerInner {
+            sandboxes_root: sandboxes_root.clone(),
+            is_portable,
+            is_admin_test,
+            product_name: product_name.clone(),
+            manifest: created.clone(),
+            init_script: init_script.clone(),
+        };
+        save_sandbox_manifest(&tmp_inner)?;
+        created
+    };
+
+    let active_dir = sandboxes_root.join(&manifest.active_id);
+    fs::create_dir_all(&active_dir).map_err(|err| err.to_string())?;
+
+    Ok(SandboxManager {
+        inner: Mutex::new(SandboxManagerInner {
+            sandboxes_root,
+            is_portable,
+            is_admin_test,
+            product_name,
+            manifest,
+            init_script,
+        }),
+    })
+}
+
+fn open_main_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), String> {
+    if let Some(existing) = app.get_webview_window("main") {
+        let _ = existing.unminimize();
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+    let data_dir = inner.sandboxes_root.join(&inner.manifest.active_id);
+    fs::create_dir_all(&data_dir).map_err(|err| err.to_string())?;
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title(&inner.product_name)
+        .inner_size(1280.0, 860.0)
+        .min_inner_size(960.0, 640.0)
+        .resizable(true)
+        .data_directory(data_dir)
+        .initialization_script(inner.init_script.clone())
+        .build()
+        .map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+fn open_chooser_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), String> {
+    if let Some(existing) = app.get_webview_window("chooser") {
+        let _ = existing.unminimize();
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+    let chooser_dir = inner.sandboxes_root.join("_chooser");
+    fs::create_dir_all(&chooser_dir).map_err(|err| err.to_string())?;
+    WebviewWindowBuilder::new(
+        app,
+        "chooser",
+        WebviewUrl::App(CHOOSER_WINDOW_PAGE.into()),
+    )
+    .title(format!("{} — Choose Sandbox", inner.product_name))
+    .inner_size(640.0, 620.0)
+    .min_inner_size(460.0, 480.0)
+    .resizable(true)
+    .data_directory(chooser_dir)
+    .build()
+    .map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
+    let file = fs::File::create(dest_zip).map_err(|err| err.to_string())?;
+    let mut writer = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    fn add_dir_entries(
+        base: &Path,
+        current: &Path,
+        writer: &mut zip::ZipWriter<fs::File>,
+        options: zip::write::SimpleFileOptions,
+    ) -> Result<(), String> {
+        let entries = fs::read_dir(current).map_err(|err| err.to_string())?;
+        for entry in entries {
+            let entry = entry.map_err(|err| err.to_string())?;
+            let path = entry.path();
+            let rel = path
+                .strip_prefix(base)
+                .map_err(|err| err.to_string())?
+                .to_string_lossy()
+                .replace('\\', "/");
+            if path.is_dir() {
+                writer
+                    .add_directory(format!("{rel}/"), options)
+                    .map_err(|err| err.to_string())?;
+                add_dir_entries(base, &path, writer, options)?;
+            } else if path.is_file() {
+                writer
+                    .start_file(&rel, options)
+                    .map_err(|err| err.to_string())?;
+                let mut f = fs::File::open(&path).map_err(|err| err.to_string())?;
+                std::io::copy(&mut f, writer).map_err(|err| err.to_string())?;
+            }
+        }
+        Ok(())
+    }
+    add_dir_entries(src_dir, src_dir, &mut writer, options)?;
+    writer.finish().map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+async fn bridge_sandbox_state(app: AppHandle) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_create(
+    app: AppHandle,
+    name: String,
+    switch_to: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Ok(json!({ "ok": false, "error": "Sandbox name cannot be empty." }));
+    }
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    let existing_ids: Vec<String> = guard.manifest.sandboxes.iter().map(|s| s.id.clone()).collect();
+    let id = sanitize_sandbox_id(trimmed, &existing_ids);
+    let dir = guard.sandboxes_root.join(&id);
+    fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
+    guard.manifest.sandboxes.push(SandboxEntry {
+        id: id.clone(),
+        name: trimmed.chars().take(60).collect(),
+        created_at: now_epoch_secs_string(),
+    });
+    let should_switch = switch_to.unwrap_or(false);
+    if should_switch {
+        guard.manifest.active_id = id.clone();
+    }
+    save_sandbox_manifest(&guard)?;
+    if should_switch && app.get_webview_window("main").is_some() {
+        let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
+        drop(guard);
+        app.restart();
+    }
+    let mut out = manifest_to_json(&guard);
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert("createdId".to_string(), json!(id));
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+async fn bridge_sandbox_switch(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    guard.manifest.active_id = id;
+    save_sandbox_manifest(&guard)?;
+    if app.get_webview_window("main").is_some() {
+        let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
+        drop(guard);
+        app.restart();
+    }
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_rename(
+    app: AppHandle,
+    id: String,
+    name: String,
+) -> Result<serde_json::Value, String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Ok(json!({ "ok": false, "error": "Sandbox name cannot be empty." }));
+    }
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    let Some(entry) = guard.manifest.sandboxes.iter_mut().find(|s| s.id == id) else {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    };
+    entry.name = trimmed.chars().take(60).collect();
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_delete(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if guard.manifest.sandboxes.len() <= 1 {
+        return Ok(json!({ "ok": false, "error": "Cannot delete the last remaining sandbox." }));
+    }
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    if app.get_webview_window("main").is_some() && guard.manifest.active_id == id {
+        return Ok(json!({
+            "ok": false,
+            "error": "Switch to another sandbox first before deleting the active sandbox."
+        }));
+    }
+    if !is_valid_sandbox_id(&id) {
+        return Ok(json!({ "ok": false, "error": "Invalid sandbox id." }));
+    }
+    let target_dir = guard.sandboxes_root.join(&id);
+    if target_dir.exists() {
+        fs::remove_dir_all(&target_dir).map_err(|err| err.to_string())?;
+    }
+    guard.manifest.sandboxes.retain(|s| s.id != id);
+    if guard.manifest.active_id == id {
+        guard.manifest.active_id = guard.manifest.sandboxes[0].id.clone();
+    }
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_backup(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let (src_dir, safe_name) = {
+        let manager = app.state::<SandboxManager>();
+        let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+        let Some(entry) = guard.manifest.sandboxes.iter().find(|s| s.id == id) else {
+            return Ok(json!({ "ok": false, "status": "failed", "error": "Sandbox not found." }));
+        };
+        if !is_valid_sandbox_id(&entry.id) {
+            return Ok(json!({ "ok": false, "status": "failed", "error": "Invalid sandbox id." }));
+        }
+        let dir = guard.sandboxes_root.join(&entry.id);
+        let file_name = safe_file_name(&format!("pedigree-sandbox-{}-backup.zip", entry.id));
+        (dir, file_name)
+    };
+    if !src_dir.is_dir() {
+        return Ok(json!({ "ok": false, "status": "failed", "error": "Sandbox folder does not exist." }));
+    }
+    let picked = app
+        .dialog()
+        .file()
+        .set_file_name(&safe_name)
+        .blocking_save_file();
+    let Some(target) = picked else {
+        return Ok(json!({ "ok": true, "status": "canceled" }));
+    };
+    let path = match target.into_path() {
+        Ok(p) => p,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
+    if let Err(err) = zip_directory(&src_dir, &path) {
+        return Ok(json!({ "ok": false, "status": "failed", "error": err }));
+    }
+    Ok(json!({ "ok": true, "status": "saved" }))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_set_ask_on_launch(
+    app: AppHandle,
+    ask_on_launch: bool,
+) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    guard.manifest.ask_on_launch = ask_on_launch;
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    guard.manifest.active_id = id;
+    save_sandbox_manifest(&guard)?;
+    open_main_window(&app, &guard)?;
+    if let Some(chooser) = app.get_webview_window("chooser") {
+        let _ = chooser.close();
+    }
+    Ok(json!({ "ok": true }))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -232,30 +850,78 @@ pub fn run() {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
+            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                let _ = chooser.unminimize();
+                let _ = chooser.show();
+                let _ = chooser.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                // Print windows and the launch chooser are short-lived and should not pollute
+                // main window geometry state.
+                .with_filter(|label| !shell_naming::is_print_window_label(label) && label != "chooser")
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let init_script = format!(
-                "window.__PEDIGREE_DESKTOP_CONFIG__ = Object.freeze({{ oauthLoopbackRedirectUri: {:?} }});",
+                r#"window.__PEDIGREE_DESKTOP_CONFIG__ = Object.freeze({{ oauthLoopbackRedirectUri: {:?} }});
+window.__pOAuth = function (authUrl, pendingKey) {{
+  function fail(message) {{
+    try {{ if (pendingKey) window.sessionStorage.removeItem(pendingKey); }} catch (e) {{}}
+    return Promise.reject(new Error(message));
+  }}
+  var tauri = window.__TAURI__;
+  var core = tauri && tauri.core;
+  var invoke = core && typeof core.invoke === 'function' ? core.invoke.bind(core) : (window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === 'function' ? window.__TAURI_INTERNALS__.invoke.bind(window.__TAURI_INTERNALS__) : null);
+  if (!invoke) return fail('Desktop shell bridge is unavailable.');
+  if (!window.__pOAuthListening && tauri && tauri.event && typeof tauri.event.listen === 'function') {{
+    window.__pOAuthListening = true;
+    tauri.event.listen('app://oauth-callback', function (event) {{
+      var payload = event && event.payload ? event.payload : event;
+      if (typeof window.__pedigreeBridgeReceive === 'function') window.__pedigreeBridgeReceive({{ type: 'OAUTH_RESULT', payload: payload }});
+    }});
+  }}
+  return Promise.resolve().then(function () {{ return invoke('bridge_oauth_start', {{ authUrl: authUrl }}); }}).then(function (result) {{
+    if (result && result.ok === true) return true;
+    throw new Error((result && result.error) || 'Could not start sign-in in the system browser.');
+  }}).catch(function (err) {{
+    try {{ if (pendingKey) window.sessionStorage.removeItem(pendingKey); }} catch (e) {{}}
+    throw err instanceof Error ? err : new Error('Could not start sign-in in the system browser.');
+  }});
+}};"#,
                 OAUTH_LOOPBACK_REDIRECT_URI
             );
-            let _main_window = WebviewWindowBuilder::new(
-                app,
-                "main",
-                WebviewUrl::App("index.html".into()),
-            )
-            .title("The Free Pedigree Project")
-            .inner_size(1280.0, 860.0)
-            .min_inner_size(960.0, 640.0)
-            .resizable(true)
-            .initialization_script(init_script)
-            .build()?;
+            let manager = init_sandbox_manager(app.handle(), init_script)
+                .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+            let product_name;
+            let show_chooser;
+            {
+                let guard = manager
+                    .inner
+                    .lock()
+                    .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err.to_string()))?;
+                product_name = guard.product_name.clone();
+                let skip_flag = guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE);
+                let skip_once = skip_flag.is_file();
+                if skip_once {
+                    let _ = fs::remove_file(&skip_flag);
+                }
+                show_chooser = guard.manifest.ask_on_launch && !skip_once;
+                if show_chooser {
+                    open_chooser_window(app.handle(), &guard)
+                        .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+                } else {
+                    open_main_window(app.handle(), &guard)
+                        .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+                }
+            }
+            app.manage(manager);
 
-            let show_item = MenuItem::with_id(app, "show", "Show Pedigree", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &back_item, &quit_item])?;
@@ -263,7 +929,7 @@ pub fn run() {
             if let Some(icon) = app.default_window_icon().cloned() {
                 TrayIconBuilder::new()
                     .icon(icon)
-                    .tooltip("The Free Pedigree Project")
+                    .tooltip(&product_name)
                     .menu(&menu)
                     .show_menu_on_left_click(false)
                     .on_menu_event(|app, event| match event.id.as_ref() {
@@ -272,6 +938,10 @@ pub fn run() {
                                 let _ = window.unminimize();
                                 let _ = window.show();
                                 let _ = window.set_focus();
+                            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                                let _ = chooser.unminimize();
+                                let _ = chooser.show();
+                                let _ = chooser.set_focus();
                             }
                         }
                         "back" => {
@@ -294,6 +964,10 @@ pub fn run() {
                                 let _ = window.unminimize();
                                 let _ = window.show();
                                 let _ = window.set_focus();
+                            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                                let _ = chooser.unminimize();
+                                let _ = chooser.show();
+                                let _ = chooser.set_focus();
                             }
                         }
                     })
@@ -305,7 +979,16 @@ pub fn run() {
             bridge_export_binary,
             bridge_print_document,
             bridge_storage_op,
-            bridge_open_external
+            bridge_open_external,
+            bridge_oauth_start,
+            bridge_sandbox_state,
+            bridge_sandbox_create,
+            bridge_sandbox_switch,
+            bridge_sandbox_rename,
+            bridge_sandbox_delete,
+            bridge_sandbox_backup,
+            bridge_sandbox_set_ask_on_launch,
+            bridge_sandbox_launch_main
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Pedigree desktop shell");
