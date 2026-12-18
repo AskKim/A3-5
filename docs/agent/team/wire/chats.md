@@ -24,10 +24,17 @@ marker, newest first.
 
 ### 2026-12-17 18:40 CST — chats (chat: backup-now-rescue)
 
-- Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; red-first test failed 2 then passed, stale two-build 390x844 offline walk 31/31 checks saved two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling +4 KiB measured, boot ceilings unchanged; focused 5 files/30 tests pass, broader backup/export suites 449/450 with one pre-existing syncAndExports failure reproduced on untouched base.
-- Ref: State page docs/agent/state/backup-now-rescue-2026-12-18.md; ruling in V3_TAG, plan T0 workorder-mvp-transfer-importers-and-photos and REMAINING_WORK; both budget blocks record BACKUP-NOW-1; landing through Merge Train from fresh origin/main 1113b2c70.
-- Do not repeat: Import and restore wait after the tag; Kim's future installer-builds page link for the rescue entry and backup is recorded, not built; no live repo, gate or master prompt changed; the pre-existing syncAndExports test failure is not from this change.
+- Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing full-backup builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; merged the landed DURABLE-BACKUP-NOW-1 work with the hardened helper that hydrates, merges cold-store bundles, blocks empty export over a non-empty herd and records the export; red-first test failed 2 then passed; stale two-build 390x844 offline walk 31/31 checks saving two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling raised by measured +4 KiB (4935 to 4939), boot ceilings unchanged (1213 keeper / 1216 dev); focused 7 files / 55 tests pass and broader backup/export 45 files / 452 tests pass.
+- Ref: State page docs/agent/state/durable-backup-now-1-2026-12-18.md; plan D1 docs/plans/workorder-durable-backup-now-1.yaml and REMAINING_WORK; ruling in V3_TAG and both build blocks; Housekeeping complete; landing through Merge Train from fresh origin/main 5d49dcab1.
+- Do not repeat: Import and restore wait after the tag; Kim's future installer-builds page link for the rescue entry and backup is recorded, not built; no live repo, gate or master prompt changed; overlapped DURABLE-BACKUP-NOW-1 landed by chat freebuff/ada4e3bb5244d37fddb221a5.
 - Chat: backup-now-rescue
+
+### 2026-12-17 18:13 CST — chats (chat: freebuff/ada4e3bb5244d37fddb221a5)
+
+- Did: DURABLE-BACKUP-NOW-1: added Back Up Now to the already-precached Admin rescue screen; one press saves a full workspace backup from local data with no network; red-first test 2/2; stale two-build offline walk at 390x844 18/18 from Herd and Settings saving 293-animal files; boot ceilings unchanged, precache ceilings unchanged with Kim's ruling in both build blocks
+- Ref: D1 done in docs/plans/workorder-durable-backup-now-1.yaml; D2 import/restore waits after the V3 tag
+- Do not repeat: Import/restore stays after the tag per Bea; no blocker for D1
+- Chat: freebuff/ada4e3bb5244d37fddb221a5
 
 ### 2026-12-17 17:02 CST — chats (chat: c20579c)
 

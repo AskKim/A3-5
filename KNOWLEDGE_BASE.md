@@ -122,8 +122,8 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 741 TypeScript/TSX/CSS files, 256,953 lines.
-- **Tests:** 809 test files, 228,031 lines, run by Vitest.
+- **Source files:** 741 TypeScript/TSX/CSS files, 256,967 lines.
+- **Tests:** 810 test files, 228,219 lines, run by Vitest.
 - **Module split:** 741 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 660 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
@@ -134,13 +134,13 @@ claim to be current.
 | `src/storage/` | 48 | 22,498 |
 | `src/hooks/` | 69 | 18,768 |
 | `src/engine/` | 43 | 12,762 |
-| `src/app/` | 57 | 7,763 |
+| `src/app/` | 57 | 7,772 |
 | `src/utils/` | 16 | 4,580 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
 | `src/native/` | 1 | 1,413 |
 | `src/index.css/` | 1 | 780 |
-| `src/sw.ts/` | 1 | 460 |
+| `src/sw.ts/` | 1 | 465 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
 
@@ -1375,7 +1375,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
-| `fflate` | `^0.8.4` | 13 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
+| `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 272 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
