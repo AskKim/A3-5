@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
+
+- Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).
+- Ref: Claim row M7 X3 is [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x3-2026-12-18.md; README rows updated; four defensive dark statements (109, 233, 268, 334) and 20 branch arms recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m7-x3-merge-integrity lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m7-x3-merge-integrity
+
 ### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
 
 - Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
