@@ -1643,6 +1643,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-18-merge-train-batch-renders-fast-gates-and-wire-union",
+      "decidedOn": "2026-12-18",
+      "decision": "The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`.",
+      "why": "Running 58-gate static checks and 8 render scripts per branch cost ~3m/branch on 2-vCPU runners, and stale render/wire merge paths caused avoidable quarantines.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts"
     }
   ]
 }
