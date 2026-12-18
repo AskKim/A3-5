@@ -20,6 +20,11 @@ was not edited; docs only. No code, copy, gate, script, test or workflow file ch
 
 **Result: 6 breaks.**
 
+**Fix status (2026-12-17):** the six breaks were fixed in `d853adf96` (merge `6d1f54696`).
+The two state-page README rows noted below are fixed in `c15e2d2ab`: both now match the fixed page
+with the `Two-way` badge and read/send sentence, the `Calendar event with an alarm` tick label, the
+alarm sentence in the save and export toasts, and 4 files / 111 focused tests.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence | Fix status |
 | --- | --- | --- | --- | --- |
 | 19-20, 88-89 | **Settings summary.** The header quote is `Outgoing only: the app makes a calendar event with an alarm. The alarm rings only once you import the file or connect Google Calendar.` and the browser look says Settings showed the new summary. | `src/components/settings-sync/CalendarSection.tsx:144` now shows **Two-way**, and lines 155-156 say `The app can read events from Google Calendar and send calendar events with alarms out. The alarm rings only once you import the file or connect Google Calendar.` Commit `2da8dd582` (2026-12-17, `fix(settings): auto-save preferences and show two-way calendar words`) changed the badge and line. | Update the header quote and the browser-look line to the current **Two-way** summary. | Fixed, docs only — d853adf96. |
@@ -75,7 +80,9 @@ was not edited; docs only. No code, copy, gate, script, test or workflow file ch
   later distinguishes the two correctly. Not counted.
 - The source page's README rows at `docs/README.md:610` and `docs/agent/README.md:160` also say
   "98 focused tests" and describe the old summary. They are outside the source page and not
-  counted as breaks, but they should be updated with the source page.
+  counted as breaks. Fixed, docs only — c15e2d2ab: both rows now describe the `Two-way` badge and
+  read/send sentence, the `Calendar event with an alarm` tick label, the alarm sentence in the
+  save and export toasts, and 4 files / 111 focused tests.
 - The screenshots at lines 32-42 show the 2026-12-15 copy; they are historical and still exist. Not
   counted.
 - The page's "What this does not prove" and "The copy is the whole change" are historical scope
