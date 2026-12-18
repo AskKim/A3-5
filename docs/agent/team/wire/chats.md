@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
 - Do not repeat: Nothing.
 - Chat: ci-deploy-dedup
+### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
+- Ref: No break in the timing state page; all GitHub Actions readings re-checked via the public API match.
+- Do not repeat: Nobody; findings second pass batches 2 and 3 still run in other chats.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
@@ -41,6 +47,12 @@ marker, newest first.
 - Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
 - Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
 - Chat: freebuff/a8621c03c8b36ca6d19e6075
+### 2026-12-18 12:56 CST — chats (chat: freebuff/388b6a1ccda4000316e8f649)
+
+- Did: Windows installer rebuild steps 2 and 3 plus cross-platform setup wrap: both Windows callers now use reusable-windows-installer.yml (one WebView2 159.0.4402.55 pin block, SHA-256 before expand.exe, ProductVersion and Microsoft Authenticode checks, one portable.marker, one build), Android and Windows share reusable-platform-setup.yml, actions and Tauri CLI 2.13.1 are pinned, and verify:windows-installer is in gates.json and CI with focused tests.
+- Ref: Branch freebuff/388b6a1ccda4000316e8f649; plan docs/plans/windows-installer-rebuild-2026-12-18.md steps 2-3 DONE (Markdown plan has no claimable yaml row); state page docs/agent/state/windows-installer-rebuild-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Real Windows 11 dispatch and launch of both workflows (step 4) still waits on Kim; no live repo, release.yml, deploy, prompt, budget or ceiling changed.
+- Chat: freebuff/388b6a1ccda4000316e8f649
 ### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
 
 - Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
@@ -53,6 +65,12 @@ marker, newest first.
 - Ref: Claimed and released workorder-network-gain-loss-1; row K set [DONE]; state page docs/agent/state/network-gain-loss-1-k-2026-12-18.md and README rows added.
 - Do not repeat: Nothing; row K lands through the Merge Train.
 - Chat: network-gain-loss-1-k cb41578
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
 
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 

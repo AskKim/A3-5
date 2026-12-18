@@ -1,5 +1,4 @@
 # WO: NETWORK-GAIN-LOSS-1, a work order from Bea via the desk box at 2026-12-17 15:56.
-claimed_by: ca8621c
 # Kim asked whether A3-5 was tested for every way the app can gain or lose network, and whether it panics. It was not.
 # Test and fix how A3-5 behaves when the network comes and goes. Work only in AskKim/A3-5 on fresh origin/main;
 # do not touch the live repo, gates, ceilings, budget or master prompt. Land through the Merge Train.

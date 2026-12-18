@@ -229,13 +229,15 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
   });
 
   it('WIN-CSP-VERSION-1 workflow drops TAURI_DIR, runs checks first and records the unsigned warning', () => {
-    const workflow = readRepoFile('.github/workflows/build-windows-installer.yml');
-    expect(workflow).not.toContain('TAURI_DIR');
-    const checksAt = workflow.indexOf('npm run verify:gates');
-    const buildAt = workflow.indexOf('npm run build -- --base=/');
+    const keeper = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const setup = readRepoFile('.github/workflows/reusable-platform-setup.yml');
+    const windows = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    for (const workflow of [keeper, setup, windows]) expect(workflow).not.toContain('TAURI_DIR');
+    const checksAt = setup.indexOf('npm run verify:gates');
+    const buildAt = setup.indexOf('npm run build -- --base=/');
     expect(checksAt).toBeGreaterThan(-1);
     expect(buildAt).toBeGreaterThan(checksAt);
-    expect(workflow).toContain('UNSIGNED');
+    expect(keeper).toContain('UNSIGNED');
     const readme = readRepoFile('desktop-wrapper/README.md');
     const targets = readRepoFile('desktop-wrapper/INSTALLER_TARGETS.md');
     for (const doc of [readme, targets]) {
@@ -247,25 +249,30 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
   it('WINDOWS-ADMIN-TEST-BUILD-1 splits Admin on for the admin-test workflow and keeps it hidden in the keeper workflow', () => {
     const keeper = readRepoFile('.github/workflows/build-windows-installer.yml');
     const adminTest = readRepoFile('.github/workflows/build-windows-admin-test.yml');
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
     expect(keeper).not.toContain('DEV_PAGES_REPO');
-    expect(adminTest).toContain('DEV_PAGES_REPO: AskKim/A3-5');
+    expect(keeper).not.toContain('dev-pages-repo');
+    expect(adminTest).toContain('dev-pages-repo: AskKim/A3-5');
+    expect(adminTest).toContain('tauri-config: src-tauri/tauri.admin-test.conf.json');
     expect(adminTest).toContain("name: Build Windows Admin-Test Portable");
     expect(adminTest).toMatch(/^on:\s*\n\s{2}workflow_dispatch:\s*$/m);
     expect(adminTest).not.toMatch(/^\s{2}(push|pull_request|schedule|workflow_call):/m);
     expect(adminTest).not.toContain('gh release');
     expect(adminTest).not.toContain('git tag');
     expect(adminTest).not.toContain('git push');
+    expect(keeper).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
+    expect(adminTest).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
     for (const artifact of [
       'windows-admin-test-installer',
       'windows-admin-test-msi',
       'windows-admin-test-portable',
     ]) {
-      expect(adminTest).toContain(`name: ${artifact}`);
+      expect(adminTest).toContain(artifact);
       expect(keeper).not.toContain(artifact);
     }
     for (const artifact of ['windows-installer-nsis', 'windows-installer-msi', 'windows-portable-zip']) {
-      expect(keeper).toContain(`name: ${artifact}`);
-      expect(adminTest).not.toContain(`name: ${artifact}`);
+      expect(reusable).toContain(`default: "${artifact}"`);
+      expect(adminTest).not.toContain(artifact);
     }
   });
 
@@ -281,20 +288,24 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     const pinUrl =
       'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
     const pinSha = '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusable).not.toContain('/releases/latest/');
+    expect(reusable).not.toContain('http://');
+    expect(reusable).toContain(pinUrl);
+    expect(reusable).toContain(pinSha);
+    expect(reusable).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
+    expect(reusable).toContain('SHA-256 mismatch');
+    expect(reusable).toContain('Remove-Item -Force $cab');
+    expect(reusable).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
+    expect(reusable).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
     for (const wfPath of [
       '.github/workflows/build-windows-installer.yml',
       '.github/workflows/build-windows-admin-test.yml',
     ]) {
       const wf = readRepoFile(wfPath);
-      expect(wf).not.toContain('/releases/latest/');
-      expect(wf).not.toContain('http://');
-      expect(wf).toContain(pinUrl);
-      expect(wf).toContain(pinSha);
-      expect(wf).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
-      expect(wf).toContain('SHA-256 mismatch');
-      expect(wf).toContain('Remove-Item -Force $cab');
-      expect(wf).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
-      expect(wf).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
+      expect(wf).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
+      expect(wf).not.toContain(pinUrl);
+      expect(wf).not.toContain(pinSha);
     }
   });
 
@@ -311,10 +322,12 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
       '.github/workflows/build-windows-admin-test.yml',
     ]) {
       const wf = readRepoFile(wfPath);
-      expect(wf).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
-      expect(wf).toContain('Get-AuthenticodeSignature');
-      expect(wf).toContain('webview2-fixed-runtime');
+      expect(wf).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
     }
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusable).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
+    expect(reusable).toContain('Get-AuthenticodeSignature');
+    expect(reusable).toContain('webview2-fixed-runtime');
   });
 
   it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {
@@ -330,9 +343,10 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
 
     const keeperWf = readRepoFile('.github/workflows/build-windows-installer.yml');
     const adminWf = readRepoFile('.github/workflows/build-windows-admin-test.yml');
-    expect(keeperWf).toContain('portable.marker');
-    expect(adminWf).toContain('portable.marker');
+    const reusableWf = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusableWf).toContain('portable.marker');
     expect(adminWf).toContain('tauri.admin-test.conf.json');
+    expect(keeperWf).not.toContain('tauri.admin-test.conf.json');
 
     const chooserCap = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/chooser.json')
