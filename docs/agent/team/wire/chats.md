@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: No break in the timing state page; all GitHub Actions readings re-checked via the public API match.
 - Do not repeat: Nobody; findings second pass batches 2 and 3 still run in other chats.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 13:19 CST — chats (chat: freebuff-windows-audit-fresh-eyes)
+
+- Did: Read docs/audits/windows-installer-build-2026-12-18.md fresh on origin/main a65e86f77 and wrote docs/agent/findings/WINDOWS_INSTALLER_BUILD_AUDIT_FRESH_EYES_2026-12-18.md with 4 breaks and README rows.
+- Ref: Ref: 4 breaks in the audit: nothing run on Windows contradicted by recorded Windows builds 49501968556 and 49990832125; shell_naming.rs:24-27 misses the label format line 23; unreachable_code after app.restart() is not in the tree; windowsShellPhase1.test.ts:320-350 is past EOF and only checks the HTML reference. Pins, tags, plan, gates.json, commits and counts match.
+- Do not repeat: Do not repeat: Audit page, code, workflows and plans unchanged; only docs plus wire entry.
+- Chat: freebuff-windows-audit-fresh-eyes
 
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
