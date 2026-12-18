@@ -210,7 +210,7 @@ describe('Database connection reset', () => {
 
     expect(view.result.current.snapshot?.animals).toHaveLength(1);
     expect(view.result.current.statusMessage).toBe(
-      'Local database connection reset (1 animals & 0 photos intact).'
+      'Local database connection reset (1 animal & 0 photos intact).'
     );
   });
 

@@ -49,6 +49,7 @@ export interface AdminQuickAddPanelProps {
 }
 
 const BUTTON_CLASS = 'min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold';
+const COUNT_ERROR = 'Enter 1–200.';
 const CUSTOM_BUTTON_CLASS =
   'min-h-[38px] rounded-lg bg-[var(--workspace-sage)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-55';
 
@@ -91,6 +92,7 @@ export function AdminQuickAddPanel({
       custom >= ADMIN_QUICK_ADD_CUSTOM_MIN &&
       custom <= ADMIN_QUICK_ADD_CUSTOM_MAX);
   const count = selectedPreset ?? clampAdminQuickAddCount(custom || 1);
+  const shownError = selectedPreset === null && !customInRange ? COUNT_ERROR : error;
   const baseIds = selectAdminQuickAddIds(snapshot);
   const animalIds = [...new Set([...baseIds.animalIds, ...added.a])].filter(
     (id) => !cleared.a.includes(id)
@@ -105,7 +107,7 @@ export function AdminQuickAddPanel({
   const handleAdd = async () => {
     setError(null);
     if (!customInRange) {
-      setError(`Enter ${ADMIN_QUICK_ADD_CUSTOM_MIN}–${ADMIN_QUICK_ADD_CUSTOM_MAX}.`);
+      setError(COUNT_ERROR);
       return;
     }
     const writeAdapter = resolveAdapter();
@@ -168,7 +170,7 @@ export function AdminQuickAddPanel({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={BUTTON_CLASS}
+        className={`${BUTTON_CLASS} ml-2`}
       >
         Admin Quick Add
       </button>
@@ -176,7 +178,7 @@ export function AdminQuickAddPanel({
         <div
           role="region"
           aria-label="Admin Quick Add panel"
-          className="order-last basis-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
+          className="col-span-full order-last rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
         >
           <p className="text-[var(--workspace-muted)]">
             Random test rabbits for {speciesProfile.name}: qadd- ids, {ADMIN_QUICK_ADD_TAG} tag;
@@ -235,7 +237,7 @@ export function AdminQuickAddPanel({
               onClick={() => void handleAdd()}
               className={CUSTOM_BUTTON_CLASS}
             >
-              {busy ? 'Working…' : `Add ${count} quick-add rabbits`}
+              {busy ? 'Working…' : `Add ${count} quick-add rabbit${count === 1 ? '' : 's'}`}
             </button>
             <button
               type="button"
@@ -246,9 +248,9 @@ export function AdminQuickAddPanel({
               Clear quick-add rabbits ({clearableCount})
             </button>
           </div>
-          {error ? (
+          {shownError ? (
             <p role="alert" className="text-[var(--workspace-danger)]">
-              {error}
+              {shownError}
             </p>
           ) : null}
         </div>

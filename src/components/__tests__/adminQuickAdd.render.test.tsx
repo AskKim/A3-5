@@ -108,7 +108,116 @@ describe('Admin Quick Add visibility', () => {
   });
 });
 
+describe('Add Rabbit Record header layout at phone and desktop widths', () => {
+  for (const width of [390, 1280]) {
+    it(`keeps title, Admin Quick Add and Close on one row at ${width}px (QADD-HEADER-1)`, () => {
+      const originalWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        setSandboxModuleOverride('admin', 'active');
+        renderModal(makeSnapshot());
+        const title = screen.getByRole('heading', { name: 'Add Rabbit Record' });
+        const titleBlock = title.parentElement as HTMLElement;
+        const header = titleBlock.parentElement as HTMLElement;
+        const quickAdd = screen.getByRole('button', { name: /^Admin Quick Add$/i });
+        const close = screen.getByRole('button', { name: 'Close modal' });
+
+        // jsdom has no layout: the header must use a three-column grid that cannot wrap its row,
+        // and the title column must be allowed to shrink while the two controls keep their size.
+        // Measured browser geometry at 390 x 844 and 1280 x 900 is in
+        // docs/agent/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md.
+        expect(header.className).not.toContain('flex-wrap');
+        expect(header.className).toContain('grid');
+        expect(header.className).toContain('gap-y-2');
+        expect(header.style.gridTemplateColumns).toBe('1fr auto auto');
+        expect(titleBlock.className).toContain('min-w-0');
+        expect(quickAdd.className).toContain('ml-2');
+        expect(close.className).toContain('ml-2');
+
+        fireEvent.click(quickAdd);
+        const panel = screen.getByRole('region', { name: 'Admin Quick Add panel' });
+        expect(panel.className).toContain('col-span-full');
+        expect(panel.className).toContain('order-last');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
+        cleanup();
+      }
+    });
+  }
+
+  it('keeps the keeper header on one row with Close at the right column', () => {
+    clearSandboxModuleOverrides();
+    renderModal(makeSnapshot());
+    const title = screen.getByRole('heading', { name: 'Add Rabbit Record' });
+    const titleBlock = title.parentElement as HTMLElement;
+    const header = titleBlock.parentElement as HTMLElement;
+    const close = screen.getByRole('button', { name: 'Close modal' });
+
+    expect(screen.queryByRole('button', { name: /Admin Quick Add/i })).toBeNull();
+    expect(header.className).not.toContain('flex-wrap');
+    expect(header.className).toContain('grid');
+    expect(header.className).toContain('gap-y-2');
+    expect(header.style.gridTemplateColumns).toBe('1fr auto auto');
+    expect(titleBlock.className).toContain('min-w-0');
+    expect(close.className).toContain('ml-2');
+  });
+});
+
 describe('Admin Quick Add panel', () => {
+  it('shows Enter 1–200. in the alert and keeps Add disabled for every invalid custom count (QADD-CUSTOM-1)', () => {
+    render(
+      <AdminQuickAddPanel
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={makeSnapshot()}
+        adapter={null}
+        loadPack={async () => ({ photos: [], source: 'none' })}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
+    const input = screen.getByLabelText('Custom rabbit count');
+    fireEvent.change(input, { target: { value: '5' } });
+
+    for (const value of ['', '0', '-1', '201', '1.5']) {
+      fireEvent.change(input, { target: { value } });
+      expect(screen.getByRole('alert').textContent).toBe('Enter 1–200.');
+      const add = screen.getByRole('button', { name: /^Add .*quick-add rabbit/i }) as HTMLButtonElement;
+      expect(add.disabled).toBe(true);
+    }
+  });
+
+  it('uses the singular Add label for 1 and the plural label for more, and enables 1 (QADD-CUSTOM-1)', async () => {
+    const snapshot = makeSnapshot();
+    const adapter = {
+      saveAnimalsBatch: vi.fn(async (_rows: Animal[]) => undefined),
+      saveAnimalPhotosBatch: vi.fn(async (_rows: AnimalPhoto[]) => undefined),
+      deleteAnimalsBatch: vi.fn(async (_ids: string[]) => undefined),
+      deleteAnimalPhotosBatch: vi.fn(async (_ids: string[]) => undefined),
+    };
+    render(
+      <AdminQuickAddPanel
+        speciesProfile={makeSpeciesProfile('Rabbit')}
+        snapshot={snapshot}
+        adapter={adapter}
+        loadPack={async () => ({ photos: [], source: 'none' })}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^Admin Quick Add$/i }));
+    const input = screen.getByLabelText('Custom rabbit count');
+
+    fireEvent.change(input, { target: { value: '1' } });
+    expect(screen.queryByRole('alert')).toBeNull();
+    const one = screen.getByRole('button', { name: /^Add 1 quick-add rabbit$/i }) as HTMLButtonElement;
+    expect(one.disabled).toBe(false);
+
+    fireEvent.change(input, { target: { value: '2' } });
+    expect(screen.getByRole('button', { name: /^Add 2 quick-add rabbits$/i })).toBeTruthy();
+
+    fireEvent.change(input, { target: { value: '1' } });
+    fireEvent.click(screen.getByRole('button', { name: /^Add 1 quick-add rabbit$/i }));
+    await waitFor(() => expect(adapter.saveAnimalsBatch).toHaveBeenCalledTimes(1));
+    expect(adapter.saveAnimalsBatch.mock.calls[0]?.[0]).toHaveLength(1);
+  });
+
   it('adds qadd-tagged rabbits and Clear deletes only qadd rows', async () => {
     const snapshot = makeSnapshot();
     const adapter = {
