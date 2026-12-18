@@ -44,8 +44,9 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
 
 - **Base:** fresh `origin/main` `66dc58078`; work order staged first from `AskKim/staging`
   `staging/scanner-2026-12-17/MANIFEST.md` and landed as merge `90737fd95`.
-- **Order file:** `docs/plans/workorder-scanner-pretag.md` (kept for the record with the staged
-  post-tag order, which was not started).
+- **Order file:** `docs/plans/workorder-scanner-pretag.md` was staged from the shelf and cleared
+  after the rows finished (Plan Lifecycle); `docs/plans/workorder-scanner-posttag.md` stays staged
+  and was not started.
 - **Row 1 (`OAUTH-CALLBACK-CROSSTALK-1`):**
   - `src/storage/cloudAppFolderSync.ts`: added `CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_'`; native results
     with a state outside that prefix return `{ handled: false }` before reading or clearing pending.

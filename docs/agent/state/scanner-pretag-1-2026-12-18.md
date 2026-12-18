@@ -27,8 +27,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defects:** five rows of `docs/plans/workorder-scanner-pretag.md`; details and failing checks in
-  the findings page.
+- **Defects:** five rows of the staged `workorder-scanner-pretag.md` (cleared after completion);
+  details and failing checks in the findings page.
 - **Base:** fresh `origin/main` `66dc58078`; staging order landed as merge `90737fd95` before rows
   started; branch `freebuff/a598081882abded4577ebf76`.
 - **Code:** `src/storage/cloudAppFolderSync.ts`, `src/utils/googleCalendarClient.ts`,
@@ -55,9 +55,9 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 ## Housekeeping
 
 - Kept: the chat branch and its landing commits.
-- Kept: `docs/plans/workorder-scanner-pretag.md` and `docs/plans/workorder-scanner-posttag.md`
-  (staged by manifest; post-tag order is not started); findings and state pages with their README
-  rows and wire entries.
+- Cleared: `docs/plans/workorder-scanner-pretag.md` after its rows finished (Plan Lifecycle).
+- Kept: `docs/plans/workorder-scanner-posttag.md` (staged by manifest; post-tag order is not
+  started); findings and state pages with their README rows and wire entries.
 - Removed: the staging clone under `/tmp`, `/tmp` scratch logs, and any queue branch after its
   commit is on `origin/main`.
 - No claim file was created: these orders are Markdown and `plans:claim` accepts `.yaml` plan files.
