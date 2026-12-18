@@ -89,6 +89,9 @@ describe('CI-WINDOWS-GATES-2 command spawning', () => {
     expect(audit).toMatch(/buildNpmCommand\(/);
     expect(audit).not.toMatch(/spawnSync\(\s*['"]npm['"]/);
 
+    expect(audit).toMatch(/delete env\.DEV_PAGES_REPO;/);
+    expect(audit).toMatch(/delete env\.PEDIGREE_HIDDEN_AUDIT;/);
+
     for (const script of ['rehearse-engine-extraction.ts', 'verify-memory-budget.ts']) {
       const source = fs.readFileSync(path.join(ROOT, 'scripts', script), 'utf8');
       expect(source).toMatch(/buildNodeCliCommand\(/);

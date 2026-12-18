@@ -269,6 +269,9 @@ if (!auditBuild.ok) {
 console.log('[verify:audit-budget] --build: building the release bundle, whose own total sets the ceiling');
 const env: NodeJS.ProcessEnv = { ...process.env };
 delete env.PEDIGREE_HIDDEN_AUDIT;
+// The release build must be the keeper tree even in the Merge Train, whose env sets DEV_PAGES_REPO;
+// otherwise `verify:bundle-budget --reuse-keeper-dist` measures the dev-preview module set as keeper.
+delete env.DEV_PAGES_REPO;
 const releaseBuild = runBuild('build', env);
 if (!releaseBuild.ok) {
   console.error(`[verify:audit-budget] FAIL — the release build failed:\n${tail(releaseBuild.output)}`);
