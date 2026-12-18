@@ -65,6 +65,7 @@ export function DesktopSandboxSection() {
       if (res.ok) setNewName('');
       applyResponse(res, switchTo ? 'Switching to new sandbox…' : 'Sandbox created.');
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
@@ -78,6 +79,7 @@ export function DesktopSandboxSection() {
       const res = await client.switchTo(id);
       applyResponse(res, 'Switching sandbox…');
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
@@ -96,6 +98,7 @@ export function DesktopSandboxSection() {
       }
       applyResponse(res, 'Sandbox renamed.');
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
@@ -116,6 +119,7 @@ export function DesktopSandboxSection() {
         setNotice({ text: res.error ?? 'Backup failed.', isError: true });
       }
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
@@ -130,6 +134,7 @@ export function DesktopSandboxSection() {
       setPendingDelete(null);
       applyResponse(res, 'Sandbox deleted.');
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
@@ -143,6 +148,7 @@ export function DesktopSandboxSection() {
       const res = await client.setAskOnLaunch(checked);
       applyResponse(res);
     } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
       setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
     } finally {
       setBusy(false);
