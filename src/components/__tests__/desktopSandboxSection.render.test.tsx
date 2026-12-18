@@ -21,7 +21,7 @@ describe('DesktopSandboxSection', () => {
       isPortable: true,
       isAdminTest: false,
       productName: 'The Free Pedigree Project',
-      sandboxesRoot: 'E:\\pedigree-desktop\\sandboxes',
+      recordsFolderLabel: 'Beside the app (portable)',
       activeId: 'default',
       askOnLaunch: false,
       sandboxes: [
@@ -53,6 +53,8 @@ describe('DesktopSandboxSection', () => {
       expect(screen.getByText(/Kim/)).toBeTruthy();
     });
     expect(screen.getByText(/Portable \(beside exe\)/)).toBeTruthy();
+    expect(screen.getByText(/Records folder:/)).toBeTruthy();
+    expect(screen.getByText('Beside the app (portable)')).toBeTruthy();
 
     const deleteButtons = screen.getAllByRole('button', { name: /Delete/i });
     expect((deleteButtons[0] as HTMLButtonElement).disabled).toBe(true);

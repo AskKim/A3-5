@@ -356,3 +356,55 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(readRepoFile('public/desktop-sandbox-chooser.html')).toContain('desktop-sandbox-chooser.js');
   });
 });
+
+describe('Windows installer audit LOW defects', () => {
+  it('WIN-SANDBOX-PATH-1 returns a friendly records folder label, not a raw filesystem path', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn manifest_to_json');
+    const end = lib.indexOf('fn save_sandbox_manifest', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const manifestFn = lib.slice(start, end);
+    expect(manifestFn).not.toContain('sandboxes_root.to_string_lossy()');
+    expect(manifestFn).not.toContain('"sandboxesRoot"');
+    expect(manifestFn).toContain('"recordsFolderLabel"');
+    const contract = readRepoFile('desktop-wrapper/BRIDGE_CONTRACT.md');
+    expect(contract).toContain('recordsFolderLabel');
+  });
+
+  it('WIN-SANDBOX-BACKUP-SELF-1 skips the destination zip while walking the sandbox folder', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn zip_directory');
+    const end = lib.indexOf('#[tauri::command]', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const zipFn = lib.slice(start, end);
+    expect(zipFn).toContain('is_backup_destination');
+    expect(readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs')).toContain(
+      'pub fn is_backup_destination'
+    );
+  });
+
+  it('WIN-SANDBOX-RESTART-1 requests a restart reliably and still returns the sandbox state', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    expect(lib).not.toContain('app.restart()');
+    expect(lib).toContain('app.request_restart()');
+    const switchStart = lib.indexOf('async fn bridge_sandbox_switch');
+    const switchEnd = lib.indexOf('#[tauri::command]', switchStart);
+    const switchFn = lib.slice(switchStart, switchEnd);
+    expect(switchFn.indexOf('request_restart()')).toBeGreaterThan(-1);
+    expect(switchFn.indexOf('Ok(out)')).toBeGreaterThan(-1);
+    const createStart = lib.indexOf('async fn bridge_sandbox_create');
+    const createEnd = lib.indexOf('#[tauri::command]', createStart);
+    const createFn = lib.slice(createStart, createEnd);
+    expect(createFn.indexOf('request_restart()')).toBeGreaterThan(-1);
+    expect(createFn.indexOf('Ok(out)')).toBeGreaterThan(-1);
+  });
+
+  it('WIN-CHOOSER-RENAME-1 renames in an inline input, not window.prompt', () => {
+    const chooser = readRepoFile('public/desktop-sandbox-chooser.js');
+    expect(chooser).not.toContain('window.prompt');
+    expect(chooser).toContain('bridge_sandbox_rename');
+    expect(chooser).toContain("document.createElement('input')");
+  });
+});

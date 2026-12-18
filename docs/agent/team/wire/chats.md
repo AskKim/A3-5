@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
 - Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
 - Chat: findings-needs fresh-eyes
+### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
+- Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
+- Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
@@ -48,6 +54,13 @@ marker, newest first.
 - Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
 - Do not repeat: Nothing.
 - Chat: ci-deploy-dedup
+### 2026-12-18 14:04 CST — chats (chat: freebuff/0e9096aaab0aa6ecdecf50c5)
+
+- Did: Fixed the five open Windows installer code defects from the audit (friendly records folder label, print-close rejection fallback, backup self-zip skip, request_restart returning state, chooser inline rename) plus honest shell build stamp and service-worker index check; red-first 8 failed then 73 focused tests, builtServiceWorker 4, tsc and build pass; code commit 58d7053e2.
+- Ref: Land through the Merge Train on fresh origin/main 2754c082f; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Do not repeat: Windows run row and dormant bridge_storage_op check still open; rustc not installed here so Rust tests unrun.
+- Chat: freebuff/0e9096aaab0aa6ecdecf50c5
+
 ### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.

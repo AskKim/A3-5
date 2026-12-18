@@ -13,6 +13,8 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
+The shared timings every assistant follows: [`TIMINGS.md`](./rules/TIMINGS.md)
+
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
 
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`
@@ -20,7 +22,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `docs/agent/rules/WORKING_TOGETHER.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
 - An artifact is scratch paper; it retires once its facts are in the repo. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
-- The wire and the Dev chat box artifact are read on a timer, a couple of times a day; the wire is a mailbox, not a doorbell. `docs/agent/team/CHANNEL.md`
+- The wire and the Dev chat box artifact are read at every poll; the wire is a mailbox, not a doorbell. `docs/agent/team/CHANNEL.md`
 - The repo is the record; a chat can be lost. `docs/agent/rules/MEMORY_AND_JUDGEMENT.md`
 - The landing path is `npm run land`; the Merge button does not work. `docs/agent/rules/LANDING.md`
 - Kim does not do landings; she gets the tip. `docs/agent/team/LANDED.md`
