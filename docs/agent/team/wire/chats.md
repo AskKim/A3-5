@@ -35,6 +35,19 @@ marker, newest first.
 - Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
 - Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
 - Chat: chat 807b019b
+### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
+- Ref: No break in the timing state page; all GitHub Actions readings re-checked via the public API match.
+- Do not repeat: Nobody; findings second pass batches 2 and 3 still run in other chats.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 13:19 CST — chats (chat: freebuff-windows-audit-fresh-eyes)
+
+- Did: Read docs/audits/windows-installer-build-2026-12-18.md fresh on origin/main a65e86f77 and wrote docs/agent/findings/WINDOWS_INSTALLER_BUILD_AUDIT_FRESH_EYES_2026-12-18.md with 4 breaks and README rows.
+- Ref: Ref: 4 breaks in the audit: nothing run on Windows contradicted by recorded Windows builds 49501968556 and 49990832125; shell_naming.rs:24-27 misses the label format line 23; unreachable_code after app.restart() is not in the tree; windowsShellPhase1.test.ts:320-350 is past EOF and only checks the HTML reference. Pins, tags, plan, gates.json, commits and counts match.
+- Do not repeat: Do not repeat: Audit page, code, workflows and plans unchanged; only docs plus wire entry.
+- Chat: freebuff-windows-audit-fresh-eyes
+
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
