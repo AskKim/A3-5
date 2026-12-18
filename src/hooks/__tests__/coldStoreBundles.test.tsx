@@ -223,7 +223,7 @@ describe('Archived herd bundles', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not restore offloaded animals: corrupt zip'
+      'Could not restore offloaded animals. Your last saved records are unchanged. Try again.'
     );
   });
 
@@ -282,7 +282,7 @@ describe('Archived herd bundles', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete offloaded animals: archive is read-only'
+      'Could not delete offloaded animals. Your last saved records are unchanged. Try again.'
     );
     expect(view.result.current.snapshot?.animals[0].offloadedColdKey).toBe('archive-1');
   });

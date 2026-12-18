@@ -195,7 +195,7 @@ describe('Database health repair', () => {
 
     expect(thrown).toBeInstanceOf(Error);
     expect(view.result.current.errorMessage).toBe(
-      'Could not repair database health: disk full'
+      'Could not repair database health. Your last saved records are unchanged. Try again.'
     );
   });
 });
@@ -241,7 +241,7 @@ describe('Database connection reset', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not reset database connection: connection closed'
+      'Could not reset database connection. Your last saved records are unchanged. Try again.'
     );
     expect(view.result.current.snapshot?.animals).toHaveLength(1);
   });
@@ -348,7 +348,7 @@ describe('Species sample seeding and cleanup', () => {
     restore();
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not load Rabbit testing dataset: disk full'
+      'Could not load Rabbit testing dataset. Your last saved records are unchanged. Try again.'
     );
   });
 
@@ -398,7 +398,7 @@ describe('Species sample seeding and cleanup', () => {
     restore();
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete Rabbit testing data: disk full'
+      'Could not delete Rabbit testing data. Your last saved records are unchanged. Try again.'
     );
   });
 
@@ -435,7 +435,7 @@ describe('Species sample seeding and cleanup', () => {
     restore();
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not clear all animal data: disk full'
+      'Could not clear all animal data. Your last saved records are unchanged. Try again.'
     );
     expect(view.result.current.snapshot?.animals).toHaveLength(1);
   });
@@ -471,7 +471,7 @@ describe('Species sample seeding and cleanup', () => {
     restore();
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not restore factory defaults: disk full'
+      'Could not restore factory defaults. Your last saved records are unchanged. Try again.'
     );
   });
 });

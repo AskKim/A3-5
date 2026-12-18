@@ -65,6 +65,10 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     });
     expect(revokedTarget.status).toBe('blocked_revoked');
     expect(revokedTarget.canProceedWithDirectSwSwap).toBe(false);
+    expect(revokedTarget.detail).toBe(
+      "This release was withdrawn by the app's publisher, so it cannot update itself. Export a verified JSON backup before installing a clean build."
+    );
+    expect(revokedTarget.detail).not.toMatch(/status\.json|auto-swap/i);
 
     const revokedCurrent = evaluateUpgradeGate({
       currentAppVersion: '0.0.9-recalled',
@@ -74,6 +78,7 @@ describe('upgradeGate — release manifests, safe-harbor floor & schema gates', 
     });
     expect(revokedCurrent.status).toBe('blocked_revoked');
     expect(revokedCurrent.canProceedWithDirectSwSwap).toBe(false);
+    expect(revokedCurrent.detail).not.toMatch(/status\.json|auto-swap/i);
 
     // 3. Safe-Harbor Archive & Re-Import required when local schema < minDirectUpgradeSchema
     const safeHarbor = evaluateUpgradeGate({

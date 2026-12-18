@@ -135,7 +135,7 @@ export function useIdleMaintenance(deps: IdleMaintenanceDeps): void {
             const res = await runOpfsExportCanary(latestSnap);
             if (!res.ok && !cancelled) {
               setExportCanaryWarning(
-                res.reason || 'Background export canary verification could not read back probe.'
+                'The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.'
               );
             }
           }

@@ -115,7 +115,7 @@ describe('Removing a species profile', () => {
 
     adapter.deleteSpeciesProfile = original;
     expect(view.result.current.errorMessage).toBe(
-      'Could not remove Goat species: row locked'
+      'Could not remove Goat species. Your last saved records are unchanged. Try again.'
     );
     expect(view.result.current.snapshot?.speciesProfiles.map((p) => p.name)).toContain('Goat');
   });
@@ -181,7 +181,7 @@ describe('Migrating animals between species', () => {
     adapter.replaceSnapshot = original;
     expect(result).toBeNull();
     expect(view.result.current.errorMessage).toBe(
-      'Could not migrate stock to Sheep: write failed'
+      'Could not migrate stock to Sheep. Your last saved records are unchanged. Try again.'
     );
     expect(view.result.current.snapshot?.animals[0].species).toBe('Rabbit');
   });

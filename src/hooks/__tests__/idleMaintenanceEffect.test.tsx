@@ -170,7 +170,9 @@ describe('the idle maintenance effect', () => {
     await act(async () => {
       await one.callbacks.run();
     });
-    expect(first.setExportCanaryWarning).toHaveBeenCalledWith('probe came back empty');
+    expect(first.setExportCanaryWarning).toHaveBeenCalledWith(
+      'The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.'
+    );
 
     cleanup();
     runCanaryMock.mockResolvedValueOnce({ ok: false });
@@ -180,7 +182,7 @@ describe('the idle maintenance effect', () => {
       await two.callbacks.run();
     });
     expect(second.setExportCanaryWarning).toHaveBeenCalledWith(
-      'Background export canary verification could not read back probe.'
+      'The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.'
     );
   });
 

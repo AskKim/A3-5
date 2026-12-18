@@ -63,7 +63,7 @@ describe('the store feeds the short save-failure line', () => {
 
     expect(getSaveFailureNotice()).toEqual({ action: 'save Line Test Doe' });
     expect(saveFailureScopeFor(getSaveFailureNotice()!.action)).toBe('animal');
-    expect(view.result.current.errorMessage).toBe('Could not save Line Test Doe: write blocked');
+    expect(view.result.current.errorMessage).toBe('Could not save Line Test Doe. Your last saved records are unchanged. Try again.');
 
     adapter.saveAnimal = workingSave;
     await act(async () => {
