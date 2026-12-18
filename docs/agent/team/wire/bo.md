@@ -29,6 +29,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: workorder-coverage-repo-sweep-3 row M3 H3 (chat ed3411b087e9e735a0d625c9, claim ced3411)
 - Do not repeat: Nothing from Kim; land the branch when main is green. Do not re-cover lines 337, 464, 513, 549/556-558 or 574.
 
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed row M3 H1 of workorder-coverage-repo-sweep-3 with useWorkspaceStoreRefusals.test.ts (21 tests, no source change): refused port saves, deletes of gone records, pre-hydration actions and wired slice callbacks. Measured pair 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00; remaining unreachable guards recorded in COVERAGE.md. Not landed: main is CI-red.
+- Ref: commit 8d2b2351e on branch freebuff/6e17cdf2217a771b9c599c6b (pushed, unlanded because main is CI-red); claim c6e17cd released
+- Do not repeat: do not re-open the unreachable guards listed in COVERAGE.md under M3 H1 (197, 314, 503, 1087, 1101, 1242, 1417); remaining one-armed branches are backlog
+
 ### 2026-12-18 01:52 CST — bo
 
 - Did: F26 of workorder-test-signals-and-fixtures on branch freebuff/f3b969fbe2989909e8c9be57 from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and writes captured ideas through the injected IdeasBacklogPort save, remove and clear methods; the file had no save test, so a save test now enters a new idea in the composer and waits on the save port recorded call and its settled result before reading the saved idea, and the remove and clear tests wait on their port calls' settled promises before reading their notices (test commit 27757fe71); replacing the ideasBacklog.save write with a fixed answer failed the save test at the port wait with AssertionError expected vi.fn() to be called at least once after 1113 ms, restored passed 4 of 4 in 264 ms with the default 1 s timeout and none raised.
