@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:31 CST — chats (chat: m7-x5-arch-scan)
+
+- Did: M7 X5 of workorder-coverage-repo-sweep-3: added scripts/lib/__tests__/architectureScanArms.test.ts (3 tests, real module) for a path with no modules, a module with no index file and a missing path; scripts/lib/architecture-scan.ts statements 94.44 (17/18) to 100.00 (18/18), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 unchanged, lines 100.00 unchanged; updated the row note that X2 made scripts/ hold owned suites; no source change.
+- Ref: Row M7 X5 [DONE]; claim c4e018c released; branch freebuff/4e018c9c8363387a4deca2c6 lands through the Merge Train.
+- Do not repeat: Nothing waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m7-x5-arch-scan
+
 ### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
 
 - Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).

@@ -485,6 +485,24 @@ each side added, 21 dropped files, a repaired drop, a drop under an ignored pref
 `.gitattributes`, a shallow `git clone --depth 1`, an orphan-root merge with no merge base, and a
 call with no ref.
 
+##### Row M7 X5 closed with no dark arms (2026-12-18)
+
+Found by row M7 X5 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/architectureScanArms.test.ts`, 3 tests, tests only). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true` (same shard as `npm run coverage:scripts`; 250 files, 2,394 tests
+before; 251 files, 2,397 tests after, 1 unrelated failure in `alpha3ModularWiring.test.ts` on
+`src/features/csv-importer/__tests__/csvImporterArms.test.ts`) on `scripts/lib/architecture-scan.ts`:
+statements 94.44 (17/18) to 100.00 (18/18), branches 92.85 (13/14) to 100.00 (14/14), functions
+100.00 (1/1) unchanged, lines 100.00 (17/17) unchanged. The dark statement was the missing-directory
+return in `walkNonTestTsFiles`; the dark branch arm was its `existsSync` false arm. No statement or
+branch arm stays dark, so this file adds no row here. The fixtures that reached the arms: a path
+with no modules (a README plus skipped `__tests__`, `node_modules` and `dist` folders), a module
+with no index file (`widget.ts` and `nested/helper.tsx`, with a `.test.tsx` and a `.md` skipped),
+and a path that does not exist. The row note that `scripts/` holds no test file is out of date:
+row X2 landed earlier today and made `vitest.config.ts` scan `scripts` and `coverage:scripts` run
+`src/domain/__tests__ scripts`.
+
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
