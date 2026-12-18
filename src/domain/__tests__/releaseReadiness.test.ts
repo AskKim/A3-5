@@ -270,12 +270,17 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       path.join(ROOT_DIR, '.github/workflows/build-android-apk.yml'),
       'utf8'
     );
-    const installStepStart = apkWorkflow.indexOf('Install PWA dependencies');
-    const buildStepStart = apkWorkflow.indexOf('Build production PWA bundle');
+    expect(apkWorkflow).toContain('uses: ./.github/workflows/reusable-platform-setup.yml');
+    const setupWorkflow = fs.readFileSync(
+      path.join(ROOT_DIR, '.github/workflows/reusable-platform-setup.yml'),
+      'utf8'
+    );
+    const installStepStart = setupWorkflow.indexOf('name: Install dependencies');
+    const buildStepStart = setupWorkflow.indexOf('name: Build the PWA at the root base');
     expect(installStepStart).toBeGreaterThan(-1);
     expect(buildStepStart).toBeGreaterThan(installStepStart);
-    const installStepBlock = apkWorkflow.slice(installStepStart, buildStepStart);
-    const buildStepBlock = apkWorkflow.slice(buildStepStart, buildStepStart + 300);
+    const installStepBlock = setupWorkflow.slice(installStepStart, buildStepStart);
+    const buildStepBlock = setupWorkflow.slice(buildStepStart, buildStepStart + 300);
     expect(installStepBlock).not.toContain('NODE_ENV: production');
     expect(buildStepBlock).toContain('NODE_ENV: production');
 
