@@ -36,6 +36,13 @@ marker, newest first.
 - Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
 - Chat: c76ea3e
 
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
+
 ### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
 
 - Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.

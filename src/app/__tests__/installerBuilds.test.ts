@@ -13,7 +13,9 @@
  * the fetch orchestration with mocked public API responses and failure kinds.
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { contentSecurityPolicy } from '../../../scripts/vite-plugin-csp';
 import {
   INSTALLER_API_BASE,
   INSTALLER_REPO,
@@ -342,10 +344,10 @@ describe('fetchInstallerBuilds', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it('reports a network failure when fetch rejects', async () => {
+  it('reports an online fetch failure plainly without blaming the internet connection', async () => {
     const snapshot = await fetchInstallerBuilds({
       fetchImpl: vi.fn(async () => {
-        throw new TypeError('network down');
+        throw new TypeError('Failed to fetch');
       }) as unknown as typeof fetch,
       isOffline: () => false,
     });
@@ -353,7 +355,27 @@ describe('fetchInstallerBuilds', () => {
     expect(snapshot.ok).toBe(false);
     if (snapshot.ok) return;
     expect(snapshot.kind).toBe('network');
-    expect(snapshot.message).toContain('Could not reach GitHub');
+    expect(snapshot.message).toContain('could not be reached from this browser');
+    expect(snapshot.message).not.toMatch(/internet connection/i);
+    expect(snapshot.message).not.toMatch(/could not reach github/i);
+    expect(snapshot.detail).toContain('TypeError');
+    expect(snapshot.detail).toContain('Failed to fetch');
+  });
+
+  it('keeps the offline failure when the browser reports offline', async () => {
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }) as unknown as typeof fetch,
+      isOffline: () => true,
+    });
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('offline');
+    expect(snapshot.message).toContain('offline');
+    expect(snapshot.message).not.toContain('from this browser');
+    expect(snapshot.detail).toBeNull();
   });
 
   it('reports a rate-limited answer with its reset time', async () => {
@@ -373,6 +395,25 @@ describe('fetchInstallerBuilds', () => {
     expect(snapshot.kind).toBe('rate-limited');
     expect(snapshot.rateLimitResetMs).toBe(1797527441 * 1000);
     expect(snapshot.message).toContain('rate limit');
+    expect(snapshot.detail).toContain('HTTP 403');
+  });
+
+  it('picks up the reset time from Retry-After when the rate-limit reset header is absent', async () => {
+    const nowMs = Date.parse('2026-12-18T01:00:00Z');
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(nowMs);
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () =>
+        jsonResponse({ message: 'API rate limit exceeded' }, 429, { 'retry-after': '120' })
+      ) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+    nowSpy.mockRestore();
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('rate-limited');
+    expect(snapshot.rateLimitResetMs).toBe(nowMs + 120_000);
+    expect(snapshot.detail).toContain('HTTP 429');
   });
 
   it('reports an HTTP failure and an unreadable answer gracefully', async () => {
@@ -381,7 +422,10 @@ describe('fetchInstallerBuilds', () => {
       isOffline: () => false,
     });
     expect(http.ok).toBe(false);
-    if (!http.ok) expect(http.kind).toBe('http');
+    if (!http.ok) {
+      expect(http.kind).toBe('http');
+      expect(http.detail).toContain('HTTP 500');
+    }
 
     const bad = await fetchInstallerBuilds({
       fetchImpl: vi.fn(async () => new Response('not json', { status: 200 })) as unknown as typeof fetch,
@@ -389,5 +433,19 @@ describe('fetchInstallerBuilds', () => {
     });
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.kind).toBe('bad-response');
+  });
+});
+
+describe('installer builds connect-src policy', () => {
+  it('allows the public GitHub API in both the built page CSP and the desktop shell CSP', () => {
+    const webPolicy = contentSecurityPolicy('');
+    const connect = webPolicy.split('; ').find((part) => part.startsWith('connect-src '));
+    expect(connect).toBeDefined();
+    expect(connect).toContain('https://api.github.com');
+
+    const tauri = JSON.parse(
+      readFileSync('desktop-wrapper/src-tauri/tauri.conf.json', 'utf8')
+    ) as { app: { security: { csp: string } } };
+    expect(tauri.app.security.csp).toContain('https://api.github.com');
   });
 });
