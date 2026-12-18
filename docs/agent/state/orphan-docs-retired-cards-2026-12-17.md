@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — orphan docs and retired wake cards job (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Workflow: `.github/workflows/orphan-docs-retired-cards.yml` (`Orphan Docs and Retired Wake
     Cards`), Sunday `41 2 * * 0` UTC and `workflow_dispatch`. The slot is clear of
     `weekly-doc-sweep.yml` at Sunday 02:23, `repo-ops.yml` at Sunday 02:00 and
-    `cleanup-failed-branches.yml` at 02:17 every six hours.
+    `cleanup-failed-branches.yml` at minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC).
   - Script: `scripts/orphan-docs-retired-cards.ts` reads tracked `docs/**/*.md` pages and all
     tracked Markdown link sources on fresh `main`, resolves non-image links with fences and inline
     code skipped, checks mentions in `docs/README.md`, `docs/agent/README.md` and
