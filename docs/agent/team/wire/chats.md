@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:51 CST — chats (chat: backlog syncAndExports)
+
+- Did: Closed backlog file src/domain/syncAndExports.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/syncAndExportsBacklog.test.ts (8 tests, tests only, no source change, module never mocked): photo merge blob preservation and empty timestamps, sparse snapshot merges, matched-import extras, filename defaults and reasons, missing species/name sorting, missing collection counts and payloads, both chunk-yield boundaries, sample stripping across every collection, and sparse/linked species exports; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true (248 files, 2371 tests before; 249 files, 2379 after), statements 91.21 (301/330) to 100.00 (330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68), lines 93.47 (272/291) to 100.00 (291/291); three branch arms (191, 829, 846) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-syncandexports-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog syncAndExports
+
 ### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
 
 - Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
