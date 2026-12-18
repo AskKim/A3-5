@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 22:13 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Fixed NEW-USER-ONBOARDING-TIDY-1 on fresh origin/main 47a52e1f6: walked first-run flow as a brand-new user at 390x844 and 1280x900, listed 7 faults, fixed them (steps 2-3 compact header, shell nav and Settings hidden during setup via CSS on data-g, accept-default labels Keep My Workspace / Keep Rabbit / Finish with sample herd / Finish with empty workspace, step label 3. Start, step 2 copy, Finish and open Import button and Import/Export copy, empty Home heading Start your herd); red-first 19 failed/50 passed then 12 focused files/159 tests; 390/1280 after-walk 0 console errors, Finish setup at 595-639 on 844 screen, re-onboarding after clear returns wizard; keeper build (base /, keeper) assets/index-B2whkTGK.js 378,918 B, keeper boot 25 chunks/1,213 KiB, dev preview precache (base /A3-5/) 4,939 KiB (27 B spare), verify:chunks/bundle-budget/gates PASS
+- Ref: WO NEW-USER-ONBOARDING-TIDY-1; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md, state docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, screenshots docs/agent/state/new-user-onboarding-tidy-1-2026-12-18/, PHONE_TEST_LIST first-run row and section; no gate, ceiling, budget or master prompt changed
+- Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands queue branch then state page records landing sha; nothing waits on Kim.
+- Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
+
 ### 2026-12-17 20:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fixed HOME-BANNER-CALM-1 on fresh origin/main f22e12bf4: a later Home load stacked the red backup banner, two green sample notices and an expanded 599 px desktop tier card. Home now shows one compact Home notices stack: a compact Backup reminder row with Save to Vault, Open Backups and Snooze 24h; compact sample-data row; visible terracotta dashed real-beside-sample warning with AlertTriangle; and a collapsed 62 px tier row that opens on Details while onboarding stays unchanged. The shell backup banner is suppressed on Home through the existing backup snooze input and still shows on Settings. Red-first tests failed 4/17 then focused 9 files / 140 tests passed; keeper (base `/`) boot 1,242,094 B (1212.98 KiB, 18 B under the unchanged 1,213 KiB ceiling), 108 chunks / 630 edges, precache 129 / 4,574 KiB; dev preview (base `/A3-5/`) 115 chunks / 673 edges, precache 136 / 4,927 KiB; 390 x 844 and 1280 x 900 later-load walks passed with 0 errors.
