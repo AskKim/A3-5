@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 0,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 19,
+  freePlans: 18,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -167,9 +167,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 13,
-    claimedBy: null,
-    claimState: "free",
+    openSteps: 12,
+    claimedBy: "ca8621c",
+    claimState: "claimed",
   },
   {
     name: "workorder-spaghetti-shape-residuals",

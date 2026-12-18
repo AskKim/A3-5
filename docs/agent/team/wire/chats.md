@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/findings-second-pass-2-2026-12-18.md; batch 1 files and page untouched; KEEP list: ONE_THING_TWO_NAMES_2026-12-15, PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15, TAP_TARGETS_AND_CONTRAST_2026-12-15, ZOOM_REFLOW_2026-12-15, CSV_IMPORT_CLICKS_2026-12-16, DOC_REACHABILITY_2026-12-16, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16; no size quoted.
 - Do not repeat: The 7 KEEP files still need homes for their uncarried items; nothing waits on another chat.
 - Chat: findings second pass 2
+### 2026-12-18 12:47 CST — chats (chat: freebuff/a8621c03c8b36ca6d19e6075)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-L: checkForPwaUpdateNow now races waitingRegistration.update() against an 8 s bound (UPDATE_CHECK_TIMEOUT_MS = 8000), clears the timer, and lets the existing catch return unavailable with checking false. Red-first check pwaUpdateFinalSeams.test.ts 'settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)' failed with checking still true after 8000 ms before fix 19ae14119; focused 4 files / 31 tests pass, tsc 0; keeper (base `/`) boot closure 1,242,103 B (9 B under the unchanged ceiling). Added state page docs/agent/state/network-gain-loss-1-l-2026-12-18.md and README rows.
+- Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/a8621c03c8b36ca6d19e6075
 ### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
 
 - Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
