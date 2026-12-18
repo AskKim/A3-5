@@ -437,6 +437,22 @@ reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/
 `src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
 the default; and the frozen layer, directory and alias lists.
 
+##### Residual arms in row M7 X1 (2026-12-18)
+
+Found by row M7 X1 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/chunkBudgetDevPreview.test.ts`). Measured with `npm run coverage:scripts`
+(the exact script exits 1 on the unrelated `alpha3ModularWiring.test.ts` failure, so the report used
+the same shard command plus `--coverage.reportOnFailure=true`; 249 files, 2,377 tests before; 250
+files, 2,391 after) on `scripts/lib/chunk-budget-dev-preview.ts`: statements 0.00 (0/51) to 98.03
+(50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00
+(0/48) to 97.91 (47/48). The row's quoted 47 statements and "no test imports it" were stale: a src
+suite imported the module but sat outside the scripts shard. Three arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 71, the `?? {}` right arm in `stable` | `stable` is called only on `keeperBefore` and `keeperAfter`, both plain spreads of a budget that already passed `isKeeperBudget` (a non-null object), so `value` is never null or undefined. |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 170, the true arm of `stable(keeperBefore) !== stable(keeperAfter)`, and statement 171 (the throw inside it) | The guard is belt and braces: both keeper halves come from the same budget object, and the spread adds only `devPreview`, so the two key-sorted strings always match. Only a future edit that made the spread move a keeper key could reach it. |
+
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`

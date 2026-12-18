@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:08 CST — chats (chat: M7 X1 chunkBudgetDevPreview)
+
+- Did: M7 X1 of workorder-coverage-repo-sweep-3 (scripts/lib/chunk-budget-dev-preview.ts), tests only for the module: new scripts/lib/__tests__/chunkBudgetDevPreview.test.ts (14 tests, real module) proves the preview budget against a tree-shaped fixture with a devPreview branch and the same tree with no dev preview, all writer refusals and the keeper/dev caps split. Measured with npm run coverage:scripts (same shard command plus --coverage.reportOnFailure=true because of the unrelated alpha3ModularWiring.test.ts failure; 249 files, 2,377 tests before; 250 files, 2,391 after): statements 0.00 (0/51) to 98.03 (50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00 (0/48) to 97.91 (47/48); three unreachable arms (71, 170/171) recorded in docs/agent/rules/COVERAGE.md. The row's quoted 47 statements and no-test-imports wording were stale: a src app suite imported it but sat outside the scripts shard, and this is the second scripts/lib suite after X2 landed the first.
+- Ref: Row M7 X1 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x1-2026-12-18.md and README rows added; branch freebuff/de68010748c9f0e14ba315c8.
+- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
+- Chat: M7 X1 chunkBudgetDevPreview
+
 ### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
 
 - Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.
