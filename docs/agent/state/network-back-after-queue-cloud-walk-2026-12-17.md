@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Idle job 48 ("The network drop") queued offline work in the keeper build, brought the network back, and checked what arrived twice or did not drain. The full record is in [`docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md`](../findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md).
 
-This is the cloud-browser complementary walk; the earlier headless walk by another chat is [`docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md`](../findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md).
+This is the cloud-browser complementary walk; the earlier headless walk by another chat is `NETWORK_BACK_AFTER_QUEUE_2026-12-17.md` — retired 2026-12-18; carried by docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md.
 
 ### Build and environment
 

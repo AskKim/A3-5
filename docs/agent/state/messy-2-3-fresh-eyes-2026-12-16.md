@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `check/messy-2-3-fresh-eyes-2026-12-16`
 **Base:** fresh `origin/main` `76de8508c`
-**Defects:** MESSY-2 and MESSY-3 in [`MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defects:** MESSY-2 and MESSY-3 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Fixing chat page:** [`messy-2-3-live-preview-2026-12-16.md`](./messy-2-3-live-preview-2026-12-16.md)
 
 ## PART 1 — FOR HUMANS

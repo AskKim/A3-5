@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-17
 **Branch:** `docs/offline-cold-boot-2026-12-17`
 **Base:** fresh `origin/main` at `948116b8cc79eeab1d60ab33bb5af949c6fc2bb4`, fetched 2026-12-17
-**Findings page:** [`../findings/OFFLINE_COLD_BOOT_2026-12-17.md`](../findings/OFFLINE_COLD_BOOT_2026-12-17.md)
+**Findings page:** `OFFLINE_COLD_BOOT_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offline-cold-boot-2026-12-17.md
 
 ## PART 1 — FOR HUMANS
 

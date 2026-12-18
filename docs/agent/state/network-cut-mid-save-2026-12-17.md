@@ -7,11 +7,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat, branch `freebuff/2ab481ff8f0434db76d5b37f`)
 **Base:** fresh `origin/main` at `1cb4d3ae4c1904a62dcfdc2dacafce9eb57c9143`
 **Job:** Idle-work job 46 — Airplane mode in the middle of a save
-**Findings:** [`../findings/NETWORK_CUT_MID_SAVE_2026-12-17.md`](../findings/NETWORK_CUT_MID_SAVE_2026-12-17.md)
+**Findings:** `NETWORK_CUT_MID_SAVE_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/network-cut-mid-save-2026-12-17.md
 
 ## PART 1 — FOR HUMANS
 
-Idle job 46 asked: *Airplane mode in the middle of a save. Done when the file says which action loses what was typed, and whether the app admits the save failed.* The walk is recorded in [`../findings/NETWORK_CUT_MID_SAVE_2026-12-17.md`](../findings/NETWORK_CUT_MID_SAVE_2026-12-17.md).
+Idle job 46 asked: *Airplane mode in the middle of a save. Done when the file says which action loses what was typed, and whether the app admits the save failed.* The walk is recorded in `NETWORK_CUT_MID_SAVE_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/network-cut-mid-save-2026-12-17.md.
 
 **Outcome:** all nine tested save flows kept the typed data, stored it in OPFS SQLite, showed the success words or immediate state change, and survived a reload. The Manual App Offline Mode switch wrote localStorage immediately and had no Save button. No defect was found and no defect ID was assigned.
 

@@ -32,9 +32,9 @@ use oauth_loopback::{
     OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
 };
 use sandboxes::{
-    is_backup_destination, is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed,
-    resolve_sandboxes_root, sanitize_sandbox_id, SandboxEntry, SandboxManifest,
-    SANDBOX_MANIFEST_FILE,
+    is_backup_destination, is_portable_build, is_valid_sandbox_id, legacy_ebwebview_source,
+    migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root, runtime_identifier,
+    sanitize_sandbox_id, SandboxEntry, SandboxManifest, SANDBOX_MANIFEST_FILE,
 };
 use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
 use update_gate::{is_shell_busy_reason, is_trusted_update_metadata};
@@ -203,18 +203,12 @@ async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_js
 }
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
-    if let Some(manager) = app.try_state::<SandboxManager>() {
-        if let Ok(guard) = manager.inner.lock() {
-            return Ok(guard
-                .sandboxes_root
-                .join(&guard.manifest.active_id)
-                .join("bridge-storage"));
-        }
-    }
-    app.path()
-        .app_data_dir()
-        .map(|dir| dir.join("bridge-storage"))
-        .map_err(|err| err.to_string())
+    let manager = app.state::<SandboxManager>();
+    let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    Ok(guard
+        .sandboxes_root
+        .join(&guard.manifest.active_id)
+        .join("bridge-storage"))
 }
 
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -708,10 +702,12 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
         loaded
     } else {
         let first_id = "default".to_string();
-        let legacy_ebwebview = app_local_data_dir.join("EBWebView");
+        // Legacy EBWebView data belongs to the installed build only; a portable copy must
+        // never seed itself from %LOCALAPPDATA% or the installed records folder.
+        let legacy_source = legacy_ebwebview_source(is_portable, &app_local_data_dir);
         let _ = migrate_legacy_ebwebview_if_needed(
             &sandboxes_root,
-            Some(&legacy_ebwebview),
+            legacy_source.as_deref(),
             is_admin_test,
             &first_id,
         );
@@ -1032,6 +1028,20 @@ async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // A portable copy gets its own runtime identifier per sandboxes root, so the
+    // single-instance lock and Tauri app directories never collide with the installed app
+    // (or with another portable folder). The installed EXE keeps its bundled identifier.
+    let mut context = tauri::generate_context!();
+    if let Some(exe_dir) = std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|dir| dir.to_path_buf()))
+    {
+        if is_portable_build(&exe_dir) {
+            let base_id = context.config().identifier.clone();
+            let root = exe_dir.join("sandboxes");
+            context.config_mut().identifier = runtime_identifier(&base_id, true, &root);
+        }
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
@@ -1089,10 +1099,12 @@ window.__pedigreeDesktopUpdateAutoStart = true;
             );
             let manager = init_sandbox_manager(app.handle(), init_script)
                 .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+            app.manage(manager);
+            let state = app.state::<SandboxManager>();
             let product_name;
             let show_chooser;
             {
-                let guard = manager
+                let guard = state
                     .inner
                     .lock()
                     .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err.to_string()))?;
@@ -1111,7 +1123,6 @@ window.__pedigreeDesktopUpdateAutoStart = true;
                         .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
                 }
             }
-            app.manage(manager);
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
@@ -1185,6 +1196,6 @@ window.__pedigreeDesktopUpdateAutoStart = true;
             bridge_sandbox_set_ask_on_launch,
             bridge_sandbox_launch_main
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running the Pedigree desktop shell");
 }

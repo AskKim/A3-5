@@ -30,7 +30,7 @@ It is closed as not reproduced, not fixed. A later walk can reopen it if it show
 ### The report and the branch
 
 The earlier walk page is
-[`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`](../findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md)
+`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md` — retired 2026-12-18; see docs/agent/state/fix-wizard-2026-12-14.md, docs/agent/state/fix-first-animal-door-2026-12-15.md and docs/agent/state/fix-finding-5-first-screens-2026-12-15.md
 (Bo, 2026-12-14). It records the step 2 **Continue** as a long scroll down and suggests a sticky action
 row as optional polish. `git ls-remote --heads origin` has no
 branch with `wizard` or `getting-started` in its name, so there was no report branch to read. Both

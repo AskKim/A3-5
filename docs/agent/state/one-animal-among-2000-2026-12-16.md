@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `job-22-one-among-2000`
 **Base:** fresh `origin/main` at `10664298f0367e1d92480b1fcd16d07f74de29af` (`10664298f`), fetched 2026-12-16
-**Findings page:** [`../findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md`](../findings/ONE_ANIMAL_AMONG_2000_2026-12-16.md)
+**Findings page:** `ONE_ANIMAL_AMONG_2000_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/one-animal-among-2000-2026-12-16.md
 **Screenshots:** [`./one-animal-among-2000-2026-12-16/`](./one-animal-among-2000-2026-12-16/)
 
 ## PART 1 — FOR HUMANS

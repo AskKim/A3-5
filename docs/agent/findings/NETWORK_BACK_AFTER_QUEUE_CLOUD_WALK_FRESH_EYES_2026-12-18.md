@@ -28,7 +28,7 @@ script, test or workflow file changed.
 - **Links and named pages:** the cited findings page
   [`NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md`](./NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md),
   the earlier headless walk
-  [`NETWORK_BACK_AFTER_QUEUE_2026-12-17.md`](./NETWORK_BACK_AFTER_QUEUE_2026-12-17.md),
+  `NETWORK_BACK_AFTER_QUEUE_2026-12-17.md` — retired 2026-12-18; carried by docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md,
   `queue-stuck-1-8-outcome-2026-12-17.md`, `queue-retrigger-on-online-2026-12-17.md` and
   `offline-outbox-drain-or-stop-decision-2026-12-17.md` all exist; the job 47 page named for offline
   cold boot exists.

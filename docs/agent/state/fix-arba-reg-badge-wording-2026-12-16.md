@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `fix/arba-reg-badge-wording`
 **Base:** fresh `origin/main` `e214935f9414e65b4f8fd8fcfa9cde714dfc87af` (`e214935f9`), fetched 2026-12-16
 **Decision row:** `docs/decisions/decisions.json` — `2026-12-14-arba-reg-badge-names-the-thing`
-**Findings page:** [`../findings/DONE_WITHOUT_CHECK_2026-12-16.md`](../findings/DONE_WITHOUT_CHECK_2026-12-16.md)
+**Findings page:** `DONE_WITHOUT_CHECK_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/done-without-check-2026-12-16.md
 
 ## PART 1 — FOR HUMANS
 

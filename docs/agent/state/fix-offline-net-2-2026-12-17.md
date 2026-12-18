@@ -35,7 +35,7 @@ The tests cover the page-side gate: `loadWithSingleRetry()` uses the wired `getE
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defect:** `OFFLINE-NET-2`, recorded in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+- **Defect:** `OFFLINE-NET-2`, recorded in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 - **Commits:** `491896798` (initial fix), `e13ba6f5a` (moved storage-backed tests under `src/storage/__tests__`), `db9aaacf7` (moved gate to caller and trimmed boot bytes to pass the bundle budget) on `freebuff/40e9237881b075ab5d398d90`.
 - **Files changed:** `src/utils/lazyRoute.tsx` adds `ChunkReloadOptions.isOnline`, keeps it through `configureLazyRouteDefaults`, and checks it in `loadWithSingleRetry` before calling `detectStaleShell()`; `src/app/pedigreeAppWiring.ts` wires `getEffectiveOnlineStatus`; tests in `src/storage/__tests__/offlineNet2StaleShell.test.ts` and `src/app/__tests__/pedigreeAppWiringHooks.test.ts`. `src/utils/staleShell.ts` has no net change.
 - **Why not the service worker:** the switch lives in page `localStorage`; the worker cannot read it, and the page-side gate stops the request at its source. `OFFLINE-NET-1` and `OFFLINE-NET-3` are outside that same gate and were left recorded.

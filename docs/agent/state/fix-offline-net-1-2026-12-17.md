@@ -40,7 +40,7 @@ The unit tests drive `src/sw.ts` with a stubbed worker `self`, caches and fetch,
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defect:** `OFFLINE-NET-1`, recorded in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+- **Defect:** `OFFLINE-NET-1`, recorded in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 - **Commit:** `e062ac391` on branch `fix/offline-net-1-2026-12-17` from fresh `origin/main` `ec044ddaeea0727f1234c2ec210fca75bb2fc3e7`.
 - **Files changed:** `src/sw.ts` adds the `OFFLINE` message handler, in-memory flag, `pedigree-manual-offline` cache mirror and the offline branch in `respondToNavigation()`; `src/storage/storageProtection.ts` sends `{ type: 'OFFLINE', on }` at module boot and from `setManualOfflineMode()`, and shares `readStorageStatus()` between `requestPersistentStorage()` and `checkStorageStatus()` to offset the boot bytes; tests in `src/__tests__/serviceWorker.test.ts` and `src/storage/__tests__/offlineNet1ServiceWorkerMessage.test.ts`; `KNOWLEDGE_BASE.md` regenerated for the new test file.
 - **Why a page-to-worker message:** the switch is in page `localStorage` and the worker cannot read it. The page posts the state on boot (with the existing controller, before any navigation asks for `/settings/`) and on toggle; the worker stores it in Cache API so a restarted worker keeps it. Cache name does not match `/workbox|precache/i`, so `purgePrecacheCaches()` and the fresh-precache handler leave it alone.

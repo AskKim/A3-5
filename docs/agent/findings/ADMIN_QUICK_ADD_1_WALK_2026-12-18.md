@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Fresh-eyes browser walk of [`ADMIN-QUICK-ADD-1`](./ADMIN_QUICK_ADD_1_2026-12-18.md) on fresh
+Fresh-eyes browser walk of `ADMIN-QUICK-ADD-1` (ADMIN_QUICK_ADD_1_2026-12-18.md) — retired 2026-12-18; see docs/agent/state/admin-quick-add-1-2026-12-18.md on fresh
 `origin/main` `3346a58872ac80087bbbe32ee84c709e209e803e` (`3346a5887`). The feature landed as merge
 `3346a5887`; this is the real-screen walk its original findings page said had not been done.
 

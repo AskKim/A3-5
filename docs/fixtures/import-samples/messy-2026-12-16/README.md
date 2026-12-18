@@ -31,6 +31,6 @@ prove that the app reads a real Evans or Everbreed export.
 ## PART 2 — FOR AI / DEVELOPERS
 
 These files are fixture inputs for the record page
-[`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../../../agent/findings/MESSY_DATA_2026-12-16.md).
+`MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md.
 They are not used by a test and are not claimed to be real vendor exports. The folder is listed in
 the parent [`../README.md`](../README.md) so `npm run verify:fixtures` keeps its origin label.

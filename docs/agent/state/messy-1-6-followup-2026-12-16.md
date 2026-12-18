@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** `freebuff/eb1817f7da4c6597e81cca3a`
 **Branch:** `check/messy-1-6-followup-2026-12-16`
 **Base:** `origin/main` at `d2f73f963` (includes `6cd288c4e` and fix `93e65e2e6`)
-**Defects:** MESSY-1 and MESSY-6 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defects:** MESSY-1 and MESSY-6 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Earlier check:** [`messy-fix-check-2026-12-16.md`](./messy-fix-check-2026-12-16.md)
 
 ## PART 1 — FOR HUMANS
@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   read `The date window left out no entries. 1 entry has a date that could not be read. It was left
   out.` The old sentence `The date window left out 1 entry.` is gone. Review counts stayed
   `5 entries in calendar-defects.ics · 3 matched · 3 ready · 2 skipped`. No page errors.
-- **Older-build figures, superseded:** the MESSY-6 figures above are from build `d2f73f963` and are kept as history. Fresh main reads `6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` with `The date window left out no entries.` and lists `2026-12-32` as a skipped row; see [`messy-1-4-6-fresh-eyes-2026-12-16.md`](./messy-1-4-6-fresh-eyes-2026-12-16.md) and the MESSY-6 fix section in [`MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md).
+- **Older-build figures, superseded:** the MESSY-6 figures above are from build `d2f73f963` and are kept as history. Fresh main reads `6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped` with `The date window left out no entries.` and lists `2026-12-32` as a skipped row; see [`messy-1-4-6-fresh-eyes-2026-12-16.md`](./messy-1-4-6-fresh-eyes-2026-12-16.md) and the MESSY-6 fix section in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md.
 - **Tests:** `npx vitest run` on seven files passed 7 files, 98 tests:
   `importMessyFiles.test.ts` (18), `calendarImportModal.render.test.tsx` (20),
   `calendarImportMessy4.test.ts` (2), `icsReader.test.ts` (8),
@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **MESSY-6 exact sentence (same at both widths):**
   `The date window left out no entries. 1 entry has a date that could not be read. It was left out.`
   `errs` was `[]` at both widths.
-- **Older-build figures, superseded:** this exact sentence was recorded on build `d2f73f963`; fresh main reads `The date window left out no entries.` with the 6-entry wording (`6 entries ... 3 skipped`) and the `2026-12-32` skipped row in [`messy-1-4-6-fresh-eyes-2026-12-16.md`](./messy-1-4-6-fresh-eyes-2026-12-16.md) and the MESSY-6 section in [`MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md).
+- **Older-build figures, superseded:** this exact sentence was recorded on build `d2f73f963`; fresh main reads `The date window left out no entries.` with the 6-entry wording (`6 entries ... 3 skipped`) and the `2026-12-32` skipped row in [`messy-1-4-6-fresh-eyes-2026-12-16.md`](./messy-1-4-6-fresh-eyes-2026-12-16.md) and the MESSY-6 section in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md.
 - **Screenshots (390 × 844 and 1280 × 900):**
   - [`m1-review-390.png`](../../screenshots/messy-1-6-followup-2026-12-16/m1-review-390.png),
     [`m1-review-1280.png`](../../screenshots/messy-1-6-followup-2026-12-16/m1-review-1280.png)

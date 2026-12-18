@@ -360,7 +360,7 @@ There is no old-format backup fixture in the repository to walk: every JSON fixt
 `scripts/fixtures/` and `docs/fixtures/edge-cases/` has `format: pedigree-backup`,
 `package: Pedigree`, `version: 5`, `_schemaVersion: 6` (24 files checked). The fields without a
 screen are listed in
-[`ANIMAL_FIELDS_WITH_NO_SCREEN_2026-12-15.md`](./ANIMAL_FIELDS_WITH_NO_SCREEN_2026-12-15.md);
+`ANIMAL_FIELDS_WITH_NO_SCREEN_2026-12-15.md` — retired 2026-12-18; carried by owner register row decision-import-show-fields;
 `purchaseCostCents`, `importShowName` and `importShowAward` remain stored invisibly.
 
 ### What I fixed in this walk

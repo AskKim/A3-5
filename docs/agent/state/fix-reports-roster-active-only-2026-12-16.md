@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `fix/reports-roster-active-only`
 **Base:** fresh `origin/main` `c865f7b4c` (fetched 2026-12-16)
-**Findings page:** [`../findings/COUNTS_AFTER_STRESS_2026-12-16.md`](../findings/COUNTS_AFTER_STRESS_2026-12-16.md)
+**Findings page:** `COUNTS_AFTER_STRESS_2026-12-16.md` — retired 2026-12-18; carried by docs/agent/state/job-12-counts-after-stress-2026-12-16.md, docs/agent/state/fix-reports-roster-active-only-2026-12-16.md and decision 2026-12-16-counts-name-what-they-leave-out
 **Decision register:** no row names the Reports roster; the report's own words say active.
 
 ## PART 1 — FOR HUMANS

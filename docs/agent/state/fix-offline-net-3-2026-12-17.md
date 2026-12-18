@@ -46,7 +46,7 @@ The unit tests cover the boot gate and deferred registration through the existin
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defect:** `OFFLINE-NET-3`, recorded in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+- **Defect:** `OFFLINE-NET-3`, recorded in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 - **Files changed:** `src/storage/pwaUpdateManager.ts` gates `initPwaUpdater()`'s boot registration behind `getEffectiveOnlineStatus()`, stores `deferredRegisterSW`, starts it from `checkForPwaUpdateNow()` after the online check, and shares `hardReload()` plus a local `fetchImpl` in `applyPwaUpdateNow()` to offset boot bytes. New test `src/storage/__tests__/offlineNet3ServiceWorkerRegistration.test.ts`; `KNOWLEDGE_BASE.md` regenerated for the new test file.
 - **Why not the service worker / unregister:** the worker cannot read the page's `localStorage` switch, and `registration.unregister()` would drop the controlling offline cache and break the update path. The app's own calls are gated on the page; the browser's own update check is named as the limit.
 - **Boot budget:** keeper boot closure 1,242,104 B = 1213 KiB, 8 B under 1,242,112 B ceiling; dev preview boot 1216 KiB of 1217 KiB. No ceiling changed.
