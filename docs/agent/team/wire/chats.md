@@ -47,6 +47,12 @@ marker, newest first.
 - Ref: Ref: 4 breaks in the audit: nothing run on Windows contradicted by recorded Windows builds 49501968556 and 49990832125; shell_naming.rs:24-27 misses the label format line 23; unreachable_code after app.restart() is not in the tree; windowsShellPhase1.test.ts:320-350 is past EOF and only checks the HTML reference. Pins, tags, plan, gates.json, commits and counts match.
 - Do not repeat: Do not repeat: Audit page, code, workflows and plans unchanged; only docs plus wire entry.
 - Chat: freebuff-windows-audit-fresh-eyes
+### 2026-12-18 13:20 CST — chats (chat: freebuff/1e026f468f57ac73c012d3eb)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-M: collectSharedTargetFiles wraps each share-inbox key read, name decode and delete in its own try/catch, so a later throwing key is skipped without deleting it and earlier read files are returned. Red-first incomingFilePort.test.ts read-throw and name-decode tests failed with [] instead of ['a.json'] before fix 37d0ec8fa; focused 2 files / 40 tests and tsc pass. Added state page docs/agent/state/network-gain-loss-1-m-2026-12-18.md and README rows.
+- Ref: NETWORK-GAIN-LOSS-1-M row DONE; state page and README rows on branch freebuff/1e026f468f57ac73c012d3eb.
+- Do not repeat: Plan claim on workorder-network-gain-loss-1 is live under ca8621c (refused as c1e026f); row M otherwise ready to land through the Merge Train.
+- Chat: freebuff/1e026f468f57ac73c012d3eb
 
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
