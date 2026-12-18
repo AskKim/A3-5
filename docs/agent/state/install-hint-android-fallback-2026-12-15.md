@@ -103,6 +103,6 @@ transition. This is not a real-phone walk.
 - `docs/agent/state/install-hint-android-fallback-2026-12-15.md`
 
 The wording candidates are in
-[INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md](../findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md).
+`INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md` — retired 2026-12-18; see docs/agent/state/install-wording-2026-12-15.md and docs/agent/state/install-hint-android-fallback-2026-12-15.md.
 Candidate (a)'s Android no-prompt fallback has landed as a stopgap; the tap line and Device Setup
 wording still wait on Kim.

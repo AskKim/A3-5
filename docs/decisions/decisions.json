@@ -1310,7 +1310,7 @@
       "why": "The owner's answer on 2026-12-12, given as a declared guess she can reverse in one edit: seed one past show per animal that holds a leg. The reason to leave it is that ~130 fabricated shows would be fiction in a record a breeder might print, and a pedigree app that invents show results is worse than one that shows a leg with no ceremony behind it. The audit says the legs read as earned before records began and that this is deliberate.",
       "level": "soft",
       "status": "active",
-      "where": "docs/agent/findings/SAMPLE_DATA_AUDIT.md"
+      "where": "src/domain/sampleData.ts"
     },
     {
       "id": "2026-12-12-hidden-modules-stay-empty-with-a-note",
@@ -1449,7 +1449,7 @@
       "id": "2026-12-14-breed-alias-warns-on-the-form-first",
       "decidedOn": "2026-12-14",
       "decision": "The breed-spelling fix takes the small door for now: the Add form warns when a typed breed is a variety of a breed already in the herd (`New Zealand Red` beside `New Zealand`) instead of merging the two. An alias table stays a later path, taken once real records show the herd's spellings.",
-      "why": "An alias table is lossy for custom and crossbreed names, rewrites records the keeper already saved, and must be applied identically in herd grouping, reports, pairing, crossbreed maths and the backup merge, and there is no real herd data yet to show which spellings a keeper's herd holds. Casey's decision, 2026-12-14; the three options and the evidence are `docs/agent/findings/BREED_SPELLING_F10-4.md`. Today's helper is not a table: two trimmed-lowercase keys stay two breeds, and this row keeps that until the table earns its place.",
+      "why": "An alias table is lossy for custom and crossbreed names, rewrites records the keeper already saved, and must be applied identically in herd grouping, reports, pairing, crossbreed maths and the backup merge, and there is no real herd data yet to show which spellings a keeper's herd holds. Casey's decision, 2026-12-14; the three options and the evidence were in the retired `BREED_SPELLING_F10-4.md` findings page, now recorded in `docs/agent/state/fix-f10-4-breed-default.md`. Today's helper is not a table: two trimmed-lowercase keys stay two breeds, and this row keeps that until the table earns its place.",
       "level": "rule",
       "status": "active",
       "where": "src/domain/breedSpelling.ts"

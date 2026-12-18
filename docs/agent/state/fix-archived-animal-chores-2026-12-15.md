@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 The 2026-12-15 Tasks and reminders keeper walk (finding 2,
-[`KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md`](../findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md))
+`KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md` — retired 2026-12-18; fixed in `f149179a0`; see docs/agent/state/fix-reminder-copy-2026-12-15.md and docs/agent/state/fix-archived-animal-chores-2026-12-15.md)
 found that selling Clover made `Clover health check` vanish from Tasks, the species hub and Home with
 no notice. `Open (7)` became `Open (6)`, and the delete dialog counted no linked chores.
 

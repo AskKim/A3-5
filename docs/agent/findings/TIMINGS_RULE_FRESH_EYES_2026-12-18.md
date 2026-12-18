@@ -14,6 +14,8 @@ and the rule pages it cites. The rule page, check script, code and plans were no
 
 **Result: 11 breaks.**
 
+**Fix status (2026-12-18, fix round on fresh `origin/main` `7055c9420`).** All 11 breaks are fixed in [`docs/agent/rules/TIMINGS.md`](../rules/TIMINGS.md) in the same commit that adds this note; the read above is kept as written. TIMINGS now points `REVIEW_DECISIONS.md` at `AskKim/staging` commit `21098b15e`, drops the unrecorded 30/15-minute seat variants and `watch true`/no-watch claims, adds the four per-assistant files and `STATE_OF_PLAY.md` to the poll list, replaces the cursor rewrite with the intended-only note, replaces the one-hour recheck with the two-hour `EXPIRING` warning, matches Merge Train and the 8m18s measured timing to `LANDING.md` and `land-queue.yml`, keeps only the recorded 08:45 2026-12-16 free-model observation, sets `security-audit.yml` to Monday 00:00 Central, removes the unscheduled start-page and evening-recap timers, and describes the built `verify:timings` check and its actual scope. No code, check script, plan or other rule page changed.
+
 | Line | What the page says | What is true | Proof |
 | --- | --- | --- | --- |
 | 7 | "see `REVIEW_DECISIONS.md`" for Bo's calls | No `REVIEW_DECISIONS.md` exists in this tree; the state page says it stayed in `AskKim/staging` | `git ls-files` has no `REVIEW_DECISIONS.md`; `docs/agent/state/timings-page-1-2026-12-18.md:20-21` names the source as `AskKim/staging` commit `21098b15e`, `staging/agent-timings/TIMINGS.md` and `REVIEW_DECISIONS.md` |

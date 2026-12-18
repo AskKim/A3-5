@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Findings page: [`docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md`](../findings/HERD_NOBREED_FILTER_1_2026-12-18.md).
+Findings page: `HERD_NOBREED_FILTER_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/herd-nobreed-filter-1-2026-12-18.md.
 
 Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it. The filter skipped
 empty breed text, rejected any breed that did not match the chosen value, and hid the picker when

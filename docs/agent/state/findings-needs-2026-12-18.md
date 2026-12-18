@@ -11,17 +11,25 @@ Casey's sweep named five NEEDS findings files that no plan row, state page, deci
 owner-register row or tag blocker carried. Each file was read on fresh `origin/main` `b1c17aa1c`;
 the check covered `docs/plans/`, `docs/agent/state/`, `docs/decisions/decisions.json`,
 `src/domain/humanAttentionRegister.ts`, the V3 tag bar, wire/`LANDED`, code and tests. No findings
-file, code, owner-register row, decision row or workflow file was changed.
+file, owner-register row, decision row or workflow file was changed. The landing did change one
+generated source file: `src/app/adminPlanRunSummary.ts:98` moved `openSteps` from 10 to 13 when
+the commit hook regenerated it.
 
 | Findings file | Verdict | Where it lives now / what is needed |
 | --- | --- | --- |
 | [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](../findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md) | **HOME** | Rulings are recorded in §4 and the readiness pointer. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the two post-tag real-device rechecks (real Safari/iPhone selects; focused field with keyboard open on Android Chrome/iPhone Safari). |
 | [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](../findings/APP_UPDATE_DURING_SAVE_2026-12-17.md) | **CARRIED** | Fixed after the finding as `UPDATE-RELOAD-MID-WRITE-1` in `b6e4f36cf`; automatic updates wait for pending database writes and open dialogs, with tests and a job 39 re-run recorded in the wire. |
-| [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md`](../findings/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md) | **DECISION** | Three breaks fixed in `6c1315373`. Kim or Bea must approve correcting the stale `02:17 every six hours` cleanup-time comment in two workflow headers (and the orphan state page line). |
+| [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md`](../findings/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md) | **APPROVED AND FIXED** | Three breaks fixed in `6c1315373`. Bea approved correcting the stale `02:17 every six hours` cleanup-time comment, and commit `17a68d333` (merge `797696415`) fixed the two workflow headers and the orphan state page line. The original question is kept below as history. |
 | [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](../findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md) | **HOME** | Done condition met; `PHOTO-GALLERY-DIM-1` is still open. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the record-gallery pixel-limit message fix after the tag. |
 | [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](../findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) | **HOME** | Both defects fixed in `68a48a74c` and the walk passes 5/5. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the remaining nits `QADD-NIT-1` (internal-sounding reset-toast wording) and `QADD-NIT-2` (open-panel header height 475 vs 463 px at 390). |
 
-### DECISION — needs Kim or Bea
+### DECISION — approved and fixed (history)
+
+**Status — approved and fixed.** Bea approved the cleanup-time comment correction, and commit
+`17a68d333` (merge `797696415`) corrected `.github/workflows/orphan-docs-retired-cards.yml:13`,
+`.github/workflows/weekly-doc-sweep.yml:13` and
+`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md:19`. The question and wording below are
+kept as history; no new plan or owner-register row was needed.
 
 - **Orphan workflow cleanup-time comment.** Question: “Kim or Bea, may I correct the stale
   `02:17 every six hours` cleanup comment in
@@ -64,7 +72,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   `:266-274` names what was left to recheck on a real device after the tag; `:387` records the two
   wording fixes landed. The readiness pointer is at
   [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md):380, resting on the phone/Safari
-  coverage line at `:370-371`.
+  coverage line at `:378-379`.
 - The desktop walk state page
   [`browser-engines-firefox-webkit-2026-12-16.md`](./browser-engines-firefox-webkit-2026-12-16.md):16-19
   says it is not a phone result and does not close any phone row; `:180-186` records the WebKit
@@ -86,34 +94,39 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   saves and dialogs`, changing `src/storage/pwaUpdateManager.ts`, `src/storage/databaseChange.ts`,
   `src/storage/databaseStore.ts`, `src/sw.ts` and the tests. The defect id is
   `UPDATE-RELOAD-MID-WRITE-1`.
-- Current code: `pwaUpdateManager.ts:236` `isAutoUpdateIdle` requires no pending database write,
-  no blocking dialog and no active form editor; `:307` calls `applyPwaUpdateNow({ requireIdle: true })`;
-  `:312` subscribes to database write state; `:355` defers a controllerchange reload until idle;
-  `:720,762,786` re-check idle before swapping. `databaseChange.ts:30-77` exposes
-  `isDatabaseWritePending` and `beginDatabaseWrite`; `databaseStore.ts` wraps writes in it.
+- Current code in `src/storage/pwaUpdateManager.ts`: `isAutoUpdateIdle()` requires no pending
+  database write, no blocking dialog and no active form editor; `applyPwaUpdateNow({ requireIdle: true })`
+  is the automatic call; `ensureIdleWatchers()` subscribes to database write state; the
+  `controllerchange` listener defers a reload until idle; and `applyPwaUpdateNow` re-checks idle
+  before swapping. `databaseChange.ts:30-77` exposes `isDatabaseWritePending` and
+  `beginDatabaseWrite`; `databaseStore.ts` wraps writes in it.
 - Tests: `src/storage/__tests__/pwaUpdateAutoApply.test.ts:150-213` is the
   `UPDATE-RELOAD-MID-WRITE-1` suite (pending write, open dialog, manual Apply at once). Focused
   test passed in this job.
-- The fixed-build proof is in the wire: `docs/agent/team/wire/chats.md:903` records job 39's
+- The fixed-build proof is in the wire: `docs/agent/team/wire/chats.md:1087` (fresh `origin/main` `7055c9420`) records job 39's
   five-scenario harness re-run on the fixed production keeper build: the 3,000 ms slowed
   workspace-name close ended +3,028 ms and `controllerchange` +3,100 ms, save survived; the slowed
   Add Rabbit close ended +3,077 ms and `controllerchange` +3,247 ms, 294 animals and the rabbit
   survived; 9/9 checks and `doneConditionMet true`. No plan, decision or register row needed.
 
-### 3. `ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md` — DECISION
+### 3. `ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md` — APPROVED AND FIXED
 
 - Three breaks in the orphan rule page were fixed in `6c1315373`; the findings page records that
-  at `:24-38`. The open pointer is at `:40-46` and repeated at `:122`: the orphan workflow header
+  at `:24-38`. The original open pointer is at `:40-46`, and the findings page records Bea's
+  approval and the fix at `:48-54`; the old note is repeated at `:126-130` (the ref moved from
+  `:122` when the fix-status block was added). Bea approved the cleanup-comment correction, and
+  commit `17a68d333` (merge `797696415`) corrected the orphan workflow header
   `.github/workflows/orphan-docs-retired-cards.yml:13`, the weekly doc sweep header
   `.github/workflows/weekly-doc-sweep.yml:13` and state page
-  [`orphan-docs-retired-cards-2026-12-17.md`](./orphan-docs-retired-cards-2026-12-17.md):19 all
-  say the failed-branch cleanup runs at `02:17 every six hours`. The actual cron is
-  `.github/workflows/cleanup-failed-branches.yml:31` `"17 */6 * * *"` (00:17, 06:17, 12:17 and
-  18:17 UTC).
-- No `decisions.json` row, owner-register row or plan row carries this comment correction. The
-  finding says Kim or Bea should correct the comments or approve a workflow edit; the two
-  workflow headers are workflow files, so this is the one open decision. Question and plan/register
-  row wording are in PART 1. No workflow, state page or findings file was edited here.
+  [`orphan-docs-retired-cards-2026-12-17.md`](./orphan-docs-retired-cards-2026-12-17.md):19 to
+  minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC). The actual cron at
+  `.github/workflows/cleanup-failed-branches.yml:31` is `"17 */6 * * *"` (00:17, 06:17, 12:17
+  and 18:17 UTC).
+- No `decisions.json` row, owner-register row or plan row carries this comment correction; Bea
+  approved it and `17a68d333` (merge `797696415`) fixed it directly, so no open decision remains.
+  The question and plan/register row wording in PART 1 are kept as history. No workflow, state
+  page or findings file was edited in the original triage commit; the comment fix landed in
+  `17a68d333`.
 
 ### 4. `PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md` — HOME
 
@@ -155,7 +168,11 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 - Changed on main in this docs commit: this state page, one README row in
   [`docs/README.md`](../../README.md) and one in [`docs/agent/README.md`](../README.md), three
   `[TODO]` rows in [`docs/plans/workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml),
-  one wire entry in `docs/agent/team/wire/chats.md` plus its regenerated index, and the regenerated `docs/agent/state/REMAINING_WORK.md` from `npm run plans:index -- --write`.
-- Not changed: the five findings files, any source or test file,
-  `src/domain/humanAttentionRegister.ts`, `docs/decisions/decisions.json`, and every workflow file.
+  one wire entry in `docs/agent/team/wire/chats.md` plus its regenerated index, the regenerated
+  `src/app/adminPlanRunSummary.ts:98` (`openSteps` 10 to 13, regenerated by the commit hook), and
+  the regenerated `docs/agent/state/REMAINING_WORK.md` from `npm run plans:index -- --write`.
+- Not changed: the five findings files, source behaviour and test files (the only source change
+  is the hook-regenerated `openSteps` count in `src/app/adminPlanRunSummary.ts:98`),
+  `src/domain/humanAttentionRegister.ts`, `docs/decisions/decisions.json`, and every workflow
+  file.
 - No scratch files left.

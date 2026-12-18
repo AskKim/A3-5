@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 I walked the Pedigree screen as a keeper at 390 × 844 and 1280 × 900 on `main` tip `4bd14acb`,
 after today's parent-path sentence and ARBA eligibility note landed. Findings are in
-[`docs/agent/findings/KEEPER_WALK_PEDIGREE_2026-12-15.md`](../findings/KEEPER_WALK_PEDIGREE_2026-12-15.md).
+`KEEPER_WALK_PEDIGREE_2026-12-15.md` — retired 2026-12-18; carried by owner register row decision-blank-print-six-generations.
 
 **No app code changed.** Nothing was plainly wrong in the copy changes: the parent-path sentence
 names real controls and the collapsed box in the editor's own words; the ARBA note reads as

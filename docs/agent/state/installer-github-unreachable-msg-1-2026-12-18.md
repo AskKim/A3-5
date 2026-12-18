@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 Findings page:
-[`docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md`](../findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md).
+`INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
 
 Kim's internet worked, but Admin → Installer builds said "Could not reach GitHub. Check the internet
 connection and try again." The real cause was the app's own Content-Security-Policy: the built page's

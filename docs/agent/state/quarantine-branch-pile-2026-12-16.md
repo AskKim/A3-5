@@ -47,7 +47,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 (fetched 2026-12-16 15:03 UTC). Committed on the branch only; not queued or landed.
 
 **Done.** Counts and unique-work analysis are in
-[`../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`](../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md)
+`QUARANTINE_BRANCH_PILE_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/quarantine-branch-pile-2026-12-16.md
 PART 2. Key figures at 15:03 UTC: 493 remote branches; 349 `failed-*`, 23 `docs/*`, 49 `fix/*`,
 1 `backup/*`, 1 `release*`, 1 `main`, 0 `queue-*`, 69 other; 281 `failed-*` ancestors of
 `origin/main`, 68 not, 62 unique-patch, 6 patch-equivalent only; 0 shared with main's tip, 5

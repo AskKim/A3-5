@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `check/messy-1-4-6-fresh-eyes-2026-12-16`
 **Base:** fresh `origin/main` `6da6b5985`
-**Defects:** MESSY-1, MESSY-4 and MESSY-6 in [`MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defects:** MESSY-1, MESSY-4 and MESSY-6 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Fixing / proof pages compared:** [`messy-fixes-live-preview-2026-12-16.md`](./messy-fixes-live-preview-2026-12-16.md),
 [`messy-4-timed-calendar-entry-2026-12-16.md`](./messy-4-timed-calendar-entry-2026-12-16.md),
 [`messy-6-impossible-calendar-date-2026-12-16.md`](./messy-6-impossible-calendar-date-2026-12-16.md),
@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Chat and plan:** fresh-eyes check only. No plan file was claimed. I built the keeper app from
   fresh `origin/main` `6da6b5985` and walked MESSY-1, MESSY-4 and MESSY-6 at 390 × 844 and
   1280 × 900. Each walk started from its own fresh Rabbit sample herd in a fresh browser context.
-- **2026-12-16 reconciliation:** [`messy-1-6-followup-2026-12-16.md`](./messy-1-6-followup-2026-12-16.md) and the MESSY-3, MESSY-4 and MESSY-6 sections of [`MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md) now mark their older-build figures as superseded in commit `f1b7ebbd0`.
+- **2026-12-16 reconciliation:** [`messy-1-6-followup-2026-12-16.md`](./messy-1-6-followup-2026-12-16.md) and the MESSY-3, MESSY-4 and MESSY-6 sections of `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md now mark their older-build figures as superseded in commit `f1b7ebbd0`.
 - **Build:** `npm run build` passed. `dist/build.json` read
   `entry: assets/index-ymHARH9j.js`, `appVersion: 0.1.0-alpha.3`,
   `builtAt: 2026-12-16T19:33:24.675Z`, `commit: 6da6b598`, `dev: false`; entry size

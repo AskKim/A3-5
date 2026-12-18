@@ -13,7 +13,7 @@ Idle job 48 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_W
 
 This walk does not repeat job 43 (warm offline keeper day), job 45 (requests that escape the offline switch), job 46 (network cut in the middle of a save) or job 47 (offline cold boot). It cuts no save short and does not cold-boot offline: it queues work while offline, brings the network back, watches for a drain, and names every duplicate and every stuck item.
 
-A separate headless walk by another chat has already landed as [`NETWORK_BACK_AFTER_QUEUE_2026-12-17.md`](./NETWORK_BACK_AFTER_QUEUE_2026-12-17.md) with the same main result: the keeper outbox does not drain. This cloud-browser walk is complementary; it adds the Manual Offline Mode switch while offline, the Google Calendar offline fallback, the Backup Sync Folder attempt, the post-reload screen counts, and the queue display and control defects `QUEUE-STALE-1`, `QUEUE-STALE-2` and `QUEUE-UI-3`.
+A separate headless walk by another chat has already landed as `NETWORK_BACK_AFTER_QUEUE_2026-12-17.md` — retired 2026-12-18; carried by docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md with the same main result: the keeper outbox does not drain. This cloud-browser walk is complementary; it adds the Manual Offline Mode switch while offline, the Google Calendar offline fallback, the Backup Sync Folder attempt, the post-reload screen counts, and the queue display and control defects `QUEUE-STALE-1`, `QUEUE-STALE-2` and `QUEUE-UI-3`.
 
 ### Build stamp beside the walk
 

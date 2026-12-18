@@ -113,7 +113,7 @@ five animals actually in the herd.
 4. Picking `walk24-messy-herd.csv` alone stages it and offers `Merge 5 Animals Into This App`, so
    the good file itself is valid.
 
-**Expected from [`findings/CSV_IMPORT_EDGE_CASES.md`](../findings/CSV_IMPORT_EDGE_CASES.md) and the
+**Expected from `CSV_IMPORT_EDGE_CASES.md` — retired 2026-12-18; see docs/agent/state/fix-csv-import-four-defects.md and the
 IMP-622 check:** the zero-byte file is skipped by name and the other file imports, with a warning
 such as `Skipped the empty file "walk24-blank.csv", and 1 other file did import.`
 

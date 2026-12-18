@@ -13,7 +13,7 @@ faults were listed on a clean first-run walk at 390 × 844 and 1280 × 900, then
 Settings redesign, no change to what the first-run gate blocks, and no gate, ceiling, budget number
 or master prompt changed.
 
-Findings page: [`docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md`](../findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md).
+Findings page: `NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md.
 Walk screenshots: `docs/agent/state/new-user-onboarding-tidy-1-2026-12-18/` (`before/` five images
 from main `2246ccc1a`, `after/` nine images from this tree's keeper build `assets/index-B2whkTGK.js`).
 

@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** `origin/main` at `bf15e7007`
 **Live site:** `https://askkim.github.io/A3-5/` serving `assets/index-C_QVaAx8.js` (379,436 B; live
 `build.json` commit `982ac448`, built `2026-12-16T17:33:03.535Z`, `dev: false`)
-**Defects:** MESSY-1, MESSY-4 and MESSY-6 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defects:** MESSY-1, MESSY-4 and MESSY-6 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Earlier local checks:** [`messy-fix-check-2026-12-16.md`](./messy-fix-check-2026-12-16.md) and
 [`messy-1-6-followup-2026-12-16.md`](./messy-1-6-followup-2026-12-16.md)
 

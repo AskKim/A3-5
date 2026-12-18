@@ -13,7 +13,7 @@ I checked the code. The About dialog does not fetch the releases page or the Git
 
 The request is a user-initiated outside link that the keeper asks for by clicking the button. It is not an app update check, so it is not a request the app should hold while the switch is on. The switch notice already names it: *"Outside links, sign-in pages, and shares sent to the app."* (`src/components/development/RuntimeSyncWorkspace.tsx` line 188).
 
-**Outcome: not a fault. No behaviour change and no code change.** The defect rows are updated in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md). `OFFLINE-NET-1` (`GET /settings/`) and `OFFLINE-NET-3` (`GET /sw.js`) stay recorded as before; `OFFLINE-NET-2` stays fixed in `db9aaacf7`.
+**Outcome: not a fault. No behaviour change and no code change.** The defect rows are updated in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md. `OFFLINE-NET-1` (`GET /settings/`) and `OFFLINE-NET-3` (`GET /sw.js`) stay recorded as before; `OFFLINE-NET-2` stays fixed in `db9aaacf7`.
 
 ### Proof
 
@@ -31,7 +31,7 @@ The request is a user-initiated outside link that the keeper asks for by clickin
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defect:** `OFFLINE-NET-4`, recorded in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+- **Defect:** `OFFLINE-NET-4`, recorded in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 - **Decision:** not a fault. `GET https://github.com/AskKim/Pedigree/releases` is opened only by a deliberate click on the About footer button (`src/components/AboutModal.tsx` line 242 -> `handleOpenReleases` lines 56-60 -> bridge `openExternalUrl` or `window.open(..., '_blank', 'noopener,noreferrer')`). `RELEASES_URL` at line 33 is the only releases URL in the code, no `fetch` targets it, and the About dialog made 0 requests on open in walk step 7. The five-path notice names outside links at `src/components/development/RuntimeSyncWorkspace.tsx` line 188.
 - **Code changed:** none. Not a fix, so no red-first test and no source, test, budget, ceiling, gate or notice change.
 - **Files edited:** `docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` (defect rows and outcome), `docs/agent/state/offline-switch-network-log-2026-12-17.md` (outcome pointer), this page, `docs/agent/README.md` and `docs/README.md` (state page row), `docs/agent/team/wire/chats.md` (wire entry via the helper), `docs/agent/team/wire/INDEX.md` (rebuilt by the helper).

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** `freebuff/b6b0894e892c2bb018c61707`
 **Branch:** `freebuff/b6b0894e892c2bb018c61707`
 **Base:** `origin/main` at `eb497beb6`; the branch also carries the landed MESSY-3 and MESSY-4 merges (`d21529d81`) and merged fresh `origin/main` `6cd288c4e` (which carried MESSY-1 and an earlier MESSY-6 landing `93e65e2e6`)
-**Defect:** MESSY-6 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defect:** MESSY-6 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Fix commit:** `f126c708f`
 
 ## PART 1 — FOR HUMANS

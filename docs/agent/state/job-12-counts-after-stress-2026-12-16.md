@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Job 12 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) asked whether every reader agrees after a stress run and
 whether Clear takes only its own rows. The job is done; the full side-by-side table, screen words,
 code reasons, before/after counts and the 20 screenshots are in
-[`docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md`](../findings/COUNTS_AFTER_STRESS_2026-12-16.md)
+`COUNTS_AFTER_STRESS_2026-12-16.md` — retired 2026-12-18; carried by docs/agent/state/job-12-counts-after-stress-2026-12-16.md, docs/agent/state/fix-reports-roster-active-only-2026-12-16.md and decision 2026-12-16-counts-name-what-they-leave-out
 and [`job-12-counts-2026-12-16/`](./job-12-counts-2026-12-16/).
 
 **Build walked:** fresh `origin/main` at `6e5387107` (short `6e538710`), audit build
