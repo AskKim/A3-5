@@ -30,7 +30,6 @@ export const ADMIN_QUICK_ADD_CUSTOM_MAX = 200;
 const ANIMAL_ID_PATTERN = /^qadd-a-[a-z0-9]+-\d+$/;
 const PHOTO_ID_PATTERN = /^qadd-p-[a-z0-9]+-\d+$/;
 const TAG_PREFIX = `${ADMIN_QUICK_ADD_TAG} |`;
-const FALLBACK_STAMP = '2026-01-01T00:00:00.000Z';
 
 export interface AdminQuickAddPhoto {
   readonly id: string;
@@ -51,14 +50,12 @@ export interface BuildAdminQuickAddOptions {
   readonly exampleBreeds?: readonly string[];
   readonly now?: string;
   readonly random?: () => number;
-  readonly batchId?: string;
 }
 
 export interface AdminQuickAddBatch {
   readonly batchId: string;
   readonly animals: Animal[];
   readonly photos: AnimalPhoto[];
-  readonly photosUsed: number;
 }
 
 export interface AdminQuickAddIds {
@@ -66,115 +63,38 @@ export interface AdminQuickAddIds {
   readonly photoIds: string[];
 }
 
-const RABBIT_BREEDS = [
-  'New Zealand',
-  'Mini Rex',
-  'Holland Lop',
-  'Californian',
-  'Flemish Giant',
-  'Dutch',
-  'Rex',
-  'Lionhead',
-  'English Spot',
-  'Polish',
-  'Silver Fox',
-  'Harlequin',
-];
-
-const VARIETIES = [
-  'Red',
-  'White',
-  'Black',
-  'Blue',
-  'Chestnut',
-  'Broken',
-  'Tortoise',
-  'Otter',
-  'Himalayan',
-  'Orange',
-  'Chinchilla',
-  'Cream',
-];
-
-const FIRST_NAMES = [
-  'Clover',
-  'Juniper',
-  'Willow',
-  'Maple',
-  'Hazel',
-  'Ash',
-  'Birch',
-  'Daisy',
-  'Fern',
-  'Pepper',
-  'Sage',
-  'Olive',
-  'Mocha',
-  'Pip',
-  'Thumper',
-  'Cocoa',
-  'Bun Bun',
-  'Luna',
-];
-
-const LAST_NAMES = [
-  'Meadow',
-  'Hopkins',
-  'Burrow',
-  'Whiskers',
-  'Cottontail',
-  'O\'Malley',
-  'Bramble',
-  'Petal',
-];
-
-const BREEDERS = ['Meadowbrook Rabbitry', 'Willow Creek', 'Copper Hill', 'Quiet Pines'];
-const OWNERS = ['A. Keeper', 'J. Rivera', 'S. Lee', 'M. Carter'];
-const GENOTYPES = ['', 'A_ B_ C_ D_ ee ww', 'aa B_ C_ D_ E_ ww', 'A_ bb C_ D_ E_ ww'];
+const list = (text: string): string[] => text.split(',');
+const RABBIT_BREEDS = list(
+  'New Zealand,Mini Rex,Holland Lop,Californian,Flemish Giant,Dutch,Rex,Lionhead'
+);
+const VARIETIES = list('Red,White,Black,Blue,Chestnut,Broken,Tortoise,Himalayan');
+const FIRST_NAMES = list('Clover,Juniper,Willow,Maple,Hazel,Ash,Daisy,Pepper');
+const LAST_NAMES = list('Meadow,Hopkins,Burrow,Whiskers,Cottontail');
 const NOTE_EXTRAS = [
   '',
   'picked up at show',
-  'check ear tag',
-  'friendly doe, good mother',
-  'needs a weight check next week',
-  'long note: kept indoors during the cold snap and moved back to the barn when the weather warmed',
+  'long note: kept indoors in the cold snap then moved back to the barn',
   'name has "quotes" & an apostrophe',
 ];
-
-const STATUS_MIX: readonly AnimalStatus[] = [
-  'Active',
-  'Active',
-  'Active',
-  'Active',
-  'Active',
-  'Active',
-  'Active',
-  'Active',
-  'Junior',
-  'Retired',
-  'Sold',
-  'Deceased',
-  'Archived',
-];
+const STATUS_MIX = list(
+  'Active,Active,Active,Active,Junior,Retired,Sold,Deceased,Archived'
+) as AnimalStatus[];
 
 let batchSequence = 0;
 
 /** Keeps a custom count inside the allowed range and rounds it to a whole number. */
 export function clampAdminQuickAddCount(value: number): number {
-  if (!Number.isFinite(value)) return ADMIN_QUICK_ADD_CUSTOM_MIN;
-  return Math.min(
-    ADMIN_QUICK_ADD_CUSTOM_MAX,
-    Math.max(ADMIN_QUICK_ADD_CUSTOM_MIN, Math.round(value))
-  );
+  return Number.isFinite(value)
+    ? Math.min(ADMIN_QUICK_ADD_CUSTOM_MAX, Math.max(ADMIN_QUICK_ADD_CUSTOM_MIN, Math.round(value)))
+    : ADMIN_QUICK_ADD_CUSTOM_MIN;
 }
 
 /** True only for a rabbit this tool generated: qadd id shape and the quick-add note tag. */
 export function isAdminQuickAddAnimal(row: Pick<Animal, 'id' | 'notes'>): boolean {
+  const notes = row.notes ?? '';
   return (
-    typeof row.id === 'string' &&
     ANIMAL_ID_PATTERN.test(row.id) &&
-    typeof row.notes === 'string' &&
-    (row.notes === ADMIN_QUICK_ADD_TAG || row.notes.startsWith(TAG_PREFIX))
+    (notes === ADMIN_QUICK_ADD_TAG || notes.startsWith(TAG_PREFIX))
   );
 }
 
@@ -182,70 +102,31 @@ export function isAdminQuickAddAnimal(row: Pick<Animal, 'id' | 'notes'>): boolea
 export function isAdminQuickAddPhoto(
   row: Pick<AnimalPhoto, 'id' | 'animalId' | 'caption'>
 ): boolean {
+  const caption = row.caption ?? '';
   return (
-    typeof row.id === 'string' &&
     PHOTO_ID_PATTERN.test(row.id) &&
-    typeof row.animalId === 'string' &&
     ANIMAL_ID_PATTERN.test(row.animalId) &&
-    typeof row.caption === 'string' &&
-    (row.caption === ADMIN_QUICK_ADD_TAG || row.caption.startsWith(TAG_PREFIX))
+    (caption === ADMIN_QUICK_ADD_TAG || caption.startsWith(TAG_PREFIX))
   );
 }
 
 /** Every marked row id in a snapshot. Clear deletes from this list only. */
 export function selectAdminQuickAddIds(snapshot: WorkspaceSnapshot | null): AdminQuickAddIds {
-  if (!snapshot) return { animalIds: [], photoIds: [] };
   return {
-    animalIds: snapshot.animals.filter(isAdminQuickAddAnimal).map((row) => row.id),
-    photoIds: (snapshot.animalPhotos ?? []).filter(isAdminQuickAddPhoto).map((row) => row.id),
-  };
-}
-
-/** A copy of the snapshot with only qadd rows removed; used by tests and pure checks. */
-export function clearAdminQuickAddSnapshot(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
-  return {
-    ...snapshot,
-    animals: snapshot.animals.filter((row) => !isAdminQuickAddAnimal(row)),
-    animalPhotos: (snapshot.animalPhotos ?? []).filter((row) => !isAdminQuickAddPhoto(row)),
+    animalIds: (snapshot?.animals ?? []).filter(isAdminQuickAddAnimal).map((row) => row.id),
+    photoIds: (snapshot?.animalPhotos ?? []).filter(isAdminQuickAddPhoto).map((row) => row.id),
   };
 }
 
 function pick<T>(list: readonly T[], random: () => number): T {
-  const index = Math.min(list.length - 1, Math.floor(random() * list.length));
-  return list[Math.max(0, index)]!;
-}
-
-function isoDateDaysAgo(baseMs: number, daysAgo: number): string {
-  const date = new Date(baseMs - daysAgo * 24 * 60 * 60 * 1000);
-  return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : '';
-}
-
-function estimateDataUrlBytes(dataUrl: string): number {
-  const comma = dataUrl.indexOf(',');
-  const body = comma >= 0 ? dataUrl.slice(comma + 1) : dataUrl;
-  return Math.max(0, Math.floor((body.length * 3) / 4));
-}
-
-function makeBatchId(nowMs: number, random: () => number): string {
-  batchSequence = (batchSequence + 1) % 46656;
-  const stamp = Math.max(0, Math.floor(nowMs)).toString(36);
-  const sequence = batchSequence.toString(36);
-  const token = Math.floor(random() * 0xffffff)
-    .toString(36)
-    .padStart(4, '0');
-  return `${stamp}${sequence}${token}`;
+  return list[Math.min(list.length - 1, Math.floor(random() * list.length))]!;
 }
 
 function uniqueBreeds(exampleBreeds?: readonly string[]): string[] {
-  const seen = new Set<string>();
-  const list: string[] = [];
-  for (const breed of [...(exampleBreeds ?? []), ...RABBIT_BREEDS]) {
-    const clean = breed.trim();
-    if (!clean || seen.has(clean)) continue;
-    seen.add(clean);
-    list.push(clean);
-  }
-  return list.length > 0 ? list : ['Mixed'];
+  const breeds = Array.from(
+    new Set([...(exampleBreeds ?? []), ...RABBIT_BREEDS].map((breed) => breed.trim()).filter(Boolean))
+  );
+  return breeds.length > 0 ? breeds : ['Mixed'];
 }
 
 /**
@@ -256,19 +137,24 @@ export function buildAdminQuickAddBatch(options: BuildAdminQuickAddOptions): Adm
   const random = options.random ?? Math.random;
   const nowIso = options.now ?? new Date().toISOString();
   const nowMs = Date.parse(nowIso);
-  const safeNow = Number.isFinite(nowMs) ? nowMs : Date.parse(FALLBACK_STAMP);
+  const safeNow = Number.isFinite(nowMs) ? nowMs : Date.parse('2026-01-01T00:00:00.000Z');
   const count = clampAdminQuickAddCount(options.count);
-  const batchId = (options.batchId ?? makeBatchId(safeNow, random))
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '') || makeBatchId(safeNow, random);
+  batchSequence = (batchSequence + 1) % 46656;
+  const batchId = `${Math.max(0, Math.floor(safeNow)).toString(36)}${batchSequence.toString(
+    36
+  )}${Math.floor(random() * 0xffffff)
+    .toString(36)
+    .padStart(4, '0')}`;
   const breeds = uniqueBreeds(options.exampleBreeds);
   const pack = options.photos ?? [];
   const animals: Animal[] = [];
   const photos: AnimalPhoto[] = [];
+  const animalPrefix = `${ADMIN_QUICK_ADD_ID_PREFIX}a-${batchId}-`;
+  const photoPrefix = `${ADMIN_QUICK_ADD_ID_PREFIX}p-${batchId}-`;
   let photoCounter = 0;
 
   for (let index = 0; index < count; index += 1) {
-    const id = `${ADMIN_QUICK_ADD_ID_PREFIX}a-${batchId}-${index + 1}`;
+    const id = `${animalPrefix}${index + 1}`;
     const status = pick(STATUS_MIX, random);
     const sex = pick<BiologicalSex>(['Female', 'Male', 'Unknown'], random);
     const first = pick(FIRST_NAMES, random);
@@ -282,41 +168,25 @@ export function buildAdminQuickAddBatch(options: BuildAdminQuickAddOptions): Adm
           : nameRoll < 0.85
             ? `${first} ${last}`
             : `${first} ${last} of ${pick(['Meadow', 'Pine', 'Creek', 'Barn'], random)}`;
-
     const tattooRoll = random();
-    const animalNumber = index + 1;
     const duplicateTattoo = index > 0 && tattooRoll < 0.08 ? animals[index - 1]!.tattoo : '';
     const tattoo =
       duplicateTattoo ||
       (tattooRoll > 0.94
         ? ''
-        : `QA-${Math.floor(random() * 9000 + 1000)}-${String(animalNumber).padStart(2, '0')}`);
-
+        : `QA-${Math.floor(random() * 9000 + 1000)}-${String(index + 1).padStart(2, '0')}`);
     const weightRoll = random();
     const weightGrams =
       weightRoll < 0.06 ? 0 : weightRoll > 0.97 ? 9000 : Math.round(900 + random() * 4200);
-
     const birthRoll = random();
     const birthDateIso =
       birthRoll < 0.07
         ? ''
-        : isoDateDaysAgo(safeNow, Math.floor(20 + random() * 1900));
-
+        : new Date(safeNow - Math.floor(20 + random() * 1900) * 864e5)
+            .toISOString()
+            .slice(0, 10);
     const noteExtra = pick(NOTE_EXTRAS, random);
     const notes = noteExtra ? `${TAG_PREFIX} ${noteExtra}` : `${TAG_PREFIX} `;
-    const createdIso = nowIso;
-    const statusExtras: Partial<Animal> =
-      status === 'Archived'
-        ? { archived: true }
-        : status === 'Sold'
-          ? { soldDateIso: isoDateDaysAgo(safeNow, Math.floor(random() * 120)), buyerName: 'Quick Add Buyer' }
-          : status === 'Deceased'
-            ? {
-                deceasedDateIso: isoDateDaysAgo(safeNow, Math.floor(random() * 200)),
-                deathCause: 'Unknown',
-              }
-            : {};
-
     animals.push({
       id,
       tattoo,
@@ -326,30 +196,31 @@ export function buildAdminQuickAddBatch(options: BuildAdminQuickAddOptions): Adm
       variety: pick(VARIETIES, random),
       sex,
       status,
-      archived: status === 'Archived' ? true : undefined,
       birthDateIso,
       weightGrams,
       genotype: [],
-      genotypeRaw: pick(GENOTYPES, random),
-      registrationNumber: random() < 0.25 ? `REG-${Math.floor(random() * 999999)}` : '',
-      grandChampionNumber: random() < 0.05 ? `GC-${Math.floor(random() * 999)}` : '',
-      legsCount: Math.floor(random() * 5),
-      cageLocation: random() < 0.7 ? `QA-${Math.floor(random() * 12) + 1}` : '',
-      breederName: pick(BREEDERS, random),
-      ownerName: pick(OWNERS, random),
+      genotypeRaw: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: 0,
+      cageLocation: '',
+      breederName: '',
+      ownerName: '',
       sireId: '',
       damId: '',
       notes,
-      ...statusExtras,
-      createdAt: createdIso,
-      updatedAt: createdIso,
+      createdAt: nowIso,
+      updatedAt: nowIso,
     });
 
     if (pack.length > 0 && random() < 0.75) {
       const selected = pick(pack, random);
-      const fullId = `${ADMIN_QUICK_ADD_ID_PREFIX}p-${batchId}-${photoCounter + 1}`;
+      const fullId = `${photoPrefix}${photoCounter + 1}`;
       photoCounter += 1;
-      const bytes = selected.storedBytes ?? selected.originalBytes ?? estimateDataUrlBytes(selected.dataUrl);
+      const bytes =
+        selected.storedBytes ??
+        selected.originalBytes ??
+        Math.floor(selected.dataUrl.length * 0.75);
       photos.push({
         id: fullId,
         species: options.species,
@@ -365,11 +236,11 @@ export function buildAdminQuickAddBatch(options: BuildAdminQuickAddOptions): Adm
         storedBytes: bytes,
         thumbnailDataUrl: selected.thumbnailDataUrl ?? selected.dataUrl,
         dataUrl: selected.dataUrl,
-        createdAt: createdIso,
-        updatedAt: createdIso,
+        createdAt: nowIso,
+        updatedAt: nowIso,
       });
     }
   }
 
-  return { batchId, animals, photos, photosUsed: photos.length };
+  return { batchId, animals, photos };
 }

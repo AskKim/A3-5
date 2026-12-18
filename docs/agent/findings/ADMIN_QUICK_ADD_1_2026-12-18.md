@@ -55,10 +55,9 @@ Storage Stress `stress-` rows are separate. The panel's own Clear action deletes
   `feat/admin-quick-add-1` from `origin/main` `7a35e65e9`, merged with later `origin/main` before
   landing. No claim file was created.
 - **Domain:** `src/domain/adminQuickAdd.ts` exports `ADMIN_QUICK_ADD_TAG`, count presets, custom
-  bounds, `buildAdminQuickAddBatch`, `clampAdminQuickAddCount`, strict per-table predicates,
-  `selectAdminQuickAddIds` and `clearAdminQuickAddSnapshot`. Animal rows require `qadd-a-` ids and a
-  note starting with the tag; photo rows require `qadd-p-` ids, a `qadd-a-` animal id and a caption
-  starting with the tag.
+  bounds, `buildAdminQuickAddBatch`, `clampAdminQuickAddCount`, strict per-table predicates and
+  `selectAdminQuickAddIds`. Animal rows require `qadd-a-` ids and a note starting with the tag;
+  photo rows require `qadd-p-` ids, a `qadd-a-` animal id and a caption starting with the tag.
 - **Ports:** `src/app/ports/adminQuickAddRun.ts` holds `writeAdminQuickAddBatch` (animals first,
   then photos) and `clearAdminQuickAddIds` (photos first, then animals), taking the existing
   `getStorageStressAdapter` shape so no second active-adapter importer is added.
@@ -85,7 +84,7 @@ Storage Stress `stress-` rows are separate. The panel's own Clear action deletes
   (4 failed suites; the hiding suite's keeper-absence assertions and the Clear-only-qadd assertions
   in the render suite failed). After implementation:
   - `src/domain/__tests__/adminQuickAdd.test.ts`: generator counts/fields/tags, random mixing,
-    custom clamp, strict qadd-only selection and Clear snapshot.
+    custom clamp, strict qadd-only selection and snapshot filtering.
   - `src/app/__tests__/adminQuickAddPack.test.ts`: pack parse/validation, cache round trip,
     download/cache fetch, and the real public pack (4 photos, varied dimensions).
   - `src/app/__tests__/adminQuickAddHiding.test.ts`: module hiding, mounted-panel stub declaration,
@@ -98,10 +97,11 @@ Storage Stress `stress-` rows are separate. The panel's own Clear action deletes
   - Updated `src/app/__tests__/storageStressHiding.test.ts` (port importers),
     `src/components/__tests__/adminClusterIcons.test.ts` (new panel in the icon guard) and
     `src/components/__tests__/support/herdStoreStub.ts` (`resetDatabaseConnection`).
-- **Checks:** `npx tsc --noEmit` passed; keeper `npm run build` and `npm run verify:chunks` passed
-  (108 chunks, 630 static edges, boot 25 chunks / 1213 KiB, precache 129 entries / 4570 KiB);
-  deploy-like dev preview (`GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx vite build
-  --base /A3-5/` then `verify-chunk-graph.ts`) passed (115 chunks, 674 static edges, precache 136
-  entries / 4939 KiB, boot 25 chunks / 1216 KiB); `verify:hidden-omission`,
+- **Checks:** `npx tsc --noEmit` passed; 11 focused files / 81 tests passed; keeper `npm run
+  build` and `npm run verify:chunks` passed (108 chunks, 630 static edges, boot 25 chunks / 1213 KiB,
+  precache 129 entries / 4574 KiB); deploy-like dev preview
+  (`GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx vite build --base /A3-5/` then
+  `verify-chunk-graph.ts`) passed (115 chunks, 674 static edges, precache 136 entries / 4939 KiB,
+  boot 25 chunks / 1216 KiB); `verify:hidden-omission`, `verify:hidden-boot`,
   `verify:module-hidability`, `verify:active-adapter`, `verify:gates`, `audit:docs -- --check` and
   `verify:landing-tree` results are recorded in the state page.

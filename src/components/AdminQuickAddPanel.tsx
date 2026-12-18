@@ -12,7 +12,7 @@
  * parent to refresh the snapshot after a direct batch write or clear.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ADMIN_QUICK_ADD_COUNT_PRESETS,
   ADMIN_QUICK_ADD_CUSTOM_MAX,
@@ -48,12 +48,9 @@ export interface AdminQuickAddPanelProps {
   readonly random?: () => number;
 }
 
-const BUTTON_CLASS =
-  'min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center justify-center gap-1.5';
-
-function errorLine(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
-}
+const BUTTON_CLASS = 'min-h-[38px] rounded-lg border px-3 py-1.5 text-xs font-semibold';
+const CUSTOM_BUTTON_CLASS =
+  'min-h-[38px] rounded-lg bg-[var(--workspace-sage)] px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-55';
 
 export function AdminQuickAddPanel({
   speciesProfile,
@@ -68,74 +65,52 @@ export function AdminQuickAddPanel({
   const [selectedPreset, setSelectedPreset] = useState<number | null>(10);
   const [customCount, setCustomCount] = useState('');
   const [busy, setBusy] = useState(false);
-  const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [packPhotos, setPackPhotos] = useState<AdminQuickAddPhoto[]>([]);
   const [packLoading, setPackLoading] = useState(true);
-  const [generatedAnimalIds, setGeneratedAnimalIds] = useState<string[]>([]);
-  const [generatedPhotoIds, setGeneratedPhotoIds] = useState<string[]>([]);
-  const [clearedAnimalIds, setClearedAnimalIds] = useState<string[]>([]);
-  const [clearedPhotoIds, setClearedPhotoIds] = useState<string[]>([]);
-  const mountedRef = useRef(true);
+  const [added, setAdded] = useState<{ a: string[]; p: string[] }>({ a: [], p: [] });
+  const [cleared, setCleared] = useState<{ a: string[]; p: string[] }>({ a: [], p: [] });
 
   useEffect(() => {
-    mountedRef.current = true;
     let active = true;
-    void loadPack()
-      .then((loaded) => {
-        if (!active) return;
+    void loadPack().then((loaded) => {
+      if (active) {
         setPackPhotos(loaded.photos);
-      })
-      .catch(() => {
-        if (active) setPackPhotos([]);
-      })
-      .finally(() => {
-        if (active) setPackLoading(false);
-      });
+        setPackLoading(false);
+      }
+    });
     return () => {
       active = false;
-      mountedRef.current = false;
     };
   }, [loadPack]);
 
-  const count =
-    selectedPreset ?? clampAdminQuickAddCount(Number.parseInt(customCount, 10) || 1);
+  const custom = Number(customCount);
   const customInRange =
     selectedPreset !== null ||
-    (Number.isInteger(Number(customCount)) &&
-      Number(customCount) >= ADMIN_QUICK_ADD_CUSTOM_MIN &&
-      Number(customCount) <= ADMIN_QUICK_ADD_CUSTOM_MAX);
-
-  const selectedIds = useMemo(() => {
-    const base = selectAdminQuickAddIds(snapshot);
-    const clearedAnimals = new Set(clearedAnimalIds);
-    const clearedPhotos = new Set(clearedPhotoIds);
-    return {
-      animalIds: Array.from(new Set([...base.animalIds, ...generatedAnimalIds])).filter(
-        (id) => !clearedAnimals.has(id)
-      ),
-      photoIds: Array.from(new Set([...base.photoIds, ...generatedPhotoIds])).filter(
-        (id) => !clearedPhotos.has(id)
-      ),
-    };
-  }, [snapshot, generatedAnimalIds, generatedPhotoIds, clearedAnimalIds, clearedPhotoIds]);
-
-  const clearableCount = selectedIds.animalIds.length + selectedIds.photoIds.length;
+    (Number.isInteger(custom) &&
+      custom >= ADMIN_QUICK_ADD_CUSTOM_MIN &&
+      custom <= ADMIN_QUICK_ADD_CUSTOM_MAX);
+  const count = selectedPreset ?? clampAdminQuickAddCount(custom || 1);
+  const baseIds = selectAdminQuickAddIds(snapshot);
+  const animalIds = [...new Set([...baseIds.animalIds, ...added.a])].filter(
+    (id) => !cleared.a.includes(id)
+  );
+  const photoIds = [...new Set([...baseIds.photoIds, ...added.p])].filter(
+    (id) => !cleared.p.includes(id)
+  );
+  const clearableCount = animalIds.length + photoIds.length;
   const resolveAdapter = (): AdminQuickAddWriteAdapter | null =>
     adapter === undefined ? getStorageStressAdapter() : adapter;
 
   const handleAdd = async () => {
     setError(null);
-    setStatus(null);
     if (!customInRange) {
-      setError(
-        `Enter ${ADMIN_QUICK_ADD_CUSTOM_MIN}–${ADMIN_QUICK_ADD_CUSTOM_MAX}.`
-      );
+      setError(`Enter ${ADMIN_QUICK_ADD_CUSTOM_MIN}–${ADMIN_QUICK_ADD_CUSTOM_MAX}.`);
       return;
     }
     const writeAdapter = resolveAdapter();
     if (!writeAdapter) {
-      setError('Local database is not ready. Try again.');
+      setError('Database not ready.');
       return;
     }
     setBusy(true);
@@ -148,70 +123,42 @@ export function AdminQuickAddPanel({
         now: new Date(now()).toISOString(),
         random,
       });
-      const written = await writeAdminQuickAddBatch(writeAdapter, batch);
-      if (!mountedRef.current) return;
-      setGeneratedAnimalIds((prev) => [...prev, ...batch.animals.map((animal) => animal.id)]);
-      setGeneratedPhotoIds((prev) => [...prev, ...batch.photos.map((photo) => photo.id)]);
-      setClearedAnimalIds((prev) =>
-        prev.filter((id) => !batch.animals.some((animal) => animal.id === id))
-      );
-      setClearedPhotoIds((prev) =>
-        prev.filter((id) => !batch.photos.some((photo) => photo.id === id))
-      );
+      await writeAdminQuickAddBatch(writeAdapter, batch);
+      setAdded((prev) => ({
+        a: [...prev.a, ...batch.animals.map((row) => row.id)],
+        p: [...prev.p, ...batch.photos.map((row) => row.id)],
+      }));
       await onRefreshWorkspace?.();
-      if (!mountedRef.current) return;
-      setStatus(
-        `Added ${written.animals} quick-add rabbit${written.animals === 1 ? '' : 's'}${
-          written.photos > 0
-            ? ` with ${written.photos} photo${written.photos === 1 ? '' : 's'}`
-            : ' (text only)'
-        }. Tagged ${ADMIN_QUICK_ADD_TAG}.`
-      );
     } catch (err) {
       // Shown in the panel alert; the workspace refresh and other rows stay untouched.
-      if (mountedRef.current) {
-        setError(errorLine(err, 'Could not add quick-add rabbits.'));
-      }
+      setError(err instanceof Error && err.message ? err.message : 'Could not add.');
     } finally {
-      if (mountedRef.current) setBusy(false);
+      setBusy(false);
     }
   };
 
   const handleClear = async () => {
     setError(null);
-    setStatus(null);
-    if (selectedIds.animalIds.length === 0 && selectedIds.photoIds.length === 0) return;
+    if (clearableCount === 0) return;
     const writeAdapter = resolveAdapter();
     if (!writeAdapter) {
-      setError('Local database is not ready. Try again.');
+      setError('Database not ready.');
       return;
     }
     setBusy(true);
-    const ids = {
-      animalIds: [...selectedIds.animalIds],
-      photoIds: [...selectedIds.photoIds],
-    };
+    const ids = { animalIds, photoIds };
     try {
-      const removed = await clearAdminQuickAddIds(writeAdapter, ids);
-      if (!mountedRef.current) return;
-      setClearedAnimalIds((prev) => [...new Set([...prev, ...ids.animalIds])]);
-      setClearedPhotoIds((prev) => [...new Set([...prev, ...ids.photoIds])]);
-      setGeneratedAnimalIds((prev) => prev.filter((id) => !ids.animalIds.includes(id)));
-      setGeneratedPhotoIds((prev) => prev.filter((id) => !ids.photoIds.includes(id)));
+      await clearAdminQuickAddIds(writeAdapter, ids);
+      setCleared((prev) => ({
+        a: [...prev.a, ...animalIds],
+        p: [...prev.p, ...photoIds],
+      }));
       await onRefreshWorkspace?.();
-      if (!mountedRef.current) return;
-      setStatus(
-        `Cleared ${removed.animals} quick-add rabbit${removed.animals === 1 ? '' : 's'} and ${
-          removed.photos
-        } photo${removed.photos === 1 ? '' : 's'}. Other records untouched.`
-      );
     } catch (err) {
       // Shown in the panel alert; only the confirmed qadd ids were attempted.
-      if (mountedRef.current) {
-        setError(errorLine(err, 'Clear stopped before finishing.'));
-      }
+      setError(err instanceof Error && err.message ? err.message : 'Clear stopped.');
     } finally {
-      if (mountedRef.current) setBusy(false);
+      setBusy(false);
     }
   };
 
@@ -221,7 +168,7 @@ export function AdminQuickAddPanel({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`${BUTTON_CLASS} whitespace-nowrap`}
+        className={BUTTON_CLASS}
       >
         Admin Quick Add
       </button>
@@ -229,16 +176,14 @@ export function AdminQuickAddPanel({
         <div
           role="region"
           aria-label="Admin Quick Add panel"
-          className="order-last basis-full w-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2 text-xs"
+          className="order-last basis-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
         >
-          <p className="leading-relaxed text-[var(--workspace-muted)]">
-            Adds random test rabbits to {speciesProfile.name}. Each gets a{' '}
-            <code className="font-mono">qadd-</code> id and the{' '}
-            <code className="font-mono">{ADMIN_QUICK_ADD_TAG}</code> tag. Clear removes only those;
-            sample, stress and keeper rows stay.
+          <p className="text-[var(--workspace-muted)]">
+            Random test rabbits for {speciesProfile.name}: qadd- ids, {ADMIN_QUICK_ADD_TAG} tag;
+            Clear removes only those.
           </p>
           <div className="flex flex-wrap items-end gap-2">
-            <span className="font-semibold text-[var(--workspace-ink)]">Count:</span>
+            <span className="font-semibold">Count:</span>
             {ADMIN_QUICK_ADD_COUNT_PRESETS.map((preset) => (
               <button
                 key={preset}
@@ -249,10 +194,10 @@ export function AdminQuickAddPanel({
                   setCustomCount('');
                   setError(null);
                 }}
-                className={`min-h-[34px] min-w-[38px] px-2.5 rounded-lg border text-xs font-semibold ${
+                className={`min-h-[34px] min-w-[38px] rounded-lg border px-2.5 text-xs font-semibold ${
                   selectedPreset === preset
-                    ? 'border-[var(--workspace-sage)] bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]'
+                    ? 'bg-[var(--workspace-sage)] text-white'
+                    : 'bg-[var(--workspace-surface)]'
                 }`}
               >
                 {preset}
@@ -272,23 +217,23 @@ export function AdminQuickAddPanel({
                   setError(null);
                 }}
                 aria-label="Custom rabbit count"
-                className="w-20 min-h-[34px] px-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] font-mono tabular-nums"
+                className="w-20 min-h-[34px] rounded-lg border bg-[var(--workspace-surface)] px-2 font-mono"
               />
             </label>
           </div>
-          <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]" role="note">
+          <p className="text-[var(--workspace-muted)]" role="note">
             {packLoading
               ? 'Checking photo pack…'
               : packPhotos.length > 0
                 ? `Photo pack: ${packPhotos.length} cached.`
-                : 'No cached pack — text-only still works. Download on Admin → Installer builds.'}
+                : 'No cached pack — text-only works. Download on Admin → Installer builds.'}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={busy || !customInRange}
               onClick={() => void handleAdd()}
-              className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-55"
+              className={CUSTOM_BUTTON_CLASS}
             >
               {busy ? 'Working…' : `Add ${count} quick-add rabbits`}
             </button>
@@ -301,13 +246,8 @@ export function AdminQuickAddPanel({
               Clear quick-add rabbits ({clearableCount})
             </button>
           </div>
-          {status ? (
-            <p role="status" className="leading-relaxed text-[var(--workspace-ink)]">
-              {status}
-            </p>
-          ) : null}
           {error ? (
-            <p role="alert" className="leading-relaxed text-[var(--workspace-danger)]">
+            <p role="alert" className="text-[var(--workspace-danger)]">
               {error}
             </p>
           ) : null}

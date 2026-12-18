@@ -33,48 +33,44 @@ export interface AdminQuickAddPackLoad {
   readonly source: 'cache' | 'none';
 }
 
+const IMAGE_DATA_URL = /^data:image\/[a-z0-9.+-]+;base64,/i;
+
 export function adminQuickAddPackUrl(baseUrl = '/'): string {
-  const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
-  return `${base}${ADMIN_QUICK_ADD_PACK_FILENAME}`;
+  return (baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`) + ADMIN_QUICK_ADD_PACK_FILENAME;
 }
 
-function isFinitePositive(value: unknown): value is number {
+function isPositive(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
 function parsePhoto(raw: unknown): AdminQuickAddPhoto | null {
   if (!raw || typeof raw !== 'object') return null;
   const row = raw as Record<string, unknown>;
-  if (typeof row.id !== 'string' || !row.id.trim()) return null;
-  if (typeof row.fileName !== 'string' || !row.fileName.trim()) return null;
-  if (typeof row.mimeType !== 'string' || !row.mimeType.startsWith('image/')) return null;
-  if (!isFinitePositive(row.width) || !isFinitePositive(row.height)) return null;
-  if (typeof row.dataUrl !== 'string' || !/^data:image\/[a-z0-9.+-]+;base64,/i.test(row.dataUrl)) {
+  if (
+    typeof row.id !== 'string' ||
+    !row.id.trim() ||
+    typeof row.fileName !== 'string' ||
+    !row.fileName.trim() ||
+    typeof row.mimeType !== 'string' ||
+    !row.mimeType.startsWith('image/') ||
+    !isPositive(row.width) ||
+    !isPositive(row.height) ||
+    typeof row.dataUrl !== 'string' ||
+    !IMAGE_DATA_URL.test(row.dataUrl)
+  ) {
     return null;
   }
-  const dataUrl = row.dataUrl;
-  const thumbnailDataUrl =
-    typeof row.thumbnailDataUrl === 'string' &&
-    /^data:image\/[a-z0-9.+-]+;base64,/i.test(row.thumbnailDataUrl)
-      ? row.thumbnailDataUrl
-      : dataUrl;
-  const bytes = Math.max(0, Math.floor(((dataUrl.split(',')[1] ?? '').length * 3) / 4));
   return {
     id: row.id.trim(),
     fileName: row.fileName.trim(),
     mimeType: row.mimeType,
     width: row.width,
     height: row.height,
-    originalBytes:
-      typeof row.originalBytes === 'number' && Number.isFinite(row.originalBytes)
-        ? row.originalBytes
-        : bytes,
-    storedBytes:
-      typeof row.storedBytes === 'number' && Number.isFinite(row.storedBytes)
-        ? row.storedBytes
-        : bytes,
-    thumbnailDataUrl,
-    dataUrl,
+    thumbnailDataUrl:
+      typeof row.thumbnailDataUrl === 'string' && IMAGE_DATA_URL.test(row.thumbnailDataUrl)
+        ? row.thumbnailDataUrl
+        : row.dataUrl,
+    dataUrl: row.dataUrl,
   };
 }
 
@@ -84,33 +80,19 @@ export function parseAdminQuickAddPack(raw: unknown): AdminQuickAddPack | null {
   const source = raw as { version?: unknown; photos?: unknown };
   if (source.version !== 1 || !Array.isArray(source.photos)) return null;
   const photos: AdminQuickAddPhoto[] = [];
-  const seenIds = new Set<string>();
   for (const entry of source.photos) {
     const photo = parsePhoto(entry);
-    if (!photo || seenIds.has(photo.id)) return null;
-    seenIds.add(photo.id);
+    if (!photo) return null;
     photos.push(photo);
   }
-  if (photos.length === 0) return null;
-  return { version: 1, photos };
-}
-
-function getBrowserCache(): Promise<QuickAddPackCache> | null {
-  if (typeof caches === 'undefined' || !caches || typeof caches.open !== 'function') return null;
-  try {
-    return caches.open(ADMIN_QUICK_ADD_PACK_CACHE_NAME) as unknown as Promise<QuickAddPackCache>;
-  } catch {
-    // Some private WebViews refuse Cache API access; text-only generation still works.
-    return null;
-  }
+  return photos.length > 0 ? { version: 1, photos } : null;
 }
 
 async function resolveCache(cache?: QuickAddPackCache | null): Promise<QuickAddPackCache | null> {
   if (cache !== undefined) return cache;
-  const opened = getBrowserCache();
-  if (!opened) return null;
+  if (typeof caches === 'undefined' || typeof caches.open !== 'function') return null;
   try {
-    return await opened;
+    return (await caches.open(ADMIN_QUICK_ADD_PACK_CACHE_NAME)) as unknown as QuickAddPackCache;
   } catch {
     // Cache API may be blocked in private WebViews; absence is the answer.
     return null;
@@ -125,8 +107,7 @@ export async function readCachedAdminQuickAddPack(
   if (!resolved) return null;
   try {
     const response = await resolved.match(ADMIN_QUICK_ADD_PACK_CACHE_KEY);
-    if (!response) return null;
-    return parseAdminQuickAddPack(await response.json());
+    return response ? parseAdminQuickAddPack(await response.json()) : null;
   } catch {
     // Missing or unreadable cache means text-only generation until a pack is downloaded.
     return null;
@@ -189,6 +170,5 @@ export async function fetchAndCacheAdminQuickAddPack(options?: {
     return null;
   }
   const cached = await cacheAdminQuickAddPackText(text, options?.cache);
-  if (!cached || cached.photos.length === 0) return null;
-  return { photos: cached.photos, text };
+  return cached && cached.photos.length > 0 ? { photos: cached.photos, text } : null;
 }

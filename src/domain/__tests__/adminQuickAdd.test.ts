@@ -15,7 +15,6 @@ import {
   ADMIN_QUICK_ADD_TAG,
   buildAdminQuickAddBatch,
   clampAdminQuickAddCount,
-  clearAdminQuickAddSnapshot,
   isAdminQuickAddAnimal,
   isAdminQuickAddPhoto,
   selectAdminQuickAddIds,
@@ -202,14 +201,19 @@ describe('admin quick-add ownership and clear', () => {
       photoIds: [qaddPhoto.id],
     });
 
-    const cleared = clearAdminQuickAddSnapshot(snapshot);
-    expect(cleared.animals.map((animal) => animal.id)).toEqual([
+    const clearedAnimals = snapshot.animals.filter(
+      (animal) => !isAdminQuickAddAnimal(animal)
+    );
+    const clearedPhotos = (snapshot.animalPhotos ?? []).filter(
+      (photo) => !isAdminQuickAddPhoto(photo)
+    );
+    expect(clearedAnimals.map((animal) => animal.id)).toEqual([
       fakeIdOnly.id,
       tagOnly.id,
       sample.id,
       stress.id,
       keeper.id,
     ]);
-    expect(cleared.animalPhotos?.map((photo) => photo.id)).toEqual([keeperPhoto.id]);
+    expect(clearedPhotos.map((photo) => photo.id)).toEqual([keeperPhoto.id]);
   });
 });

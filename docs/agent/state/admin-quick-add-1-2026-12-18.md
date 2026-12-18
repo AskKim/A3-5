@@ -41,7 +41,7 @@ after one download. Without the pack, quick add still creates text-only rabbits.
   path existed; both pass after implementation. Focused suites, `tsc --noEmit`, `verify:gates`,
   `verify:chunks`, `verify:hidden-omission`, `verify:module-hidability`, `verify:active-adapter`,
   `audit:docs -- --check` and `verify:landing-tree` are recorded below after the final run.
-- **Budgets unchanged:** keeper 108 chunks / 630 static edges / 129 precache entries / 4570 KiB /
+- **Budgets unchanged:** keeper 108 chunks / 630 static edges / 129 precache entries / 4574 KiB /
   boot 25 chunks / 1213 KiB; deploy-like dev preview 115 chunks / 674 static edges / 136 precache
   entries / 4939 KiB / boot 25 chunks / 1216 KiB. `scripts/chunk-budget.json`, gates, boot ceilings,
   master prompt and live repo were not touched.
@@ -52,12 +52,13 @@ after one download. Without the pack, quick add still creates text-only rabbits.
 
 - `npx tsc --noEmit` — PASS.
 - Focused suites (`adminQuickAdd*`, hiding, icons, store props, installer page/pack, AnimalEditorModal,
-  HerdOverlays) — PASS (details in findings page; re-run recorded on landing).
+  HerdOverlays) — PASS, 11 files / 81 tests.
 - Keeper `npm run build` + `npm run verify:chunks` — PASS (108 chunks, 630 static edges, boot
-  25 chunks / 1213 KiB, precache 129 entries / 4570 KiB).
+  25 chunks / 1213 KiB, precache 129 entries / 4574 KiB).
 - Dev preview build (`--base /A3-5/`) + `verify:chunk-graph.ts` — PASS (115 chunks, 674 static
   edges, precache 136 entries / 4939 KiB, boot 25 chunks / 1216 KiB).
 - `npm run verify:hidden-omission` — PASS.
+- `npm run verify:hidden-boot` — PASS.
 - `npm run verify:module-hidability` — PASS.
 - `npm run verify:active-adapter` — PASS.
 - `npm run verify:gates` — PASS.

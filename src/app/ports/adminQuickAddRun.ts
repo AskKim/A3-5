@@ -22,39 +22,25 @@ export interface AdminQuickAddWriteAdapter {
   deleteAnimalPhoto?(id: string): Promise<void>;
 }
 
-export interface AdminQuickAddWriteCounts {
-  readonly animals: number;
-  readonly photos: number;
-}
-
 /** Writes one generated batch: cheap animal rows first, then photos. */
 export async function writeAdminQuickAddBatch(
   adapter: AdminQuickAddWriteAdapter,
   batch: Pick<AdminQuickAddBatch, 'animals' | 'photos'>
-): Promise<AdminQuickAddWriteCounts> {
-  if (batch.animals.length > 0) {
-    await adapter.saveAnimalsBatch([...batch.animals]);
-  }
-  if (batch.photos.length > 0) {
-    await adapter.saveAnimalPhotosBatch([...batch.photos]);
-  }
-  return { animals: batch.animals.length, photos: batch.photos.length };
+): Promise<void> {
+  if (batch.animals.length > 0) await adapter.saveAnimalsBatch(batch.animals);
+  if (batch.photos.length > 0) await adapter.saveAnimalPhotosBatch(batch.photos);
 }
 
 /** Removes only the supplied qadd row ids: photos first, then animals. */
 export async function clearAdminQuickAddIds(
   adapter: AdminQuickAddWriteAdapter,
   ids: AdminQuickAddIds
-): Promise<AdminQuickAddWriteCounts> {
+): Promise<void> {
   if (ids.photoIds.length > 0) {
-    if (adapter.deleteAnimalPhotosBatch) {
-      await adapter.deleteAnimalPhotosBatch([...ids.photoIds]);
-    } else if (adapter.deleteAnimalPhoto) {
+    if (adapter.deleteAnimalPhotosBatch) await adapter.deleteAnimalPhotosBatch(ids.photoIds);
+    else if (adapter.deleteAnimalPhoto) {
       for (const id of ids.photoIds) await adapter.deleteAnimalPhoto(id);
     }
   }
-  if (ids.animalIds.length > 0) {
-    await adapter.deleteAnimalsBatch([...ids.animalIds]);
-  }
-  return { animals: ids.animalIds.length, photos: ids.photoIds.length };
+  if (ids.animalIds.length > 0) await adapter.deleteAnimalsBatch(ids.animalIds);
 }
