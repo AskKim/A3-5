@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: State page docs/agent/state/tap-and-contrast-phone-2026-12-18.md on main; lands through a queue branch and Merge Train.
 - Do not repeat: No gate, ceiling, budget, prompt or source change; Kim need not recheck the measurement here, and the next job is the fix for the 68 tap targets and the selected-card Doe pair.
 - Chat: freebuff/4dff84c7975d06dfeff0bebe
+### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
+- Ref: New findings page TIMINGS_FRESH_EYES_2026-12-18.md with README rows in docs/agent/README.md and docs/README.md; TIMINGS.md, scripts and workflows were not edited.
+- Do not repeat: Nothing; noted stale LANDING.md:178 30-minute cron wording left untouched because this read is read-only.
+- Chat: freebuff-timings-fresh-eyes-2
+### 2026-12-18 16:44 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main c6f81b037: 3 breaks (false no-code-edited claim and missing src/app/adminPlanRunSummary.ts openSteps 13 to 29 in Files touched; 22 wrong or partial second-pass page line refs; out-of-range exporter-labels-match-files.md:75-84); findings page docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md, README rows and this wire entry added.
+- Ref: 28 KEEP files, 16 plan rows/ids/counts, verdicts, suggested wording, README rows and landing commit cd9e6e019 (merge ba4b06630) checked; state page, findings, plans, code and register not edited.
+- Do not repeat: Nothing; the 3 breaks stay open in the read-only state page.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
@@ -119,6 +131,13 @@ marker, newest first.
 - Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
 - Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
 - Chat: chat 807b019b
+### 2026-12-18 16:30 CST — chats (chat: GUIDANCE-PAGES-WIRED-2026-12-18)
+
+- Did: Wired the two AskKim/buffy guidance pages into the new-assistant reading path: pointers in docs/agent/rules/START_FAST.md, docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order and how-we-work-together, docs/agent/rules/AGENT_READING_MAP.md section 1 and section 4, updated README rows and added docs/agent/state/new-guidance-pages-wired-2026-12-18.md; pointers only, no copied guidance.
+- Ref: State page docs/agent/state/new-guidance-pages-wired-2026-12-18.md; docs only, no code, gate, ceiling, budget, prompt or live repo change.
+- Do not repeat: None; lands through the Merge Train.
+- Chat: GUIDANCE-PAGES-WIRED-2026-12-18
+
 ### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
 
 - Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.

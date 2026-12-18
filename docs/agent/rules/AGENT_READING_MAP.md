@@ -11,7 +11,7 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-15
+**Last-Edited:** 2026-12-18
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
@@ -30,6 +30,8 @@ here replaces the rules it points at — it says which rule lives where, and wha
 1. `AGENTS.md` — canonical rules: layers, token discipline, status lines, landing. Loaded automatically by Codex, Freebuff and Antigravity.
 2. `prompts/master_system_prompt.md` — binding on every platform: output protocol, execution and token rules, coding invariants.
 3. `GEMINI.md` — the Gemini delta: a pointer to `WORK_ORDER_PROTOCOL.md` plus the Gemini-only notes. A Freebuff session adds `FREEBUFF.md`, which `AGENTS.md` §1 points to.
+
+Also required are the two guidance pages in `AskKim/buffy`: `agent/work-chat-guidance.md` for how the team briefs and manages the A3-5 work chats, and `agent/chat-with-buffy-guidance.md` for how Bea, Bo and Casey talk with Kim in the Buffy chat.
 
 Run `npm run rules:load` once per session. It loads all three, prints the reply protocol they require,
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
@@ -98,6 +100,8 @@ bundle.
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in `AskKim/buffy` `agent/RECAP_TEMPLATE.md` |
 | No standing order: what an idle agent does | `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — the job shapes with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
+| A3-5 work chats: briefs, round forms, replies, keeping chats full | `AskKim/buffy` `agent/work-chat-guidance.md` |
+| Talking with Kim in the Buffy chat | `AskKim/buffy` `agent/chat-with-buffy-guidance.md` |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
