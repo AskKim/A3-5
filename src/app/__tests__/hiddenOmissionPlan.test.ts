@@ -168,6 +168,13 @@ describe('hidden module stubs', () => {
         modulePath: 'src/components/AdminHeaderButton',
         exportName: 'AdminHeaderButton',
       },
+      // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns
+      // it, so hiding admin stubs its panel too.
+      {
+        moduleId: 'admin',
+        modulePath: 'src/components/AdminQuickAddPanel',
+        exportName: 'AdminQuickAddPanel',
+      },
     ]);
   });
 
@@ -196,6 +203,7 @@ describe('hidden module stubs', () => {
       // The header Admin button is a door on the shell, so the keeper build stubs it out of the
       // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
       'AdminHeaderButton',
+      'AdminQuickAddPanel',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',
