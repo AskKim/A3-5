@@ -313,6 +313,19 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/hooks/workspaceStore/useStartupHydration.ts` | 549 and 556-558, the `typeof window === 'undefined'` arms for `window.location.search` and `window.location.pathname` | The hook mounts inside React in a browser or jsdom, where `window` always exists; removing it would remove the DOM that `renderHook` needs, so the no-window arm is unreachable and the app never runs this effect without a window. |
 | `src/hooks/workspaceStore/useStartupHydration.ts` | 574, the final `?? null` in `(pathHintName ?? deepTarget.route?.trim() ?? null)` | `parseAppDeepLinkParams` always returns `route` as a string (empty when absent), so `deepTarget.route?.trim()` is never nullish; the final null fallback is defensive only. |
 
+##### Residual arms in row M4 C5 (2026-12-18)
+
+Found by row M4 C5 of `workorder-coverage-repo-sweep-3` (`hubImportsPanel.states.render.test.tsx`).
+The file measures 100% statements, functions and lines with no dark statement; these three branch
+arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/hub/HubImportsPanel.tsx` | 293, the `pending.mode \|\| 'replace'` fallback on a large archive restore | The only caller that sets `kind: 'archive'` passes the mode it was called with (`useHubBackupActions.ts:517`), which is always `'merge'` or `'replace'`, so the fallback cannot fire for an archive warning. |
+| `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
+| `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
+
+
 | `src/components/LostAndFoundPage.tsx` | 227-228, `demoWipedContext` | The helper is defined but has no caller anywhere in `src/`; the page's demo union covers only `structured-data`, `offline` and `storage-stress`. It is an uncalled helper left in place, not deleted for a number (M4 C2, 2026-12-18). |
 | `src/components/LostAndFoundPage.tsx` | 240, `noopAsync` | The helper has no caller anywhere in `src/`; no demo passes it to the wiped-storage dialog any more (M4 C2, 2026-12-18). |
 | `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
