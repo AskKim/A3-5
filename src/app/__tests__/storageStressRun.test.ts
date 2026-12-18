@@ -14,7 +14,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Animal, AnimalPhoto, BreedingRecord, SpeciesProfile } from '../../domain/models';
 import { buildStorageStressDataset, storageStressGrowthBatches } from '../../domain/storageStress';
-import { removeStressRun, writeStressRun } from '../storageStressRun';
+import { removeStressRun, stressRowSetWritten, writeStressRun } from '../storageStressRun';
 
 function row(id: string) {
   return { id } as Animal;
@@ -107,6 +107,40 @@ describe('writeStressRun', () => {
     const written = await writeStressRun(adapter, dataset);
     expect(written).toBe(1);
     expect(calls).toEqual(['species:stress-species']);
+  });
+});
+
+describe('stressRowSetWritten', () => {
+  it('keeps only the tables whose write finished when a later table fails', () => {
+    const dataset = fakeDataset();
+    // Profile only (1): a refused animal write leaves no animals, litters or photos.
+    expect(stressRowSetWritten(dataset, 1)).toEqual({
+      speciesProfile: dataset.speciesProfile,
+      animals: [],
+      breedings: [],
+      photos: [],
+    });
+    // Profile + animals (3): a refused litter write keeps the animals, not the litter or photo.
+    expect(stressRowSetWritten(dataset, 3)).toEqual({
+      speciesProfile: dataset.speciesProfile,
+      animals: dataset.animals,
+      breedings: [],
+      photos: [],
+    });
+    // Profile + animals + litters (4): a refused photo write keeps those tables and no photo.
+    expect(stressRowSetWritten(dataset, 4)).toEqual({
+      speciesProfile: dataset.speciesProfile,
+      animals: dataset.animals,
+      breedings: dataset.breedings,
+      photos: [],
+    });
+    expect(stressRowSetWritten(dataset, 0)).toBeNull();
+    expect(stressRowSetWritten(dataset, 5)).toEqual({
+      speciesProfile: dataset.speciesProfile,
+      animals: dataset.animals,
+      breedings: dataset.breedings,
+      photos: dataset.photos,
+    });
   });
 });
 

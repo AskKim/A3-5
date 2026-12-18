@@ -286,7 +286,7 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
     // address to its canonical path after boot, so one screen never has two indexable bodies.
     const offline = await isManualOffline();
     const useCache = offline || !freshReload;
-    const cached = useCache ? await caches.match(shell, { ignoreSearch: true }) : undefined;
+    let cached = useCache ? await caches.match(shell, { ignoreSearch: true }) : undefined;
     // IMP-618: ask the origin FIRST, and keep the precache for a dead network. While Manual Offline
     // Mode is on the origin is not asked at all: the cached shell answers the navigation.
     if (!offline) {
@@ -297,13 +297,18 @@ async function respondToNavigation({ request, url }: { request: Request; url: UR
       } catch {
         // Offline or the request failed: fall through to the copies this device already holds.
       }
+      // NETWORK-GAIN-LOSS-1-H: a `?fresh=` reload after an update can arrive while the network is
+      // dead. Once the origin fetch fails, keep the already-installed shell instead of the 404 page.
+      if (freshReload && !cached) {
+        cached = await caches.match(shell, { ignoreSearch: true });
+      }
     }
     if (cached) return cached;
     // Served but not precached: the twelve prerendered screen pages are for crawlers, and a
     // crawler is online, so they are left out of the install set to save ~229 KiB (vite.config.ts).
     // An offline cold open of a screen therefore answers with the precached landing shell, and the
     // app resolves the route from the path; an unknown path still gets the 404 document below.
-    const landingShell = useCache
+    const landingShell = useCache || freshReload
       ? await caches.match(new URL('index.html', scopeUrl()).toString(), { ignoreSearch: true })
       : undefined;
     if (landingShell) return landingShell;

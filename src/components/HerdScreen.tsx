@@ -38,7 +38,9 @@ import {
   animalInHerdScope,
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
+  countHerdNoBreedAnimals,
   filterAndSortHerdAnimals,
+  HERD_NO_BREED_FILTER,
   listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from './herd/herdSelectors';
@@ -90,19 +92,18 @@ import {
   CareLog,
   CareLogType,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   countSpeciesTestingRecords,
   isSampleRecordAnimal,
   isSampleTestingId,
   collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
-  parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
 } from '../domain/models';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
@@ -809,13 +810,21 @@ export function HerdScreen({
     [animals, statusFilter]
   );
   const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
+  const noBreedCount = useMemo(
+    () => countHerdNoBreedAnimals(statusScopedAnimals),
+    [statusScopedAnimals]
+  );
+  // The picker needs at least two groups to choose between: named breeds plus the no-breed group.
+  const breedGroupCount = herdBreeds.length + (noBreedCount > 0 ? 1 : 0);
   const selectedBreedGroup = breedFilter
     ? herdBreeds.find((group) => group.breed === breedFilter)
     : undefined;
   const breedChoiceLabel = breedFilter
-    ? selectedBreedGroup
-      ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
-      : breedFilter
+    ? breedFilter === HERD_NO_BREED_FILTER
+      ? `No breed (${noBreedCount})`
+      : selectedBreedGroup
+        ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
+        : breedFilter
     : `All breeds (${statusScopedAnimals.length})`;
   const ageCountByGroup: Record<HerdAgeGroup, number> = {
     Adult: adultCount,
@@ -824,8 +833,8 @@ export function HerdScreen({
   };
 
   useEffect(() => {
-    if (herdViewMode !== 'by-breed' || herdBreeds.length <= 1) setBreedMenuOpen(false);
-  }, [herdViewMode, herdBreeds.length]);
+    if (herdViewMode !== 'by-breed' || breedGroupCount <= 1) setBreedMenuOpen(false);
+  }, [herdViewMode, breedGroupCount]);
 
   // Only show dedicated Animal Page when user explicitly opened an animal (`selectedAnimalId`)
   const activeAnimal = useMemo(() => {
@@ -1480,7 +1489,7 @@ export function HerdScreen({
                 <option value="by-breed">Herd view: One breed at a time</option>
               </select>
 
-              {herdViewMode === 'by-breed' && herdBreeds.length > 1 && (
+              {herdViewMode === 'by-breed' && breedGroupCount > 1 && (
                 <>
                   <div ref={breedMenuRef} className="relative max-w-full">
                     <button
@@ -1542,6 +1551,25 @@ export function HerdScreen({
                             {group.breed} ({group.count})
                           </button>
                         ))}
+                        {noBreedCount > 0 && (
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={breedFilter === HERD_NO_BREED_FILTER}
+                            onClick={() => {
+                              setBreedFilter(HERD_NO_BREED_FILTER);
+                              setBreedMenuOpen(false);
+                              breedMenuButtonRef.current?.focus();
+                            }}
+                            className={`w-full min-h-[36px] px-3 py-1.5 text-left text-xs font-medium whitespace-nowrap ${
+                              breedFilter === HERD_NO_BREED_FILTER
+                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]'
+                                : 'hover:bg-[var(--workspace-subtle)]'
+                            }`}
+                          >
+                            No breed ({noBreedCount})
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>

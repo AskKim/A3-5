@@ -31,6 +31,7 @@ import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
+import { WEIGHT_UNIT_OPTIONS } from '../../domain/models';
 
 export type SpeciesStandardsSectionProps = Pick<
   SettingsSyncBindings,
@@ -55,6 +56,21 @@ export type SpeciesStandardsSectionProps = Pick<
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
   const { baseId, currencyCode, defaultGenerations, defaultSpecies, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, speciesProfiles, subunitOpen, toggleSubunit } = props;
+  const weightButton = (option: (typeof WEIGHT_UNIT_OPTIONS)[number]) => (
+    <button
+      key={option.value}
+      type="button"
+      aria-pressed={preferredUnit === option.value}
+      onClick={() => setPreferredUnit(option.value)}
+      className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border ${
+        preferredUnit === option.value
+          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+          : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
+      }`}
+    >
+      {option.label}
+    </button>
+  );
 
   return (
     <>
@@ -187,31 +203,15 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                     {/* Default Weight Unit */}
                     <div className="space-y-2">
                       <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
-                        Default Weight Display Unit
+                        Default Weight Display Unit. A species can set its own unit.
                       </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {(
-                          [
-                            ['lbs_oz', 'Pounds & Oz'],
-                            ['lbs', 'Decimal Pounds'],
-                            ['kg', 'Kilograms (Metric)'],
-                            ['grams', 'Grams (Metric)'],
-                          ] as const
-                        ).map(([val, label]) => (
-                          <button
-                            key={val}
-                            type="button"
-                            aria-pressed={preferredUnit === val}
-                            onClick={() => setPreferredUnit(val)}
-                            className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                              preferredUnit === val
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
+                      <div className="grid grid-cols-3 gap-2">
+                        <span className="col-span-3 text-xs font-semibold">Imperial</span>
+                        {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <span className="col-span-2 text-xs font-semibold">Metric</span>
+                        {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
                       </div>
                     </div>
 

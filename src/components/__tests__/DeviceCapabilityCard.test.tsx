@@ -162,6 +162,8 @@ describe('DeviceCapabilityCard', () => {
       />,
     );
 
+    // A fresh Home visit starts as one compact row; the active protection is inside Details.
+    fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(
       screen.getByText(
         'Low-memory protection active (Compact photos · 3-Gen default)',
@@ -238,12 +240,14 @@ describe('DeviceCapabilityCard', () => {
 
     const details = screen.getByRole('button', { name: 'Details' });
     expect(details.getAttribute('aria-expanded')).toBe('false');
-    // The full advice stays mounted for the wider breakpoint that shows it without a tap.
-    expect(screen.getByText('See All 5 Tiers')).toBeTruthy();
+    // A fresh Home visit is the compact row only until Details is tapped.
+    expect(screen.queryByRole('button', { name: 'See All 5 Tiers' })).toBeNull();
+    expect(screen.queryByText(controller.assessment.definition.title)).toBeNull();
 
     fireEvent.click(details);
     expect(screen.queryByRole('button', { name: 'Details' })).toBeNull();
     expect(screen.getByText(controller.assessment.definition.title)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'See All 5 Tiers' })).toBeTruthy();
   });
 
   it('starts a phone Home visit with what the check found, not just "A phone"', () => {

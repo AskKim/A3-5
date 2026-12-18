@@ -21,6 +21,13 @@
 
 import { AlertTriangle, ArrowLeft, FileCode2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { downloadTextFile } from '../utils/webFileActions';
+import {
+  ADMIN_QUICK_ADD_PACK_FILENAME,
+  adminQuickAddPackUrl,
+  fetchAndCacheAdminQuickAddPack,
+  readCachedAdminQuickAddPack,
+} from '../app/adminQuickAddPack';
 import {
   INSTALLER_REPO,
   daysUntil,
@@ -186,6 +193,45 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
 export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuildsPageProps) {
   const [state, setState] = useState<LoadState>({ phase: 'loading' });
   const [reloadToken, setReloadToken] = useState(0);
+  const [pack, setPack] = useState<{
+    n: number | null;
+    busy: boolean;
+    msg: string | null;
+    err: string | null;
+  }>({ n: null, busy: false, msg: null, err: null });
+  const packUrl = adminQuickAddPackUrl(import.meta.env.BASE_URL);
+
+  useEffect(() => {
+    void readCachedAdminQuickAddPack().then((cached) =>
+      setPack((prev) => ({ ...prev, n: cached ? cached.photos.length : 0 }))
+    );
+  }, []);
+
+  const handlePackDownload = async () => {
+    setPack((prev) => ({ ...prev, busy: true, err: null, msg: null }));
+    try {
+      const result = await fetchAndCacheAdminQuickAddPack({ url: packUrl });
+      if (!result) {
+        setPack((prev) => ({
+          ...prev,
+          err: 'Could not download the pack. Check the connection; quick add still works text-only.',
+        }));
+        return;
+      }
+      await downloadTextFile(ADMIN_QUICK_ADD_PACK_FILENAME, result.text, 'application/json');
+      setPack({
+        n: result.photos.length,
+        busy: false,
+        msg: `Saved ${ADMIN_QUICK_ADD_PACK_FILENAME} (${result.photos.length} photos), cached offline.`,
+        err: null,
+      });
+    } catch {
+      // The failure is shown in the pack card; the rest of the page stays usable.
+      setPack((prev) => ({ ...prev, err: 'Save failed.' }));
+    } finally {
+      setPack((prev) => ({ ...prev, busy: false }));
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -237,8 +283,8 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             The newest successful Android APK and Windows installer builds on{' '}
             <code className="font-mono">main</code> in{' '}
-            <span className="font-mono">{INSTALLER_REPO}</span>, with links to GitHub. Read-only:
-            this page sends no token and stores nothing.
+            <span className="font-mono">{INSTALLER_REPO}</span>, with GitHub links. Read-only: no
+            token is sent and no record changes.
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
@@ -246,6 +292,45 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <span>Back to Admin</span>
         </button>
       </header>
+
+      <div className={`${CARD_CLASS} space-y-2`} aria-labelledby="quick-add-pack-title">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 space-y-1">
+            <h2 id="quick-add-pack-title" className="font-display text-base font-bold">
+              Quick-add photo pack
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+              Rabbit photos for Admin Quick Add. Download once; cached offline. Text-only works
+              without it.
+            </p>
+          </div>
+          <a
+            href={packUrl}
+            download={ADMIN_QUICK_ADD_PACK_FILENAME}
+            aria-disabled={pack.busy}
+            onClick={(event) => {
+              event.preventDefault();
+              if (!pack.busy) void handlePackDownload();
+            }}
+            className={`${LINK_CLASS} ${pack.busy ? 'opacity-55' : ''}`}
+          >
+            {pack.busy ? 'Downloading…' : 'Download & cache quick-add pack'}
+          </a>
+        </div>
+        <p role="status" className="text-xs text-[var(--workspace-muted)]">
+          {pack.n === null
+            ? 'Checking cached pack…'
+            : pack.n > 0
+              ? `Cached on this device: ${pack.n} photo${pack.n === 1 ? '' : 's'}.`
+              : 'Not cached yet.'}
+          {pack.msg ? ` ${pack.msg}` : ''}
+        </p>
+        {pack.err ? (
+          <p role="alert" className="text-xs text-[var(--workspace-danger)]">
+            {pack.err}
+          </p>
+        ) : null}
+      </div>
 
       {state.phase === 'loading' ? (
         <p role="status" className={`${CARD_CLASS} text-xs text-[var(--workspace-muted)]`}>
@@ -271,6 +356,11 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
             {state.failure.message}
             {resetText}
           </p>
+          {state.failure.detail ? (
+            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+              Detail: {state.failure.detail}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => setReloadToken((value) => value + 1)}

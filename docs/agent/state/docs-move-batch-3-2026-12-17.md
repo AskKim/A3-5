@@ -55,6 +55,7 @@ Four archive files stay in `AskKim/A3-5` because a rule, a check or a poll reads
 
 - `docs/README.md` — removed the two moved-file rows, rewrote the Archive section to name the buffy map, added this state page row.
 - `docs/agent/README.md` — added this state page row.
+- `docs/agent/findings/FRIEND_READY_FLOOR_FRESH_EYES_2026-12-17.md` — archive links now point at `AskKim/buffy`.
 - `docs/agent/rules/ARCHITECTURE_PASS.md`, `BROWSER_EVIDENCE.md`, `COVERAGE.md`, `FULL_SWEEP_RUNBOOK.md`, `SWEEP_RULED_OUT_AND_PHASES.md`, `LANDING.md`, `FRIEND_TEST_KIT.md`, `START_HERE.md`
 - `docs/agent/reports/WALK_FINDINGS.md`
 - `docs/agent/state/FRIEND_READY_FLOOR.md`, `REMAINING_WORK.md`, `decision-rows-close-open-2026-12-16.md`, `decision-rows-supersede-2026-12-15.md`, `fix-kit-double-count-2026-12-14.md`

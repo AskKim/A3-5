@@ -100,6 +100,31 @@ export async function writeStressRun(
 }
 
 /**
+ * The part of a row set that was really written when `rowsDone` rows were reported by
+ * `writeStressRun`, or `null` when the first write (the species profile) did not finish.
+ *
+ * `writeStressRun` writes one table at a time and never reports a table until its whole write
+ * succeeded, so `rowsDone` is a list of exact table boundaries. A refused batch therefore leaves
+ * only the tables it already saved in the marked set; a photo write that failed is not counted or
+ * named by Clear.
+ */
+export function stressRowSetWritten(
+  dataset: StorageStressRowSet,
+  rowsDone: number
+): StorageStressRowSet | null {
+  if (!Number.isFinite(rowsDone) || rowsDone < 1) return null;
+  const afterAnimals = 1 + dataset.animals.length;
+  const afterBreedings = afterAnimals + dataset.breedings.length;
+  const afterPhotos = afterBreedings + dataset.photos.length;
+  return {
+    speciesProfile: dataset.speciesProfile,
+    animals: rowsDone >= afterAnimals ? [...dataset.animals] : [],
+    breedings: rowsDone >= afterBreedings ? [...dataset.breedings] : [],
+    photos: rowsDone >= afterPhotos ? [...dataset.photos] : [],
+  };
+}
+
+/**
  * Removes one run's rows, one write per table, and reports the rows removed. Photos go first: they
  * are the bytes, and a delete refused partway should have already freed the largest rows.
  */

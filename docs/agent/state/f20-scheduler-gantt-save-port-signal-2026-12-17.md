@@ -33,7 +33,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Files touched.** `src/components/__tests__/schedulerGanttResiduals.render.test.tsx` (test commit
   `e5f292b91` and `b7d6a79f2`), `docs/plans/workorder-test-signals-and-fixtures.yaml` (row F20 marked `[DONE]` and
   rewritten to the real signal), this state page, `docs/README.md`, `docs/agent/README.md`,
-  `docs/agent/team/wire/chats.md` and the rebuilt `docs/agent/team/wire/INDEX.md`.
+  `docs/agent/team/wire/bo.md` and the rebuilt `docs/agent/team/wire/INDEX.md`.
 - **What waits on whom.** Nothing. The Merge Train lands it.
 - **Never touched.** `docs/agent/known-red-tests.json`, prompts files, the scorecard, deploy files,
   budgets, ceilings, `npm run verify:*` thresholds, `AskKim/Pedigree`, `export/`, `import/`,
@@ -60,10 +60,9 @@ date` waits on `screen.getByText(/priority$/)` after a pointer drag that makes n
 date. The LAN drawer tests wait on `copyTextWithFallback`, the LAN controller and
 `onReconcileOutboxOps` ports; the escalation and conflict-ordering tests read initial props.
 
-**Landing note.** `docs/agent/state/REMAINING_WORK.md` is left at the merge base's version in the
-landing commit so the Merge Train regenerates it; the branch's own tree with `npm run plans:index
--- --write` passed. The wire entry sits under the marker (newest first) and the README rows at the
-end of their tables so later landings that prepend rows do not conflict.
+**Landing note.** `docs/agent/state/REMAINING_WORK.md` is kept at the merged `origin/main` version
+so the Merge Train regenerates it; the README rows sit near the end of their tables so later
+landings that prepend rows do not conflict.
 
 **Checks.** Focused file 11/11 passed; red-first proof recorded above; `npx tsc --noEmit`,
 `npm run verify:gates`, `npm run verify:landing-tree`, `npm run audit:docs -- --check`,

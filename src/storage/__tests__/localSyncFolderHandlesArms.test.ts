@@ -23,6 +23,7 @@ import {
   loadNamedDirectoryHandleFromIdb,
   parseDeltaFileJson,
   parseDeltaFileTextAsync,
+  queueSyncOperations,
 } from '../localSyncFolderHandles';
 import type { SyncOperation } from '../../domain/inputSanitization';
 
@@ -71,6 +72,23 @@ describe('a browser that keeps nothing', () => {
     vi.stubGlobal('indexedDB', undefined);
 
     await expect(loadNamedDirectoryHandleFromIdb('backup-sync')).resolves.toBeNull();
+  });
+});
+
+describe('a sync database open that answers without an error', () => {
+  it('names a plain sync error when the open fails with nothing attached', async () => {
+    vi.stubGlobal('indexedDB', {
+      open: () => {
+        const request: { error?: unknown; onerror?: () => void } = {};
+        queueMicrotask(() => request.onerror?.());
+        return request;
+      },
+    });
+
+    const result = await queueSyncOperations([op('dev-a', 'one')]);
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.error.message).toBe('Sync IndexedDB error');
   });
 });
 

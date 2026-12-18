@@ -152,13 +152,14 @@ describe('Find the edge stops at the refusal', () => {
     expect(screen.getByText(/Bytes written by this run \(includes rewrites\): 50 MiB\./)).toBeTruthy();
     // The refusal is named, never swallowed.
     expect(screen.getByText(/The refusal: The quota has been exceeded\./)).toBeTruthy();
-    // Those rows are marked, and Clear offers to take them.
-    expect(screen.getByText(/Rows marked for Clear: 7\./)).toBeTruthy();
+    // Those rows are marked, and Clear offers to take them. The species profile is one row across
+    // both batches, so the distinct rows Clear removes are 6: 1 profile and the 5 animals.
+    expect(screen.getByText(/Rows marked for Clear: 6\./)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Clear the marked rows/ }));
     const question = await screen.findByRole('alertdialog');
-    expect(question.textContent).toContain('Remove 7 marked rows?');
-    fireEvent.click(screen.getByRole('button', { name: /Yes, remove 7 rows/ }));
+    expect(question.textContent).toContain('Remove 6 marked rows?');
+    fireEvent.click(screen.getByRole('button', { name: /Yes, remove 6 rows/ }));
     await waitFor(() => expect(screen.getByText(/^Cleared$/)).toBeTruthy());
     expect(deps.released).toBe(1);
   });

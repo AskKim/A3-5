@@ -18,7 +18,7 @@ import {
   resolveCsvColumnAssignments,
 } from '../importers/csvColumnMapper';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
-import { parseWeightInputToGrams } from '../models';
+import { parseWeightInputToGrams } from '../models/weightInput';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
 
 function importExportedCsv(csv: string) {

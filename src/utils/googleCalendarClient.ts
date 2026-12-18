@@ -508,7 +508,14 @@ export interface GoogleCalendarOAuthCallbackResult {
 export async function consumeGoogleCalendarOAuthCallback(
   nativeResult?: NativeOAuthRedirectResult
 ): Promise<GoogleCalendarOAuthCallbackResult> {
-  if (typeof window === 'undefined') return { handled: false };
+  // A result whose state carries another flow's prefix (for example `cpcloud_`) belongs to that
+  // consumer; ignore it and leave this flow's pending request untouched.
+  if (
+    typeof window === 'undefined' ||
+    (nativeResult?.state && !nativeResult.state.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX))
+  ) {
+    return { handled: false };
+  }
 
   let rawPending: string | null = null;
   try {
@@ -517,8 +524,12 @@ export async function consumeGoogleCalendarOAuthCallback(
     // Deliberately silent: without session storage there is no pending redirect to finish.
     return { handled: false };
   }
+  let returnedState: string | null = (nativeResult && nativeResult.state) || null;
+  if (returnedState && !returnedState.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)) {
+    return { handled: false };
+  }
   if (!rawPending) {
-    if (nativeResult) {
+    if (returnedState) {
       return {
         handled: true,
         error: 'Google sign-in expired or was already used. Press Connect to try again.',
@@ -527,15 +538,13 @@ export async function consumeGoogleCalendarOAuthCallback(
     return { handled: false };
   }
 
-  let returnedState: string | null = null;
   let code: string | null = null;
   let oauthError: string | null = null;
   let url: URL | null = null;
   if (nativeResult) {
-    returnedState = nativeResult.state ?? null;
-    code = nativeResult.code ?? null;
+    code = nativeResult.code || null;
     if (nativeResult.outcome === 'cancelled' || nativeResult.outcome === 'error') {
-      oauthError = nativeResult.error ?? (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
+      oauthError = nativeResult.error || (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
     }
   } else {
     url = new URL(window.location.href);
@@ -579,7 +588,7 @@ export async function consumeGoogleCalendarOAuthCallback(
     return { handled: true, error: 'The saved Google sign-in request could not be read. Press Connect to try again.' };
   }
 
-  if (nativeResult?.outcome === 'error') {
+  if (nativeResult && nativeResult.outcome === 'error') {
     if (pending.prompt === 'none' && (nativeResult.error === 'interaction_required' || nativeResult.error === 'access_denied')) {
       writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
       return { handled: true, needsInteraction: true };
@@ -595,7 +604,7 @@ export async function consumeGoogleCalendarOAuthCallback(
     }
     return { handled: true, error: 'Google sign-in could not be completed. Press Connect to try again.' };
   }
-  if (nativeResult?.outcome === 'cancelled') {
+  if (nativeResult && nativeResult.outcome === 'cancelled') {
     if (pending.prompt === 'none') {
       writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, true);
       return { handled: true, needsInteraction: true };

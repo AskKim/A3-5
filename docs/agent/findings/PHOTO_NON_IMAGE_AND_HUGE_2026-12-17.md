@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 40 of `docs/agent/state/IDLE_WORK.md`: *A file that is not an image, and one that is huge, added as a photo. Done when neither breaks the animal's record.*
+Idle job 40 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *A file that is not an image, and one that is huge, added as a photo. Done when neither breaks the animal's record.*
 
 **The short answer — the done condition is MET.** I tried text and PDF files renamed with image extensions, plain non-image files chosen directly, a 36.01 MB real-pixel PNG (4096 × 3072), an image over the file-size limit (55 MB), and images over the pixel-dimension / total-pixel limits (20,000 × 300 and 12,000 × 8,500). None broke an animal's record.
 

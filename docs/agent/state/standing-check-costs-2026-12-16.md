@@ -49,7 +49,7 @@ them only.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Job:** `docs/agent/state/IDLE_WORK.md` item 15.
+- **Job:** `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) item 15.
 - **Findings page:** [`docs/agent/findings/STANDING_CHECK_COSTS_2026-12-16.md`](../findings/STANDING_CHECK_COSTS_2026-12-16.md)
   (both halves, SPDX, stamp, full measured table, evidence with dates, one proposal paragraph per
   check, repeat recipe).

@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 19,
+  totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 19,
+  freePlans: 20,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 12,
+  notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 1,
+  finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -68,7 +68,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 8,
+    openSteps: 9,
     claimedBy: null,
     claimState: "free",
   },
@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 9,
+    openSteps: 10,
     claimedBy: null,
     claimState: "free",
   },
@@ -131,7 +131,16 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 37,
+    openSteps: 36,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-durable-backup-now-1",
+    title: "DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network, reachable off…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
@@ -141,6 +150,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-merge-train-speedup-2",
+    title: "Cut multi-agent Merge Train drains down to ~3-5 minutes and eliminate non-code quarantine loops by batching renders and fast gates once per pass, b…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 8,
     claimedBy: null,
     claimState: "free",
   },
@@ -158,16 +176,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 12,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-olddevice-randomuuid",
-    title: "Fix OLDDEVICE-RANDOMUUID-1 (post-tag unless a slot is free and nothing higher waits): replace the direct `crypto.randomUUID()` call at `src/compone…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 16,
     claimedBy: null,
     claimState: "free",
   },

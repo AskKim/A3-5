@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — staged file names proved on the live preview, 2026-12-16
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-17
 **Chat:** Freebuff (this chat)
 **Branch:** `docs/import-file-name-live-2026-12-16`
 **Base:** fresh `origin/main` at `7938bb84a` (fetched 2026-12-16)
@@ -83,8 +83,9 @@ overflow at either width.
   `document.elementFromPoint()` for reachability of Remove and Merge; document/body
   `clientWidth` and `scrollWidth` for horizontal overflow.
 - **Files touched:** `docs/agent/state/import-file-name-live-2026-12-16.md`, rows in
-  `docs/README.md` and `docs/agent/README.md`, and 4 PNGs under
-  `docs/screenshots/import-file-name-live-2026-12-16/`. No app code, wording, test, gate,
+  `docs/README.md` and `docs/agent/README.md`, 4 PNGs under
+  `docs/screenshots/import-file-name-live-2026-12-16/`, and `docs/agent/team/LANDED.md`
+  (landing entry `IMPORT-FILE-NAME-LIVE-2026-12-16`). No app code, wording, test, gate,
   deploy file, workflow, prompt, budget, ceiling, decision row or keeper data changed; no wire
   entry signed.
 - **Checks:** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,

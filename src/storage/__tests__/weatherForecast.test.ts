@@ -291,6 +291,30 @@ describe('fetchWeeklyWeatherForecast', () => {
     expect(result.message).toMatch(/did not contain daily forecast values/);
   });
 
+  it('turns a captive-portal HTML page into the plain connection sentence (NETWORK-GAIN-LOSS-1-F)', async () => {
+    const htmlPortal = {
+      ok: true,
+      status: 200,
+      json: async () => {
+        throw new SyntaxError('Unexpected token \'<\', "<html><body>Sign in"... is not valid JSON');
+      },
+    } as unknown as Response;
+    vi.stubGlobal('fetch', vi.fn(async () => htmlPortal));
+
+    const forecast = await fetchWeeklyWeatherForecast({
+      latitude: 44.5,
+      longitude: -72.9,
+      locationLabel: 'Copper Creek',
+      forceRefresh: true,
+    });
+    expect(forecast.source).toBe('error');
+    expect(forecast.message).toBe(CONNECTION_MESSAGE);
+
+    const search = await searchWeatherLocations('Willow');
+    expect(search.error).toBe(CONNECTION_MESSAGE);
+    expect(search.error).not.toMatch(/Unexpected token|not valid JSON/);
+  });
+
   it('reports HTTP and timeout failures while keeping the cache', async () => {
     window.localStorage.setItem(
       CACHE_KEY,

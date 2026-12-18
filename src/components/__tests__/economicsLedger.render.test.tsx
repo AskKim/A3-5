@@ -20,10 +20,10 @@ import type {
 } from '../../domain/models';
 import {
   addDaysIso,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
+import { parseWeightInputToGrams } from '../../domain/models/weightInput';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import { downloadTextFile } from '../../utils/webFileActions';

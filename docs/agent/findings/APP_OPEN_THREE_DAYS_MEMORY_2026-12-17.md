@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 42 of `docs/agent/state/IDLE_WORK.md`: *The app left open three days, memory read each day. Done when the three readings are written and the trend named.*
+Idle job 42 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *The app left open three days, memory read each day. Done when the three readings are written and the trend named.*
 
 **The short answer — the done condition is MET. The three daily readings are written and the trend is FLAT. No defect was found.** On fresh `origin/main` `fca73c581`, I opened the built-in sample Rabbit workspace, left one browser tab on the Herd screen (`/herd/`), and read memory at the start and after each of three simulated days. Retained JS heap used was **11,784,944 B (11.239 MiB)** at the start, **11,784,550 B (11.239 MiB)** on Day 1, **11,786,314 B (11.240 MiB)** on Day 2, and **11,796,082 B (11.250 MiB)** on Day 3. That is a net rise of **11,138 B (0.011 MiB, 0.095%)** over 72 simulated hours against a JS heap limit of **4,261,675,008 B (4,064.25 MiB / 4064 MB)**, with the final reading at **0.277% of the limit**. A second browser figure, CDP `Runtime.getHeapUsage.usedSize`, rose by **11,016 B (0.122%)** over the same span. DOM nodes (924), event listeners (261), DOM elements (414), origin storage use (6,068,292 B) and the stored OPFS database (520,192 B) did not change at any reading. No console error, warning, page error or failed request appeared. **Trend: flat.** No defect ID is needed and nothing was fixed.
 

@@ -236,7 +236,7 @@ describe('HerdScreen — cage-side care log', () => {
     // Nothing is written, the form stays open, and the keeper is told what to type.
     expect(harness.addCareLog).not.toHaveBeenCalled();
     expect(document.getElementById('care-log-weight-error')?.textContent).toBe(
-      'Type pounds (0.42) or ounces (7 oz). Nothing saved.'
+      'Type a weight in g (for example 450 or 450 g). Nothing saved.'
     );
     expect(screen.getByLabelText('Weight (g)').getAttribute('aria-invalid')).toBe('true');
     expect(screen.getByLabelText('Weight (g)').getAttribute('aria-describedby')).toBe(
@@ -256,13 +256,26 @@ describe('HerdScreen — cage-side care log', () => {
     );
   });
 
+  it('WEIGHT-UNITS-ENTRY-1: accepts # in the care journal weight box and saves 10#8', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    const input = screen.getByLabelText('Weight (g)') as HTMLInputElement;
+    expect(input.getAttribute('inputmode')).toBe('text');
+    fireEvent.change(input, { target: { value: '10#8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.addCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Weight Check', weightGrams: 4763 })
+    );
+  });
+
   it('reads "7lb" as seven pounds, shows what it understood, and refuses "-1"', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
     fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '7lb' } });
     // The line under the box says what the save will store before it happens.
-    expect(screen.getByText(/7lb = 7\.00/)).toBeTruthy();
+    expect(screen.getByText(/7lb = 3,175 g/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
     expect(harness.addCareLog).toHaveBeenCalledWith(

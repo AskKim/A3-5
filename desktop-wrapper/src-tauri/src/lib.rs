@@ -22,11 +22,16 @@ use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 mod oauth_loopback;
+mod sandboxes;
 mod shell_naming;
 
 use oauth_loopback::{
     http_response_for_request, is_allowed_oauth_authorize_url, OAuthCallbackPayload,
     OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
+};
+use sandboxes::{
+    is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root,
+    sanitize_sandbox_id, SandboxEntry, SandboxManifest, SANDBOX_MANIFEST_FILE,
 };
 use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
 
@@ -174,6 +179,14 @@ async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_js
 }
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            return Ok(guard
+                .sandboxes_root
+                .join(&guard.manifest.active_id)
+                .join("bridge-storage"));
+        }
+    }
     app.path()
         .app_data_dir()
         .map(|dir| dir.join("bridge-storage"))
@@ -291,13 +304,19 @@ async fn bridge_print_document(
     );
 
     let script_for_load = script.clone();
-    let window = match WebviewWindowBuilder::new(
+    let mut builder = WebviewWindowBuilder::new(
         &app,
         &label,
         WebviewUrl::App(PRINT_WINDOW_PAGE.into()),
     )
     .title(print_title)
-    .inner_size(900.0, 1100.0)
+    .inner_size(900.0, 1100.0);
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            builder = builder.data_directory(guard.sandboxes_root.join("_print"));
+        }
+    }
+    let window = match builder
     .on_page_load(move |webview, payload| {
         if payload.event() == PageLoadEvent::Finished {
             let _ = webview.eval(&script_for_load);
@@ -379,6 +398,450 @@ async fn bridge_open_external(app: AppHandle, url: String) -> Result<bool, Strin
     Ok(true)
 }
 
+const CHOOSER_WINDOW_PAGE: &str = "desktop-sandbox-chooser.html";
+const SKIP_CHOOSER_ONCE_FILE: &str = "_skip_chooser_once";
+
+struct SandboxManagerInner {
+    sandboxes_root: PathBuf,
+    is_portable: bool,
+    is_admin_test: bool,
+    product_name: String,
+    manifest: SandboxManifest,
+    init_script: String,
+}
+
+struct SandboxManager {
+    inner: Mutex<SandboxManagerInner>,
+}
+
+fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
+    let entries: Vec<serde_json::Value> = inner
+        .manifest
+        .sandboxes
+        .iter()
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "name": entry.name,
+                "createdAt": entry.created_at,
+            })
+        })
+        .collect();
+    json!({
+        "ok": true,
+        "isPortable": inner.is_portable,
+        "isAdminTest": inner.is_admin_test,
+        "productName": inner.product_name,
+        "sandboxesRoot": inner.sandboxes_root.to_string_lossy(),
+        "activeId": inner.manifest.active_id,
+        "askOnLaunch": inner.manifest.ask_on_launch,
+        "sandboxes": entries,
+    })
+}
+
+fn save_sandbox_manifest(inner: &SandboxManagerInner) -> Result<(), String> {
+    let entries: Vec<serde_json::Value> = inner
+        .manifest
+        .sandboxes
+        .iter()
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "name": entry.name,
+                "createdAt": entry.created_at,
+            })
+        })
+        .collect();
+    let payload = json!({
+        "activeId": inner.manifest.active_id,
+        "askOnLaunch": inner.manifest.ask_on_launch,
+        "sandboxes": entries,
+    });
+    let bytes = serde_json::to_vec_pretty(&payload).map_err(|err| err.to_string())?;
+    write_atomic(&inner.sandboxes_root.join(SANDBOX_MANIFEST_FILE), &bytes)
+}
+
+fn load_manifest_from_disk(path: &Path) -> Option<SandboxManifest> {
+    let raw = fs::read_to_string(path).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let active_id = value.get("activeId")?.as_str()?.to_string();
+    let ask_on_launch = value
+        .get("askOnLaunch")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let arr = value.get("sandboxes")?.as_array()?;
+    let mut sandboxes = Vec::new();
+    for item in arr {
+        let id = item.get("id")?.as_str()?.to_string();
+        if !is_valid_sandbox_id(&id) {
+            continue;
+        }
+        let name = item.get("name")?.as_str()?.to_string();
+        let created_at = item
+            .get("createdAt")
+            .and_then(|v| v.as_str())
+            .unwrap_or("")
+            .to_string();
+        sandboxes.push(SandboxEntry {
+            id,
+            name,
+            created_at,
+        });
+    }
+    if sandboxes.is_empty() {
+        return None;
+    }
+    let resolved_active = if sandboxes.iter().any(|s| s.id == active_id) {
+        active_id
+    } else {
+        sandboxes[0].id.clone()
+    };
+    Some(SandboxManifest {
+        active_id: resolved_active,
+        ask_on_launch,
+        sandboxes,
+    })
+}
+
+fn now_epoch_secs_string() -> String {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs().to_string())
+        .unwrap_or_else(|_| "0".to_string())
+}
+
+fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxManager, String> {
+    let exe_path = std::env::current_exe().map_err(|err| err.to_string())?;
+    let exe_dir = exe_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+    let app_local_data_dir = app.path().app_local_data_dir().map_err(|err| err.to_string())?;
+    let (sandboxes_root, is_portable) = resolve_sandboxes_root(&exe_dir, &app_local_data_dir);
+    fs::create_dir_all(&sandboxes_root).map_err(|err| err.to_string())?;
+
+    let identifier = app.config().identifier.clone();
+    let is_admin_test = identifier.ends_with(".admintest");
+    let product_name = app
+        .config()
+        .product_name
+        .clone()
+        .unwrap_or_else(|| "The Free Pedigree Project".to_string());
+
+    let manifest_path = sandboxes_root.join(SANDBOX_MANIFEST_FILE);
+    let manifest = if let Some(loaded) = load_manifest_from_disk(&manifest_path) {
+        loaded
+    } else {
+        let first_id = "default".to_string();
+        let legacy_ebwebview = app_local_data_dir.join("EBWebView");
+        let _ = migrate_legacy_ebwebview_if_needed(
+            &sandboxes_root,
+            Some(&legacy_ebwebview),
+            is_admin_test,
+            &first_id,
+        );
+        let first_dir = sandboxes_root.join(&first_id);
+        fs::create_dir_all(&first_dir).map_err(|err| err.to_string())?;
+        let created = SandboxManifest {
+            active_id: first_id.clone(),
+            ask_on_launch: false,
+            sandboxes: vec![SandboxEntry {
+                id: first_id,
+                name: "Default".to_string(),
+                created_at: now_epoch_secs_string(),
+            }],
+        };
+        let tmp_inner = SandboxManagerInner {
+            sandboxes_root: sandboxes_root.clone(),
+            is_portable,
+            is_admin_test,
+            product_name: product_name.clone(),
+            manifest: created.clone(),
+            init_script: init_script.clone(),
+        };
+        save_sandbox_manifest(&tmp_inner)?;
+        created
+    };
+
+    let active_dir = sandboxes_root.join(&manifest.active_id);
+    fs::create_dir_all(&active_dir).map_err(|err| err.to_string())?;
+
+    Ok(SandboxManager {
+        inner: Mutex::new(SandboxManagerInner {
+            sandboxes_root,
+            is_portable,
+            is_admin_test,
+            product_name,
+            manifest,
+            init_script,
+        }),
+    })
+}
+
+fn open_main_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), String> {
+    if let Some(existing) = app.get_webview_window("main") {
+        let _ = existing.unminimize();
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+    let data_dir = inner.sandboxes_root.join(&inner.manifest.active_id);
+    fs::create_dir_all(&data_dir).map_err(|err| err.to_string())?;
+    WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
+        .title(&inner.product_name)
+        .inner_size(1280.0, 860.0)
+        .min_inner_size(960.0, 640.0)
+        .resizable(true)
+        .data_directory(data_dir)
+        .initialization_script(inner.init_script.clone())
+        .build()
+        .map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+fn open_chooser_window(app: &AppHandle, inner: &SandboxManagerInner) -> Result<(), String> {
+    if let Some(existing) = app.get_webview_window("chooser") {
+        let _ = existing.unminimize();
+        let _ = existing.show();
+        let _ = existing.set_focus();
+        return Ok(());
+    }
+    let chooser_dir = inner.sandboxes_root.join("_chooser");
+    fs::create_dir_all(&chooser_dir).map_err(|err| err.to_string())?;
+    WebviewWindowBuilder::new(
+        app,
+        "chooser",
+        WebviewUrl::App(CHOOSER_WINDOW_PAGE.into()),
+    )
+    .title(format!("{} — Choose Sandbox", inner.product_name))
+    .inner_size(640.0, 620.0)
+    .min_inner_size(460.0, 480.0)
+    .resizable(true)
+    .data_directory(chooser_dir)
+    .build()
+    .map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
+    let file = fs::File::create(dest_zip).map_err(|err| err.to_string())?;
+    let mut writer = zip::ZipWriter::new(file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    fn add_dir_entries(
+        base: &Path,
+        current: &Path,
+        writer: &mut zip::ZipWriter<fs::File>,
+        options: zip::write::SimpleFileOptions,
+    ) -> Result<(), String> {
+        let entries = fs::read_dir(current).map_err(|err| err.to_string())?;
+        for entry in entries {
+            let entry = entry.map_err(|err| err.to_string())?;
+            let path = entry.path();
+            let rel = path
+                .strip_prefix(base)
+                .map_err(|err| err.to_string())?
+                .to_string_lossy()
+                .replace('\\', "/");
+            if path.is_dir() {
+                writer
+                    .add_directory(format!("{rel}/"), options)
+                    .map_err(|err| err.to_string())?;
+                add_dir_entries(base, &path, writer, options)?;
+            } else if path.is_file() {
+                writer
+                    .start_file(&rel, options)
+                    .map_err(|err| err.to_string())?;
+                let mut f = fs::File::open(&path).map_err(|err| err.to_string())?;
+                std::io::copy(&mut f, writer).map_err(|err| err.to_string())?;
+            }
+        }
+        Ok(())
+    }
+    add_dir_entries(src_dir, src_dir, &mut writer, options)?;
+    writer.finish().map_err(|err| err.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+async fn bridge_sandbox_state(app: AppHandle) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_create(
+    app: AppHandle,
+    name: String,
+    switch_to: Option<bool>,
+) -> Result<serde_json::Value, String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Ok(json!({ "ok": false, "error": "Sandbox name cannot be empty." }));
+    }
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    let existing_ids: Vec<String> = guard.manifest.sandboxes.iter().map(|s| s.id.clone()).collect();
+    let id = sanitize_sandbox_id(trimmed, &existing_ids);
+    let dir = guard.sandboxes_root.join(&id);
+    fs::create_dir_all(&dir).map_err(|err| err.to_string())?;
+    guard.manifest.sandboxes.push(SandboxEntry {
+        id: id.clone(),
+        name: trimmed.chars().take(60).collect(),
+        created_at: now_epoch_secs_string(),
+    });
+    let should_switch = switch_to.unwrap_or(false);
+    if should_switch {
+        guard.manifest.active_id = id.clone();
+    }
+    save_sandbox_manifest(&guard)?;
+    if should_switch && app.get_webview_window("main").is_some() {
+        let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
+        drop(guard);
+        app.restart();
+    }
+    let mut out = manifest_to_json(&guard);
+    if let Some(obj) = out.as_object_mut() {
+        obj.insert("createdId".to_string(), json!(id));
+    }
+    Ok(out)
+}
+
+#[tauri::command]
+async fn bridge_sandbox_switch(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    guard.manifest.active_id = id;
+    save_sandbox_manifest(&guard)?;
+    if app.get_webview_window("main").is_some() {
+        let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
+        drop(guard);
+        app.restart();
+    }
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_rename(
+    app: AppHandle,
+    id: String,
+    name: String,
+) -> Result<serde_json::Value, String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Ok(json!({ "ok": false, "error": "Sandbox name cannot be empty." }));
+    }
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    let Some(entry) = guard.manifest.sandboxes.iter_mut().find(|s| s.id == id) else {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    };
+    entry.name = trimmed.chars().take(60).collect();
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_delete(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if guard.manifest.sandboxes.len() <= 1 {
+        return Ok(json!({ "ok": false, "error": "Cannot delete the last remaining sandbox." }));
+    }
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    if app.get_webview_window("main").is_some() && guard.manifest.active_id == id {
+        return Ok(json!({
+            "ok": false,
+            "error": "Switch to another sandbox first before deleting the active sandbox."
+        }));
+    }
+    if !is_valid_sandbox_id(&id) {
+        return Ok(json!({ "ok": false, "error": "Invalid sandbox id." }));
+    }
+    let target_dir = guard.sandboxes_root.join(&id);
+    if target_dir.exists() {
+        fs::remove_dir_all(&target_dir).map_err(|err| err.to_string())?;
+    }
+    guard.manifest.sandboxes.retain(|s| s.id != id);
+    if guard.manifest.active_id == id {
+        guard.manifest.active_id = guard.manifest.sandboxes[0].id.clone();
+    }
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_backup(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let (src_dir, safe_name) = {
+        let manager = app.state::<SandboxManager>();
+        let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+        let Some(entry) = guard.manifest.sandboxes.iter().find(|s| s.id == id) else {
+            return Ok(json!({ "ok": false, "status": "failed", "error": "Sandbox not found." }));
+        };
+        if !is_valid_sandbox_id(&entry.id) {
+            return Ok(json!({ "ok": false, "status": "failed", "error": "Invalid sandbox id." }));
+        }
+        let dir = guard.sandboxes_root.join(&entry.id);
+        let file_name = safe_file_name(&format!("pedigree-sandbox-{}-backup.zip", entry.id));
+        (dir, file_name)
+    };
+    if !src_dir.is_dir() {
+        return Ok(json!({ "ok": false, "status": "failed", "error": "Sandbox folder does not exist." }));
+    }
+    let picked = app
+        .dialog()
+        .file()
+        .set_file_name(&safe_name)
+        .blocking_save_file();
+    let Some(target) = picked else {
+        return Ok(json!({ "ok": true, "status": "canceled" }));
+    };
+    let path = match target.into_path() {
+        Ok(p) => p,
+        Err(err) => {
+            return Ok(json!({ "ok": false, "status": "failed", "error": err.to_string() }));
+        }
+    };
+    if let Err(err) = zip_directory(&src_dir, &path) {
+        return Ok(json!({ "ok": false, "status": "failed", "error": err }));
+    }
+    Ok(json!({ "ok": true, "status": "saved" }))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_set_ask_on_launch(
+    app: AppHandle,
+    ask_on_launch: bool,
+) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    guard.manifest.ask_on_launch = ask_on_launch;
+    save_sandbox_manifest(&guard)?;
+    Ok(manifest_to_json(&guard))
+}
+
+#[tauri::command]
+async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_json::Value, String> {
+    let manager = app.state::<SandboxManager>();
+    let mut guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    if !guard.manifest.sandboxes.iter().any(|s| s.id == id) {
+        return Ok(json!({ "ok": false, "error": "Sandbox not found." }));
+    }
+    guard.manifest.active_id = id;
+    save_sandbox_manifest(&guard)?;
+    open_main_window(&app, &guard)?;
+    if let Some(chooser) = app.get_webview_window("chooser") {
+        let _ = chooser.close();
+    }
+    Ok(json!({ "ok": true }))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -387,13 +850,17 @@ pub fn run() {
                 let _ = window.unminimize();
                 let _ = window.show();
                 let _ = window.set_focus();
+            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                let _ = chooser.unminimize();
+                let _ = chooser.show();
+                let _ = chooser.set_focus();
             }
         }))
         .plugin(
             tauri_plugin_window_state::Builder::default()
-                // Print windows are short-lived and have a new label each time. Without this rule
-                // the plugin saves every `print-*` label in the window-state file.
-                .with_filter(|label| !shell_naming::is_print_window_label(label))
+                // Print windows and the launch chooser are short-lived and should not pollute
+                // main window geometry state.
+                .with_filter(|label| !shell_naming::is_print_window_label(label) && label != "chooser")
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
@@ -428,19 +895,33 @@ window.__pOAuth = function (authUrl, pendingKey) {{
 }};"#,
                 OAUTH_LOOPBACK_REDIRECT_URI
             );
-            let _main_window = WebviewWindowBuilder::new(
-                app,
-                "main",
-                WebviewUrl::App("index.html".into()),
-            )
-            .title("The Free Pedigree Project")
-            .inner_size(1280.0, 860.0)
-            .min_inner_size(960.0, 640.0)
-            .resizable(true)
-            .initialization_script(init_script)
-            .build()?;
+            let manager = init_sandbox_manager(app.handle(), init_script)
+                .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+            let product_name;
+            let show_chooser;
+            {
+                let guard = manager
+                    .inner
+                    .lock()
+                    .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err.to_string()))?;
+                product_name = guard.product_name.clone();
+                let skip_flag = guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE);
+                let skip_once = skip_flag.is_file();
+                if skip_once {
+                    let _ = fs::remove_file(&skip_flag);
+                }
+                show_chooser = guard.manifest.ask_on_launch && !skip_once;
+                if show_chooser {
+                    open_chooser_window(app.handle(), &guard)
+                        .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+                } else {
+                    open_main_window(app.handle(), &guard)
+                        .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+                }
+            }
+            app.manage(manager);
 
-            let show_item = MenuItem::with_id(app, "show", "Show Pedigree", true, None::<&str>)?;
+            let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
             let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&show_item, &back_item, &quit_item])?;
@@ -448,7 +929,7 @@ window.__pOAuth = function (authUrl, pendingKey) {{
             if let Some(icon) = app.default_window_icon().cloned() {
                 TrayIconBuilder::new()
                     .icon(icon)
-                    .tooltip("The Free Pedigree Project")
+                    .tooltip(&product_name)
                     .menu(&menu)
                     .show_menu_on_left_click(false)
                     .on_menu_event(|app, event| match event.id.as_ref() {
@@ -457,6 +938,10 @@ window.__pOAuth = function (authUrl, pendingKey) {{
                                 let _ = window.unminimize();
                                 let _ = window.show();
                                 let _ = window.set_focus();
+                            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                                let _ = chooser.unminimize();
+                                let _ = chooser.show();
+                                let _ = chooser.set_focus();
                             }
                         }
                         "back" => {
@@ -479,6 +964,10 @@ window.__pOAuth = function (authUrl, pendingKey) {{
                                 let _ = window.unminimize();
                                 let _ = window.show();
                                 let _ = window.set_focus();
+                            } else if let Some(chooser) = app.get_webview_window("chooser") {
+                                let _ = chooser.unminimize();
+                                let _ = chooser.show();
+                                let _ = chooser.set_focus();
                             }
                         }
                     })
@@ -491,7 +980,15 @@ window.__pOAuth = function (authUrl, pendingKey) {{
             bridge_print_document,
             bridge_storage_op,
             bridge_open_external,
-            bridge_oauth_start
+            bridge_oauth_start,
+            bridge_sandbox_state,
+            bridge_sandbox_create,
+            bridge_sandbox_switch,
+            bridge_sandbox_rename,
+            bridge_sandbox_delete,
+            bridge_sandbox_backup,
+            bridge_sandbox_set_ask_on_launch,
+            bridge_sandbox_launch_main
         ])
         .run(tauri::generate_context!())
         .expect("error while running the Pedigree desktop shell");

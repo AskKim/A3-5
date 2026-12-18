@@ -80,6 +80,14 @@
         "src/components/__tests__/hideModuleHelperPage.render.test.tsx"
       ],
       "reason": "Both sides built the same extraction-readiness panel: main landed it in chat cf58bd1 as EXTRACTION_SURFACES, this branch as a FRAMEWORK_AREAS chart. Merging took main's landed design, so this branch's chart test and its edit to the helper-page suite were rolled back on purpose; the test path immediately came back as the drift guard for main's list, which is why it still exists with different content."
+    },
+    {
+      "merge": "b487436e844e2f0ff95f762168598a0e17f4f257",
+      "paths": [
+        "src/storage/pwaUpdateManager.ts",
+        "src/storage/__tests__/networkHangTimeouts.test.ts"
+      ],
+      "reason": "NETWORK-GAIN-LOSS-1 recorded the update-check timeout fix instead of landing it: after merging the newer main, the keeper (base /) boot closure had only about 25 bytes of room and the fix needed 51 bytes. The source file therefore went back to main's copy and the new networkHangTimeouts test was removed on purpose."
     }
   ]
 }

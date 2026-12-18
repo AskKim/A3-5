@@ -29,12 +29,12 @@ import {
   formatSexForSpecies,
   formatWeight,
   normalizeUltrasoundResult,
-  parseWeightInputToGrams,
   pluralizeSpeciesLabel,
   todayDateIso,
   ULTRASOUND_RESULTS,
   UltrasoundResult,
 } from '../../domain/models';
+import { parseWeightInputToGrams } from '../../domain/models/weightInput';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
@@ -673,10 +673,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder={weightInputMeta.shortUnit}
+                          type="text"
+                          inputMode="text"
+                          placeholder={weightInputMeta.placeholder}
                           aria-label={`Milestone ${idx + 1} weight in ${weightInputMeta.shortUnit}`}
                           value={row.weightInput}
                           onChange={(e) => {

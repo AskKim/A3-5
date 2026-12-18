@@ -200,14 +200,16 @@ async function runTesseractBoxesWithTimeout(
   canvas: HTMLCanvasElement,
   onProgress?: (stageLabel: string, progressPct?: number) => void
 ): Promise<{ rawText: string; words: OcrWordBox[]; confidence: number }> {
-  const { createWorker } = await import('tesseract.js');
-  const workerHolder: { instance: Awaited<ReturnType<typeof createWorker>> | null } = {
+  const workerHolder: { instance: { terminate: () => Promise<unknown> } | null } = {
     instance: null,
   };
   let timer: ReturnType<typeof setTimeout> | null = null;
 
   const workPromise = (async () => {
     onProgress?.('Starting local OCR engine...', 22);
+    // NETWORK-GAIN-LOSS-1: load the OCR chunk inside the timed race, so a flaky signal cannot
+    // hang the scan before the 25 s timeout even starts.
+    const { createWorker } = await import('tesseract.js');
     const createdWorker = await createWorker('eng', 1, {
       // Same-origin worker/core/data: tesseract's jsDelivr defaults are never used.
       ...OCR_ENGINE_PATHS,
