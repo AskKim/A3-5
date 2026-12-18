@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:33 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Claim follow-up: cfb00ae's claim was released on main fd89954d3, so workorder-network-gain-loss-1 is now claimed by cd95ede for the NETWORK-GAIN-LOSS-1-I row after the fix and docs commits.
+- Ref: Claim file docs/plans/claims/workorder-network-gain-loss-1.json and claimed_by cd95ede; fix commit a9bbc8dcd, docs commit 7ec30efe3.
+- Do not repeat: Merge train landing follows; no other defect, gate, ceiling, budget or master prompt changed.
+- Chat: network-gain-loss-1-i
+
 ### 2026-12-18 12:27 CST — chats (chat: network-gain-loss-1-i)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-I: isWeatherCacheFresh now defaults to adjusted nowEpochMs(), the same clock nowIsoUtc() uses for fetchedAtIso; red-first skew tests (device behind and device ahead) failed on 36d610969 with expected live to be cache, then weatherForecast.test.ts passed 19/19 and tsc passed.

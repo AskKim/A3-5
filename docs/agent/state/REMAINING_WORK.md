@@ -79,7 +79,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-1 plan file is held by a live claim: `workorder-network-gain-loss-1` by `cfb00ae`. 1 quiet claim is scored free: `workorder-android-sign-in-return` (`c24f845`).
+1 plan file is held by a live claim: `workorder-network-gain-loss-1` by `cd95ede`. 1 quiet claim is scored free: `workorder-android-sign-in-return` (`c24f845`).
 
 ## 2. Open plans
 
@@ -95,7 +95,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-durable-backup-now-1` | 1 (1 `[DONE]`) | DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network,… | free |
 | `workorder-keeper-budget-direction` | 1 (1 `[DONE]`) | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
-| `workorder-network-gain-loss-1` | 14 (38 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | claimed by `cfb00ae` |
+| `workorder-network-gain-loss-1` | 14 (38 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | claimed by `cd95ede` |
 | `workorder-spaghetti-shape-residuals` | 4 (3 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
 | `workorder-test-signals-and-fixtures` | 2 (25 `[DONE]`) | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 1 (8 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | free |

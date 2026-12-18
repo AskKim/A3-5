@@ -168,7 +168,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 14,
-    claimedBy: "cfb00ae",
+    claimedBy: "cd95ede",
     claimState: "claimed",
   },
   {
