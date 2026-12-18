@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Linux checks pass: tsc, windowsShellUpdater 20, adminBuildStamp 16, rustc update_gate 4, verify:versions/windows-installer/layers/plans/structure/readmes/extraction/inventory, build, verify:chunks, verify:bundle-budget (keeper and dev preview ceilings held). Real-Windows proof still open.
 - Do not repeat: Kim or a Windows chat must run the nine-step real-Windows checklist in desktop-wrapper/UPDATER_RELEASE.md (older installed build -> signed newer release -> install/restart on new version); move desktop-wrapper/updater-signing.key into the TAURI_SIGNING_PRIVATE_KEY secret and delete the working copy.
 - Chat: freebuff/c63608c381c7956dc5be9118
+### 2026-12-18 15:04 CST — chats (chat: freebuff-timings-fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main b6da6ced7: 11 breaks (missing REVIEW_DECISIONS.md, watcher/cursor/claim/merge-train/security-audit/day/reset/recap/section 7 mismatches); wrote docs/agent/findings/TIMINGS_RULE_FRESH_EYES_2026-12-18.md and both README rows.
+- Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
+- Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
+- Chat: freebuff-timings-fresh-eyes
 ### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
 
 - Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
