@@ -568,6 +568,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
+// Renumbered from NETWORK-GAIN-LOSS-1-H: main's open edge-case rows use H-N.
   it('prefers the origin answer on a recovery reload instead of the precache it called stale', async () => {
     // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. When the origin answers,
     // its answer wins (including its 404); the old precache does not mask it.

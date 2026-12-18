@@ -260,6 +260,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
+// Renumbered from NETWORK-GAIN-LOSS-1-I: main's open edge-case rows use H-N.
   it('says Could not check, never up to date, when the server response fails', async () => {
     vi.stubEnv('DEV', false);
     vi.stubGlobal('fetch', vi.fn(async () => new Response('blocked', { status: 503 })));
