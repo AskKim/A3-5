@@ -77,16 +77,35 @@ jobs:
 
       - name: Download and extract WebView2 Fixed Version Runtime (x64)
         shell: pwsh
+        env:
+          # Official Microsoft delivery URL for WebView2 Fixed Version Runtime 159.0.4402.55 (x64).
+          # The URL is immutable and the archive SHA-256 must match before anything is extracted.
+          WEBVIEW2_RUNTIME_URL: https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab
+          WEBVIEW2_RUNTIME_SHA256: 959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4
+          WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55
         run: |
           $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
           $extractDir = "$env:RUNNER_TEMP\webview2-extract"
           $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
           Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-          curl.exe -fsSL -L "https://github.com/ciderapp/WebView2-Archives/releases/latest/download/x64.cab" -o $cab
+          curl.exe -fsSL -L "$env:WEBVIEW2_RUNTIME_URL" -o $cab
+          if ($LASTEXITCODE -ne 0) { throw "Could not download WebView2 fixed runtime archive" }
+          $actualHash = (Get-FileHash -Path $cab -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = "$env:WEBVIEW2_RUNTIME_SHA256".ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            Remove-Item -Force $cab -ErrorAction SilentlyContinue
+            throw "WebView2 runtime archive SHA-256 mismatch: expected $expectedHash, got $actualHash"
+          }
           expand.exe $cab -F:* $extractDir | Out-Null
-          $exe = Get-ChildItem -Path $extractDir -Recurse -Filter "msedgewebview2.exe" | Select-Object -First 1
-          if (-not $exe) { throw "Missing msedgewebview2.exe after extracting WebView2 Fixed Version Runtime" }
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract verified WebView2 fixed runtime archive" }
+          $runtimeDir = Join-Path $extractDir "Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64"
+          if (-not (Test-Path $runtimeDir)) { throw "Missing expected WebView2 runtime folder after extracting the pinned archive" }
+          $exe = Get-ChildItem -Path $runtimeDir -Filter "msedgewebview2.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Missing msedgewebview2.exe in the pinned WebView2 runtime folder" }
+          if ($exe.VersionInfo.ProductVersion -notlike "$env:WEBVIEW2_RUNTIME_VERSION*") {
+            throw "Unexpected WebView2 runtime version: $($exe.VersionInfo.ProductVersion)"
+          }
           $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
           if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
             throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"

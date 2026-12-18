@@ -12,11 +12,13 @@
  *
  * The two manual `workflow_dispatch` workflows (`.github/workflows/build-android-apk.yml` and
  * `.github/workflows/build-windows-installer.yml`) upload artifacts and never publish a release.
- * This module reads only the public GitHub REST API for `AskKim/A3-5`:
- * - `GET /repos/AskKim/A3-5/commits/main` for the current tip the build is compared with;
- * - `GET /repos/AskKim/A3-5/actions/workflows/<file>/runs?branch=main&per_page=10` for the recent
+ * This module reads only the public GitHub REST API for the active repository identity (dev vs
+ * live), the same build switch the rest of the app uses (`__PEDIGREE_ADMIN_STATUS__`, written from
+ * `DEV_PAGES_REPO` by Vite):
+ * - `GET /repos/<repo>/commits/main` for the current tip the build is compared with;
+ * - `GET /repos/<repo>/actions/workflows/<file>/runs?branch=main&per_page=10` for the recent
  *   runs on `main`, from which the newest successful run and any newer in-progress run are chosen;
- * - `GET /repos/AskKim/A3-5/actions/runs/<run_id>/artifacts?per_page=100` for that run's artifacts.
+ * - `GET /repos/<repo>/actions/runs/<run_id>/artifacts?per_page=100` for that run's artifacts.
  *
  * Public artifact archive downloads answer HTTP 401 without a GitHub token (measured 2026-12-17),
  * so the page links to the exact run's Artifacts section (`…#artifacts`) and the workflow page
@@ -28,7 +30,20 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
-export const INSTALLER_REPO = 'AskKim/A3-5';
+declare const __PEDIGREE_ADMIN_STATUS__: string | undefined;
+
+export const DEV_INSTALLER_REPO = 'AskKim/A3-5';
+export const LIVE_INSTALLER_REPO = 'AskKim/Pedigree';
+
+/** The repo identity for a build: the dev preview repo or the live home repo. */
+export function installerRepoForBuild(devPreview: boolean): string {
+  return devPreview ? DEV_INSTALLER_REPO : LIVE_INSTALLER_REPO;
+}
+
+/** Active repository for this build, following the same dev-preview switch as `MODULE_STATUS`. */
+export const INSTALLER_REPO = installerRepoForBuild(
+  typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active'
+);
 export const INSTALLER_API_BASE = 'https://api.github.com';
 
 export type InstallerWorkflowId = 'android' | 'windows';

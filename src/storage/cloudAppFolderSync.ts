@@ -64,6 +64,7 @@ import {
 
 const CLOUD_SYNC_STATE_LS_KEY = 'pedigree.cloudSyncState.v1';
 const CLOUD_PKCE_PENDING_SS_KEY = 'pedigree.cloudPkcePending.v1';
+const CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_';
 const CLOUD_SYNC_CROSS_TAB_LOCK = 'pedigree_cloud_appfolder_sync_v1';
 const CLOUD_REQUEST_TIMEOUT_MS = 20_000;
 
@@ -689,7 +690,7 @@ export async function startCloudOAuthPkceRedirect(
   const codeChallenge = toBase64Url(new Uint8Array(digest));
   const stateBytes = new Uint8Array(16);
   window.crypto.getRandomValues(stateBytes);
-  const state = `cpcloud_${toBase64Url(stateBytes)}`;
+  const state = `${CLOUD_OAUTH_STATE_PREFIX}${toBase64Url(stateBytes)}`;
   const redirectUri = resolveCloudOAuthRedirectUri();
 
   try {
@@ -741,6 +742,11 @@ export async function consumeCloudOAuthPkceCallback(
   error?: string;
 }> {
   if (typeof window === 'undefined') return { handled: false };
+  // A result whose state carries another flow's prefix (for example `cpcal_`) belongs to that
+  // consumer; ignore it and leave this flow's pending request untouched.
+  if (nativeResult?.state && !nativeResult.state.startsWith(CLOUD_OAUTH_STATE_PREFIX)) {
+    return { handled: false };
+  }
   const ss = getSafeSessionStorage();
   if (!ss) return { handled: false };
   let rawPending: string | null = null;
@@ -772,7 +778,7 @@ export async function consumeCloudOAuthPkceCallback(
     state = url.searchParams.get('state');
     code = url.searchParams.get('code');
     oauthError = url.searchParams.get('error');
-    if (!state || !state.startsWith('cpcloud_')) {
+    if (!state || !state.startsWith(CLOUD_OAUTH_STATE_PREFIX)) {
       return { handled: false };
     }
   }

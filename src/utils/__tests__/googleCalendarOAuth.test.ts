@@ -376,6 +376,46 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
     expect(window.sessionStorage.getItem(PENDING_KEY)).toBeNull();
   });
 
+  it('ignores a Google Calendar native result that belongs to the Cloud Sync flow', async () => {
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_cloud-state',
+      })
+    ).toEqual({ handled: false });
+
+    queuePending('cpcal_state');
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_cloud-state',
+      })
+    ).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('ignores a Google Calendar web callback whose state belongs to the Cloud Sync flow', async () => {
+    queuePending('cpcal_state');
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_x&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('still reports an expired native result that carries the Google Calendar prefix', async () => {
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_state',
+      })
+    ).toEqual({
+      handled: true,
+      error: 'Google sign-in expired or was already used. Press Connect to try again.',
+    });
+  });
+
   it('finishes a native bridge result with the PKCE verifier and native redirect URI', async () => {
     queuePending('cpcal_state', { redirectUri: 'org.askkim.wrapper.oauth:/oauth2redirect' });
     stubLocation(`${ORIGIN}${PATH}`);

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 22:34 CST — chats (chat: a59808 scanner-pretag)
+
+- Did: Completed SCANNER-PRETAG-1: fixed OAuth callback crosstalk, Windows print stage cleanup and print-page sanitizer, Tauri storage key colon encoding, installer repo slug identity, and pinned official Microsoft WebView2 runtime URL with SHA-256 check; staged scanner work orders; added findings/state pages and phone rows
+- Ref: claim: workorder-scanner-pretag rows 1-5
+- Do not repeat: SCANNER-POSTTAG-1 waits for the V3 tag and Kim's word; real Android/Windows device checks are Kim's
+- Chat: a59808 scanner-pretag
+
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup: --skip-build in run-gates.ts, per-drain build batching with one-by-one fallback and docs-only skip in merge-train.ts, 5-min cron + node_modules cache in land-queue.yml, fast-landing habits in LANDING.md, rule row in decisions.json

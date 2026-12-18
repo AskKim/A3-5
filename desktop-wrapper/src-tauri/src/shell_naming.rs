@@ -69,8 +69,10 @@ pub fn safe_file_name(filename: &str) -> String {
 /// The storage bridge uses the key as a file name under the app-data storage folder, so the key
 /// obeys the same Windows file rules. Measured app keys: the store contract's 207 keys are all
 /// plain (`activeSpeciesData`, `backupStatus`, ...), and the backup vault id is `manual_<millis>`.
-/// `NativeBridgeStorageAdapter` would pass `app_core:<key>` (a colon), which this rule refuses;
-/// that path is dormant on Windows (OPFS is chosen first), and `vaultSnapshot` ignores the key.
+/// `NativeBridgeStorageAdapter` (TAURI-STORAGE-KEY-COLON-1) encodes a scoped key as
+/// `<encoded namespace>.<encoded key>`: each part starts with `s`, keeps `A-Z`, `a-z`, `0-9` and
+/// `-`, and writes every other UTF-8 byte as `_HH`, so the colon-scoped key never reaches this
+/// validator and every adapter key passes it. `vaultSnapshot` ignores the key.
 pub fn safe_storage_key(key: &str) -> Result<String, String> {
     if key.is_empty()
         || key.len() > 200
@@ -198,6 +200,17 @@ mod tests {
     fn win_filenames_1_storage_key_refuses_reserved_names_and_trailing_dot() {
         for key in ["CON", "con.json", "NUL", "PRN", "AUX", "COM1", "lpt9.txt", "key.", ".hidden", "..", "a..b"] {
             assert!(safe_storage_key(key).is_err(), "{key} must be refused");
+        }
+    }
+
+    #[test]
+    fn win_filenames_1_encoded_adapter_storage_keys_are_accepted() {
+        for key in [
+            "sapp_5Fcore.sactiveSpeciesData",
+            "sios_5Fbacking.sios_3Atext",
+            "sscope_5F_5Fpedigree_5Fdb.spedigree_2Esnapshot_2Ev2",
+        ] {
+            assert_eq!(safe_storage_key(key), Ok(key.to_string()), "{key} must be accepted");
         }
     }
 

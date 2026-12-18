@@ -869,6 +869,40 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
   });
 
+  it('ignores a Cloud OAuth native result for the Google Calendar flow', async () => {
+    stubWindow({ href: 'https://app.example/pedigree/' });
+    expect(
+      await consumeCloudOAuthPkceCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_calendar-state',
+      })
+    ).toEqual({ handled: false });
+
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    expect(
+      await consumeCloudOAuthPkceCallback({
+        outcome: 'cancelled',
+        state: 'cpcal_calendar-state',
+        error: 'access_denied',
+      })
+    ).toEqual({ handled: false });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+  });
+
+  it('ignores a Cloud OAuth web callback whose state belongs to the Google Calendar flow', async () => {
+    memorySessionStorage.setItem(
+      'pedigree.cloudPkcePending.v1',
+      JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
+    );
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_x&code=c' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+    expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
+  });
+
   it('reports a corrupted pending request and a state mismatch as handled errors', async () => {
     memorySessionStorage.setItem('pedigree.cloudPkcePending.v1', '{not-json');
     stubWindow({ href: 'https://app.example/pedigree/?state=cpcloud_x&code=c' });

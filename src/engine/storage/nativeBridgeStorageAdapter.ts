@@ -10,7 +10,12 @@
  * and desktop native containers bypass evictable WebKit storage.
  */
 
-import { base64ToBytesPure, bytesToBase64Pure, utf8StringToBytes } from '../binaryEncoding';
+import {
+  base64ToBytesPure,
+  bytesToBase64Pure,
+  bytesToUtf8String,
+  utf8StringToBytes,
+} from '../binaryEncoding';
 import type { IPlatformBridge } from '../bridge/platformBridge.interface';
 import type {
   IStorageAdapter,
@@ -53,6 +58,51 @@ function decodeBridgeValue(raw: unknown): Uint8Array | string | null {
   return String(raw);
 }
 
+/**
+ * Safe bridge-key encoding (`TAURI-STORAGE-KEY-COLON-1`).
+ *
+ * The Tauri host stores each key as a file name and accepts only ASCII letters, digits, `.`, `_`
+ * and `-` (at most 200 characters, no `..`, no leading/trailing dot, no reserved device name). A
+ * scoped key is `<encoded namespace>.<encoded key>`: each part starts with `s`, keeps `A-Z`, `a-z`,
+ * `0-9` and `-`, and writes every other UTF-8 byte as `_HH` (upper-case hex). The `.` separator is
+ * never produced inside a part, so the two parts cannot collide and every value round-trips.
+ *
+ * Windows refused every colon-scoped key before this, so no Windows user data exists in the old
+ * format; the Apple wrapper is a contract with no shipped shell yet. The bridge payload is the
+ * only format that moved.
+ */
+export function encodeNativeStorageKeyPart(raw: string): string {
+  const bytes = utf8StringToBytes(raw);
+  let out = 's';
+  for (let i = 0; i < bytes.length; i += 1) {
+    const byte = bytes[i];
+    const keep =
+      (byte >= 48 && byte <= 57) ||
+      (byte >= 65 && byte <= 90) ||
+      (byte >= 97 && byte <= 122) ||
+      byte === 45;
+    out += keep ? String.fromCharCode(byte) : `_${byte.toString(16).toUpperCase().padStart(2, '0')}`;
+  }
+  return out;
+}
+
+export function decodeNativeStorageKeyPart(encoded: string): string {
+  if (!encoded.startsWith('s')) return encoded;
+  const bytes: number[] = [];
+  for (let i = 1; i < encoded.length; i += 1) {
+    const ch = encoded[i];
+    if (ch === '_') {
+      const hex = encoded.slice(i + 1, i + 3);
+      if (!/^[0-9A-Fa-f]{2}$/.test(hex)) return encoded;
+      bytes.push(parseInt(hex, 16));
+      i += 2;
+    } else {
+      bytes.push(ch.charCodeAt(0));
+    }
+  }
+  return bytesToUtf8String(new Uint8Array(bytes));
+}
+
 export class NativeBridgeStorageAdapter implements IStorageAdapter {
   public readonly name: string;
   public readonly capabilities: StorageCapabilities = {
@@ -76,12 +126,14 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
   }
 
   private scopedKey(key: string): string {
-    return `${this.namespace}:${key}`;
+    return `${encodeNativeStorageKeyPart(this.namespace)}.${encodeNativeStorageKeyPart(key)}`;
   }
 
   private unscopeKey(fullKey: string): string {
-    const prefix = `${this.namespace}:`;
-    return fullKey.indexOf(prefix) === 0 ? fullKey.slice(prefix.length) : fullKey;
+    const prefix = `${encodeNativeStorageKeyPart(this.namespace)}.`;
+    return fullKey.indexOf(prefix) === 0
+      ? decodeNativeStorageKeyPart(fullKey.slice(prefix.length))
+      : fullKey;
   }
 
   public async isSupported(): Promise<boolean> {
@@ -148,7 +200,7 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     if (!this.bridge.invokeStorageBridge) return [];
     const res = await this.bridge.invokeStorageBridge({
       action: 'list',
-      options: { prefix: `${this.namespace}:${filter?.prefix || ''}` },
+      options: { prefix: this.scopedKey(filter?.prefix || '') },
     });
     if (!res.ok || !Array.isArray(res.data)) {
       return [];

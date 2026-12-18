@@ -724,6 +724,25 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
     const orientation = detectDocumentPrintOrientation(pageRules, htmlContent);
 
+    if (platformBridge.shellType === 'desktop-tauri') {
+      // The Windows print window renders the document itself, so the main window needs no hidden
+      // stage, injected style or title change left behind while the dialog is open.
+      void platformBridge
+        .printDocument({
+          title: docTitle,
+          orientation,
+          htmlContent,
+        })
+        .then((dispatched) => {
+          if (!dispatched) {
+            setPrintBlockedMessage(
+              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+            );
+          }
+        });
+      return;
+    }
+
     if (platformBridge.shellType === 'android-webview') {
       void platformBridge
         .printDocument({

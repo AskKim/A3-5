@@ -785,6 +785,26 @@ describe('PrintPreviewModal printed stage', () => {
     expect(print).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves no stage, style or title behind when the desktop-tauri print window opens', async () => {
+    mocks.state.shellType = 'desktop-tauri';
+    mocks.state.nativeBridge = true;
+    render(<ModalHarness htmlContent={UNSAFE_HTML} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+
+    await waitFor(() =>
+      expect(mocks.printDocument).toHaveBeenCalledWith(
+        expect.objectContaining({ title: 'Willow Docs', orientation: 'portrait' })
+      )
+    );
+    expect(document.querySelector('#workspace-print-stage')).toBeNull();
+    expect(document.querySelector('#workspace-print-stage-style')).toBeNull();
+    expect(document.title).not.toBe('Willow Docs');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+    await waitFor(() => expect(mocks.printDocument).toHaveBeenCalledTimes(2));
+  });
+
   it('keeps the stage mounted for a native print manager and reports a refusal', async () => {
     mocks.state.shellType = 'desktop-electron';
     mocks.state.nativeBridge = true;

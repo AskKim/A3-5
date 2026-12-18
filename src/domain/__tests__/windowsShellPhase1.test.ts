@@ -277,6 +277,27 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(mainCapability.permissions).toContain('notification:default');
   });
 
+  it('WEBVIEW2-DOWNLOAD-PIN-1 pins the runtime archive and verifies its SHA-256 before use', () => {
+    const pinUrl =
+      'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
+    const pinSha = '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    for (const wfPath of [
+      '.github/workflows/build-windows-installer.yml',
+      '.github/workflows/build-windows-admin-test.yml',
+    ]) {
+      const wf = readRepoFile(wfPath);
+      expect(wf).not.toContain('/releases/latest/');
+      expect(wf).not.toContain('http://');
+      expect(wf).toContain(pinUrl);
+      expect(wf).toContain(pinSha);
+      expect(wf).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
+      expect(wf).toContain('SHA-256 mismatch');
+      expect(wf).toContain('Remove-Item -Force $cab');
+      expect(wf).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
+      expect(wf).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
+    }
+  });
+
   it('WIN-WEBVIEW2-FIXED-1 bundles Fixed Version WebView2 Runtime in installers and portable zip', () => {
     const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
       bundle: { windows: { webviewInstallMode?: { type: string; path?: string } } };

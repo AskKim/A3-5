@@ -705,6 +705,45 @@ Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card
 
 ---
 
+### Quick check — Connect Google Calendar and look for a false Cloud Sync error
+
+This is a plain check for `OAUTH-CALLBACK-CROSSTALK-1`. Run it on Android (installed app) or Windows.
+
+1. Open `Settings`, then Google Calendar, and press Connect. Finish the Google sign-in.
+2. Come back to the app and look at any error banner or Cloud Sync message.
+
+**What should happen**
+
+- Google Calendar shows connected, with the account name.
+- No Cloud Sync message says sign-in expired, was already used, or did not match.
+
+**What to write down**
+
+Phone or PC: ....................   Calendar connected: yes / no   False Cloud Sync error seen: yes / no
+
+---
+
+### Quick check — Print a pedigree on Windows portable, then print again
+
+This is a plain Windows portable check for `WINDOWS-PRINT-STAGE-CLEANUP-1`.
+
+1. Open the Windows portable app and open a pedigree in Print Preview.
+2. Press Print. In the print window, close the print dialog without printing, or finish printing.
+3. Close the print window if it stays open, and look at the main app page.
+4. Open Print Preview for a pedigree again and press Print.
+
+**What should happen**
+
+- The main page looks normal: no blank or hidden page, title unchanged, buttons still work.
+- The print window stays open until the print dialog closes, then closes by itself.
+- The second Print opens the print dialog again.
+
+**What to write down**
+
+Page normal after close: yes / no   Print window closed after dialog: yes / no   Second print worked: yes / no
+
+---
+
 ### Step 11 — Send it back
 
 Write a few sentences:
