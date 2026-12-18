@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:04 CST — chats (chat: freebuff/763dfdbab3a60b77b65bcdc3)
+
+- Did: Closed M5 E3 of workorder-coverage-repo-sweep-3: extended deviceCapabilityProfile.test.ts from 272 to 279 tests (tests only, no source change) for the real identity and surface-resolution arms and the capability object of all 14 surfaces; measured 88.5/79.77/85/97.35 to 99.5/98.47/95/99.33; one statement and four branch arms stay dark with reasons in COVERAGE.md.
+- Ref: Row M5 E3 marked [DONE]; state page coverage-sweep-3-m5-e3-2026-12-18.md; branch freebuff/763dfdbab3a60b77b65bcdc3 lands through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/763dfdbab3a60b77b65bcdc3
+
 ### 2026-12-18 04:47 CST — chats (chat: freebuff/eed606eb8f95be0d7fc7ea0e)
 
 - Did: Closed M4 C9 of workorder-coverage-repo-sweep-3: extended processingTab.render.test.tsx from 4 to 11 tests (tests only, no source change) for the empty tab and its empty KPIs, upcoming schedule chip, linked animal, notes and cancelled row, value fallbacks, row Edit, delete confirm and Keep, and a blank-cost save through the real EconomicsLedgerScreen fixture (cost omission lives in handleSubmitProcessing, not ProcessingTab). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/economics/ProcessingTab.tsx: statements 52.17 (12/23) to 100.00 (23/23), branches 87.93 (51/58) to 100.00 (58/58), functions 61.53 (8/13) to 100.00 (13/13), lines 52.17 (12/23) to 100.00 (23/23); no dark statements remain.
