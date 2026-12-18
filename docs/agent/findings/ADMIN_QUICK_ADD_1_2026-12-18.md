@@ -42,6 +42,7 @@ Storage Stress `stress-` rows are separate. The panel's own Clear action deletes
 
 ### Limits
 
+- **Browser walk follow-up:** [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](./ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) records the real 390 × 844 and 1280 × 900 walk with screenshots: checks 1 and 2 fail at 390 / both widths (`QADD-HEADER-1`, `QADD-CUSTOM-1`), checks 3–5 pass, and the photo pack works offline after one download; no app code was changed.
 - The changed screens were proved by focused tests, typecheck and production builds; they were not
   opened in a browser or on a physical phone in this run.
 - The photo pack is a JSON download, not a ZIP, so it stays out of the PWA precache and is fetched
