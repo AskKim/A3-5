@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:03 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/landing-next-three-2026-12-14.md on fresh origin/main 028d87e66: all 90 lines checked; 6 breaks — three audit file counts each one low (2,327 vs 2,328, 2,332 vs 2,333, 2,333 vs 2,334), ARBA readiness card wording later changed to Not eligible for ARBA show registration yet and still needed, breed-alias question ruled Option C in e427e6403 rather than open owner call, and ARBA Reg (15) badge now 15 things to fix in the 3-gen tree; branch tips, queue/landing merges, train statuses, conflicts, sample counts, commands and pointers match; source page not edited.
+- Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
+- Do not repeat: Source page untouched; nothing waits on Kim.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
 
 - Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
