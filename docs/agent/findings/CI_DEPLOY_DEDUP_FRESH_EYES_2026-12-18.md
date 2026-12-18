@@ -20,6 +20,8 @@ code, workflows and plans were not edited; docs only.
 
 **Result: 2 breaks.**
 
+**Fix status (2026-12-18, fix round on fresh `origin/main` `e70b70263`).** Both breaks are fixed in the source-page edit of this round. Lines 21-22 and 80-81 now say Deploy removed 5 steps running 7 commands, with no `tsc` step and `bun run lint` is `tsc --noEmit`. Lines 68-70 now say Deploy still runs `bun run build --base=...` and `bun run verify:chunks`. No other claim, verdict or count changed; break count stays 2 and no break is open.
+
 | # | Lines | What it says | What is true | Proof |
 | --- | --- | --- | --- | --- |
 | 1 | 21-22, 80-81 | The Deploy build removed `bun run test`, `verify:versions`, `verify:decisions`, `verify:layers`, `verify:engine`, `verify:extraction`, `lint` and `tsc` steps; PART 2 says it "removed the seven duplicate checks and `tsc`". | The old Deploy build had 5 removed steps running 7 commands: `bun run test`, `bun run verify:versions`, `bun run verify:decisions`, `bun run verify:layers`, `bun run verify:engine`, `bun run verify:extraction`, and `bun run lint`. There was no `tsc` step and no `tsc` script; `lint` is `tsc --noEmit`, so `lint` and `tsc` are the same check. Seven commands, not eight. | `git show e25bb38e7^:.github/workflows/deploy-pages.yml` lines 154-170; `git show e25bb38e7 -- .github/workflows/deploy-pages.yml` (5 steps removed); `package.json:19` (`"lint": "tsc --noEmit"`; no `tsc` script). |
