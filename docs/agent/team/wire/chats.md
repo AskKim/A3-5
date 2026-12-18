@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Row M6 F2 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f2-2026-12-18.md and README rows added; branch freebuff/m6-f2 lands through the Merge Train.
 - Do not repeat: No source file changed; no fake test for 222 or 227; no AskKim/Pedigree push and no live deploy.
 - Chat: freebuff/m6-f2
+### 2026-12-18 05:52 CST — chats (chat: freebuff-m6-f1)
+
+- Did: Row M6 F1 of workorder-coverage-repo-sweep-3 on branch freebuff/01fee9670d4a675cf3aff3a5: new src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts (6 tests, tests only, no source change) covers every zone side, repeated-key skip, regex fallbacks and empty captures, normalizer, module lifecycle, empty text layer and an 800-token stream with and without confidence; focused command before 0.00/0.00/0.00/0.00 because the folder had no test (residuals suite alone 90.24/64.71/100/95.83), after statements 98.78 (81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72); one statement (60) and two branch arms (60, 167) stay dark and are recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Row M6 F1 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m6-f1-2026-12-18.md and README rows added; branch lands through the Merge Train.
+- Do not repeat: No AskKim/Pedigree push, no live deploy.
+- Chat: freebuff-m6-f1
+
 ### 2026-12-18 05:38 CST — chats (chat: freebuff/db62d0a873dd15155a680c55)
 
 - Did: Row M5 E6 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/browserProbesArms.test.ts (18 tests, tests only, real module never mocked) covers each probe answering absent, throwing and present plus the error classifiers, IDB connection and transaction tracking with throwing edges, closeTrackedDb, broadcast-channel tracking and release, pending web-lock aborts, the foreground transfer lease and the IndexedDB OPFS dumper. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts (17 files, 316 tests before; 18 files, 334 after): statements 58.52 (103/176) to 100.00 (176/176), branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04 (103/166) to 100.00 (166/166); no dark arms.
