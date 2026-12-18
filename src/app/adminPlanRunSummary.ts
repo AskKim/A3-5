@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -194,7 +194,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 9,
+    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },
