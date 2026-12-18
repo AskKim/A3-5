@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:41 CST — bo
+
+- Did: F24: made the species dashboard flows test wait on the store write and rendered task rows
+- Ref: Row F24 done; the store-counter premise was wrong (no dashboard action in this file writes task counters or any store row). The two deep-link tests now wait on the rendered task row or read synchronously instead of the Open/Done counter button text, and the reorder test waits on the store's reorderSpeciesHubBlocks port call and its settled promise before asserting the saved order. Removing onReorderHubBlocks(nextIds) failed the reorder test at the port wait; removing setTaskFilter(neededFilter) failed the done deep-link test at the row wait; restored passed 5 of 5 with no timeout raised (test commit 359fc0832).
+- Do not repeat: Main b1043ff9f has failing CI checks (build, Test, Typecheck & Build), so the branch is pushed and not queued through the Merge Train; no row blocker.
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.
