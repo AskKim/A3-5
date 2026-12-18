@@ -122,17 +122,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 748 TypeScript/TSX/CSS files, 258,701 lines.
-- **Tests:** 846 test files, 249,811 lines, run by Vitest.
+- **Source files:** 748 TypeScript/TSX/CSS files, 258,859 lines.
+- **Tests:** 846 test files, 250,234 lines, run by Vitest.
 - **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 310 | 108,469 |
-| `src/domain/` | 174 | 76,420 |
-| `src/storage/` | 48 | 22,508 |
-| `src/hooks/` | 69 | 18,769 |
+| `src/components/` | 310 | 108,578 |
+| `src/domain/` | 174 | 76,439 |
+| `src/storage/` | 48 | 22,516 |
+| `src/hooks/` | 69 | 18,791 |
 | `src/engine/` | 44 | 12,846 |
 | `src/app/` | 59 | 8,075 |
 | `src/utils/` | 16 | 4,589 |
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 106 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
@@ -242,7 +242,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 35 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 51 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
 | `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
