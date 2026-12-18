@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Marked the sqliteRowWriters backlog line [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; added docs/agent/state/coverage-backlog-sqliterowwriters-2026-12-18.md and both docs README rows; pair recorded.
 - Do not repeat: Branch freebuff/backlog-sqliterowwriters lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
 - Chat: backlog sqliteRowWriters
+### 2026-12-18 08:43 CST — chats (chat: sweep M8 A3)
+
+- Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
+- Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config merged onto fresh origin/main e1518a1c7 with both sides of the four shared docs files kept; queue through the Merge Train.
+- Do not repeat: Landing waits on the Merge Train; no other chat needs to act.
+- Chat: sweep M8 A3
 
 ### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
 
