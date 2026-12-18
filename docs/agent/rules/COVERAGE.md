@@ -145,7 +145,6 @@ those files are backlog, not listed here.
 
 | File | Line(s) / member | Why no honest test reaches it |
 | --- | --- | --- |
-| `src/components/herd/HerdOverlays.tsx` | 382-384, the `Suspense` boundary's `onClose` | It runs only when a lazy dialog throws, and the suite stubs the dialog so it loads without a chunk. |
 | `src/components/SchedulerGantt.tsx` | 311, the `if (!updated) return` guard in the nudge handler | `Start -1d` and `Move -1d` always produce a new date for a rendered bar, and a chore whose dates cannot resolve is never selectable. |
 | `src/components/SchedulerGantt.tsx` | 334, `return sessionRef.current` in `ensureLanSession` | Both callers close and null the session before asking, so the early return cannot see a session. |
 | `src/components/SchedulerGantt.tsx` | 461-462, the "Complete the LAN P2P pairing first." guard | `connected` is only set by a live session, so `sessionRef.current` is never null at that point. |
@@ -828,6 +827,26 @@ files, 1,245 tests after, and the same percentages on the merged landing trees a
 | `src/storage/photoHydration.ts` | 96, the `return shares` after the water-filling `while` loop in `allocateThumbnailBudgetChars` | `capSnapshotThumbnails` calls the allocator only after `measureSnapshotThumbnailChars(snapshot) > budget`, and that total equals the sum of the allocator's `totals` input. If every active list were satisfied, the remaining budget would cover their total, which contradicts the early return; the loop always leaves through the leftover return at line 88. |
 | `src/storage/photoHydration.ts` | 344, the `snapshot.feedBatches ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read two lines earlier in `(snapshot.feedBatches ?? []).length > 0`; reaching line 344 needs that check true, so `feedBatches` is defined. |
 | `src/storage/photoHydration.ts` | 391, the `snapshot.ledgerEntries ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read one line earlier in `(snapshot.ledgerEntries ?? []).length > 0`; reaching line 391 needs that check true, so `ledgerEntries` is defined. |
+
+##### Residual arms in backlog HerdOverlays (2026-12-18)
+
+Found by the backlog sweep of `src/components/herd/HerdOverlays.tsx` (extended
+`src/components/__tests__/herdOverlays.render.test.tsx`, 21 to 28 tests; module under test never
+mocked; switches at the dialog stubs and the module override). Measured with `npx vitest run
+src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx
+--coverage.reportOnFailure=true` (234 files and 2,740 tests before; 234 files and 2,747 tests after):
+statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142),
+functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. The five `HerdModalSuspenseBoundary`
+`onClose` handlers (lines 258, 315, 332, 366 and 436-439) are now covered by the error-boundary tests,
+so the old residual row for lines 382-384 is removed. Seven branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/herd/HerdOverlays.tsx` | 276, the `undefined` arm of `store.offloadAnimalsToColdStore ? … : undefined` | `offloadAnimalsToColdStore` is a required key of the store `HerdScreen` passes, always supplied by `useWorkspaceStore`; no honest caller can omit it. |
+| `src/components/herd/HerdOverlays.tsx` | 283, the `undefined` arm of `onUpdateSettings ? … : undefined` | `onUpdateSettings` is a required prop, and `HerdScreen` always passes the bound `onUpdateSettings` action; no honest caller can omit it. |
+| `src/components/herd/HerdOverlays.tsx` | 296, the `undefined` arm of `store.saveSpeciesProfile ? … : undefined` | `saveSpeciesProfile` is a required store key, always supplied by `useWorkspaceStore`; the callback arm is covered by the remember-weight-unit test. |
+| `src/components/herd/HerdOverlays.tsx` | 337, the `[]` fallback arm of `store.coldStoreBundles ?? []` | `coldStoreBundles` is a required store key initialized to `[]` by `useWorkspaceStore`, so it is always an array. |
+| `src/components/herd/HerdOverlays.tsx` | 343, 348, 353, the false arms of the `if (store.restoreColdStoreBundle)`, `if (store.downloadColdStoreBundle)` and `if (store.deleteColdStoreBundle)` guards | All three are required store keys and always functions from `useSyncActions`; the only production caller passes that complete store, so no honest path makes any of them falsy. |
 
 ##### Why these are kept rather than deleted
 
