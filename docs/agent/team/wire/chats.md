@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row M5 E4 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e4-2026-12-18.md and README rows added; COVERAGE.md notes the row closed with no dark arms; branch freebuff/f89fd43af8420abe2fac4a2a lands through the Merge Train.
 - Do not repeat: Nothing waits.
 - Chat: freebuff-m5-e4
+### 2026-12-18 05:04 CST — chats (chat: freebuff/763dfdbab3a60b77b65bcdc3)
+
+- Did: Closed M5 E3 of workorder-coverage-repo-sweep-3: extended deviceCapabilityProfile.test.ts from 272 to 279 tests (tests only, no source change) for the real identity and surface-resolution arms and the capability object of all 14 surfaces; measured 88.5/79.77/85/97.35 to 99.5/98.47/95/99.33; one statement and four branch arms stay dark with reasons in COVERAGE.md.
+- Ref: Row M5 E3 marked [DONE]; state page coverage-sweep-3-m5-e3-2026-12-18.md; branch freebuff/763dfdbab3a60b77b65bcdc3 lands through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/763dfdbab3a60b77b65bcdc3
 
 ### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
 
