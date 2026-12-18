@@ -289,6 +289,72 @@ describe('web file launch port', () => {
     expect(await collectSharedTargetFiles()).toEqual([]);
   });
 
+  it('keeps earlier shared files when a later key read throws (NETWORK-GAIN-LOSS-1-M)', async () => {
+    const firstKey = shareInboxKey(0, document.baseURI);
+    const secondKey = shareInboxKey(1, document.baseURI);
+    const deleted: string[] = [];
+    const fakeCache = {
+      keys: async () => [new Request(firstKey), new Request(secondKey)],
+      match: async (request: Request) =>
+        request.url === firstKey
+          ? new Response('{}', {
+              headers: {
+                'content-type': 'application/json',
+                [SHARE_INBOX_NAME_HEADER]: encodeURIComponent('a.json'),
+              },
+            })
+          : {
+              arrayBuffer: async () => {
+                throw new Error('inbox read failed');
+              },
+              headers: { get: () => null },
+            },
+      delete: async (request: Request) => {
+        deleted.push(request.url);
+        return true;
+      },
+    };
+    vi.stubGlobal('caches', { open: async () => fakeCache });
+
+    const files = await collectSharedTargetFiles();
+
+    expect(files.map((file) => file.name)).toEqual(['a.json']);
+    expect(deleted).toEqual([firstKey]);
+  });
+
+  it('keeps earlier shared files when a later key name cannot be decoded (NETWORK-GAIN-LOSS-1-M)', async () => {
+    const firstKey = shareInboxKey(0, document.baseURI);
+    const secondKey = shareInboxKey(1, document.baseURI);
+    const deleted: string[] = [];
+    const fakeCache = {
+      keys: async () => [new Request(firstKey), new Request(secondKey)],
+      match: async (request: Request) =>
+        request.url === firstKey
+          ? new Response('{}', {
+              headers: {
+                'content-type': 'application/json',
+                [SHARE_INBOX_NAME_HEADER]: encodeURIComponent('a.json'),
+              },
+            })
+          : new Response('{}', {
+              headers: {
+                'content-type': 'application/json',
+                [SHARE_INBOX_NAME_HEADER]: '%E0%A4%A',
+              },
+            }),
+      delete: async (request: Request) => {
+        deleted.push(request.url);
+        return true;
+      },
+    };
+    vi.stubGlobal('caches', { open: async () => fakeCache });
+
+    const files = await collectSharedTargetFiles();
+
+    expect(files.map((file) => file.name)).toEqual(['a.json']);
+    expect(deleted).toEqual([firstKey]);
+  });
+
   it('reads a launchQueue handle into the hub channel', async () => {
     const getFile = vi.fn(async () => new File(['{"a":1}'], 'bundle.zip', { type: 'application/zip' }));
     const setConsumer = vi.fn((consumer: (params: { files?: FileSystemFileHandle[] }) => void) => {
