@@ -85,6 +85,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: '',
   },
   {
+    file: '.github/workflows/build-windows-admin-test.yml',
+    name: 'Build Windows Admin-Test Portable',
+    group: 'Repository ops & promotion',
+    humans: 'TEST-ONLY build of the Windows portable app with Admin always on. This is a debug copy of the Windows installer workflow. It builds a separate admin-test portable where the Admin tools are always active, so Kim can test Admin screens on Windows. It is a noindex build and it is for testing only: do not install it as the normal app. Its artifacts have their own names (windows-admin-test-*) so they cannot be mixed with the normal Windows installer. It runs only by hand from Actions, runs the repository checks first, uploads the three targets as workflow artifacts and never publishes a release, tag or deploy. The files are UNSIGNED, so Windows SmartScreen warns when you open them: choose More info, then Run anyway.',
+  },
+  {
     file: '.github/workflows/build-windows-installer.yml',
     name: 'Build Windows Installer',
     group: 'Repository ops & promotion',

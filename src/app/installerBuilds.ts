@@ -21,9 +21,11 @@
  * Public artifact archive downloads answer HTTP 401 without a GitHub token (measured 2026-12-17),
  * so the page links to the exact run's Artifacts section (`…#artifacts`) and the workflow page
  * instead of an `archive_download_url` that would fail for the owner. Everything is read-only: no
- * Authorization header, no localStorage, no store writes. Offline, rate-limited, network and
- * malformed responses come back as a failure object with a plain message, never as a fake fresh
- * result.
+ * Authorization header, no localStorage, no store writes. Offline, rate-limited, unreachable and
+ * malformed responses come back as a failure object with a plain message and the real detail
+ * (HTTP status or error name, and reset time when known), never as a fake fresh result. When the
+ * browser is online and the request throws, the message says the build list could not be reached
+ * from this browser and never guesses that the internet connection is down.
  */
 
 export const INSTALLER_REPO = 'AskKim/A3-5';
@@ -108,6 +110,7 @@ export interface InstallerBuildsFailure {
   readonly ok: false;
   readonly kind: InstallerBuildsFailureKind;
   readonly message: string;
+  readonly detail: string | null;
   readonly status: number | null;
   readonly rateLimitResetMs: number | null;
 }
@@ -379,18 +382,36 @@ function offlineFailure(): InstallerBuildsFailure {
     ok: false,
     kind: 'offline',
     message: 'Could not check while offline. Connect to the internet and check again.',
+    detail: null,
     status: null,
     rateLimitResetMs: null,
   };
 }
 
+/** The thrown error's own name and text, for the detail line under the plain message. */
+function errorDetail(error: unknown): string | null {
+  if (error instanceof Error) {
+    const name = error.name || 'Error';
+    const message = error.message.trim();
+    return message ? `${name}: ${message}` : name;
+  }
+  const text = typeof error === 'string' ? error.trim() : '';
+  return text === '' ? null : text;
+}
+
 function failureFromResponse(response: Response, body: unknown): InstallerBuildsFailure {
   const remaining = response.headers.get('x-ratelimit-remaining');
   const resetSeconds = Number(response.headers.get('x-ratelimit-reset') ?? '');
+  const retryAfterSeconds = Number(response.headers.get('retry-after') ?? '');
   const rateLimitResetMs =
-    Number.isFinite(resetSeconds) && resetSeconds > 0 ? resetSeconds * 1000 : null;
+    Number.isFinite(resetSeconds) && resetSeconds > 0
+      ? resetSeconds * 1000
+      : Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+        ? Date.now() + retryAfterSeconds * 1000
+        : null;
   const record = asRecord(body);
   const apiMessage = record ? asString(record.message) ?? '' : '';
+  const statusDetail = `HTTP ${response.status}${apiMessage ? ` — ${apiMessage}` : ''}`;
   const rateLimited =
     response.status === 429 ||
     (remaining === '0' && response.status === 403) ||
@@ -401,6 +422,7 @@ function failureFromResponse(response: Response, body: unknown): InstallerBuilds
       ok: false,
       kind: 'rate-limited',
       message: "GitHub's public rate limit is used up for now.",
+      detail: statusDetail,
       status: response.status,
       rateLimitResetMs,
     };
@@ -409,6 +431,7 @@ function failureFromResponse(response: Response, body: unknown): InstallerBuilds
     ok: false,
     kind: 'http',
     message: `GitHub answered HTTP ${response.status} for the public build list.`,
+    detail: statusDetail,
     status: response.status,
     rateLimitResetMs: null,
   };
@@ -436,12 +459,15 @@ async function getPublicJson(
     if (signal?.aborted) throw error;
     // A network or offline failure is the page's plain message, never a silent empty list.
     if (isOffline()) return { ok: false, failure: offlineFailure() };
+    // Online and the request threw: the browser blocked or could not make the call. Say just
+    // that, with the error name, and never guess that the internet connection is down.
     return {
       ok: false,
       failure: {
         ok: false,
         kind: 'network',
-        message: 'Could not reach GitHub. Check the internet connection and try again.',
+        message: 'The build list could not be reached from this browser. Check again in a moment.',
+        detail: errorDetail(error),
         status: null,
         rateLimitResetMs: null,
       },
@@ -465,6 +491,7 @@ async function getPublicJson(
         ok: false,
         kind: 'bad-response',
         message: 'GitHub returned an answer this page could not read.',
+        detail: `HTTP ${response.status}`,
         status: response.status,
         rateLimitResetMs: null,
       },
@@ -490,6 +517,7 @@ const badResponseFailure = (): InstallerBuildsFailure => ({
   ok: false,
   kind: 'bad-response',
   message: 'GitHub returned an answer this page could not read.',
+  detail: null,
   status: null,
   rateLimitResetMs: null,
 });
@@ -512,7 +540,8 @@ export async function fetchInstallerBuilds(
     return {
       ok: false,
       kind: 'network',
-      message: 'Could not reach GitHub. Check the internet connection and try again.',
+      message: 'The build list could not be reached from this browser. Check again in a moment.',
+      detail: 'This browser has no fetch function.',
       status: null,
       rateLimitResetMs: null,
     };

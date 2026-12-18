@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tasks and reminders: say when the alarm rings
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -16,8 +16,8 @@ alarm to ring.
 
 The copy now says so in short words, in at most two sentences:
 
-- Settings → `Calendar Integration & Task Alarms` header:
-  `Outgoing only: the app makes a calendar event with an alarm. The alarm rings only once you import the file or connect Google Calendar.`
+- Settings → `Calendar Integration & Task Alarms` header, with the `Two-way` badge:
+  `The app can read events from Google Calendar and send calendar events with alarms out. The alarm rings only once you import the file or connect Google Calendar.`
 - Alarm tick label: `Calendar event with an alarm`
 - Save toast in `offline_ics` mode:
   `Chore saved. Exported to calendar (.ICS) with an alarm. The alarm rings only once you import the file or connect Google Calendar.`
@@ -66,31 +66,33 @@ keeper entry-chunk budget).
 - `src/components/settings-sync/CalendarSection.tsx` — the header summary and the alarm checkbox
   label.
 - `src/hooks/workspaceStore/useBreedingAndTasks.ts` — the save-chore suffix and the `.ICS` export
-  toast. The shared sentence `The alarm rings only once you import the file or connect Google
-  Calendar.` is one module constant so the three statements cannot drift, and the entry chunk
-  stays at the 372 KiB ceiling (380,928 B exactly).
+  toast. The two toasts share the module constant `ALARM_RINGS_NOTE`
+  (`The alarm rings only once you import the file or connect Google Calendar.`);
+  `CalendarSection.tsx` repeats the sentence inline. The entry chunk is 371 KiB, under the
+  372 KiB ceiling.
 - `src/domain/humanAttentionRegister.ts` — removed the finished `copy-reminder-firing-promise` row.
+- `KNOWLEDGE_BASE.md` — regenerated.
 - The four test files above.
 
 No notification engine, service worker push path, prompt, boot file, scorecard, deploy file, module
 status or keep-off list was changed.
 
-**Proof on the fixed tree.**
+**Proof on the fixed tree** (test count and chunk numbers re-run on the current `main` tip):
 
-- Focused suites: 4 files, 98 tests passed.
+- Focused suites: 4 files, 111 tests passed.
 - `npx tsc --noEmit`: exit 0.
 - `npm run build`: exit 0.
-- `npm run verify:chunks`: PASS — 108 chunks, 620 static edges, 0 cycles, largest code chunk
-  380,928 B = 372 KiB, every budget held.
+- `npm run verify:chunks`: PASS — 108 chunks, 630 static edges, 0 cycles, largest code chunk
+  371 KiB, every budget held.
 - `npm run verify:gates`: PASS.
 - `npm run audit:docs -- --check`: 0 findings.
 
 **Browser look.** Dev build on port 3005 at 390 × 844 and 1280 × 900, console open. Settings
-showed the new summary and tick label; saving the chore `Renew hay order` due 2027-03-15 showed
+showed the `Two-way` summary and tick label; saving the chore `Renew hay order` due 2027-03-15 showed
 `Chore saved. Exported to calendar (.ICS) with an alarm. The alarm rings only once you import the
 file or connect Google Calendar.`
 
 **What this does not prove.** No real calendar app import, no Google Calendar connection, no real
 notification, no phone or screen reader. The copy is the whole change.
 
-**Next exact step:** land through the merge train when the `main` tip CI is green.
+**Landed:** merge `7b662a928` (2026-12-15T11:00:04Z, parents `0cf29a9c8` + `4fe747632`).

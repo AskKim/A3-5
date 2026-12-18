@@ -333,6 +333,29 @@ describe('useBackupExports — the returned hook surface', () => {
     expect(invokeStorageBridge).toHaveBeenCalledTimes(1);
   });
 
+  it('moves the backup reminder from the shell banner to the compact Home row on Home', () => {
+    const snapshot = {
+      ...makeEmptySnapshot(),
+      animals: [makeAnimal('real-1')],
+    };
+    const { deps } = createDeps(snapshot);
+    const { result, rerender } = renderHook(
+      ({ home }) =>
+        useBackupExports({
+          ...deps,
+          localSnoozedUntilMs: home ? Number.POSITIVE_INFINITY : 0,
+        }),
+      { initialProps: { home: true } },
+    );
+
+    expect(result.current.backupStatus?.showDismissibleBanner).toBe(false);
+    expect(result.current.backupStatus?.needsReminder).toBe(true);
+
+    rerender({ home: false });
+    expect(result.current.backupStatus?.showDismissibleBanner).toBe(true);
+    expect(result.current.backupStatus?.needsReminder).toBe(true);
+  });
+
   it('prefers the persisted backup meta over the local value', () => {
     const persisted = { exportedAtIso: '2026-01-02T00:00:00.000Z', format: 'json' as const };
     const snapshot = {

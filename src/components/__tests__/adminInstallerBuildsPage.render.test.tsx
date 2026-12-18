@@ -196,9 +196,9 @@ describe('AdminInstallerBuildsPage', () => {
     expect(androidCard.textContent).toContain('in progress');
   });
 
-  it('shows a plain message when offline or GitHub fails, never Fresh or Stale, and retries', async () => {
+  it('shows the truth when online but the build list cannot be reached, never Fresh or Stale, and retries', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL): Promise<Response> => {
-      throw new TypeError('offline');
+      throw new TypeError('Failed to fetch');
     });
     vi.stubGlobal('fetch', fetchMock);
 
@@ -206,7 +206,10 @@ describe('AdminInstallerBuildsPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check the installer builds');
-    expect(alert.textContent).toContain('Could not reach GitHub');
+    expect(alert.textContent).toContain('could not be reached from this browser');
+    expect(alert.textContent).not.toMatch(/internet connection/i);
+    expect(alert.textContent).not.toContain('Could not reach GitHub');
+    expect(alert.textContent).toContain('TypeError: Failed to fetch');
     expect(screen.queryByText('Fresh')).toBeNull();
     expect(screen.queryByText('Stale')).toBeNull();
 
@@ -225,6 +228,7 @@ describe('AdminInstallerBuildsPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check while offline.');
+    expect(alert.textContent).not.toContain('from this browser');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -243,6 +247,9 @@ describe('AdminInstallerBuildsPage', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("GitHub's public rate limit is used up for now.");
     expect(alert.textContent).toContain("GitHub's public limit resets at");
+    expect(alert.textContent).toContain('HTTP 403');
+    expect(alert.textContent).not.toMatch(/internet connection/i);
+    expect(within(alert).getByRole('button', { name: 'Check again' })).toBeTruthy();
   });
 
   it('returns to Admin from the back button', async () => {

@@ -122,19 +122,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 745 TypeScript/TSX/CSS files, 258,162 lines.
-- **Tests:** 816 test files, 229,351 lines, run by Vitest.
+- **Source files:** 745 TypeScript/TSX/CSS files, 258,318 lines.
+- **Tests:** 817 test files, 229,772 lines, run by Vitest.
 - **Module split:** 745 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 664 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 309 | 107,966 |
+| `src/components/` | 309 | 108,096 |
 | `src/domain/` | 173 | 76,511 |
 | `src/storage/` | 48 | 22,498 |
 | `src/hooks/` | 69 | 18,768 |
 | `src/engine/` | 43 | 12,762 |
-| `src/app/` | 59 | 8,062 |
+| `src/app/` | 59 | 8,088 |
 | `src/utils/` | 16 | 4,580 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 106 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
