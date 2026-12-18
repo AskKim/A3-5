@@ -13,7 +13,7 @@ KNOWLEDGE_BASE.md  merge=ours
 # The queue index is a render of `docs/plans/` and the claim files, so any landing that adds or deletes
 # a plan rewrites it. Two chats doing that at once must not stop on it: keep the local copy and let
 # `scripts/post-git-merge.sh` rebuild it with `npm run plans:index -- --write` from the merged plans.
-docs/agent/REMAINING_WORK.md  merge=ours
+docs/agent/state/REMAINING_WORK.md  merge=ours
 # The same holds for every other render: the inventory is rebuilt by the post-merge hook, so its
 # merge answer is always the local copy.
 EXTRACTION_INVENTORY.md                     merge=ours
@@ -32,6 +32,9 @@ tsconfig.tsbuildinfo  merge=ours
 # textual conflict whose only correct resolution keeps both lines. Union does exactly that, so a
 # concurrent audit stops turning an append into a rewrite.
 prompts/preflight/uni/reports/_triage.md  merge=union
+docs/agent/team/wire/*.md                  merge=union
+docs/agent/team/wire/INDEX.md              merge=ours
+docs/agent/team/ask/INDEX.md               merge=ours
 
 # Generated rule carriers: `npm run regen:agent-config` renders each one from AGENTS.md, docs/agent/ENGINE_DIGEST.md
 # and docs/agent/platforms/<name>.md (plus the byte table in the reading map), so a conflict here is never a
