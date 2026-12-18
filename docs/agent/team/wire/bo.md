@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:16 CST — bo
+
+- Did: Found the root cause of the shared-jsdom requestAnimationFrame stall that broke Deploy on ad80db677 and ecce9bc0d: src/components/__tests__/desktopPrintScript.test.ts called vi.useFakeTimers() before saving window.requestAnimationFrame, so afterEach restored a fake-clock frame function after real timers were back. It now captures the real frame function first. Also kept the synchronous frame stubs in syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx and updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; Deploy failures on ad80db677 and ecce9bc0d
+- Do not repeat: Do not repeat: never capture requestAnimationFrame after vi.useFakeTimers() in a shared jsdom file; restore the real frame function
+
+### 2026-12-18 09:15 CST — bo
+
+- Did: Hardened the remaining Deploy timing tests: syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx now stub requestAnimationFrame to run its callback synchronously, while keeping the focus, merge and nextPaint assertions and the no-requestAnimationFrame fallback. Updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; earlier commit b069fba5f landed on main in 2a09e550c
+- Do not repeat: Do not repeat: do not weaken the focus/merge assertions or depend on wall-clock requestAnimationFrame in jsdom tests; Deploy on ad80db677 failed these timing cases under full-suite load
+
 ### 2026-12-18 08:23 CST — bo
 
 - Did: Fixed main Deploy red: removed livestock terms from two feature tests so the alpha3ModularWiring domain-term scan passes
