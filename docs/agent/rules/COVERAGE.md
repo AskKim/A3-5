@@ -639,6 +639,21 @@ stay dark, plus one branch arm at 296:
 | `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
 | `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
 
+##### Row M8 A1 closed with no dark arms (2026-12-18)
+
+Found by row M8 A1 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreeAppWiringRefusals.test.ts`, extended from 9 to 22 tests; tests only, no
+source change, module under test never mocked). The row's three shapes are proved: an iOS bridge
+with no storage port (`invokeStorageBridge` absent) leaves the ideas backing store null and makes
+`createPedigreeStorageRuntime` refuse, a wiring with no bridge creates and caches the default
+adapter and a storage runtime with no bridge refuses when no persistent adapter exists, and the
+lazy-route update callbacks resolve when the update port answers nothing. Measured with `npx vitest
+run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true` (1 file, 9 tests
+before; 22 after): statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00
+(65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131). No
+statement or branch arm stays dark, so this file adds no unreachable row here.
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
