@@ -64,8 +64,10 @@ function loadPrintPage(): PedigreePrintWindow {
 let originalRaf: typeof window.requestAnimationFrame;
 
 beforeEach(() => {
-  vi.useFakeTimers();
+  // Capture the real frame function BEFORE fake timers replace it; otherwise afterEach restores a
+  // fake-clock requestAnimationFrame into the shared jsdom worker and later tests never get a frame.
   originalRaf = window.requestAnimationFrame;
+  vi.useFakeTimers();
   window.requestAnimationFrame = ((cb: FrameRequestCallback) => {
     cb(0);
     return 1;
