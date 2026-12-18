@@ -60,15 +60,18 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
-  formatWeightInputValue,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isSameSpecies,
-  parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../domain/models';
+import {
+  formatWeightInputValue,
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../domain/models/weightInput';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
@@ -330,6 +333,10 @@ export function BenchScreen({
     () => parseWeightInputToGrams(weightInput, weightUnit),
     [weightInput, weightUnit]
   );
+  const weightError = useMemo(
+    () => getWeightInputError(weightInput, weightUnit),
+    [weightInput, weightUnit]
+  );
 
   const effectiveBcs = useMemo(() => {
     const customTrimmed = customBcsInput.trim();
@@ -416,7 +423,7 @@ export function BenchScreen({
   };
 
   const handleCommit = async (advanceAfter: boolean) => {
-    if (!activeRow || !hasDraftChanges || needsCapacityConfirm) return;
+    if (!activeRow || !hasDraftChanges || needsCapacityConfirm || weightError) return;
 
     const currentAnimalId = activeRow.animal.id;
     const currentAnimalName = activeRow.animal.name;
@@ -981,16 +988,12 @@ export function BenchScreen({
                       ref={weightInputRef}
                       id={`${baseId}-weight`}
                       type="text"
-                      inputMode={
-                        weightUnit === 'lbs' || weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
-                          ? 'text'
-                          : 'decimal'
-                      }
+                      inputMode="text"
+                      aria-invalid={weightError ? true : undefined}
+                      aria-describedby={weightError ? `${baseId}-weight-error` : undefined}
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder={
-                        weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder
-                      }
+                      placeholder={weightMeta.placeholder}
                       className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
                     />
                     {activeAnimal.weightGrams > 0 && (
@@ -1005,6 +1008,15 @@ export function BenchScreen({
                       </button>
                     )}
                   </div>
+                  {weightError && (
+                    <div
+                      id={`${baseId}-weight-error`}
+                      role="alert"
+                      className="text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                    >
+                      {weightError}
+                    </div>
+                  )}
                   {parsedWeightGrams > 0 && (
                     <div className="text-[11px] text-[var(--workspace-sage)] font-medium">
                       Will save: {formatWeight(parsedWeightGrams, weightUnit)} ({parsedWeightGrams.toLocaleString('en-US')} g)

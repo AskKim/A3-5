@@ -17,11 +17,11 @@ import { GrowthAndSurvivalScreen } from '../GrowthAndSurvivalScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import {
   getSpeciesIdentifierLabels,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
 import type { Animal, WorkspaceTask, BreedingRecord } from '../../domain/models';
+import { parseWeightInputToGrams } from '../../domain/models/weightInput';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -843,7 +843,7 @@ describe('BreedingScreen litter outcome modal', () => {
 
     fireEvent.click(screen.getByRole('button', { name: '+21d' }));
     fireEvent.change(screen.getByLabelText(/Milestone 1 weight/), {
-      target: { value: '1.50' },
+      target: { value: '1.5' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Input: Total Litter' }));
     expect(screen.getByText(/Avg\//)).toBeTruthy();
@@ -868,7 +868,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.registerJuniorCount).toBe(6);
     expect(patch.offspringDrafts).toHaveLength(6);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');
-    const grams = parseWeightInputToGrams('1.50', resolveSpeciesWeightUnit(profile, settings));
+    const grams = parseWeightInputToGrams('1.5', resolveSpeciesWeightUnit(profile, settings));
     expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
     expect(patch.litterWeightMilestones?.[0].avgWeightGrams).toBe(grams);
     expect(patch.litterWeightMilestones?.[0].totalWeightGrams).toBe(grams * 7);

@@ -44,16 +44,18 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
-  formatWeightInputValue,
-  getWeightInputMeta,
   isAnimalArchived,
   isAnimalInHerd,
   normalizeTargetWeightCurve,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
   todayDateIso,
 } from '../domain/models';
+import {
+  formatWeightInputValue,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../domain/models/weightInput';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
@@ -879,10 +881,9 @@ export function GrowthAndSurvivalLab({
                           className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
                         />
                         <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder={weightMeta.shortUnit}
+                          type="text"
+                          inputMode="text"
+                          placeholder={weightMeta.placeholder}
                           aria-label={`Goal checkpoint ${idx + 1} weight in ${weightMeta.shortUnit}`}
                           value={row.weightInput}
                           onChange={(e) => {

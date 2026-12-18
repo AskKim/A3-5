@@ -31,10 +31,12 @@ import {
   PELT_GRADE_OPTIONS,
   PeltGrade,
   ProcessingStatus,
+  WeightUnit,
   YOUTH_ORG_OPTIONS,
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
+import { getWeightInputError } from '../../domain/models/weightInput';
 import type {
   LedgerFormDraft,
   ProcessingFormDraft,
@@ -87,6 +89,7 @@ export interface EconomicsModalsProps {
   setReportPreview: Dispatch<SetStateAction<{ title: string; filename: string; htmlContent: string; } | null>>;
   speciesProfile: SpeciesProfile;
   weightMeta: { unitLabel: string; shortUnit: string; placeholder: string; };
+  weightUnit: WeightUnit;
   youthProjectBooks: YouthProjectBook[];
 }
 
@@ -131,8 +134,11 @@ export function EconomicsModals({
   setReportPreview,
   speciesProfile,
   weightMeta,
+  weightUnit,
   youthProjectBooks,
 }: EconomicsModalsProps) {
+  const liveWeightError = getWeightInputError(procDraft.liveWeightInput, weightUnit);
+  const dressedWeightError = getWeightInputError(procDraft.dressedWeightInput, weightUnit);
   return (
     <>
 {/* MODAL 1: ADD / EDIT LEDGER ENTRY */}
@@ -605,16 +611,21 @@ export function EconomicsModals({
         <label className="block space-y-1">
           <span className="font-semibold">Live Weight ({weightMeta.shortUnit})</span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="text"
             value={procDraft.liveWeightInput}
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, liveWeightInput: e.target.value }))
             }
             placeholder={weightMeta.placeholder}
+            aria-invalid={liveWeightError ? true : undefined}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
+          {liveWeightError && (
+            <span role="alert" className="block text-[11px] font-medium text-[var(--workspace-terracotta)]">
+              {liveWeightError}
+            </span>
+          )}
         </label>
 
         <label className="block space-y-1">
@@ -627,16 +638,21 @@ export function EconomicsModals({
             )}
           </span>
           <input
-            type="number"
-            step="0.01"
-            min="0"
+            type="text"
+            inputMode="text"
             value={procDraft.dressedWeightInput}
             onChange={(e) =>
               setProcDraft((prev) => ({ ...prev, dressedWeightInput: e.target.value }))
             }
             placeholder={weightMeta.placeholder}
+            aria-invalid={dressedWeightError ? true : undefined}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
+          {dressedWeightError && (
+            <span role="alert" className="block text-[11px] font-medium text-[var(--workspace-terracotta)]">
+              {dressedWeightError}
+            </span>
+          )}
         </label>
 
         <label className="block space-y-1">

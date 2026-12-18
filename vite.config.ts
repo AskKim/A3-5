@@ -1012,8 +1012,12 @@ export default defineConfig(() => {
                 // over its ceiling; grouping them with the combobox utility chunk the picker
                 // already imports keeps one lazy chunk for the combobox behaviour, with no boot
                 // chunk added and no new static edge for BenchScreen.
+                // `domain/models/weightInput` rides here too (WEIGHT-UNITS-ENTRY-1): all four
+                // screens that import it (AnimalEditor, Bench, Herd, Breeding) already import this
+                // chunk, so it adds no chunk and no new importer edge. It stays out of boot-loaded
+                // `helpers.ts`, so the boot ceiling is unchanged.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

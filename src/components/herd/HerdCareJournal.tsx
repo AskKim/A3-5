@@ -24,11 +24,14 @@ import {
   addDaysIso,
   formatReadableDate,
   formatWeight,
-  getWeightInputMeta,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
+import {
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 import { useActionNotice } from '../../utils/useActionNotice';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
@@ -37,7 +40,6 @@ import {
   OLD_BODY_CONDITION_NOTE,
   resolveBodyConditionScale,
 } from '../../domain/bodyConditionScale';
-import { poundsFromGrams } from '@engine/primitives/weightUnits';
 
 export type ShowLegRecordResult =
   | { ok: true; legCount: number }
@@ -228,7 +230,8 @@ export function HerdCareJournal({
           onSubmit={(event) => {
             if (
               logType === 'Weight Check' &&
-              parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0
+              (getWeightInputError(logWeightInput, effectiveWeightUnit) !== null ||
+                parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0)
             ) {
               event.preventDefault();
               setWeightRefusal(true);
@@ -265,11 +268,15 @@ export function HerdCareJournal({
             />
             <input
               type="text"
-              inputMode="decimal"
+              inputMode="text"
               aria-label={`Weight (${weightMeta.shortUnit})`}
-              aria-invalid={weightRefusal}
-              aria-describedby={weightRefusal ? 'care-log-weight-error' : undefined}
-              placeholder={`Weight (${weightMeta.shortUnit})`}
+              aria-invalid={weightRefusal || getWeightInputError(logWeightInput, effectiveWeightUnit) ? true : undefined}
+              aria-describedby={
+                weightRefusal || getWeightInputError(logWeightInput, effectiveWeightUnit)
+                  ? 'care-log-weight-error'
+                  : undefined
+              }
+              placeholder={weightMeta.placeholder}
               value={logWeightInput}
               onChange={(e) => {
                 setWeightRefusal(false);
@@ -280,19 +287,28 @@ export function HerdCareJournal({
           </div>
           {(() => {
             // One line under the weight box: the refusal when the save was held back, or the plain
-            // reading of what was typed. The stored value stays in pounds either way.
+            // reading of what was typed. The stored value stays in grams either way.
+            const inputError = getWeightInputError(logWeightInput, effectiveWeightUnit);
+            if (inputError) {
+              return (
+                <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
+                  {inputError}
+                </p>
+              );
+            }
             if (weightRefusal) {
               return (
                 <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  Type pounds (0.42) or ounces (7 oz). Nothing saved.
+                  Type a weight in {weightMeta.shortUnit} (for example{' '}
+                  {weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.
                 </p>
               );
             }
             const grams = parseWeightInputToGrams(logWeightInput, effectiveWeightUnit);
-            if (!(/(oz|ounce|lb|pound)/i.test(logWeightInput) && grams > 0)) return null;
+            if (!(/(oz|ounce|lb|pound|kg|g\b)/i.test(logWeightInput) && grams > 0)) return null;
             return (
               <p className="text-[11px] text-[var(--workspace-muted)]">
-                {logWeightInput.trim()} = {poundsFromGrams(grams).toFixed(2)} {weightMeta.shortUnit}
+                {logWeightInput.trim()} = {formatWeight(grams, effectiveWeightUnit)}
               </p>
             );
           })()}

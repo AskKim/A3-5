@@ -31,6 +31,7 @@ import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { WEIGHT_UNIT_LABELS } from './settingsSyncTypes';
+import { WEIGHT_UNIT_OPTIONS } from '../../domain/models';
 
 export type SpeciesStandardsSectionProps = Pick<
   SettingsSyncBindings,
@@ -55,6 +56,12 @@ export type SpeciesStandardsSectionProps = Pick<
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
   const { baseId, currencyCode, defaultGenerations, defaultSpecies, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, speciesProfiles, subunitOpen, toggleSubunit } = props;
+  const imperialUnits = WEIGHT_UNIT_OPTIONS.filter(
+    (option) => option.value === 'lbs_oz' || option.value === 'lbs_oz_hash' || option.value === 'lbs'
+  );
+  const metricUnits = WEIGHT_UNIT_OPTIONS.filter(
+    (option) => option.value === 'kg' || option.value === 'grams'
+  );
 
   return (
     <>
@@ -189,29 +196,53 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                       <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
                         Default Weight Display Unit
                       </span>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                        {(
-                          [
-                            ['lbs_oz', 'Pounds & Oz'],
-                            ['lbs', 'Decimal Pounds'],
-                            ['kg', 'Kilograms (Metric)'],
-                            ['grams', 'Grams (Metric)'],
-                          ] as const
-                        ).map(([val, label]) => (
-                          <button
-                            key={val}
-                            type="button"
-                            aria-pressed={preferredUnit === val}
-                            onClick={() => setPreferredUnit(val)}
-                            className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                              preferredUnit === val
-                                ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                                : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                            }`}
-                          >
-                            {label}
-                          </button>
-                        ))}
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Used for new records and displays. A species can set its own unit in Species
+                        settings.
+                      </p>
+                      <div className="space-y-1.5">
+                        <span className="block text-[11px] font-semibold text-[var(--workspace-muted)]">
+                          Imperial
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                          {imperialUnits.map((option) => (
+                            <button
+                              key={option.value}
+                              type="button"
+                              aria-pressed={preferredUnit === option.value}
+                              onClick={() => setPreferredUnit(option.value)}
+                              className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                                preferredUnit === option.value
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
+                                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-1.5">
+                        <span className="block text-[11px] font-semibold text-[var(--workspace-muted)]">
+                          Metric
+                        </span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {metricUnits.map((option) => (
+                            <button
+                              key={option.value}
+                              type="button"
+                              aria-pressed={preferredUnit === option.value}
+                              onClick={() => setPreferredUnit(option.value)}
+                              className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
+                                preferredUnit === option.value
+                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
+                                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                              }`}
+                            >
+                              {option.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
 

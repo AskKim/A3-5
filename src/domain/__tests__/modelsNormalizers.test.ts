@@ -4,8 +4,6 @@ import {
   extractBaseLanguageCode,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
-  formatWeightInputValue,
-  getWeightInputMeta,
   normalizeBcp47LanguageTag,
   normalizeClientKind,
   normalizeCurrencyCode,
@@ -28,6 +26,7 @@ import {
   normalizeYouthOrgType,
   normalizeYouthProjectFeedLogs,
 } from '../models';
+import { formatWeightInputValue, getWeightInputMeta } from '../models/weightInput';
 
 describe('BCP 47 language tags', () => {
   it.each([
@@ -504,13 +503,13 @@ describe('weight input helpers', () => {
     expect(getWeightInputMeta('grams')).toEqual({
       unitLabel: 'grams',
       shortUnit: 'g',
-      placeholder: 'e.g. 4650',
+      placeholder: 'e.g. 450 or 450 g',
     });
     expect(getWeightInputMeta('kg').shortUnit).toBe('kg');
     expect(getWeightInputMeta('lbs')).toEqual({
       unitLabel: 'decimal lbs',
       shortUnit: 'lbs',
-      placeholder: 'e.g. 10.25',
+      placeholder: 'e.g. 10.5 or 7#6',
     });
   });
 });

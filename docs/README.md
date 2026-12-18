@@ -566,6 +566,7 @@ one deletes a rule's explanation.
 
 #### `state/` — read at the start of a run
 
+- [`weight-units-entry-1-2026-12-18.md`](./agent/state/weight-units-entry-1-2026-12-18.md) — `WEIGHT-UNITS-ENTRY-1`: main Settings weight units (five units in Imperial and Metric groups with override note), species `Use main setting`, text-keyboard weight boxes accepting `#`, dot = pounds.ounces in pound-ounce units, named g/kg/oz/lb words win, bare numbers in the active unit, inline ounces-15 message, matching box fill/display, phone test Step 11.
 - [`durable-backup-now-1-2026-12-18.md`](./agent/state/durable-backup-now-1-2026-12-18.md) — `DURABLE-BACKUP-NOW-1`: Back Up Now on the always-cached Admin rescue screen writes a full workspace backup from local data with no network through the existing builder, reachable offline from Herd and Settings; red-first tests, stale two-build offline walk at 390 x 844 (31/31), measured +4 KiB dev preview precache ceiling (boot ceilings unchanged), Housekeeping block.
 - [`admin-installer-builds-2026-12-17.md`](./agent/state/admin-installer-builds-2026-12-17.md) — The Admin **Installer builds** page: newest successful Android APK and Windows installer runs on `main` from the public GitHub API for `AskKim/A3-5`, plain Fresh/Stale checks (main moved, expired, missing), newer in-progress sentence, exact run Artifacts and workflow links, tests and the 390/1280 browser look.
 - [`calendar-import-unprefixed.md`](./agent/state/calendar-import-unprefixed.md) — Defect CAL-UNPREFIXED-1: Kim’s own `Bred - animal x animal` and `Due - animal x animal` titles work without a species prefix, the species coming from the two animals when they agree on one, with plain skip reasons for names that match nothing or two species, the unchanged prefixed path, and the plain no-pairings summary in the review.
@@ -687,6 +688,7 @@ one deletes a rule's explanation.
 
 #### `findings/` — one page per area, proved and kept
 
+- [`WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`](./agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md) — `WEIGHT-UNITS-ENTRY-1` report: Kim's `#` entry problem, facts found on main, the built Settings/species controls, parser rules and judgement calls, inline ounces-15 rejection, files touched and what was left unchanged.
 - [`PLAN_STALENESS_2026-12-15.md`](./agent/findings/PLAN_STALENESS_2026-12-15.md) — The 2026-12-15 audit of every `workorder-*.yaml` against `main`: the briefing's pedigree plan was already DONE and deleted; coverage-repo-sweep-3 (S9 and splits), keeper-budget-direction (K1/K2) and windows-installer (shell build and workflow dispatch) are stale, with commit and line evidence.
 
 - [`DEVICE_CLOCK_AND_ZONE.md`](./agent/findings/DEVICE_CLOCK_AND_ZONE.md) — Every date that moves when a phone's date or time zone changes, and every date that stays put: the default day on a new record, the due date that follows it, the time stamps that follow the clock, the instant shown in the device zone, and the saved plain day that is pinned to UTC — measured in three zones with the checks that pin each rule.

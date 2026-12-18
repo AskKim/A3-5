@@ -42,9 +42,7 @@ import {
   WorkspaceSettings,
   BreedingRecord,
   BreedingStatus,
-  formatWeightInputValue,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalArchived,
   isAnimalNonAdult,
   LitterWeightMilestone,
@@ -52,7 +50,6 @@ import {
   normalizeLitterWeightMilestones,
   normalizeServiceFeeDirection,
   normalizeUltrasoundResult,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   ServiceFeeDirection,
   TargetWeightPoint,
@@ -60,6 +57,11 @@ import {
   UltrasoundResult,
   createEmptyAnimal,
 } from '../../domain/models';
+import {
+  formatWeightInputValue,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 
 import { calculatePairingCoi } from '../../domain/pedigreeCalculator';
 

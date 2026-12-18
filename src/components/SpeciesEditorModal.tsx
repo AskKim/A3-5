@@ -802,7 +802,7 @@ export function SpeciesEditorModal({
                 onChange={(e) => setPreferredUnit(e.target.value as WeightUnit | '')}
                 className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
               >
-                <option value="">Use App Default</option>
+                <option value="">Use main setting</option>
                 {WEIGHT_UNIT_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
                     {opt.label}
@@ -810,7 +810,8 @@ export function SpeciesEditorModal({
                 ))}
               </select>
               <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
-                e.g. Decimal lbs or kg for Cattle/Dogs, lbs &amp; oz or grams for Rabbits.
+                Blank or Use main setting follows the main weight unit in Settings. Pick a unit to
+                override it for this species only.
               </p>
             </div>
           </div>

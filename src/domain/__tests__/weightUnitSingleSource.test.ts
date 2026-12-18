@@ -29,7 +29,8 @@ import {
   gramsFromPoundsOunces,
   poundsFromGrams,
 } from '../../engine/primitives/weightUnits';
-import { formatPedigreeWeight, formatWeight, parseWeightInputToGrams } from '../models';
+import { formatPedigreeWeight, formatWeight } from '../models';
+import { parseWeightInputToGrams } from '../models/weightInput';
 import { formatCompactWeightAxisTick, gramsToAxisNumeric } from '../growthAnalytics';
 import { formatWeightRatePerDay } from '../reportGenerators/reportHelpers';
 import { parseFlexibleWeightToGrams } from '../../engine/codecs/archiveAndCsvUtils';

@@ -120,6 +120,7 @@ Read this before you start:
 | 8. Two tabs | `A` + `B` | yes, the later save keeps your typing and says so | no | `safe` |
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
+| 11. Weight units, dot and # | `A` + `B` | yes, changes the main unit and adds a rabbit | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -608,7 +609,52 @@ Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
 
 ---
 
-### Step 11 — Send it back
+### Step 11 — Weight units, the dot form and the `#` box
+
+**What to press**
+
+1. Tap `Settings`, tap `Species & Units`, and find `Default Weight Display Unit`. You see two groups:
+   `Imperial` with `Pounds & Oz`, `Pounds # Oz (7#6)` and `Decimal Pounds`, and `Metric` with
+   `Kilograms (Metric)` and `Grams (Metric)`. Read the line under the heading that says a species can
+   set its own unit.
+2. Tap `Pounds # Oz (7#6)`. Go to `Herd`, tap `Add Rabbit`, and look at the weight box. It shows an
+   example with `10#8`. Type `10#8`, tap `Save Rabbit`, open the rabbit and check the weight reads
+   `10#8`.
+3. Tap `Edit`, change the weight box to `10.20`, and watch the line under the box. It should say the
+   ounces must be 15 or less. Do not save that change.
+4. Back in `Settings` → `Species & Units`, tap `Pounds & Oz`. Edit the same rabbit's weight and type
+   `10.5`. Save it and check the weight reads `10 lb 5 oz` (10 pounds 5 ounces, not 10 and a half
+   pounds).
+5. In the same weight box type `450 g` and save it. Check the weight reads `450 g`.
+6. In `Settings` → `Species & Units`, tap `Grams (Metric)` and open `Add Rabbit` again. The weight
+   box shows an example with `450`. Type `450` and save it. The weight reads `450 g`.
+7. Open `Settings` → `Species & Units` → `Add Livestock`, choose a species or type a name, and find
+   `Species Weight Unit Override`. Read the first choice: it says `Use main setting`.
+
+**What should happen**
+
+- The `#` symbol can be typed in the weight box on the phone keyboard.
+- `10#8` reads as 10 lb 8 oz, `10.5` in a pound-ounce unit reads as 10 lb 5 oz, and `450 g` stays
+  450 g in any unit.
+- An ounce count of 16 or more shows a plain message and is not silently changed.
+- A blank species override follows the main unit.
+
+**If it does not, write down**
+
+- The unit you picked, exactly what you typed, and what the weight box or saved weight shows.
+- Whether the `#` symbol could be typed at all.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Captured input mode: ................  Message for 10.20: ..........................
+
+`10#8` saved as: ..........  `10.5` saved as: ..........  `450 g` saved as: ..........
+
+---
+
+### Step 12 — Send it back
 
 Write a few sentences:
 
@@ -716,6 +762,7 @@ The four Storage Stress pass boxes stay empty: the state and build date were not
 | 8 | Two tabs on the same animal: the second tab catches up; a second save on the same field stops and says so, and a one-click save keeps the other tab's change. | `docs/agent/findings/TWO_TABS.md`, which pins the mechanism in Node tests and was driven in two tabs of Chromium at 390 on 2026-12-14; the last of its fixes is `73944561a`. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
 | 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; `Settings` → `Species & Units` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences` sets the workspace unit, the box label `Weight (kg)` follows it, and the read-back is the journal line and the page header. |
+| 11 | That the main weight unit offers all five units with an override note, the phone keyboard can type `#`, dot and named-unit entry parse as Kim asked, and an ounce count of 16 or more shows a plain message. | `WEIGHT-UNITS-ENTRY-1`; parser rules in `parseWeightInputToGrams` and `getWeightInputError`, the Settings control in `SpeciesStandardsSection`, and the weigh-in box in `AnimalEditorModal` and `BenchScreen`. |
 
 ### The `Safe before tonight's fixes?` column
 

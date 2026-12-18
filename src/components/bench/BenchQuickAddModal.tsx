@@ -17,11 +17,9 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isSameSpecies,
   isSampleTestingId,
   collectSampleManagedAnimalIds,
-  parseWeightInputToGrams,
   type Animal,
   type BiologicalSex,
   type BreedingRecord,
@@ -29,6 +27,11 @@ import {
   type SpeciesProfile,
   type WeightUnit,
 } from '../../domain/models';
+import {
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../../domain/models/weightInput';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
@@ -141,6 +144,7 @@ export function BenchQuickAddModal({
   if (!open) return null;
 
   const parsedWeightGrams = parseWeightInputToGrams(weightInput, weightUnit);
+  const weightError = getWeightInputError(weightInput, weightUnit);
 
   const handleSelectLitter = (litter: BreedingRecord) => {
     setSelectedLitterId(litter.id);
@@ -155,6 +159,10 @@ export function BenchQuickAddModal({
     const cleanTattoo = tattoo.trim();
     if (!cleanName && !cleanTattoo) {
       setErrorMessage('Enter a name or ID/tattoo.');
+      return;
+    }
+    if (weightError) {
+      setErrorMessage(weightError);
       return;
     }
     setErrorMessage('');
@@ -414,16 +422,23 @@ export function BenchQuickAddModal({
               <input
                 id={`${baseId}-weight`}
                 type="text"
-                inputMode={
-                  weightUnit === 'lbs' || weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
-                    ? 'text'
-                    : 'decimal'
-                }
+                inputMode="text"
+                aria-invalid={weightError ? true : undefined}
+                aria-describedby={weightError ? `${baseId}-weight-error` : undefined}
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
-                placeholder={weightUnit === 'lbs' ? `${weightMeta.placeholder} or 7#6` : weightMeta.placeholder}
+                placeholder={weightMeta.placeholder}
                 className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
+              {weightError && (
+                <p
+                  id={`${baseId}-weight-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
+                  {weightError}
+                </p>
+              )}
             </div>
 
             {cages.length > 0 && (

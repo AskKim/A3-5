@@ -261,6 +261,65 @@ describe('AnimalEditorModal accessible names (SR-1 to SR-4)', () => {
 });
 
 describe('AnimalEditorModal weight unit', () => {
+  it('WEIGHT-UNITS-ENTRY-1: accepts # on a phone keyboard and shows examples for the active unit', async () => {
+    const { onSave } = renderEditor();
+    const input = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
+    expect(input.type).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.placeholder).toMatch(/10#8/);
+    expect(input.placeholder).toMatch(/10\.5/);
+
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Doe' } });
+    fireEvent.change(input, { target: { value: '10#8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: reads 10.5 as 10 lb 5 oz in both pound-ounce units', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Dot Doe' } });
+    fireEvent.change(screen.getByLabelText('Weight in pounds and ounces'), {
+      target: { value: '10.5' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(4678);
+    cleanup();
+
+    const second = renderEditor({ preferredUnit: 'lbs_oz_hash' });
+    const hashInput = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
+    expect(hashInput.placeholder).toMatch(/10#8/);
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Dot Doe' } });
+    fireEvent.change(hashInput, { target: { value: '10.5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    await waitFor(() => expect(second.onSave).toHaveBeenCalledTimes(1));
+    expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: reads a bare number in grams and shows the grams example', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'grams' });
+    const input = screen.getByLabelText('Weight (grams)') as HTMLInputElement;
+    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.placeholder).toMatch(/450/);
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Gram Doe' } });
+    fireEvent.change(input, { target: { value: '450' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(450);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: refuses ounces 16 or more with a plain inline message', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Bad Ounce Doe' } });
+    fireEvent.change(screen.getByLabelText('Weight in pounds and ounces'), {
+      target: { value: '10.20' },
+    });
+    expect(screen.getByText(/15 or less/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    await waitFor(() => expect(onSave).not.toHaveBeenCalled());
+  });
+
   it('saves the weight in the unit the keeper picks', async () => {
     const { onSave } = renderEditor();
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });

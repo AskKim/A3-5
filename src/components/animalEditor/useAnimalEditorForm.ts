@@ -21,7 +21,6 @@ import {
   ClearedCarrierRecord,
   CullKind,
   doesAnimalNeedAttention,
-  formatWeightInputValue,
   isAnimalArchived,
   normalizeCullKind,
   normalizeOwnershipType,
@@ -31,6 +30,7 @@ import {
   SpeciesProfile,
   WeightUnit,
 } from '../../domain/models';
+import { formatWeightInputValue } from '../../domain/models/weightInput';
 
 export interface AnimalEditorFormState {
   tattoo: string;

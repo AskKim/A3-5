@@ -187,6 +187,7 @@ These are re-exported from the module they came out of, so no call site moved.
 | `models/ledgerAndModules.ts` | Ledger, processing, youth, wool, mileage, journal, judge, and `WorkspaceSnapshot` shapes. |
 | `models/speciesPresets.ts` | Predefined livestock species presets and starter care milestone templates. |
 | `models/helpers.ts` | Pure domain helpers: IDs, dates, weights, species resolution, snapshots, and carrier traits. |
+| `models/weightInput.ts` | Weight entry helpers kept out of the boot chunk: box fill, unit examples, the ounces-15 inline message and `parseWeightInputToGrams`. |
 | `reportGenerators/reportTypes.ts` | The report, column and row shapes the generators and serialisers share. |
 | `reportGenerators/exportFormats.ts` | CSV and printable-HTML report serialisers. |
 | `reportGenerators/reportContext.ts` | The report context and body shapes the generators pass around. |
