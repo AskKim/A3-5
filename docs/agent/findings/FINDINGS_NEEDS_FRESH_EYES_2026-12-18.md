@@ -18,7 +18,7 @@ page, findings file, plan, source file or workflow was edited in this read.
 
 **Result: 5 breaks.**
 
-**Fix status (2026-12-18, fix round on fresh `origin/main` `df9088489`, merged through `1868ab75f`).** All 5 breaks are fixed in [`docs/agent/state/findings-needs-2026-12-18.md`](../state/findings-needs-2026-12-18.md): the ORPHAN verdict, DECISION block and detail now say Bea approved the comment correction and `17a68d333` (merge `797696415`) fixed it, with the moved ref at `:126-130`; the page now says the landing changed `src/app/adminPlanRunSummary.ts:98` (`openSteps` 10 to 13, hook-regenerated); the stale `pwaUpdateManager.ts` line refs now name the file and symbols; the wire ref points to the job 39 fixed-build entry at `docs/agent/team/wire/chats.md:1069` on fresh main; and the `TAG_READINESS` coverage ref is `:378-379`. The read below is kept as written and the break count stays 5.
+**Fix status (2026-12-18, fix round on fresh `origin/main` `df9088489`, merged through `7055c9420`).** All 5 breaks are fixed in [`docs/agent/state/findings-needs-2026-12-18.md`](../state/findings-needs-2026-12-18.md): the ORPHAN verdict, DECISION block and detail now say Bea approved the comment correction and `17a68d333` (merge `797696415`) fixed it, with the moved ref at `:126-130`; the page now says the landing changed `src/app/adminPlanRunSummary.ts:98` (`openSteps` 10 to 13, hook-regenerated); the stale `pwaUpdateManager.ts` line refs now name the file and symbols; the wire ref points to the job 39 fixed-build entry at `docs/agent/team/wire/chats.md:1087` on fresh main; and the `TAG_READINESS` coverage ref is `:378-379`. The read below is kept as written and the break count stays 5.
 
 | Line | What it says | What is true | Proof |
 | --- | --- | --- | --- |
