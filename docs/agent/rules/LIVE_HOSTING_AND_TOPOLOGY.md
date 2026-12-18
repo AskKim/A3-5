@@ -73,9 +73,11 @@ Treat every live surface as shared production, in any repo, branch or dev copy:
   push to `main` and `release`. The three copies side by side are
   [what publishes what](../../DEPLOY_WHAT_PUBLISHES_WHAT.md). Do not add an automatic push
   trigger (never `main`, not `release` either) without a request that says so. `deploy-pages.yml` is
-  deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run test` / `verify:*` /
-  `lint` / `build`, `bun scripts/verify-site-identity.ts` — because switching that path to npm/Node
-  broke Pages builds before. Never remove, replace, downgrade or "modernise" Bun there, and never
+  deliberately **Bun-only** — `oven-sh/setup-bun@v2`, `bun install`, `bun run build`,
+  `bun run verify:chunks`, `bun scripts/verify-site-identity.ts` — because switching that path to
+  npm/Node broke Pages builds before. The dev copy reuses CI's exact-commit result for the tests,
+  gate scripts, lint and typecheck, and fails closed when that CI run is not green; the live copy
+  keeps its own older Bun checks. Never remove, replace, downgrade or "modernise" Bun there, and never
   delete or retarget `configure-pages`, `upload-pages-artifact` or `deploy-pages`, even in a dev copy
   where the workflow's guard skips cleanly.
 - **The dev repo publishes itself; the live repo's `main` copy does not (owner decision,

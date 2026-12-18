@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
+
+- Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.
+- Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
+- Do not repeat: Nothing.
+- Chat: ci-deploy-dedup
 ### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
