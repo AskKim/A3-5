@@ -771,6 +771,22 @@ lines 93.86 (245/261) to 98.46 (257/261). Six statements and 16 branch arms stay
 | `src/components/AnimalPhotoGallery.tsx` | 397-404, the outer `catch` of `processFiles` (statements 398-400 and the ternary at 401) | The upload lock never throws by itself, and the lock callback catches its own per-file optimizer failures and add failure. The remaining calls are pure validation and local state setters; reaching this catch needs a synthetic File whose property getter throws inside the filter, like the recorded `AnimalEditorModal` outer catch. |
 | `src/components/AnimalPhotoGallery.tsx` | 409, `if (!activePhoto) return;` in `commitCaptionIfChanged` | The caption input that calls it renders only inside the `activePhoto &&` block, so it exists only while a photo is present; when photos become empty React unmounts the input before a blur or Enter can reach the handler. |
 | `src/components/AnimalPhotoGallery.tsx` | 526, the `'Optimizing...'` arm of `optimizeStatus || 'Optimizing...'` | `optimizeStatus` is set in the same synchronous turn as `setIsOptimizing(true)` before the first optimizer await, and cleared together with `setIsOptimizing(false)` in the inner finally or outer catch. The button therefore never renders while optimizing with an empty status. |
+##### Residual arms in backlog photoHydration (2026-12-18)
+
+Found by the backlog sweep of `src/storage/photoHydration.ts`
+(`src/storage/__tests__/photoHydrationArms.test.ts`, 18 tests, module under test never mocked; the
+stand-ins sit at its inputs and callbacks). Measured with `npx vitest run src/storage/__tests__
+--coverage --coverage.include=src/storage/photoHydration.ts` (121 files, 1,228 tests before; 122
+files, 1,245 tests after, and the same percentages on the merged landing trees at 123 files,
+1,276 tests and 124 files, 1,306 tests): statements 91.26 (188/206) to 99.51 (205/206), branches
+74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100.00 (35/35), lines 96.04
+(170/177) to 99.43 (176/177). One statement and two branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/storage/photoHydration.ts` | 96, the `return shares` after the water-filling `while` loop in `allocateThumbnailBudgetChars` | `capSnapshotThumbnails` calls the allocator only after `measureSnapshotThumbnailChars(snapshot) > budget`, and that total equals the sum of the allocator's `totals` input. If every active list were satisfied, the remaining budget would cover their total, which contradicts the early return; the loop always leaves through the leftover return at line 88. |
+| `src/storage/photoHydration.ts` | 344, the `snapshot.feedBatches ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read two lines earlier in `(snapshot.feedBatches ?? []).length > 0`; reaching line 344 needs that check true, so `feedBatches` is defined. |
+| `src/storage/photoHydration.ts` | 391, the `snapshot.ledgerEntries ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read one line earlier in `(snapshot.ledgerEntries ?? []).length > 0`; reaching line 391 needs that check true, so `ledgerEntries` is defined. |
 
 ##### Why these are kept rather than deleted
 
