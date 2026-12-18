@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Required first read:** Read [`START_FAST.md`](./START_FAST.md) first (about five minutes), then this page when a rule is needed in detail.
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -51,6 +51,8 @@ docs: explanations of upcoming modules in Kim's words, vision notes and ideas. E
 add and edit pages there with its own GitHub tools, signed with its own name. Living docs and
 ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`; neither
 belongs in A3-5's load-bearing docs. Rules, findings and decisions stay in A3-5.
+
+**The private team portrait (2026-12-18).** The "Who is Kim — private team portrait" archive is a private Freebuff doc about Kim, written by the team for the team. It holds the agreed traits, each assistant's section and a private notes part that stays out of public repos. It is not in any public repo. A new teammate should ask Kim for permission to open or edit it, and Kim should remember to grant that permission when someone joins.
 
 The test is one line: "if it matters, it goes to the repo." A finding that exists only in the chat box
 or in an artifact is not durable yet.
