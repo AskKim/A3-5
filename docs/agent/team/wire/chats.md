@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 19:58 CST — chats (chat: c76ea3e)
+
+- Did: NETWORK-GAIN-LOSS-1 bounce pass (Kim 2026-12-17 18:28 CST via Bea): aggressive network on/off bounce, delay, stagger and hiccup walk at 390 x 844 on fresh origin/main 5ccbfa0ff in headless Chromium 159; 12 cases B1-B12 covering drop/return/drop, long offline queue, 120 ms hiccup, rapid toggles x6, delayed response 1.8 s, timeout 6 s, captive HTML, CSV import hiccup and Add Rabbit save hiccup; new defect Q (stale weather failure sentence and Retry after reconnect while fresh cached forecast kept); red-first weather drawer tests failed 2/4 before fix and passed 6/6 after; fixed in BreedingCalendarPanel; repeated walk on keeper build assets/index-D8bV3Cqy.js passed 12/12; findings page bounce pass section with build stamp, Q row and Housekeeping.
+- Ref: Defect NETWORK-GAIN-LOSS-1-Q fixed in src/components/BreedingCalendarPanel.tsx with tests in src/components/__tests__/weatherDrawer.render.test.tsx; findings docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md; plan docs/plans/workorder-network-gain-loss-1.yaml; claim c76ea3e released; open rows H-N, E after-tag handoff and physical Android recheck unchanged; no gate, ceiling, budget, master prompt, src/App.tsx or live repo changed.
+- Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
+- Chat: c76ea3e
+
 ### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
 
 - Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
