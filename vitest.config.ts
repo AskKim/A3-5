@@ -39,6 +39,25 @@ if (areaName && !COVERAGE_AREAS.some((area) => area === areaName)) {
   throw new Error(`COVERAGE_AREA="${areaName}" is not one of: ${COVERAGE_AREAS.join(', ')}`);
 }
 
+// Scoped coverage from `scripts/coverage-scope.ts`: CI measures only the changed source files on a
+// push or landing while the whole suite still runs. Floors below keep every value; like an area
+// shard, a changed-file slice cannot judge a whole-area floor, so that judgement stays on the full
+// run (local verify:coverage without a base ref, workflow_dispatch, daily measurement).
+let scopedCoverageFiles: string[] | null = null;
+if (process.env.COVERAGE_SCOPE === 'scoped') {
+  const raw = process.env.COVERAGE_SCOPE_FILES;
+  if (!raw) throw new Error('COVERAGE_SCOPE=scoped requires COVERAGE_SCOPE_FILES from scripts/coverage-scope.ts');
+  const parsed = JSON.parse(raw) as unknown;
+  if (
+    !Array.isArray(parsed) ||
+    parsed.length === 0 ||
+    !parsed.every((file) => typeof file === 'string' && file.startsWith('src/'))
+  ) {
+    throw new Error('COVERAGE_SCOPE_FILES must be a non-empty JSON array of src/ files');
+  }
+  scopedCoverageFiles = parsed;
+}
+
 const SKIP_DIRS = new Set(['import', 'old', 'android-wrapper', 'node_modules']);
 const JSDOM_ENV_RE = /@vitest-environment\s+jsdom/;
 const JSDOM_SETUP = path.resolve(import.meta.dirname, 'vitest.setup.jsdom.ts');
@@ -194,7 +213,12 @@ const config = defineConfig({
 // area's own coverage, which is genuinely lower than the whole suite's because the other areas' tests
 // cover it too, so a floor here would be a false verdict either way. The aggregate run — the default
 // path, every CI run and `verify:coverage` — keeps the full include and every floor above.
-if (areaName === 'scripts') {
+if (scopedCoverageFiles) {
+  // Same files `scripts/coverage-scope.ts` selected, narrowed to the changed source files. The
+  // aggregate include and every floor value above stay unchanged for the full run.
+  config.test!.coverage!.include = scopedCoverageFiles;
+  config.test!.coverage!.thresholds = undefined;
+} else if (areaName === 'scripts') {
   config.test!.coverage!.include = ['scripts/**/*.ts'];
   config.test!.coverage!.exclude = ['scripts/**/__tests__/**', 'scripts/**/*.d.ts'];
   // Measured 2026-12-10 on the scripts shard after the C7 rows: 19.90/18.67/20.20/19.95. The ratchet
