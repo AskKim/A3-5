@@ -517,8 +517,16 @@ export async function consumeGoogleCalendarOAuthCallback(
     // Deliberately silent: without session storage there is no pending redirect to finish.
     return { handled: false };
   }
+  const nativeState = nativeResult?.state ?? null;
+  if (
+    nativeResult &&
+    nativeState !== null &&
+    !nativeState.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)
+  ) {
+    return { handled: false };
+  }
   if (!rawPending) {
-    if (nativeResult) {
+    if (nativeResult && nativeState !== null) {
       return {
         handled: true,
         error: 'Google sign-in expired or was already used. Press Connect to try again.',
