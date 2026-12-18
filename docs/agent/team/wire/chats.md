@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
 - Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
 - Chat: findings-needs fresh-eyes
+### 2026-12-18 14:34 CST — chats (chat: freebuff-findings-keep-homes)
+
+- Did: Added 16 post-tag plan rows and listed 17 owner/decision items in docs/agent/state/findings-keep-homes-2026-12-18.md.
+- Ref: The 28 KEEP findings files now have a plan row or a listed owner question; no findings, batch page, code or register changed.
+- Do not repeat: Kim or Bea to decide the 17 owner/decision items left under Left for Kim or Bea.
+- Chat: freebuff-findings-keep-homes
+
 ### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
