@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
+
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 
 - Did: Fixed STRESS-MARKED-COUNT-MIXUP-1 on fresh origin/main e41316a4c: after Erase All/Clear then a refused Edge run, the card mixed the live progress counter with the snapshot and Clear added the whole refused batch including its unwritten photo, while a failed Clear was labelled Small run. Added stressRowSetWritten in src/app/storageStressRun.ts, one strict merged generated-row set for the card, Clear question and Clear in src/components/StorageStressPage.tsx, and a Clear failure notice with its own label and captured elapsed time; red-first page test storageStressPage.markedCount.test.tsx failed 3/3 before the fix, then focused 11 files / 80 tests, tsc --noEmit and gates passed; findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md and state page added.

@@ -15,9 +15,11 @@
  * React writes `style` attributes, and attribute values cannot be hashed.
  *
  * Fonts are self-hosted under `public/fonts/` (see THIRD_PARTY_NOTICES.md), so no font origin appears
- * here. `connect-src` names only the three hosts the opt-in features actually call — Open-Meteo for
- * weather, and Drive/Graph for the user's own cloud folder; nothing else may be reached, which is what
- * turns "no telemetry, nothing leaves the device" from a claim into a policy.
+ * here. `connect-src` names only the hosts the opt-in features actually call — Open-Meteo for
+ * weather, Drive/Graph for the user's own cloud folder, and the public `api.github.com` read for the
+ * Admin Installer builds page; nothing else may be reached, which is what turns "no telemetry,
+ * nothing leaves the device" from a claim into a policy. A host missing from `connect-src` makes the
+ * browser block the request before it leaves, so the page's fetch rejects while the user is online.
  */
 import { createHash } from 'node:crypto';
 import type { Plugin } from 'vite';
@@ -30,6 +32,7 @@ const CONNECT_SRC = [
   'https://oauth2.googleapis.com',
   'https://graph.microsoft.com',
   'https://login.microsoftonline.com',
+  'https://api.github.com',
 ].join(' ');
 
 const INLINE_SCRIPT = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g;

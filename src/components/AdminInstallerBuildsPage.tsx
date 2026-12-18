@@ -271,6 +271,11 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
             {state.failure.message}
             {resetText}
           </p>
+          {state.failure.detail ? (
+            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+              Detail: {state.failure.detail}
+            </p>
+          ) : null}
           <button
             type="button"
             onClick={() => setReloadToken((value) => value + 1)}
