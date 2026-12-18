@@ -78,12 +78,14 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
   - Tests in `src/app/__tests__/installerBuilds.test.ts` cover both identities and API URLs; the
     Admin page test uses `INSTALLER_REPO`.
 - **Row 5 (`WEBVIEW2-DOWNLOAD-PIN-1`):**
-  - `.github/workflows/build-windows-installer.yml` and
-    `.github/workflows/build-windows-admin-test.yml`: pinned official Microsoft URL, SHA-256 check
-    with fail-closed delete, expected folder and product version check, Authenticode check kept.
-  - Workflow verify check added as `WEBVIEW2-DOWNLOAD-PIN-1` in
-    `src/domain/__tests__/windowsShellPhase1.test.ts` (no `latest`, pinned URL and digest present,
-    hash check code present).
+  - A parallel pin landed on `main` during this run (`325bbc2e8`) using a GitHub mirror URL; the
+    final tree keeps the official Microsoft URL from this branch in both
+    `.github/workflows/build-windows-installer.yml` and
+    `.github/workflows/build-windows-admin-test.yml`: SHA-256 check with fail-closed delete,
+    expected folder and product version check, Authenticode check kept.
+  - Workflow verify check `WEBVIEW2-DOWNLOAD-PIN-1` in
+    `src/domain/__tests__/windowsShellPhase1.test.ts` checks both workflows (no `latest`, official
+    URL, digest, hash-before-extract and version env present).
 - **Docs:** `docs/agent/PHONE_TEST_LIST.md` plain rows for connecting Google Calendar and for the
   Windows portable print check; findings and state pages with README rows; wire entry.
 - **Bundle room:** both ceiling directions pass without a ceiling change. The new code was kept

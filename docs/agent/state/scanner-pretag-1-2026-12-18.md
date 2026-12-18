@@ -23,7 +23,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 - `INSTALLER-REPO-SLUG-1`: installer builds query the active repo identity (`AskKim/A3-5` for the
   dev preview build, `AskKim/Pedigree` for the keeper/live build).
 - `WEBVIEW2-DOWNLOAD-PIN-1`: both Windows workflows use the official pinned Microsoft WebView2
-  159.0.4402.55 x64 URL and verify its SHA-256 before extracting; no bundling change.
+  159.0.4402.55 x64 URL and verify its SHA-256 before extracting; no bundling change. (A parallel
+  pin with a mirror URL landed on `main` during this run; the final tree keeps the official URL.)
 
 `SCANNER-POSTTAG-1` was staged to `docs/plans/workorder-scanner-posttag.md` and not started.
 
