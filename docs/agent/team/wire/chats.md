@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
+
+- Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-speciesmigration-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog speciesMigration
+
 ### 2026-12-18 09:51 CST — chats (chat: backlog syncAndExports)
 
 - Did: Closed backlog file src/domain/syncAndExports.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/syncAndExportsBacklog.test.ts (8 tests, tests only, no source change, module never mocked): photo merge blob preservation and empty timestamps, sparse snapshot merges, matched-import extras, filename defaults and reasons, missing species/name sorting, missing collection counts and payloads, both chunk-yield boundaries, sample stripping across every collection, and sparse/linked species exports; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true (248 files, 2371 tests before; 249 files, 2379 after), statements 91.21 (301/330) to 100.00 (330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68), lines 93.47 (272/291) to 100.00 (291/291); three branch arms (191, 829, 846) recorded in docs/agent/rules/COVERAGE.md.

@@ -811,6 +811,27 @@ lines 93.47 (272/291) to 100.00 (291/291). Three branch arms stay dark:
 | `src/domain/syncAndExports.ts` | 829, the `'null'` arm of `JSON.stringify(items[i], null, 2) ?? 'null'` in `generateWorkspaceBackupJsonChunks` | Every section item is a record object from a snapshot collection (`speciesProfiles`, `animals`, and the row collections); `JSON.stringify` on such an object always returns a string. The fallback can only run for `undefined`, a function or a symbol, which no typed snapshot collection holds. |
 | `src/domain/syncAndExports.ts` | 846, the false arm of `if (buffer.length > 0)` at the end of `generateWorkspaceBackupJsonChunks` | The line just before it appends `}` to `buffer`, so its length is at least 1 at the guard; the false arm cannot run. |
 
+##### Residual arms in backlog speciesMigration (2026-12-18)
+
+Found by the backlog sweep of `src/domain/speciesMigration.ts`
+(`src/domain/__tests__/speciesMigrationBacklog.test.ts`, 12 tests, module under test never mocked).
+Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true`
+(249 files, 2,379 tests before; 250 files, 2,391 tests after): statements 91.33 (295/323) to 99.07
+(320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49),
+lines 92.97 (278/299) to 100.00 (299/299). Three statements and eight branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/speciesMigration.ts` | 129, the false arm of `if (!directSet.has(child.id))` in `expandPedigreeFamilyInSpecies` | `directSet` holds exactly the ids in `directIds`, and `visitedDown` starts as a copy of `directIds` and only grows. A child already in `directSet` is therefore always in `visitedDown` and is skipped at line 127 before line 129 runs. |
+| `src/domain/speciesMigration.ts` | 143, `if (!curr) continue;` and its true arm in the direct-ancestor walk | `upDirectQueue` starts from `directIds`, every one of which passed `byId.has(id)`, and pushes a parent only after `byId.has(parentId)`. `byId.get(...)` is always defined. |
+| `src/domain/speciesMigration.ts` | 161, `if (!curr) continue;` and its true arm in the co-parent walk | `upFromAllQueue` starts from `directIds`, `descendantSet` and `directAncestorSet`, all drawn from `byId`, and pushes a parent only after `byId.has(parentId)`. `byId.get(...)` is always defined. |
+| `src/domain/speciesMigration.ts` | 165, the false arm of the three `!…has(parentId)` checks in the co-parent walk | `visitedAllUp` is seeded with every id in `directIds`, `descendantSet` and `directAncestorSet`, and line 163 skips any parent already in `visitedAllUp`. A parent in any of those three sets is already visited, so line 165 is only reached when all three checks are true. |
+| `src/domain/speciesMigration.ts` | 359, `if (!moved) continue;` and its true arm in the split-parent count | `actuallyMovingIds` is built from `animalsToMove`, a filter of `snapshot.animals`, and `nextAnimalById` is built from `nextAnimals`, a map of the same `snapshot.animals`. Every id in `actuallyMovingIds` has a moved entry. |
+| `src/domain/speciesMigration.ts` | 372, the `?? []` fallback arm of `(snapshot.animalPhotos ?? [])` | `animalPhotos` is a required field of `WorkspaceSnapshot`; the fallback only guards a malformed snapshot that omits a required field. |
+| `src/domain/speciesMigration.ts` | 588, the `?? []` fallback arm of `(snapshot.feedBatches ?? [])` | `feedBatches` is a required field of `WorkspaceSnapshot`; the fallback only guards a malformed snapshot that omits a required field. |
+| `src/domain/speciesMigration.ts` | 599, the `?? []` fallback arm of `(snapshot.feedAllocations ?? [])` | `feedAllocations` is a required field of `WorkspaceSnapshot`; the fallback only guards a malformed snapshot that omits a required field. |
+
 ##### Residual arms in backlog photoHydration (2026-12-18)
 
 Found by the backlog sweep of `src/storage/photoHydration.ts`
