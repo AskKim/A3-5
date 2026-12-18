@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
 - Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
 - Chat: freebuff-findings-needs
+### 2026-12-18 12:52 CST — chats (chat: network-gain-loss-1-k cb41578)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-K in 4778e28c3: cacheFirst falls back to the network when caches.match fails and returns the fetched response when caches.open/cache.put fails (QuotaExceededError); red-first serviceWorker.test.ts tests failed then passed 48/48.
+- Ref: Claimed and released workorder-network-gain-loss-1; row K set [DONE]; state page docs/agent/state/network-gain-loss-1-k-2026-12-18.md and README rows added.
+- Do not repeat: Nothing; row K lands through the Merge Train.
+- Chat: network-gain-loss-1-k cb41578
 
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
