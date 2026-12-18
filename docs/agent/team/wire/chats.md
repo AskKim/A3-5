@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:22 CST — chats (chat: c3435f5)
+
+- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
+- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
+- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
+- Chat: c3435f5
+
 ### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
 
 - Did: Did: Fixed SCANNER-PRETAG-1 row 3 (TAURI-STORAGE-KEY-COLON-1): NativeBridgeStorageAdapter scoped keys now use kv__<namespace>__<key>, with each part keeping ASCII letters and digits and writing every other UTF-16 code unit as _<lowercase hex>_ (colon _3a_, dot _2e_, underscore _5f_), so keys pass Rust safe_storage_key and list prefixes decode back; added red-first nativeBridgeStorageKeys.test.ts (3 tests failed on the old colon key with Invalid storage key, then passed) for write, read, delete, list/prefix, non-ASCII and representative store keys under a mirrored validator; shell_naming.rs doc comment and test accept encoded scoped keys; desktop, apple and ios BRIDGE_CONTRACT docs updated; adapter internals trimmed so dev preview precache (base /A3-5/, dev preview) holds 134 entries / 4,948 KiB against the current 4,955 KiB ceiling (7,870 B spare) and boot 25 chunks / 1,215 KiB within 1,213 KiB + 4 KiB, keeper (base /, keeper) precache 127 entries / 4,582 KiB and boot 25 chunks / 1,212 KiB; verify:chunks, verify:bundle-budget, verify:gates, audit:docs and git diff --check PASS. No shipped on-disk key changes: Windows refused scoped keys before, browser storage is unchanged, and the Apple/iOS storage hosts are blueprints.
