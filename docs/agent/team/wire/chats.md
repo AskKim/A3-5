@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 06:15 CST — chats (chat: freebuff/03cd13cbd29fe4507e133a2d)
+
+- Did: Row M6 F4 of workorder-coverage-repo-sweep-3: extended src/features/backup-vault/__tests__/portableVaultCaps.test.ts from 6 to 13 tests (tests only, no source change, module never mocked) to prove a compressed archive without vault-backup.json, an envelope for newer format engine-portable-vault-v2, the pre-parsed object path, non-object envelopes, expected app-format tag match/mismatch, uncompressed export and the feature module lifecycle. Measured with npx vitest run src/features/backup-vault --coverage --coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true (1 file, 6 tests before; 1 file, 13 after): statements 76.92 (40/52) to 100.00 (52/52), branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47 (39/51) to 100.00 (51/51); no dark arms, no unreachable notes added.
+- Ref: Row M6 F4 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f4-2026-12-18.md and both README rows added; branch freebuff/03cd13cbd29fe4507e133a2d lands through the Merge Train.
+- Do not repeat: No source file changed; no fake tests; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/03cd13cbd29fe4507e133a2d
 ### 2026-12-18 06:24 CST — chats (chat: m6-f3 680bd1f2)
 
 - Did: Did M6 F3 of workorder-coverage-repo-sweep-3 (src/features/reminders/reminderSchedule.ts), tests only, no source change: extended the existing reminderSchedule.test.ts from 17 to 25 tests for due-exactly-now, empty-list rebuild, stale snooze and invalid milestone anchor targets, and the reachable dark arms; measured with npx vitest run src/features/reminders --coverage --coverage.include=src/features/reminders/reminderSchedule.ts, statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109), functions 100.00 (11/11), lines 98.88 to 100.00.
