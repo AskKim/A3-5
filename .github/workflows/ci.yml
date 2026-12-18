@@ -168,11 +168,12 @@ jobs:
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
 
-      - name: Verify module catalog, Android wrapper, contract and versions
+      - name: Verify module catalog, Android wrapper, Windows installer workflows, contract and versions
         run: |
           npm run verify:modules
           npm run verify:inventory
           npm run verify:android
+          npm run verify:windows-installer
           npm run verify:contract
           npm run verify:versions
           npm run verify:facades

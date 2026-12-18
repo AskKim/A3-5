@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:56 CST — chats (chat: freebuff/388b6a1ccda4000316e8f649)
+
+- Did: Windows installer rebuild steps 2 and 3 plus cross-platform setup wrap: both Windows callers now use reusable-windows-installer.yml (one WebView2 159.0.4402.55 pin block, SHA-256 before expand.exe, ProductVersion and Microsoft Authenticode checks, one portable.marker, one build), Android and Windows share reusable-platform-setup.yml, actions and Tauri CLI 2.13.1 are pinned, and verify:windows-installer is in gates.json and CI with focused tests.
+- Ref: Branch freebuff/388b6a1ccda4000316e8f649; plan docs/plans/windows-installer-rebuild-2026-12-18.md steps 2-3 DONE (Markdown plan has no claimable yaml row); state page docs/agent/state/windows-installer-rebuild-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Real Windows 11 dispatch and launch of both workflows (step 4) still waits on Kim; no live repo, release.yml, deploy, prompt, budget or ceiling changed.
+- Chat: freebuff/388b6a1ccda4000316e8f649
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.

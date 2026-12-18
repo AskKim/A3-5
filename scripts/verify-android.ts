@@ -297,7 +297,7 @@ check('Native bridge name matches the TypeScript contract', () => {
 const OAUTH_CLIENT_VAR = 'VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID';
 const OAUTH_CLIENT_ENV_VALUE = `\${{ vars.${OAUTH_CLIENT_VAR} }}`;
 const APK_RELEASE_WEB_BUILD_WORKFLOWS = [
-  '.github/workflows/build-android-apk.yml',
+  '.github/workflows/reusable-platform-setup.yml',
   '.github/workflows/release.yml',
   '.github/workflows/reusable-android-apk.yml',
   '.github/workflows/reusable-release.yml',
@@ -367,12 +367,27 @@ check('APK and release web builds pass the Google OAuth client ID repo variable'
       if (!valueLine) {
         return `${workflowPath} step "${step.name}" must pass ${OAUTH_CLIENT_VAR} from the repo variable (${OAUTH_CLIENT_ENV_VALUE}), so the wrapped web build carries the client ID`;
       }
-      if (valueLine[2] !== OAUTH_CLIENT_ENV_VALUE) {
-        return `${workflowPath} step "${step.name}" must use ${OAUTH_CLIENT_ENV_VALUE}; never hardcode a Google OAuth client ID`;
+      const allowedValue =
+        workflowPath === '.github/workflows/reusable-platform-setup.yml'
+          ? '${{ inputs.oauth-client-id }}'
+          : OAUTH_CLIENT_ENV_VALUE;
+      if (valueLine[2] !== allowedValue) {
+        return `${workflowPath} step "${step.name}" must use ${allowedValue}; never hardcode a Google OAuth client ID`;
       }
     }
   }
   return null;
+});
+
+check('Android APK build calls the shared platform setup with the OAuth repo variable', () => {
+  const workflow = read('.github/workflows/build-android-apk.yml');
+  if (workflow === null) return 'missing .github/workflows/build-android-apk.yml';
+  if (!workflow.includes('uses: ./.github/workflows/reusable-platform-setup.yml')) {
+    return '.github/workflows/build-android-apk.yml must call ./.github/workflows/reusable-platform-setup.yml';
+  }
+  return workflow.includes(`oauth-client-id: ${OAUTH_CLIENT_ENV_VALUE}`)
+    ? null
+    : `.github/workflows/build-android-apk.yml must pass oauth-client-id: ${OAUTH_CLIENT_ENV_VALUE} to the shared setup`;
 });
 
 const BRIDGE_CONFORMANCE_SPEC = `${ENGINE_DIR}/bridge/__tests__/bridgeConformance.test.ts`;
