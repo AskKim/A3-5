@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: New findings page TIMINGS_FRESH_EYES_2026-12-18.md with README rows in docs/agent/README.md and docs/README.md; TIMINGS.md, scripts and workflows were not edited.
 - Do not repeat: Nothing; noted stale LANDING.md:178 30-minute cron wording left untouched because this read is read-only.
 - Chat: freebuff-timings-fresh-eyes-2
+### 2026-12-18 16:44 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main c6f81b037: 3 breaks (false no-code-edited claim and missing src/app/adminPlanRunSummary.ts openSteps 13 to 29 in Files touched; 22 wrong or partial second-pass page line refs; out-of-range exporter-labels-match-files.md:75-84); findings page docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md, README rows and this wire entry added.
+- Ref: 28 KEEP files, 16 plan rows/ids/counts, verdicts, suggested wording, README rows and landing commit cd9e6e019 (merge ba4b06630) checked; state page, findings, plans, code and register not edited.
+- Do not repeat: Nothing; the 3 breaks stay open in the read-only state page.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
