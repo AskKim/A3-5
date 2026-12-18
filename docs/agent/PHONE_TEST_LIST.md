@@ -787,28 +787,6 @@ Pass A (browser): ☐   Pass B (installed): ☐
 Google Calendar connected: yes / no   Cloud Sync error shown: yes / no
 Cloud Sync connected: yes / no   Google Calendar error shown: yes / no
 
-
----
-
-### Quick check — Print a pedigree on Windows portable, then print again
-
-This is a plain Windows portable check for `WINDOWS-PRINT-STAGE-CLEANUP-1`.
-
-1. Open the Windows portable app and open a pedigree in Print Preview.
-2. Press Print. In the print window, close the print dialog without printing, or finish printing.
-3. Close the print window if it stays open, and look at the main app page.
-4. Open Print Preview for a pedigree again and press Print.
-
-**What should happen**
-
-- The main page looks normal: no blank or hidden page, title unchanged, buttons still work.
-- The print window stays open until the print dialog closes, then closes by itself.
-- The second Print opens the print dialog again.
-
-**What to write down**
-
-Page normal after close: yes / no   Print window closed after dialog: yes / no   Second print worked: yes / no
-
 ---
 
 ### Step 11 — Send it back
@@ -977,6 +955,23 @@ step is written as a keeper step at all.
 - **The two states sharing one workspace.** Step 1B asks what the installed app shows after the
   browser made a workspace. The list records the answer and promises nothing: the browser and the
   installed app can keep separate storage, and a wrapper routes storage differently again.
+
+### Plain Windows portable build — print a pedigree
+
+This check uses the normal Windows portable app, not the Admin test build below. It covers the
+part of printing the automated checks cannot run: the real Windows print dialog and the real print
+window.
+
+1. Open the app and open a workspace that has at least one pedigree.
+2. Open **Preview** and press **Print**. In the Windows print dialog, pick a printer or
+   **Microsoft Print to PDF** (if you save a PDF, open it and check the pedigree is there), then
+   close the dialog.
+3. Look at the main app window straight after the print window closes: the page must look normal
+   again (no blank page, no extra style and no second scrollbar).
+4. Open **Preview** again and press **Print** once more: the print window must open again and show
+   the pedigree.
+
+Write down what happened, or **Passed** if all four steps worked.
 
 ### Windows Admin test build (test-only)
 
