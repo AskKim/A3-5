@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:42 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
+
+- Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.
+- Ref: Coverage-sweep backlog item src/components/herd/HerdOverlays.tsx; no source change and no sweep workorder row or claim changed. Shared docs stay fresh against newest origin/main and land through the Merge Train.
+- Do not repeat: Nothing waits on another chat; no production change.
+- Chat: freebuff/0b99716e4489569bcf8063af
+
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
