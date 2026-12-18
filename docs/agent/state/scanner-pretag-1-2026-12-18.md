@@ -17,9 +17,9 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 - `WINDOWS-PRINT-STAGE-CLEANUP-1`: on Tauri the main-window stage/style/title are removed as soon
   as the print call returns or rejects; the print window sanitises HTML and closes only after
   printing finishes.
-- `TAURI-STORAGE-KEY-COLON-1`: adapter and Rust validator now share one safe key encoding
-  (`<encoded namespace>.<encoded key>`, `s` prefix, upper-case `_HH`/`_uHHHH` escapes); colon keys
-  round-trip.
+- `TAURI-STORAGE-KEY-COLON-1`: adapter and Rust validator share one safe scoped-key encoding
+  (`kv__<namespace>__<key>`, escaped code units, only ASCII letters, digits and underscores);
+  colon keys round-trip.
 - `INSTALLER-REPO-SLUG-1`: installer builds query the active repo identity (`AskKim/A3-5` for the
   dev preview build, `AskKim/Pedigree` for the keeper/live build).
 - `WEBVIEW2-DOWNLOAD-PIN-1`: both Windows workflows use the official pinned Microsoft WebView2
@@ -45,7 +45,7 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
   `src/utils/__tests__/googleCalendarOAuth.test.ts`,
   `src/components/__tests__/desktopPrintScript.test.ts`,
   `src/components/__tests__/printPreviewModes.render.test.tsx`,
-  `src/engine/storage/__tests__/nativeBridgeStorageKey.test.ts`,
+  `src/engine/storage/__tests__/nativeBridgeStorageKeys.test.ts`,
   `src/engine/storage/__tests__/storageOperationParity.test.ts`,
   `src/storage/__tests__/nativeBackingStore.test.ts`,
   `src/app/__tests__/installerBuilds.test.ts`,
