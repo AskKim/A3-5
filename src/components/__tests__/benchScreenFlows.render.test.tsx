@@ -101,6 +101,7 @@ afterEach(() => {
 });
 
 describe('BenchScreen queue and filters', () => {
+  // Bench weight hints stay slash-free and use 10#5 examples.
   it('starts on the first animal and opens its profile', () => {
     const { onOpenAnimal } = renderBench();
     expect(screen.getByText('Bench · Rabbit')).toBeTruthy();

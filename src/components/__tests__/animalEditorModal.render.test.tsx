@@ -277,6 +277,7 @@ describe('AnimalEditorModal weight unit', () => {
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
   });
 
+  // Hints must stay slash-free: 10.5 or 10#5 means 10 lb 5 oz.
   it('WEIGHT-UNITS-ENTRY-1: reads 10.5 as 10 lb 5 oz in both pound-ounce units', async () => {
     const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Dot Doe' } });
