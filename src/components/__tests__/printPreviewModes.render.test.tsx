@@ -785,6 +785,62 @@ describe('PrintPreviewModal printed stage', () => {
     expect(print).toHaveBeenCalledTimes(1);
   });
 
+  it('desktop-tauri removes the print stage, style and title as soon as the print call returns', async () => {
+    mocks.state.shellType = 'desktop-tauri';
+    mocks.state.nativeBridge = true;
+    const dispatched = deferred<boolean>();
+    mocks.printDocument.mockReturnValueOnce(dispatched.promise);
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+
+    expect(mocks.printDocument).toHaveBeenCalledWith(
+      expect.objectContaining({ title: 'Willow Docs', orientation: 'landscape' })
+    );
+    expect(document.querySelector('#workspace-print-stage')).not.toBeNull();
+    expect(document.title).toBe('Willow Docs');
+
+    await act(async () => {
+      dispatched.resolve(true);
+    });
+
+    expect(document.querySelector('#workspace-print-stage')).toBeNull();
+    expect(document.querySelector('#workspace-print-stage-style')).toBeNull();
+    expect(document.title).toBe('');
+  });
+
+  it('desktop-tauri removes the stage and reports a print window that could not open', async () => {
+    mocks.state.shellType = 'desktop-tauri';
+    mocks.state.nativeBridge = true;
+    mocks.printDocument.mockResolvedValueOnce(false);
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Native print could not be started'
+    );
+    expect(document.querySelector('#workspace-print-stage')).toBeNull();
+    expect(document.querySelector('#workspace-print-stage-style')).toBeNull();
+    expect(document.title).toBe('');
+  });
+
+  it('desktop-tauri removes the stage when the print call rejects', async () => {
+    mocks.state.shellType = 'desktop-tauri';
+    mocks.state.nativeBridge = true;
+    mocks.printDocument.mockRejectedValueOnce(new Error('print window failed'));
+    render(<ModalHarness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Print' }));
+
+    expect((await screen.findByRole('status')).textContent).toContain(
+      'Native print could not be started'
+    );
+    expect(document.querySelector('#workspace-print-stage')).toBeNull();
+    expect(document.querySelector('#workspace-print-stage-style')).toBeNull();
+    expect(document.title).toBe('');
+  });
+
   it('keeps the stage mounted for a native print manager and reports a refusal', async () => {
     mocks.state.shellType = 'desktop-electron';
     mocks.state.nativeBridge = true;
