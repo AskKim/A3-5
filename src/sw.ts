@@ -341,14 +341,25 @@ type RouteHandlerCallback = NonNullable<Parameters<typeof registerRoute>[1]>;
  */
 function cacheFirst(cacheName: string): RouteHandlerCallback {
   return async ({ request }) => {
-    const cached = await caches.match(request, { cacheName });
+    let cached: Response | undefined;
+    try {
+      cached = await caches.match(request, { cacheName });
+    } catch {
+      // Cache read failure (unavailable Cache Storage): fall through to the network.
+      cached = undefined;
+    }
     if (cached) return cached;
     const response = await fetch(request);
     // Only a real answer is worth keeping: a 404 must not become the cached copy of an OCR engine
     // file or a diagnostics chunk.
     if (response.ok) {
-      const cache = await caches.open(cacheName);
-      await cache.put(request, response.clone());
+      try {
+        const cache = await caches.open(cacheName);
+        await cache.put(request, response.clone());
+      } catch {
+        // NETWORK-GAIN-LOSS-1-K: a full cache (QuotaExceededError) or unavailable Cache Storage
+        // must not turn a successful fetch into a failed request; answer with the fetch anyway.
+      }
     }
     return response;
   };
