@@ -738,6 +738,20 @@ before; 20 files, 222 tests after): statements 97.80 (267/273) to 99.63 (272/273
 | --- | --- | --- |
 | `src/utils/webFileActions.ts` | 65, the default `exportOrShareBinary` on `NOOP_WEB_EXPORT_BRIDGE`, and its anonymous function at 65 | The noop bridge's `isNativeWrapper` always answers false, so no code path that checks it can call `exportOrShareBinary`; `configureWebFileBridge` replaces the whole bridge object, and the bridge is not exported, so no caller can obtain the noop's method to call it directly. |
 
+##### Residual arms in backlog sqliteRowWriters (2026-12-18)
+
+Found by the backlog sweep of `src/storage/sqliteRowWriters.ts`
+(`src/storage/__tests__/sqliteRowWritersCoverage.test.ts`, 31 tests, writers never mocked, real
+sql.js schema). Measured over the four existing suites that import the file (4 files, 17 tests
+before) and the new suite alone (1 file, 31 tests after), with
+`--coverage.include=src/storage/sqliteRowWriters.ts --coverage.reportOnFailure=true`: statements
+59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24)
+to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77). One statement stays dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/storage/sqliteRowWriters.ts` | 104, the `catch` in private `queryExistingImageColumnValue` | Its only callers pass the fixed `feed_batches` and `ledger_entries` table names and their image columns, all present in `sqliteSchema.ts`; the try only throws when the schema is missing or the database rejects the SELECT, so an honest database with the real schema never takes it. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
