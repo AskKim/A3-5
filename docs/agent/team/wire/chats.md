@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
+
+- Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
+- Ref: Coverage-sweep backlog item src/storage/photoHydration.ts after sqliteRowMappers and sqliteRowWriters; no source change and no sweep workorder row or claim changed.
+- Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
+- Chat: freebuff/2773f8f79271e90a75c3bc19
+
 ### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
 
 - Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
