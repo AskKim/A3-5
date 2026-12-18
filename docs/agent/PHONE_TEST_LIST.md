@@ -123,6 +123,7 @@ Read this before you start:
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 | Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
 | Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
+| Quick check. Connect Google Calendar, then check no Cloud Sync error | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -759,21 +760,33 @@ Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card
 
 ---
 
-### Quick check — Connect Google Calendar and look for a false Cloud Sync error
+### Quick check — Connect Google Calendar, then check no Cloud Sync error
 
-This is a plain check for `OAUTH-CALLBACK-CROSSTALK-1`. Run it on Android (installed app) or Windows.
+This is a plain check for `OAUTH-CALLBACK-CROSSTALK-1`. It needs a build with Google Calendar
+connected in direct Google Calendar mode. Run it in either state, A or B.
 
-1. Open `Settings`, then Google Calendar, and press Connect. Finish the Google sign-in.
-2. Come back to the app and look at any error banner or Cloud Sync message.
+**What to press**
+
+1. Open `Settings`, find Google Calendar, and tap `Connect` (or reconnect if it is already connected).
+2. Finish the Google sign-in in the browser or the Android app.
+3. Return to the app and look at the Google Calendar row and the Cloud Sync row.
+4. Do the reverse too: connect Cloud Sync (Google Drive or OneDrive), finish sign-in, and look at
+   both rows again.
 
 **What should happen**
 
-- Google Calendar shows connected, with the account name.
-- No Cloud Sync message says sign-in expired, was already used, or did not match.
+- After Google Calendar sign-in, Google Calendar shows the connected account and Cloud Sync shows
+  no error such as `Sign-in expired or was already used. Press Connect to try again.`
+- After Cloud Sync sign-in, Cloud Sync shows the connected folder and Google Calendar shows no
+  sign-in error.
 
 **What to write down**
 
-Phone or PC: ....................   Calendar connected: yes / no   False Cloud Sync error seen: yes / no
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Google Calendar connected: yes / no   Cloud Sync error shown: yes / no
+Cloud Sync connected: yes / no   Google Calendar error shown: yes / no
+
 
 ---
 

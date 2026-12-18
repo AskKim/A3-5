@@ -869,13 +869,13 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
   });
 
-  it('ignores a Cloud OAuth native result for the Google Calendar flow', async () => {
-    stubWindow({ href: 'https://app.example/pedigree/' });
+  it('ignores a native result for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
+    stubWindow({});
     expect(
       await consumeCloudOAuthPkceCallback({
         outcome: 'code',
         code: 'auth-code',
-        state: 'cpcal_calendar-state',
+        state: 'cpcal_1',
       })
     ).toEqual({ handled: false });
 
@@ -885,20 +885,23 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     );
     expect(
       await consumeCloudOAuthPkceCallback({
-        outcome: 'cancelled',
-        state: 'cpcal_calendar-state',
-        error: 'access_denied',
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcal_1',
       })
     ).toEqual({ handled: false });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
   });
 
-  it('ignores a Cloud OAuth web callback whose state belongs to the Google Calendar flow', async () => {
+  it('ignores a browser callback for the Google Calendar flow and keeps a pending cloud sign-in', async () => {
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_1&code=auth-code' });
+    expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
+
     memorySessionStorage.setItem(
       'pedigree.cloudPkcePending.v1',
       JSON.stringify({ provider: 'google_drive', clientId: 'c', codeVerifier: 'v', state: 'cpcloud_a' })
     );
-    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_x&code=c' });
+    stubWindow({ href: 'https://app.example/pedigree/?state=cpcal_1&code=auth-code' });
     expect(await consumeCloudOAuthPkceCallback()).toEqual({ handled: false });
     expect(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1')).toBeTruthy();
   });

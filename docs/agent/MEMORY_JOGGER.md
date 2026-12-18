@@ -27,6 +27,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - A guess is allowed if it is declared. `docs/agent/team/DECISIONS.md`
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
+- The team's work-chat rules live in `AskKim/buffy` `agent/work-chat-guidance.md`: briefs, round forms, replies, keeping chats full, fresh or warm chat.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
