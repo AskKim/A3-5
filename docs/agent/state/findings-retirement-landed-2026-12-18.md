@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Casey's findings retirement sweep (`AskKim/staging`, `staging/findings-retirement-sweep-2026-12-18/REPORT.md`) and the three second-pass pages confirmed 160 findings files as done (RETIRE) or carried elsewhere (CARRIED). This landing removes 151 of them. The other 9 stay in place because `src/domain/humanAttentionRegister.ts` still cites each one as an evidence file, so removing one would break `verify:human-register`. The list of those 9 is below with the owner-register row that cites each one.
 
-No findings file was edited before deletion, no source or test file was changed, no screenshot was touched, and no third-party fact in a carrier was rewritten. The 7 REFERENCE findings files stay where they are for a separate move job. All KEEP, NEEDS and later unjudged findings files stay in place. For every deleted file, its row was removed from `docs/README.md` and `docs/agent/README.md`, and each inbound Markdown link was changed to plain text naming the carrier or the carrier page. The 9 skipped files keep their rows and links because they are still present.
+No deleted findings file was edited before deletion, no source or test file was changed, no screenshot was touched, and no third-party fact in a carrier was rewritten. The 7 REFERENCE findings files stay where they are for a separate move job. All KEEP, NEEDS and later unjudged findings files stay in place, but 5 of them were edited in place by the inbound-link sweep (3 KEEP, 1 NEEDS, 1 post-sweep), as was one skipped file; each edit replaces a link to a deleted file with plain text naming the carrier. For every deleted file, its row was removed from `docs/README.md` and `docs/agent/README.md`, and each inbound Markdown link was changed to plain text naming the carrier or the carrier page. The 9 skipped files keep their rows and links because they are still present.
 
 | Count | Number |
 | --- | ---: |
@@ -19,7 +19,9 @@ No findings file was edited before deletion, no source or test file was changed,
 | Deleted and their README rows removed | 151 |
 | Confirmed files skipped and left in place (register evidence) | 9 |
 | REFERENCE files left in place (separate move job) | 7 |
-| Findings files left on main after this landing | 59 |
+| Findings Markdown files left on main after this landing (`397263987`) | 58 |
+
+The 58 are 49 judged-kept (28 KEEP + 5 NEEDS + 7 REFERENCE + 9 skipped) + 9 post-sweep, plus 75 screenshot PNGs in 3 folders. An earlier count of 59 came from `ls docs/agent/findings`, which counted the 3 screenshot folders as files. `HOME_CONTENT_ORDER_1_2026-12-18.md` landed later (`0abbd824b`, included in `0a8749e7d`), and the separate REFERENCE move (`cdffc3346`, follow-up `75f022e4f`) moved the 7 REFERENCE files to `docs/agent/state/`; fresh main had 52 findings Markdown files at `629ddbf38` (42 judged-kept + 10 post-sweep), and has 57 at this fix read on `02547f6cb` (42 judged-kept + 15 post-sweep).
 
 ### Checks on fresh `origin/main` `f54f1cbd9`
 
@@ -44,7 +46,7 @@ No findings file was edited before deletion, no source or test file was changed,
 
 ### REFERENCE files left in place (7)
 
-These are living reference pages, not findings reports. They were not deleted and were not moved; the move is a separate job.
+These are living reference pages, not findings reports. They were not deleted at this landing. The separate move job (`cdffc3346`, follow-up `75f022e4f`) has since moved all 7 to `docs/agent/state/`.
 
 - `EVANS_XPEDX_FORMAT.md`
 - `ONE_OWNER_STORE.md`
@@ -60,12 +62,12 @@ State page fields:
 - **Done:** 151 files deleted, 307 README rows removed, 98 inbound links changed to plain text naming the carrier, this page added.
 - **In flight:** nothing.
 - **Waits on:** nobody for this landing; the 9 skipped files wait on their owner-register rows and the 7 REFERENCE files wait on their separate move job.
-- **Files touched:** this page, `docs/README.md`, `docs/agent/README.md`, 72 other Markdown pages whose inbound links pointed at a deleted file, `docs/plans/workorder-network-gain-loss-1.yaml`, `docs/decisions/decisions.json`, and the 151 deleted findings files.
+- **Files touched:** this page, `docs/README.md`, `docs/agent/README.md`, 72 other Markdown pages whose inbound links pointed at a deleted file, `docs/plans/workorder-network-gain-loss-1.yaml`, `docs/decisions/decisions.json`, `docs/agent/team/wire/chats.md` (the landing wire entry), and the 151 deleted findings files. Five kept findings pages and one skipped findings page were among the 72 link-edited pages.
 - **Next exact step:** move the 7 REFERENCE files in their separate job, or take the 28 KEEP files named on the second-pass pages when the owner picks a carrier.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Basis.** Fresh `origin/main` `f54f1cbd9` on 2026-12-18. The confirmed list is the 130 RETIRE plus 17 CARRIED names in the sweep report plus 13 second-pass RETIRE/CARRIED names from `docs/agent/state/findings-second-pass-1-2026-12-18.md`, `findings-second-pass-2-2026-12-18.md` and `findings-second-pass-3-2026-12-18.md`. The 5 NEEDS files (`docs/agent/state/findings-needs-2026-12-18.md`), the 28 KEEP files and the 10 findings files added after the sweep were not judged by this job and were not touched.
+**Basis.** Fresh `origin/main` `f54f1cbd9` on 2026-12-18. The confirmed list is the 130 RETIRE plus 17 CARRIED names in the sweep report plus 13 second-pass RETIRE/CARRIED names from `docs/agent/state/findings-second-pass-1-2026-12-18.md`, `findings-second-pass-2-2026-12-18.md` and `findings-second-pass-3-2026-12-18.md`. The 5 NEEDS files (`docs/agent/state/findings-needs-2026-12-18.md`), the 28 KEEP files and the 9 findings files added after the sweep were not judged by this job and were not deleted or moved. They were not untouched: the inbound-link sweep edited 5 of them in place — KEEP `KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`, `KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md` and `KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`; NEEDS `ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`; post-sweep `NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_FRESH_EYES_2026-12-18.md` — and the skipped `NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md` had the same fix. Each edit only replaced a link to a deleted findings file with plain text naming the carrier (see **README and links** below). At the landing there were 9 post-sweep files; the 10th, `HOME_CONTENT_ORDER_1_2026-12-18.md`, landed later in `0abbd824b`. The separate REFERENCE move (`cdffc3346`) moved the 7 REFERENCE files to `docs/agent/state/`, so fresh main had 52 findings Markdown files at `629ddbf38` and has 57 at this fix read on `02547f6cb`.
 
 **Register guard.** The 9 skipped files each appear in an `evidence.path` in `src/domain/humanAttentionRegister.ts`. `verify:human-register` fails when an evidence path is gone, so those files stay. The register was not edited.
 
