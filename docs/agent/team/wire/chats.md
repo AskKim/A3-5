@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
+- Ref: New findings page TIMINGS_FRESH_EYES_2026-12-18.md with README rows in docs/agent/README.md and docs/README.md; TIMINGS.md, scripts and workflows were not edited.
+- Do not repeat: Nothing; noted stale LANDING.md:178 30-minute cron wording left untouched because this read is read-only.
+- Chat: freebuff-timings-fresh-eyes-2
+
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
