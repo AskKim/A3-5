@@ -119,6 +119,13 @@ marker, newest first.
 - Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
 - Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
 - Chat: chat 807b019b
+### 2026-12-18 16:30 CST — chats (chat: GUIDANCE-PAGES-WIRED-2026-12-18)
+
+- Did: Wired the two AskKim/buffy guidance pages into the new-assistant reading path: pointers in docs/agent/rules/START_FAST.md, docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order and how-we-work-together, docs/agent/rules/AGENT_READING_MAP.md section 1 and section 4, updated README rows and added docs/agent/state/new-guidance-pages-wired-2026-12-18.md; pointers only, no copied guidance.
+- Ref: State page docs/agent/state/new-guidance-pages-wired-2026-12-18.md; docs only, no code, gate, ceiling, budget, prompt or live repo change.
+- Do not repeat: None; lands through the Merge Train.
+- Chat: GUIDANCE-PAGES-WIRED-2026-12-18
+
 ### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
 
 - Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.

@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # A3-5 — First five minutes
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -40,6 +40,8 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
   number and the command that made it, then follow the call; a second round is wanted, especially when the
   thing could break something or could break a central tenet of the project ([team/README.md](../team/README.md)).
 - A fix is not an owner row. Check `docs/decisions/decisions.json`; if no rule covers it, do it.
+- Team work chats (briefs, round forms, replies, keeping chats full): `AskKim/buffy` `agent/work-chat-guidance.md`.
+- Talking with Kim in the Buffy chat: `AskKim/buffy` `agent/chat-with-buffy-guidance.md`.
 
 ### Reply shape — first line of your brief decides
 - `AR:` brief -> `ALIGNED`, the order name, `complete`.

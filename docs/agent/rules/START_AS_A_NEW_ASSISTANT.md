@@ -96,6 +96,8 @@ deploy or a keeper's record, say so plainly before you do it — the reason, the
 evidence, then follow her call — except that a second round is wanted when the thing could break something or a central tenet, naming what is at stake ([`team/README.md`](../team/README.md)). If you see a mistake of hers, name it in chat before it becomes a
 commit.
 
+The team's work-chat guidance, for how we brief and manage the A3-5 work chats, is `AskKim/buffy` `agent/work-chat-guidance.md`. The guidance for how Bea, Bo and Casey talk with Kim in the Buffy chat is `AskKim/buffy` `agent/chat-with-buffy-guidance.md`.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Load the binding rules once per session: `npm run rules:load`. On a fresh sandbox that can fail when `tsx` is not installed; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
@@ -118,6 +120,8 @@ Read in this order, then work:
 10. `docs/agent/team/RULINGS_*.md` — the owner's rulings by date, newest wins. The newest is `docs/agent/team/RULINGS_2026-12-13.md`.
 11. `AskKim/buffy` `agent/CROSS_TALK_FINDINGS.md` — how the shared system has failed before, and how to avoid it.
 12. `docs/agent/team/LANDED.md` — what landed and at which commit.
+13. `AskKim/buffy` `agent/work-chat-guidance.md` — how the team briefs and manages the A3-5 work chats.
+14. `AskKim/buffy` `agent/chat-with-buffy-guidance.md` — how Bea, Bo and Casey talk with Kim in the Buffy chat.
 
 The recap has one rule: when Kim or any teammate asks any assistant for a recap, the answer is a Recap in the shape of `agent/RECAP_TEMPLATE.md` in `AskKim/buffy`, saved as its own doc artifact before it is sent. Who writes one, when, and where it is kept: [`rules/RECAP.md`](./RECAP.md).
 
