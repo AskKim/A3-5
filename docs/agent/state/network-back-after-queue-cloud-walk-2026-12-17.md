@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — Network back after a queue, cloud-browser walk (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -54,7 +54,7 @@ This is the cloud-browser complementary walk; the earlier headless walk by anoth
 
 - **Duplicates:** none arrived, were written or were shown twice. 16 outbox ops had 16 unique `op_id`s after the queue, after network return, after Manual Offline Mode was disabled and after reload; Herd, journal, breeding ledger, breeding dashboard card, three task groups and Settings each showed the saved item once; toasts appeared once at save time and none replayed on network return.
 - **Stuck queue:** all 16 ops across 8 items did not drain (`QUEUE-STUCK-1`–`QUEUE-STUCK-8`): animal `Job48 Queue Edited` (add, rename, weight value), care log `Job48 offline weight`, breeding `Job48 Queue Edited × Copper Creek Firestorm`, six cascaded chores, chore `Job48 offline chore`, settings `Job48 Queue Farm`, two `calendarSync` settings ops, chore `Job48 calendar probe`. No sync request was made on network return or after disabling Manual Offline Mode (server log stayed 248 lines; fetch log empty).
-- **Display/control defects:** `QUEUE-STALE-1` (Development shows `Outbox: 0` / `0 ops · 0 conflicts · 0 events` with 16 queued ops until `Reload Sync Outbox State` shows `Outbox: 16` / `16 ops`), `QUEUE-STALE-2` (notice `Manual App Offline Mode active — network actions held locally.` stays under `Status: Online & Reachable` after disabling until a full reload), `QUEUE-UI-3` (`Open Sync & Delta Channel UI` opens `/import-export/` Import / Export Hub with only `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters`, no Sync section).
+- **Display/control defects:** `QUEUE-STALE-1` (Development shows `Outbox: 0` / `0 ops · 0 conflicts · 0 events` with 16 queued ops until `Reload Sync Outbox State` shows `Outbox: 16` / `16 ops`), `QUEUE-UI-3` (`Open Sync & Delta Channel UI` opens `/import-export/` Import / Export Hub with only `All Sections`, `01 · System Backup`, `02 · Imports`, `03 · Exporters`, no Sync section).
 - **No network sync/folder queue existed:** `Cloud App-Folder Sync` `Disabled (opt-in)`, Hub has no Sync section, P2P/cloud sync hidden; `Connect Backup Folder` was aborted by the cloud browser's native picker; offline release-manifest check and Google Calendar `.ICS` fallback made no requests and kept no pending state.
 
 ### Evidence files and commands
@@ -73,7 +73,7 @@ This is the cloud-browser complementary walk; the earlier headless walk by anoth
 
 ### Next job revealed
 
-Give the keeper a reachable way to drain or clear the queued outbox (or stop queueing when no transport exists), make Development load the real outbox count on entry instead of `0 ops` (`QUEUE-STALE-1`), clear the manual-offline notice when the switch is disabled (`QUEUE-STALE-2`), and either open a real Sync panel from `Open Sync & Delta Channel UI` or hide/rename the button (`QUEUE-UI-3`). No fix in this job.
+Give the keeper a reachable way to drain or clear the queued outbox (or stop queueing when no transport exists), make Development load the real outbox count on entry instead of `0 ops` (`QUEUE-STALE-1`), and either open a real Sync panel from `Open Sync & Delta Channel UI` or hide/rename the button (`QUEUE-UI-3`). No fix in this job. `QUEUE-STALE-2` (clear the manual-offline notice when the switch is disabled) was fixed later in `af7e2a624` (`NETWORK-GAIN-LOSS-1`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
