@@ -19,7 +19,7 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
 | `WINDOWS-PRINT-STAGE-CLEANUP-1` | On Windows, the hidden `#workspace-print-stage`, its style and the title change stayed for 120 s; the print window could close 150 ms after opening the dialog; and `root.innerHTML` skipped the print sanitizer. | The Tauri print path no longer mounts a hidden stage, style or title in the main window. The print window sanitises HTML with the same rules as `sanitizePrintStageHtml` plus a DOM scrub. It closes only after `afterprint` (or when `window.print()` throws), not on a blind timer. |
 | `TAURI-STORAGE-KEY-COLON-1` | The Tauri bridge refused storage keys with `:` (the old `namespace:key` scoped key), so every read, write and delete failed if Windows fell back to the native bridge. | One safe encoding on both sides: `<encoded namespace>.<encoded key>`. Each part starts with `s`, keeps `A-Z`, `a-z`, `0-9` and `-`, and writes every other UTF-8 byte as `_HH`. Every adapter key now passes the Rust validator and round-trips. No Windows data existed in the old colon format, and the Apple wrapper is a contract with no shipped shell, so no user data format needed migration. |
 | `INSTALLER-REPO-SLUG-1` | Admin → Installer builds queried `AskKim/A3-5` even in a build made from `AskKim/Pedigree`. | The repo identity follows the same dev-preview switch as the rest of the app (`__PEDIGREE_ADMIN_STATUS__`, from `DEV_PAGES_REPO`): dev preview uses `AskKim/A3-5`, keeper/live uses `AskKim/Pedigree`. CSP keeps `https://api.github.com`. |
-| `WEBVIEW2-DOWNLOAD-PIN-1` | The Windows workflows fetched `ciderapp/WebView2-Archives/releases/latest/download/x64.cab` with no SHA-256 check. | Both Windows workflows use the official, immutable Microsoft delivery URL for WebView2 Fixed Version Runtime **159.0.4402.55 (x64)**, verify SHA-256 `959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4` before extracting, fail closed and delete the archive on mismatch, check the extracted folder/version, and keep the Authenticode check. The URL answers HTTP 200 with `Content-Length` 437491712, the same size and digest as the archived copy. |
+| `WEBVIEW2-DOWNLOAD-PIN-1` | The Windows workflows fetched a third-party `releases/latest` CAB URL with no SHA-256 check. | Both Windows workflows use the official, immutable Microsoft delivery URL for WebView2 Fixed Version Runtime **159.0.4402.55 (x64)**, verify SHA-256 `959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4` before extracting, fail closed and delete the downloaded file on mismatch, check the extracted folder/version, and keep the Authenticode check. The URL answers HTTP 200 with `Content-Length` 437491712, the same size and digest as the third-party release asset metadata. |
 
 ### What could not be tested here
 
@@ -42,8 +42,8 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Base:** fresh `origin/main`; work order staged first from `AskKim/staging`
-  `staging/scanner-2026-12-17/MANIFEST.md`.
+- **Base:** fresh `origin/main` `66dc58078`; work order staged first from `AskKim/staging`
+  `staging/scanner-2026-12-17/MANIFEST.md` and landed as merge `90737fd95`.
 - **Order file:** `docs/plans/workorder-scanner-pretag.md` (kept for the record with the staged
   post-tag order, which was not started).
 - **Row 1 (`OAUTH-CALLBACK-CROSSTALK-1`):**

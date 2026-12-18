@@ -29,6 +29,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 
 - **Defects:** five rows of `docs/plans/workorder-scanner-pretag.md`; details and failing checks in
   the findings page.
+- **Base:** fresh `origin/main` `66dc58078`; staging order landed as merge `90737fd95` before rows
+  started; branch `freebuff/a598081882abded4577ebf76`.
 - **Code:** `src/storage/cloudAppFolderSync.ts`, `src/utils/googleCalendarClient.ts`,
   `src/components/PrintPreviewModal.tsx`, `public/desktop-print.js`,
   `src/engine/storage/nativeBridgeStorageAdapter.ts`,
