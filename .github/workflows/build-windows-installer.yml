@@ -119,6 +119,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path portable/pedigree-desktop | Out-Null
           Copy-Item $exe portable/pedigree-desktop/pedigree-desktop.exe
           Copy-Item -Recurse $runtimeDir portable/pedigree-desktop/webview2-fixed-runtime
+          Set-Content -Path portable/pedigree-desktop/portable.marker -Value "portable" -NoNewline
           Compress-Archive -Path portable/pedigree-desktop -DestinationPath portable/pedigree-desktop-windows.zip -Force
 
       - name: Upload NSIS installer artifact

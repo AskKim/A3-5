@@ -114,7 +114,7 @@ jobs:
 
       - name: Build NSIS installer and MSI
         working-directory: desktop-wrapper
-        run: cargo tauri build --bundles nsis,msi
+        run: cargo tauri build --bundles nsis,msi --config src-tauri/tauri.admin-test.conf.json
 
       - name: Assemble portable zip
         shell: pwsh
@@ -126,6 +126,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path portable/pedigree-desktop-admin-test | Out-Null
           Copy-Item $exe portable/pedigree-desktop-admin-test/pedigree-desktop.exe
           Copy-Item -Recurse $runtimeDir portable/pedigree-desktop-admin-test/webview2-fixed-runtime
+          Set-Content -Path portable/pedigree-desktop-admin-test/portable.marker -Value "portable" -NoNewline
           Compress-Archive -Path portable/pedigree-desktop-admin-test -DestinationPath portable/pedigree-desktop-windows-admin-test.zip -Force
 
       - name: Upload admin-test NSIS installer artifact

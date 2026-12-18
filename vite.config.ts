@@ -700,6 +700,8 @@ export default defineConfig(() => {
             // loads them, never the browser app, so they stay out of the precache and install budget.
             'desktop-print.html',
             'desktop-print.js',
+            'desktop-sandbox-chooser.html',
+            'desktop-sandbox-chooser.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
