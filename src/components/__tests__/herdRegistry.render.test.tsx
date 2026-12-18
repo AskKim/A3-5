@@ -370,6 +370,111 @@ describe('HerdScreen registry list', () => {
     expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
   });
 
+  it('HERD-NOBREED-FILTER-1: adds a No breed option with its Active count and lists only no-breed animals', () => {
+    const lop = makeAnimal('a-lop', {
+      name: 'Lop Doe',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'L-7',
+      breed: 'Holland Lop',
+      birthDateIso: '2025-02-02',
+    });
+    const noBreedDoe = makeAnimal('a-nobreed-1', {
+      name: 'Nora',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'N-1',
+      breed: '',
+      birthDateIso: '2025-04-01',
+    });
+    const noBreedBuck = makeAnimal('a-nobreed-2', {
+      name: 'Ned',
+      sex: 'Male',
+      status: 'Active',
+      tattoo: 'N-2',
+      breed: '   ',
+      birthDateIso: '2025-04-02',
+    });
+    const archivedNoBreed = makeAnimal('a-nobreed-3', {
+      name: 'Nell',
+      sex: 'Female',
+      status: 'Archived',
+      archived: true,
+      tattoo: 'N-3',
+      breed: '',
+      birthDateIso: '2024-04-02',
+    });
+    renderHerd({
+      roster: [willow, lop, noBreedDoe, noBreedBuck, archivedNoBreed],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+
+    // Counts follow the Active scope, so the archived no-breed doe is not counted here.
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (4)' }));
+    expect(screen.getByRole('option', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'New Zealand (1)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'No breed (2)' })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('option', { name: 'No breed (2)' }));
+    expect(screen.getByRole('button', { name: 'No breed (2)' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Ned', 'Nora']);
+
+    // Named breeds still filter exactly as before.
+    fireEvent.click(screen.getByRole('button', { name: 'No breed (2)' }));
+    fireEvent.click(screen.getByRole('option', { name: 'Holland Lop (1)' }));
+    expect(screen.getByRole('button', { name: 'Holland Lop (1)' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Lop Doe']);
+  });
+
+  it('HERD-NOBREED-FILTER-1: shows the picker for one named breed plus no-breed animals', () => {
+    const noBreed = makeAnimal('a-nobreed', {
+      name: 'Nora',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'N-1',
+      breed: '',
+      birthDateIso: '2025-04-01',
+    });
+    renderHerd({
+      roster: [willow, noBreed],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+
+    // One named breed alone used to hide the picker; the no-breed group makes two groups.
+    const trigger = screen.getByRole('button', { name: 'All breeds (2)' });
+    fireEvent.click(trigger);
+    expect(
+      within(screen.getByRole('listbox', { name: 'Breed filter' }))
+        .getAllByRole('option')
+        .map((option) => option.textContent)
+    ).toEqual(['All breeds (2)', 'New Zealand (1)', 'No breed (1)']);
+    fireEvent.click(screen.getByRole('option', { name: 'No breed (1)' }));
+    expect(screen.getByRole('button', { name: 'No breed (1)' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Nora']);
+  });
+
+  it('HERD-NOBREED-FILTER-1: hides the No breed option when every animal has a breed', () => {
+    const lop = makeAnimal('a-lop', {
+      name: 'Lop Doe',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'L-7',
+      breed: 'Holland Lop',
+      birthDateIso: '2025-02-02',
+    });
+    renderHerd({
+      roster: [willow, cedar, lop],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (3)' }));
+    const options = within(screen.getByRole('listbox', { name: 'Breed filter' }))
+      .getAllByRole('option')
+      .map((option) => option.textContent ?? '');
+    expect(options).toEqual(['All breeds (3)', 'Holland Lop (1)', 'New Zealand (2)']);
+    expect(options.some((option) => option.startsWith('No breed'))).toBe(false);
+  });
+
   it('saves the breed view for this species only when the keeper changes it', () => {
     const { onUpdateSettings } = renderHerd();
 

@@ -22,12 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 19:50 CST — chats (chat: c3d56f5)
+### 2026-12-17 20:11 CST — chats (chat: c3d56f5)
 
-- Did: ADMIN-QUICK-ADD-1 on branch freebuff/3d56f59e483bf1b57191b504 from fresh origin/main 7a35e65e9: added an admin-owned Admin Quick Add button on the Add Rabbit Record header with 10/50/250 presets and custom 1-500 count, fresh seed per press, varied realistic rabbits with qadd- ids and admin-quick-add tag saved through the existing onSave/addCareLog path, valid parent links, photo pack variants and care logs; Clear uses strict ownership predicates and the active adapter so keeper/sample/stress rows stay; backup/export treats generated rows as normal records; same-origin 263,429-byte photo pack of 8 JPEGs (static JSON asset on the Pages build, base /A3-5/, not in keeper boot chunks) at public/quick-add/quick-add-photo-pack.json downloadable from Admin Installer builds and cached in localStorage with plain text-only fallback; keeper build stubs AdminQuickAddButton and prunes quick-add payload; keeper build boot stays 1,213 KiB at base /.
+- Did: ADMIN-QUICK-ADD-1 on branch freebuff/3d56f59e483bf1b57191b504 from fresh origin/main 7a35e65e9: added an admin-owned Admin Quick Add button on the Add Rabbit Record header with 10/50/250 presets and custom 1-500 count, fresh seed per press, varied realistic rabbits with qadd- ids and admin-quick-add tag saved through the existing onSave/addCareLog path, valid parent links, photo pack variants and care logs; Clear uses strict ownership predicates and the active adapter so keeper/sample/stress rows stay; backup/export treats generated rows as normal records; same-origin 263,429-byte photo pack of 8 JPEGs at public/quick-add/quick-add-photo-pack.json downloadable from Admin Installer builds and cached in localStorage with plain text-only fallback; keeper build stubs AdminQuickAddButton and prunes quick-add payload; keeper build boot stays 1,213 KiB at base /.
 - Ref: Work order ADMIN-QUICK-ADD-1 implemented and tested; 5 focused files / 61 tests passed, tsc, build, verify:chunks, verify:hidden-omission, verify:modules, verify:module-hidability, verify:active-adapter, verify:layers, verify:readmes, verify:structure, verify:inventory, verify:licence passed; findings/state pages, README rows, PHONE_TEST_LIST row and wire entry added; no gate, ceiling, budget, master prompt or live repo changed; plan claim c3d56f5 released and temp plan removed.
-- Do not repeat: No gate, ceiling, budget, master prompt or live repo changed. Waits: Merge Train landing; physical phone check of the Admin Quick Add row in docs/agent/PHONE_TEST_LIST.md; real-browser phone-width visual review not run here.
+- Do not repeat: Merge Train landing; physical phone check of the Admin Quick Add row in docs/agent/PHONE_TEST_LIST.md; real-browser phone-width visual review not run here.
 - Chat: c3d56f5
+
+### 2026-12-17 19:58 CST — chats (chat: c76ea3e)
+
+- Did: NETWORK-GAIN-LOSS-1 bounce pass (Kim 2026-12-17 18:28 CST via Bea): aggressive network on/off bounce, delay, stagger and hiccup walk at 390 x 844 on fresh origin/main 5ccbfa0ff in headless Chromium 159; 12 cases B1-B12 covering drop/return/drop, long offline queue, 120 ms hiccup, rapid toggles x6, delayed response 1.8 s, timeout 6 s, captive HTML, CSV import hiccup and Add Rabbit save hiccup; new defect Q (stale weather failure sentence and Retry after reconnect while fresh cached forecast kept); red-first weather drawer tests failed 2/4 before fix and passed 6/6 after; fixed in BreedingCalendarPanel; repeated walk on keeper build assets/index-D8bV3Cqy.js passed 12/12; findings page bounce pass section with build stamp, Q row and Housekeeping.
+- Ref: Defect NETWORK-GAIN-LOSS-1-Q fixed in src/components/BreedingCalendarPanel.tsx with tests in src/components/__tests__/weatherDrawer.render.test.tsx; findings docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md; plan docs/plans/workorder-network-gain-loss-1.yaml; claim c76ea3e released; open rows H-N, E after-tag handoff and physical Android recheck unchanged; no gate, ceiling, budget, master prompt, src/App.tsx or live repo changed.
+- Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
+- Chat: c76ea3e
+
+### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
+
+- Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
+- Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
+- Chat: freebuff/05cc64a062055c9d46cf578c
 
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 
