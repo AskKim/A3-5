@@ -635,6 +635,38 @@ Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-
 
 ---
 
+### Quick check — Calm Home notices on a later load
+
+This is a plain check for `HOME-BANNER-CALM-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Open Home on a later load, after the farm name is set and there is at least one real animal with
+   sample data still present.
+2. Look at the stack under the page heading: backup reminder, sample data, real-beside-sample
+   warning and the Device Capability row.
+3. Tap `Details` on the Device Capability row.
+4. Open `Settings`, look for the backup reminder there, then come back to Home. Tap `Snooze 24h`
+   on the backup reminder row.
+
+**What should happen**
+
+- Home shows one compact stack of four rows, not four large panels. The real-beside-sample warning
+  is visible with its warning triangle and border.
+- The tier/scoring card starts as one compact row; `Details` opens the full card with
+  `See All 5 Tiers`, and coming back to Home shows it compact again.
+- The backup reminder has `Save to Vault`, `Open Backups` and `Snooze 24h`; `Snooze 24h` removes the
+  row, while `Settings` still shows the full backup banner.
+- Onboarding for a new workspace is unchanged.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card: yes / no   Settings banner still there: yes / no
+
+---
+
 ### Step 11 — Send it back
 
 Write a few sentences:
