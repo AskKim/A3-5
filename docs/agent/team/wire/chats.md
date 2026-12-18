@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
 - Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
 - Chat: freebuff/25408c2473e90dc2a090e31f
+### 2026-12-18 17:50 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fix round for docs/agent/state/findings-retirement-landed-2026-12-18.md on fresh origin/main 02547f6cb, commit 7d463f99b: corrected the left-on-main count to 58 at landing merge 397263987 (59 came from 3 screenshot folders; 52 at 629ddbf38 after the REFERENCE move, 57 at the fix read), corrected the landing-time post-sweep count to 9, stated plainly that 5 KEEP/NEEDS/post-sweep files and 1 skipped file were edited in place by the link sweep, and added docs/agent/team/wire/chats.md to Files touched; fixed both README rows for this findings page.
+- Ref: All 4 fresh-eyes breaks fixed in place; break count stays 4 in docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entries left as written history; no other state page, judged or deleted findings file, plan, code or register edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
