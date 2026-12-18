@@ -313,6 +313,18 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/hooks/workspaceStore/useStartupHydration.ts` | 549 and 556-558, the `typeof window === 'undefined'` arms for `window.location.search` and `window.location.pathname` | The hook mounts inside React in a browser or jsdom, where `window` always exists; removing it would remove the DOM that `renderHook` needs, so the no-window arm is unreachable and the app never runs this effect without a window. |
 | `src/hooks/workspaceStore/useStartupHydration.ts` | 574, the final `?? null` in `(pathHintName ?? deepTarget.route?.trim() ?? null)` | `parseAppDeepLinkParams` always returns `route` as a string (empty when absent), so `deepTarget.route?.trim()` is never nullish; the final null fallback is defensive only. |
 
+##### Residual arms in row M4 C5 (2026-12-18)
+
+Found by row M4 C5 of `workorder-coverage-repo-sweep-3` (`hubImportsPanel.states.render.test.tsx`).
+The file measures 100% statements, functions and lines with no dark statement; these three branch
+arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/hub/HubImportsPanel.tsx` | 293, the `pending.mode \|\| 'replace'` fallback on a large archive restore | The only caller that sets `kind: 'archive'` passes the mode it was called with (`useHubBackupActions.ts:517`), which is always `'merge'` or `'replace'`, so the fallback cannot fire for an archive warning. |
+| `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
+| `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

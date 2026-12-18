@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
+
+- Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
+- Ref: Row M4 C5 marked [DONE]; state page docs/agent/state/m4-c5-hub-imports-panel-2026-12-18.md and docs/README row added; branch freebuff/f55a4a8a3a2087e1786f3ffb.
+- Do not repeat: No source change; no waits except Merge Train landing.
+- Chat: cf55a4a
+
 ### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
 
 - Did: Did: Fixed SCANNER-PRETAG-1 row 3 (TAURI-STORAGE-KEY-COLON-1): NativeBridgeStorageAdapter scoped keys now use kv__<namespace>__<key>, with each part keeping ASCII letters and digits and writing every other UTF-16 code unit as _<lowercase hex>_ (colon _3a_, dot _2e_, underscore _5f_), so keys pass Rust safe_storage_key and list prefixes decode back; added red-first nativeBridgeStorageKeys.test.ts (3 tests failed on the old colon key with Invalid storage key, then passed) for write, read, delete, list/prefix, non-ASCII and representative store keys under a mirrored validator; shell_naming.rs doc comment and test accept encoded scoped keys; desktop, apple and ios BRIDGE_CONTRACT docs updated; adapter internals trimmed so dev preview precache (base /A3-5/, dev preview) holds 134 entries / 4,948 KiB against the current 4,955 KiB ceiling (7,870 B spare) and boot 25 chunks / 1,215 KiB within 1,213 KiB + 4 KiB, keeper (base /, keeper) precache 127 entries / 4,582 KiB and boot 25 chunks / 1,212 KiB; verify:chunks, verify:bundle-budget, verify:gates, audit:docs and git diff --check PASS. No shipped on-disk key changes: Windows refused scoped keys before, browser storage is unchanged, and the Apple/iOS storage hosts are blueprints.
