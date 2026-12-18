@@ -16,7 +16,7 @@
  * `onUpdateSettings` patch a breeder's click produced — never a private helper or component state.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SettingsAndSyncScreen } from '../SettingsAndSyncScreen';
@@ -209,6 +209,38 @@ function renderScreen(overrides: Partial<Props> = {}) {
 
 function openSection(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
+}
+
+type RecordedPort = {
+  mock: { calls: unknown[][]; results: Array<{ type: string; value?: unknown }> };
+};
+
+async function waitForPortSettled<T>(
+  port: RecordedPort,
+  callIndex: number,
+  outcome: 'resolved' | 'rejected' = 'resolved'
+): Promise<T> {
+  await waitFor(() => expect(port.mock.calls.length).toBeGreaterThan(callIndex));
+  const result = port.mock.results[callIndex];
+  expect(result?.type).toBe('return');
+  const promise = result?.value as Promise<T>;
+  if (outcome === 'rejected') {
+    let error: unknown;
+    await act(async () => {
+      try {
+        await promise;
+      } catch (caught: unknown) {
+        error = caught;
+      }
+    });
+    expect(error).toBeInstanceOf(Error);
+    return undefined as T;
+  }
+  let value: T | undefined;
+  await act(async () => {
+    value = await promise;
+  });
+  return value as T;
 }
 
 describe('SettingsAndSyncScreen preference flows', () => {
@@ -685,11 +717,9 @@ describe('SettingsAndSyncScreen logo handling', () => {
       target: { files: [new File([new Uint8Array([1])], 'huge.png', { type: 'image/png' })] },
     });
 
-    // The optimizer is the write that fails; the sentence is read after its recorded call.
-    await waitFor(() =>
-      expect(optimizerState.optimizeImageFile.mock.calls.length).toBe(optimizerCalls + 1)
-    );
-    await waitFor(() => expect(screen.getByText('That image is 40 MB.')).toBeTruthy());
+    // The optimizer is the write that fails; the sentence is read after its promise settles.
+    await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls, 'rejected');
+    expect(screen.getByText('That image is 40 MB.')).toBeTruthy();
     expect(onUpdateSettings).not.toHaveBeenCalled();
   });
 
@@ -701,13 +731,13 @@ describe('SettingsAndSyncScreen logo handling', () => {
     renderScreen();
     openSection('Farm & Identity');
 
+    const optimizerCalls = optimizerState.optimizeImageFile.mock.calls.length;
     fireEvent.change(screen.getByLabelText('Upload farm or rabbitry logo'), {
       target: { files: [new File([new Uint8Array([1])], 'x.svg', { type: 'image/svg+xml' })] },
     });
 
-    await waitFor(() =>
-      expect(screen.getByText('Could not process the selected logo image.')).toBeTruthy()
-    );
+    await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls);
+    expect(screen.getByText('Could not process the selected logo image.')).toBeTruthy();
   });
 
   it('removes a saved logo and clears it in the settings patch', () => {
@@ -1044,16 +1074,18 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     });
     openSection('Calendar & Alarms');
 
+    const shareCalls = googleState.shareFile.mock.calls.length;
     fireEvent.click(screen.getByRole('button', { name: 'Download my Google Calendar (.ics)' }));
-    await waitFor(() => expect(googleState.shareFile).toHaveBeenCalledTimes(1));
-    const call = googleState.shareFile.mock.calls[0][0];
+    await waitForPortSettled(googleState.shareFile, shareCalls);
+    const call = googleState.shareFile.mock.calls[shareCalls][0] as {
+      filename: string;
+      content: string;
+    };
     expect(call.filename).toBe('google-calendar.ics');
     expect(call.content).toContain('BEGIN:VCALENDAR');
     expect(call.content).toContain('UID:evt-1@primary');
     expect(call.content).toContain('DTSTART:20261204T093000Z');
-    await waitFor(() =>
-      expect(screen.getByText('Saved 1 Google Calendar event as an .ics file.')).toBeTruthy()
-    );
+    expect(screen.getByText('Saved 1 Google Calendar event as an .ics file.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Import from Google Calendar…' }));
     await waitFor(() =>
