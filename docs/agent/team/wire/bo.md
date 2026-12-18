@@ -31,6 +31,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-18 02:14 CST — bo
 
+- Did: closed M2 S7c of workorder-coverage-repo-sweep-3 (src/storage/cloudAppFolderSync.ts, tests and docs only, no source change): kept the landed 20 tests in src/storage/__tests__/cloudAppFolderSyncRefusals.test.ts and added 9 (29 total) for the 2,000-name ring cap and oldest eviction, OAuth redirect/callback edge answers, plain transport failure, breaker fallback, host defaults and provider fallback fields; the module is never mocked. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/cloudAppFolderSync.ts (plus --coverage.reportOnFailure=true for one unrelated failing test): statements 91.10 (389/427) to 99.06 (423/427), branches 75.71 (212/280) to 92.86 (260/280), functions 94.23 (49/52) to 100.00 (52/52), lines 92.46 (380/411) to 99.76 (410/411). Four statements stay dark with reasons in docs/agent/rules/COVERAGE.md: 83, 264, 614, 763. Row marked [DONE] with the pair, state page docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md added to docs/agent/README.md.
+- Ref: row S7c workorder-coverage-repo-sweep-3 DONE; commits 148712d5c and 4ad6cc117 on branch freebuff/936944802a14be451558ab1c
+- Do not repeat: not queued: main CI run 50250893332 on 6a1b61fef concluded failure, so the branch is pushed for a later green main; S7b and S8b stay [TODO] on purpose; do not re-open the four recorded dark guards (83, 264, 614, 763) and no claim was held or left
+
+### 2026-12-18 02:14 CST — bo
+
 - Did: closed row M3 H1 of workorder-coverage-repo-sweep-3 with useWorkspaceStoreRefusals.test.ts (21 tests, no source change): refused port saves, deletes of gone records, pre-hydration actions and wired slice callbacks. Measured pair 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00; remaining unreachable guards recorded in COVERAGE.md. Not landed: main is CI-red.
 - Ref: commit 8d2b2351e on branch freebuff/6e17cdf2217a771b9c599c6b (pushed, unlanded because main is CI-red); claim c6e17cd released
 - Do not repeat: do not re-open the unreachable guards listed in COVERAGE.md under M3 H1 (197, 314, 503, 1087, 1101, 1242, 1417); remaining one-armed branches are backlog
