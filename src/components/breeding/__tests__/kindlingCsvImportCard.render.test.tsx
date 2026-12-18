@@ -18,7 +18,10 @@ import type { BreedingRecord } from '../../../domain/models';
 const HEADER =
   'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function fileWithText(text: string): File {
   const file = new File([text], 'kindling.csv', { type: 'text/csv' });
@@ -50,5 +53,32 @@ describe('KindlingCsvImportCard', () => {
     expect(onSave).toHaveBeenCalledTimes(1);
     expect(onSave.mock.calls[0][0]).toHaveLength(1);
     expect(screen.getByRole('status').textContent).toContain('Row 3: sire "Rocket" is not in the herd.');
+  });
+
+  it('imports a kindling CSV when crypto.randomUUID is missing', async () => {
+    const realCrypto = globalThis.crypto;
+    vi.stubGlobal('crypto', { getRandomValues: realCrypto.getRandomValues.bind(realCrypto) });
+    const animals = [
+      makeAnimal('buck', { species: 'Rabbit', name: 'Buck', sex: 'Male' }),
+      makeAnimal('doe', { species: 'Rabbit', name: 'Doe', sex: 'Female' }),
+    ];
+    const onSave = vi.fn(async (_records: BreedingRecord[]) => {});
+    const csv = [
+      HEADER,
+      'Rabbit,Buck,Doe,2025-08-01,2025-09-01,2025-09-03,Born,5,1,0,4,',
+    ].join('\r\n');
+
+    render(
+      <KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />
+    );
+    fireEvent.change(screen.getByLabelText(/Choose kindling CSV/), {
+      target: { files: [fileWithText(csv)] },
+    });
+
+    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('Imported 1 row.'));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onSave.mock.calls[0][0][0].id).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/
+    );
   });
 });

@@ -9,7 +9,7 @@
  */
 
 import { useRef, useState } from 'react';
-import type { Animal, BreedingRecord } from '../../domain/models';
+import { generateUuid, type Animal, type BreedingRecord } from '../../domain/models';
 import { planKindlingImport } from '../../domain/importers/kindlingCsvImport';
 import type { KindlingImportSkip } from '../../domain/importers/kindlingCsvImport';
 
@@ -52,7 +52,7 @@ export function KindlingCsvImportCard({
     try {
       const plan = planKindlingImport(await file.text(), animals, breedings, {
         nowIso: new Date().toISOString(),
-        newId: () => crypto.randomUUID(),
+        newId: () => generateUuid(),
       });
       await onSave(plan.records);
       setResult({ imported: plan.records.length, existing: plan.existing, skipped: plan.skipped });
