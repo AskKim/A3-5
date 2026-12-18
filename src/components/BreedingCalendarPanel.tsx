@@ -117,6 +117,7 @@ export function BreedingCalendarPanel({
       : null
   );
   const [weatherMessage, setWeatherMessage] = useState<string | null>(null);
+  const [weatherFailed, setWeatherFailed] = useState(false);
   const [locationQuery, setLocationQuery] = useState<string>('');
   const [locationResults, setLocationResults] = useState<WeatherLocationSearchResult[]>([]);
   const [locationError, setLocationError] = useState<string | null>(null);
@@ -148,7 +149,12 @@ export function BreedingCalendarPanel({
     if (cached) {
       setWeatherBundle(cached);
     }
-    if (!isOnline || (cached && isWeatherCacheFresh(cached))) {
+    if (!isOnline) {
+      return;
+    }
+    if (cached && isWeatherCacheFresh(cached)) {
+      setWeatherFailed(false);
+      setWeatherMessage((prev) => (prev && prev !== '7-day forecast updated.' ? null : prev));
       return;
     }
     let cancelled = false;
@@ -159,6 +165,7 @@ export function BreedingCalendarPanel({
     }).then((res) => {
       if (cancelled || !mountedRef.current) return;
       if (res.bundle) setWeatherBundle(res.bundle);
+      setWeatherFailed(res.source !== 'live');
       if (res.source !== 'live' || res.message) {
         setWeatherMessage(res.message);
       }
@@ -246,6 +253,7 @@ export function BreedingCalendarPanel({
     const nextEnabled = !weatherConfig.enabled;
     setWeatherDrawerOpen(nextEnabled || weatherDrawerOpen);
     setWeatherMessage(null);
+    setWeatherFailed(false);
     await persistWeatherConfig({ enabled: nextEnabled }, false);
   };
 
@@ -297,6 +305,7 @@ export function BreedingCalendarPanel({
     );
     if (!fetchRes.skipped && fetchRes.value && mountedRef.current) {
       if (fetchRes.value.bundle) setWeatherBundle(fetchRes.value.bundle);
+      setWeatherFailed(fetchRes.value.source !== 'live');
       setWeatherMessage(fetchRes.value.message);
     }
   };
@@ -355,6 +364,7 @@ export function BreedingCalendarPanel({
     );
     if (!res.skipped && res.value && mountedRef.current) {
       if (res.value.bundle) setWeatherBundle(res.value.bundle);
+      setWeatherFailed(res.value.source !== 'live');
       setWeatherMessage(res.value.message);
     }
   };
@@ -597,11 +607,14 @@ export function BreedingCalendarPanel({
                   Refresh
                 </button>
               )}
-              {!isOnline && weatherConfig.enabled && weatherConfig.latitude !== null && (
+              {(!isOnline || weatherFailed) &&
+                weatherConfig.enabled &&
+                weatherConfig.latitude !== null && (
                 <button
                   type="button"
+                  disabled={forecastFetchLock.isSubmitting}
                   onClick={() => void handleRefreshForecast()}
-                  className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold"
+                  className="min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold disabled:opacity-50"
                 >
                   Retry
                 </button>

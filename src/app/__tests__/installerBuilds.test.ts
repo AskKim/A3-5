@@ -13,7 +13,9 @@
  * the fetch orchestration with mocked public API responses and failure kinds.
  */
 
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { contentSecurityPolicy } from '../../../scripts/vite-plugin-csp';
 import {
   INSTALLER_API_BASE,
   INSTALLER_REPO,
@@ -24,6 +26,7 @@ import {
   parseGitHubArtifacts,
   parseGitHubRuns,
   parseMainHead,
+  resolveInstallerRepo,
   shortSha,
   type InstallerArtifact,
   type InstallerRun,
@@ -314,9 +317,13 @@ describe('fetchInstallerBuilds', () => {
 
     expect(snapshot.ok).toBe(true);
     if (!snapshot.ok) return;
+    expect(snapshot.repo).toBe('AskKim/A3-5');
     expect(snapshot.mainHeadSha).toBe(MAIN_SHA);
     expect(snapshot.builds.map((build) => build.workflow.id)).toEqual(['android', 'windows']);
     expect(snapshot.builds.every((build) => build.state === 'fresh')).toBe(true);
+    expect(snapshot.builds[0].workflowUrl).toBe(
+      'https://github.com/AskKim/A3-5/actions/workflows/build-android-apk.yml'
+    );
 
     for (const call of fetchImpl.mock.calls) {
       const url = String(call[0]);
@@ -342,10 +349,10 @@ describe('fetchInstallerBuilds', () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it('reports a network failure when fetch rejects', async () => {
+  it('reports an online fetch failure plainly without blaming the internet connection', async () => {
     const snapshot = await fetchInstallerBuilds({
       fetchImpl: vi.fn(async () => {
-        throw new TypeError('network down');
+        throw new TypeError('Failed to fetch');
       }) as unknown as typeof fetch,
       isOffline: () => false,
     });
@@ -353,7 +360,27 @@ describe('fetchInstallerBuilds', () => {
     expect(snapshot.ok).toBe(false);
     if (snapshot.ok) return;
     expect(snapshot.kind).toBe('network');
-    expect(snapshot.message).toContain('Could not reach GitHub');
+    expect(snapshot.message).toContain('could not be reached from this browser');
+    expect(snapshot.message).not.toMatch(/internet connection/i);
+    expect(snapshot.message).not.toMatch(/could not reach github/i);
+    expect(snapshot.detail).toContain('TypeError');
+    expect(snapshot.detail).toContain('Failed to fetch');
+  });
+
+  it('keeps the offline failure when the browser reports offline', async () => {
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () => {
+        throw new TypeError('Failed to fetch');
+      }) as unknown as typeof fetch,
+      isOffline: () => true,
+    });
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('offline');
+    expect(snapshot.message).toContain('offline');
+    expect(snapshot.message).not.toContain('from this browser');
+    expect(snapshot.detail).toBeNull();
   });
 
   it('reports a rate-limited answer with its reset time', async () => {
@@ -373,6 +400,25 @@ describe('fetchInstallerBuilds', () => {
     expect(snapshot.kind).toBe('rate-limited');
     expect(snapshot.rateLimitResetMs).toBe(1797527441 * 1000);
     expect(snapshot.message).toContain('rate limit');
+    expect(snapshot.detail).toContain('HTTP 403');
+  });
+
+  it('picks up the reset time from Retry-After when the rate-limit reset header is absent', async () => {
+    const nowMs = Date.parse('2026-12-18T01:00:00Z');
+    const nowSpy = vi.spyOn(Date, 'now').mockReturnValue(nowMs);
+    const snapshot = await fetchInstallerBuilds({
+      fetchImpl: vi.fn(async () =>
+        jsonResponse({ message: 'API rate limit exceeded' }, 429, { 'retry-after': '120' })
+      ) as unknown as typeof fetch,
+      isOffline: () => false,
+    });
+    nowSpy.mockRestore();
+
+    expect(snapshot.ok).toBe(false);
+    if (snapshot.ok) return;
+    expect(snapshot.kind).toBe('rate-limited');
+    expect(snapshot.rateLimitResetMs).toBe(nowMs + 120_000);
+    expect(snapshot.detail).toContain('HTTP 429');
   });
 
   it('reports an HTTP failure and an unreadable answer gracefully', async () => {
@@ -381,7 +427,10 @@ describe('fetchInstallerBuilds', () => {
       isOffline: () => false,
     });
     expect(http.ok).toBe(false);
-    if (!http.ok) expect(http.kind).toBe('http');
+    if (!http.ok) {
+      expect(http.kind).toBe('http');
+      expect(http.detail).toContain('HTTP 500');
+    }
 
     const bad = await fetchInstallerBuilds({
       fetchImpl: vi.fn(async () => new Response('not json', { status: 200 })) as unknown as typeof fetch,
@@ -389,5 +438,118 @@ describe('fetchInstallerBuilds', () => {
     });
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.kind).toBe('bad-response');
+  });
+});
+
+describe('installer repo identity', () => {
+  it('resolves the dev repo from the dev preview base', () => {
+    expect(resolveInstallerRepo('/A3-5/')).toBe('AskKim/A3-5');
+  });
+
+  it('resolves the live repo from the live site base', () => {
+    expect(resolveInstallerRepo('/Pedigree/')).toBe('AskKim/Pedigree');
+  });
+
+  it('falls back to the dev repo for a root build', () => {
+    expect(resolveInstallerRepo('/')).toBe('AskKim/A3-5');
+  });
+
+  it('uses the live repo for API calls and links when the build base is /Pedigree/', async () => {
+    vi.stubEnv('BASE_URL', '/Pedigree/');
+    vi.resetModules();
+    try {
+      const live = await import('../installerBuilds');
+      expect(live.INSTALLER_REPO).toBe('AskKim/Pedigree');
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === `${live.INSTALLER_API_BASE}/repos/AskKim/Pedigree/commits/main`) {
+          return jsonResponse({
+            sha: MAIN_SHA,
+            commit: { committer: { date: '2026-12-17T16:08:27Z' } },
+          });
+        }
+        if (url.includes('/workflows/build-android-apk.yml/runs')) {
+          return jsonResponse({
+            workflow_runs: [
+              {
+                id: 700,
+                status: 'completed',
+                conclusion: 'success',
+                head_sha: MAIN_SHA,
+                created_at: '2026-12-17T03:40:07Z',
+              },
+            ],
+          });
+        }
+        if (url.includes('/workflows/build-windows-installer.yml/runs')) {
+          return jsonResponse({
+            workflow_runs: [
+              {
+                id: 800,
+                status: 'completed',
+                conclusion: 'success',
+                head_sha: MAIN_SHA,
+                created_at: '2026-12-17T06:18:29Z',
+              },
+            ],
+          });
+        }
+        if (url.includes('/actions/runs/700/artifacts')) {
+          return jsonResponse({
+            artifacts: [
+              { id: 1, name: 'pedigree-debug-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+              { id: 2, name: 'pedigree-release-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+            ],
+          });
+        }
+        if (url.includes('/actions/runs/800/artifacts')) {
+          return jsonResponse({
+            artifacts: [
+              { id: 3, name: 'windows-installer-nsis', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+              { id: 4, name: 'windows-installer-msi', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+              { id: 5, name: 'windows-portable-zip', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+            ],
+          });
+        }
+        return jsonResponse({ message: 'unexpected' }, 404);
+      });
+
+      const snapshot = await live.fetchInstallerBuilds({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        nowMs: NOW_MS,
+        isOffline: () => false,
+      });
+
+      expect(snapshot.ok).toBe(true);
+      if (!snapshot.ok) return;
+      expect(snapshot.repo).toBe('AskKim/Pedigree');
+      expect(snapshot.builds[0].workflowUrl).toBe(
+        'https://github.com/AskKim/Pedigree/actions/workflows/build-android-apk.yml'
+      );
+      expect(snapshot.builds[0].artifactsUrl).toBe(
+        'https://github.com/AskKim/Pedigree/actions/runs/700#artifacts'
+      );
+      for (const call of fetchImpl.mock.calls) {
+        expect(String(call[0])).toContain('/repos/AskKim/Pedigree/');
+        expect(String(call[0])).not.toContain('/repos/AskKim/A3-5/');
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+});
+
+describe('installer builds connect-src policy', () => {
+  it('allows the public GitHub API in both the built page CSP and the desktop shell CSP', () => {
+    const webPolicy = contentSecurityPolicy('');
+    const connect = webPolicy.split('; ').find((part) => part.startsWith('connect-src '));
+    expect(connect).toBeDefined();
+    expect(connect).toContain('https://api.github.com');
+
+    const tauri = JSON.parse(
+      readFileSync('desktop-wrapper/src-tauri/tauri.conf.json', 'utf8')
+    ) as { app: { security: { csp: string } } };
+    expect(tauri.app.security.csp).toContain('https://api.github.com');
   });
 });

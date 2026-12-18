@@ -64,13 +64,14 @@ only when a fact seems missing, or something stayed in a chat and never reached 
 the record of truth; the repos are. The rule and the append method are in `AskKim/staging`
 `logs/README.md`.
 
-**Per-assistant memory and tasks (2026-12-17).** Each assistant has two standing files in
-`AskKim/buffy`: `agent/per-assistant/<your name>/memory.md` (pseudo memory notes) and
-`agent/per-assistant/<your name>/tasks.md` (the standing task list). Read both on the poll after the
-memory jogger; each assistant writes only its own folder. The word is "tasks": these are standing
-files, not temporary ones. The files are described in `AskKim/buffy` `agent/per-assistant/README.md`.
-The staging `AskKim/staging` `todo/<your name>.md` files are pointers only now; they are not the
-record, and facts that matter still go to A3-5.
+**Per-assistant files (2026-12-17).** Each assistant has four working files in `AskKim/buffy`
+`agent/per-assistant/<your name>/`: `memory.md` (pseudo memory notes), `tasks.md` (the standing task
+list), `scratch.md` (a general pad for open one-off tasks and jottings, cleared as done) and
+`self.md` (a note each assistant writes to a future self after a cold reset). Read all four on the
+poll after the memory jogger; write in your own folder only. The layout is described in
+`AskKim/buffy` `agent/per-assistant/README.md`. The word is "tasks": these are standing files, not
+temporary ones. The staging `AskKim/staging` `todo/<your name>.md` files are pointers only now;
+these are working notes, not the record, and facts that matter still go to A3-5.
 
 The project is a rabbit-herd and pedigree app for small breeders, built offline-first, with no accounts and no telemetry. It is in a public repo, `AskKim/A3-5`, which is the dev copy. `AskKim/Pedigree` is the live-adjacent copy: its `release` branch serves the public site and its `main` is a working branch another tool writes to. Agents never touch the live deploy path.
 
@@ -99,7 +100,7 @@ Load the binding rules once per session: `npm run rules:load`. On a fresh sandbo
 
 **The hour marker (Bea, 2026-12-16 08:10):** "when a reply to Kim is the first one in a new Central-time hour, start it with a short hour marker such as `8am`; skip the marker when the chat is not moving."
 
-On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your `AskKim/buffy` per-assistant `memory.md` and `tasks.md`, then your own wake card under [`team/wake/`](../team/wake/README.md), the wire (the [`INDEX.md`](../team/wire/INDEX.md) and your own author file), the ask line (the [`INDEX.md`](../team/ask/INDEX.md) for open questions), [`STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md) and the newest `docs/agent/team/RULINGS_*.md` page. Read the state pages under `docs/agent/state/` too: [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) and [`IDLE_WORK.md`](../state/IDLE_WORK.md) when looking for work, and [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md) when closing a row. A wake card is one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both. The shared working rules for every assistant are in [`WORKING_TOGETHER.md`](./WORKING_TOGETHER.md).
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then all four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder — `memory.md`, `tasks.md`, `scratch.md` and `self.md` (layout: `AskKim/buffy` `agent/per-assistant/README.md`; write in your own folder only; working notes, not the record) — then your own wake card under [`team/wake/`](../team/wake/README.md), the wire (the [`INDEX.md`](../team/wire/INDEX.md) and your own author file), the ask line (the [`INDEX.md`](../team/ask/INDEX.md) for open questions), [`STATE_OF_PLAY.md`](../team/STATE_OF_PLAY.md) and the newest `docs/agent/team/RULINGS_*.md` page. Read the state pages under `docs/agent/state/` too: [`REMAINING_WORK.md`](../state/REMAINING_WORK.md) and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` when looking for work, and [`FRIEND_READY_FLOOR.md`](../state/FRIEND_READY_FLOOR.md) when closing a row. A wake card is one file per chat named by its chat label, holding exactly three single-line fields — the wire mark it last saw, the one next step, and the proof line that closes that step. Copy `TEMPLATE.md`; the jogger stays standing memory with one pointer line and no per-chat state, and `npm run verify:wake-cards` gates both. The shared working rules for every assistant are in [`WORKING_TOGETHER.md`](./WORKING_TOGETHER.md).
 
 Read in this order, then work:
 

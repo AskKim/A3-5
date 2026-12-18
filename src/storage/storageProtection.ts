@@ -697,8 +697,12 @@ export function setManualOfflineMode(enabled: boolean): void {
   }
   if (manualOfflineState) {
     probeDetailState = 'Manual App Offline Mode active — network actions held locally.';
-  } else if (probeStatusState === 'unreachable') {
-    probeStatusState = 'idle';
+  } else {
+    if (probeStatusState === 'unreachable') {
+      probeStatusState = 'idle';
+    }
+    // NETWORK-GAIN-LOSS-1: turning the switch off clears the active-mode notice even when no
+    // probe ran in between, so the screen never keeps saying manual offline is still active.
     probeDetailState = '';
   }
   notifyServiceWorkerManualOffline(manualOfflineState);

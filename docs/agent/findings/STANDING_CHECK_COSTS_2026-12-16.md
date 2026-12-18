@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 15 of [`IDLE_WORK.md`](../state/IDLE_WORK.md): the three most expensive standing checks,
+Idle job 15 of `IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): the three most expensive standing checks,
 what each protects, and which protects nothing. **Tier A, look-and-record: no check, code, budget or
 ceiling was changed, weakened or removed.** This page is the proposal.
 

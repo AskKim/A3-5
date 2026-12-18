@@ -18,6 +18,14 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_storage_op`
 - `bridge_open_external`
 - `bridge_oauth_start`
+- `bridge_sandbox_state`
+- `bridge_sandbox_create`
+- `bridge_sandbox_switch`
+- `bridge_sandbox_rename`
+- `bridge_sandbox_delete`
+- `bridge_sandbox_backup`
+- `bridge_sandbox_set_ask_on_launch`
+- `bridge_sandbox_launch_main`
 
 The shell also emits two events to the `main` window: `app://back-press` (tray **Back** item)
 and `app://oauth-callback` (loopback sign-in result). `desktopBridgeAdapter.ts` subscribes through
@@ -87,5 +95,5 @@ honest error and leaves the app usable. The main webview never navigates to Goog
 ## 3. Security & Atomic Write Invariants
 - Never expose raw filesystem paths, arbitrary shell execution, or unrestricted `ipcRenderer` to the renderer.
 - Validate filenames and enforce `https:` / `mailto:` protocol checks in the host process before launching external handlers. Windows rules (`WIN-FILENAMES-1`): basename only, `: * ? " < > |` and path separators become `-`, control characters are dropped, trailing dots and spaces are removed, reserved device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`, with or without an extension) get a leading `_`, and an empty result becomes `export.bin`.
-- Storage keys must be plain: ASCII letters, digits, `.`, `_` and `-`, at most 200 characters, no leading or trailing dot, no `..`, and no reserved device name. A colon-scoped key such as `app_core:<key>` is refused.
+- Storage keys must be plain: ASCII letters, digits, `.`, `_` and `-`, at most 200 characters, no leading or trailing dot, no `..`, and no reserved device name. `NativeBridgeStorageAdapter` scoped keys use `kv__<namespace>__<key>`: each part keeps ASCII letters and digits and writes every other UTF-16 code unit as `_<lowercase hex>_` (`:` is `_3a_`, `.` is `_2e_`, `_` is `_5f_`), so they match this rule. A raw colon key such as `app_core:<key>` is still refused.
 - Perform native storage writes atomically via temp-file + rename in the OS app-data directory.

@@ -7,8 +7,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Most rounds are the owner's rounds, and their reply carries the full owner-facing block.
 Two briefs from another assistant change that shape: one that starts with `AR:` and one that starts with `WO:`.
-Every other brief, including every brief from Kim herself, keeps the full block exactly as now.
-Agents never drop it on their own initiative.
+Every other brief, including every brief from Kim herself, keeps the full block, except a round
+that codes nothing and saves nothing: that is a Q&A round, and it answers directly and drops the
+whole block.
 The owner-facing block is for the owner's rounds; on an assistant-to-assistant round it is tokens spent for nothing.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -55,5 +56,7 @@ The owner-facing block is `ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`
 
 ### Any other brief
 
-- A brief with neither trigger, including every brief from Kim herself, keeps the full block exactly as now.
-- Agents never drop it on their own initiative.
+- A brief with neither trigger, including every brief from Kim herself, usually keeps the full block exactly as now.
+- The usual case has one exception: a round that codes nothing and saves nothing is a Q&A round. The chat answers directly and drops the whole status block (`ALIGNED`, the `NOW:` clock line, `PLANS:`, `EXISTING INCOMPLETE:` and `STATUS:`), as `AGENTS.md` §7 and `docs/agent/rules/WORK_ORDER_PROTOCOL.md` say.
+- A Q&A round does not skip reading the rules it needs. If the round turns out to need a save, stop and say so; do not drop the block on a round that saves.
+- Agents never drop the block on their own initiative.

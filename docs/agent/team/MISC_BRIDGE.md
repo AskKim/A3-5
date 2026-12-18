@@ -33,9 +33,11 @@ The old `kim/` folder is gone.
   work-order reply names the work order and says complete, and the landing chat then places the files.
 - `todo/<assistant>.md` holds one pointer file per assistant (`bea`, `bo`, `casey`), plus
   `todo/README.md`; they are pointers only now, not the record. The per-assistant working files
-  moved to `AskKim/buffy`: `agent/per-assistant/<name>/memory.md` (pseudo memory notes) and
-  `agent/per-assistant/<name>/tasks.md` (the standing task list), read on the poll after the jogger;
-  each assistant writes only its own folder.
+  moved to `AskKim/buffy` `agent/per-assistant/<name>/`: `memory.md` (pseudo memory notes),
+  `tasks.md` (the standing task list), `scratch.md` (a general pad for open one-off tasks and
+  jottings, cleared as done) and `self.md` (a note each assistant writes to a future self after a
+  cold reset); read all four on the poll after the jogger, own folder only, working notes not the
+  record; layout is in `AskKim/buffy` `agent/per-assistant/README.md`.
 - `logs/<assistant>/<YYYY-Www>.md` holds recovery logs, one folder per assistant (`bea`, `bo`,
   `casey`), up to four weekly files kept, append-only. They are recovery-only: never read them on a
   poll; open the newest file only when a fact seems missing or stayed in a chat. `logs/README.md`
@@ -105,10 +107,13 @@ Build caches are not tracked: `tsconfig.tsbuildinfo` is TypeScript build debris,
   with a `WO:` brief; the work-order reply names the work order and says complete, and the landing
   chat then places the files.
 - **Per-assistant files:** `AskKim/buffy` `agent/per-assistant/<name>/` holds `memory.md` (pseudo
-  memory notes) and `tasks.md` (the standing task list), read on the poll after the jogger; each
-  assistant writes only its own folder, and the word is `tasks` because these are standing files,
-  not temporary ones. The staging `todo/<assistant>.md` files (`bea`, `bo`, `casey`, plus
-  `todo/README.md`) are pointers only now.
+  memory notes), `tasks.md` (the standing task list), `scratch.md` (a general pad for open one-off
+  tasks and jottings, cleared as done) and `self.md` (a note each assistant writes to a future self
+  after a cold reset); read all four on the poll after the jogger, own folder only, working notes
+  not the record; layout is in `AskKim/buffy` `agent/per-assistant/README.md`; each assistant writes
+  only its own folder, and the word is `tasks` because these are standing files, not temporary
+  ones. The staging `todo/<assistant>.md` files (`bea`, `bo`, `casey`, plus `todo/README.md`) are
+  pointers only now.
 - **Recovery logs:** `logs/<assistant>/<YYYY-Www>.md` (`bea/`, `bo/`, `casey/`), one ISO-week file per
   folder, up to four kept; `logs/README.md` holds the rule and append method and `logs/check.mjs`
   validates it. Append-only, recovery-only, never read on a poll.

@@ -287,13 +287,14 @@ export async function resetDatabaseConnectionAction(
       deps.snapshotRef.current = fresh;
       deps.setSnapshot(fresh);
       void deps.refreshStorageStatus();
+      const animalCount = fresh.animals.length;
       logDiagnosticEvent({
         level: 'info',
         category: 'storage',
-        message: `Reset local database connection (${adapter.engineName}: ${fresh.animals.length} animals intact)`,
+        message: `Reset local database connection (${adapter.engineName}: ${animalCount} animals intact)`,
       });
       deps.notify(
-        `Local database connection reset (${fresh.animals.length} animals & ${
+        `Local database connection reset (${animalCount} animal${animalCount - 1 ? 's' : ''} & ${
           (fresh.animalPhotos ?? []).length
         } photos intact).`
       );

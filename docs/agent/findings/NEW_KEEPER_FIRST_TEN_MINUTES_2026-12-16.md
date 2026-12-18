@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 7 of `docs/agent/state/IDLE_WORK.md`, the part still open after the 2026-12-15 import-flow walk: *first-run setup, add a first animal, breed or log a litter, weigh, print or preview the certificate, and export. Done when the findings page lists every point where a keeper would stop and ask a question, each with the screen, the exact words on it, and the screenshot.*
+Idle job 7 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), the part still open after the 2026-12-15 import-flow walk: *first-run setup, add a first animal, breed or log a litter, weigh, print or preview the certificate, and export. Done when the findings page lists every point where a keeper would stop and ask a question, each with the screen, the exact words on it, and the screenshot.*
 
 This page is the **new walk**: first-run setup, add a first animal, log a breeding, weigh, open the certificate preview, and export. The **import flow rests on** [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`](./NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md), findings 1–11 (Getting Started Step 3 `Import my records`, Import / Export Hub 2A / 2B, starter CSV, mapping and receipt). This walk did not repeat the import flow.
 

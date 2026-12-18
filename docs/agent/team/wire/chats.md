@@ -22,12 +22,151 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Did: Fixed SCANNER-PRETAG-1 row 3 (TAURI-STORAGE-KEY-COLON-1): NativeBridgeStorageAdapter scoped keys now use kv__<namespace>__<key>, with each part keeping ASCII letters and digits and writing every other UTF-16 code unit as _<lowercase hex>_ (colon _3a_, dot _2e_, underscore _5f_), so keys pass Rust safe_storage_key and list prefixes decode back; added red-first nativeBridgeStorageKeys.test.ts (3 tests failed on the old colon key with Invalid storage key, then passed) for write, read, delete, list/prefix, non-ASCII and representative store keys under a mirrored validator; shell_naming.rs doc comment and test accept encoded scoped keys; desktop, apple and ios BRIDGE_CONTRACT docs updated; adapter internals trimmed so dev preview precache (base /A3-5/, dev preview) holds 134 entries / 4,948 KiB against the current 4,955 KiB ceiling (7,870 B spare) and boot 25 chunks / 1,215 KiB within 1,213 KiB + 4 KiB, keeper (base /, keeper) precache 127 entries / 4,582 KiB and boot 25 chunks / 1,212 KiB; verify:chunks, verify:bundle-budget, verify:gates, audit:docs and git diff --check PASS. No shipped on-disk key changes: Windows refused scoped keys before, browser storage is unchanged, and the Apple/iOS storage hosts are blueprints.
+- Ref: Ref: WO SCANNER-PRETAG-1 row 3; KNOWLEDGE_BASE.md refreshed; no gate, ceiling, budget or master prompt changed by this work; rustc is absent in this VM so the Rust shell_naming test was not run here.
+- Do not repeat: Do not repeat: Do not touch scanner rows 1, 2, 4 or 5 or WebView2; raw colon keys stay refused; plain keys and vaultSnapshot are unchanged; no shipped user data is migrated or renamed.
+- Chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a)
+
+### 2026-12-18 00:25 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fixed INSTALLER-REPO-SLUG-1 (row 4 of SCANNER-PRETAG-1): installer builds now resolve the active repo from Vite BASE_URL via resolveInstallerRepo() — dev preview /A3-5/ (or any /<repo>/) queries AskKim/<repo>, live /Pedigree/ queries AskKim/Pedigree, root falls back to dev; API calls, page header and GitHub links follow it; added red-first dev/live tests and updated state page, README and knowledge base. Landed commit 51603f424, merge 6258e1be5, main tip 2330d7e14.
+- Ref: docs/plans/workorder-scanner-pretag.md row 4; branch fix/installer-repo-slug-1; focused vitest 2 files / 28 tests, tsc, verify:bundle-budget (dev preview base /A3-5/ precache 4950 KiB of 4955 KiB, keeper base / precache 4584 KiB of 4639 KiB), verify:gates, audit:docs -- --check and git diff --check green; CSP api.github.com test still passes; no gate, ceiling, budget or live repo changed.
+- Do not repeat: Rows 1-3, 5 and SCANNER-POSTTAG-1 untouched; no live repo, gate, ceiling, budget, master prompt or WebView2 change; live site still needs promotion/deploy before Kim can recheck Admin → Installer builds there.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
+### 2026-12-17 23:47 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+
+- Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
+- Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
+- Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
+- Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 23:44 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fixed OAUTH-CALLBACK-CROSSTALK-1 (row 1 of SCANNER-PRETAG-1): the cloud and calendar OAuth callback consumers now ignore native and web results whose state prefix belongs to the other flow, while own-flow results with missing or stale pending state still report the honest error; added red-first tests for both directions, a PHONE_TEST_LIST quick check, and refreshed the generated KNOWLEDGE_BASE footprint. Landed commit 78f61c53a, merge f13a4afb3, main tip f13a4afb3.
+- Ref: docs/plans/workorder-scanner-pretag.md row 1; branch fix/oauth-callback-crosstalk-1; focused vitest 8 files / 228 tests, tsc, verify:bundle-budget (dev preview base /A3-5/ precache 4949 KiB of 4949 KiB, keeper base / precache 4584 KiB of 4639 KiB), verify:gates, audit:docs -- --check and git diff --check green; no gate, ceiling, budget or live repo changed.
+- Do not repeat: Rows 2-5 and SCANNER-POSTTAG-1 untouched; no live repo, gate, ceiling, budget, master prompt or WebView2 change; first queue attempt failed on dev preview (base /A3-5/) precache 4950 KiB over the 4949 KiB ceiling and was fixed by tightening the guard without moving the budget.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
+### 2026-12-17 23:09 CST — chats (chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Repaired docs/agent/rules/ASSISTANT_ROUND.md 'Any other brief': the usual case keeps the full block, but a round that codes nothing and saves nothing is a Q&A round and drops the whole status block as AGENTS.md section 7 and WORK_ORDER_PROTOCOL.md say; a Q&A still reads the rules it needs and stops to say so if it turns out to need a save. Added one line to docs/agent/MEMORY_JOGGER.md PART 2 pointing to AskKim/buffy agent/work-chat-guidance.md for the team's work-chat rules.
+- Ref: Docs-only small WO from Casey; audit:docs --check, verify:agent-doc-links, verify:gates (57 gates), git diff --check all pass; no code, gate, ceiling or budget change
+- Do not repeat: None; nothing waits on Kim.
+- Chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a)
+
+### 2026-12-17 22:48 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Fixed NEW-USER-ONBOARDING-TIDY-1 (rebased on origin/main 4a2ef90e7 after wire-file conflicts in the queue): walked first-run flow as a brand-new user at 390x844 and 1280x900, listed 7 faults, fixed them (steps 2-3 compact header, shell nav and Settings hidden during setup via CSS on data-g, accept-default labels Keep My Workspace / Keep Rabbit / Finish with sample herd / Finish with empty workspace, step label 3. Start, step 2 copy, Finish and open Import button and Import/Export copy, empty Home heading Start your herd); red-first 19 failed/50 passed then 12 focused files/159 tests; 390/1280 after-walk 0 console errors, Finish setup at 595-639 on 844 screen, re-onboarding after clear returns wizard; keeper build (base /, keeper) assets/index-Bn3kZlD1.js 378,918 B, keeper boot 25 chunks/1,213 KiB, dev preview precache (base /A3-5/) 4,939 KiB (27 B spare), verify:chunks/bundle-budget/gates PASS
+- Ref: WO NEW-USER-ONBOARDING-TIDY-1; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md, state docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, screenshots docs/agent/state/new-user-onboarding-tidy-1-2026-12-18/, PHONE_TEST_LIST first-run row and section; no gate, ceiling, budget or master prompt changed
+- Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands this queue branch then state page records landing sha; nothing waits on Kim.
+- Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
+
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-17 22:34 CST — chats (chat: a59808 scanner-pretag)
+
+- Did: Completed SCANNER-PRETAG-1: fixed OAuth callback crosstalk, Windows print stage cleanup and print-page sanitizer, Tauri storage key colon encoding, installer repo slug identity, and pinned official Microsoft WebView2 runtime URL with SHA-256 check; staged scanner work orders; added findings/state pages and phone rows
+- Ref: claim: workorder-scanner-pretag rows 1-5
+- Do not repeat: SCANNER-POSTTAG-1 waits for the V3 tag and Kim's word; real Android/Windows device checks are Kim's
+- Chat: a59808 scanner-pretag
+
+### 2026-12-17 22:08 CST — chats (chat: c8148ea)
+
+- Did: Completed workorder-merge-train-speedup: --skip-build in run-gates.ts, per-drain build batching with one-by-one fallback and docs-only skip in merge-train.ts, 5-min cron + node_modules cache in land-queue.yml, fast-landing habits in LANDING.md, rule row in decisions.json
+- Ref: none
+- Do not repeat: none
+- Chat: c8148ea
+
+### 2026-12-17 20:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed HOME-BANNER-CALM-1 on fresh origin/main f22e12bf4: a later Home load stacked the red backup banner, two green sample notices and an expanded 599 px desktop tier card. Home now shows one compact Home notices stack: a compact Backup reminder row with Save to Vault, Open Backups and Snooze 24h; compact sample-data row; visible terracotta dashed real-beside-sample warning with AlertTriangle; and a collapsed 62 px tier row that opens on Details while onboarding stays unchanged. The shell backup banner is suppressed on Home through the existing backup snooze input and still shows on Settings. Red-first tests failed 4/17 then focused 9 files / 140 tests passed; keeper (base `/`) boot 1,242,094 B (1212.98 KiB, 18 B under the unchanged 1,213 KiB ceiling), 108 chunks / 630 edges, precache 129 / 4,574 KiB; dev preview (base `/A3-5/`) 115 chunks / 673 edges, precache 136 / 4,927 KiB; 390 x 844 and 1280 x 900 later-load walks passed with 0 errors.
+- Ref: Defect HOME-BANNER-CALM-1 fixed; tests in src/components/__tests__/homeBannerCalm.render.test.tsx, src/hooks/__tests__/backupExportsResiduals.test.ts and updated src/components/__tests__/DeviceCapabilityCard.test.tsx; findings docs/agent/findings/HOME_BANNER_CALM_1_2026-12-18.md, state page docs/agent/state/home-banner-calm-1-2026-12-18.md, README rows and PHONE_TEST_LIST quick check.
+- Do not repeat: No boot ceiling, gate, budget, master prompt, boot-locked file or live repo changed; no physical phone, Windows portable or post-tag work in this run; no temp branch or claim file from this chat remains.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-17 19:58 CST — chats (chat: c76ea3e)
+
+- Did: NETWORK-GAIN-LOSS-1 bounce pass (Kim 2026-12-17 18:28 CST via Bea): aggressive network on/off bounce, delay, stagger and hiccup walk at 390 x 844 on fresh origin/main 5ccbfa0ff in headless Chromium 159; 12 cases B1-B12 covering drop/return/drop, long offline queue, 120 ms hiccup, rapid toggles x6, delayed response 1.8 s, timeout 6 s, captive HTML, CSV import hiccup and Add Rabbit save hiccup; new defect Q (stale weather failure sentence and Retry after reconnect while fresh cached forecast kept); red-first weather drawer tests failed 2/4 before fix and passed 6/6 after; fixed in BreedingCalendarPanel; repeated walk on keeper build assets/index-D8bV3Cqy.js passed 12/12; findings page bounce pass section with build stamp, Q row and Housekeeping.
+- Ref: Defect NETWORK-GAIN-LOSS-1-Q fixed in src/components/BreedingCalendarPanel.tsx with tests in src/components/__tests__/weatherDrawer.render.test.tsx; findings docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md; plan docs/plans/workorder-network-gain-loss-1.yaml; claim c76ea3e released; open rows H-N, E after-tag handoff and physical Android recheck unchanged; no gate, ceiling, budget, master prompt, src/App.tsx or live repo changed.
+- Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
+- Chat: c76ea3e
+
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
+
+### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
+
+- Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
+- Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
+- Chat: freebuff/05cc64a062055c9d46cf578c
+
+### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
+
+- Did: Fixed STRESS-MARKED-COUNT-MIXUP-1 on fresh origin/main e41316a4c: after Erase All/Clear then a refused Edge run, the card mixed the live progress counter with the snapshot and Clear added the whole refused batch including its unwritten photo, while a failed Clear was labelled Small run. Added stressRowSetWritten in src/app/storageStressRun.ts, one strict merged generated-row set for the card, Clear question and Clear in src/components/StorageStressPage.tsx, and a Clear failure notice with its own label and captured elapsed time; red-first page test storageStressPage.markedCount.test.tsx failed 3/3 before the fix, then focused 11 files / 80 tests, tsc --noEmit and gates passed; findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md and state page added.
+- Ref: Defect STRESS-MARKED-COUNT-MIXUP-1 fixed; tests in src/components/__tests__/storageStressPage.markedCount.test.tsx, edge expectation updated in storageStressPage.edge.test.tsx, stressRowSetWritten tests in src/app/__tests__/storageStressRun.test.ts; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md updated.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, domain strict predicate or duplicate-mirror change; Kim's Cricket Icon 5 build still needs a recheck of Clear counts after a refused Edge run; no temp branch or claim file from this chat remains.
+- Chat: freebuff/05ba347a4f4da626c836aab9
+
+### 2026-12-17 18:40 CST — chats (chat: backup-now-rescue)
+
+- Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing full-backup builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; merged the landed DURABLE-BACKUP-NOW-1 work with the hardened helper that hydrates, merges cold-store bundles, blocks empty export over a non-empty herd and records the export; red-first test failed 2 then passed; stale two-build 390x844 offline walk 31/31 checks saving two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling raised by measured +4 KiB (4935 to 4939), boot ceilings unchanged (1213 keeper / 1216 dev); focused 7 files / 55 tests pass and broader backup/export 45 files / 452 tests pass.
+- Ref: State page docs/agent/state/durable-backup-now-1-2026-12-18.md; plan D1 docs/plans/workorder-durable-backup-now-1.yaml and REMAINING_WORK; ruling in V3_TAG and both build blocks; Housekeeping complete; resubmitted through the Merge Train as one commit on fresh origin/main e41316a4c after the earlier merge commit was quarantined by verify:merge-integrity for replacing a README line the parallel landing added.
+- Do not repeat: Import and restore wait after the tag; Kim's future installer-builds page link for the rescue entry and backup is recorded, not built; no live repo, gate or master prompt changed; overlapped DURABLE-BACKUP-NOW-1 landed by chat freebuff/ada4e3bb5244d37fddb221a5.
+- Chat: backup-now-rescue
+
+### 2026-12-17 18:13 CST — chats (chat: freebuff/ada4e3bb5244d37fddb221a5)
+
+- Did: DURABLE-BACKUP-NOW-1: added Back Up Now to the already-precached Admin rescue screen; one press saves a full workspace backup from local data with no network; red-first test 2/2; stale two-build offline walk at 390x844 18/18 from Herd and Settings saving 293-animal files; boot ceilings unchanged, precache ceilings unchanged with Kim's ruling in both build blocks
+- Ref: D1 done in docs/plans/workorder-durable-backup-now-1.yaml; D2 import/restore waits after the V3 tag
+- Do not repeat: Import/restore stays after the tag per Bea; no blocker for D1
+- Chat: freebuff/ada4e3bb5244d37fddb221a5
+
+### 2026-12-17 17:02 CST — chats (chat: c20579c)
+
+- Did: NETWORK-GAIN-LOSS-1 update after merging newer main: keeper (base /) boot closure had only about 25 bytes of room, so UPDATE-CHECK-HANG-1 (race fix 51 bytes) and the two Google Calendar boot fixes (100 and 281 bytes) stay recorded not fixed; landed fixes are MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 59/59; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on boot bundle room for update-check and Google Calendar fixes and outbox drain
+- Chat: c20579c
+
+### 2026-12-17 16:40 CST — chats (chat: c20579c)
+
+- Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
+- Ref: claim workorder-network-gain-loss-1 released and plan deleted
+- Do not repeat: waits Kim on Google Calendar boot fix or budget decision and outbox drain
+- Chat: c20579c
+
 ### 2026-12-17 16:33 CST — chats (chat: freebuff/c77667a905c6825311be4cb5)
 
 - Did: F17 of workorder-test-signals-and-fixtures on branch freebuff/c77667a905c6825311be4cb5 from fresh origin/main 9504fef8c: the store-rows premise is wrong for herdRegistry.render.test.tsx (HerdScreen reads its herd rows from the snapshot prop and the test passes a stateless buildHerdStoreStub, so there are no store-held herd rows to wait on); its herd actions write through the stub store methods (store.archiveAnimals in HerdBulkActionBar.tsx:93,108 and AnimalProfileView.tsx:279; store.deleteAnimalsBatch via onDeleteAnimalsBatch at HerdBulkActionBar.tsx:134 and herdScreenStoreProps.ts:163; store.addCareLog in HerdScreen.tsx:1033,1072; store.deleteSpeciesTestingData at :371; store.saveAnimal for the attention resolve at AnimalProfileView.tsx:385). Nine text-wait tests now use waitForWrite to wait on each spy's recorded call and its settled promise before reading the notice, alert, closed form, lazy dialog or cleared selection, keeping every screen assertion (test commit a1fa52f0c). Removing those store write calls failed 13 tests with assertion errors at the write waits (expected 0 to be greater than 0 or expected vi.fn() to be called 1 times, but got 0 times), including all 9 changed tests, not timeouts; restored passed 44 of 44 in 3.69 s with the default 1 s timeout and none raised.
 - Ref: Row F17 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f17-herd-registry-store-write-signal-2026-12-17.md with README rows; claim cc77667 released; branch freebuff/c77667a905c6825311be4cb5 lands through the Merge Train.
 - Do not repeat: No store-held herd rows exist in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/c77667a905c6825311be4cb5
+
+### 2026-12-17 16:16 CST — chats (chat: c20579c)
+
+- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
+- Ref: claim workorder-network-gain-loss-1 released
+- Do not repeat: waits Kim on outbox drain decision
+- Chat: c20579c
+### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
+
+- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
+- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s6b-local-sync-internals
+
 
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 

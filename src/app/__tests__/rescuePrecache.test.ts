@@ -84,4 +84,20 @@ describe('ADMIN-DEV-BULLETPROOF-1 rescue precache list', () => {
     expect(text).toMatch(/2026-12-17/);
     expect(text).toMatch(/ADMIN-DEV-BULLETPROOF-1/);
   });
+
+  it('records Bea’s Back Up Now ruling in both precache ceiling reasons', () => {
+    const budget = JSON.parse(readRepoFile('scripts/chunk-budget.json')) as {
+      precacheEntriesReason?: string;
+      precacheKiBReason?: string;
+      devPreview?: { precacheEntriesReason?: string; reason?: string };
+    };
+    const keeperText = [budget.precacheEntriesReason, budget.precacheKiBReason].join('\n');
+    const devText = [budget.devPreview?.precacheEntriesReason, budget.devPreview?.reason].join('\n');
+    for (const text of [keeperText, devText]) {
+      expect(text).toMatch(/BACKUP-NOW-1/);
+      expect(text).toMatch(/Bea/);
+      expect(text).toMatch(/2026-12-17/);
+      expect(text).toMatch(/Back Up Now/);
+    }
+  });
 });

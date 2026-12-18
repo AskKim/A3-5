@@ -60,6 +60,16 @@ import { LIVE_REPO } from './assert-dev-pages-repo';
 import { isDevPreviewRepo } from './siteIdentity';
 
 const WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
+const KEEPER_WINDOWS_WORKFLOW_PATH = '.github/workflows/build-windows-installer.yml';
+const ADMIN_TEST_WINDOWS_WORKFLOW_PATH = '.github/workflows/build-windows-admin-test.yml';
+/** The Windows admin-test build must pass this exact proof on its PWA build step. */
+const ADMIN_TEST_DEV_PROOF = 'DEV_PAGES_REPO: AskKim/A3-5';
+/** Distinct artifact names for the admin-test build, so the keeper installer cannot be confused with it. */
+const ADMIN_TEST_ARTIFACTS = [
+  'windows-admin-test-installer',
+  'windows-admin-test-msi',
+  'windows-admin-test-portable',
+] as const;
 const VITE_CONFIG_PATH = 'vite.config.ts';
 const LEAF_PATH = 'src/app/moduleHiderIds.ts';
 const CHUNK_BUDGET_PATH = 'scripts/chunk-budget.json';
@@ -187,6 +197,53 @@ if (!fs.existsSync(workflowFile)) {
   }
 }
 
+// 4b. The Windows build split is hard: the admin-test workflow turns Admin on with DEV_PAGES_REPO,
+// and the keeper Windows workflow never sets it, so a stray edit cannot silently flip either one.
+const keeperWorkflowFile = path.join(process.cwd(), KEEPER_WINDOWS_WORKFLOW_PATH);
+const adminTestWorkflowFile = path.join(process.cwd(), ADMIN_TEST_WINDOWS_WORKFLOW_PATH);
+if (!fs.existsSync(keeperWorkflowFile)) {
+  fail(`${KEEPER_WINDOWS_WORKFLOW_PATH} is missing, so the keeper Windows builds have no workflow this gate can read.`);
+} else {
+  const keeperWorkflow = fs.readFileSync(keeperWorkflowFile, 'utf8');
+  if (/DEV_PAGES_REPO/.test(keeperWorkflow)) {
+    fail(
+      `${KEEPER_WINDOWS_WORKFLOW_PATH} names DEV_PAGES_REPO; the keeper Windows installer must stay a keeper build with Admin hidden. Put the dev proof only in ${ADMIN_TEST_WINDOWS_WORKFLOW_PATH}.`
+    );
+  }
+}
+if (!fs.existsSync(adminTestWorkflowFile)) {
+  fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} is missing, so there is no admin-test Windows build with Admin active.`);
+} else {
+  const adminTestWorkflow = fs.readFileSync(adminTestWorkflowFile, 'utf8');
+  if (!/^on:\s*\n\s+workflow_dispatch:\s*$/m.test(adminTestWorkflow)) {
+    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} must stay workflow_dispatch only; it is a test build and must never trigger automatically.`);
+  }
+  for (const forbidden of ['push:', 'pull_request:', 'schedule:', 'workflow_call:']) {
+    if (new RegExp(`^on:[\\s\\S]*?^\\s{2}${forbidden}`, 'm').test(adminTestWorkflow)) {
+      fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} must stay workflow_dispatch only; found \`${forbidden}\` under \`on:\`.`);
+    }
+  }
+  for (const forbidden of ['gh release', 'git tag', 'git push', 'softprops/action-gh-release', 'actions/create-release', 'deploy-pages', 'workflow_call']) {
+    if (adminTestWorkflow.includes(forbidden)) {
+      fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} contains \`${forbidden}\`; the admin-test build must never publish a release, tag or deploy.`);
+    }
+  }
+  const buildStep = workflowStep(adminTestWorkflow, 'Build the PWA at the root base (Admin active, noindex)');
+  if (buildStep === null) {
+    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} has no admin-test PWA build step, so Admin would not be compiled active.`);
+  } else if (!buildStep.includes(ADMIN_TEST_DEV_PROOF)) {
+    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} does not set \`${ADMIN_TEST_DEV_PROOF}\` on its PWA build step, so the admin-test portable would compile Admin hidden.`);
+  }
+  for (const artifact of ADMIN_TEST_ARTIFACTS) {
+    if (!adminTestWorkflow.includes(`name: ${artifact}`)) {
+      fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} does not upload its artifact as \`${artifact}\`, so the admin-test build could be mixed with the keeper installer.`);
+    }
+  }
+  if (!adminTestWorkflow.includes('Build Windows Admin-Test Portable')) {
+    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} lost its distinct Admin-Test workflow name, so Kim cannot tell it apart on the Actions page.`);
+  }
+}
+
 // 5. One value wires both halves: the compiled word the app reads, and the plugin that omits screens.
 const configFile = path.join(process.cwd(), VITE_CONFIG_PATH);
 if (!fs.existsSync(configFile)) {
@@ -278,5 +335,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue, Storage Stress) and the keeper build keeps it `hidden`; both read one repository proof, and the dev deploy passes it into the build.'
+  '[verify:dev-preview-admin] PASS — the dev preview build compiles `admin` as `active` (build stamp, queue, Storage Stress) and the keeper build keeps it `hidden`; both read one repository proof, the dev deploy passes it into the build, and the Windows admin-test workflow alone passes it while the keeper Windows workflow does not.'
 );

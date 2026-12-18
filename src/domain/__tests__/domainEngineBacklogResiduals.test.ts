@@ -23,10 +23,10 @@ import {
   millisToDateIso,
   normalizeCarrierTraitList,
   normalizeClearedCarrierList,
-  parseWeightInputToGrams,
   pluralizeSpeciesLabel,
   stripAnimalNamePrefix,
 } from '../models/helpers';
+import { parseWeightInputToGrams } from '../models/weightInput';
 import {
   DEFAULT_ALLOWED_WIKI_LANGUAGES,
   DEFAULT_RESTRICTED_WIKI_SOURCES,

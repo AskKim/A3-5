@@ -215,6 +215,8 @@ const CLOCK_OFF_SENTENCE =
   'This device\'s clock is off, so this check cannot confirm the app is current.';
 const OFFLINE_SENTENCE =
   'Could not check while offline. The app is using the copy already installed. Connect to the internet and check again.';
+// NETWORK-GAIN-LOSS-1: a slow or flaky signal must not leave the stamp on `checking…` forever.
+const BUILD_CHECK_TIMEOUT_MS = 8_000;
 
 function isOfflineNow(): boolean {
   return typeof navigator !== 'undefined' && navigator.onLine === false;
@@ -257,6 +259,12 @@ export function AdminBuildStamp() {
       setCheckedJustNow(false);
     }
     let notFound = false;
+    const timeoutController = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutTimer = timeoutController
+      ? setTimeout(() => timeoutController.abort(), BUILD_CHECK_TIMEOUT_MS)
+      : null;
+    const abortOnParent = () => timeoutController?.abort();
+    signal?.addEventListener('abort', abortOnParent);
     const settleOffline = () => {
       setClockOff(false);
       setRemoteEntry(null);
@@ -274,7 +282,7 @@ export function AdminBuildStamp() {
       const response = await fetch(buildJsonCheckUrl(), {
         method: 'GET',
         cache: 'no-store',
-        signal,
+        signal: timeoutController ? timeoutController.signal : signal,
       });
       if (isOfflineNow()) {
         settleOffline();
@@ -336,6 +344,8 @@ export function AdminBuildStamp() {
       setRemoteCommit(null);
       setState('could-not-check');
     } finally {
+      if (timeoutTimer !== null) clearTimeout(timeoutTimer);
+      signal?.removeEventListener('abort', abortOnParent);
       if (manual) setCheckingNow(false);
     }
   };

@@ -81,6 +81,17 @@ afterEach(() => {
 });
 
 describe('SpeciesEditorModal creation', () => {
+  it('WEIGHT-UNITS-ENTRY-1: offers Use main setting as the blank override and saves no override', async () => {
+    const { onSave } = renderModal();
+    const unit = field(/Species Weight Unit Override/) as unknown as HTMLSelectElement;
+    expect(Array.from(unit.options).map((o) => o.textContent)).toContain('Use main setting');
+    expect(unit.value).toBe('');
+    fireEvent.change(field(/Livestock \/ Species Name/), { target: { value: 'Quail' } });
+    submitForm();
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].preferredUnit).toBeUndefined();
+  });
+
   it('rejects a blank name and then creates a normalized custom species', async () => {
     const { onSave, onClose } = renderModal();
     submitForm();

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 8 of `docs/agent/state/IDLE_WORK.md`: "The same walk with the network cut and storage near
+Idle job 8 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): "The same walk with the network cut and storage near
 full. Done when each stall is named with the screen and what the keeper saw."
 
 **What was walked.** The main keeper path at **390 × 844**, twice: open the app, open the herd, open

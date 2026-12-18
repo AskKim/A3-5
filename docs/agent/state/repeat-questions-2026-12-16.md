@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Job 17 of `docs/agent/state/IDLE_WORK.md` asks for repeat questions that an agent asked that a
+Job 17 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) asks for repeat questions that an agent asked that a
 file should have answered. The job is done when each question has a file, and `AGENTS.md` links
 it.
 

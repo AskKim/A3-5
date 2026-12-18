@@ -25,6 +25,7 @@ const NOW_ISO = '2026-12-17T12:00:00Z';
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -36,18 +37,21 @@ function jsonResponse(payload: unknown, status = 200, headers: Record<string, st
   });
 }
 
-function installFixture(overrides: {
-  mainSha?: string;
-  androidHeadSha?: string;
-  androidExpired?: boolean;
-  androidExpiresAt?: string;
-  inProgressAndroid?: boolean;
-} = {}) {
+function installFixture(
+  overrides: {
+    mainSha?: string;
+    androidHeadSha?: string;
+    androidExpired?: boolean;
+    androidExpiresAt?: string;
+    inProgressAndroid?: boolean;
+  } = {},
+  repo = 'AskKim/A3-5'
+) {
   const mainSha = overrides.mainSha ?? MAIN_SHA;
   const androidHead = overrides.androidHeadSha ?? MAIN_SHA;
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.endsWith('/repos/AskKim/A3-5/commits/main')) {
+    if (url.endsWith(`/repos/${repo}/commits/main`)) {
       return jsonResponse({
         sha: mainSha,
         commit: { committer: { date: '2026-12-17T16:08:27Z' } },
@@ -196,9 +200,9 @@ describe('AdminInstallerBuildsPage', () => {
     expect(androidCard.textContent).toContain('in progress');
   });
 
-  it('shows a plain message when offline or GitHub fails, never Fresh or Stale, and retries', async () => {
+  it('shows the truth when online but the build list cannot be reached, never Fresh or Stale, and retries', async () => {
     const fetchMock = vi.fn(async (_input: RequestInfo | URL): Promise<Response> => {
-      throw new TypeError('offline');
+      throw new TypeError('Failed to fetch');
     });
     vi.stubGlobal('fetch', fetchMock);
 
@@ -206,7 +210,10 @@ describe('AdminInstallerBuildsPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check the installer builds');
-    expect(alert.textContent).toContain('Could not reach GitHub');
+    expect(alert.textContent).toContain('could not be reached from this browser');
+    expect(alert.textContent).not.toMatch(/internet connection/i);
+    expect(alert.textContent).not.toContain('Could not reach GitHub');
+    expect(alert.textContent).toContain('TypeError: Failed to fetch');
     expect(screen.queryByText('Fresh')).toBeNull();
     expect(screen.queryByText('Stale')).toBeNull();
 
@@ -225,6 +232,7 @@ describe('AdminInstallerBuildsPage', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not check while offline.');
+    expect(alert.textContent).not.toContain('from this browser');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -243,6 +251,9 @@ describe('AdminInstallerBuildsPage', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("GitHub's public rate limit is used up for now.");
     expect(alert.textContent).toContain("GitHub's public limit resets at");
+    expect(alert.textContent).toContain('HTTP 403');
+    expect(alert.textContent).not.toMatch(/internet connection/i);
+    expect(within(alert).getByRole('button', { name: 'Check again' })).toBeTruthy();
   });
 
   it('returns to Admin from the back button', async () => {
@@ -253,5 +264,26 @@ describe('AdminInstallerBuildsPage', () => {
     await screen.findByRole('article', { name: 'Android APK' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to Admin' }));
     expect(onBackToAdmin).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the live repo identity on the live site base', async () => {
+    vi.stubEnv('BASE_URL', '/Pedigree/');
+    vi.resetModules();
+    try {
+      const { AdminInstallerBuildsPage: LivePage } = await import('../AdminInstallerBuildsPage');
+      installFixture({}, 'AskKim/Pedigree');
+      render(<LivePage onBackToAdmin={vi.fn()} />);
+
+      const androidCard = await screen.findByRole('article', { name: 'Android APK' });
+      expect(screen.getByText('AskKim/Pedigree')).toBeTruthy();
+      expect(
+        within(androidCard).getByRole('link', { name: 'Artifacts for run 700' }).getAttribute('href')
+      ).toBe('https://github.com/AskKim/Pedigree/actions/runs/700#artifacts');
+      expect(
+        within(androidCard).getByRole('link', { name: 'Workflow page' }).getAttribute('href')
+      ).toBe('https://github.com/AskKim/Pedigree/actions/workflows/build-android-apk.yml');
+    } finally {
+      vi.resetModules();
+    }
   });
 });

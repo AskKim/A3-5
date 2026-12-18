@@ -693,6 +693,9 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // Browser tab icon only; the offline app never reads it, so it stays out of the
+            // precache to keep the unchanged precache ceiling while weight input ships.
+            'favicon.ico',
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
@@ -700,6 +703,8 @@ export default defineConfig(() => {
             // loads them, never the browser app, so they stay out of the precache and install budget.
             'desktop-print.html',
             'desktop-print.js',
+            'desktop-sandbox-chooser.html',
+            'desktop-sandbox-chooser.js',
             // iOS launch plates: the system fetches one of them while the installed app starts, the
             // app itself never does, so precaching nine plate-sized PNGs would cost the install
             // budget for a picture the service worker can never serve anything from.
@@ -1012,8 +1017,15 @@ export default defineConfig(() => {
                 // over its ceiling; grouping them with the combobox utility chunk the picker
                 // already imports keeps one lazy chunk for the combobox behaviour, with no boot
                 // chunk added and no new static edge for BenchScreen.
+                // `domain/models/weightInput` rides here too (WEIGHT-UNITS-ENTRY-1): all four
+                // screens that import it (AnimalEditor, Bench, Herd, Breeding) already import this
+                // chunk, so it adds no chunk and no new importer edge. It stays out of boot-loaded
+                // `helpers.ts`, so the boot ceiling is unchanged. Its one new edge to
+                // `offThreadWorkerClient` is paid back by `utils/useVirtualWindow.ts` riding here:
+                // Herd and Breeding already import this chunk, and Reports swaps its one edge to
+                // this chunk, so the dev preview stays under its unchanged static-edge ceiling.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },
@@ -1032,6 +1044,21 @@ export default defineConfig(() => {
                 // byte (all four modules are lazy).
                 name: 'ActionNotice',
                 test: /[\\/]src[\\/]components[\\/](?:ActionNotice|BackControl|SaveFailureNotice)\.tsx$|[\\/]src[\\/]components[\\/]saveFailureScope\.ts$|[\\/]src[\\/]utils[\\/]useActionNotice\.ts$/,                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
+                // Admin Quick Add's pack cache and the Storage Stress adapter port are imported by
+                // two lazy chunks: AdminScreen (through AdminInstallerBuildsPage and StorageStressPage)
+                // and AnimalEditorModal (through the mounted AdminQuickAddPanel). Left alone rolldown
+                // makes a standalone `storageStress` chunk (+1 chunk, +1 precache entry and net +3
+                // static edges), which pushes the dev preview over its edge ceiling. Both chunks
+                // already load `DialogShell`, so grouping these helpers into that existing lazy chunk
+                // adds no chunk, no precache entry, no static edge from either importer and no boot
+                // byte. A keeper build omits AdminScreen and stubs AdminQuickAddPanel to `() => null`,
+                // so none of these modules are in its graph and its DialogShell chunk is unchanged.
+                name: 'DialogShell',
+                test: /[\\/]src[\\/]components[\\/]DialogShell\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                includeDependenciesRecursively: false,
                 priority: 13,
               },
               {

@@ -300,6 +300,25 @@ describe('SettingsAndSyncScreen preference flows', () => {
     expect(patch.workspaceName).toBe('Willow Bend Rabbitry');
   });
 
+  it('WEIGHT-UNITS-ENTRY-1: shows all five weight units with a species override note and saves the hash unit', () => {
+    const { onUpdateSettings } = renderScreen();
+    openSection('Species & Units');
+
+    for (const label of [
+      'Pounds & Oz',
+      'Pounds # Oz (7#6)',
+      'Decimal Pounds',
+      'Kilograms (Metric)',
+      'Grams (Metric)',
+    ]) {
+      expect(screen.getByRole('button', { name: label })).toBeTruthy();
+    }
+    expect(screen.getByText(/A species can set its own unit/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Pounds # Oz (7#6)' }));
+    expect(onUpdateSettings.mock.calls.at(-1)?.[0]).toEqual({ preferredUnit: 'lbs_oz_hash' });
+  });
+
   it('SETTINGS-STICKY-SAVE-1: saves units, depth and currency as each control changes', () => {
     const { onUpdateSettings } = renderScreen();
 

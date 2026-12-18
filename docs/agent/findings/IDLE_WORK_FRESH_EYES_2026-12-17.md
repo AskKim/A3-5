@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/state/IDLE_WORK.md`](../state/IDLE_WORK.md) on fresh
+This is a read-only check of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) on fresh
 `origin/main` `63cd7d176` (`63cd7d17668ec06ecba7bbf15f6bee242a26da6a`). All 246 lines (126 non-blank)
 were read word for word. Every named file, path, directory, job, commit, count, quoted check and
 landed-fix claim was checked against the tree, the linked findings and state pages, the test files,
@@ -17,7 +17,7 @@ code or copy changed.
 **Result: 18 breaks.**
 
 **Fix status (2026-12-17, commit `0e5349f66`):** all 18 breaks are fixed in
-[`docs/agent/state/IDLE_WORK.md`](../state/IDLE_WORK.md) in `0e5349f66`; none was moot and none is left
+`docs/agent/state/IDLE_WORK.md` in `0e5349f66`; none was moot and none is left
 open. The fix also updates job 41's next-job line for job 42, which was marked Done 2026-12-17 after
 this read. The read below is kept as written.
 

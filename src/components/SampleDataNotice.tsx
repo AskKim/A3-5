@@ -44,6 +44,8 @@ interface SampleDataNoticeProps {
    * screen at 390, below the fold (keeper walk finding 5, 2026-12-14).
    */
   onOpenSpecies?: ((speciesName: string) => void) | undefined;
+  /** Home uses one compact row; Settings keeps the full explanation. */
+  compact?: boolean;
 }
 
 export function SampleDataNotice({
@@ -52,6 +54,7 @@ export function SampleDataNotice({
   onRemoveSpeciesSampleData,
   onLoadSampleData,
   onOpenSpecies,
+  compact = false,
 }: SampleDataNoticeProps) {
   /** `'all'`, one species name, or `null` when no confirmation is open. */
   const [confirming, setConfirming] = useState<'all' | string | null>(null);
@@ -215,7 +218,11 @@ export function SampleDataNotice({
     return (
       <section
         aria-label="Sample data"
-        className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-4 py-3 space-y-2"
+        className={
+          compact
+            ? 'bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 space-y-2'
+            : 'bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl px-4 py-3 space-y-2'
+        }
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-start gap-2 min-w-0">
@@ -225,10 +232,12 @@ export function SampleDataNotice({
                 Sample data: {setup.sampleRecordCount.toLocaleString()} records across{' '}
                 {speciesCount} {speciesCount === 1 ? 'species' : 'species'}
               </p>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
-                {setup.sampleAnimalCount.toLocaleString()} sample animals. These are demo records, not
-                your own — remove them whenever you like.
-              </p>
+              {!compact && (
+                <p className="text-[11px] text-[var(--workspace-muted)]">
+                  {setup.sampleAnimalCount.toLocaleString()} sample animals. These are demo records,
+                  not your own — remove them whenever you like.
+                </p>
+              )}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">

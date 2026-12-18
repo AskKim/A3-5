@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 46 of `docs/agent/state/IDLE_WORK.md`: *Airplane mode in the middle of a save. Done when the file says which action loses what was typed, and whether the app admits the save failed.*
+Idle job 46 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Airplane mode in the middle of a save. Done when the file says which action loses what was typed, and whether the app admits the save failed.*
 
 **The short answer — the done condition is MET. No action lost typed data, and no write failed. Every save landed in local storage, showed its success words or updated state, and survived a reload. No defect was found and no defect ID was assigned.**
 

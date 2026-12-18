@@ -213,7 +213,10 @@ export function DeviceCapabilityCard({
         ? 'text-[var(--workspace-terracotta)]'
         : 'text-[var(--workspace-sage)]';
 
-  const collapseOnPhone = location === 'home';
+  const isHome = location === 'home';
+  const isOnboardingHome = isHome && isOnboardingActive;
+  // A fresh Home visit is one compact row at every width; onboarding keeps its existing layout.
+  const isFreshHomeCollapsed = isHome && !isOnboardingActive && !showHomeDetails;
   const boundaryTier = assessment.nearTierBoundary ?? null;
   const deviceNoun = formFactor === 'tablet' ? 'tablet' : 'phone';
   const recordLimitLabel = definition.maxRecommendedRecords
@@ -252,8 +255,8 @@ export function DeviceCapabilityCard({
       className={`border rounded-2xl text-xs ${cardSurfaceClass}`}
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
-      {collapseOnPhone && !showHomeDetails && (
-        <div className="sm:hidden flex items-center gap-2 p-3">
+      {isHome && !showHomeDetails && (
+        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}flex items-center gap-2 p-3`}>
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
@@ -282,9 +285,10 @@ export function DeviceCapabilityCard({
         </div>
       )}
 
+      {!isFreshHomeCollapsed && (
       <div
         id={homeDetailsId}
-        className={`${collapseOnPhone && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
+        className={`${isOnboardingHome && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
       >
       {/* Header Row: on a phone the tier chip or Close button drops below the heading, so the
           heading keeps the full card width and never wraps one word per line. */}
@@ -684,6 +688,7 @@ export function DeviceCapabilityCard({
         </div>
       )}
       </div>
+      )}
     </section>
   );
 }
