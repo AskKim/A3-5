@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
+
+- Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
+- Ref: Row M6 F5 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f5-2026-12-18.md; README rows updated; no dark arm remains and COVERAGE.md has the closed note only; branch freebuff/3c3f76b0cee8a8d0a842539e lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/3c3f76b0cee8a8d0a842539e
+
 ### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
 
 - Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.
