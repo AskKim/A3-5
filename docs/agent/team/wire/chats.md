@@ -22,6 +22,14 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
+
+- Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
+- Ref: Lands through the Merge Train; work-order [DONE] backlog line added, COVERAGE.md closed note added, README rows added.
+- Do not repeat: Nothing; main tip recorded after landing.
+- Chat: backlog sqliteRowMappers
+
+
 ### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
 
 - Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
