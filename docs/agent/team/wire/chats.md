@@ -35,6 +35,13 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
 - Do not repeat: Source page untouched; nothing waits on Kim.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 10:31 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/coverage-weak-spots-2026-12-17.md on fresh origin/main 028d87e66: all 24 lines (19 non-blank) checked; 4 breaks found — stale In flight line 21, stale Next exact step line 24, plan path docs/plans/workorder-coverage-weak-spots.yaml removed on purpose in 30f43a7bc (written in 75bc2086e), and incomplete Files touched list on line 23; landed docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md and rows in docs/README.md and docs/agent/README.md in commit 595e4ad68 (merge 8d9566c77).
+- Ref: Findings page docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md; source page not edited; 14 rows, test files, generated docs, coverage-floor claim and overall readings match; wire follow-up lands through the Merge Train.
+- Do not repeat: Do not re-run this fresh-eyes read on 028d87e66; source page not edited and the 4 breaks remain open for a follow-up edit; no code, source page, prompt, scorecard, deploy file, budget, gate or ceiling changed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
 - Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
