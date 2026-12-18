@@ -103,7 +103,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 - Tests: `src/storage/__tests__/pwaUpdateAutoApply.test.ts:150-213` is the
   `UPDATE-RELOAD-MID-WRITE-1` suite (pending write, open dialog, manual Apply at once). Focused
   test passed in this job.
-- The fixed-build proof is in the wire: `docs/agent/team/wire/chats.md:1055` (fresh `origin/main` `df9088489`) records job 39's
+- The fixed-build proof is in the wire: `docs/agent/team/wire/chats.md:1062` (fresh `origin/main` `b6da6ced7`) records job 39's
   five-scenario harness re-run on the fixed production keeper build: the 3,000 ms slowed
   workspace-name close ended +3,028 ms and `controllerchange` +3,100 ms, save survived; the slowed
   Add Rabbit close ended +3,077 ms and `controllerchange` +3,247 ms, 294 animals and the rabbit
