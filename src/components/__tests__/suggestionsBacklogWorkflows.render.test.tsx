@@ -8,7 +8,7 @@
  * failure sentence the screen shows when the port or the clipboard refuses.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { IdeasBacklogPortProvider, type IdeasBacklogPort } from '../../app/ports/ideasBacklog';
 import type { CapturedIdeaEntry } from '../../domain/suggestionsBacklog';
@@ -79,6 +79,41 @@ const typeIdea = (text: string) =>
   fireEvent.change(screen.getByLabelText('Describe your suggestion or feature idea'), {
     target: { value: text },
   });
+
+/**
+ * Wait for a backlog port write to record its call, then settle the promise that call returned.
+ * The screen holds no store: the port call and its answer are the save or clear signal the
+ * rendered feedback, list and composer depend on.
+ */
+async function waitForWrite<T>(
+  spy: IdeasBacklogPort['save'] | IdeasBacklogPort['clear'],
+  callIndex = 0,
+  outcome: 'resolved' | 'rejected' = 'resolved'
+): Promise<T | undefined> {
+  const mock = (
+    spy as unknown as { mock: { calls: unknown[][]; results: Array<{ value?: unknown }> } }
+  ).mock;
+  await waitFor(() => expect(mock.calls.length).toBeGreaterThan(callIndex));
+  const answer = mock.results[callIndex]?.value;
+  expect(answer).toBeInstanceOf(Promise);
+  let settled: T | undefined;
+  let failure: unknown;
+  await act(async () => {
+    if (outcome === 'resolved') {
+      settled = await (answer as Promise<T>);
+    } else {
+      try {
+        await answer;
+      } catch (error) {
+        failure = error;
+      }
+    }
+  });
+  if (outcome === 'rejected') {
+    expect(failure).toBeInstanceOf(Error);
+  }
+  return settled;
+}
 
 afterEach(() => {
   cleanup();
@@ -163,9 +198,15 @@ describe('SuggestionsBacklogScreen idea composer', () => {
     expect(enabled).toHaveProperty('disabled', false);
     fireEvent.click(enabled);
 
-    await waitFor(() => expect(port.save).toHaveBeenCalledWith(saved.text));
+    const written = await waitForWrite<{
+      entry: CapturedIdeaEntry;
+      ideas: CapturedIdeaEntry[];
+      truncated: boolean;
+    }>(port.save);
+    expect(port.save).toHaveBeenCalledWith(saved.text);
+    expect(written?.entry).toEqual(saved);
     expect(
-      await screen.findByText('Idea sanitized and saved to your offline Pending Ideas list.')
+      screen.getByText('Idea sanitized and saved to your offline Pending Ideas list.')
     ).toBeTruthy();
     expect(screen.getByText(saved.text)).toBeTruthy();
     expect(screen.queryByLabelText('Describe your suggestion or feature idea')).toBeNull();
@@ -187,8 +228,14 @@ describe('SuggestionsBacklogScreen idea composer', () => {
     expect(screen.getByText(/will be trimmed cleanly on save/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Submit Idea/ }));
 
+    const written = await waitForWrite<{
+      entry: CapturedIdeaEntry;
+      ideas: CapturedIdeaEntry[];
+      truncated: boolean;
+    }>(port.save);
+    expect(written?.truncated).toBe(true);
     expect(
-      await screen.findByText('Idea saved offline (trimmed to 1000 characters).')
+      screen.getByText('Idea saved offline (trimmed to 1000 characters).')
     ).toBeTruthy();
   });
 
@@ -205,7 +252,8 @@ describe('SuggestionsBacklogScreen idea composer', () => {
     typeIdea('Add a bedding cost column to the economics ledger');
     fireEvent.click(screen.getByRole('button', { name: /Submit Idea/ }));
 
-    expect(await screen.findByText('Offline storage is full.')).toBeTruthy();
+    await waitForWrite(port.save, 0, 'rejected');
+    expect(screen.getByText('Offline storage is full.')).toBeTruthy();
     expect(
       (screen.getByLabelText('Describe your suggestion or feature idea') as HTMLTextAreaElement)
         .value
@@ -293,9 +341,11 @@ describe('SuggestionsBacklogScreen pending-idea actions', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear All' }));
 
-    await waitFor(() => expect(port.clear).toHaveBeenCalledTimes(1));
+    const cleared = await waitForWrite<CapturedIdeaEntry[]>(port.clear);
+    expect(port.clear).toHaveBeenCalledTimes(1);
+    expect(cleared).toEqual([]);
     expect(
-      await screen.findByText('Cleared all pending captured ideas from offline storage.')
+      screen.getByText('Cleared all pending captured ideas from offline storage.')
     ).toBeTruthy();
     expect(screen.getByText(/No pending ideas captured yet/)).toBeTruthy();
   });
