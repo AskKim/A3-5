@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:52 CST — chats (chat: network-gain-loss-1-k cb41578)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-K in 4778e28c3: cacheFirst falls back to the network when caches.match fails and returns the fetched response when caches.open/cache.put fails (QuotaExceededError); red-first serviceWorker.test.ts tests failed then passed 48/48.
+- Ref: Claimed and released workorder-network-gain-loss-1; row K set [DONE]; state page docs/agent/state/network-gain-loss-1-k-2026-12-18.md and README rows added.
+- Do not repeat: Nothing; row K lands through the Merge Train.
+- Chat: network-gain-loss-1-k cb41578
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
