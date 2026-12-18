@@ -249,8 +249,8 @@ export function RuntimeSyncWorkspace({ deviceId, backupSyncStatus, cloudSyncStat
                   </div>
                   <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
                     Control SW reload behavior and inspect live{' '}
-                    <span className="font-mono">./version.json</span> &amp;{' '}
-                    <span className="font-mono">./status.json</span> manifests.
+                    <span className="font-mono">version.json</span> &amp;{' '}
+                    <span className="font-mono">status.json</span> manifests.
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">
