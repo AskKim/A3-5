@@ -42,6 +42,12 @@ marker, newest first.
 - Do not repeat: Kim to recheck the wording choices and any new pairs; no other work waits.
 - Chat: freebuff/1d9429c7d497e451b84e786f
 
+### 2026-12-18 16:51 CST — chats (chat: freebuff/4dff84c7975d06dfeff0bebe)
+
+- Did: Shape 21 look job at 390 × 844 on keeper build assets/index-FBTcXqBv.js (629ddbf3): measured Home, Herd, Pedigree, Tasks and Settings all sections open in headless Chromium with touch emulation and wrote docs/agent/state/tap-and-contrast-phone-2026-12-18.md with README rows; 68 enabled controls under 44 px (Home 2, Herd 12, Pedigree 5, Tasks 13, Settings 36) and 1 contrast failure (selected Pedigree card Doe label #c88265 on #293c2e at 3.83:1); 0 placeholder or icon failures; no app code changed.
+- Ref: State page docs/agent/state/tap-and-contrast-phone-2026-12-18.md on main; lands through a queue branch and Merge Train.
+- Do not repeat: No gate, ceiling, budget, prompt or source change; Kim need not recheck the measurement here, and the next job is the fix for the 68 tap targets and the selected-card Doe pair.
+- Chat: freebuff/4dff84c7975d06dfeff0bebe
 ### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
 
 - Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
