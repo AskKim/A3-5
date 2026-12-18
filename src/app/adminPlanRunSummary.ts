@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 21,
+  totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 21,
+  freePlans: 20,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 14,
+  notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -150,15 +150,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-memo-all-species-1",
-    title: "Add a shared All species memo pad on this device: the memo pad scope dropdown lists All species beside the species pads, the All Species home page …",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 5,
     claimedBy: null,
     claimState: "free",
   },

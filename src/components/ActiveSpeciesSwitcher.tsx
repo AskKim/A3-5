@@ -20,12 +20,14 @@
 import { isAdminOwnedRoute } from '@app/moduleHiderIds';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 
-/** Routes that show no single species, on top of everything Admin owns. */
+/** Routes that show no single species, on top of everything Admin owns. The memo pad owns its own
+ * scope dropdown (a species pad or All species), so the shell species bar stays off that route. */
 const SPECIES_FREE_ROUTES: ReadonlySet<WorkspaceRoute> = new Set<WorkspaceRoute>([
   'home',
   'settings',
   'importExport',
   'development',
+  'memo',
 ]);
 
 interface SpeciesProfileLabels {

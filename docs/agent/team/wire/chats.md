@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:25 CST — chats (chat: c637ec5)
+
+- Did: MEMO-ALL-SPECIES-1 (Kim via Bea): added a shared All species memo pad on this device; the memo pad scope dropdown lists All species beside the species pads, the All Species home page has one Open All species Memo Pad button, and the notes persist in workspace settings separate from every species pad. Focused 6 files / 78 tests passed, tsc passed, build passed, every gate passed (merge-integrity PASS), and the UI was looked at at 390x844 and 1280x900 with saving, switching scope and reload persistence checked.
+- Ref: Defect rows MEMO-ALL-SPECIES-1-A..E closed and plan moved to DONE; files src/components/SpeciesMemoScreen.tsx, src/components/ActiveSpeciesSwitcher.tsx, src/components/HomeSpeciesScreen.tsx, src/components/routes/memo.tsx, src/components/routes/home.tsx, src/hooks/useWorkspaceStore.ts, src/hooks/workspaceStore/useSpeciesProfileWrites.ts, storeFacades.ts, settings model/storage/backup/checksum/sanitization/sample data, tests; store contract 210 keys; plan file deleted and claim c637ec5 released.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, src/App.tsx, release or deploy file changed. Physical phone recheck remains for Kim.
+- Chat: c637ec5
+
 ### 2026-12-18 09:51 CST — chats (chat: backlog syncAndExports)
 
 - Did: Closed backlog file src/domain/syncAndExports.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/syncAndExportsBacklog.test.ts (8 tests, tests only, no source change, module never mocked): photo merge blob preservation and empty timestamps, sparse snapshot merges, matched-import extras, filename defaults and reasons, missing species/name sorting, missing collection counts and payloads, both chunk-yield boundaries, sample stripping across every collection, and sparse/linked species exports; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true (248 files, 2371 tests before; 249 files, 2379 after), statements 91.21 (301/330) to 100.00 (330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68), lines 93.47 (272/291) to 100.00 (291/291); three branch arms (191, 829, 846) recorded in docs/agent/rules/COVERAGE.md.
