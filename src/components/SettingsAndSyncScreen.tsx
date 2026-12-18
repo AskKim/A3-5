@@ -304,7 +304,7 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
       <footer className="pt-1 text-center">
         <a
           href={privacyHref}
-          className="text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
+          className="inline-flex items-center min-h-[44px] text-[11px] text-[var(--workspace-muted)] underline underline-offset-2 hover:text-[var(--workspace-ink)]"
         >
           Privacy and data map
         </a>
