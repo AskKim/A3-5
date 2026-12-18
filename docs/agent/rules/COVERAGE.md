@@ -335,6 +335,14 @@ foreign key names) plus quota bytes for string, binary and missing values and pr
 limit list slices. The row's quoted 18 dark at 76.9/60.6/100 came from another tree/suite; on fresh
 main the focused command measured the pair above. No unreachable arm was added to this page.
 
+Backlog file `src/storage/sqliteRowMappers.ts` (2026-12-18, tests only) left no dark statement,
+branch arm, function or line, so nothing is added here for it. Measured with
+`npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true`
+(121 files, 1,228 tests before; 122 files, 1,258 tests after): statements 92.91 (118/127) to
+100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to
+100.00 (37/37), lines 93.49 to 100.00. Proved by
+`src/storage/__tests__/sqliteRowMappersCoverage.test.ts` (30 tests).
+
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
 rename renamed the file, not the code) from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on its own
