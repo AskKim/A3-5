@@ -53,6 +53,19 @@ marker, newest first.
 - Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
 - Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
 - Chat: coverage-scope
+### 2026-12-18 12:33 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Claim follow-up: cfb00ae's claim was released on main fd89954d3, so workorder-network-gain-loss-1 is now claimed by cd95ede for the NETWORK-GAIN-LOSS-1-I row after the fix and docs commits.
+- Ref: Claim file docs/plans/claims/workorder-network-gain-loss-1.json and claimed_by cd95ede; fix commit a9bbc8dcd, docs commit 7ec30efe3.
+- Do not repeat: Merge train landing follows; no other defect, gate, ceiling, budget or master prompt changed.
+- Chat: network-gain-loss-1-i
+
+### 2026-12-18 12:27 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-I: isWeatherCacheFresh now defaults to adjusted nowEpochMs(), the same clock nowIsoUtc() uses for fetchedAtIso; red-first skew tests (device behind and device ahead) failed on 36d610969 with expected live to be cache, then weatherForecast.test.ts passed 19/19 and tsc passed.
+- Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
+- Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
+- Chat: network-gain-loss-1-i
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
