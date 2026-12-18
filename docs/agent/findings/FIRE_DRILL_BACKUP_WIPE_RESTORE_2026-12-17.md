@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 41 of `docs/agent/state/IDLE_WORK.md`: *The fire drill: back up, wipe, restore, compare counts. Done when the counts and the phone are named.*
+Idle job 41 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *The fire drill: back up, wipe, restore, compare counts. Done when the counts and the phone are named.*
 
 **The short answer — the done condition is MET. The counts match. No defect was found.** I made the full sample workspace on fresh `origin/main`, exported both full backup doors (`Timestamped Full Backup (.JSON)` and `Complete Archive (.ZIP)`), used the app's own Settings eraser until the first-run screen showed `0 saved records`, restored the JSON backup on the empty workspace, reloaded, and read the stored SQLite database. I then wiped again and repeated the restore with the ZIP archive. Both restores brought back every count exactly. **Device named:** shared cloud Linux host `yoh4qov0c9`, headless Chrome for Testing `159.0.8154.6`, viewport 1280 × 900. **No physical phone was available or tested**; the phone wording is answered by naming the actual tested device, and this limit is stated below.
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 48 of `docs/agent/state/IDLE_WORK.md`: *Network back after a queue. Done when anything that arrived twice is named.*
+Idle job 48 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Network back after a queue. Done when anything that arrived twice is named.*
 
 **Done condition: MET — nothing arrived twice, and no duplicate defect id is assigned.** The app has a **local delta outbox**, not a draining network send queue in this keeper build. While Manual App Offline Mode was on and the network was cut, every keeper action appended one operation per change to IndexedDB `pedigree_sync_v1` → `sync_outbox`: **32 unique ops, 0 repeated op ids**. After the import merge there were **34 unique ops**; after the network came back and focus/idle/reload ran with the switch on and then off, the outbox was still **34 ops with the same 34 ids** — none sent, none removed, none repeated. A second cut-only pass added 5 more ops (total **39 unique ops, 0 repeated op ids**); restoring the network again added and removed nothing (**39 ops** final).
 

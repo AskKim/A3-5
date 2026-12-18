@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 36 of `docs/agent/state/IDLE_WORK.md`: *A backup taken in the middle of a stress run. Done when the file is whole and imports back with the same counts.*
+Idle job 36 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *A backup taken in the middle of a stress run. Done when the file is whole and imports back with the same counts.*
 
 **The short answer:** I started `Timestamped Full Backup (.JSON)` while a Detonate stress run was active, at `20,001 of 23,501 rows this run` with the heading `Writing the rows`. The downloaded file was whole: 128,171,305 bytes, valid JSON ending in `}`, holding 20,000 animals, 2,000 breedings, 1,500 photos and 2 species profiles (23,501 stress rows). I imported it through the real Import / Export Hub Restore / Replace path into a fresh workspace. After a reload the restored workspace showed the same counts. 12 checks passed and there were 0 console or page errors.
 

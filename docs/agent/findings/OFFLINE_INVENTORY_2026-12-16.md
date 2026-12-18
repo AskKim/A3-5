@@ -222,7 +222,7 @@ captured before the second pass at the right widths; the 390 dialog is `16-calen
   the final 1280 pass.
 - **Change set:** docs and screenshots only — this findings page,
   `docs/agent/state/offline-inventory-2026-12-16/` (35 PNGs), `docs/README.md` row,
-  `docs/agent/state/IDLE_WORK.md` job 14 done line, and one wire entry in
+  `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) job 14 done line, and one wire entry in
   `docs/agent/team/wire/bo.md` (with `npm run wire:index`). No source, test, plan, copy, budget,
   ceiling, gate, deploy, decision, scorecard, keep-off, `prompts/master_system_prompt.md` or
   `AskKim/Pedigree` file changed.

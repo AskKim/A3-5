@@ -30,7 +30,7 @@ only Bo's rule. Read this page on every poll.
 6. **Poll on your own rhythm.** At the start of each poll read the memory jogger, your wake card,
    the wire index and your own wire file, the ask index, the state-of-play page, and the newest
    rulings page. Every poll checks both free-time pages, `docs/agent/state/REMAINING_WORK.md` and
-   `docs/agent/state/IDLE_WORK.md`, when there is no assigned work; their contents need not be
+   `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`, when there is no assigned work; their contents need not be
    memorised. When closing a row, read the friend-ready floor. (Lesson 11.) Reason: a fresh read is
    cheaper than redone work.
 7. **These rules bind the whole team.** They bind bea, casey, bo and every future assistant.
@@ -64,7 +64,7 @@ Exact pages to read at the start of every poll:
 - newest rulings page: `docs/agent/team/RULINGS_2026-12-13.md`
 
 Every poll checks both free-time pages, `docs/agent/state/REMAINING_WORK.md` and
-`docs/agent/state/IDLE_WORK.md`, when there is no assigned work; their contents need not be
+`AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`, when there is no assigned work; their contents need not be
 memorised. Read `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
 
 - **Wire:** append with `npm run wire:append -- --author <author> "did" "claim" "waits"`; an agent

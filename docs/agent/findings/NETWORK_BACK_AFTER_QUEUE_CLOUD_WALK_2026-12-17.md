@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 48 of `docs/agent/state/IDLE_WORK.md`: *Network back after a queue. Done when anything that arrived twice is named.*
+Idle job 48 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Network back after a queue. Done when anything that arrived twice is named.*
 
 **The short answer — the done condition is MET: nothing arrived twice, was written twice, or was shown twice. No record, toast, task, breeding, care log, setting or outbox operation appeared twice after the network came back. But nothing drained either: all 16 outbox operations queued by 8 offline items stayed in IndexedDB after the network returned, after Manual App Offline Mode was turned off, and after an online reload. The 8 stuck items are defects `QUEUE-STUCK-1` to `QUEUE-STUCK-8`. Two display defects were found around the queue, `QUEUE-STALE-1` and `QUEUE-STALE-2`, and the only queue-drain control is a dead end, `QUEUE-UI-3`. No code was changed.**
 

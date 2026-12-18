@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 18 of `docs/agent/state/IDLE_WORK.md`: *one untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after.*
+Idle job 18 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *one untested area given a deterministic check, with a failing case first. Done when the check fails before the fix and passes after.*
 
 **Area chosen:** restore of a damaged JSON backup through the real background worker, not a mocked restore door. The earlier restore checks proved the refusal sentence with the worker mocked or on the main-thread fallback; they did not prove the real worker reply keeps the error class the restore door reads.
 

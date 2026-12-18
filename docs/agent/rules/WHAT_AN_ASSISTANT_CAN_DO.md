@@ -41,5 +41,5 @@ from the owner. Those need the Merge Train, the owner's hand, or her decision.
   [`docs/agent/platforms/`](../platforms/), and Codex CLI, Devin CLI and Aider read the root rule files
   directly and have no page there.
 - **When the hours really are gone** — no chat open at all — the page is
-  [`OFF_HOURS.md`](./OFF_HOURS.md): what still works from a plain shell, and what has to wait for a
+  `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`: what still works from a plain shell, and what has to wait for a
   window.
