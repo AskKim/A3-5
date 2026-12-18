@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 06:24 CST — chats (chat: m6-f3 680bd1f2)
+
+- Did: Did M6 F3 of workorder-coverage-repo-sweep-3 (src/features/reminders/reminderSchedule.ts), tests only, no source change: extended the existing reminderSchedule.test.ts from 17 to 25 tests for due-exactly-now, empty-list rebuild, stale snooze and invalid milestone anchor targets, and the reachable dark arms; measured with npx vitest run src/features/reminders --coverage --coverage.include=src/features/reminders/reminderSchedule.ts, statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109), functions 100.00 (11/11), lines 98.88 to 100.00.
+- Ref: Row M6 F3 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f3-2026-12-18.md; README rows updated; residual dark arms 136, 178, 180, 222, 277 and 296 recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m6-f3 lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m6-f3 680bd1f2
+
 ### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
 
 - Did: Row M6 F2 of workorder-coverage-repo-sweep-3: new src/features/csv-importer/__tests__/csvImporterArms.test.ts (22 tests, tests only, no source change) covers a duplicate header column, a row shorter than its header, an import where every row fails validation, plus column overrides, every field type, validation, unmapped columns, runCsvImport save outcomes and the feature module lifecycle. Measured with npx vitest run src/features/csv-importer --coverage --coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true (2 files, 17 tests before; 3 files, 39 after): statements 59.15 (84/142) to 99.29 (141/142), branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55 (81/136) to 100.00 (136/136); two dark arms stay (222, 227) with reasons in docs/agent/rules/COVERAGE.md.
