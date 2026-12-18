@@ -263,11 +263,6 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
                 SUBUNIT 5: Device Storage, Photos & Memory (Default: Collapsed)
                ----------------------------------------------------------------------- */}
             <StorageMemorySection {...bindings} />
-
-            {/* The factory reset: wipe every store in this browser, then open the first-run screen.
-                One shared action, also on the Storage Stress page; it is not the developer
-                console's sample-herd restore. */}
-            <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
           </div>
 
           {/* =========================================================================
@@ -299,6 +294,12 @@ export function SettingsAndSyncScreen(props: SettingsAndSyncScreenProps) {
         </div>
 
       </form>
+
+      {/* The factory reset: wipe every store in this browser, then open the first-run screen.
+          One shared action, also on the Storage Stress page; it is not the developer
+          console's sample-herd restore. It sits at the bottom of Settings, below both
+          columns, so a keeper finds it last. */}
+      <FactoryResetPanel snapshot={snapshot} testId="settings-factory-reset" />
 
       <footer className="pt-1 text-center">
         <a

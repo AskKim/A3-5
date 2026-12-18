@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
 - Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
 - Chat: freebuff-timings-fresh-eyes
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
 
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 

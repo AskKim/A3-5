@@ -39,7 +39,7 @@ nine starter sample herds and keeps every store. That action is unchanged.
 
 ### Where the buttons are
 
-- Settings → the panel under **Device Storage, Photos & Memory**.
+- Settings → the panel at the bottom of Settings, below every section (moved there by `SETTINGS-ERASE-ALL-POSITION-1`; it was under **Device Storage, Photos & Memory**).
 - Admin → **Storage Stress** → the panel just under the page title.
 - A later placement renders the same component (`FactoryResetPanel`) and gets the same action.
 
@@ -53,7 +53,7 @@ nine starter sample herds and keeps every store. That action is unchanged.
 | `src/app/ports/factoryWipe.ts` | The door the screens use, plus `reloadToFirstRun()`: navigates to `import.meta.env.BASE_URL` with no query and no hash, which is the landing path where the first-run wizard lives. |
 | `src/components/FactoryResetPanel.tsx` | The shared UI. Wording, the typed phrase from `@domain/developmentGuardrails`, the backup download in the confirm step, the reset sentence, the 1.5 s hold before reload, and a refusal message when the report names a survivor. |
 | `src/domain/developmentGuardrails.ts` | One new phrase, `erase_everything: 'ERASE EVERYTHING'`, in the existing list. |
-| `src/components/SettingsAndSyncScreen.tsx` | Renders the panel in the left column, under the storage section. |
+| `src/components/SettingsAndSyncScreen.tsx` | Renders the panel at the bottom of Settings, after the two-column grid and the form. |
 | `src/components/StorageStressPage.tsx` | Renders the same panel under the page header. |
 
 ### What is proved
