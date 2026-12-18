@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Row M5 E2 of workorder-coverage-repo-sweep-3 marked [DONE] with the pair; state page docs/agent/state/m5-e2-browser-storage-adapters-2026-12-18.md and README rows added; branch freebuff/0e1844bd3d7e858431893ace lands through the Merge Train.
 - Do not repeat: Land through the Merge Train; no source file changed; no fake test for 325 or 568.
 - Chat: freebuff/0e1844bd3d7e858431893ace
+### 2026-12-18 05:04 CST — chats (chat: freebuff/763dfdbab3a60b77b65bcdc3)
+
+- Did: Closed M5 E3 of workorder-coverage-repo-sweep-3: extended deviceCapabilityProfile.test.ts from 272 to 279 tests (tests only, no source change) for the real identity and surface-resolution arms and the capability object of all 14 surfaces; measured 88.5/79.77/85/97.35 to 99.5/98.47/95/99.33; one statement and four branch arms stay dark with reasons in COVERAGE.md.
+- Ref: Row M5 E3 marked [DONE]; state page coverage-sweep-3-m5-e3-2026-12-18.md; branch freebuff/763dfdbab3a60b77b65bcdc3 lands through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/763dfdbab3a60b77b65bcdc3
+
 ### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
 
 - Did: row M5 E1 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/pdfDocumentExtractorArms.test.ts (10 tests, tests only) covers a document with no text layer, a stream compressed twice, a truncated tail and the remaining reachable dark arms of src/engine/primitives/pdfDocumentExtractor.ts; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true (15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to 98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369); no dark statement; branch arms 399, 642, 660 recorded in COVERAGE.md.
