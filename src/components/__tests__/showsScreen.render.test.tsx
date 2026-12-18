@@ -15,7 +15,7 @@
  * behaviour that regresses here regresses exactly as it did before the move.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
 import { ShowsScreen, type ShowsScreenProps } from '../ShowsScreen';
@@ -94,13 +94,25 @@ function withdrawLog(animalId: string): CareLog {
   };
 }
 
+function deferAnswer<T>() {
+  let resolve!: (value: T | PromiseLike<T>) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((nextResolve, nextReject) => {
+    resolve = nextResolve;
+    reject = nextReject;
+  });
+  return { promise, resolve, reject };
+}
+
 function renderShows(options?: {
   animals?: HerdAnimal[];
   careLogs?: CareLog[];
   shows?: ShowEvent[];
+  onSaveShow?: Mock<ShowsScreenProps['onSaveShow']>;
 }) {
   const animals = options?.animals ?? baseData.animals;
-  const onSaveShow = vi.fn<ShowsScreenProps['onSaveShow']>(async () => true);
+  const onSaveShow =
+    options?.onSaveShow ?? vi.fn<ShowsScreenProps['onSaveShow']>(async () => true);
   const onDeleteShow = vi.fn<ShowsScreenProps['onDeleteShow']>();
   render(
     <ShowsScreen
@@ -135,7 +147,9 @@ afterEach(() => {
 describe('ShowsScreen show editor', () => {
   it('saves a new show with one entered animal and no empty result rows', async () => {
     const animal = animalFixture('animal-show-one', 'Rosie');
-    const { onSaveShow } = renderShows({ animals: [animal] });
+    const saveAnswer = deferAnswer<boolean>();
+    const savePort = vi.fn<ShowsScreenProps['onSaveShow']>(() => saveAnswer.promise);
+    const { onSaveShow } = renderShows({ animals: [animal], onSaveShow: savePort });
 
     fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
@@ -145,7 +159,11 @@ describe('ShowsScreen show editor', () => {
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
 
+    // The save port's recorded entry and settled promise are the write signal; the closed dialog is
+    // read only after that saved entry settles.
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    expect(savePortAnswer).toBe(saveAnswer.promise);
     const payload = onSaveShow.mock.calls[0][0] as {
       name: string;
       species: string;
@@ -156,6 +174,11 @@ describe('ShowsScreen show editor', () => {
     expect(payload.species).toBe(species.name);
     expect(payload.enteredAnimalIds).toEqual([animal.id]);
     expect(payload.results).toBeUndefined();
+    expect(screen.queryByRole('dialog')).toBeTruthy();
+    await act(async () => {
+      saveAnswer.resolve(true);
+      await savePortAnswer;
+    });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
 
@@ -207,6 +230,8 @@ describe('ShowsScreen show editor', () => {
       within(await screen.findByRole('alert')).getByRole('button', { name: 'Save Show Anyway' })
     );
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    await expect(savePortAnswer).resolves.toBe(true);
   });
 
   it('opens the stored show for editing with its results and saves a toggled award', async () => {
@@ -236,6 +261,8 @@ describe('ShowsScreen show editor', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show & Results' }));
 
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    await expect(savePortAnswer).resolves.toBe(true);
     const payload = onSaveShow.mock.calls[0][0] as {
       id?: string;
       results?: ShowAnimalResult[];
@@ -329,6 +356,8 @@ describe('ShowsScreen E-Leg certificate vault', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
 
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    await expect(savePortAnswer).resolves.toBe(true);
     const payload = onSaveShow.mock.calls[0][0] as { results?: ShowAnimalResult[] };
     const attachment = payload.results?.[0].eLegAttachments[0];
     expect(attachment?.fileName).toBe('optimized.png');
@@ -546,5 +575,7 @@ describe('ShowsScreen future show dates', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
 
     await waitFor(() => expect(onSaveShow).toHaveBeenCalledTimes(1));
+    const savePortAnswer = onSaveShow.mock.results[0]?.value;
+    await expect(savePortAnswer).resolves.toBe(true);
   });
 });
