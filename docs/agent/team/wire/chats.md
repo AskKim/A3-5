@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: none
 - Chat: c8148ea
 
+### 2026-12-18 10:03 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/landing-next-three-2026-12-14.md on fresh origin/main 028d87e66: all 90 lines checked; 6 breaks — three audit file counts each one low (2,327 vs 2,328, 2,332 vs 2,333, 2,333 vs 2,334), ARBA readiness card wording later changed to Not eligible for ARBA show registration yet and still needed, breed-alias question ruled Option C in e427e6403 rather than open owner call, and ARBA Reg (15) badge now 15 things to fix in the 3-gen tree; branch tips, queue/landing merges, train statuses, conflicts, sample counts, commands and pointers match; source page not edited.
+- Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
+- Do not repeat: Source page untouched; nothing waits on Kim.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
 - Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
