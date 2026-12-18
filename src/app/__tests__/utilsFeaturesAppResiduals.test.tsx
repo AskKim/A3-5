@@ -725,7 +725,7 @@ describe('lazyRoute residuals', () => {
     await waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
     expect(onBeforeReload).toHaveBeenCalledTimes(1);
     expect(onCleanExit).toHaveBeenCalledTimes(1);
-    expect(onDiagnosticEvent.mock.calls[0][0].message).toContain('Reloading app once');
+    expect(onDiagnosticEvent.mock.calls[0][0].message).toBe('Reloading for outdated chunk "Herd".');
   });
 
   it('retries a failing loader once and reports a missing export', async () => {
