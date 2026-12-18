@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
+
+- Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
+- Ref: State page docs/agent/state/findings-second-pass-2-2026-12-18.md; batch 1 files and page untouched; KEEP list: ONE_THING_TWO_NAMES_2026-12-15, PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15, TAP_TARGETS_AND_CONTRAST_2026-12-15, ZOOM_REFLOW_2026-12-15, CSV_IMPORT_CLICKS_2026-12-16, DOC_REACHABILITY_2026-12-16, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16; no size quoted.
+- Do not repeat: The 7 KEEP files still need homes for their uncarried items; nothing waits on another chat.
+- Chat: findings second pass 2
 ### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
 
 - Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
