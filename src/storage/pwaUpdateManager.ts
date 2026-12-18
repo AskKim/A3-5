@@ -24,7 +24,7 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, withFreshReloadMarker } from '../utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
   isDatabaseWritePending,
@@ -322,7 +322,7 @@ function hardReload(): boolean {
   const loc = window.location;
   try {
     if (getEffectiveOnlineStatus() && typeof loc.href === 'string' && loc.href && typeof loc.replace === 'function') {
-      loc.replace.call(loc, withFreshReloadMarker(loc.href, Date.now()));
+      loc.replace.call(loc, withFreshReloadMarker(loc.href, freshReloadNowMs()));
       return true;
     }
   } catch {
