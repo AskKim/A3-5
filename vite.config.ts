@@ -749,8 +749,8 @@ export default defineConfig(() => {
 
         manifest: {
           id: './',
-          name: 'Pedigree',
-          short_name: 'Pedigree',
+          name: 'Free Pedigree Project',
+          short_name: 'Free Pedigree Project',
           lang: 'en-US',
           // One sentence for every description surface (meta, OG, Twitter, JSON-LD, manifest): five
           // different phrasings split the entity across names nothing matches on.

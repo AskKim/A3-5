@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Checks: audit:docs --check, verify:agent-doc-links, verify:gates, git diff --check. Landing through queue branch and Merge Train.
 - Do not repeat: Wait for the Merge Train merge; 9 skipped files wait on their owner-register rows and the 7 REFERENCE files wait on their separate move job.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
+
+### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
+- Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
+- Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
+- Chat: findings-needs fresh-eyes
+### 2026-12-18 14:34 CST — chats (chat: freebuff-findings-keep-homes)
+
+- Did: Added 16 post-tag plan rows and listed 17 owner/decision items in docs/agent/state/findings-keep-homes-2026-12-18.md.
+- Ref: The 28 KEEP findings files now have a plan row or a listed owner question; no findings, batch page, code or register changed.
+- Do not repeat: Kim or Bea to decide the 17 owner/decision items left under Left for Kim or Bea.
+- Chat: freebuff-findings-keep-homes
 
 ### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
@@ -35,6 +54,12 @@ marker, newest first.
 - Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
 - Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 14:22 CST — chats (chat: freebuff/1ed92e24c1c39ef1b9d90bc5)
+
+- Did: Changed installed app display names from The Free Pedigree Project to Free Pedigree Project per Kim via Bea: Windows keeper/admin-test Tauri productName, Android default appName, PWA manifest name/short_name, iOS home-screen meta title and lib.rs product-name fallback; boot locks relocked for index.html; in-app top bar, page titles, OAuth text, docs and repo name unchanged; state page docs/agent/state/installed-app-names-free-pedigree-project-2026-12-18.md added.
+- Ref: Commit on freebuff/1ed92e24c1c39ef1b9d90bc5; no artifact names renamed; NSIS/MSI output names follow productName; portable folder/zip and GitHub artifact names unchanged.
+- Do not repeat: No Windows or Android build run here; a dispatch confirms installer file names and launcher label.
+- Chat: freebuff/1ed92e24c1c39ef1b9d90bc5
 
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
