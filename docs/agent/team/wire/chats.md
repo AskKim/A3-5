@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
+
+- Did: Fixed CALENDAR-EMPTY-STATE-1 on fresh origin/main 5c3731238: the empty Settings calendar task row now reads No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.; disabled Export 0 Open Tasks (.ICS) button and label unchanged; other screens, error rows and layout unchanged. Red-first test failed then focused 3 tests and tsc passed; empty workspace walked at 390 x 844 and 1280 x 900.
+- Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
+- Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
+- Chat: freebuff/25408c2473e90dc2a090e31f
+
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
 - Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.
