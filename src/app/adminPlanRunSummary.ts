@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 18,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 10,
+    openSteps: 13,
     claimedBy: null,
     claimState: "free",
   },
@@ -167,9 +167,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 15,
-    claimedBy: "cfb00ae",
-    claimState: "claimed",
+    openSteps: 13,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-spaghetti-shape-residuals",
