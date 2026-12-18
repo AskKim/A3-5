@@ -173,6 +173,8 @@ export function omitHiddenScreensPlugin(options: OmitHiddenScreensOptions = {}):
             // Applied stubs only: a declared one that nothing imported is reported by the gate, so a
             // dead row cannot read as "the build dropped it".
             auditBuild,
+            // Keeper builds are the only ones `verify:bundle-budget --reuse-keeper-dist` may reuse.
+            devPreview,
             stubs: hiddenBuildStubs(hiddenIds)
               .filter((stub) => appliedStubs.has(stub.modulePath))
               .map((stub) => ({

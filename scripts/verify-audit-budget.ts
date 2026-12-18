@@ -13,7 +13,9 @@
  * builds: it builds the all-modules bundle and measures it, then builds the release bundle and
  * measures its total JavaScript, and only then judges. Two builds, because one `dist/` cannot hold
  * both directions and this gate is the only place that needs both at once. `dist/` is left as the
- * release build, never as an audit build.
+ * keeper release build, never as an audit build or the dev preview, even when the caller's
+ * environment sets `DEV_PAGES_REPO` (the Merge Train does): the release total must be the keeper's
+ * and `verify:bundle-budget --reuse-keeper-dist` reuses this `dist/` as the keeper tree.
  *
  * It checks three things:
  *
@@ -266,9 +268,12 @@ if (!auditBuild.ok) {
 
 // The ceiling half. It is also what puts the shipped tree back in `dist/`: this gate measures a mode
 // nobody ships, and leaving its output in place would judge the next reader's tree against it.
-console.log('[verify:audit-budget] --build: building the release bundle, whose own total sets the ceiling');
-const env: NodeJS.ProcessEnv = { ...process.env };
-delete env.PEDIGREE_HIDDEN_AUDIT;
+console.log('[verify:audit-budget] --build: building the keeper release bundle, whose own total sets the ceiling');
+// `runBuild` spreads `process.env` under `extraEnv`, so an unset variable is overridden with an empty
+// string rather than deleted. The dev-preview identity makes `npm run build` ship the Admin cluster
+// (114 chunks) instead of the keeper tree (107 chunks), so a reused `dist/` would fail the keeper
+// budget with the preview count.
+const env: NodeJS.ProcessEnv = { ...process.env, PEDIGREE_HIDDEN_AUDIT: '', DEV_PAGES_REPO: '' };
 const releaseBuild = runBuild('build', env);
 if (!releaseBuild.ok) {
   console.error(`[verify:audit-budget] FAIL — the release build failed:\n${tail(releaseBuild.output)}`);

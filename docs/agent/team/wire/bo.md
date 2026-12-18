@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 11:25 CST — Bo
+
+- Did: Fixed the Merge Train keeper chunk budget failure on fresh main f250d58f8: the keeper build (base /) is 107 chunks; with the train's DEV_PAGES_REPO set, verify:audit-budget --build restored a dev-preview release dist (114 chunks, auditBuild: false) and verify:bundle-budget --reuse-keeper-dist reused it as the keeper tree, so keeper was checked against 112 with the preview's 114. verify-audit-budget now builds its release half as keeper (PEDIGREE_HIDDEN_AUDIT and DEV_PAGES_REPO overridden empty), the hidden-omission manifest records devPreview, and isReusableKeeperManifest requires auditBuild: false and devPreview: false; chunk-budget.json ceilings stay 112 keeper / 115 dev preview.
+- Ref: Red-first: train env (GITHUB_REPOSITORY=AskKim/A3-5, DEV_PAGES_REPO=AskKim/A3-5) reproduced keeper 114 exceeds 112 before the fix; after it, verify:audit-budget --build PASS with release 3,596 KiB against derived 5,708 KiB, verify:bundle-budget --reuse-keeper-dist PASS reusing keeper 107 chunks and building dev preview 114 chunks, bundleBudgetGate.test.ts 4/4, state page docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md.
+- Do not repeat: No chunk was added on main and no budget was raised; do not reuse a dist without devPreview: false; master prompt, scorecard, deploy files and AskKim/Pedigree untouched.
+
 ### 2026-12-18 09:16 CST — bo
 
 - Did: Found the root cause of the shared-jsdom requestAnimationFrame stall that broke Deploy on ad80db677 and ecce9bc0d: src/components/__tests__/desktopPrintScript.test.ts called vi.useFakeTimers() before saving window.requestAnimationFrame, so afterEach restored a fake-clock frame function after real timers were back. It now captures the real frame function first. Also kept the synchronous frame stubs in syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx and updated the state page and README row.
