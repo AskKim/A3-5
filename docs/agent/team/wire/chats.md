@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
+
+- Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-animalphotogallery-2026-12-18.md; README rows added; no work-order row or other row marked; branch freebuff/animal-photo-gallery-coverage lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog AnimalPhotoGallery
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
