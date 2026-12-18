@@ -61,12 +61,29 @@ jobs:
           # instead of being repaired into a tree no lockfile describes.
           npm ci
 
-      # One unit-suite run answers both questions. `verify:coverage` runs the suite, writes the
-      # vitest JSON report and prints the coverage figure; `verify:test-baseline` reads that same
-      # report and blocks only on a failing test that is not on docs/agent/known-red-tests.json.
-      # `continue-on-error` keeps the coverage floor report-only: it can never fail this check.
+      # Fetch the previous main commit so coverage can be scoped to the diff. A shallow clone that
+      # cannot fetch it makes the script fall back to the whole-repo run, never to a narrower one.
+      - name: Fetch the previous main commit for coverage scoping
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          COVERAGE_BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$COVERAGE_BASE" ] && ! echo "$COVERAGE_BASE" | grep -qE '^0+$'; then
+            if ! git cat-file -e "${COVERAGE_BASE}^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$COVERAGE_BASE" || true
+            fi
+          fi
+
+      # One unit-suite run answers both questions. `verify:coverage` runs every test file, writes
+      # the vitest JSON report and, on a push or pull request, measures coverage only for the changed
+      # source files (whole-repo for a shared-layer or measurement-input change, and for manual
+      # workflow_dispatch); `verify:test-baseline` reads that same report and blocks only on a
+      # failing test that is not on docs/agent/known-red-tests.json. `continue-on-error` keeps the
+      # coverage floor report-only: it can never fail this check.
       - name: Run the unit suite and report coverage (never blocks)
         continue-on-error: true
+        env:
+          COVERAGE_BASE_REF: ${{ github.event_name == 'push' && github.event.before || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: npm run verify:coverage
 
       - name: Verify no unit test fails that is not on the known-red list
