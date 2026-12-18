@@ -25,6 +25,7 @@ import {
   type CommitStatusUpdate,
   type PagesPublishUpdate,
   drainQueue,
+  isNonBundlePath,
   summariseRun,
 } from '../../../scripts/merge-train';
 
@@ -665,5 +666,158 @@ describe('merge-train FIFO queue drainer', () => {
     expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
     expect(fx.statuses[0]?.state).toBe('failure');
     expect(fx.statuses[0]?.description).toContain('lint: error TS1234');
+  });
+
+  it('runs build checks once across multiple clean branches in a single pass and lands all of them', async () => {
+    const fx = setupBareFixture();
+    const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b1', initialMain]);
+    writeFile(fx.dev, 'src/one.ts', 'export const one = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add one']);
+    const sha1 = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha1}:refs/heads/queue-1000-${sha1.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'b2', initialMain]);
+    writeFile(fx.dev, 'src/two.ts', 'export const two = 2;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'add two']);
+    const sha2 = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha2}:refs/heads/queue-2000-${sha2.slice(0, 7)}`]);
+
+    let fastCalls = 0;
+    let buildCalls = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => {
+        fastCalls += 1;
+        return { ok: true, detail: 'ok' };
+      },
+      runBuildChecks: () => {
+        buildCalls += 1;
+        return { ok: true, detail: 'ok' };
+      },
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(2);
+    expect(summary.quarantined).toBe(0);
+    expect(fastCalls).toBe(2);
+    expect(buildCalls).toBe(1);
+    expect(git(fx.bare, ['show', 'main:src/one.ts'])).toContain('one = 1');
+    expect(git(fx.bare, ['show', 'main:src/two.ts'])).toContain('two = 2');
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+  });
+
+  it('falls back one-by-one when combined build checks fail so clean branches land and only the failing branch is quarantined', async () => {
+    const fx = setupBareFixture();
+    const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'good', initialMain]);
+    writeFile(fx.dev, 'src/good.ts', 'export const good = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'good branch']);
+    const goodSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${goodSha}:refs/heads/queue-1000-${goodSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'over-budget', initialMain]);
+    writeFile(fx.dev, 'src/bloated.ts', 'export const bloated = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'bloated branch']);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/queue-2000-${badSha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      runBuildChecks: (cwd) => {
+        if (existsSync(join(cwd, 'src/bloated.ts'))) {
+          return { ok: false, detail: 'keeper (base /): largestChunk exceeds ceiling' };
+        }
+        return { ok: true, detail: 'ok' };
+      },
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(summary.quarantined).toBe(1);
+    expect(git(fx.bare, ['show', 'main:src/good.ts'])).toContain('good = 1');
+    expect(() => git(fx.bare, ['show', 'main:src/bloated.ts'])).toThrow();
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', `failed-2000-${badSha.slice(0, 7)}`])).toContain(badSha);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+    expect(fx.statuses.find((s) => s.sha === goodSha)?.state).toBe('success');
+    expect(fx.statuses.find((s) => s.sha === badSha)?.state).toBe('failure');
+  });
+
+  it('skips build checks on strictly non-bundled docs diffs and runs them on src/ and prompts/ diffs', async () => {
+    expect(isNonBundlePath('docs/agent/rules/LANDING.md')).toBe(true);
+    expect(isNonBundlePath('README.md')).toBe(true);
+    expect(isNonBundlePath('.github/copilot-instructions.md')).toBe(true);
+    expect(isNonBundlePath('src/app/adminPlanRunSummary.ts')).toBe(false);
+    expect(isNonBundlePath('prompts/master_system_prompt.md')).toBe(false);
+    expect(isNonBundlePath('scripts/merge-train.ts')).toBe(false);
+    expect(isNonBundlePath('package.json')).toBe(false);
+
+    const fx = setupBareFixture();
+    const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    // Docs-only branch should skip runBuildChecks.
+    git(fx.dev, ['checkout', '-q', '-b', 'docs-only', initialMain]);
+    writeFile(fx.dev, 'docs/notes.md', '# Notes\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'docs only']);
+    const docsSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${docsSha}:refs/heads/queue-1000-${docsSha.slice(0, 7)}`]);
+
+    let buildCalls = 0;
+    const docsSummary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      runBuildChecks: () => {
+        buildCalls += 1;
+        return { ok: true, detail: 'ok' };
+      },
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+    expect(docsSummary.landed).toBe(1);
+    expect(buildCalls).toBe(0);
+
+    // Prompts branch MUST run runBuildChecks (prompts/ is bundled into prompts-prose).
+    git(fx.dev, ['fetch', '-q', 'origin', 'main']);
+    git(fx.dev, ['checkout', '-q', '-b', 'prompt-change', 'origin/main']);
+    writeFile(fx.dev, 'prompts/sample.md', '# Prompt\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'prompt change']);
+    const promptSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${promptSha}:refs/heads/queue-2000-${promptSha.slice(0, 7)}`]);
+
+    const promptSummary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      runBuildChecks: () => {
+        buildCalls += 1;
+        return { ok: true, detail: 'ok' };
+      },
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+    expect(promptSummary.landed).toBe(1);
+    expect(buildCalls).toBe(1);
   });
 });
