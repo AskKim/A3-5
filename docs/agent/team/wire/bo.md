@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed M2 S7c of workorder-coverage-repo-sweep-3 (src/storage/cloudAppFolderSync.ts, tests and docs only, no source change): kept the landed 20 tests in src/storage/__tests__/cloudAppFolderSyncRefusals.test.ts and added 9 (29 total) for the 2,000-name ring cap and oldest eviction, OAuth redirect/callback edge answers, plain transport failure, breaker fallback, host defaults and provider fallback fields; the module is never mocked. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/cloudAppFolderSync.ts (plus --coverage.reportOnFailure=true for one unrelated failing test): statements 91.10 (389/427) to 99.06 (423/427), branches 75.71 (212/280) to 92.86 (260/280), functions 94.23 (49/52) to 100.00 (52/52), lines 92.46 (380/411) to 99.76 (410/411). Four statements stay dark with reasons in docs/agent/rules/COVERAGE.md: 83, 264, 614, 763. Row marked [DONE] with the pair, state page docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md added to docs/agent/README.md.
+- Ref: row S7c workorder-coverage-repo-sweep-3 DONE; commits 148712d5c and 4ad6cc117 on branch freebuff/936944802a14be451558ab1c
+- Do not repeat: not queued: main CI run 50250893332 on 6a1b61fef concluded failure, so the branch is pushed for a later green main; S7b and S8b stay [TODO] on purpose; do not re-open the four recorded dark guards (83, 264, 614, 763) and no claim was held or left
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
