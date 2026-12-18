@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:46 CST — chats (chat: sweep M8 A2)
+
+- Did: Closed row M8 A2 of workorder-coverage-repo-sweep-3 on src/app/ports/incomingFile.tsx with new src/app/__tests__/incomingFilePortArms.test.tsx (8 tests, tests only, no source change): empty chosen file and empty shared-inbox entry, native payload over the guard, rejecting shared-inbox reader, two-file sort, launchQueue with no files, service-worker share-intake observer, web readBytes; measured statements 93.19 (137/147) to 97.95 (144/147), branches 87.83 (65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69 (127/130); three dark statements and four branch arms recorded in docs/agent/rules/COVERAGE.md; state page docs/agent/state/coverage-sweep-3-m8-a2-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a2-incoming-file through the Merge Train.
+- Do not repeat: Nothing; private helpers useIncomingFilePort and IncomingFilePortProvider stay unreachable without a production change.
+- Chat: sweep M8 A2
+
 ### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
 
 - Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).
