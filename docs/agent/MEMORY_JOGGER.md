@@ -15,7 +15,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
 
-- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `docs/agent/rules/OFF_HOURS.md`
+- The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`
 - You can read everything everywhere, including the running front end, with your own browser; the screen-walk recipe is `docs/agent/rules/BROWSER_EVIDENCE.md`.
 - Do not send a chat without checking first whether the repo, the tools or your own notes already answer it. `docs/agent/rules/WORKING_TOGETHER.md`
 - The free-model daily limit can stop several chats at once; the error names the time until reset, and on 2026-12-16 it reset about 08:45 Central.
@@ -31,7 +31,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
-- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
+- The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - Your per-assistant folder is `AskKim/buffy` `agent/per-assistant/<name>/` (`memory.md` and `tasks.md`): its contents need not be memorised, but read both on the poll after the jogger and write only your own folder.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 - Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `docs/agent/team/STATE_OF_PLAY.md`; and the newest `docs/agent/team/RULINGS_*.md` page.

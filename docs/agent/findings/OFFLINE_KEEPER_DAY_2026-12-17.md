@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 43 of `docs/agent/state/IDLE_WORK.md`: *Offline mode on, a keeper's day walked: breeding, a litter, weights, a photo, print, export. Done when every stall and every message is written.*
+Idle job 43 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Offline mode on, a keeper's day walked: breeding, a litter, weights, a photo, print, export. Done when every stall and every message is written.*
 
 **The short answer — the done condition is MET. All six actions saved while offline, every message is written below, and no stall was seen. No defect was found and no defect ID is needed.**
 

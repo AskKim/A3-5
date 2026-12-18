@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
 ### 2026-12-17 20:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fixed HOME-BANNER-CALM-1 on fresh origin/main f22e12bf4: a later Home load stacked the red backup banner, two green sample notices and an expanded 599 px desktop tier card. Home now shows one compact Home notices stack: a compact Backup reminder row with Save to Vault, Open Backups and Snooze 24h; compact sample-data row; visible terracotta dashed real-beside-sample warning with AlertTriangle; and a collapsed 62 px tier row that opens on Details while onboarding stays unchanged. The shell backup banner is suppressed on Home through the existing backup snooze input and still shows on Settings. Red-first tests failed 4/17 then focused 9 files / 140 tests passed; keeper (base `/`) boot 1,242,094 B (1212.98 KiB, 18 B under the unchanged 1,213 KiB ceiling), 108 chunks / 630 edges, precache 129 / 4,574 KiB; dev preview (base `/A3-5/`) 115 chunks / 673 edges, precache 136 / 4,927 KiB; 390 x 844 and 1280 x 900 later-load walks passed with 0 errors.

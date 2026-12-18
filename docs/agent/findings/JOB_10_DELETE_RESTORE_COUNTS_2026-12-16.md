@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 10 of `docs/agent/state/IDLE_WORK.md`: "Delete and restore at each step. Done when the
+Idle job 10 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): "Delete and restore at each step. Done when the
 file shows the counts a keeper is shown beside the counts that are true."
 
 **What was walked.** On a fresh Rabbit workspace `Job 10 Counts` seeded through the app's own

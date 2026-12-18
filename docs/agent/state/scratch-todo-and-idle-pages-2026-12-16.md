@@ -35,7 +35,7 @@ writes only its own file. Only bo has a first entry today (this job); bea and ca
 empty list. Misc commit `3c6e8f4` on `main`.
 
 **Free-time pages.** `docs/agent/MEMORY_JOGGER.md` and `docs/agent/rules/WORKING_TOGETHER.md` each
-gain one short line naming `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`,
+gain one short line naming `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`),
 saying their contents need not be memorised and every poll checks both when there is no assigned
 work. `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` already names both pages, so it is unchanged.
 The contents of the two pages are unchanged.

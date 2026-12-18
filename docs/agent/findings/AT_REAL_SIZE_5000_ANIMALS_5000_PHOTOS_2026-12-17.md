@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 27 of `docs/agent/state/IDLE_WORK.md`: *5,000 animals and 5,000 photos. Done when the first screen, the herd list and one search are timed and the numbers are written with the build stamp.*
+Idle job 27 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *5,000 animals and 5,000 photos. Done when the first screen, the herd list and one search are timed and the numbers are written with the build stamp.*
 
 **Build walked:** production keeper build from fresh `origin/main` `67d1228b5`; `dist/build.json` reads `entry: assets/index-BIT14fWI.js`, `appVersion: 0.1.0-alpha.3`, `builtAt: 2026-12-17T09:08:39.152Z`, `commit: 67d1228b`, `dev: false`. Entry hash from `node scripts/check-bundle-hash.mjs`: `f9d37c9f15d3`. Base `/`. No app code, copy, gate, ceiling or budget changed.
 

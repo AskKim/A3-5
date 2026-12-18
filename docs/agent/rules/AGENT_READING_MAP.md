@@ -97,7 +97,7 @@ bundle.
 | Receipts report (non-blocking) | [`RECEIPTS_SKILL.md`](../../RECEIPTS_SKILL.md) (trigger in `AGENTS.md` "Receipts") |
 | Writing a new module: how its code leaves the build when hidden | `src/app/moduleHiderIds.ts` header (route, payload, stub or `MODULE_SHARED_CODE` — `verify:module-hidability` fails an id with none) |
 | A recap: who writes one, when, and where it is kept | [`RECAP.md`](./RECAP.md), shape in `AskKim/buffy` `agent/RECAP_TEMPLATE.md` |
-| No standing order: what an idle agent does | [`IDLE_WORK.md`](../state/IDLE_WORK.md) — Kim's seventy jobs with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
+| No standing order: what an idle agent does | `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` — the job shapes with a done-when each; Tier B first, then Tier A, never Tier C without a recorded decision |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
