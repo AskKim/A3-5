@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:18 CST — bo
+
+- Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
+- Ref: Row F21 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f21-settings-sync-screen-write-port-signal-2026-12-18.md with README rows; claim c855222 released; branch lands through the Merge Train.
+- Do not repeat: No gate, ceiling, budget, prompt, scorecard or deploy file changed; the fetchEvents/fetchAllData read-port text waits are recorded as remaining, not writes.
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.
