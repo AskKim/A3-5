@@ -60,3 +60,21 @@ Rows marked **reached** were shown on screen; rows marked **source-read** were r
 - **Source anchors:** `src/components/settings-sync/CalendarSection.tsx:823-843`; `src/hooks/useWorkspaceStore.ts:388-395`; `src/storage/crashLogger.ts:384-402`; `src/hooks/workspaceStore/useStartupHydration.ts:488`; `src/storage/webSqliteAdapter.ts:688`; `src/domain/upgradeGate.ts:161`; `src/hooks/workspaceStore/useIdleMaintenance.ts:138`; `src/components/AnimalEditorModal.tsx:535,949-963`; `src/components/AnimalPhotoGallery.tsx:265-267,425,437,457`; `src/components/BenchScreen.tsx:462`; `src/components/TasksScreen.tsx:223,259`; `src/components/breeding/PairingLoggerSection.tsx:173-174`; `src/components/SpeciesMigrationModal.tsx:187`; `src/hooks/workspaceStore/useAnimalsCrud.ts:180,530`; `src/components/hub/useHubBackupActions.ts:199,235,261,388-390,469,479,685,770`; `src/components/hub/backupSentences.ts:110-112`; `src/domain/backupArchive.ts:1075-1077`; `src/components/UnifiedBackupVaultPanel.tsx:102,116,130`; `src/components/hub/useHubImportActions.ts:396`; `src/engine/primitives/sanitization.ts:81,87,93`; `src/components/external-importer/useExternalImporterBindings.tsx:90-115`; `src/engine/codecs/archiveAndCsvUtils.ts:443`; `src/components/CalendarImportModal.tsx:524`; `src/components/ColdStoreModal.tsx:111`; `src/hooks/workspaceStore/useTaskCalendarActions.ts:166`; `src/components/settings-sync/useSettingsSyncBindings.tsx:687,694`; `src/components/FactoryResetPanel.tsx:73-105`; `src/components/PrintPreviewModal.tsx:63-90`; `src/utils/webFileActions.ts:340,616`.
 - **Not touched:** app code, tests, `AskKim/Pedigree`, `release.yml`, the live deploy, gates, ceilings, budgets, prompts, the master prompt, the old `2026-12-15` findings pages, and the `docs/agent/state/empty-fails-2026-12-15.md` page.
 - **Next job:** fix the Settings → Calendar Integration empty state (say no open chore has a date, and point to adding a dated chore in Tasks), then take the raw-error rows screen by screen in a separate code job.
+
+## FIX LOG — ERROR-COPY-RAW-DETAIL-1
+
+**Job:** Bea, 2026-12-18 17:44 CST. Fresh `origin/main`, landed through the Merge Train in small batches. Each batch has a red-first test pinning the new words. No layout or behaviour change. No gate, ceiling, budget, prompt or live-repo change. Boot ceilings stay unchanged.
+
+### Batch 1 — rows 1–5 (save banner, background toast, startup recovery, update gate, backup canary)
+
+Red-first: 7 focused tests failed on the old words before the source change; after it, the focused tests and `tsc --noEmit` pass.
+
+| Row | New keeper words |
+| --- | --- |
+| 1 | `Low device memory while trying to <action>. Close other browser tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px.` Generic fallback: `Could not <action>. Your last saved records are unchanged. Try again.` |
+| 2 | Low memory: `Close other tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px, then try again.` Generic toast detail: `The background task stopped before it finished. Open Diagnostics to see the details, or try the action again.` |
+| 3 | Startup: `The local database could not be opened, so the app recovered your records from the last saved copy. Review your recent edits and download a backup, or open Settings -> Developer -> Diagnostics & Support to inspect logs.` Primary database: `The main database could not be read, so the app recovered your records from the last saved copy (<n> animals). Please review recent edits and download a backup.` |
+| 4 | `This release was withdrawn by the app's publisher, so it cannot update itself. Export a verified JSON backup before installing a clean build.` |
+| 5 | `The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.` The heading stays `Backup Canary Integrity Warning` because it sits in boot-locked `src/App.tsx`, which was not edited. |
+
+Code commit: `0166eedbc`. Merge sha: recorded after landing.
