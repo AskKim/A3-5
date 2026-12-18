@@ -28,6 +28,26 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
 - Do not repeat: Source page untouched; nothing waits on Kim.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
+
+- Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-syncexportbuilders-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncExportBuilders.ts --coverage.reportOnFailure=true; branch freebuff/backlog-syncExportBuilders lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim or other row touched.
+- Chat: freebuff/backlog-syncExportBuilders
+### 2026-12-18 10:04 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
+
+- Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.
+- Ref: Coverage-sweep backlog item src/components/herd/HerdOverlays.tsx; no source change and no sweep workorder row or claim changed. Shared docs stay fresh against newest origin/main and land through the Merge Train.
+- Do not repeat: Nothing waits on another chat; no production change.
+- Chat: freebuff/0b99716e4489569bcf8063af
+
+### 2026-12-18 09:55 CST — chats (chat: backlog backupArchive)
+
+- Did: Covered the remaining reachable arms of src/domain/backupArchive.ts with new src/domain/__tests__/backupArchiveArms.test.ts (16 tests, module never mocked): unknown/blank MIME extensions, folder fallbacks and collisions, photo ordering, legacy snapshots without animalPhotos, skipped photos in complete READMEs, surrogate-safe CSV slicing, oversized manifest chunking, zip entry-name refusal, blank fileName parsing, manifest row fallbacks, oversized photo skip, JSON entry search and merge metadata/updatedAt/tie-break fallbacks. Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupArchive.ts --coverage.reporter=text --coverage.reporter=json --coverage.reporter=json-summary --coverage.reportOnFailure=true: statements 95.38 (413/433) to 97.92 (424/433), branches 82.75 (288/348) to 96.55 (336/348), functions 100.00 (43/43) both ways, lines 96.00 (385/401) to 98.25 (394/401). Recorded unreachable arms in docs/agent/rules/COVERAGE.md: 149, 470-471, 642-645, 762/765/771-772/781-782, 906-907, 1066-1067 and 1142-1143; removed the now-covered collision-loop row.
+- Ref: Coverage backlog item src/domain/backupArchive.ts; no source change, no sweep workorder row or claim changed.
+- Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
+- Chat: backlog backupArchive
+
 ### 2026-12-18 09:51 CST — chats (chat: backlog syncAndExports)
 
 - Did: Closed backlog file src/domain/syncAndExports.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/syncAndExportsBacklog.test.ts (8 tests, tests only, no source change, module never mocked): photo merge blob preservation and empty timestamps, sparse snapshot merges, matched-import extras, filename defaults and reasons, missing species/name sorting, missing collection counts and payloads, both chunk-yield boundaries, sample stripping across every collection, and sparse/linked species exports; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true (248 files, 2371 tests before; 249 files, 2379 after), statements 91.21 (301/330) to 100.00 (330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68), lines 93.47 (272/291) to 100.00 (291/291); three branch arms (191, 829, 846) recorded in docs/agent/rules/COVERAGE.md.
@@ -41,6 +61,7 @@ marker, newest first.
 - Ref: State page docs/agent/state/coverage-backlog-animalphotogallery-2026-12-18.md; README rows added; no work-order row or other row marked; branch freebuff/animal-photo-gallery-coverage lands through the Merge Train.
 - Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
 - Chat: backlog AnimalPhotoGallery
+
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
@@ -55,26 +76,26 @@ marker, newest first.
 - Do not repeat: Branch freebuff/print-preview-coverage lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
 - Chat: backlog PrintPreviewModal
 
-### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
-
-- Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
-- Ref: Lands through the Merge Train; work-order [DONE] backlog line added, COVERAGE.md closed note added, README rows added.
-- Do not repeat: Nothing; main tip recorded after landing.
-- Chat: backlog sqliteRowMappers
-
-
 ### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
 
 - Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
 - Ref: Marked the sqliteRowWriters backlog line [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; added docs/agent/state/coverage-backlog-sqliterowwriters-2026-12-18.md and both docs README rows; pair recorded.
 - Do not repeat: Branch freebuff/backlog-sqliterowwriters lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
 - Chat: backlog sqliteRowWriters
+
 ### 2026-12-18 08:43 CST — chats (chat: sweep M8 A3)
 
 - Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
 - Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config merged onto fresh origin/main e1518a1c7 with both sides of the four shared docs files kept; queue through the Merge Train.
 - Do not repeat: Landing waits on the Merge Train; no other chat needs to act.
 - Chat: sweep M8 A3
+
+### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
+
+- Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
+- Ref: Lands through the Merge Train; work-order [DONE] backlog line added, COVERAGE.md closed note added, README rows added.
+- Do not repeat: Nothing; main tip recorded after landing.
+- Chat: backlog sqliteRowMappers
 
 ### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
 
@@ -97,24 +118,19 @@ marker, newest first.
 - Do not repeat: Nothing; the row's no-selection shape does not exist in this module and no arm stays dark.
 - Chat: sweep M8 A4
 
-### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
-
-- Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
-- Ref: Row M8 A1 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m8-a1-2026-12-18.md and README rows added; COVERAGE.md closed note only, no dark arms; branch freebuff/m8-a1-wiring-refusals lands through the Merge Train.
-- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
-- Chat: sweep M8 A1
 ### 2026-12-18 07:46 CST — chats (chat: sweep M8 A2)
 
 - Did: Closed row M8 A2 of workorder-coverage-repo-sweep-3 on src/app/ports/incomingFile.tsx with new src/app/__tests__/incomingFilePortArms.test.tsx (8 tests, tests only, no source change): empty chosen file and empty shared-inbox entry, native payload over the guard, rejecting shared-inbox reader, two-file sort, launchQueue with no files, service-worker share-intake observer, web readBytes; measured statements 93.19 (137/147) to 97.95 (144/147), branches 87.83 (65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69 (127/130); three dark statements and four branch arms recorded in docs/agent/rules/COVERAGE.md; state page docs/agent/state/coverage-sweep-3-m8-a2-2026-12-18.md; row marked [DONE].
 - Ref: Land freebuff/m8-a2-incoming-file through the Merge Train.
 - Do not repeat: Nothing; private helpers useIncomingFilePort and IncomingFilePortProvider stay unreachable without a production change.
 - Chat: sweep M8 A2
-### 2026-12-18 07:08 CST — chats (chat: M7 X1 chunkBudgetDevPreview)
 
-- Did: M7 X1 of workorder-coverage-repo-sweep-3 (scripts/lib/chunk-budget-dev-preview.ts), tests only for the module: new scripts/lib/__tests__/chunkBudgetDevPreview.test.ts (14 tests, real module) proves the preview budget against a tree-shaped fixture with a devPreview branch and the same tree with no dev preview, all writer refusals and the keeper/dev caps split. Measured with npm run coverage:scripts (same shard command plus --coverage.reportOnFailure=true because of the unrelated alpha3ModularWiring.test.ts failure; 249 files, 2,377 tests before; 250 files, 2,391 after): statements 0.00 (0/51) to 98.03 (50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00 (0/48) to 97.91 (47/48); three unreachable arms (71, 170/171) recorded in docs/agent/rules/COVERAGE.md. The row's quoted 47 statements and no-test-imports wording were stale: a src app suite imported it but sat outside the scripts shard, and this is the second scripts/lib suite after X2 landed the first.
-- Ref: Row M7 X1 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x1-2026-12-18.md and README rows added; branch freebuff/de68010748c9f0e14ba315c8.
-- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
-- Chat: M7 X1 chunkBudgetDevPreview
+### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
+
+- Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
+- Ref: Row M8 A1 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m8-a1-2026-12-18.md and README rows added; COVERAGE.md closed note only, no dark arms; branch freebuff/m8-a1-wiring-refusals lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: sweep M8 A1
 
 ### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
 
@@ -130,12 +146,12 @@ marker, newest first.
 - Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
 - Chat: c07a0e2
 
-### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
+### 2026-12-18 07:08 CST — chats (chat: M7 X1 chunkBudgetDevPreview)
 
-- Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
-- Ref: Row M6 F5 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f5-2026-12-18.md; README rows updated; no dark arm remains and COVERAGE.md has the closed note only; branch freebuff/3c3f76b0cee8a8d0a842539e lands through the Merge Train.
-- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
-- Chat: freebuff/3c3f76b0cee8a8d0a842539e
+- Did: M7 X1 of workorder-coverage-repo-sweep-3 (scripts/lib/chunk-budget-dev-preview.ts), tests only for the module: new scripts/lib/__tests__/chunkBudgetDevPreview.test.ts (14 tests, real module) proves the preview budget against a tree-shaped fixture with a devPreview branch and the same tree with no dev preview, all writer refusals and the keeper/dev caps split. Measured with npm run coverage:scripts (same shard command plus --coverage.reportOnFailure=true because of the unrelated alpha3ModularWiring.test.ts failure; 249 files, 2,377 tests before; 250 files, 2,391 after): statements 0.00 (0/51) to 98.03 (50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00 (0/48) to 97.91 (47/48); three unreachable arms (71, 170/171) recorded in docs/agent/rules/COVERAGE.md. The row's quoted 47 statements and no-test-imports wording were stale: a src app suite imported it but sat outside the scripts shard, and this is the second scripts/lib suite after X2 landed the first.
+- Ref: Row M7 X1 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x1-2026-12-18.md and README rows added; branch freebuff/de68010748c9f0e14ba315c8.
+- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
+- Chat: M7 X1 chunkBudgetDevPreview
 
 ### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
 
@@ -144,12 +160,13 @@ marker, newest first.
 - Do not repeat: Other M7 chats also touch vitest.config.ts/package.json; keep both sides if the train quarantines.
 - Chat: cda7ea53
 
-### 2026-12-18 06:15 CST — chats (chat: freebuff/03cd13cbd29fe4507e133a2d)
+### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
 
-- Did: Row M6 F4 of workorder-coverage-repo-sweep-3: extended src/features/backup-vault/__tests__/portableVaultCaps.test.ts from 6 to 13 tests (tests only, no source change, module never mocked) to prove a compressed archive without vault-backup.json, an envelope for newer format engine-portable-vault-v2, the pre-parsed object path, non-object envelopes, expected app-format tag match/mismatch, uncompressed export and the feature module lifecycle. Measured with npx vitest run src/features/backup-vault --coverage --coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true (1 file, 6 tests before; 1 file, 13 after): statements 76.92 (40/52) to 100.00 (52/52), branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47 (39/51) to 100.00 (51/51); no dark arms, no unreachable notes added.
-- Ref: Row M6 F4 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f4-2026-12-18.md and both README rows added; branch freebuff/03cd13cbd29fe4507e133a2d lands through the Merge Train.
-- Do not repeat: No source file changed; no fake tests; no AskKim/Pedigree push and no live deploy.
-- Chat: freebuff/03cd13cbd29fe4507e133a2d
+- Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
+- Ref: Row M6 F5 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f5-2026-12-18.md; README rows updated; no dark arm remains and COVERAGE.md has the closed note only; branch freebuff/3c3f76b0cee8a8d0a842539e lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/3c3f76b0cee8a8d0a842539e
+
 ### 2026-12-18 06:24 CST — chats (chat: m6-f3 680bd1f2)
 
 - Did: Did M6 F3 of workorder-coverage-repo-sweep-3 (src/features/reminders/reminderSchedule.ts), tests only, no source change: extended the existing reminderSchedule.test.ts from 17 to 25 tests for due-exactly-now, empty-list rebuild, stale snooze and invalid milestone anchor targets, and the reachable dark arms; measured with npx vitest run src/features/reminders --coverage --coverage.include=src/features/reminders/reminderSchedule.ts, statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109), functions 100.00 (11/11), lines 98.88 to 100.00.
@@ -157,12 +174,20 @@ marker, newest first.
 - Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
 - Chat: m6-f3 680bd1f2
 
+### 2026-12-18 06:15 CST — chats (chat: freebuff/03cd13cbd29fe4507e133a2d)
+
+- Did: Row M6 F4 of workorder-coverage-repo-sweep-3: extended src/features/backup-vault/__tests__/portableVaultCaps.test.ts from 6 to 13 tests (tests only, no source change, module never mocked) to prove a compressed archive without vault-backup.json, an envelope for newer format engine-portable-vault-v2, the pre-parsed object path, non-object envelopes, expected app-format tag match/mismatch, uncompressed export and the feature module lifecycle. Measured with npx vitest run src/features/backup-vault --coverage --coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true (1 file, 6 tests before; 1 file, 13 after): statements 76.92 (40/52) to 100.00 (52/52), branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47 (39/51) to 100.00 (51/51); no dark arms, no unreachable notes added.
+- Ref: Row M6 F4 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f4-2026-12-18.md and both README rows added; branch freebuff/03cd13cbd29fe4507e133a2d lands through the Merge Train.
+- Do not repeat: No source file changed; no fake tests; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/03cd13cbd29fe4507e133a2d
+
 ### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
 
 - Did: Row M6 F2 of workorder-coverage-repo-sweep-3: new src/features/csv-importer/__tests__/csvImporterArms.test.ts (22 tests, tests only, no source change) covers a duplicate header column, a row shorter than its header, an import where every row fails validation, plus column overrides, every field type, validation, unmapped columns, runCsvImport save outcomes and the feature module lifecycle. Measured with npx vitest run src/features/csv-importer --coverage --coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true (2 files, 17 tests before; 3 files, 39 after): statements 59.15 (84/142) to 99.29 (141/142), branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55 (81/136) to 100.00 (136/136); two dark arms stay (222, 227) with reasons in docs/agent/rules/COVERAGE.md.
 - Ref: Row M6 F2 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f2-2026-12-18.md and README rows added; branch freebuff/m6-f2 lands through the Merge Train.
 - Do not repeat: No source file changed; no fake test for 222 or 227; no AskKim/Pedigree push and no live deploy.
 - Chat: freebuff/m6-f2
+
 ### 2026-12-18 05:52 CST — chats (chat: freebuff-m6-f1)
 
 - Did: Row M6 F1 of workorder-coverage-repo-sweep-3 on branch freebuff/01fee9670d4a675cf3aff3a5: new src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts (6 tests, tests only, no source change) covers every zone side, repeated-key skip, regex fallbacks and empty captures, normalizer, module lifecycle, empty text layer and an 800-token stream with and without confidence; focused command before 0.00/0.00/0.00/0.00 because the folder had no test (residuals suite alone 90.24/64.71/100/95.83), after statements 98.78 (81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72); one statement (60) and two branch arms (60, 167) stay dark and are recorded in docs/agent/rules/COVERAGE.md.
@@ -176,6 +201,7 @@ marker, newest first.
 - Ref: Row M5 E6 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e6-2026-12-18.md and README rows added; COVERAGE.md notes no dark arms; branch freebuff/db62d0a873dd15155a680c55 lands through the Merge Train.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/db62d0a873dd15155a680c55
+
 ### 2026-12-18 05:25 CST — chats (chat: freebuff-m5-e5)
 
 - Did: row M5 E5 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts (8 tests, tests only) covers an absent bridge, a bridge whose capabilities report no native bridge, refused writes and deletes with and without a host error, bad read/list shapes and every reachable dark arm of src/engine/storage/nativeBridgeStorageAdapter.ts. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true (16 files, 300 tests to 17 files, 308 tests): statements 73.41 (58/79) to 100.00 (79/79), branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12 (53/63) to 100.00 (63/63); no dark arms remain.
@@ -183,25 +209,26 @@ marker, newest first.
 - Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy.
 - Chat: freebuff-m5-e5
 
-### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
-
-- Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).
-- Ref: Row M5 E2 of workorder-coverage-repo-sweep-3 marked [DONE] with the pair; state page docs/agent/state/m5-e2-browser-storage-adapters-2026-12-18.md and README rows added; branch freebuff/0e1844bd3d7e858431893ace lands through the Merge Train.
-- Do not repeat: Land through the Merge Train; no source file changed; no fake test for 325 or 568.
-- Chat: freebuff/0e1844bd3d7e858431893ace
-
 ### 2026-12-18 05:11 CST — chats (chat: freebuff-m5-e4)
 
 - Did: row M5 E4 of workorder-coverage-repo-sweep-3: the file has no start/stop functions, so the row was wrong-shaped; new src/engine/__tests__/lifecycleCoordinatorArms.test.ts (11 tests, tests only) covers the real dark arms of src/engine/storage/lifecycleCoordinator.ts — visibility and pause probes, checkpoint before and after yield, paused-job subscribers and resume, release failures on hidden/pagehide, the foreground-transfer lease defer path and minor-job auto-resume; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true (15 files, 279 tests before; 16 files, 290 after): statements 55.00 (55/100) to 100.00 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27), lines 55.55 (55/99) to 100.00 (99/99); no dark arm.
 - Ref: Row M5 E4 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e4-2026-12-18.md and README rows added; COVERAGE.md notes the row closed with no dark arms; branch freebuff/f89fd43af8420abe2fac4a2a lands through the Merge Train.
 - Do not repeat: Nothing waits.
 - Chat: freebuff-m5-e4
+
 ### 2026-12-18 05:04 CST — chats (chat: freebuff/763dfdbab3a60b77b65bcdc3)
 
 - Did: Closed M5 E3 of workorder-coverage-repo-sweep-3: extended deviceCapabilityProfile.test.ts from 272 to 279 tests (tests only, no source change) for the real identity and surface-resolution arms and the capability object of all 14 surfaces; measured 88.5/79.77/85/97.35 to 99.5/98.47/95/99.33; one statement and four branch arms stay dark with reasons in COVERAGE.md.
 - Ref: Row M5 E3 marked [DONE]; state page coverage-sweep-3-m5-e3-2026-12-18.md; branch freebuff/763dfdbab3a60b77b65bcdc3 lands through the Merge Train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff/763dfdbab3a60b77b65bcdc3
+
+### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
+
+- Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).
+- Ref: Row M5 E2 of workorder-coverage-repo-sweep-3 marked [DONE] with the pair; state page docs/agent/state/m5-e2-browser-storage-adapters-2026-12-18.md and README rows added; branch freebuff/0e1844bd3d7e858431893ace lands through the Merge Train.
+- Do not repeat: Land through the Merge Train; no source file changed; no fake test for 325 or 568.
+- Chat: freebuff/0e1844bd3d7e858431893ace
 
 ### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
 
@@ -231,18 +258,19 @@ marker, newest first.
 - Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
 - Chat: 99d5452aefd16705b21b590e
 
-### 2026-12-18 04:22 CST — chats (chat: c3435f5)
-
-- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
-- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
-- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
-- Chat: c3435f5
 ### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
 
 - Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
 - Ref: Row M4 C5 marked [DONE]; state page docs/agent/state/m4-c5-hub-imports-panel-2026-12-18.md and docs/README row added; branch freebuff/f55a4a8a3a2087e1786f3ffb.
 - Do not repeat: No source change; no waits except Merge Train landing.
 - Chat: cf55a4a
+
+### 2026-12-18 04:22 CST — chats (chat: c3435f5)
+
+- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
+- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
+- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
+- Chat: c3435f5
 
 ### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
 
@@ -286,18 +314,19 @@ marker, newest first.
 - Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands this queue branch then state page records landing sha; nothing waits on Kim.
 - Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
 
-### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
-
-- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
-- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
-- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
-- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 ### 2026-12-17 22:34 CST — chats (chat: a59808 scanner-pretag)
 
 - Did: Completed SCANNER-PRETAG-1: fixed OAuth callback crosstalk, Windows print stage cleanup and print-page sanitizer, Tauri storage key colon encoding, installer repo slug identity, and pinned official Microsoft WebView2 runtime URL with SHA-256 check; staged scanner work orders; added findings/state pages and phone rows
 - Ref: claim: workorder-scanner-pretag rows 1-5
 - Do not repeat: SCANNER-POSTTAG-1 waits for the V3 tag and Kim's word; real Android/Windows device checks are Kim's
 - Chat: a59808 scanner-pretag
+
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
@@ -320,19 +349,19 @@ marker, newest first.
 - Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
 - Chat: c76ea3e
 
-### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
-
-- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
-- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
-- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
-- Chat: freebuff/aa14facc93f6a6991558a2dd
-
 ### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
 
 - Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
 - Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
 - Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
 - Chat: freebuff/05cc64a062055c9d46cf578c
+
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
 
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 
@@ -362,6 +391,13 @@ marker, newest first.
 - Do not repeat: waits Kim on boot bundle room for update-check and Google Calendar fixes and outbox drain
 - Chat: c20579c
 
+### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
+
+- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
+- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s6b-local-sync-internals
+
 ### 2026-12-17 16:40 CST — chats (chat: c20579c)
 
 - Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
@@ -376,26 +412,19 @@ marker, newest first.
 - Do not repeat: No store-held herd rows exist in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/c77667a905c6825311be4cb5
 
-### 2026-12-17 16:16 CST — chats (chat: c20579c)
-
-- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
-- Ref: claim workorder-network-gain-loss-1 released
-- Do not repeat: waits Kim on outbox drain decision
-- Chat: c20579c
-### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
-
-- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
-- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
-- Do not repeat: No open dependency; claim released after landing.
-- Chat: s6b-local-sync-internals
-
-
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 
 - Did: F16 of workorder-test-signals-and-fixtures on branch freebuff/d90720590e71158de8cd8be9 from fresh origin/main 9504fef8c: HealthReferencePanel keeps no store and writes no row; its save ports (saveVetDocsLocationNote, markVetDocsBackedUpNow, snoozeVetDocsBackupReminder, setVetDocsReminderIntervalDays and the four add/remove wiki-source ports) are synchronous app-layer calls already asserted by call, and the async folder/PDF ports (connectVetDocsFolder, reauthorizeVetDocsFolder, refreshVetDocsFolderScan, disconnectVetDocsFolder, readVetPdfFromHandle, downloadBlobDirect) drive status, scan, preview and download state; the five folder/PDF tests now wait on each port's recorded call and settled promise (resolved, or rejected for picker failure and refused re-authorization) before reading the rendered status, scan count, alert or preview header (test commit 44c009b0f); removing those port calls failed all 5 at the port wait with assertion errors, not timeouts, the 14 unchanged passed, restored passed 19 of 19 in 1006 ms with the default 1 s timeout and none raised.
 - Ref: Row F16 marked [DONE] and rewritten to the real signal; claim cd90720 released; branch freebuff/d90720590e71158de8cd8be9 lands through the Merge Train.
 - Do not repeat: No store or row write exists on HealthReferencePanel; the failed folder status check remains a text wait on the getVetDocsFolderStatus read; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: cd90720
+
+### 2026-12-17 16:16 CST — chats (chat: c20579c)
+
+- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
+- Ref: claim workorder-network-gain-loss-1 released
+- Do not repeat: waits Kim on outbox drain decision
+- Chat: c20579c
 
 ### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
 
@@ -404,12 +433,6 @@ marker, newest first.
 - Do not repeat: No store or row write exists on FeedLedgerScreen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/5e9992bdff622fe9f28e47f1
 
-### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
-
-- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
-- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
-- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: freebuff/2bd22e7b322886b7836ac6ed
 ### 2026-12-17 15:58 CST — chats (chat: cf601bd)
 
 - Did: F14 of workorder-test-signals-and-fixtures on branch wo/f14-external-importer-parse-signal from fresh origin/main e18cb4ad2: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed) (or previewParseError on rejection). The five parse tests in externalImporterPanel.render.test.tsx now wait on the parse port's recorded call and its settled preview promise (waitForParseSettled, or waitForParseFailed for the rejection) before reading the rendered counts, merge button or alert, keeping every screen assertion (test commit 220ab92a9). Removing the port call failed all five at the parse-port wait with assertion errors (expected 0 to be greater than 0), not timeouts, the two tests that do not parse passed, and restored passed 7 of 7 in 1.69 s with the default 1 s timeout and none raised.
@@ -423,12 +446,6 @@ marker, newest first.
 - Ref: Row S5b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s5b-crash-log-store-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable row updated for 712-713 and 717.
 - Do not repeat: No open dependency; claim released after landing.
 - Chat: s5b-crash-log-internals
-### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
-
-- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
-- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
-- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
 
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
@@ -437,18 +454,40 @@ marker, newest first.
 - Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: c097d89
 
-### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
+### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
 
-- Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
-- Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
-- Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
-- Chat: freebuff/7e43a1d280d93ef8ca57a409
+- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
+- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
+- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/2bd22e7b322886b7836ac6ed
+
+### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
+
+- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
+- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
+
 ### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
 
 - Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
 - Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
 - Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
 - Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
+### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
+
+- Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
+- Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
+- Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
+- Chat: freebuff/7e43a1d280d93ef8ca57a409
+
+### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
+
+- Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
+- Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s4b-sqlite-idb-dumps
 
 ### 2026-12-17 14:50 CST — chats (chat: freebuff/8f304e48099e7fbd027afa81)
 
@@ -457,12 +496,6 @@ marker, newest first.
 - Do not repeat: No store-row write exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/8f304e48099e7fbd027afa81
 
-### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
-
-- Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
-- Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
-- Do not repeat: No open dependency; claim released after landing.
-- Chat: s4b-sqlite-idb-dumps
 ### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
 
 - Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
@@ -476,6 +509,7 @@ marker, newest first.
 - Ref: Row F8 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f8-crash-boundary-state-signal-2026-12-17.md with README rows; claim c9b5a18 released; branch lands through the Merge Train.
 - Do not repeat: No lazy import or rejected import exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/9b5a18a5b681d1a060568975
+
 ### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
 
 - Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
@@ -503,6 +537,7 @@ marker, newest first.
 - Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
 - Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
 - Chat: freebuff/2f11badf946d94193863bbd0
+
 ### 2026-12-17 13:00 CST — chats (chat: freebuff/2c077bf441dd8aea6ef6f005)
 
 - Did: Added one hard owner decision row decision-offline-outbox-drain-or-stop to src/domain/humanAttentionRegister.ts (Decisions section): in the keeper build the outbox is a local change log with no reachable drain transport, so queued offline operations stay in IndexedDB after the network returns and the switch is turned off; the row asks whether the keeper gets a reachable way to drain or clear the offline outbox or the app stops queueing when no transport exists; defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 recorded and no code changed; added state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md and its README rows.
@@ -558,6 +593,21 @@ marker, newest first.
 - Ref: State page docs/agent/state/variety-list-keyboard-jump-2026-12-17.md; tests in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx and src/components/__tests__/breedPickerArms.render.test.tsx; landing through the Merge Train on branch freebuff/99dfd7820c1548c9b986bd95.
 - Do not repeat: Do not treat Variety/Color as a native datalist again; no gate, ceiling, budget, prompt or useKeyboardInset change was made.
 - Chat: freebuff/99dfd7820c1548c9b986bd95
+
+### 2026-12-17 11:41 CST — chats (chat: freebuff/47851e0fa6352372bc4bdf1a)
+
+- Did: Additional cloud-browser walk of idle job 48 network-back-after-queue on fresh origin/main cff50d4ea with production keeper build assets/index-DTwc90wU.js (378,402 B, commit cff50d4e, base /, dev false, precache 128 entries / 4407.78 KiB) at 1024 × 693 with in-page offline emulation; seeded sample Rabbit (My Workspace: 293 animals, 327 records, 3 breedings, 7 tasks, 1 photo, DB 520,192 B, sync_outbox 0 ops), queued 16 outbox ops across 8 offline items (Job48 Queue Rabbit to Job48 Queue Edited/Q48-ADD with Job48 offline weight; breeding plus 6 cascaded chores; Job48 offline chore; Job48 Queue Farm; Google Calendar mode + auto-add settings; Job48 calendar probe), toggled Manual Offline Mode on and off, then restored network: nothing arrived, was written or was shown twice, all 16 ops stayed in IndexedDB sync_outbox with 0 sync requests before the deliberate online reload (server log 248 to 254 normal page-load lines), and post-reload screens each showed the saved items once; recorded defects QUEUE-STUCK-1 to QUEUE-STUCK-8 (8 queued items did not drain), QUEUE-STALE-1 (Development shows Outbox: 0 / 0 ops · 0 conflicts · 0 events with 16 queued ops until Reload Sync Outbox State shows Outbox: 16 / 16 ops), QUEUE-STALE-2 (Manual App Offline Mode active — network actions held locally. stays under Status: Online & Reachable after disabling until full reload) and QUEUE-UI-3 (Open Sync & Delta Channel UI opens Import / Export Hub with no Sync section); no code fixed.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; state docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md; complementary to the earlier headless walk docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 proof extended; docs/README.md and docs/agent/README.md rows; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or verify thresholds changed.
+- Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
+- Chat: freebuff/47851e0fa6352372bc4bdf1a
+
+### 2026-12-17 11:39 CST — chats (chat: cf255d5)
+
+- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
+- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf255d5
+
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
 - Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
@@ -655,6 +705,7 @@ marker, newest first.
 - Ref: State page docs/agent/state/per-assistant-memory-tasks-2026-12-17.md and README rows; let the Merge Train land it
 - Do not repeat: No bea or casey file written; dated state and findings pages, wire and ask entries untouched
 - Chat: docs/per-assistant-files-2026-12-17
+
 ### 2026-12-17 09:04 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 45 on fresh origin/main 5e4bc4da2, production keeper build assets/index-AxVyO8SZ.js (builtAt 2026-12-17T14:29:09.202Z, commit 5e4bc4da, dev false, base /, entry sha256 6856677d961a63b53e6d0f93387f32535b98e3970d65bd411a7f1ef386716afc, 378,402 B, precache 128 entries / 4407.78 KiB): Manual Offline Mode ON in Settings → Developer → Runtime & Sync (Status: Manual App Offline Mode; Manual App Offline Mode active — network actions held locally.; header pill Manual Offline — work saved here; localStorage pedigree_manual_offline_v1 true; navigator.onLine true); walked 24 action phases plus 4 s idle with server and browser request logs: after switch-on only reload at /settings/ made 3 server requests (GET /settings/, GET /build.json, GET /sw.js) and fresh new-tab initial load at / made 2 (GET /build.json, GET /sw.js), 5 post-switch server hits total; focus 5,600 ms, manual Check Release Manifest Now (Skipped update check because device is offline.), every keeper screen (Dashboard, Herd, Bench, Breeding, Pedigree, Memo, Tasks, Import/Export Hub, Settings, Development), animal save, breeding save, weight save, photo add, formal pedigree preview + Print, task save, Herd Records CSV export, full JSON backup, own-roster CSV import + merge, Settings workspace-name save and idle made 0 server requests; 157 non-baseline browser-visible events all same-origin, 0 external, 0 failed; done condition MET; 3 defects named with request and not fixed: OFFLINE-NAV-ORIGIN-FIRST-1 (GET /settings/ on reload; src/sw.ts respondToNavigation network-first), OFFLINE-BUILD-MANIFEST-1 (GET /build.json on every page load; detectStaleShell() route check and SW network-only /build.json route), OFFLINE-SW-SELF-UPDATE-1 (GET /sw.js on every page load; unguarded registerSW worker registration/self-update); switch is intended to stop the app's own update checks/guarded actions, not all network (its note names page opens and service-worker self-update; browser stays online; use airplane mode for total cutoff), and no request is accepted as background; headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43167, shared Ubuntu 24.04.5 host yoh4qov0c9; limits: headless desktop only, not phone/PWA/airplane mode, focus script-dispatched, Startup Recovery Guard keys cleared, other-screen reloads/first scan/first SW install/background timers/external links/cloud sync not tested, native print not verified, console/page errors not collected; wrote docs/agent/findings/OFFLINE_SWITCH_NETWORK_REQUESTS_2026-12-17.md, docs rows, IDLE_WORK job 45; no app code or copy changed; scratch removed.
@@ -689,30 +740,41 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md and state page docs/agent/state/offline-switch-network-log-2026-12-17.md added with README rows in both indexes; done condition MET with each remaining outbound request named as a defect; audit:docs -- --check, verify:agent-doc-links, verify:gates and verify:wire-index pass; land through the Merge Train.
 - Do not repeat: No code defect fixed here; next job revealed is gating detectStaleShell()'s /build.json fetch (OFFLINE-NET-2) and deciding whether the SW navigation fetch (OFFLINE-NET-1) should respect the switch; job 48 remains open.
 - Chat: freebuff/350667a980d29f0d60f58ba7
+
 ### 2026-12-17 08:37 CST — chats (chat: freebuff/aa1c7a9b8bf3de206f60d6ad)
 
 - Did: Renamed live mentions of the public bridge repo to AskKim/staging in the live rules, team pages, tidy plan, owner-register summary/action and README index rows, keeping the staging/<job>/, todo/ and logs/ layout unchanged; left 92 historical mentions in dated findings/state pages, LANDED.md, wire/ask entries, the plan's dated verified line and one register evidence quote; added state page docs/agent/state/staging-repo-rename-2026-12-17.md and README rows; no script or workflow built a URL or checked a path with the old name.
 - Ref: Branch docs/staging-repo-rename-2026-12-17 from fresh origin/main d45f86992; state page docs/agent/state/staging-repo-rename-2026-12-17.md; checks audit:docs -- --check, verify:agent-doc-links, verify:gates, verify:landing-tree, verify:wire and verify:wire-index pass; land through the Merge Train.
 - Do not repeat: Nothing from Kim; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file changed; no A3-5 folder renamed.
 - Chat: freebuff/aa1c7a9b8bf3de206f60d6ad
+
 ### 2026-12-17 08:27 CST — chats (chat: freebuff/123d9b9df1b1caf84ecd14ac)
 
 - Did: Idle job 47 offline cold boot on fresh origin/main 948116b8c, production keeper build assets/index-BQ0MpXhC.js (builtAt 2026-12-17T14:13:58.592Z, commit 948116b8, dev false, base /, entry sha256 b16a5638444bd3f3eddab032e99c540e57f78215c14f2f6b1250fad66aadfd, 378,402 B, precache 128 entries / 4407.78 KiB) in the Cloud browser (Chrome 158 UA on Windows) at 390 × 844, 1024 × 633 and 1280 × 900: loaded once online with sample Rabbit (My Workspace: 293 sample animals, 327 records, DB 520,192 B), service worker sw.js active controlling with 128 precache entries, cut network with context.setOffline(true) (cross-origin probe Failed to fetch; same-origin / 200, 20,186 B from SW; navigator.onLine stayed true in cloud browser), force-closed tab and reopened same context/storage offline: Home My Workspace — All Species fully rendered in 757 ms at 390 × 844 (867 ms at 1280 × 900), 0 page errors, only background version.json / status.json / build.json probes failed in console; walked Herd -> Add Rabbit -> Keep both -> Add Rabbit Record: Job47 Cold Boot Rabbit (CB-47, Doe) saved offline, toast Job47 Cold Boot Rabbit (CB-47) saved., Active 11 -> 12, repeat at 390 × 844 Job47 Phone Width Rabbit (CB-47P) Active 12 -> 13; opened Formal Pedigree (.HTM / PDF) — Job47 Cold Boot Rabbit preview in 1,529 ms (5-generation certificate, iframe 14,529 chars) and Save PDF gave pedigree-CB-47.pdf in 1,364 ms, Pet Birth Certificate — Job47 Cold Boot Rabbit in 992 ms and Save PDF gave birth-certificate-job47-cold-boot-rabbit.pdf in 1,336 ms, 390 × 844 preview 1,022 ms and pedigree-CB-47P.pdf 805 ms while Print left dialogs open with no notice in headless; second cold boot at 1280 × 900 opened Home in 867 ms and Herd showed Active (12), Viewing 1–8 of 8, Job47 Cold Boot Rabbit persisted; done condition MET, no defect found; limits: Cloud browser not phone/PWA/real airplane mode, preview_playwright viewport reset to 1024 × 633 between calls, cloud download bytes unreadable, native print dialog not observable; wrote docs/agent/findings/OFFLINE_COLD_BOOT_2026-12-17.md, docs/agent/state/offline-cold-boot-2026-12-17.md, README rows in docs/README.md and docs/agent/README.md, IDLE_WORK job 47; no app code or copy changed; scratch removed.
 - Ref: Land docs/offline-cold-boot-2026-12-17 through the Merge Train on fresh origin/main 948116b8c; docs, wire and gates green.
 - Do not repeat: Job 47 done, job 48 remains open; no defect fix needed. Job 43 covers warm Manual Offline Mode day and job 46 covers mid-save cuts; this walk covers offline cold boot only.
 - Chat: freebuff/123d9b9df1b1caf84ecd14ac
-### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
 
-- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
-- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
-- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
-- Chat: c9c9dc5
+### 2026-12-17 08:19 CST — chats (chat: freebuff/2ab481ff8f0434db76d5b37f)
+
+- Did: Idle job 46 on fresh origin/main 1cb4d3ae4, production keeper build assets/index-CCtklXdY.js (builtAt 2026-12-17T14:01:57.661Z, commit 1cb4d3ae, dev false, base /, entry 378,402 B, sha256 3e6377def2d2c3850045eb0c043715b201063f25c6b2f3cea01fe30f4a43016a, precache 128 entries / 4407.78 KiB): seeded sample Rabbit (My Workspace: 293 animals, 3 breedings, 8 care logs, 1 photo, 7 tasks, DB 520,192 B, schema 18) and cut the network during each save at 1280 x 900 for add rabbit (Job46 Airplane Add / J46-ADD -> Job46 Airplane Edited), weight (7.25 lb Job46 airplane weight -> Weight Check logged., care_logs 8 -> 9), breeding (Job46 airplane breeding -> Logged Copper Creek Firestorm x Cinnamon Hollow Ember and cascaded 6 chores.; breedings 3 -> 4, tasks 7 -> 13), litter (2 live / 1 stillborn Job46 airplane litter -> Litter updated & 2 kit records created.; animals 294 -> 296), chore (Job46 airplane chore -> Chore saved.; 11 open · 2 done -> 12 open · 2 done; tasks 13 -> 14), settings Farm / Rabbitry Name blur (Job46 Airplane Farm -> Preferences saved successfully.; workspace_settings updated), Manual App Offline Mode switch (pedigree_manual_offline_v1 true/false, no Save button), plus Add Rabbit at 390 x 844 (Job46 Phone Add / J46-390 -> saved., Offline Workspace Mode — all records saved locally on device.; animals 296 -> 297); all nine flows kept typed data, landed in OPFS SQLite (final DB 524,288 B), showed success or updated state, and survived reload; no typed data lost, no false success, no defect found; done condition MET; cloud preview browser Chrome 158, Playwright 1.65.2, shared Ubuntu 24.04.5 host; limits: browser-level network cut with navigator.onLine override, local OPFS writes not blocked by network loss, no phone/PWA/disk failure/reload/cold boot/network-restore queue/screenshots. Wrote docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, docs/agent/state/network-cut-mid-save-2026-12-17.md, README rows and IDLE_WORK job 46; docs only.
+- Ref: Land through the Merge Train; docs/wire/gates green. Findings docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, state docs/agent/state/network-cut-mid-save-2026-12-17.md.
+- Do not repeat: No defect fix needed; job 46 done, job 47 remains open; no app code, copy, gate, budget, dependency, decision or prompt changed.
+- Chat: freebuff/2ab481ff8f0434db76d5b37f
+
 ### 2026-12-17 08:17 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 44 on fresh origin/main bdf3e4ba4, production keeper build assets/index--tN7GTFz.js (builtAt 2026-12-17T13:54:16.897Z, commit bdf3e4ba, dev false, base /, entry sha256 c790028c9466dcefbd0539f9d3056ba039e72c4449a54ee3cbef55a46cad7f2c, 378,402 B, precache 128 entries / 4,515,586 B = 4,409.8 KiB) against same-origin marker build B assets/index-Br7Dmc7F.js: with Manual Offline Mode ON in Settings → Developer → Runtime & Sync and build B deployed, focus check waited 10,019 ms, 0 requests, loads stayed 2, entry stayed A, no banner/controllerchange; Check Release Manifest Now showed Skipped update check because device is offline. in 45 ms, 0 requests, stayed A; switch OFF + focus updated exactly once (controllerchange +466 ms, banner App Update Ready Offline at +467 ms, reload +1,472 ms, entry B at +1,580 ms, loads 2 → 3); repeat focus 5,010 ms, manual reload 5,285 ms (loads 3 → 4) and final focus 3,000 ms fetched only version/status/sw and did not loop; 18/18 checks, 0 errors; done condition MET; switch is intended to stop the app's own update checks, not all network use; defects recorded not fixed: minor wording OFFLINE-UPDATE-WORDS-1 (says device offline while navigator.onLine true) and side finding UPDATE-PRECACHE-EMPTY-1 (Workbox precache 128 → 0 entries after online update; offline use after update not tested); headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43166, shared Ubuntu 24.04.5 host; limits: headless desktop only, script-dispatched focus, same version/schema, no phone/PWA/real deploy, switch-on reload/background SW update not tested, guard keys cleared; no app code or copy changed.
 - Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_UPDATE_2026-12-17.md; IDLE_WORK job 44 marked Done; docs only, no app code, copy, gate, budget or dependency change.
 - Do not repeat: Nothing from Kim; job 45 remains open and was not started.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
+
+- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
+- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
+- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c9c9dc5
 
 ### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
 
@@ -727,13 +789,6 @@ marker, newest first.
 - Ref: Land docs/doc-claims-after-docs-move through the Merge Train; check:doc-claims, audit:docs, verify:agent-doc-links and verify:gates pass.
 - Do not repeat: No file moved or deleted, no check weakened, no rule, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed; LANDED.md stays on dev (inventory UNCLEAR).
 - Chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33
-
-### 2026-12-17 08:19 CST — chats (chat: freebuff/2ab481ff8f0434db76d5b37f)
-
-- Did: Idle job 46 on fresh origin/main 1cb4d3ae4, production keeper build assets/index-CCtklXdY.js (builtAt 2026-12-17T14:01:57.661Z, commit 1cb4d3ae, dev false, base /, entry 378,402 B, sha256 3e6377def2d2c3850045eb0c043715b201063f25c6b2f3cea01fe30f4a43016a, precache 128 entries / 4407.78 KiB): seeded sample Rabbit (My Workspace: 293 animals, 3 breedings, 8 care logs, 1 photo, 7 tasks, DB 520,192 B, schema 18) and cut the network during each save at 1280 x 900 for add rabbit (Job46 Airplane Add / J46-ADD -> Job46 Airplane Edited), weight (7.25 lb Job46 airplane weight -> Weight Check logged., care_logs 8 -> 9), breeding (Job46 airplane breeding -> Logged Copper Creek Firestorm x Cinnamon Hollow Ember and cascaded 6 chores.; breedings 3 -> 4, tasks 7 -> 13), litter (2 live / 1 stillborn Job46 airplane litter -> Litter updated & 2 kit records created.; animals 294 -> 296), chore (Job46 airplane chore -> Chore saved.; 11 open · 2 done -> 12 open · 2 done; tasks 13 -> 14), settings Farm / Rabbitry Name blur (Job46 Airplane Farm -> Preferences saved successfully.; workspace_settings updated), Manual App Offline Mode switch (pedigree_manual_offline_v1 true/false, no Save button), plus Add Rabbit at 390 x 844 (Job46 Phone Add / J46-390 -> saved., Offline Workspace Mode — all records saved locally on device.; animals 296 -> 297); all nine flows kept typed data, landed in OPFS SQLite (final DB 524,288 B), showed success or updated state, and survived reload; no typed data lost, no false success, no defect found; done condition MET; cloud preview browser Chrome 158, Playwright 1.65.2, shared Ubuntu 24.04.5 host; limits: browser-level network cut with navigator.onLine override, local OPFS writes not blocked by network loss, no phone/PWA/disk failure/reload/cold boot/network-restore queue/screenshots. Wrote docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, docs/agent/state/network-cut-mid-save-2026-12-17.md, README rows and IDLE_WORK job 46; docs only.
-- Ref: Land through the Merge Train; docs/wire/gates green. Findings docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, state docs/agent/state/network-cut-mid-save-2026-12-17.md.
-- Do not repeat: No defect fix needed; job 46 done, job 47 remains open; no app code, copy, gate, budget, dependency, decision or prompt changed.
-- Chat: freebuff/2ab481ff8f0434db76d5b37f
 
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
@@ -846,6 +901,7 @@ marker, newest first.
 - Ref: Checks: audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, git diff --check; landing through the Merge Train. Job 1 done; the Pedigree card clip and 390 tree crop are Tier B candidates if Kim or Bo opens one.
 - Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this docs-only routine; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
 
 - Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
@@ -929,6 +985,7 @@ marker, newest first.
 - Ref: Land SETUP-HEADING-STACK-1 through the merge train; tsc, touched tests, verify:gates and build green, verify:chunks PASS; browser look at 390x844 and 1280x900.
 - Do not repeat: Nothing.
 - Chat: freebuff/e4af52e3cf4f90dbb5e4a4b9
+
 ### 2026-12-15 15:24 CST — chats (chat: show-leg-saves-1)
 
 - Did: Edit Details now gates both Show Legs Won and Grand Champion # on the Shows module alone. Both fields are absent while Shows is hidden even with E-Legs on, and present and saving as before when Shows is on. Stored leg counts and Grand Champion numbers are untouched and stay readable on the profile; its read-only Show Legs / GC and Show Honors summary were not changed. Replaced the old shows-and-e-legs test with red-first tests for both fields hidden with Shows off and present and saving with Shows on.
@@ -950,19 +1007,19 @@ marker, newest first.
 - Do not repeat: A3-5 hides Shows and E-Legs by default, so Kim should say whether this button should be visible in the keeper build; no other chat needs to touch the care panel.
 - Chat: show-leg-saves-1
 
-### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
-
-- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
-- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
-- Do not repeat: Nothing.
-- Chat: KINDLE-SHEET-STUCK-1
-
 ### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
 
 - Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
 - Ref: Branch freebuff/6536efeca6cb74699f05d34e; focused suites 56 tests pass, npx tsc --noEmit exit 0, npm run build exit 0, browser look on built dist at 390x844 and 1280x900 with the Rabbit sample queue saved two entries and showed the placed notice in view without scrolling.
 - Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
 - Chat: BENCH-SAVE-NEXT-1
+
+### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
+
+- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
+- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
+- Do not repeat: Nothing.
+- Chat: KINDLE-SHEET-STUCK-1
 
 ### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
 
@@ -1041,7 +1098,6 @@ marker, newest first.
 - Do not repeat: Do not change DEFAULT_SPECIES_HUB_BLOCK_ORDER, schema or stored cage data; no hidden-doors gate exists.
 - Chat: HIDE-CAGES-1
 
-
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
@@ -1056,6 +1112,13 @@ marker, newest first.
 - Do not repeat: Do not repeat: no module status, module gating or stored-order migration touched; saved keeper order still wins; HIDE-CAGES-1 remains another chat's work.
 - Chat: freebuff/2fc432367b4e9de1f42f11d6
 
+### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
+
+- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
+- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
+- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
+- Chat: freebuff-d62f695698d92410e03bd206
+
 ### 2026-12-15 10:45 CST — chats (chat: freebuff-breed-notes-flicker)
 
 - Did: Fixed BREED-NOTES-FLICKER-1 on the global keyboard-inset hook: useKeyboardInset now calls scrollIntoView on the focused field at most once per focus (resets on focusout) and no longer re-runs it on every visual-viewport resize/scroll inset change or as a duplicate next-frame call from 73bdec136. Red-first test BREED-NOTES-FLICKER-1 in useKeyboardInset.test.ts: 6 scrollIntoView calls on the old hook, 1 with the fix; a second test pins one reveal per newly focused field.
@@ -1063,12 +1126,6 @@ marker, newest first.
 - Do not repeat: Nothing blocks; Kim should re-check the Breeding notes field on her iPhone Safari.
 - Chat: freebuff-breed-notes-flicker
 
-### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
-
-- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
-- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
-- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
-- Chat: freebuff-d62f695698d92410e03bd206
 ### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
 
 - Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.
@@ -1187,18 +1244,3 @@ marker, newest first.
 - Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff-stock-sheet
-
-
-### 2026-12-17 11:41 CST — chats (chat: freebuff/47851e0fa6352372bc4bdf1a)
-
-- Did: Additional cloud-browser walk of idle job 48 network-back-after-queue on fresh origin/main cff50d4ea with production keeper build assets/index-DTwc90wU.js (378,402 B, commit cff50d4e, base /, dev false, precache 128 entries / 4407.78 KiB) at 1024 × 693 with in-page offline emulation; seeded sample Rabbit (My Workspace: 293 animals, 327 records, 3 breedings, 7 tasks, 1 photo, DB 520,192 B, sync_outbox 0 ops), queued 16 outbox ops across 8 offline items (Job48 Queue Rabbit to Job48 Queue Edited/Q48-ADD with Job48 offline weight; breeding plus 6 cascaded chores; Job48 offline chore; Job48 Queue Farm; Google Calendar mode + auto-add settings; Job48 calendar probe), toggled Manual Offline Mode on and off, then restored network: nothing arrived, was written or was shown twice, all 16 ops stayed in IndexedDB sync_outbox with 0 sync requests before the deliberate online reload (server log 248 to 254 normal page-load lines), and post-reload screens each showed the saved items once; recorded defects QUEUE-STUCK-1 to QUEUE-STUCK-8 (8 queued items did not drain), QUEUE-STALE-1 (Development shows Outbox: 0 / 0 ops · 0 conflicts · 0 events with 16 queued ops until Reload Sync Outbox State shows Outbox: 16 / 16 ops), QUEUE-STALE-2 (Manual App Offline Mode active — network actions held locally. stays under Status: Online & Reachable after disabling until full reload) and QUEUE-UI-3 (Open Sync & Delta Channel UI opens Import / Export Hub with no Sync section); no code fixed.
-- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; state docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md; complementary to the earlier headless walk docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 proof extended; docs/README.md and docs/agent/README.md rows; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or verify thresholds changed.
-- Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
-- Chat: freebuff/47851e0fa6352372bc4bdf1a
-
-### 2026-12-17 11:39 CST — chats (chat: cf255d5)
-
-- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
-- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
-- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: cf255d5
