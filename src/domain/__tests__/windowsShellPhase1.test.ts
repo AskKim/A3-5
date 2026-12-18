@@ -317,6 +317,23 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     }
   });
 
+  it('WEBVIEW2-DOWNLOAD-PIN-1 pins the WebView2 archive URL and SHA-256 before extracting it', () => {
+    const wf = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const pinnedUrl =
+      'https://github.com/ciderapp/WebView2-Archives/releases/download/159.0.4402.55/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
+    const pinnedSha256 =
+      '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    expect(wf).toContain(pinnedUrl);
+    expect(wf).not.toMatch(/releases\/latest\//);
+    expect(wf).toContain(pinnedSha256);
+    expect(wf).toContain('$expectedVersion = "159.0.4402.55"');
+    expect(wf).toMatch(/Get-FileHash\s+-Algorithm\s+SHA256/);
+    expect(wf).toMatch(/if\s*\(\s*\$actualSha256\s*-ne\s*\$expectedSha256\s*\)\s*\{\s*throw/);
+    expect(wf).toMatch(/Join-Path\s+\$extractDir\s+\$expectedRuntimeDir/);
+    expect(wf).toMatch(/\.VersionInfo\.FileVersion/);
+    expect(wf.indexOf('Get-FileHash')).toBeLessThan(wf.indexOf('expand.exe'));
+  });
+
   it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {
     const adminConf = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/tauri.admin-test.conf.json')
