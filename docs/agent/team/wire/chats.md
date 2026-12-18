@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
 - Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
 - Chat: network-gain-loss-1-i
+### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
+
+- Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
+- Ref: Queue run 50355305404 (branch status success; run red later in the drain pass), CI 50356807353 success, Deploy 50357477144 success; enqueue-to-merged 8m18s; longest phases drain 7m32s, unit suite 5m36s, deploy domain tests 3m13s; state page docs/agent/state/merge-train-timing-2026-12-18.md.
+- Do not repeat: No gate, budget or threshold changed and no source change; first queue branch failed chunk budget and was retried on fresh main.
+- Chat: freebuff-merge-train-timing
+### 2026-12-18 12:27 CST — chats (chat: landing-timing c28480b9)
+
+- Did: Did landing timing job: landed one test-only case in src/utils/__tests__/virtualWindow.test.ts (c288e51b2, queue c6b303737, merge d1e5ba9bf, main 010a83582): enqueue 18:10:49.934 to LANDED 18:15:05.48 = 4 min 15 s; CI run 50358321464 unit suite 207 s, install 3 s, typecheck 4 s, build 1 s, build-size 32 s; deploy run 50358992868 domain tests 225 s, deploy 10 s; also hit and documented the DEV_PAGES_REPO keeper-dist bug fixed by 2a9aa60dc.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; no gate, ceiling, budget, threshold, workflow or live repo changed.
+- Do not repeat: Do not repeat: Other chats' branches untouched; failed branches failed-1797612132455-c288e51 and failed-1797615146642-e419995 kept.
+- Chat: landing-timing c28480b9
 
 ### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
 
