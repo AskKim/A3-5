@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
+
+- Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).
+- Ref: Row M5 E2 of workorder-coverage-repo-sweep-3 marked [DONE] with the pair; state page docs/agent/state/m5-e2-browser-storage-adapters-2026-12-18.md and README rows added; branch freebuff/0e1844bd3d7e858431893ace lands through the Merge Train.
+- Do not repeat: Land through the Merge Train; no source file changed; no fake test for 325 or 568.
+- Chat: freebuff/0e1844bd3d7e858431893ace
+
 ### 2026-12-18 05:11 CST — chats (chat: freebuff-m5-e4)
 
 - Did: row M5 E4 of workorder-coverage-repo-sweep-3: the file has no start/stop functions, so the row was wrong-shaped; new src/engine/__tests__/lifecycleCoordinatorArms.test.ts (11 tests, tests only) covers the real dark arms of src/engine/storage/lifecycleCoordinator.ts — visibility and pause probes, checkpoint before and after yield, paused-job subscribers and resume, release failures on hidden/pagehide, the foreground-transfer lease defer path and minor-job auto-resume; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true (15 files, 279 tests before; 16 files, 290 after): statements 55.00 (55/100) to 100.00 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27), lines 55.55 (55/99) to 100.00 (99/99); no dark arm.
