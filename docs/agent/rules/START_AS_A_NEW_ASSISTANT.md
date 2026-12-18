@@ -123,7 +123,7 @@ The recap has one rule: when Kim or any teammate asks any assistant for a recap,
 
 Before you touch memory, restore or anything that quotes a heap, read this block:
 
-- `docs/agent/findings/MEMORY_MAP.md` — what the app holds while it is used: the heap after first paint and after each of eight steps, the data set, the top three consumers, what is safe to reduce, and where a browser reading stops being a device reading.
+- `docs/agent/state/MEMORY_MAP.md` — what the app holds while it is used: the heap after first paint and after each of eight steps, the data set, the top three consumers, what is safe to reduce, and where a browser reading stops being a device reading.
 - `docs/agent/memory-map/README.md` — the folder: the data set, the generator, the seed, the measuring script, the result files, and the fact that nothing in it is imported, bundled or shipped.
 - `docs/agent/memory-map/RESTORE_RETAINERS.md` — the memo across one restore: the two readings, the retainers that arrived, the code path behind each, and the restore-payload question that is now closed.
 - The steps that produced those files, in order: `node docs/agent/memory-map/generate.mjs` writes the CSVs; `node docs/agent/memory-map/seed.mjs` builds the seed profile with no click; `npx tsx docs/agent/memory-map/seed-backup.ts <path>` writes the seed as one backup `.JSON`; `node docs/agent/memory-map/measure.mjs 390` (and `1280`) runs the eight steps on the keeper build, base `/`, and writes `measure-<width>.json`; `node docs/agent/memory-map/measure-pedigree-cap.mjs 390 before` measures the 8 Gen and 7 Gen pedigree draw (DOM nodes and heap).

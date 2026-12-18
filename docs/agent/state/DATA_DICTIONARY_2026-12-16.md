@@ -1,1028 +1,1057 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Data dictionary — every stored field, its module and its store
+# Data dictionary — every field, its owner, its store and its screens
 
 **Last-Edited Timestamp:** 2026-12-16
 
-Idle-work job 29. Built from source on `origin/main` at `10664298f` (branch `job-29-data-dictionary`).
-Look-and-record only: no app code, gate, ceiling, budget or count changed.
+**Job:** idle-work job 29. Source-checked on fresh `origin/main` `a43235e35` (branch `docs/data-dictionary-2026-12-16`). Look-and-record only: no app code, test, copy, gate, ceiling, budget, prompt, scorecard, deploy file, keep-off list or `AskKim/Pedigree` file changed. Kim accepted the dictionary on 2026-12-16 and gave the ownership, restore, internal-field and count decisions recorded below; the 9 decision rows live in `docs/decisions/decisions.json`.
 
 ## PART 1 — FOR HUMANS
 
-This page is the map of what the app saves. Every field in the local SQLite database, every key inside a JSON column, every field the types carry with no column, and the small browser stores beside SQLite each get one row. Each row names the code field, where it is stored, which module owns it, whether that module can be hidden, and whether it leaves the app in a backup or export and comes back on restore.
+This is the reference map of everything the app stores. Every SQLite column, every field inside a JSON column, every type-only field the models carry, and every browser-storage key beside SQLite gets one row. Each row gives the stored field name, the keeper-facing name, the owning module, the SQLite table and column (or why there is none), whether the value survives backup, CSV export, restore and schema migration, and the screens that show it.
 
 ### The numbers
 
-- **23 SQLite tables and 465 columns** in `src/storage/sqliteSchema.ts` (schema version `SQLITE_SCHEMA_VERSION = 18` in `src/storage/webSqliteSchema.ts`).
-- **One database image:** OPFS `/db/pedigree_master.sqlite` on browsers with OPFS; the same image under `pedigree_master.sqlite` in IndexedDB (`pedigree_local_db`) when OPFS is not usable. `src/storage/databaseStore.ts` is the single owner of the image.
-- **One JSON backup** (`src/domain/syncAndExports.ts`, `exportWorkspaceBackupJson`) writes every record array, plus settings and species profiles. `src/domain/workspaceBackupParsing.ts` reads it back on restore.
-- **How the tables were checked:** every table and column was read from `sqliteSchema.ts`, every record type from `src/domain/models/*.ts`, and every mapper and writer from `sqliteRowMappers.ts` and `sqliteRowWriters.ts`. Every stored column is written by its `upsert*Row` and read by its `map*Row` except the type-only fields named below.
+- **628 field rows** in the main table: 464 named SQLite column fields, 136 fields inside JSON columns, 26 fields with no SQLite column, and 2 show-result fields dropped before storage. The 465th SQLite column is the `workspace_settings.extra_settings_json` container; its keys are the rows listed under WorkspaceSettings. Add the **24 browser-store keys** in the appendix for **652 stored rows** in total.
+- **23 SQLite tables and 465 columns** in `src/storage/sqliteSchema.ts`; schema version **18** (`SQLITE_SCHEMA_VERSION` in `src/storage/webSqliteSchema.ts`).
+- **190 fields export to CSV; 410 are marked `CSV: no`; 438 of 628 have no CSV output** when the 28 fields with no store / never written are counted too. The JSON backup is the complete workspace export.
+- **0 orphan fields have no owning module (`NONE`)** now; Kim's 2026-12-16 decision assigned the 7 former orphan rows to the module that owns their table. **300 field rows are owned by a hidden module** (plus 6 browser-store keys = 306 hidden rows); **0 rows are dropped on restore** now (earlier 13 rows over 7 stored fields, defect `DD-RESTORE-1`, fixed in `347d42592`; three bookkeeping fields are still cleared or replaced by `stripRestoredBackupBookkeeping` on a real restore); **28 rows have no SQLite column or are never written** and are recorded as internal, not keeper data. All earlier numbers are compared below.
+
+### Earlier flags, re-checked against current code
+
+| Earlier flag | Stands now | What the code and table say |
+| --- | --- | --- |
+| 7 fields with no owning module | **0 now — earlier 7** | Kim's 2026-12-16 decision assigned the 7 former orphan rows to the module that owns their table: `SpeciesProfile.crossbreed` and its 4 keys (`naming`, `muttBreed`, `autoPromote`, `pedigreeDepth`) to `shell (active)`; `Animal.weanedDateIso` to `herd (active)`; `LitterWeightMilestone.notes` to `breeding (active)`. All 7 are kept and listed as removal candidates because no screen or export reads them. |
+| About 300 rows owned by a hidden module | **300 field rows — unchanged** (306 with the 6 browser-store keys) | Every field row with `Yes — hidden now`; the landed state page also says 300. One further field, `CareLog.showLegEarned`, is `Partly` hidden: the E-Legs checkbox is hidden while the `+1 Leg` readout stays in Herd. |
+| 7 stored fields and 13 rows missing from restore | **Fixed — earlier 7 stored fields / 13 rows; defect `DD-RESTORE-1`, fixed in `347d42592`** | Before: `parseWorkspaceBackupSettings` omitted `showShowBreederTerms`, `lastBackupMeta` (container + 3 keys), `lastRestoreMeta` (container + 3 keys) and `backupReminderSnoozedUntilMs`; `parseWorkspaceBackupSpeciesProfiles` omitted `juniorAgeMonths` and `earNumberUniqueness`; task parsing omitted `startDateIso`. After: all 7 parse back; the three backup bookkeeping fields are still deliberately cleared or replaced by `stripRestoredBackupBookkeeping` on a real restore, and the other 4 land in the workspace. `Animal.registrationNumber` and `Animal.grandChampionNumber` still survive restore and are never dropped. Test `src/domain/__tests__/ddRestore1.test.ts`; proof `docs/agent/state/dd-restore-1-2026-12-16.md`. |
+| 412 rows with no CSV | **410 rows marked `CSV: no`**; 438 of 628 including fields with no store | **The earlier brief was wrong: it said 412.** The accepted count is 410 (also the landed state page): 190 fields export to CSV, 410 rows explicitly say `CSV: no`, and 28 more are never stored or never written. |
+| Six fields not in SQLite | **28 rows (26 with no SQLite column + 2 never written); 5 non-system fields** | **The earlier brief was wrong: it said six.** Current code has 23 `_rev` rows (one per table) + 3 Animal type-only fields (`deletedAtIso`, `importShowName`, `importShowAward`) with no column; 2 `ShowAnimalResult` import fields are dropped by `normalizeShowResults`. The accepted count is 28 (also the landed state page). All are recorded as internal, not keeper data. |
 
 ### How to read a row
 
-- **Where stored** is `table.column`. A JSON column shows the key path, for example `shows.results_json[].legsEarned`. "No SQLite column" means the type carries the field but `sqliteSchema.ts`, `sqliteRowMappers.ts` and `sqliteRowWriters.ts` do not store or read it.
-- **Owning module** follows `docs/agent/rules/MODULE_FIELD_HOMES.md`: a field belongs to the module that displays it. The module id and status (`active` or `hidden`) come from `MODULE_STATUS` in `src/app/moduleHiderIds.ts`. When no screen shows a field, the module that writes it is named and the row says `— no screen read found` (a grep of `src/components` and `src/hooks`, tests excluded). `shell` means a shared app screen (Settings, Home, the species header), which is not a hideable module. `storage (no hider module)` means the one-owner store (`id`, `createdAt`, `updatedAt`, `_rev`).
-- **Hideable module owns it?** `Yes — hidden now` means the owner is `hidden` in `MODULE_STATUS`, so its screens are out of the keeper build while the data stays stored. Rows marked "Partly" have a display in an active screen and an input or extra control behind a hidden module.
-- **Exported / backed up** names three things: `Backup` (the JSON backup file carries the record), `Restore` (the backup parser reads the value back) and `CSV` (a keeper CSV export writes the value). `CSV: no` does not mean the value is lost — it is still in the JSON backup.
+- **Stored field** is the code property name (camelCase), grouped under its record type. **SQLite table.column** is the exact `table.column` or JSON path.
+- **Keeper label** uses the exact visible wording where a screen or the browser walk gave one (for example `Registration / GC`, `Show Legs / GC`, `Ear Tattoo / Tag ID`, `Weight (decimal lbs)`); fields with no keeper screen say `No keeper label`, and fields only in hidden modules use a plain name from the field code. The label is not a new product name.
+- **Owning module** follows `docs/agent/rules/MODULE_FIELD_HOMES.md`: a field belongs to the module that displays it. Status comes from `MODULE_STATUS` in `src/app/moduleHiderIds.ts` (`active` or `hidden`). `shell` is a shared app screen and `storage (no hider module)` is the one-owner persistence layer. After Kim's 2026-12-16 decision the 7 former orphan rows belong to the module that owns their table, so there are **no `NONE` rows** now.
+- **Backup** means the JSON workspace backup carries it. **Export** means a keeper CSV export writes it; the JSON backup always carries stored records even when CSV is `no`. **Restore** means `workspaceBackupParsing.ts` reads it back; a `NO` entry names the omission. **Migration** means the field survives `applySchemaMigrations` in `src/storage/webSqliteSchema.ts`: schema v18 only adds missing columns with `ALTER TABLE ... ADD COLUMN` inside a transaction and moves the old settings primary key; it never rebuilds or drops table rows. JSON keys ride inside their preserved column. A type-only field with no column cannot survive a database migration.
+- **Screens** names the keeper screen and route, or says `No keeper screen (module hidden)` and names the screen that shows it when that module is active. Hidden-module screen names come from source components and routes; the live keeper browser check could not open them because the module is off. `CSV` and `Reports` are not screens here; they appear in the Export column.
 
-### What is flagged
+### Browser spot-check at 390 × 844 on the live preview
 
-**1. No module owns these fields** (stored, with no screen and no feature reader found):
+I ran the fresh tree (`a43235e35`, branch `docs/data-dictionary-2026-12-16`) on a local Vite dev server showing the keeper module status, opened the signed live preview in the cloud browser at **390 × 844**, finished first-run setup with **Use Rabbit → Use sample herd** (`293 sample animals`, `327 records`, `1 species`), and read these screens:
 
-- `SpeciesProfile.crossbreed` and its four keys (`naming`, `muttBreed`, `autoPromote`, `pedigreeDepth`). The crossbreed controls were removed by HIDE-CROSSBREED-1 (`docs/agent/state/crossbreed-hide-1.md`); the values stay in `species_profiles.crossbreed_json` and round-trip, but no screen shows or edits them. Checked `src/components/SpeciesEditorModal.tsx`, `src/domain/crossbreedFractions.ts` (no caller in `src/components` or `src/hooks`) and the storage readers.
-- `LitterWeightMilestone.notes` inside `breedings.litter_weight_milestones_json[]`. The outcome dialog saves id, age, label, live count and weights; no screen reads `notes`, and `normalizeLitterWeightMilestones` is its only reader. Checked `src/components/breeding/useBreedingBindings.tsx`, `src/components/growth/**` and `src/domain/growthAnalytics.ts`.
-- `Animal.weanedDateIso` (`animals.weaned_date_iso`). The column is stored, mapped, written and restored, but no screen reads or sets it: a grep of `src/components` and `src/hooks` finds it only in `useBreeding` for `BreedingRecord.weanedDateIso`, not for Animal. It appears only in `src/domain/inputSanitization.ts`, `src/domain/animalConflicts.ts`, `src/domain/workspaceBackupParsing.ts` and the storage mapper/writer. The breeding weaning date the keeper sees on the breeding screen is `BreedingRecord.weanedDateIso`.
-- `ShowAnimalResult.importShowName` and `ShowAnimalResult.importShowAward`. They sit on the type and in the restore normalizer, but `normalizeShowResults` never writes them into `shows.results_json` and no screen reads them. Checked `src/domain/showResults.ts` and `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`.
-- The system fields (`id`, `createdAt`, `updatedAt`, `_rev`) are owned by the storage layer, not by any keeper module. They are not defects; they are listed so the count is honest.
+- **Herd (`/herd/`)**: tabs `Active (11)` / `Archived (282)`; row `Copper Creek Firestorm` `NZR-201`, `Buck · New Zealand Red · Active`, `10 lb 4 oz`, `COI 0.0% · 14/14`; `Active hides 282 retired.`
+- **Animal record (`/herd/`, Copper Creek Firestorm)**: `Breeder: Copper Creek Rabbitry · Owner: My Workspace`; `Weight` `10 lb 4 oz`; `Registration / GC` `REG-NZR-9201 · GC-NZR-201`; `Show Legs / GC` `3` with sub-label `GC #NZR-201`; `Direct Lineage` `Sire (Buck)` / `Dam (Doe)` with `[Archived]`; `Show Honors` pill `Grand Champion #GC-NZR-201 (3 legs)`, `Shows: 2 · Awards: BOB · BOV`, `100% toward 3-leg GC`, result `1st` `BOB` `BOV` `+1 Leg`, `Judge: Sample ARBA Judge`; `Weights & Care Journal` entry `Pre-Show Weight Check` `10 lb 4 oz`; `Notes: Primary herd buck with rich coat and balanced shoulders.`
+- **Edit Rabbit modal**: labels `Animal Name *`, `Ear Tattoo / Tag ID`, `Herd Status`, `Archived / Non-Active (Retain for Pedigrees Only)`, `Needs Attention (Review / Complete Record)`, `Cull — remove from breeding`, `Breed`, `Variety / Color`, `Birth Date`, `Weight (decimal lbs)`, `Sire (Buck)`, `Dam (Doe)`, `Registration #`, `Breeder`, `Owner`, `Animal Notes`. `Show Legs Won` and `Grand Champion #` were absent while `shows` is hidden; the record still showed the stored identity and leg count.
+- **Log Weight / Care form**: field labels `Care or weight log entry type`, `Entry date`, `Weight (lbs)`, `Short summary`, `Optional notes`; entry types `Weight Check`, `Palpation`, `Ultrasound`, `Health / Vet`, `Health Score / BCS`, `Grooming & Hoof`, `Journal Note`.
+- **Breeding (`/breeding/`)**: `Sire (Buck)`, `Dam (Doe)`, `Breeding Date`, `Initial Status`, ledger rows with pair `Copper Creek Crimson Clover × Copper Creek Firestorm · Bred · COI 12.50%`, `Bred Nov 17, 2026 · Due Dec 18, 2026`, `Log Kindling / Counts`, `Breeding Cert`; kindled row showed `5 live / 1 stillborn / 0 weaned`; weaned row showed `6 live / 0 stillborn / 5 weaned`.
+- **Tasks (`/tasks/`)**: `5 open · 2 done`, `Overdue: Dec 14, 2026`, `Due Dec 18, 2026`, category/priority chips, linked animal name `Copper Creek Crimson Clover`, `Open` / `Done` / `All` filters.
+- **Settings (`/settings/`)**: `Farm / Rabbitry Name` (`My Workspace`), `Active Species` (`Rabbit`), `Species & Pedigree Standards` (`Rabbit · lbs & oz · USD · 5 Gen`), `Device Storage, Photos & Memory` (`0% quota · 1 photo · 1280px · Crisp & Lean`), `Appearance & Custom Color Studio`, `Calendar Integration & Task Alarms`, `Backup, Install & Shortcuts`.
+- **Hidden in the keeper build**: Shows, E-Legs, Reports, Economics, CRM, Feed, Growth, Genetics, Journal, Judge, Youth, Wool and Cages are absent from the live nav/routes. Their screen names in the table are source names for when the module is switched on; they were not clicked in this walk. Earlier job 11 seam evidence (`MODULE_SEAMS_2026-12-16.md`, branch `walk/module-seams-2026-12-16`) was read for the seam section only.
 
-**2. Fields owned by a module that can be hidden (currently hidden).** These fields are stored and backed up, but no reachable keeper screen shows them in the keeper build. The table below counts the rows that carry `Yes — hidden now`; the full list is every row with that phrase.
+### The done-when: two job 11 seams against this dictionary
 
-| Hidden module | What it owns in this dictionary |
-| --- | --- |
-| `shows` | ShowEvent fields and ShowAnimalResult fields in `shows.results_json`, `ShowAnimalResult.awardNotes`, the Animal edit input for `legsCount` (display stays in herd) |
-| `e-legs` | `ShowELegAttachment` fields in `shows.results_json[].eLegAttachments[]` and the care-log leg checkbox (`CareLog.showLegEarned` input) |
-| `genetics` | Animal `genotype`, `genotypeRaw`, `rufusLevel`, `suspectedCarrierOf`, `confirmedCarrierOf`, `clearedCarrierOf` |
-| `economics` | Animal `purchaseCostCents`, all LedgerEntry, ProcessingLog and MileageLog fields |
-| `feed` | All FeedBatch and FeedAllocation fields, and the five feed keys on `cages` (`feedLotName`, `feedStockRemaining`, `feedStockUnit`, `dailyRationNote`, `feedLowThreshold`) |
-| `crm` | All ClientContact, WaitlistEntry and AnimalReservation fields |
-| `growth` | `LitterWeightMilestone.dateIso` (derived on save; only `growthAnalytics.ts` reads it) |
-| `wool` | All WoolHarvest fields and IagarbScorecard keys |
-| `youth-4h-books` / `youth-ffa-books` | All YouthProjectBook fields and YouthProjectFeedLogEntry keys |
-| `journal` | All JournalEntry fields |
-| `judge` | All JudgeClubContact, JudgeAssignment and JudgeExpense fields |
-| `cages` | All CageLocation fields except the five feed keys |
-| `pedigree-cards` | The Animal editor controls for `forSale`, `askingPriceCents` and `saleNotes` (profile display stays in herd) |
+Taken from `docs/agent/findings/MODULE_SEAMS_2026-12-16.md` on branch `walk/module-seams-2026-12-16` (commit `66e185cda`; not on `a43235e35`). Values are the rows in the table below.
 
-**3. Missing from backup, export or restore.**
+#### `SEAM-11-1` — legs on one rabbit: three stored fields, one owner
 
-- **Not in SQLite, so not in a backup from the database:** `Animal.deletedAtIso`, `Animal.importShowName`, `Animal.importShowAward`. The backup parser reads all three (`parseWorkspaceBackupAnimals`), but `animals` has no column and `upsertAnimalRow` does not write them, so a reload from SQLite cannot hold them. `deletedAtIso` is set in memory by `buildAnimalStub` (`src/hooks/workspaceStore/useAnimalsCrud.ts`); the importer sets `importShowName` / `importShowAward` (`src/domain/importers/pedigreeImportEngine.ts`) and the SQLite writer drops them. `ShowAnimalResult.importShowName` / `importShowAward` sit on the type and in the input shape of `normalizeShowResults`, but `normalizeShowResults` never writes them into `shows.results_json` and no screen reads them (checked `src/domain/showResults.ts`, `src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`).
-- **In the backup file but dropped on restore (7 stored fields):**
-  - `WorkspaceSettings.showShowBreederTerms`, `lastBackupMeta` (and its 3 keys), `lastRestoreMeta` (and its 3 keys), `backupReminderSnoozedUntilMs` — `parseWorkspaceBackupSettings` does not read them.
-  - `SpeciesProfile.juniorAgeMonths` and `earNumberUniqueness` — `parseWorkspaceBackupSpeciesProfiles` does not read them although `species_profiles` has `junior_age_months` and `ear_number_uniqueness`.
-  - `WorkspaceTask.startDateIso` (`workspace_tasks.start_date_iso`) — `parseWorkspaceBackupHerdRecords` reads `yp.startDateIso` for a youth book but never `t.startDateIso` for a task.
-- **No CSV writer covers these tables** (JSON backup still carries them): AnimalPhoto, CageLocation, CareLog, ShowEvent, FeedAllocation (the feed CSV prints only an allocation count), YouthProjectBook, WoolHarvest, JournalEntry (has a CSV — see row values), JudgeClubContact, SpeciesProfile and WorkspaceSettings. The CSV writers that exist are the herd roster (`exportAnimalsCsv`), breeding history (`exportBreedingsCsv`), feed ledger (`formatFeedLedgerCsv`), economics ledger (`formatEconomicsLedgerCsv`), processing logs (`formatProcessingLogsCsv`), client / waitlist / reservation CSVs (`clientCrm.ts`), mileage (`exportMileageTaxCsv`), journal (`exportJournalCsv`) and judge assignments / expenses (`judgeNotebook.ts`). Each row says which of its fields the CSV writes.
-- **`_rev` is not stored in SQLite anywhere:** no table has a `_rev` column and no mapper or writer reads or writes it. It exists in memory and in backup JSON only. This is a code fact, recorded here, not changed.
+| Seam field | Where stored | Owning module | What the table shows | Screens that show it |
+| --- | --- | --- | --- | --- |
+| `Animal.legsCount` | `animals.legs_count` | **`herd (active)`** | stored, backed up, restored, migrated; CSV `Show_Legs` | Animal record `Show Legs / GC`; Edit Rabbit `Show Legs Won` (input hidden while shows and e-legs hidden); CSV; Shows/E-Legs when active |
+| `ShowAnimalResult.legsEarned` | `shows.results_json[].legsEarned` | `shows (hidden)` | stored in JSON column, backed up, restored, migrated; no CSV | Shows results editor when active; Animal record `Show Honors` `+1 Leg`; E-Legs when active |
+| `CareLog.showLegEarned` | `care_logs.show_leg_earned` | `shows / e-legs (hidden)` — input gated; readout in herd | stored, backed up, restored, migrated; no CSV | Animal record care journal `+1 Leg` readout; E-Legs checkbox when active |
 
-### One seam from job 11, easier to see against this dictionary
+Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, show badge, record, E-Legs, Edit, Pedigree and CSV. The table shows why: the idea is stored in three owners (`herd`, `shows`, `shows / e-legs`), and `computeAnimalShowSummary` takes the max of three sources while the store also adds deltas to `Animal.legsCount`. **Kim accepted `herd` as the one owner on 2026-12-16** (decision `2026-12-16-seam-11-1-legs-owner-herd`): `Animal.legsCount` (`animals.legs_count`) is the canonical displayed count and the only one CSV `Show_Legs` prints, consistent with Kim's ruling in `MODULE_FIELD_HOMES.md` that legs stay a field on the animal and are not a module of their own. `shows` owns the source show result record and `e-legs` owns the leg-entry control, but neither may publish a second total or second display owner; one documented rule must write/read that single count everywhere, and the Shows badge/Pedigree must show the same number. No code or copy changed here.
 
-Job 11 says: "One active module, one record, followed end to end. Done when every seam where two modules disagree about a field is named." The seam chosen here is **show legs on one animal**. Three fields in three stores hold the same keeper idea, and the dictionary now puts them side by side:
+#### `SEAM-11-2` — Grand Champion number: one stored field, one owner and one display form
 
-| Dictionary row | Where stored | Owning module | What the keeper sees |
+| Seam field | Where stored | Owning module | What the table shows | Screens that show it |
+| --- | --- | --- | --- | --- |
+| `Animal.grandChampionNumber` | `animals.grand_champion_number` | **`herd (active)`** | stored, backed up, restored, migrated; CSV `Grand_Champion_No` | Animal record `Registration / GC` (`GC-NZR-201`), `Show Legs / GC` (`GC #NZR-201`), `Show Honors` pill (`Grand Champion #GC-NZR-201 (3 legs)`); Edit Rabbit `Grand Champion #` (input hidden while shows hidden); Shows / E-Legs / Pedigree / Reports (hidden) when active; CSV |
+
+Job 11 found the same stored value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` across one record card, E-Legs, Edit, Pedigree, Reports and CSV. The dictionary has only one field behind all of them: `Animal.grandChampionNumber` (`animals.grand_champion_number`), owned by **`herd (active)`**. Kim accepted `herd` as the one owner and one shared display format on 2026-12-16 (decision `2026-12-16-seam-11-2-grand-champion-owner-herd`). It is an identity field: it is stored, backed up, restored, migrated and exported, and it is never hidden with `shows`/`e-legs` on the record. The existing `src/domain/grandChampionLabel.ts` is the natural single formatter for every screen and CSV. No second store, no copy, no code changed here.
+
+### Internal fields — not keeper data (Kim's decision, 2026-12-16)
+
+These fields are recorded as internal, not keeper data. They are not promises to show, export or keep as keeper-facing values:
+
+- **`_rev`** on every stored record type (23 rows, one per SQLite table) — internal revision marker; no SQLite column; JSON only.
+- **`Animal.deletedAtIso`** — internal delete tombstone; no SQLite column; kept in memory and backup JSON only.
+- **`Animal.importShowName` and `Animal.importShowAward`** — importer-only chart text; no SQLite column; kept in memory and backup JSON only; no screen or export reads them.
+- **`ShowAnimalResult.importShowName` and `ShowAnimalResult.importShowAward`** — internal importer fields dropped by `normalizeShowResults` before storage; never written to SQLite or backup.
+
+These 28 rows (26 with no SQLite column + 2 never written) are the accepted "28 non-SQLite or never-written rows" count. The earlier brief's "six" was wrong.
+
+### `lastBackupMeta` — what accepting it would do (parser unchanged)
+
+`lastBackupMeta` is backup bookkeeping: `{ exportedAtIso, format, fileName?, contentFingerprint? }` (the optional `contentFingerprint` is the backup-reminder content hash from `backupStatus.ts`). The backup JSON already carries the exact object through `settings` in `exportWorkspaceBackupJson` (`src/domain/syncAndExports.ts`), so accepting it in `parseWorkspaceBackupSettings` would **not lose and would not invent** values if the shape is validated: `exportedAtIso` stays a timestamp string, `format` stays `zip` / `sqlite` / `json`, and optional `fileName` stays as written. Every restore path currently calls `stripRestoredBackupBookkeeping` (`src/domain/backupStatus.ts`), which deliberately sets `lastBackupMeta: undefined` and writes a fresh `lastRestoreMeta` from the actual restore file. So accepting the field is safe only while that clear remains: without it, an old backup date could appear as this device's last backup and invent a claim that the restored workspace was just backed up. The parser now validates and accepts `lastBackupMeta` (and `lastRestoreMeta` and `backupReminderSnoozedUntilMs`) in commit `347d42592`, and every restore path still calls `stripRestoredBackupBookkeeping`, so the clear and the fresh restore stamp remain in place.
+
+### Removal candidates for a later job — kept, not removed
+
+These fields are written or preserved, read by no screen and no export, and stay in place per Kim's 2026-12-16 decision. No field is removed in this branch.
+
+| Field | Store | Owner now | Why a removal candidate |
 | --- | --- | --- | --- |
-| `Animal.legsCount` | `animals.legs_count` | `herd (active)`; edit input gated by `shows` or `e-legs` | Profile "Show Legs / GC" (`src/components/herd/AnimalProfileView.tsx:845`); editor "Show Legs Won" (`src/components/AnimalEditorModal.tsx:1293-1320`) |
-| `ShowAnimalResult.legsEarned` | `shows.results_json[].legsEarned` | `shows (hidden)` | "Legs Earned" in the show results editor (`src/components/speciesDashboard/SpeciesShowResultsEditor.tsx`); profile show history `+N Legs` |
-| `CareLog.showLegEarned` | `care_logs.show_leg_earned` | `shows` / `e-legs` (hidden) for the checkbox; readout in `herd` | Checkbox "Earned Official Show Leg (+1 leg) — saved with this entry" (`src/components/herd/HerdCareJournal.tsx:272-281`) and "+1 Leg" readout (`HerdCareJournal.tsx:501`) |
+| `SpeciesProfile.crossbreed` | `species_profiles.crossbreed_json` | `shell (active)` | Crossbreed controls are hidden by HIDE-CROSSBREED-1; no screen or export reads the stored object. |
+| `SpeciesProfile.crossbreed.naming` | `species_profiles.crossbreed_json.naming` | `shell (active)` | Stored and normalized only; controls hidden; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.muttBreed` | `species_profiles.crossbreed_json.muttBreed` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.autoPromote` | `species_profiles.crossbreed_json.autoPromote` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `SpeciesProfile.crossbreed.pedigreeDepth` | `species_profiles.crossbreed_json.pedigreeDepth` | `shell (active)` | Stored in the same hidden crossbreed object; no screen or export reads it. |
+| `Animal.weanedDateIso` | `animals.weaned_date_iso` | `herd (active)` | Written by the weaning outcome; no screen or export reads the animal's own date. |
+| `LitterWeightMilestone.notes` | `breedings.litter_weight_milestones_json[].notes` | `breeding (active)` | Written/preserved by litter-weigh-in normalization; no screen or export reads it. |
+| `ShowAnimalResult.awardNotes` | `shows.results_json[].awardNotes` | `shows (hidden)` | Written by the pedigree importer and preserved by `normalizeShowResults`; no screen read found in code and no CSV export. |
 
-The disagreement: the three write paths do not update the same field.
+### Defect `DD-RESTORE-1` — restore dropped 7 stored fields (13 rows) — FIXED in `347d42592`
 
-- A show result delta is added to `animals.legs_count` by `computeShowLegDeltas` and `applyShowLegDeltasAction` (`src/domain/showResults.ts:234`, `src/hooks/workspaceStore/useShowAndFeedActions.ts:62`).
-- A care-log leg is stored only in `care_logs.show_leg_earned`. `useCareLogActions.ts` says in a comment that `Animal.legsCount` is never incremented there; its weight save copies weight into the animal, its leg save does not touch `legsCount` (`src/hooks/workspaceStore/useCareLogActions.ts` around line 96). The hidden E-Legs screen writes exactly this care-log path (`src/components/ELegsScreen.tsx:207`).
-- The profile displays `effectiveLegs` from `computeAnimalShowSummary`: `Math.max(Animal.legsCount, totalShowEventLegs, totalCareLogLegs)` (`src/domain/showResults.ts:398-407`). So the number the keeper reads on the profile can be higher than `Animal.legsCount` in SQLite, and two modules (`herd` display, `shows` / `e-legs` entry) disagree about which field is "the" leg count.
-- `MODULE_FIELD_HOMES.md` already records Kim's ruling that legs stay a field on the animal and are not a module of their own, while the E-Legs button belongs to hidden `e-legs`. This dictionary shows how far the stored shape is from that ruling: one of the three fields is on the animal and two are in hidden-module stores.
+**Rule from Kim, 2026-12-16:** a field that holds keeper data must survive restore. The ARBA registration number and the Grand Champion number must never be dropped. Both survive restore (`Animal.registrationNumber` and `Animal.grandChampionNumber` in `parseWorkspaceBackupAnimal`, `src/domain/workspaceBackupParsing.ts`), and the field table marks them `yes`.
 
-What the dictionary makes easier: before, finding this seam meant reading three type interfaces, two SQLite tables plus one JSON column, three hooks and `showResults.ts`. Now the three rows below (search for `legsCount`, `legsEarned` and `showLegEarned`) name the field, the store, the owner and the hide state in one table. What remains is a job 11 decision (which field is the one count), not a data change made here.
+**Status: fixed in commit `347d42592`** (red-first tests commit `c12d249bb`). Before the fix, all 7 stored fields (13 rows) were omitted by the restore readers; after it, all 7 parse back. The four keeper fields (`showShowBreederTerms`, `juniorAgeMonths`, `earNumberUniqueness`, `startDateIso`) land in the restored workspace. The three backup bookkeeping fields (`lastBackupMeta`, `lastRestoreMeta`, `backupReminderSnoozedUntilMs`) parse back in `parseWorkspaceBackupSettings` and are then deliberately cleared or replaced by `stripRestoredBackupBookkeeping` on a real restore, so an old backup date never becomes this device's last-backup claim. Proof: [`docs/agent/state/dd-restore-1-2026-12-16.md`](dd-restore-1-2026-12-16.md); tests: `src/domain/__tests__/ddRestore1.test.ts`. Second look, 2026-12-16 (commit `1cf75ff61`): the `lastBackupMeta` reader also preserves the optional `contentFingerprint` reminder hash when it is a non-empty string, so parsing keeps that stored key too; `stripRestoredBackupBookkeeping` still clears it with `lastBackupMeta` on a real restore. Every restore path was re-checked against the same parser: JSON and ZIP/archive restores (`parseWorkspaceBackupJsonWithStamp`), OPFS vault and rolling restores (`migrateAndValidateBackupEnvelope` -> `parseWorkspaceBackupJson`), cold-store restore (`unpackColdStoreBundle` -> `parseWorkspaceBackupJson` for animals/care logs), and SQLite restore (direct SQLite columns and extra settings JSON, where `showShowBreederTerms` is a key inside `extra_settings_json`).
 
-### What was not proved
+| Record | Exact stored field | Store and count | Parser that omitted it | Before | After |
+| --- | --- | --- | --- | --- | --- |
+| `WorkspaceSettings` | `showShowBreederTerms` | `workspace_settings.extra_settings_json.showShowBreederTerms` (1 row) | `parseWorkspaceBackupSettings` | dropped (`undefined`) | kept in restored settings |
+| `WorkspaceSettings` | `lastBackupMeta` object and its `exportedAtIso`, `format`, `fileName` keys | `workspace_settings.extra_settings_json.lastBackupMeta` (4 rows: container + 3 keys) | `parseWorkspaceBackupSettings` | dropped (`undefined`) | parsed back; cleared by `stripRestoredBackupBookkeeping` on a real restore |
+| `WorkspaceSettings` | `lastRestoreMeta` object and its `restoredAtIso`, `fileName`, `format` keys | `workspace_settings.extra_settings_json.lastRestoreMeta` (4 rows: container + 3 keys) | `parseWorkspaceBackupSettings` | dropped (`undefined`) | parsed back; replaced with the fresh restore stamp on a real restore |
+| `WorkspaceSettings` | `backupReminderSnoozedUntilMs` | `workspace_settings.extra_settings_json.backupReminderSnoozedUntilMs` (1 row) | `parseWorkspaceBackupSettings` | dropped (`undefined`) | parsed back; cleared by `stripRestoredBackupBookkeeping` on a real restore |
+| `SpeciesProfile` | `juniorAgeMonths` | `species_profiles.junior_age_months` (1 row) | `parseWorkspaceBackupSpeciesProfiles` | dropped (`undefined`) | kept in restored species profile |
+| `SpeciesProfile` | `earNumberUniqueness` | `species_profiles.ear_number_uniqueness` (1 row) | `parseWorkspaceBackupSpeciesProfiles` | dropped (`undefined`) | kept in restored species profile |
+| `WorkspaceTask` | `startDateIso` | `workspace_tasks.start_date_iso` (1 row) | `workspaceBackupParsing.ts` task mapping | dropped (`undefined`) | kept on restored task |
+| **Total** | **7 stored fields** | **13 rows** | | **0 parsed** | **7 parsed; 4 land and 3 bookkeeping cleared or replaced on real restore** |
 
-- No device or browser test was run for this page. It is a source reading of the schema, types, mappers, writers, parsers and CSV writers.
-- The browser-store table at the end lists keys found by grep in `src/**` and their source files; value shapes were not read for every key.
-- The shape of `SpeciesCrossbreedSettings` is known from its type, but no live screen exercises it.
+### Kim's decisions recorded 2026-12-16
+
+The 9 decision rows are in `docs/decisions/decisions.json`:
+
+1. `2026-12-16-seam-11-1-legs-owner-herd` — `SEAM-11-1`: `herd` owns `Animal.legsCount` (`animals.legs_count`); legs stay a field on the animal, not a module.
+2. `2026-12-16-seam-11-2-grand-champion-owner-herd` — `SEAM-11-2`: `herd` owns `Animal.grandChampionNumber` (`animals.grand_champion_number`); one shared display format.
+3. `2026-12-16-orphan-crossbreed-owned-by-shell` — `SpeciesProfile.crossbreed` assigned to `shell`.
+4. `2026-12-16-orphan-crossbreed-naming-owned-by-shell` — `naming` key assigned to `shell`.
+5. `2026-12-16-orphan-crossbreed-mutt-breed-owned-by-shell` — `muttBreed` key assigned to `shell`.
+6. `2026-12-16-orphan-crossbreed-auto-promote-owned-by-shell` — `autoPromote` key assigned to `shell`.
+7. `2026-12-16-orphan-crossbreed-pedigree-depth-owned-by-shell` — `pedigreeDepth` key assigned to `shell`.
+8. `2026-12-16-orphan-animal-weaned-date-owned-by-herd` — `Animal.weanedDateIso` assigned to `herd`.
+9. `2026-12-16-orphan-litter-milestone-notes-owned-by-breeding` — `LitterWeightMilestone.notes` assigned to `breeding`.
+
+Counts accepted: 410 rows with `CSV: no` and 28 non-SQLite or never-written rows; the earlier brief was wrong on 412 and six, and both are corrected above.
+
+Older owner-register rows still open in `src/domain/humanAttentionRegister.ts`: `decision-shows-legs-count-rule` (leg count and judge rule details), `decision-shows-identity-field-placement` (editor placement and labels) and `decision-import-show-fields` (later removal vs display choice for importer-only fields). This branch records Kim's decisions without editing app code or the owner register.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-### Sources read (commit `10664298f` on `origin/main`)
+### Sources read (commit `a43235e35` on `origin/main`)
 
-- `src/storage/sqliteSchema.ts` (23 tables, 465 columns), `src/storage/webSqliteSchema.ts` (`SQLITE_SCHEMA_VERSION = 18`), `src/storage/databaseStore.ts` (OPFS `/db/pedigree_master.sqlite` / IndexedDB fallback).
-- `src/storage/sqliteRowMappers.ts` and `src/storage/sqliteRowWriters.ts`: every `map*Row` / `upsert*Row` pair was read; the only missing fields are the type-only ones named below and `_rev` on every record.
-- `src/domain/models/herdRecords.ts`, `settingsAndSpecies.ts`, `ledgerAndModules.ts`, `clientRecords.ts`, `src/domain/calendarImportSettings.ts`, `src/domain/themePalette.ts`.
-- Backup export: `src/domain/syncAndExports.ts` (`exportWorkspaceBackupJson`, `generateWorkspaceBackupJsonChunks`). Restore: `src/domain/workspaceBackupParsing.ts` and the normalizers it calls (`normalizeShowResults`, `normalizeLitterWeightMilestones`, `normalizeYouthProjectFeedLogs`, `normalizeIagarbScorecard`, `normalizeWoolHarvest`, `normalizeMileageLog`, `normalizeJournalEntry`, `normalizeJudge*`, `normalizeRecordStamps`).
-- Exports: `src/domain/csvExport.ts`, `src/domain/feedInventory.ts`, `src/domain/economicsLedger.ts`, `src/domain/clientCrm.ts`, `src/domain/mileageTaxLog.ts`, `src/domain/journal.ts`, `src/domain/judgeNotebook.ts`.
-- Modules: `src/app/moduleHiderIds.ts` (`MODULE_STATUS`), `docs/agent/rules/MODULE_FIELD_HOMES.md`.
-- Field-owner gate: `npm run verify:field-owners` → PASS, 37 editor-saved fields: 31 read by a screen, 6 declared (`_concurrentBase`, `_forceConcurrentOverwrite`, `suspectedCarrierOf`, `confirmedCarrierOf`, `clearedCarrierOf`, `purchaseCostCents`), 0 neither. That gate covers only the fields the animal editor saves; this page covers all stored fields.
-- Record counts: `workspace_settings` has 13 columns, `species_profiles` 25, `animals` 48, `animal_photos` 16, `cages` 17, `breedings` 29, `workspace_tasks` 13, `care_logs` 22, `shows` 12, `feed_batches` 32, `feed_allocations` 12, `ledger_entries` 19, `processing_logs` 21, `youth_project_books` 21, `client_contacts` 14, `waitlist_entries` 19, `animal_reservations` 28, `wool_harvests` 14, `mileage_logs` 19, `journal_entries` 12, `judge_clubs` 13, `judge_assignments` 31, `judge_expenses` 15 = 465.
+- `src/storage/sqliteSchema.ts` — 23 tables, 465 columns; `src/storage/webSqliteSchema.ts` — `SQLITE_SCHEMA_VERSION = 18`, `applySchemaMigrations` only adds missing columns with `ALTER TABLE ADD COLUMN` and updates the old settings id inside one transaction; `src/storage/databaseStore.ts` — one database image.
+- `src/storage/sqliteRowMappers.ts`, `src/storage/sqliteRowWriters.ts` — every column is mapped and written; the only missing fields are the type-only ones named in the table.
+- `src/domain/models/herdRecords.ts`, `settingsAndSpecies.ts`, `ledgerAndModules.ts`, `clientRecords.ts`, `src/domain/calendarImportSettings.ts`, `src/domain/themePalette.ts` — record shapes and optional fields.
+- `src/domain/syncAndExports.ts` — `exportWorkspaceBackupJson` / `generateWorkspaceBackupJsonChunks` carry `settings`, every species profile and every record array. `src/domain/workspaceBackupParsing.ts` — restore readers and normalizers; `normalizeShowResults`, `normalizeLitterWeightMilestones`, `normalizeYouthProjectFeedLogs`, `normalizeIagarbScorecard`, `normalizeWoolHarvest`, `normalizeMileageLog`, `normalizeJournalEntry`, `normalizeJudge*`, `normalizeRecordStamps`.
+- CSV writers: `src/domain/csvExport.ts`, `feedInventory.ts`, `economicsLedger.ts`, `clientCrm.ts`, `mileageTaxLog.ts`, `journal.ts`, `judgeNotebook.ts` (rows marked `Export: yes — CSV`).
+- Modules and homes: `src/app/moduleHiderIds.ts` (`MODULE_STATUS`, read on 2026-12-16), `docs/agent/rules/MODULE_FIELD_HOMES.md`, `src/domain/humanAttentionRegister.ts` (owner rows at lines 440 and 500 and `decision-import-show-fields`).
+- Field-owner gate: `npm run verify:field-owners` was checked in the prior landed job 29 page; its scope is only fields the animal editor saves, not this full dictionary. This page does not rerun app checks (docs-only job).
+
+### Counts and flags
+
+- Field rows: **628** = 464 single-column rows + 136 JSON-path rows + 26 no-SQLite-column rows + 2 never-written rows; the `extra_settings_json` container column is described by its keys; plus 24 browser keys = **652 rows**.
+- Orphans (`NONE`): **0 now**; the 7 former orphan rows were assigned to their table owners by Kim's 2026-12-16 decision (earlier count 7).
+- Hidden-module-owned (`Yes — hidden now`): **300 field rows** (plus 6 browser keys = 306 rows); one `Partly` row (`CareLog.showLegEarned`).
+- Restore omissions: **0 rows now** (earlier 13 rows over 7 stored fields, defect `DD-RESTORE-1`, fixed in `347d42592`); exact list and old/new state in PART 1 and `docs/agent/state/dd-restore-1-2026-12-16.md`.
+- CSV: **190 yes / 410 no / 28 never stored or no column** (total 628). The earlier brief's 412 was wrong.
+- No SQLite column or never written: **28 rows** = 23 `_rev` + 3 Animal type-only + 2 ShowAnimalResult import fields; recorded as internal, not keeper data. The earlier brief's six was wrong.
+- Tables/columns: **23 / 465**, schema v18. Hidden module statuses from `MODULE_STATUS`: `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`, `genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`, `documentation`, `cloud-sync`, `p2p-sync`, `admin` (dev/audit only), and other build-only ids per `MODULE_STATUS`; active include `home`, `settings`, `dashboard`, `herd`, `bench`, `breeding`, `pedigree`, `memo`, `tasks`, `importExport`, etc.
+
+### Full field table
 
 ### WorkspaceSettings — table `workspace_settings`
 
-Type: `src/domain/models/settingsAndSpecies.ts` (`WorkspaceSettings`); mapper `mapSettingsRow`; writer `upsertSettingsRow` (`src/storage/sqliteRowMappers.ts`, `sqliteRowWriters.ts`). Columns 13; everything else is inside `extra_settings_json` or `custom_colors_json`.
+Type `WorkspaceSettings`; mapper `mapSettingsRow`; writer `upsertSettingsRow`. 13 columns; `extra_settings_json` is a container column whose keys are listed below (the container itself is not a separate field row).
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `workspace_settings.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `workspaceName` | `workspace_settings.workspace_name` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederName` | `workspace_settings.breeder_name` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `preferredUnit` | `workspace_settings.preferred_unit` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `currencyCode` | `workspace_settings.currency_code` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `defaultSpecies` | `workspace_settings.default_species` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `pinnedLandingSpecies` | `workspace_settings.pinned_landing_species` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `defaultGenerations` | `workspace_settings.default_generations` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `pedigreePreviewGenerations` | `workspace_settings.extra_settings_json.pedigreePreviewGenerations` | pedigree (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `themeMode` | `workspace_settings.theme_mode` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `customColors` | `workspace_settings.custom_colors_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `imageOptimizationPreset` | `workspace_settings.image_optimization_preset` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `showHomeSummaryGrid` | `workspace_settings.extra_settings_json.showHomeSummaryGrid` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `workspaceNameOnboarded` | `workspace_settings.extra_settings_json.workspaceNameOnboarded` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `setupCompletedAt` | `workspace_settings.extra_settings_json.setupCompletedAt` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `initialWorkspaceMode` | `workspace_settings.extra_settings_json.initialWorkspaceMode` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ignoredTaskIds` | `workspace_settings.extra_settings_json.ignoredTaskIds` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dismissedTaskGroupKeys` | `workspace_settings.extra_settings_json.dismissedTaskGroupKeys` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dismissedMemoAlertSignatures` | `workspace_settings.extra_settings_json.dismissedMemoAlertSignatures` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `speciesHubBlockOrder` | `workspace_settings.extra_settings_json.speciesHubBlockOrder` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `speciesHerdView` | `workspace_settings.extra_settings_json.speciesHerdView` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `includePhotoOnPedigree` | `workspace_settings.extra_settings_json.includePhotoOnPedigree` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederLogoDataUrl` | `workspace_settings.extra_settings_json.breederLogoDataUrl` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederEmail` | `workspace_settings.extra_settings_json.breederEmail` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederPhone` | `workspace_settings.extra_settings_json.breederPhone` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederAddress` | `workspace_settings.extra_settings_json.breederAddress` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederLocation` | `workspace_settings.extra_settings_json.breederLocation` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederZip` | `workspace_settings.extra_settings_json.breederZip` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederCountry` | `workspace_settings.extra_settings_json.breederCountry` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breederWebsite` | `workspace_settings.extra_settings_json.breederWebsite` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `showcaseTagline` | `workspace_settings.extra_settings_json.showcaseTagline` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `calendarSync` | `workspace_settings.extra_settings_json.calendarSync` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `calendarImport` | `workspace_settings.extra_settings_json.calendarImport` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `weatherForecast` | `workspace_settings.extra_settings_json.weatherForecast` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `autoOffloadRetiredToOpfs` | `workspace_settings.extra_settings_json.autoOffloadRetiredToOpfs` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `feedTagPurgeWindowDays` | `workspace_settings.extra_settings_json.feedTagPurgeWindowDays` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `enableJudgeNotebook` | `workspace_settings.extra_settings_json.enableJudgeNotebook` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `showShowBreederTerms` | `workspace_settings.extra_settings_json.showShowBreederTerms` | shell (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `lastBackupMeta` | `workspace_settings.extra_settings_json.lastBackupMeta` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `lastRestoreMeta` | `workspace_settings.extra_settings_json.lastRestoreMeta` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `backupReminderSnoozedUntilMs` | `workspace_settings.extra_settings_json.backupReminderSnoozedUntilMs` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `updatedAt` | `workspace_settings.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `workspace_settings.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `workspaceName` | Farm / Rabbitry Name | shell (active) | `workspace_settings.workspace_name` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Farm & Breeder Identity; first-run Getting Started (`/`) |
+| `breederName` | Breeder name | shell (active) | `workspace_settings.breeder_name` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Farm & Breeder Identity; printed pedigrees |
+| `preferredUnit` | Weight units | shell (active) | `workspace_settings.preferred_unit` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; weight inputs on Animal record / Edit Rabbit |
+| `currencyCode` | Currency | shell (active) | `workspace_settings.currency_code` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards |
+| `defaultSpecies` | Default species | shell (active) | `workspace_settings.default_species` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; first-run Getting Started (`/`) |
+| `pinnedLandingSpecies` | Pinned landing species | shell (active) | `workspace_settings.pinned_landing_species` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; HomeSpeciesScreen landing pin |
+| `defaultGenerations` | Default pedigree generations | shell (active) | `workspace_settings.default_generations` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Pedigree (`/pedigree/`) |
+| `pedigreePreviewGenerations` | Pedigree preview generations | pedigree (active) | `workspace_settings.extra_settings_json.pedigreePreviewGenerations` | yes | no | yes | yes — JSON inside SQLite column | Settings → Species & Pedigree Standards; Pedigree (`/pedigree/`) |
+| `themeMode` | Theme | shell (active) | `workspace_settings.theme_mode` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Appearance & Custom Color Studio; whole app theme |
+| `customColors` | Custom theme colors | shell (active) | `workspace_settings.custom_colors_json` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Appearance & Custom Color Studio |
+| `imageOptimizationPreset` | Photo quality preset | shell (active) | `workspace_settings.image_optimization_preset` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Device Storage, Photos & Memory; Animal record + Add Photos |
+| `showHomeSummaryGrid` | Show home summary strip | shell (active) | `workspace_settings.extra_settings_json.showHomeSummaryGrid` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance; Home / Species dashboard (`/`) |
+| `workspaceNameOnboarded` | Farm name onboarded | shell (active) | `workspace_settings.extra_settings_json.workspaceNameOnboarded` | yes | no | yes | yes — JSON inside SQLite column | First-run Getting Started (`/`); Settings → Farm & Breeder Identity |
+| `setupCompletedAt` | Setup completed at | shell (active) | `workspace_settings.extra_settings_json.setupCompletedAt` | yes | no | yes | yes — JSON inside SQLite column | First-run Getting Started (`/`); Settings → Farm & Breeder Identity |
+| `initialWorkspaceMode` | Initial workspace mode | shell (active) | `workspace_settings.extra_settings_json.initialWorkspaceMode` | yes | no | yes | yes — JSON inside SQLite column | First-run Getting Started (`/`) |
+| `ignoredTaskIds` | Ignored task IDs | shell (active) | `workspace_settings.extra_settings_json.ignoredTaskIds` | yes | no | yes | yes — JSON inside SQLite column | Home / species hub task card; Tasks (`/tasks/`) |
+| `dismissedTaskGroupKeys` | Dismissed task groups | shell (active) | `workspace_settings.extra_settings_json.dismissedTaskGroupKeys` | yes | no | yes | yes — JSON inside SQLite column | Home / species hub task card; Tasks (`/tasks/`) |
+| `dismissedMemoAlertSignatures` | Dismissed memo alerts | shell (active) | `workspace_settings.extra_settings_json.dismissedMemoAlertSignatures` | yes | no | yes | yes — JSON inside SQLite column | Memo (`/memo/`) alert cards |
+| `speciesHubBlockOrder` | Species hub block order | shell (active) | `workspace_settings.extra_settings_json.speciesHubBlockOrder` | yes | no | yes | yes — JSON inside SQLite column | Settings → Species & Pedigree Standards; Species dashboard (`/`) |
+| `speciesHerdView` | Herd view preference | shell (active) | `workspace_settings.extra_settings_json.speciesHerdView` | yes | no | yes | yes — JSON inside SQLite column | Herd (`/herd/`) view preference |
+| `includePhotoOnPedigree` | Include photo on pedigree | shell (active) | `workspace_settings.extra_settings_json.includePhotoOnPedigree` | yes | no | yes | yes — JSON inside SQLite column | Settings → Species & Pedigree Standards; Pedigree (`/pedigree/`) |
+| `breederLogoDataUrl` | Breeder logo | shell (active) | `workspace_settings.extra_settings_json.breederLogoDataUrl` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees / share card |
+| `breederEmail` | Breeder email | shell (active) | `workspace_settings.extra_settings_json.breederEmail` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederPhone` | Breeder phone | shell (active) | `workspace_settings.extra_settings_json.breederPhone` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederAddress` | Breeder address | shell (active) | `workspace_settings.extra_settings_json.breederAddress` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederLocation` | Breeder location | shell (active) | `workspace_settings.extra_settings_json.breederLocation` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederZip` | Breeder ZIP | shell (active) | `workspace_settings.extra_settings_json.breederZip` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederCountry` | Breeder country | shell (active) | `workspace_settings.extra_settings_json.breederCountry` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `breederWebsite` | Breeder website | shell (active) | `workspace_settings.extra_settings_json.breederWebsite` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; printed pedigrees |
+| `showcaseTagline` | Showcase tagline | shell (active) | `workspace_settings.extra_settings_json.showcaseTagline` | yes | no | yes | yes — JSON inside SQLite column | Settings → Farm & Breeder Identity; show cards / share card |
+| `calendarSync` | Calendar sync settings | shell (active) | `workspace_settings.extra_settings_json.calendarSync` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `calendarImport` | Calendar import settings | shell (active) | `workspace_settings.extra_settings_json.calendarImport` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `weatherForecast` | Weather forecast settings | shell (active) | `workspace_settings.extra_settings_json.weatherForecast` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `autoOffloadRetiredToOpfs` | Auto-offload retired animals | shell (active) | `workspace_settings.extra_settings_json.autoOffloadRetiredToOpfs` | yes | no | yes | yes — JSON inside SQLite column | Settings → Device Storage, Photos & Memory; Animal record cold-store flow |
+| `feedTagPurgeWindowDays` | Feed tag purge window (days) | shell (active) | `workspace_settings.extra_settings_json.feedTagPurgeWindowDays` | yes | no | yes | yes — JSON inside SQLite column | Feed Ledger (`/feed/`, hidden) purge settings when active; Settings → Species & Pedigree Standards |
+| `enableJudgeNotebook` | Enable Judge's Notebook | shell (active) | `workspace_settings.extra_settings_json.enableJudgeNotebook` | yes | no | yes | yes — JSON inside SQLite column | Judge's Notebook (`/judge/`, hidden) enable step when active; Settings |
+| `showShowBreederTerms` | Show breeder terms | shell (active) | `workspace_settings.extra_settings_json.showShowBreederTerms` | yes | no | yes | yes — JSON inside SQLite column | Settings → Species & Pedigree Standards; Animal record (Wright COI label) |
+| `lastBackupMeta` | Last backup | backup-vault (active) | `workspace_settings.extra_settings_json.lastBackupMeta` | yes | no | yes — parsed; cleared by `stripRestoredBackupBookkeeping` on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup status; Settings backup card |
+| `lastRestoreMeta` | Last restore | backup-vault (active) | `workspace_settings.extra_settings_json.lastRestoreMeta` | yes | no | yes — parsed; replaced with the fresh restore stamp on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) restore status |
+| `backupReminderSnoozedUntilMs` | Backup reminder snoozed until | backup-vault (active) | `workspace_settings.extra_settings_json.backupReminderSnoozedUntilMs` | yes | no | yes — parsed; cleared by `stripRestoredBackupBookkeeping` on a real restore | yes — JSON inside SQLite column | Home backup reminder banner; Import / Export Hub (`/import-export/`) |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `workspace_settings.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-| *(column)* `extra_settings_json` | `workspace_settings.extra_settings_json` | shell (active) | No — active module | Backup: yes · Restore: see keys above · CSV: no |
+### CustomThemeColors — f
 
-**CustomThemeColors — fields inside `workspace_settings.custom_colors_json`**
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `lightPrimary` | Light primary color | shell (active) | `workspace_settings.custom_colors_json.lightPrimary` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `lightAccent` | Light accent color | shell (active) | `workspace_settings.custom_colors_json.lightAccent` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `lightMale` | Light male color | shell (active) | `workspace_settings.custom_colors_json.lightMale` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `lightCanvas` | Light canvas color | shell (active) | `workspace_settings.custom_colors_json.lightCanvas` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `lightSurface` | Light surface color | shell (active) | `workspace_settings.custom_colors_json.lightSurface` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `darkPrimary` | Dark primary color | shell (active) | `workspace_settings.custom_colors_json.darkPrimary` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `darkAccent` | Dark accent color | shell (active) | `workspace_settings.custom_colors_json.darkAccent` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `darkMale` | Dark male color | shell (active) | `workspace_settings.custom_colors_json.darkMale` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `darkCanvas` | Dark canvas color | shell (active) | `workspace_settings.custom_colors_json.darkCanvas` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
+| `darkSurface` | Dark surface color | shell (active) | `workspace_settings.custom_colors_json.darkSurface` | yes | no | yes | yes — JSON inside SQLite column | Settings → Appearance & Custom Color Studio |
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `lightPrimary` | `workspace_settings.custom_colors_json.lightPrimary` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `lightAccent` | `workspace_settings.custom_colors_json.lightAccent` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `lightMale` | `workspace_settings.custom_colors_json.lightMale` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `lightCanvas` | `workspace_settings.custom_colors_json.lightCanvas` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `lightSurface` | `workspace_settings.custom_colors_json.lightSurface` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `darkPrimary` | `workspace_settings.custom_colors_json.darkPrimary` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `darkAccent` | `workspace_settings.custom_colors_json.darkAccent` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `darkMale` | `workspace_settings.custom_colors_json.darkMale` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `darkCanvas` | `workspace_settings.custom_colors_json.darkCanvas` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `darkSurface` | `workspace_settings.custom_colors_json.darkSurface` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+### CalendarSyncSettings — f
 
-**CalendarSyncSettings — fields inside `workspace_settings.extra_settings_json.calendarSync`**
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `autoAddNewTasks` | Auto Add New Tasks | shell (active) | `workspace_settings.extra_settings_json.calendarSync.autoAddNewTasks` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `includeBreedingTasks` | Include Breeding Tasks | shell (active) | `workspace_settings.extra_settings_json.calendarSync.includeBreedingTasks` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `includeManualTasks` | Include Manual Tasks | shell (active) | `workspace_settings.extra_settings_json.calendarSync.includeManualTasks` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `reminderTimeLocal` | Reminder Time Local | shell (active) | `workspace_settings.extra_settings_json.calendarSync.reminderTimeLocal` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `alarmEnabled` | Alarm Enabled | shell (active) | `workspace_settings.extra_settings_json.calendarSync.alarmEnabled` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `alarmMinutesBefore` | Alarm Minutes Before | shell (active) | `workspace_settings.extra_settings_json.calendarSync.alarmMinutesBefore` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `alarmMinutesBeforeList` | Alarm Minutes Before List | shell (active) | `workspace_settings.extra_settings_json.calendarSync.alarmMinutesBeforeList` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `includeAnimalPrefix` | Include Animal Prefix | shell (active) | `workspace_settings.extra_settings_json.calendarSync.includeAnimalPrefix` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `includeAnimalName` | Include Animal Name | shell (active) | `workspace_settings.extra_settings_json.calendarSync.includeAnimalName` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `deliveryMode` | Delivery Mode | shell (active) | `workspace_settings.extra_settings_json.calendarSync.deliveryMode` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `googleCalendarId` | Google Calendar ID | shell (active) | `workspace_settings.extra_settings_json.calendarSync.googleCalendarId` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `googleCalendarName` | Google Calendar Name | shell (active) | `workspace_settings.extra_settings_json.calendarSync.googleCalendarName` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `googleCalendarOAuthClientId` | Google Calendar OAuth Client ID | shell (active) | `workspace_settings.extra_settings_json.calendarSync.googleCalendarOAuthClientId` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `autoAddNewTasks` | `workspace_settings.extra_settings_json.calendarSync.autoAddNewTasks` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `includeBreedingTasks` | `workspace_settings.extra_settings_json.calendarSync.includeBreedingTasks` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `includeManualTasks` | `workspace_settings.extra_settings_json.calendarSync.includeManualTasks` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `reminderTimeLocal` | `workspace_settings.extra_settings_json.calendarSync.reminderTimeLocal` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `alarmEnabled` | `workspace_settings.extra_settings_json.calendarSync.alarmEnabled` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `alarmMinutesBefore` | `workspace_settings.extra_settings_json.calendarSync.alarmMinutesBefore` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `alarmMinutesBeforeList` | `workspace_settings.extra_settings_json.calendarSync.alarmMinutesBeforeList` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `includeAnimalPrefix` | `workspace_settings.extra_settings_json.calendarSync.includeAnimalPrefix` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `includeAnimalName` | `workspace_settings.extra_settings_json.calendarSync.includeAnimalName` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `deliveryMode` | `workspace_settings.extra_settings_json.calendarSync.deliveryMode` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `googleCalendarId` | `workspace_settings.extra_settings_json.calendarSync.googleCalendarId` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `googleCalendarName` | `workspace_settings.extra_settings_json.calendarSync.googleCalendarName` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `googleCalendarOAuthClientId` | `workspace_settings.extra_settings_json.calendarSync.googleCalendarOAuthClientId` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+### CalendarImportSettings — f
 
-**CalendarImportSettings — fields inside `workspace_settings.extra_settings_json.calendarImport`**
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `speciesCodes` | Species Codes | shell (active) | `workspace_settings.extra_settings_json.calendarImport.speciesCodes` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `identifierField` | Identifier Field | shell (active) | `workspace_settings.extra_settings_json.calendarImport.identifierField` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `pairOrder` | Pair Order | shell (active) | `workspace_settings.extra_settings_json.calendarImport.pairOrder` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `titlesHaveNoSpeciesCode` | Titles Have No Species Code | shell (active) | `workspace_settings.extra_settings_json.calendarImport.titlesHaveNoSpeciesCode` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
+| `defaultSpeciesName` | Default Species Name | shell (active) | `workspace_settings.extra_settings_json.calendarImport.defaultSpeciesName` | yes | no | yes | yes — JSON inside SQLite column | Settings → Calendar Integration & Task Alarms; Calendar (`/calendar/`, hidden) when active |
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `speciesCodes` | `workspace_settings.extra_settings_json.calendarImport.speciesCodes` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `identifierField` | `workspace_settings.extra_settings_json.calendarImport.identifierField` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `pairOrder` | `workspace_settings.extra_settings_json.calendarImport.pairOrder` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `titlesHaveNoSpeciesCode` | `workspace_settings.extra_settings_json.calendarImport.titlesHaveNoSpeciesCode` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `defaultSpeciesName` | `workspace_settings.extra_settings_json.calendarImport.defaultSpeciesName` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+### WeatherForecastSettings — f
 
-**WeatherForecastSettings — fields inside `workspace_settings.extra_settings_json.weatherForecast`**
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `enabled` | Enabled | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.enabled` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `locationLabel` | Location Label | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.locationLabel` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `latitude` | Latitude | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.latitude` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `longitude` | Longitude | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.longitude` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `temperatureUnit` | Temperature Unit | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.temperatureUnit` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
+| `promptAnswered` | Prompt Answered | shell (active) | `workspace_settings.extra_settings_json.weatherForecast.promptAnswered` | yes | no | yes | yes — JSON inside SQLite column | Home weather card (`/`); Settings → Calendar Integration & Task Alarms |
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `enabled` | `workspace_settings.extra_settings_json.weatherForecast.enabled` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `locationLabel` | `workspace_settings.extra_settings_json.weatherForecast.locationLabel` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `latitude` | `workspace_settings.extra_settings_json.weatherForecast.latitude` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `longitude` | `workspace_settings.extra_settings_json.weatherForecast.longitude` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `temperatureUnit` | `workspace_settings.extra_settings_json.weatherForecast.temperatureUnit` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `promptAnswered` | `workspace_settings.extra_settings_json.weatherForecast.promptAnswered` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+### lastBackupMeta — f
 
-**lastBackupMeta — fields inside `workspace_settings.extra_settings_json.lastBackupMeta`**
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `exportedAtIso` | Exported at | backup-vault (active) | `workspace_settings.extra_settings_json.lastBackupMeta.exportedAtIso` | yes | no | yes — parsed; cleared on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
+| `format` | Format | backup-vault (active) | `workspace_settings.extra_settings_json.lastBackupMeta.format` | yes | no | yes — parsed; cleared on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
+| `fileName` | File name | backup-vault (active) | `workspace_settings.extra_settings_json.lastBackupMeta.fileName` | yes | no | yes — parsed; cleared on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
 
-Not read back by `parseWorkspaceBackupSettings` (checked `src/domain/workspaceBackupParsing.ts`).
+### lastRestoreMeta — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `exportedAtIso` | `workspace_settings.extra_settings_json.lastBackupMeta.exportedAtIso` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastBackupMeta` · CSV: no |
-| `format` | `workspace_settings.extra_settings_json.lastBackupMeta.format` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastBackupMeta` · CSV: no |
-| `fileName` | `workspace_settings.extra_settings_json.lastBackupMeta.fileName` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastBackupMeta` · CSV: no |
-
-**lastRestoreMeta — fields inside `workspace_settings.extra_settings_json.lastRestoreMeta`**
-
-Not read back by `parseWorkspaceBackupSettings`; read by `src/domain/backupStatus.ts` (`lastRestoreMeta`) for backup status.
-
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `restoredAtIso` | `workspace_settings.extra_settings_json.lastRestoreMeta.restoredAtIso` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastRestoreMeta` · CSV: no |
-| `fileName` | `workspace_settings.extra_settings_json.lastRestoreMeta.fileName` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastRestoreMeta` · CSV: no |
-| `format` | `workspace_settings.extra_settings_json.lastRestoreMeta.format` | backup-vault (active) | No — active module | Backup: yes · Restore: NO — parser omits `lastRestoreMeta` · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `restoredAtIso` | Restored at | backup-vault (active) | `workspace_settings.extra_settings_json.lastRestoreMeta.restoredAtIso` | yes | no | yes — parsed; replaced on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
+| `fileName` | File name | backup-vault (active) | `workspace_settings.extra_settings_json.lastRestoreMeta.fileName` | yes | no | yes — parsed; replaced on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
+| `format` | Format | backup-vault (active) | `workspace_settings.extra_settings_json.lastRestoreMeta.format` | yes | no | yes — parsed; replaced on a real restore | yes — JSON inside SQLite column | Import / Export Hub (`/import-export/`) backup and restore status |
 
 ### SpeciesProfile — table `species_profiles`
 
-Type: `src/domain/models/settingsAndSpecies.ts` (`SpeciesProfile`); mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`. Columns 25; JSON columns: `example_breeds_json`, `milestones_json`, `breed_overrides_json`, `target_weight_curve_json`, `crossbreed_json`.
+Type `SpeciesProfile`; mapper `mapSpeciesProfileRow`; writer `upsertSpeciesRow`. 25 columns; JSON columns `example_breeds_json`, `milestones_json`, `breed_overrides_json`, `target_weight_curve_json`, `crossbreed_json`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `species_profiles.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `name` | `species_profiles.name` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `sortOrder` | `species_profiles.sort_order` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `defaultAnimalPrefix` | `species_profiles.default_animal_prefix` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `preferredUnit` | `species_profiles.preferred_unit` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `memoText` | `species_profiles.memo_text` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `memoUpdatedAt` | `species_profiles.memo_updated_at` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `gestationDays` | `species_profiles.gestation_days` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `rebreedDaysAfterBirth` | `species_profiles.rebreed_days_after_birth` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `weanDaysAfterBirth` | `species_profiles.wean_days_after_birth` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `maturityDays` | `species_profiles.maturity_days` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `juniorAgeMonths` | `species_profiles.junior_age_months` | shell (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `birthEventLabel` | `species_profiles.birth_event_label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `maleLabel` | `species_profiles.male_label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `femaleLabel` | `species_profiles.female_label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `offspringLabel` | `species_profiles.offspring_label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `exampleBreeds` | `species_profiles.example_breeds_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `milestones` | `species_profiles.milestones_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `breedOverrides` | `species_profiles.breed_overrides_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `targetWeightCurve` | `species_profiles.target_weight_curve_json` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `crossbreed` | `species_profiles.crossbreed_json` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
-| `earNumberUniqueness` | `species_profiles.ear_number_uniqueness` | shell (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `recordStillbornOffspring` | `species_profiles.record_stillborn_offspring` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `species_profiles.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `species_profiles.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `species_profiles.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `name` | Species name | shell (active) | `species_profiles.name` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `sortOrder` | Sort order | shell (active) | `species_profiles.sort_order` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `defaultAnimalPrefix` | Default animal prefix | shell (active) | `species_profiles.default_animal_prefix` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `preferredUnit` | Weight units | shell (active) | `species_profiles.preferred_unit` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `memoText` | Species memo | shell (active) | `species_profiles.memo_text` | yes | no | yes | yes — SQLite column (schema v18) | Memo (`/memo/`) species memo; Species editor modal |
+| `memoUpdatedAt` | Memo updated at | shell (active) | `species_profiles.memo_updated_at` | yes | no | yes | yes — SQLite column (schema v18) | Memo (`/memo/`) species memo; Species editor modal |
+| `gestationDays` | Gestation days | shell (active) | `species_profiles.gestation_days` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) schedule; Tasks (`/tasks/`) generated dates |
+| `rebreedDaysAfterBirth` | Rebreed after birth (days) | shell (active) | `species_profiles.rebreed_days_after_birth` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) schedule; Tasks (`/tasks/`) generated dates |
+| `weanDaysAfterBirth` | Wean after birth (days) | shell (active) | `species_profiles.wean_days_after_birth` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) schedule; Tasks (`/tasks/`) generated dates |
+| `maturityDays` | Maturity age (days) | shell (active) | `species_profiles.maturity_days` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) schedule; Tasks (`/tasks/`) generated dates |
+| `juniorAgeMonths` | Junior age (months) | shell (active) | `species_profiles.junior_age_months` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) schedule; Tasks (`/tasks/`) generated dates |
+| `birthEventLabel` | Birth event label | shell (active) | `species_profiles.birth_event_label` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `maleLabel` | Male label | shell (active) | `species_profiles.male_label` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `femaleLabel` | Female label | shell (active) | `species_profiles.female_label` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `offspringLabel` | Offspring label | shell (active) | `species_profiles.offspring_label` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `exampleBreeds` | Example breeds | shell (active) | `species_profiles.example_breeds_json` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `milestones` | Milestones | shell (active) | `species_profiles.milestones_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `breedOverrides` | Breed schedule overrides | shell (active) | `species_profiles.breed_overrides_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `targetWeightCurve` | Target weight curve | shell (active) | `species_profiles.target_weight_curve_json` | yes | no | yes | yes — SQLite column (schema v18) | Species editor modal; Growth Lab (`/growth/`, hidden) when active |
+| `crossbreed` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json` | yes | no | yes | yes — SQLite column (schema v18) | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `earNumberUniqueness` | Ear number uniqueness | shell (active) | `species_profiles.ear_number_uniqueness` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `recordStillbornOffspring` | Record stillborn offspring | shell (active) | `species_profiles.record_stillborn_offspring` | yes | no | yes | yes — SQLite column (schema v18) | Settings → Species & Pedigree Standards; Species editor modal; species header |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `species_profiles.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `species_profiles.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-**SpeciesMilestoneTemplate — fields inside `species_profiles.milestones_json`**
+### SpeciesMilestoneTemplate — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `label` | `species_profiles.milestones_json[].label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `relativeTo` | `species_profiles.milestones_json[].relativeTo` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `daysOffset` | `species_profiles.milestones_json[].daysOffset` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `category` | `species_profiles.milestones_json[].category` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `priority` | `species_profiles.milestones_json[].priority` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `label` | Cage / Pen label | shell (active) | `species_profiles.milestones_json[].label` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `relativeTo` | Relative to | shell (active) | `species_profiles.milestones_json[].relativeTo` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `daysOffset` | Days offset | shell (active) | `species_profiles.milestones_json[].daysOffset` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `category` | Category | shell (active) | `species_profiles.milestones_json[].category` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
+| `priority` | Priority | shell (active) | `species_profiles.milestones_json[].priority` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) and Tasks (`/tasks/`) schedules |
 
-**BreedScheduleOverride — fields inside `species_profiles.breed_overrides_json`**
+### BreedScheduleOverride — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `breed` | `species_profiles.breed_overrides_json[].breed` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `gestationDays` | `species_profiles.breed_overrides_json[].gestationDays` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `weanDaysAfterBirth` | `species_profiles.breed_overrides_json[].weanDaysAfterBirth` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `rebreedDaysAfterBirth` | `species_profiles.breed_overrides_json[].rebreedDaysAfterBirth` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `maturityDays` | `species_profiles.breed_overrides_json[].maturityDays` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `milestoneOverrides` | `species_profiles.breed_overrides_json[].milestoneOverrides` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `milestoneOverrides[].label` | `species_profiles.breed_overrides_json[].milestoneOverrides[].label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `milestoneOverrides[].daysOffset` | `species_profiles.breed_overrides_json[].milestoneOverrides[].daysOffset` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `breed` | Breed | shell (active) | `species_profiles.breed_overrides_json[].breed` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `gestationDays` | Gestation days | shell (active) | `species_profiles.breed_overrides_json[].gestationDays` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `weanDaysAfterBirth` | Wean after birth (days) | shell (active) | `species_profiles.breed_overrides_json[].weanDaysAfterBirth` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `rebreedDaysAfterBirth` | Rebreed after birth (days) | shell (active) | `species_profiles.breed_overrides_json[].rebreedDaysAfterBirth` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `maturityDays` | Maturity age (days) | shell (active) | `species_profiles.breed_overrides_json[].maturityDays` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `milestoneOverrides` | Milestone overrides | shell (active) | `species_profiles.breed_overrides_json[].milestoneOverrides` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `milestoneOverrides[].label` | Milestone Overrides[].label | shell (active) | `species_profiles.breed_overrides_json[].milestoneOverrides[].label` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
+| `milestoneOverrides[].daysOffset` | Milestone Overrides[].days Offset | shell (active) | `species_profiles.breed_overrides_json[].milestoneOverrides[].daysOffset` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Breeding (`/breeding/`) schedule |
 
-**TargetWeightPoint — fields inside `species_profiles.target_weight_curve_json`**
+### TargetWeightPoint — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `ageDays` | `species_profiles.target_weight_curve_json[].ageDays` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `weightGrams` | `species_profiles.target_weight_curve_json[].weightGrams` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `label` | `species_profiles.target_weight_curve_json[].label` | shell (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `ageDays` | Age (days) | shell (active) | `species_profiles.target_weight_curve_json[].ageDays` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Growth Lab (`/growth/`, hidden) when active |
+| `weightGrams` | Weight | shell (active) | `species_profiles.target_weight_curve_json[].weightGrams` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Growth Lab (`/growth/`, hidden) when active |
+| `label` | Cage / Pen label | shell (active) | `species_profiles.target_weight_curve_json[].label` | yes | no | yes | yes — JSON inside SQLite column | Species editor modal; Growth Lab (`/growth/`, hidden) when active |
 
-**SpeciesCrossbreedSettings — fields inside `species_profiles.crossbreed_json`**
+### SpeciesCrossbreedSettings — f
 
-Controls removed by HIDE-CROSSBREED-1 (`docs/agent/state/crossbreed-hide-1.md`); values stay stored and round-trip, but no screen shows or edits them.
-
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `naming` | `species_profiles.crossbreed_json.naming` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
-| `muttBreed` | `species_profiles.crossbreed_json.muttBreed` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
-| `autoPromote` | `species_profiles.crossbreed_json.autoPromote` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
-| `pedigreeDepth` | `species_profiles.crossbreed_json.pedigreeDepth` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `naming` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.naming` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `muttBreed` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.muttBreed` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `autoPromote` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.autoPromote` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
+| `pedigreeDepth` | No keeper label (controls removed) | shell (active) | `species_profiles.crossbreed_json.pedigreeDepth` | yes | no | yes | yes — JSON inside SQLite column | No screen shows it — crossbreed controls removed by HIDE-CROSSBREED-1; removal candidate |
 
 ### Animal — table `animals`
 
-Type: `src/domain/models/herdRecords.ts` (`Animal`, 52 fields incl. 3 type-only + `_rev`); mapper `mapSqliteAnimalRow`; writer `upsertAnimalRow`. 48 columns; no `deleted_at_iso` and no import-show columns.
+Type `Animal` (`src/domain/models/herdRecords.ts`); mapper `mapSqliteAnimalRow`; writer `upsertAnimalRow`. 48 columns; `deletedAtIso`, `importShowName` and `importShowAward` are type-only with no SQLite column, and `_rev` is never stored.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `animals.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `tattoo` | `animals.tattoo` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `name` | `animals.name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `species` | `animals.species` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `breed` | `animals.breed` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `variety` | `animals.variety` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `sex` | `animals.sex` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `status` | `animals.status` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `archived` | `animals.archived` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `deletedAtIso` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | herd (active) | No — active module | Not in SQLite — backup parser only (`parseWorkspaceBackupAnimals`); no CSV |
-| `needsAttention` | `animals.needs_attention` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `ignoredConflicts` | `animals.ignored_conflicts_json` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `needsFixLater` | `animals.needs_fix_later` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `birthDateIso` | `animals.birth_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `weanedDateIso` | `animals.weaned_date_iso` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
-| `weightGrams` | `animals.weight_grams` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `genotype` | `animals.genotype_json` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `genotypeRaw` | `animals.genotype_raw` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `rufusLevel` | `animals.rufus_level` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `suspectedCarrierOf` | `animals.suspected_carrier_of_json` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `confirmedCarrierOf` | `animals.confirmed_carrier_of_json` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `clearedCarrierOf` | `animals.cleared_carrier_of_json` | genetics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `registrationNumber` | `animals.registration_number` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `grandChampionNumber` | `animals.grand_champion_number` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `legsCount` | `animals.legs_count` | herd (active) | No — display in herd; edit input gated by hidden shows / e-legs | Backup: yes · Restore: yes · CSV: yes |
-| `cageLocation` | `animals.cage_location` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `breederName` | `animals.breeder_name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `ownerName` | `animals.owner_name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `ownershipType` | `animals.ownership_type` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `culled` | `animals.culled` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `cullKind` | `animals.cull_kind` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `cullDateIso` | `animals.cull_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `cullReason` | `animals.cull_reason` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `deceasedDateIso` | `animals.deceased_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `deathCause` | `animals.death_cause` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `soldDateIso` | `animals.sold_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `salePriceCents` | `animals.sale_price_cents` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `purchaseCostCents` | `animals.purchase_cost_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `buyerName` | `animals.buyer_name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `forSale` | `animals.for_sale` | herd (active) | No — profile display in herd; edit control in hidden pedigree-cards | Backup: yes · Restore: yes · CSV: no |
-| `askingPriceCents` | `animals.asking_price_cents` | herd (active) | No — profile display in herd; edit control in hidden pedigree-cards | Backup: yes · Restore: yes · CSV: no |
-| `saleNotes` | `animals.sale_notes` | herd (active) | No — profile display in herd; edit control in hidden pedigree-cards | Backup: yes · Restore: yes · CSV: no |
-| `sireId` | `animals.sire_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `damId` | `animals.dam_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `animals.notes` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `importShowName` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | csv-importer (active) | No — active module | Not in SQLite — importer and backup parser only; no CSV |
-| `importShowAward` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | csv-importer (active) | No — active module | Not in SQLite — importer and backup parser only; no CSV |
-| `offloadedColdKey` | `animals.offloaded_cold_key` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `offloadedAtIso` | `animals.offloaded_at_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `animals.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `animals.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: yes |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `animals.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `tattoo` | Ear Tattoo / Tag ID | herd (active) | `animals.tattoo` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) list/record; Edit Rabbit; Reports ID Cross-Reference / ID Tags (hidden) when active; CSV |
+| `name` | Animal Name | herd (active) | `animals.name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) list; Animal record; Edit Rabbit; Pedigree; Breeding; Tasks; CSV |
+| `species` | Species | herd (active) | `animals.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`); Animal record; Edit Rabbit (locked); Breeding; Tasks; Settings |
+| `breed` | Breed | herd (active) | `animals.breed` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record (merged header); Edit Rabbit; Pedigree; Reports roster (hidden) when active; CSV |
+| `variety` | Variety / Color | herd (active) | `animals.variety` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record (merged header); Edit Rabbit; Pedigree; Reports roster (hidden) when active; CSV |
+| `sex` | Sex | herd (active) | `animals.sex` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) filters/row; Animal record; Edit Rabbit; breeding pickers; CSV |
+| `status` | Herd Status | herd (active) | `animals.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) filters; Animal record; Edit Rabbit; Reports (hidden) when active; CSV |
+| `archived` | Archived / Non-Active (Retain for Pedigrees Only) | herd (active) | `animals.archived` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) Archived tab/filter; Animal record; Edit Rabbit toggle; CSV |
+| `deletedAtIso` | No keeper label (internal — not keeper data; delete tombstone) | herd (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal delete tombstone; not keeper data) |
+| `needsAttention` | Needs Attention (Review / Complete Record) | herd (active) | `animals.needs_attention` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) badge; Animal record banner; Edit Rabbit toggle; Home review reminder; CSV |
+| `ignoredConflicts` | Ignored conflicts / warnings | herd (active) | `animals.ignored_conflicts_json` | yes | no | yes | yes — SQLite column (schema v18) | Animal record soft-warning line / Re-enable Alert; Edit conflict action |
+| `needsFixLater` | Ear # to fix | herd (active) | `animals.needs_fix_later` | yes | no | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) "Ear # to fix" badge; Edit Rabbit Add anyway |
+| `birthDateIso` | Birth Date | herd (active) | `animals.birth_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record; Edit Rabbit; Pedigree; Reports (hidden) when active; CSV |
+| `weanedDateIso` | No keeper label (no screen reads it) | herd (active) | `animals.weaned_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No screen reads it — written by the weaning outcome; removal candidate |
+| `weightGrams` | Weight | herd (active) | `animals.weight_grams` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Herd (`/herd/`) row; Animal record Weight; Edit Rabbit; Reports Weight Gain (hidden) when active; Pedigree; CSV |
+| `genotype` | Genotype | genetics (hidden) | `animals.genotype_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit genetics when active; CSV |
+| `genotypeRaw` | Genotype (raw) | genetics (hidden) | `animals.genotype_raw` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Edit Rabbit genetics section when active; CSV |
+| `rufusLevel` | Rufus level | genetics (hidden) | `animals.rufus_level` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit when active; CSV |
+| `suspectedCarrierOf` | Suspected Carrier Of | genetics (hidden) | `animals.suspected_carrier_of_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit when active; CSV |
+| `confirmedCarrierOf` | Confirmed Carrier Of | genetics (hidden) | `animals.confirmed_carrier_of_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit when active; CSV |
+| `clearedCarrierOf` | Cleared Carrier Of | genetics (hidden) | `animals.cleared_carrier_of_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (genetics hidden); Animal record genetics panel and Edit Rabbit when active; CSV |
+| `registrationNumber` | Registration # (record: Registration / GC) | herd (active) | `animals.registration_number` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Registration / GC; Edit Rabbit More details Registration #; Reports ID Cross-Reference / ID Tags (hidden) when active; CSV |
+| `grandChampionNumber` | Grand Champion # (record: Registration / GC) | herd (active) | `animals.grand_champion_number` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Registration / GC, Show Legs / GC and Show Honors pill; Edit Rabbit More details Grand Champion # (input hidden while shows hidden); Shows / E-Legs / Pedigree / Reports (hidden) when active; CSV |
+| `legsCount` | Show Legs Won (record: Show Legs / GC) | herd (active) | `animals.legs_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Show Legs / GC; Edit Rabbit Show Legs Won (hidden while shows and e-legs hidden); Shows / E-Legs (hidden) when active; CSV Show_Legs; Pedigree omits count |
+| `cageLocation` | Cage / Pen Location | cages (hidden) | `animals.cage_location` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Edit Rabbit Cage / Pen Location and Cages panels when active; CSV Cage_Location |
+| `breederName` | Breeder | herd (active) | `animals.breeder_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Breeder; Edit Rabbit Breeder; CSV |
+| `ownerName` | Owner | herd (active) | `animals.owner_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Owner; Edit Rabbit Owner; Reports (hidden) when active; CSV |
+| `ownershipType` | Ownership | herd (active) | `animals.ownership_type` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record / Herd row when not Owned; Edit Rabbit ownership buttons; Reports (hidden) when active; CSV |
+| `culled` | Cull — remove from breeding | herd (active) | `animals.culled` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record cull line; Herd (`/herd/`) Cull list; Edit Rabbit Cull section; CSV |
+| `cullKind` | Cull kind (soft / hard) | herd (active) | `animals.cull_kind` | yes | no | yes | yes — SQLite column (schema v18) | Animal record cull line (via getCullKind); Edit Rabbit Cull radio buttons |
+| `cullDateIso` | Cull date | herd (active) | `animals.cull_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record cull line; Edit Rabbit Cull section; CSV |
+| `cullReason` | Cull reason | herd (active) | `animals.cull_reason` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record cull line; Edit Rabbit Cull section; CSV |
+| `deceasedDateIso` | Deceased date | herd (active) | `animals.deceased_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Deceased line; Edit Rabbit Loss Details when Deceased; CSV |
+| `deathCause` | Cause of death | herd (active) | `animals.death_cause` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Deceased line; Edit Rabbit Loss Details when Deceased; CSV |
+| `soldDateIso` | Sold date | herd (active) | `animals.sold_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Sold line; Edit Rabbit Sold Stock Details when Sold; CSV |
+| `salePriceCents` | Sale price | herd (active) | `animals.sale_price_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Sold line; Edit Rabbit Sold Stock Details when Sold; CSV |
+| `purchaseCostCents` | Purchase cost | economics (hidden) | `animals.purchase_cost_cents` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Edit Rabbit More details purchase cost hidden by ModuleOwned economics |
+| `buyerName` | Buyer | herd (active) | `animals.buyer_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Sold line; Edit Rabbit Sold Stock Details when Sold; CSV |
+| `forSale` | Listed For Sale | herd (active) | `animals.for_sale` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Listed For Sale; Herd (`/herd/`) row; Edit Rabbit Showcase edit hidden with pedigree-cards |
+| `askingPriceCents` | Asking price | herd (active) | `animals.asking_price_cents` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Listed For Sale line; Edit Rabbit Showcase edit hidden with pedigree-cards |
+| `saleNotes` | Sale notes | herd (active) | `animals.sale_notes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Listed For Sale line; Edit Rabbit Showcase edit hidden with pedigree-cards |
+| `sireId` | Sire (Buck) | herd (active) | `animals.sire_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Direct Lineage; Edit Rabbit Parents; Pedigree; Breeding; CSV (as parent name) |
+| `damId` | Dam (Doe) | herd (active) | `animals.dam_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Direct Lineage; Edit Rabbit Parents; Pedigree; Breeding; CSV (as parent name) |
+| `notes` | Animal Notes | herd (active) | `animals.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Animal record Notes; Edit Rabbit Animal Notes; CSV |
+| `importShowName` | No keeper label (internal — not keeper data; importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal importer field; not in SQLite) |
+| `importShowAward` | No keeper label (internal — not keeper data; importer only) | csv-importer (active) | No SQLite column (type only) | yes | no | yes (parser keeps in memory; not persisted to SQLite) | no — no SQLite column | No keeper screen (internal importer field; not in SQLite) |
+| `offloadedColdKey` | Cold-store key | herd (active) | `animals.offloaded_cold_key` | yes | no | yes | yes — SQLite column (schema v18) | Animal record cold-store stub; archived offload flow |
+| `offloadedAtIso` | Offloaded date | herd (active) | `animals.offloaded_at_iso` | yes | no | yes | yes — SQLite column (schema v18) | Animal record cold-store stub date; archived offload flow |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `animals.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `animals.updated_at` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### AnimalPhoto — table `animal_photos`
 
-Type: `src/domain/models/herdRecords.ts` (`AnimalPhoto`); mapper `mapAnimalPhotoRow`; writer `upsertAnimalPhotoRow`. 16 columns; photo bytes are compressed data URLs stored in the row and also carried in the JSON backup.
+Type `AnimalPhoto`; mapper `mapAnimalPhotoRow`; writer `upsertAnimalPhotoRow`. 16 columns; photo bytes are compressed data URLs.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `animal_photos.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `animal_photos.species` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `animalId` | `animal_photos.animal_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `isPrimary` | `animal_photos.is_primary` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `sortOrder` | `animal_photos.sort_order` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `caption` | `animal_photos.caption` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `originalFileName` | `animal_photos.original_file_name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `mimeType` | `animal_photos.mime_type` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `width` | `animal_photos.width` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `height` | `animal_photos.height` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `originalBytes` | `animal_photos.original_bytes` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `storedBytes` | `animal_photos.stored_bytes` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `thumbnailDataUrl` | `animal_photos.thumbnail_data_url` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dataUrl` | `animal_photos.data_url` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `animal_photos.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `animal_photos.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `animal_photos.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | herd (active) | `animal_photos.species` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `animalId` | Animal | herd (active) | `animal_photos.animal_id` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `isPrimary` | Primary photo | herd (active) | `animal_photos.is_primary` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `sortOrder` | Sort order | herd (active) | `animal_photos.sort_order` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `caption` | Photo caption | herd (active) | `animal_photos.caption` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `originalFileName` | Original file name | herd (active) | `animal_photos.original_file_name` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `mimeType` | MIME type | herd (active) | `animal_photos.mime_type` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `width` | Width | herd (active) | `animal_photos.width` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `height` | Height | herd (active) | `animal_photos.height` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `originalBytes` | Original size (bytes) | herd (active) | `animal_photos.original_bytes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `storedBytes` | Stored size (bytes) | herd (active) | `animal_photos.stored_bytes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `thumbnailDataUrl` | Photo thumbnail | herd (active) | `animal_photos.thumbnail_data_url` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `dataUrl` | Photo image | herd (active) | `animal_photos.data_url` | yes | no | yes | yes — SQLite column (schema v18) | Animal record (`/herd/`) Animal Photos gallery / + Add Photos |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `animal_photos.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `animal_photos.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### CageLocation — table `cages`
 
-Type: `src/domain/models/herdRecords.ts` (`CageLocation`); mapper `mapCageRow`; writer `upsertCageRow`. 17 columns. The Cages module is hidden (`HIDE-CAGES-1`); the five feed fields are gated by the hidden `feed` module inside the Cages screens.
+Type `CageLocation`; mapper `mapCageRow`; writer `upsertCageRow`. 17 columns; Cages is hidden (`cages`), and the five feed fields belong to hidden `feed`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `cages.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `cages.species` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `label` | `cages.label` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `section` | `cages.section` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `capacity` | `cages.capacity` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `cages.notes` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `unitType` | `cages.unit_type` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedLotName` | `cages.feed_lot_name` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedStockRemaining` | `cages.feed_stock_remaining` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedStockUnit` | `cages.feed_stock_unit` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `dailyRationNote` | `cages.daily_ration_note` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedLowThreshold` | `cages.feed_low_threshold` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `maintenanceIntervalDays` | `cages.maintenance_interval_days` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `maintenanceTaskLabel` | `cages.maintenance_task_label` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `lastMaintenanceDateIso` | `cages.last_maintenance_date_iso` | cages (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `cages.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `cages.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `cages.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | cages (hidden) | `cages.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `label` | Cage / Pen label | cages (hidden) | `cages.label` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `section` | Section | cages (hidden) | `cages.section` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `capacity` | Capacity | cages (hidden) | `cages.capacity` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `notes` | Animal Notes | cages (hidden) | `cages.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `unitType` | Unit type | cages (hidden) | `cages.unit_type` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `feedLotName` | Feed lot name | feed (hidden) | `cages.feed_lot_name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages and feed hidden); Cages feed panels when active |
+| `feedStockRemaining` | Feed stock remaining | feed (hidden) | `cages.feed_stock_remaining` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages and feed hidden); Cages feed panels when active |
+| `feedStockUnit` | Feed stock unit | feed (hidden) | `cages.feed_stock_unit` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages and feed hidden); Cages feed panels when active |
+| `dailyRationNote` | Daily ration note | feed (hidden) | `cages.daily_ration_note` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages and feed hidden); Cages feed panels when active |
+| `feedLowThreshold` | Feed low threshold | feed (hidden) | `cages.feed_low_threshold` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages and feed hidden); Cages feed panels when active |
+| `maintenanceIntervalDays` | Maintenance interval (days) | cages (hidden) | `cages.maintenance_interval_days` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `maintenanceTaskLabel` | Maintenance task label | cages (hidden) | `cages.maintenance_task_label` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `lastMaintenanceDateIso` | Last maintenance date | cages (hidden) | `cages.last_maintenance_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (cages hidden); Cages hub panels and Edit Rabbit Cage / Pen Location when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `cages.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `cages.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### BreedingRecord — table `breedings`
 
-Type: `src/domain/models/herdRecords.ts` (`BreedingRecord`); mapper `mapBreedingRow`; writer `upsertBreedingRow`. 29 columns. Breeding CSV writes 12 fields (`BREEDING_CSV_HEADERS` in `src/domain/csvExport.ts`).
+Type `BreedingRecord`; mapper `mapBreedingRow`; writer `upsertBreedingRow`. 29 columns; `litter_weight_milestones_json` holds `LitterWeightMilestone[]`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `breedings.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `breedings.species` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `sireId` | `breedings.sire_id` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `damId` | `breedings.dam_id` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `sireName` | `breedings.sire_name` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `damName` | `breedings.dam_name` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `bredDateIso` | `breedings.bred_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `expectedDueDateIso` | `breedings.expected_due_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `actualBirthDateIso` | `breedings.actual_birth_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `projectedCoiPercent` | `breedings.projected_coi_percent` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `liveCount` | `breedings.live_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `stillbornCount` | `breedings.stillborn_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `fosteredCount` | `breedings.fostered_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `weanedCount` | `breedings.weaned_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `weanedDateIso` | `breedings.weaned_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `offspringCreated` | `breedings.offspring_created` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `status` | `breedings.status` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `serviceFeeCents` | `breedings.service_fee_cents` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `serviceFeeDirection` | `breedings.service_fee_direction` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundDateIso` | `breedings.ultrasound_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundResult` | `breedings.ultrasound_result` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundFetalCount` | `breedings.ultrasound_fetal_count` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundProjectedDueIso` | `breedings.ultrasound_projected_due_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `palpationResult` | `breedings.palpation_result` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `palpationDateIso` | `breedings.palpation_date_iso` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `litterWeightMilestones` | `breedings.litter_weight_milestones_json` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `breedings.notes` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `breedings.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `breedings.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `breedings.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | breeding (active) | `breedings.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `sireId` | Sire (Buck) | breeding (active) | `breedings.sire_id` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `damId` | Dam (Doe) | breeding (active) | `breedings.dam_id` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `sireName` | Sire name | breeding (active) | `breedings.sire_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `damName` | Dam name | breeding (active) | `breedings.dam_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `bredDateIso` | Breeding Date | breeding (active) | `breedings.bred_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `expectedDueDateIso` | Due date | breeding (active) | `breedings.expected_due_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `actualBirthDateIso` | Kindling date | breeding (active) | `breedings.actual_birth_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `projectedCoiPercent` | Projected COI % | breeding (active) | `breedings.projected_coi_percent` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `liveCount` | Live | breeding (active) | `breedings.live_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `stillbornCount` | Stillborn | breeding (active) | `breedings.stillborn_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `fosteredCount` | Fostered | breeding (active) | `breedings.fostered_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `weanedCount` | Weaned | breeding (active) | `breedings.weaned_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `weanedDateIso` | Weaned date | breeding (active) | `breedings.weaned_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `offspringCreated` | Offspring added to herd | breeding (active) | `breedings.offspring_created` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `status` | Herd Status | breeding (active) | `breedings.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `serviceFeeCents` | Service fee | breeding (active) | `breedings.service_fee_cents` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `serviceFeeDirection` | Service fee direction | breeding (active) | `breedings.service_fee_direction` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `ultrasoundDateIso` | Ultrasound date | breeding (active) | `breedings.ultrasound_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `ultrasoundResult` | Ultrasound result | breeding (active) | `breedings.ultrasound_result` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `ultrasoundFetalCount` | Ultrasound fetal count | breeding (active) | `breedings.ultrasound_fetal_count` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `ultrasoundProjectedDueIso` | Ultrasound projected due date | breeding (active) | `breedings.ultrasound_projected_due_iso` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `palpationResult` | Palpation result | breeding (active) | `breedings.palpation_result` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `palpationDateIso` | Palpation date | breeding (active) | `breedings.palpation_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `litterWeightMilestones` | Litter weight milestones | breeding (active) | `breedings.litter_weight_milestones_json` | yes | no | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `notes` | Notes | breeding (active) | `breedings.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | Breeding (`/breeding/`) ledger, Pairing Logger, outcome dialog and Breeding Certificate; Tasks (`/tasks/`) for due and kindling dates |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `breedings.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `breedings.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-**LitterWeightMilestone — fields inside `breedings.litter_weight_milestones_json`**
+### LitterWeightMilestone — f
 
-The breeding outcome dialog reads and saves id, ageDays, label, liveCount, totalWeightGrams and avgWeightGrams (`useBreedingBindings.tsx`); it derives `dateIso` from the birth date and age. No screen reads `notes`.
-
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `breedings.litter_weight_milestones_json[].id` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ageDays` | `breedings.litter_weight_milestones_json[].ageDays` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dateIso` | `breedings.litter_weight_milestones_json[].dateIso` | growth (hidden) — derived on save | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `label` | `breedings.litter_weight_milestones_json[].label` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `liveCount` | `breedings.litter_weight_milestones_json[].liveCount` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `totalWeightGrams` | `breedings.litter_weight_milestones_json[].totalWeightGrams` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `avgWeightGrams` | `breedings.litter_weight_milestones_json[].avgWeightGrams` | breeding (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `breedings.litter_weight_milestones_json[].notes` | None found — see flags | n/a — no screen | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | breeding (active) | `breedings.litter_weight_milestones_json[].id` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (system field) |
+| `ageDays` | Age (days) | breeding (active) | `breedings.litter_weight_milestones_json[].ageDays` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
+| `dateIso` | Date | growth (hidden) | `breedings.litter_weight_milestones_json[].dateIso` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (growth hidden); Growth Lab (`/growth/`) reads it when active |
+| `label` | Cage / Pen label | breeding (active) | `breedings.litter_weight_milestones_json[].label` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
+| `liveCount` | Live | breeding (active) | `breedings.litter_weight_milestones_json[].liveCount` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
+| `totalWeightGrams` | Total weight | breeding (active) | `breedings.litter_weight_milestones_json[].totalWeightGrams` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
+| `avgWeightGrams` | Average weight | breeding (active) | `breedings.litter_weight_milestones_json[].avgWeightGrams` | yes | no | yes | yes — JSON inside SQLite column | Breeding (`/breeding/`) outcome dialog (Log Kindling / Counts) |
+| `notes` | No keeper label (no screen reads it) | breeding (active) | `breedings.litter_weight_milestones_json[].notes` | yes | no | yes | yes — JSON inside SQLite column | No screen reads it — written/preserved in litter weigh-ins; removal candidate |
 
 ### WorkspaceTask — table `workspace_tasks`
 
-Type: `src/domain/models/herdRecords.ts` (`WorkspaceTask`); mapper `mapTaskRow`; writer `upsertTaskRow`. 13 columns, including `start_date_iso`.
+Type `WorkspaceTask`; mapper `mapTaskRow`; writer `upsertTaskRow`. 13 columns; `startDateIso` is present in SQLite and restored (DD-RESTORE-1 fixed in `347d42592`).
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `workspace_tasks.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `workspace_tasks.species` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `title` | `workspace_tasks.title` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `category` | `workspace_tasks.category` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `priority` | `workspace_tasks.priority` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `startDateIso` | `workspace_tasks.start_date_iso` | tasks (active) | No — active module | Backup: yes · Restore: NO — parser omits it · CSV: no |
-| `dueDateIso` | `workspace_tasks.due_date_iso` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `linkedAnimalId` | `workspace_tasks.linked_animal_id` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `linkedAnimalName` | `workspace_tasks.linked_animal_name` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `linkedBreedingId` | `workspace_tasks.linked_breeding_id` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `completed` | `workspace_tasks.completed` | tasks (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `workspace_tasks.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `workspace_tasks.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `workspace_tasks.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | tasks (active) | `workspace_tasks.species` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
+| `title` | Title | tasks (active) | `workspace_tasks.title` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor; Home / species hub chore cards |
+| `category` | Category | tasks (active) | `workspace_tasks.category` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
+| `priority` | Priority | tasks (active) | `workspace_tasks.priority` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
+| `startDateIso` | Start date | tasks (active) | `workspace_tasks.start_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) editor; Calendar (`/calendar/`, hidden) when active |
+| `dueDateIso` | Due date | tasks (active) | `workspace_tasks.due_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor; Home overdue cards; Calendar (`/calendar/`, hidden) when active |
+| `linkedAnimalId` | Linked animal | tasks (active) | `workspace_tasks.linked_animal_id` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
+| `linkedAnimalName` | Animal | tasks (active) | `workspace_tasks.linked_animal_name` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) row linked-animal line |
+| `linkedBreedingId` | Linked breeding | tasks (active) | `workspace_tasks.linked_breeding_id` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) list/editor |
+| `completed` | Done | tasks (active) | `workspace_tasks.completed` | yes | no | yes | yes — SQLite column (schema v18) | Tasks (`/tasks/`) Done filter and tick-off control |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `workspace_tasks.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `workspace_tasks.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### CareLog — table `care_logs`
 
-Type: `src/domain/models/herdRecords.ts` (`CareLog`); mapper `mapCareLogRow`; writer `upsertCareLogRow`. 22 columns. The show-leg checkbox and header text are gated by `isAppRouteEnabled('shows') || isAppRouteEnabled('e-legs')` (`HerdCareJournal.tsx:139,272`).
+Type `CareLog`; mapper `mapCareLogRow`; writer `upsertCareLogRow`. 22 columns; `show_leg_earned` is the care-log leg flag.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `care_logs.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `care_logs.species` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `animalId` | `care_logs.animal_id` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dateIso` | `care_logs.date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `type` | `care_logs.type` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `title` | `care_logs.title` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `weightGrams` | `care_logs.weight_grams` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `showLegEarned` | `care_logs.show_leg_earned` | shows / e-legs (hidden) — input gated; "+1 Leg" readout in herd | Partly — input hidden; readout visible in herd | Backup: yes · Restore: yes · CSV: no |
-| `medicationName` | `care_logs.medication_name` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `dosage` | `care_logs.dosage` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `administrationRoute` | `care_logs.administration_route` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `withdrawalDays` | `care_logs.withdrawal_days` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `withdrawalClearDateIso` | `care_logs.withdrawal_clear_date_iso` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `bodyConditionScore` | `care_logs.body_condition_score` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `bodyConditionScale` | `care_logs.body_condition_scale` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `famachaScore` | `care_logs.famacha_score` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `fecalEggCount` | `care_logs.fecal_egg_count` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundResult` | `care_logs.ultrasound_result` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `ultrasoundFetalCount` | `care_logs.ultrasound_fetal_count` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `care_logs.notes` | herd (active) | No — active module | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `care_logs.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `care_logs.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `care_logs.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | herd (active) | `care_logs.species` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form |
+| `animalId` | Animal | herd (active) | `care_logs.animal_id` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form |
+| `dateIso` | Date | herd (active) | `care_logs.date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal entry; Log Weight / Care form Entry date |
+| `type` | Entry type | herd (active) | `care_logs.type` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal entry; Log Weight / Care form Entry type |
+| `title` | Title | herd (active) | `care_logs.title` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal entry; Log Weight / Care form Short summary |
+| `weightGrams` | Weight | herd (active) | `care_logs.weight_grams` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form; Bench (`/bench/`) weigh-in |
+| `showLegEarned` | Earned Official Show Leg (+1 leg) | shows / e-legs (hidden) | `care_logs.show_leg_earned` | yes | no | yes | yes — SQLite column (schema v18) | Animal record care journal "+1 Leg" readout; E-Legs (`/e-legs/`, hidden) checkbox when active |
+| `medicationName` | Medication / vaccine name | herd (active) | `care_logs.medication_name` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet) |
+| `dosage` | Dosage | herd (active) | `care_logs.dosage` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet) |
+| `administrationRoute` | Administration route | herd (active) | `care_logs.administration_route` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet) |
+| `withdrawalDays` | Withdrawal days | herd (active) | `care_logs.withdrawal_days` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet) |
+| `withdrawalClearDateIso` | Withdrawal clear date | herd (active) | `care_logs.withdrawal_clear_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet); Herd withdrawal filter/sort |
+| `bodyConditionScore` | Body condition score (BCS) | herd (active) | `care_logs.body_condition_score` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (BCS); Bench (`/bench/`) |
+| `bodyConditionScale` | Body condition scale | herd (active) | `care_logs.body_condition_scale` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (BCS); Bench (`/bench/`) |
+| `famachaScore` | FAMACHA eye score | herd (active) | `care_logs.famacha_score` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health Score / BCS) |
+| `fecalEggCount` | Fecal egg count (EPG) | herd (active) | `care_logs.fecal_egg_count` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Health / Vet) |
+| `ultrasoundResult` | Ultrasound result | herd (active) | `care_logs.ultrasound_result` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Ultrasound) |
+| `ultrasoundFetalCount` | Ultrasound fetal count | herd (active) | `care_logs.ultrasound_fetal_count` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal; Log Weight / Care form (Ultrasound) |
+| `notes` | Optional notes | herd (active) | `care_logs.notes` | yes | no | yes | yes — SQLite column (schema v18) | Animal record Weights & Care Journal entry; Log Weight / Care form Optional notes |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `care_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `care_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### ShowEvent — table `shows`
 
-Type: `src/domain/models/herdRecords.ts` (`ShowEvent`, `ShowAnimalResult`, `ShowELegAttachment`); mapper `mapShowRow`; writer `upsertShowRow` (normalizes results). 12 columns; `entered_animal_ids_json` and `results_json` are JSON arrays. The Shows module is hidden.
+Type `ShowEvent`; mapper `mapShowRow`; writer `upsertShowRow`. 12 columns; `results_json` holds `ShowAnimalResult` fields plus `ShowELegAttachment` arrays.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `shows.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `shows.species` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `name` | `shows.name` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `location` | `shows.location` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `sanctioningBody` | `shows.sanctioning_body` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `eventDateIso` | `shows.event_date_iso` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `entryDeadlineIso` | `shows.entry_deadline_iso` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `enteredAnimalIds` | `shows.entered_animal_ids_json` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `results` | `shows.results_json` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `shows.notes` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `shows.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `shows.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `shows.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | shows (hidden) | `shows.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `name` | Show name | shows (hidden) | `shows.name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `location` | Location | shows (hidden) | `shows.location` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `sanctioningBody` | Sanctioning body | shows (hidden) | `shows.sanctioning_body` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `eventDateIso` | Show date | shows (hidden) | `shows.event_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `entryDeadlineIso` | Entry deadline | shows (hidden) | `shows.entry_deadline_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `enteredAnimalIds` | Entered animals | shows (hidden) | `shows.entered_animal_ids_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `results` | Results | shows (hidden) | `shows.results_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `notes` | Animal Notes | shows (hidden) | `shows.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (shows hidden); Shows (`/shows/`) when active; Animal record Show Honors and Pedigree Show Honors summary |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `shows.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `shows.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-**ShowAnimalResult — fields inside `shows.results_json`**
+### ShowAnimalResult — f
 
-`normalizeShowResults` (`src/domain/showResults.ts`) keeps `awardNotes` but never writes `importShowName` / `importShowAward`.
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `animalId` | Animal | shows (hidden) | `shows.results_json[].animalId` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `classPlacement` | Class placement | shows (hidden) | `shows.results_json[].classPlacement` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `awards` | Awards | shows (hidden) | `shows.results_json[].awards` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `judgeName` | Judge | shows (hidden) | `shows.results_json[].judgeName` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `judgeNotes` | Judge notes | shows (hidden) | `shows.results_json[].judgeNotes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `legsEarned` | Legs Earned | shows (hidden) | `shows.results_json[].legsEarned` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `pointsEarned` | Points earned | shows (hidden) | `shows.results_json[].pointsEarned` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `legCertificateNumber` | Leg certificate # | shows (hidden) | `shows.results_json[].legCertificateNumber` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `eLegAttachments` | E-Leg attachments | shows (hidden) | `shows.results_json[].eLegAttachments` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); Shows (`/shows/`) results editor when active; Animal record Show Honors; E-Legs (`/e-legs/`) when active; Pedigree Show Honors |
+| `importShowName` | No keeper label (internal — not keeper data; dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (internal importer field; dropped before storage) |
+| `importShowAward` | No keeper label (internal — not keeper data; dropped before storage) | shows (hidden) | Not stored — `normalizeShowResults` drops it | no | no | no — dropped by normalizeShowResults | no — never written | No keeper screen (internal importer field; dropped before storage) |
+| `awardNotes` | No keeper label (no screen reads it) | shows (hidden) | `shows.results_json[].awardNotes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows hidden); no screen read found in code; written by importer; removal candidate |
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `animalId` | `shows.results_json[].animalId` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `classPlacement` | `shows.results_json[].classPlacement` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `awards` | `shows.results_json[].awards` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `judgeName` | `shows.results_json[].judgeName` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `judgeNotes` | `shows.results_json[].judgeNotes` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `legsEarned` | `shows.results_json[].legsEarned` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `pointsEarned` | `shows.results_json[].pointsEarned` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `legCertificateNumber` | `shows.results_json[].legCertificateNumber` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `eLegAttachments` | `shows.results_json[].eLegAttachments` | shows (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `importShowName` | `Not stored — normalizeShowResults drops it` | shows (hidden) | Yes — hidden now | Not stored — no JSON key |
-| `importShowAward` | `Not stored — normalizeShowResults drops it` | shows (hidden) | Yes — hidden now | Not stored — no JSON key |
-| `awardNotes` | `shows.results_json[].awardNotes` | shows (hidden) — no screen read found | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
+### ShowELegAttachment — f
 
-**ShowELegAttachment — fields inside `shows.results_json[].eLegAttachments`**
-
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `shows.results_json[].eLegAttachments[].id` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `fileName` | `shows.results_json[].eLegAttachments[].fileName` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `mimeType` | `shows.results_json[].eLegAttachments[].mimeType` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `width` | `shows.results_json[].eLegAttachments[].width` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `height` | `shows.results_json[].eLegAttachments[].height` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `storedBytes` | `shows.results_json[].eLegAttachments[].storedBytes` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `thumbnailDataUrl` | `shows.results_json[].eLegAttachments[].thumbnailDataUrl` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `dataUrl` | `shows.results_json[].eLegAttachments[].dataUrl` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `caption` | `shows.results_json[].eLegAttachments[].caption` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `addedAtIso` | `shows.results_json[].eLegAttachments[].addedAtIso` | shows / e-legs (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].id` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (system field) |
+| `fileName` | File name | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].fileName` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `mimeType` | MIME type | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].mimeType` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `width` | Width | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].width` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `height` | Height | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].height` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `storedBytes` | Stored size (bytes) | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].storedBytes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `thumbnailDataUrl` | Photo thumbnail | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].thumbnailDataUrl` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `dataUrl` | Photo image | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].dataUrl` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `caption` | Photo caption | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].caption` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
+| `addedAtIso` | Added At | shows / e-legs (hidden) | `shows.results_json[].eLegAttachments[].addedAtIso` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (shows and e-legs hidden); Animal record Show Honors E-Leg certificates and E-Legs (`/e-legs/`) when active |
 
 ### FeedBatch — table `feed_batches`
 
-Type: `src/domain/models/herdRecords.ts` (`FeedBatch`); mapper `mapFeedBatchRow`; writer `upsertFeedBatchRow`. 32 columns. Feed ledger CSV (`formatFeedLedgerCsv`) writes 21 of them; the OCR and tag-photo detail fields are not in it.
+Type `FeedBatch`; mapper `mapFeedBatchRow`; writer `upsertFeedBatchRow`. 32 columns; hidden `feed` module.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `feed_batches.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `feed_batches.species` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `brand` | `feed_batches.brand` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `productName` | `feed_batches.product_name` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `lotNumber` | `feed_batches.lot_number` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `millCode` | `feed_batches.mill_code` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `manufactureDateIso` | `feed_batches.manufacture_date_iso` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `purchaseDateIso` | `feed_batches.purchase_date_iso` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `bagCount` | `feed_batches.bag_count` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `bagWeightValue` | `feed_batches.bag_weight_value` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `bagWeightUnit` | `feed_batches.bag_weight_unit` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `totalQuantity` | `feed_batches.total_quantity` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `remainingQuantity` | `feed_batches.remaining_quantity` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `lowStockThreshold` | `feed_batches.low_stock_threshold` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `totalCostCents` | `feed_batches.total_cost_cents` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `supplierName` | `feed_batches.supplier_name` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `proteinPercent` | `feed_batches.protein_percent` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `feed_batches.notes` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `tagPhotoDataUrl` | `feed_batches.tag_photo_data_url` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as tag photo status) |
-| `tagPhotoThumbnailDataUrl` | `feed_batches.tag_photo_thumbnail_data_url` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `tagPhotoMimeType` | `feed_batches.tag_photo_mime_type` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `tagPhotoBytes` | `feed_batches.tag_photo_bytes` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `tagPhotoCapturedDateIso` | `feed_batches.tag_photo_captured_date_iso` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as tag photo status) |
-| `tagPhotoPurgedAtIso` | `feed_batches.tag_photo_purged_at_iso` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as tag photo status) |
-| `tagPhotoBytesReclaimed` | `feed_batches.tag_photo_bytes_reclaimed` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `ocrRawText` | `feed_batches.ocr_raw_text` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `ocrConfidence` | `feed_batches.ocr_confidence` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `ocrManualOverride` | `feed_batches.ocr_manual_override` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `recallFlagged` | `feed_batches.recall_flagged` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as recall status) |
-| `recallNote` | `feed_batches.recall_note` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as recall status) |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `feed_batches.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `feed_batches.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `feed_batches.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | feed (hidden) | `feed_batches.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `brand` | Brand | feed (hidden) | `feed_batches.brand` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `productName` | Product name | feed (hidden) | `feed_batches.product_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `lotNumber` | Lot number | feed (hidden) | `feed_batches.lot_number` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `millCode` | Mill code | feed (hidden) | `feed_batches.mill_code` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `manufactureDateIso` | Manufacture date | feed (hidden) | `feed_batches.manufacture_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `purchaseDateIso` | Purchase date | feed (hidden) | `feed_batches.purchase_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `bagCount` | Bag count | feed (hidden) | `feed_batches.bag_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `bagWeightValue` | Bag weight | feed (hidden) | `feed_batches.bag_weight_value` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `bagWeightUnit` | Bag weight unit | feed (hidden) | `feed_batches.bag_weight_unit` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `totalQuantity` | Total quantity | feed (hidden) | `feed_batches.total_quantity` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `remainingQuantity` | Remaining quantity | feed (hidden) | `feed_batches.remaining_quantity` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `lowStockThreshold` | Low stock threshold | feed (hidden) | `feed_batches.low_stock_threshold` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `totalCostCents` | Total cost | feed (hidden) | `feed_batches.total_cost_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `supplierName` | Supplier | feed (hidden) | `feed_batches.supplier_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `proteinPercent` | Protein % | feed (hidden) | `feed_batches.protein_percent` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `notes` | Notes | feed (hidden) | `feed_batches.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoDataUrl` | Tag photo | feed (hidden) | `feed_batches.tag_photo_data_url` | yes | yes — CSV (as tag photo status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoThumbnailDataUrl` | Tag photo thumbnail | feed (hidden) | `feed_batches.tag_photo_thumbnail_data_url` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoMimeType` | Tag photo MIME type | feed (hidden) | `feed_batches.tag_photo_mime_type` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoBytes` | Tag photo size (bytes) | feed (hidden) | `feed_batches.tag_photo_bytes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoCapturedDateIso` | Tag photo captured date | feed (hidden) | `feed_batches.tag_photo_captured_date_iso` | yes | yes — CSV (as tag photo status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoPurgedAtIso` | Tag photo purged date | feed (hidden) | `feed_batches.tag_photo_purged_at_iso` | yes | yes — CSV (as tag photo status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `tagPhotoBytesReclaimed` | Tag photo bytes reclaimed | feed (hidden) | `feed_batches.tag_photo_bytes_reclaimed` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `ocrRawText` | OCR raw text | feed (hidden) | `feed_batches.ocr_raw_text` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `ocrConfidence` | OCR confidence | feed (hidden) | `feed_batches.ocr_confidence` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `ocrManualOverride` | OCR manual override | feed (hidden) | `feed_batches.ocr_manual_override` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `recallFlagged` | Recall flagged | feed (hidden) | `feed_batches.recall_flagged` | yes | yes — CSV (as recall status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `recallNote` | Recall note | feed (hidden) | `feed_batches.recall_note` | yes | yes — CSV (as recall status) | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger (`/feed/`) when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `feed_batches.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `feed_batches.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### FeedAllocation — table `feed_allocations`
 
-Type: `src/domain/models/herdRecords.ts` (`FeedAllocation`); mapper `mapFeedAllocationRow`; writer `upsertFeedAllocationRow`. 12 columns. The feed ledger CSV prints only an allocation count per batch (`allocCountByBatch`), not the allocation fields.
+Type `FeedAllocation`; mapper `mapFeedAllocationRow`; writer `upsertFeedAllocationRow`. 12 columns; hidden `feed` module.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `feed_allocations.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no (count only) |
-| `species` | `feed_allocations.species` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `feedBatchId` | `feed_allocations.feed_batch_id` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `targetType` | `feed_allocations.target_type` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `targetId` | `feed_allocations.target_id` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `targetLabel` | `feed_allocations.target_label` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `dateIso` | `feed_allocations.date_iso` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `quantity` | `feed_allocations.quantity` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `unit` | `feed_allocations.unit` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `notes` | `feed_allocations.notes` | feed (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no (count only) |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `feed_allocations.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no (count only) |
-| `updatedAt` | `feed_allocations.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no (count only) |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `feed_allocations.id` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | feed (hidden) | `feed_allocations.species` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `feedBatchId` | Feed batch | feed (hidden) | `feed_allocations.feed_batch_id` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `targetType` | Target type | feed (hidden) | `feed_allocations.target_type` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `targetId` | Target ID | feed (hidden) | `feed_allocations.target_id` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `targetLabel` | Target label | feed (hidden) | `feed_allocations.target_label` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `dateIso` | Date | feed (hidden) | `feed_allocations.date_iso` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `quantity` | Quantity | feed (hidden) | `feed_allocations.quantity` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `unit` | Unit | feed (hidden) | `feed_allocations.unit` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `notes` | Animal Notes | feed (hidden) | `feed_allocations.notes` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (feed hidden); Feed Ledger Allocations tab when active; Cages and animal feed panels when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `feed_allocations.created_at` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `feed_allocations.updated_at` | yes | no — feed CSV prints allocation count only | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### LedgerEntry — table `ledger_entries`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`LedgerEntry`); mapper `mapLedgerEntryRow`; writer `upsertLedgerEntryRow`. 19 columns. Economics ledger CSV writes 13 of them; `linkedFeedBatchId` and receipt mime/bytes are not in the CSV.
+Type `LedgerEntry`; mapper `mapLedgerEntryRow`; writer `upsertLedgerEntryRow`. 19 columns; hidden `economics` module.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `ledger_entries.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `ledger_entries.species` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `dateIso` | `ledger_entries.date_iso` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `entryType` | `ledger_entries.entry_type` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `category` | `ledger_entries.category` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `amountCents` | `ledger_entries.amount_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `title` | `ledger_entries.title` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `vendorOrParty` | `ledger_entries.vendor_or_party` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedAnimalId` | `ledger_entries.linked_animal_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedBreedingId` | `ledger_entries.linked_breeding_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedFeedBatchId` | `ledger_entries.linked_feed_batch_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `linkedProjectId` | `ledger_entries.linked_project_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `receiptPhotoDataUrl` | `ledger_entries.receipt_photo_data_url` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as "Has Receipt Photo") |
-| `receiptPhotoThumbnailDataUrl` | `ledger_entries.receipt_photo_thumbnail_data_url` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as "Has Receipt Photo") |
-| `receiptPhotoMimeType` | `ledger_entries.receipt_photo_mime_type` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `receiptPhotoBytes` | `ledger_entries.receipt_photo_bytes` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `ledger_entries.notes` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `ledger_entries.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `ledger_entries.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `ledger_entries.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | economics (hidden) | `ledger_entries.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `dateIso` | Date | economics (hidden) | `ledger_entries.date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `entryType` | Type | economics (hidden) | `ledger_entries.entry_type` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `category` | Category | economics (hidden) | `ledger_entries.category` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `amountCents` | Amount | economics (hidden) | `ledger_entries.amount_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `title` | Title | economics (hidden) | `ledger_entries.title` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `vendorOrParty` | Vendor / party | economics (hidden) | `ledger_entries.vendor_or_party` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `linkedAnimalId` | Linked animal | economics (hidden) | `ledger_entries.linked_animal_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `linkedBreedingId` | Linked breeding | economics (hidden) | `ledger_entries.linked_breeding_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `linkedFeedBatchId` | Linked Feed Batch ID | economics (hidden) | `ledger_entries.linked_feed_batch_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `linkedProjectId` | Linked Project ID | economics (hidden) | `ledger_entries.linked_project_id` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `receiptPhotoDataUrl` | Receipt photo | economics (hidden) | `ledger_entries.receipt_photo_data_url` | yes | yes — CSV (as "Has Receipt Photo") | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `receiptPhotoThumbnailDataUrl` | Receipt photo thumbnail | economics (hidden) | `ledger_entries.receipt_photo_thumbnail_data_url` | yes | yes — CSV (as "Has Receipt Photo") | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `receiptPhotoMimeType` | Receipt photo MIME type | economics (hidden) | `ledger_entries.receipt_photo_mime_type` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `receiptPhotoBytes` | Receipt photo size (bytes) | economics (hidden) | `ledger_entries.receipt_photo_bytes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `notes` | Animal Notes | economics (hidden) | `ledger_entries.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics (`/economics/`) ledger when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `ledger_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `ledger_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### ProcessingLog — table `processing_logs`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`ProcessingLog`); mapper `mapProcessingLogRow`; writer `upsertProcessingLogRow`. 21 columns. Processing CSV writes 16 of them.
+Type `ProcessingLog`; mapper `mapProcessingLogRow`; writer `upsertProcessingLogRow`. 21 columns; hidden `economics` module.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `processing_logs.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `processing_logs.species` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `title` | `processing_logs.title` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedAnimalId` | `processing_logs.linked_animal_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `linkedBreedingId` | `processing_logs.linked_breeding_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `scheduledDateIso` | `processing_logs.scheduled_date_iso` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `harvestDateIso` | `processing_logs.harvest_date_iso` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `status` | `processing_logs.status` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `animalCount` | `processing_logs.animal_count` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `liveWeightGrams` | `processing_logs.live_weight_grams` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `dressedWeightGrams` | `processing_logs.dressed_weight_grams` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `dressOutPercent` | `processing_logs.dress_out_percent` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `peltCount` | `processing_logs.pelt_count` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `peltGrade` | `processing_logs.pelt_grade` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `peltColorNotes` | `processing_logs.pelt_color_notes` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `processingCostCents` | `processing_logs.processing_cost_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `meatValueCents` | `processing_logs.meat_value_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `peltValueCents` | `processing_logs.pelt_value_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `processing_logs.notes` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `processing_logs.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `processing_logs.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `processing_logs.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | economics (hidden) | `processing_logs.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `title` | Title | economics (hidden) | `processing_logs.title` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `linkedAnimalId` | Linked animal | economics (hidden) | `processing_logs.linked_animal_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `linkedBreedingId` | Linked breeding | economics (hidden) | `processing_logs.linked_breeding_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `scheduledDateIso` | Scheduled date | economics (hidden) | `processing_logs.scheduled_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `harvestDateIso` | Harvest date | economics (hidden) | `processing_logs.harvest_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `status` | Herd Status | economics (hidden) | `processing_logs.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `animalCount` | Animal count | economics (hidden) | `processing_logs.animal_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `liveWeightGrams` | Live weight | economics (hidden) | `processing_logs.live_weight_grams` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `dressedWeightGrams` | Dressed weight | economics (hidden) | `processing_logs.dressed_weight_grams` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `dressOutPercent` | Dress-out % | economics (hidden) | `processing_logs.dress_out_percent` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `peltCount` | Pelt count | economics (hidden) | `processing_logs.pelt_count` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `peltGrade` | Pelt grade | economics (hidden) | `processing_logs.pelt_grade` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `peltColorNotes` | Pelt color notes | economics (hidden) | `processing_logs.pelt_color_notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `processingCostCents` | Processing cost | economics (hidden) | `processing_logs.processing_cost_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `meatValueCents` | Meat value | economics (hidden) | `processing_logs.meat_value_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `peltValueCents` | Pelt value | economics (hidden) | `processing_logs.pelt_value_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `notes` | Animal Notes | economics (hidden) | `processing_logs.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Processing Log tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `processing_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `processing_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### YouthProjectBook — table `youth_project_books`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`YouthProjectBook`); mapper `mapYouthProjectBookRow`; writer `upsertYouthProjectBookRow`. 21 columns; `feed_logs_json` holds `YouthProjectFeedLogEntry[]`. The row's `organization` picks which hidden book module shows it (`ProjectsTab.tsx:109-114`).
+Type `YouthProjectBook`; mapper `mapYouthProjectBookRow`; writer `upsertYouthProjectBookRow`. 21 columns; hidden `youth-4h-books` / `youth-ffa-books`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `youth_project_books.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `youth_project_books.species` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `organization` | `youth_project_books.organization` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `projectTitle` | `youth_project_books.project_title` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `memberName` | `youth_project_books.member_name` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clubOrChapter` | `youth_project_books.club_or_chapter` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `leaderOrAdvisor` | `youth_project_books.leader_or_advisor` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `projectYear` | `youth_project_books.project_year` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `startDateIso` | `youth_project_books.start_date_iso` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `endDateIso` | `youth_project_books.end_date_iso` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `status` | `youth_project_books.status` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `linkedAnimalIds` | `youth_project_books.linked_animal_ids_json` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `linkedBreedingIds` | `youth_project_books.linked_breeding_ids_json` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `startingInventoryValueCents` | `youth_project_books.starting_inventory_value_cents` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `endingInventoryValueCents` | `youth_project_books.ending_inventory_value_cents` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedLogs` | `youth_project_books.feed_logs_json` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `goalsAndReflection` | `youth_project_books.goals_and_reflection` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `showAndCommunityNotes` | `youth_project_books.show_and_community_notes` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `youth_project_books.notes` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `youth_project_books.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `youth_project_books.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `youth_project_books.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `organization` | Organization | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.organization` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `projectTitle` | Project title | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.project_title` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `memberName` | Member name | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.member_name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `clubOrChapter` | Club or chapter | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.club_or_chapter` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `leaderOrAdvisor` | Leader or advisor | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.leader_or_advisor` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `projectYear` | Project year | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.project_year` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `startDateIso` | Start date | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.start_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `endDateIso` | End date | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.end_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `status` | Herd Status | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.status` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `linkedAnimalIds` | Linked animals | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.linked_animal_ids_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `linkedBreedingIds` | Linked breedings | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.linked_breeding_ids_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `startingInventoryValueCents` | Starting inventory value | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.starting_inventory_value_cents` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `endingInventoryValueCents` | Ending inventory value | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.ending_inventory_value_cents` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `feedLogs` | Feed logs | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `goalsAndReflection` | Goals and reflection | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.goals_and_reflection` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `showAndCommunityNotes` | Show and community notes | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.show_and_community_notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `notes` | Animal Notes | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `youth_project_books.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `youth_project_books.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-**YouthProjectFeedLogEntry — fields inside `youth_project_books.feed_logs_json`**
+### YouthProjectFeedLogEntry — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `youth_project_books.feed_logs_json[].id` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `dateIso` | `youth_project_books.feed_logs_json[].dateIso` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feedType` | `youth_project_books.feed_logs_json[].feedType` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `quantity` | `youth_project_books.feed_logs_json[].quantity` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `unit` | `youth_project_books.feed_logs_json[].unit` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `costCents` | `youth_project_books.feed_logs_json[].costCents` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `linkedFeedBatchId` | `youth_project_books.feed_logs_json[].linkedFeedBatchId` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `youth_project_books.feed_logs_json[].notes` | youth-4h-books / youth-ffa-books (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].id` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (system field) |
+| `dateIso` | Date | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].dateIso` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `feedType` | Feed Type | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].feedType` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `quantity` | Quantity | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].quantity` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `unit` | Unit | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].unit` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `costCents` | Cost (cents) | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].costCents` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `linkedFeedBatchId` | Linked Feed Batch ID | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].linkedFeedBatchId` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
+| `notes` | Animal Notes | youth-4h-books / youth-ffa-books (hidden) | `youth_project_books.feed_logs_json[].notes` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (youth-4h-books / youth-ffa-books hidden); Economics Projects tab when active |
 
 ### ClientContact — table `client_contacts`
 
-Type: `src/domain/models/clientRecords.ts` (`ClientContact`); mapper `mapClientContactRow`; writer `upsertClientContactRow`. 14 columns. Client CSV writes 10 of them (`formatClientsCsv`).
+Type `ClientContact`; mapper `mapClientContactRow`; writer `upsertClientContactRow`. 14 columns; hidden `crm`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `client_contacts.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `client_contacts.species` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `fullName` | `client_contacts.full_name` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `ranchOrHerdName` | `client_contacts.ranch_or_herd_name` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `email` | `client_contacts.email` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `phone` | `client_contacts.phone` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `preferredContact` | `client_contacts.preferred_contact` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `clientKind` | `client_contacts.client_kind` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `cityState` | `client_contacts.city_state` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `shippingAddress` | `client_contacts.shipping_address` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `tags` | `client_contacts.tags_json` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `client_contacts.notes` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `client_contacts.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `client_contacts.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `client_contacts.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | crm (hidden) | `client_contacts.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `fullName` | Full Name | crm (hidden) | `client_contacts.full_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `ranchOrHerdName` | Ranch Or Herd Name | crm (hidden) | `client_contacts.ranch_or_herd_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `email` | Email | crm (hidden) | `client_contacts.email` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `phone` | Phone | crm (hidden) | `client_contacts.phone` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `preferredContact` | Preferred Contact | crm (hidden) | `client_contacts.preferred_contact` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `clientKind` | Client Kind | crm (hidden) | `client_contacts.client_kind` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `cityState` | City / state | crm (hidden) | `client_contacts.city_state` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `shippingAddress` | Shipping Address | crm (hidden) | `client_contacts.shipping_address` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `tags` | Tags | crm (hidden) | `client_contacts.tags_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `notes` | Animal Notes | crm (hidden) | `client_contacts.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Clients tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `client_contacts.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `client_contacts.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### WaitlistEntry — table `waitlist_entries`
 
-Type: `src/domain/models/clientRecords.ts` (`WaitlistEntry`); mapper `mapWaitlistEntryRow`; writer `upsertWaitlistEntryRow`. 19 columns. Waitlist CSV writes 12 fields.
+Type `WaitlistEntry`; mapper `mapWaitlistEntryRow`; writer `upsertWaitlistEntryRow`. 19 columns; hidden `crm`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `waitlist_entries.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `waitlist_entries.species` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clientId` | `waitlist_entries.client_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clientName` | `waitlist_entries.client_name` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `priorityRank` | `waitlist_entries.priority_rank` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `status` | `waitlist_entries.status` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `intent` | `waitlist_entries.intent` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `desiredBreed` | `waitlist_entries.desired_breed` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `desiredVariety` | `waitlist_entries.desired_variety` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `preferredSex` | `waitlist_entries.preferred_sex` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `preferredBreedingId` | `waitlist_entries.preferred_breeding_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `requestedByDateIso` | `waitlist_entries.requested_by_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `inquiryDateIso` | `waitlist_entries.inquiry_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `followUpDateIso` | `waitlist_entries.follow_up_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `lastContactedDateIso` | `waitlist_entries.last_contacted_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `maxBudgetCents` | `waitlist_entries.max_budget_cents` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `waitlist_entries.notes` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `waitlist_entries.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `waitlist_entries.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `waitlist_entries.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | crm (hidden) | `waitlist_entries.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `clientId` | Client ID | crm (hidden) | `waitlist_entries.client_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `clientName` | Client Name | crm (hidden) | `waitlist_entries.client_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `priorityRank` | Priority Rank | crm (hidden) | `waitlist_entries.priority_rank` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `status` | Herd Status | crm (hidden) | `waitlist_entries.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `intent` | Intent | crm (hidden) | `waitlist_entries.intent` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `desiredBreed` | Desired Breed | crm (hidden) | `waitlist_entries.desired_breed` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `desiredVariety` | Desired Variety | crm (hidden) | `waitlist_entries.desired_variety` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `preferredSex` | Preferred Sex | crm (hidden) | `waitlist_entries.preferred_sex` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `preferredBreedingId` | Preferred Breeding ID | crm (hidden) | `waitlist_entries.preferred_breeding_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `requestedByDateIso` | Requested By Date | crm (hidden) | `waitlist_entries.requested_by_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `inquiryDateIso` | Inquiry Date | crm (hidden) | `waitlist_entries.inquiry_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `followUpDateIso` | Follow Up Date | crm (hidden) | `waitlist_entries.follow_up_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `lastContactedDateIso` | Last Contacted Date | crm (hidden) | `waitlist_entries.last_contacted_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `maxBudgetCents` | Max Budget (cents) | crm (hidden) | `waitlist_entries.max_budget_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `notes` | Animal Notes | crm (hidden) | `waitlist_entries.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Waitlist tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `waitlist_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `waitlist_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### AnimalReservation — table `animal_reservations`
 
-Type: `src/domain/models/clientRecords.ts` (`AnimalReservation`); mapper `mapAnimalReservationRow`; writer `upsertAnimalReservationRow`. 28 columns. Reservation CSV writes 13 fields.
+Type `AnimalReservation`; mapper `mapAnimalReservationRow`; writer `upsertAnimalReservationRow`. 28 columns; hidden `crm`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `animal_reservations.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `animal_reservations.species` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `agreementNumber` | `animal_reservations.agreement_number` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `clientId` | `animal_reservations.client_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clientName` | `animal_reservations.client_name` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `waitlistEntryId` | `animal_reservations.waitlist_entry_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `animalId` | `animal_reservations.animal_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `breedingId` | `animal_reservations.breeding_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `pickOrder` | `animal_reservations.pick_order` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `itemLabel` | `animal_reservations.item_label` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `status` | `animal_reservations.status` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `reservedDateIso` | `animal_reservations.reserved_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `holdExpiresDateIso` | `animal_reservations.hold_expires_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `totalPriceCents` | `animal_reservations.total_price_cents` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `depositRequiredCents` | `animal_reservations.deposit_required_cents` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `depositPaidCents` | `animal_reservations.deposit_paid_cents` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `depositDueDateIso` | `animal_reservations.deposit_due_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `depositPaidDateIso` | `animal_reservations.deposit_paid_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `pickupScheduledDateIso` | `animal_reservations.pickup_scheduled_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `completedDateIso` | `animal_reservations.completed_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `balanceReminderDateIso` | `animal_reservations.balance_reminder_date_iso` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `paymentMethod` | `animal_reservations.payment_method` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `ledgerEntryId` | `animal_reservations.ledger_entry_id` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `termsSummary` | `animal_reservations.terms_summary` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `healthGuaranteeNotes` | `animal_reservations.health_guarantee_notes` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `animal_reservations.notes` | crm (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `animal_reservations.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `animal_reservations.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `animal_reservations.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | crm (hidden) | `animal_reservations.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `agreementNumber` | Agreement Number | crm (hidden) | `animal_reservations.agreement_number` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `clientId` | Client ID | crm (hidden) | `animal_reservations.client_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `clientName` | Client Name | crm (hidden) | `animal_reservations.client_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `waitlistEntryId` | Waitlist Entry ID | crm (hidden) | `animal_reservations.waitlist_entry_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `animalId` | Animal | crm (hidden) | `animal_reservations.animal_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `breedingId` | Breeding ID | crm (hidden) | `animal_reservations.breeding_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `pickOrder` | Pick Order | crm (hidden) | `animal_reservations.pick_order` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `itemLabel` | Item Label | crm (hidden) | `animal_reservations.item_label` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `status` | Herd Status | crm (hidden) | `animal_reservations.status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `reservedDateIso` | Reserved Date | crm (hidden) | `animal_reservations.reserved_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `holdExpiresDateIso` | Hold Expires Date | crm (hidden) | `animal_reservations.hold_expires_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `totalPriceCents` | Total Price (cents) | crm (hidden) | `animal_reservations.total_price_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `depositRequiredCents` | Deposit Required (cents) | crm (hidden) | `animal_reservations.deposit_required_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `depositPaidCents` | Deposit Paid (cents) | crm (hidden) | `animal_reservations.deposit_paid_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `depositDueDateIso` | Deposit Due Date | crm (hidden) | `animal_reservations.deposit_due_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `depositPaidDateIso` | Deposit Paid Date | crm (hidden) | `animal_reservations.deposit_paid_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `pickupScheduledDateIso` | Pickup Scheduled Date | crm (hidden) | `animal_reservations.pickup_scheduled_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `completedDateIso` | Completed Date | crm (hidden) | `animal_reservations.completed_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `balanceReminderDateIso` | Balance Reminder Date | crm (hidden) | `animal_reservations.balance_reminder_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `paymentMethod` | Payment Method | crm (hidden) | `animal_reservations.payment_method` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `ledgerEntryId` | Ledger Entry ID | crm (hidden) | `animal_reservations.ledger_entry_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `termsSummary` | Terms Summary | crm (hidden) | `animal_reservations.terms_summary` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `healthGuaranteeNotes` | Health Guarantee Notes | crm (hidden) | `animal_reservations.health_guarantee_notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `notes` | Notes | crm (hidden) | `animal_reservations.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (crm hidden); Client CRM (`/crm/`) Reservations tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `animal_reservations.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `animal_reservations.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### WoolHarvest — table `wool_harvests`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`WoolHarvest`); mapper `mapWoolHarvestRow`; writer `upsertWoolHarvestRow`. 14 columns; `iagarb_score_json` holds `IagarbScorecard`. No CSV writer found; the wool panel is hidden (`WOOL-HIDE-1`).
+Type `WoolHarvest`; mapper `mapWoolHarvestRow`; writer `upsertWoolHarvestRow`. 14 columns; hidden `wool`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `wool_harvests.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `wool_harvests.species` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `animalId` | `wool_harvests.animal_id` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `harvestDateIso` | `wool_harvests.harvest_date_iso` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `shearingIntervalDays` | `wool_harvests.shearing_interval_days` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `primeWeightGrams` | `wool_harvests.prime_weight_grams` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `gradeWeightGrams` | `wool_harvests.grade_weight_grams` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `harvestMethod` | `wool_harvests.harvest_method` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `stapleLengthMm` | `wool_harvests.staple_length_mm` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `iagarbScore` | `wool_harvests.iagarb_score_json` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `witnessedBy` | `wool_harvests.witnessed_by` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `wool_harvests.notes` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `wool_harvests.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `wool_harvests.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `wool_harvests.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | wool (hidden) | `wool_harvests.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `animalId` | Animal | wool (hidden) | `wool_harvests.animal_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `harvestDateIso` | Harvest date | wool (hidden) | `wool_harvests.harvest_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `shearingIntervalDays` | Shearing interval (days) | wool (hidden) | `wool_harvests.shearing_interval_days` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `primeWeightGrams` | Prime weight | wool (hidden) | `wool_harvests.prime_weight_grams` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `gradeWeightGrams` | Grade weight | wool (hidden) | `wool_harvests.grade_weight_grams` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `harvestMethod` | Harvest method | wool (hidden) | `wool_harvests.harvest_method` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `stapleLengthMm` | Staple length (mm) | wool (hidden) | `wool_harvests.staple_length_mm` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `iagarbScore` | IAGARB scorecard | wool (hidden) | `wool_harvests.iagarb_score_json` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `witnessedBy` | Witnessed by | wool (hidden) | `wool_harvests.witnessed_by` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `notes` | Animal Notes | wool (hidden) | `wool_harvests.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `wool_harvests.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `wool_harvests.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-**IagarbScorecard — fields inside `wool_harvests.iagarb_score_json`**
+### IagarbScorecard — f
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `weightPts` | `wool_harvests.iagarb_score_json.weightPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `bodyTypePts` | `wool_harvests.iagarb_score_json.bodyTypePts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `densityLengthPts` | `wool_harvests.iagarb_score_json.densityLengthPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `uniformityPts` | `wool_harvests.iagarb_score_json.uniformityPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `texturePts` | `wool_harvests.iagarb_score_json.texturePts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `furnishingsPts` | `wool_harvests.iagarb_score_json.furnishingsPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `conditionPts` | `wool_harvests.iagarb_score_json.conditionPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `totalPts` | `wool_harvests.iagarb_score_json.totalPts` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `evaluatorName` | `wool_harvests.iagarb_score_json.evaluatorName` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `evaluationDateIso` | `wool_harvests.iagarb_score_json.evaluationDateIso` | wool (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `weightPts` | Weight points | wool (hidden) | `wool_harvests.iagarb_score_json.weightPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `bodyTypePts` | Body type points | wool (hidden) | `wool_harvests.iagarb_score_json.bodyTypePts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `densityLengthPts` | Density / length points | wool (hidden) | `wool_harvests.iagarb_score_json.densityLengthPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `uniformityPts` | Uniformity points | wool (hidden) | `wool_harvests.iagarb_score_json.uniformityPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `texturePts` | Texture points | wool (hidden) | `wool_harvests.iagarb_score_json.texturePts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `furnishingsPts` | Furnishings points | wool (hidden) | `wool_harvests.iagarb_score_json.furnishingsPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `conditionPts` | Condition points | wool (hidden) | `wool_harvests.iagarb_score_json.conditionPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `totalPts` | Total points | wool (hidden) | `wool_harvests.iagarb_score_json.totalPts` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `evaluatorName` | Evaluator | wool (hidden) | `wool_harvests.iagarb_score_json.evaluatorName` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
+| `evaluationDateIso` | Evaluation date | wool (hidden) | `wool_harvests.iagarb_score_json.evaluationDateIso` | yes | no | yes | yes — JSON inside SQLite column | No keeper screen (wool hidden); Animal record Wool & Fiber panel when active |
 
 ### MileageLog — table `mileage_logs`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`MileageLog`); mapper `mapMileageLogRow`; writer `upsertMileageLogRow`. 19 columns; `odometer_start` and `odometer_end` are nullable. Mileage CSV (`exportMileageTaxCsv`) writes 16 fields; the two link ids print as names.
+Type `MileageLog`; mapper `mapMileageLogRow`; writer `upsertMileageLogRow`. 19 columns; hidden `economics`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `mileage_logs.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `mileage_logs.species` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `dateIso` | `mileage_logs.date_iso` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `purpose` | `mileage_logs.purpose` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `origin` | `mileage_logs.origin` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `destination` | `mileage_logs.destination` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `roundTrip` | `mileage_logs.round_trip` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `miles` | `mileage_logs.miles` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `odometerStart` | `mileage_logs.odometer_start` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `odometerEnd` | `mileage_logs.odometer_end` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `rateCentsPerMile` | `mileage_logs.rate_cents_per_mile` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `parkingAndTollsCents` | `mileage_logs.parking_and_tolls_cents` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedShowId` | `mileage_logs.linked_show_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as linked show name) |
-| `linkedClientId` | `mileage_logs.linked_client_id` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as linked client name) |
-| `vehicleLabel` | `mileage_logs.vehicle_label` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `taxDeductible` | `mileage_logs.tax_deductible` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `mileage_logs.notes` | economics (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `mileage_logs.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `mileage_logs.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `mileage_logs.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | economics (hidden) | `mileage_logs.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `dateIso` | Date | economics (hidden) | `mileage_logs.date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `purpose` | Purpose | economics (hidden) | `mileage_logs.purpose` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `origin` | Origin | economics (hidden) | `mileage_logs.origin` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `destination` | Destination | economics (hidden) | `mileage_logs.destination` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `roundTrip` | Round trip | economics (hidden) | `mileage_logs.round_trip` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `miles` | Miles | economics (hidden) | `mileage_logs.miles` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `odometerStart` | Odometer start | economics (hidden) | `mileage_logs.odometer_start` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `odometerEnd` | Odometer end | economics (hidden) | `mileage_logs.odometer_end` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `rateCentsPerMile` | Rate per mile (cents) | economics (hidden) | `mileage_logs.rate_cents_per_mile` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `parkingAndTollsCents` | Parking and tolls | economics (hidden) | `mileage_logs.parking_and_tolls_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `linkedShowId` | Linked show | economics (hidden) | `mileage_logs.linked_show_id` | yes | yes — CSV (as linked show name) | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `linkedClientId` | Linked client | economics (hidden) | `mileage_logs.linked_client_id` | yes | yes — CSV (as linked client name) | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `vehicleLabel` | Vehicle | economics (hidden) | `mileage_logs.vehicle_label` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `taxDeductible` | Tax deductible | economics (hidden) | `mileage_logs.tax_deductible` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `notes` | Animal Notes | economics (hidden) | `mileage_logs.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (economics hidden); Economics Mileage & Tax Log tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `mileage_logs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `mileage_logs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### JournalEntry — table `journal_entries`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`JournalEntry`); mapper `mapJournalEntryRow`; writer `upsertJournalEntryRow`. 12 columns; `tags_json` and `linked_animal_ids_json` are JSON arrays. Journal CSV writes 9 fields; linked ids print as animal names.
+Type `JournalEntry`; mapper `mapJournalEntryRow`; writer `upsertJournalEntryRow`. 12 columns; hidden `journal`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `journal_entries.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `journal_entries.species` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `entryDateIso` | `journal_entries.entry_date_iso` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `title` | `journal_entries.title` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `body` | `journal_entries.body` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `colorCategory` | `journal_entries.color_category` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `starRating` | `journal_entries.star_rating` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `tags` | `journal_entries.tags_json` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `pinned` | `journal_entries.pinned` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedAnimalIds` | `journal_entries.linked_animal_ids_json` | journal (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as linked animal names) |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `journal_entries.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `journal_entries.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `journal_entries.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | journal (hidden) | `journal_entries.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `entryDateIso` | Entry date | journal (hidden) | `journal_entries.entry_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `title` | Title | journal (hidden) | `journal_entries.title` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `body` | Body | journal (hidden) | `journal_entries.body` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `colorCategory` | Color category | journal (hidden) | `journal_entries.color_category` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `starRating` | Star rating | journal (hidden) | `journal_entries.star_rating` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `tags` | Tags | journal (hidden) | `journal_entries.tags_json` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `pinned` | Pinned | journal (hidden) | `journal_entries.pinned` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `linkedAnimalIds` | Linked animals | journal (hidden) | `journal_entries.linked_animal_ids_json` | yes | yes — CSV (as linked animal names) | yes | yes — SQLite column (schema v18) | No keeper screen (journal hidden); Journal (`/journal/`) when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `journal_entries.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `journal_entries.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### JudgeClubContact — table `judge_clubs`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`JudgeClubContact`); mapper `mapJudgeClubRow`; writer `upsertJudgeClubRow`. 13 columns. No CSV writer found for clubs.
+Type `JudgeClubContact`; mapper `mapJudgeClubRow`; writer `upsertJudgeClubRow`. 13 columns; hidden `judge`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `judge_clubs.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `judge_clubs.species` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clubName` | `judge_clubs.club_name` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `sanctioningBody` | `judge_clubs.sanctioning_body` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `contactPerson` | `judge_clubs.contact_person` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `roleTitle` | `judge_clubs.role_title` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `email` | `judge_clubs.email` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `phone` | `judge_clubs.phone` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `cityState` | `judge_clubs.city_state` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `venueName` | `judge_clubs.venue_name` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `judge_clubs.notes` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `judge_clubs.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `judge_clubs.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `judge_clubs.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | judge (hidden) | `judge_clubs.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `clubName` | Club name | judge (hidden) | `judge_clubs.club_name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `sanctioningBody` | Sanctioning body | judge (hidden) | `judge_clubs.sanctioning_body` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `contactPerson` | Contact person | judge (hidden) | `judge_clubs.contact_person` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `roleTitle` | Role / title | judge (hidden) | `judge_clubs.role_title` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `email` | Email | judge (hidden) | `judge_clubs.email` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `phone` | Phone | judge (hidden) | `judge_clubs.phone` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `cityState` | City / state | judge (hidden) | `judge_clubs.city_state` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `venueName` | Venue name | judge (hidden) | `judge_clubs.venue_name` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `notes` | Notes | judge (hidden) | `judge_clubs.notes` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Clubs tab when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `judge_clubs.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_clubs.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### JudgeAssignment — table `judge_assignments`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`JudgeAssignment`); mapper `mapJudgeAssignmentRow`; writer `upsertJudgeAssignmentRow`. 31 columns. Judge assignments CSV writes 21 fields.
+Type `JudgeAssignment`; mapper `mapJudgeAssignmentRow`; writer `upsertJudgeAssignmentRow`. 31 columns; hidden `judge`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `judge_assignments.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `judge_assignments.species` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `showName` | `judge_assignments.show_name` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `clubId` | `judge_assignments.club_id` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `clubName` | `judge_assignments.club_name` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `sanctioningBody` | `judge_assignments.sanctioning_body` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `showDateIso` | `judge_assignments.show_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `endDateIso` | `judge_assignments.end_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `location` | `judge_assignments.location` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `venueAddress` | `judge_assignments.venue_address` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `assignmentRole` | `judge_assignments.assignment_role` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `breedsAssigned` | `judge_assignments.breeds_assigned` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `bidStatus` | `judge_assignments.bid_status` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `bidSubmittedDateIso` | `judge_assignments.bid_submitted_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `bidResponseDueIso` | `judge_assignments.bid_response_due_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `contractStatus` | `judge_assignments.contract_status` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `contractNumber` | `judge_assignments.contract_number` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `contractSignedDateIso` | `judge_assignments.contract_signed_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `judgingFeeCents` | `judge_assignments.judging_fee_cents` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `perDiemCents` | `judge_assignments.per_diem_cents` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `hotelProvided` | `judge_assignments.hotel_provided` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `mileageReimbursementRateCents` | `judge_assignments.mileage_reimbursement_rate_cents` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `estimatedMiles` | `judge_assignments.estimated_miles` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `actualMiles` | `judge_assignments.actual_miles` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `linkedMileageLogId` | `judge_assignments.linked_mileage_log_id` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `feePaid` | `judge_assignments.fee_paid` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `feePaidDateIso` | `judge_assignments.fee_paid_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `contractTermsSummary` | `judge_assignments.contract_terms_summary` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: no |
-| `notes` | `judge_assignments.notes` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `judge_assignments.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `judge_assignments.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `judge_assignments.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | judge (hidden) | `judge_assignments.species` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `showName` | Show name | judge (hidden) | `judge_assignments.show_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `clubId` | Club ID | judge (hidden) | `judge_assignments.club_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `clubName` | Club name | judge (hidden) | `judge_assignments.club_name` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `sanctioningBody` | Sanctioning body | judge (hidden) | `judge_assignments.sanctioning_body` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `showDateIso` | Show date | judge (hidden) | `judge_assignments.show_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `endDateIso` | End date | judge (hidden) | `judge_assignments.end_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `location` | Location | judge (hidden) | `judge_assignments.location` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `venueAddress` | Venue address | judge (hidden) | `judge_assignments.venue_address` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `assignmentRole` | Assignment role | judge (hidden) | `judge_assignments.assignment_role` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `breedsAssigned` | Breeds assigned | judge (hidden) | `judge_assignments.breeds_assigned` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `bidStatus` | Bid status | judge (hidden) | `judge_assignments.bid_status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `bidSubmittedDateIso` | Bid submitted date | judge (hidden) | `judge_assignments.bid_submitted_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `bidResponseDueIso` | Bid response due date | judge (hidden) | `judge_assignments.bid_response_due_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `contractStatus` | Contract status | judge (hidden) | `judge_assignments.contract_status` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `contractNumber` | Contract # | judge (hidden) | `judge_assignments.contract_number` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `contractSignedDateIso` | Contract signed date | judge (hidden) | `judge_assignments.contract_signed_date_iso` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `judgingFeeCents` | Judging fee | judge (hidden) | `judge_assignments.judging_fee_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `perDiemCents` | Per diem | judge (hidden) | `judge_assignments.per_diem_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `hotelProvided` | Hotel provided | judge (hidden) | `judge_assignments.hotel_provided` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `mileageReimbursementRateCents` | Mileage reimbursement rate (cents) | judge (hidden) | `judge_assignments.mileage_reimbursement_rate_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `estimatedMiles` | Estimated miles | judge (hidden) | `judge_assignments.estimated_miles` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `actualMiles` | Actual miles | judge (hidden) | `judge_assignments.actual_miles` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `linkedMileageLogId` | Linked mileage log | judge (hidden) | `judge_assignments.linked_mileage_log_id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `feePaid` | Fee paid | judge (hidden) | `judge_assignments.fee_paid` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `feePaidDateIso` | Fee paid date | judge (hidden) | `judge_assignments.fee_paid_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `contractTermsSummary` | Contract terms summary | judge (hidden) | `judge_assignments.contract_terms_summary` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `notes` | Notes | judge (hidden) | `judge_assignments.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Assignments tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `judge_assignments.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_assignments.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
 ### JudgeExpense — table `judge_expenses`
 
-Type: `src/domain/models/ledgerAndModules.ts` (`JudgeExpense`); mapper `mapJudgeExpenseRow`; writer `upsertJudgeExpenseRow`. 15 columns. Judge expenses CSV writes 12 fields; `assignmentId` prints as the show name and date.
+Type `JudgeExpense`; mapper `mapJudgeExpenseRow`; writer `upsertJudgeExpenseRow`. 15 columns; hidden `judge`.
 
-| Field | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `id` | `judge_expenses.id` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `species` | `judge_expenses.species` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `assignmentId` | `judge_expenses.assignment_id` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes (as show assignment name) |
-| `dateIso` | `judge_expenses.date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `category` | `judge_expenses.category` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `description` | `judge_expenses.description` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `vendor` | `judge_expenses.vendor` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `amountCents` | `judge_expenses.amount_cents` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `reimbursable` | `judge_expenses.reimbursable` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `reimbursed` | `judge_expenses.reimbursed` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `reimbursedDateIso` | `judge_expenses.reimbursed_date_iso` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `taxDeductible` | `judge_expenses.tax_deductible` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `notes` | `judge_expenses.notes` | judge (hidden) | Yes — hidden now | Backup: yes · Restore: yes · CSV: yes |
-| `_rev` | No SQLite column — checked sqliteSchema.ts, sqliteRowMappers.ts, sqliteRowWriters.ts | storage (no hider module) | No — storage layer | Not stored — SQLite has no _rev column |
-| `createdAt` | `judge_expenses.created_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
-| `updatedAt` | `judge_expenses.updated_at` | storage (no hider module) | No — storage layer | Backup: yes · Restore: yes · CSV: no |
+| Stored field | Keeper label | Owning module | SQLite table.column | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `id` | No keeper label (system) | storage (no hider module) | `judge_expenses.id` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `species` | Species | judge (hidden) | `judge_expenses.species` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `assignmentId` | Assignment | judge (hidden) | `judge_expenses.assignment_id` | yes | yes — CSV (as show assignment name) | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `dateIso` | Date | judge (hidden) | `judge_expenses.date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `category` | Category | judge (hidden) | `judge_expenses.category` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `description` | Description | judge (hidden) | `judge_expenses.description` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `vendor` | Vendor | judge (hidden) | `judge_expenses.vendor` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `amountCents` | Amount | judge (hidden) | `judge_expenses.amount_cents` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `reimbursable` | Reimbursable | judge (hidden) | `judge_expenses.reimbursable` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `reimbursed` | Reimbursed | judge (hidden) | `judge_expenses.reimbursed` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `reimbursedDateIso` | Reimbursed date | judge (hidden) | `judge_expenses.reimbursed_date_iso` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `taxDeductible` | Tax deductible | judge (hidden) | `judge_expenses.tax_deductible` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `notes` | Notes | judge (hidden) | `judge_expenses.notes` | yes | yes — CSV | yes | yes — SQLite column (schema v18) | No keeper screen (judge hidden); Judge's Notebook (`/judge/`) Expenses tab when active; CSV when active |
+| `_rev` | No keeper label (internal — not keeper data; revision marker) | storage (no hider module) | No SQLite column (type only) | yes (JSON only) | no | yes (in memory only) | no — no SQLite column | No keeper screen (internal revision marker; not keeper data) |
+| `createdAt` | No keeper label (system) | storage (no hider module) | `judge_expenses.created_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
+| `updatedAt` | No keeper label (system) | storage (no hider module) | `judge_expenses.updated_at` | yes | no | yes | yes — SQLite column (schema v18) | No keeper screen (system field) |
 
-### Browser stores beside SQLite (not tables)
+### Browser storage beside SQLite (24 keys)
 
-These keys are outside the SQLite image. They were found by grep in `src/**` (tests excluded). Value shapes were not read for every key; owner is the module whose screen or feature uses the key.
+These are not SQLite fields or workspace records; they stay in browser storage, are not in the JSON workspace backup, and have no schema migration. One database image row is included because it is the single image every SQLite row lives in.
 
-| Key or path | Where stored | Owning module | Hideable module owns it? | Exported / backed up |
-| --- | --- | --- | --- | --- |
-| `pedigree_master.sqlite` | OPFS `/db/pedigree_master.sqlite`, or IndexedDB `pedigree_local_db` when OPFS is absent (`databaseStore.ts`, `sqliteIdbPersistence.ts`) | `storage (no hider module)` | No — storage layer | Backup: yes (the JSON export reads the snapshot; the SQLite image also has its own SQLite/ZIP backup path) |
-| `/backups/vault-index.json` | OPFS `/backups` (`opfsNamespaceAndCanary.ts`) | `backup-vault (active)` | No — active module | Rolling vault index; not in the JSON backup |
-| `/backups/recovery-pre-reset-*.json` | OPFS `/backups` (`opfsStorage.ts`, `opfsNamespaceAndCanary.ts`) | `backup-vault (active)` | No — active module | Failure dump only |
-| `/cold/cold-index.json` | OPFS `/cold` (`opfsStorage.ts`, `coldStoreMigration.ts`) | `backup-vault (active)` | No — active module | Offloaded-animal index; not in the JSON backup |
-| `/tmp` | OPFS `/tmp` (`opfsStream.ts`, `backupArchive.ts`) | `backup-vault (active)` | No — active module | Work files only |
-| `pedigree_local_db` | IndexedDB (SQLite image fallback) | `storage (no hider module)` | No — storage layer | Same image as OPFS |
-| `pedigree_ideas_v1` / `captured-ideas` | IndexedDB / OPFS (`capturedIdeasStore.ts`) | `suggestions (active)` | No — active module | Ideas backlog; not in the workspace JSON backup |
-| `pedigree.lastBackupMeta.v1`, `pedigree.backupReminderSnoozedUntil.v1` | localStorage (`backupReminder.ts`) | `backup-vault (active)` | No — active module | Local reminder state; not in the JSON backup |
-| `pedigree.backupSyncMeta.v1`, `pedigree.syncExportedCounters.v1` | localStorage (`localSyncFolderHandles.ts`) | `p2p-sync (hidden)` | Yes — hidden now | Local sync bookkeeping; not in the JSON backup |
-| `pedigree.bootLog.v1` | localStorage (`bootLog.ts`) | `shell (active)` | No — shell | Diagnostic log; not in the JSON backup |
-| `pedigree.reminders.v1` | localStorage (`reminderScheduler.ts`) | `ics-calendar (active)` | No — active module | Local reminder ledger; not in the JSON backup |
-| `pedigree.vetDocsMeta.v1`, `pedigree.restrictedWikiSources.v1`, `pedigree.preferredWikiSources.v1`, `pedigree.allowedWikiLanguages.v1` | localStorage (`vetDocsFolder.ts`) | `healthReference (hidden)` | Yes — hidden now | Local prefs; not in the JSON backup |
-| `pedigree.capturedIdeas.v1` | localStorage (`capturedIdeasStore.ts`) | `suggestions (active)` | No — active module | Ideas fallback; not in the JSON backup |
-| `pedigree.weatherForecast.cache.v1` | localStorage (`weatherForecast.ts`) | `shell (active)` | No — shell | Cache; not in the JSON backup |
-| `pedigree.priorUseSentinel.v1`, `pedigree.opfsCanaryLastRunMs.v1`, `pedigree.opfsCanaryLastFailMs.v1`, `pedigree.opfsPruneWarning.v1` | localStorage (`opfsStorage.ts`, `opfsNamespaceAndCanary.ts`) | `backup-vault (active)` | No — active module | Local sentinels; not in the JSON backup |
-| `pedigree.dbWriteEpoch.v1` | localStorage (`localSyncChannels.ts`) | `shell (active)` | No — shell | Cross-tab write stamp; not in the JSON backup |
-| `pedigree.cloudSyncState.v1` | localStorage (`cloudAppFolderSync.ts`) | `cloud-sync (hidden)` | Yes — hidden now | Local sync state; not in the JSON backup |
-| `pedigree.deviceCapability.homeDismissed.v1`, `pedigree.deviceCapability.settingsDismissed.v1` | localStorage (`deviceCapabilityDetector.ts`) | `shell (active)` | No — shell | Dismiss flags; not in the JSON backup |
-| `pedigree.installOffer.dismissed.v1` | localStorage (`PwaInstallBanner.tsx`) | `shell (active)` | No — shell | Dismiss flag; not in the JSON backup |
-| `pedigree.humanAttentionRegister.ticks.v1`, `pedigree.adminLostAndFound.seen.v1`, `pedigree.storageStress.lastRun.v1`, `pedigree.moduleBadges.v1`, `pedigree.previewHiddenPanels.v1`, `pedigree.heavyPanels.v1` | localStorage (`HumanAttentionRegisterPage.tsx`, `LostAndFoundPage.tsx`, `StorageStressPage.tsx`, `ModuleBadgeInspector.tsx`) | `admin (hidden)` | Yes — hidden now (dev/audit builds) | Local admin state; not in the JSON backup |
-| `app.firstAnimalDoor.v1` | sessionStorage (`HerdScreen.tsx`, `SpeciesDashboardScreen.tsx`, `HomeSpeciesScreen.tsx`) | `shell (active)` | No — shell | Per-tab door hint; not in the JSON backup |
-| `pedigree.cloudPkcePending.v1` | sessionStorage (`cloudAppFolderSync.ts`) | `cloud-sync (hidden)` | Yes — hidden now | Per-tab OAuth state; not in the JSON backup |
-| `pedigree.cloudSyncState.v1` | localStorage (`cloudAppFolderSync.ts`); shown in Development and Hub sync panels | `cloud-sync (hidden)` writer; `development (active)` reader | Yes — hidden now (writer) | Local sync state; not in the JSON backup |
-| `app.calendarPkcePending.v1` | sessionStorage (`src/utils/googleCalendarClient.ts`) | `ics-calendar (active)` | No — active module | Per-tab OAuth state; not in the JSON backup |
-
-### Flag list with counts
-
-- Fields with no module owner: **7** — SpeciesProfile.crossbreed, SpeciesCrossbreedSettings.naming, SpeciesCrossbreedSettings.muttBreed, SpeciesCrossbreedSettings.autoPromote, SpeciesCrossbreedSettings.pedigreeDepth, LitterWeightMilestone.notes, Animal.weanedDateIso.
-- Rows owned by a hidden module: **300** (every row with `Yes — hidden now`; the hidden module table in PART 1 groups them by module).
-- Stored fields dropped on restore: **13** rows — 7 stored fields (lastBackupMeta and lastRestoreMeta expand into 3 keys each): WorkspaceSettings.showShowBreederTerms, WorkspaceSettings.lastBackupMeta, WorkspaceSettings.lastRestoreMeta, WorkspaceSettings.backupReminderSnoozedUntilMs, lastBackupMeta.exportedAtIso, lastBackupMeta.format, lastBackupMeta.fileName, lastRestoreMeta.restoredAtIso, lastRestoreMeta.fileName, lastRestoreMeta.format, SpeciesProfile.juniorAgeMonths, SpeciesProfile.earNumberUniqueness, WorkspaceTask.startDateIso.
-- Fields with no SQLite column or never written: **28** — WorkspaceSettings._rev, SpeciesProfile._rev, Animal.deletedAtIso, Animal.importShowName, Animal.importShowAward, Animal._rev, AnimalPhoto._rev, CageLocation._rev, BreedingRecord._rev, WorkspaceTask._rev, CareLog._rev, ShowEvent._rev, ShowAnimalResult.importShowName, ShowAnimalResult.importShowAward, FeedBatch._rev, FeedAllocation._rev, LedgerEntry._rev, ProcessingLog._rev, YouthProjectBook._rev, ClientContact._rev, WaitlistEntry._rev, AnimalReservation._rev, WoolHarvest._rev, MileageLog._rev, JournalEntry._rev, JudgeClubContact._rev, JudgeAssignment._rev, JudgeExpense._rev.
-- Rows with no CSV export (JSON backup still carries them): **410** of the table rows.
-
-### What was checked and what is open
-
-- Checked every column in `sqliteSchema.ts` against its `map*Row` and `upsert*Row`: every column is mapped and written; the only gaps are the type-only fields listed above and `_rev` on every record.
-- Checked the backup writer (`exportWorkspaceBackupJson`) and parser (`workspaceBackupParsing.ts`) field by field: the restore missing list is the 7 stored fields named in PART 1. `parseWorkspaceBackupSettings` omits `showShowBreederTerms`, `lastBackupMeta`, `lastRestoreMeta`, `backupReminderSnoozedUntilMs`; `parseWorkspaceBackupSpeciesProfiles` omits `juniorAgeMonths`, `earNumberUniqueness`; task parsing omits `startDateIso`.
-- Checked the SQLite writer for type-only fields: `Animal.deletedAtIso`, `Animal.importShowName`, `Animal.importShowAward` have no column; the importer and delete stub set them in memory, and a backup that contains them restores into the in-memory snapshot but the SQLite writer cannot keep them in `animals`. `ShowAnimalResult.importShowName` / `importShowAward` are dropped by `normalizeShowResults` before any store sees them. This is recorded as a flagged gap; the fix is a decision for Bo / Kim, not changed here.
-- Re-checked after `origin/main` moved to `10664298f` (schema v18): the six added columns (`species_profiles.record_stillborn_offspring`, `animals.weaned_date_iso`, `breedings.weaned_date_iso`, `breedings.palpation_result`, `breedings.palpation_date_iso`, `care_logs.body_condition_scale`) and the extra key `pedigreePreviewGenerations` are mapped, written, backed up and restored. `evans-importer` was removed from `MODULE_STATUS`; its two Animal import-show rows now name `csv-importer (active)`. `Animal.weanedDateIso` has no screen reader (flagged as no owner).
-- Checked `MODULE_STATUS` (`src/app/moduleHiderIds.ts`) for the hide state of every owner id on 2026-12-16: hidden = `herdboss`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`, `ocr-parser`, `p2p-sync`, `cloud-sync`, `admin`, `documentation`, `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`, `genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`.
-- Open for Bo / Kim: (1) who owns `SpeciesProfile.crossbreed` and its four keys while HIDE-CROSSBREED-1 is in force; (2) whether `LitterWeightMilestone.notes`, `Animal.weanedDateIso` and `ShowAnimalResult.importShowName` / `importShowAward` should be removed, wired to a screen, or given a column; (3) whether the 7 restore gaps should be fixed in the parser; (4) whether `Animal.deletedAtIso` / `importShowName` / `importShowAward` need a column or should stay out of SQLite.
+| Stored key | Where stored | Keeper name | Owning module | Backup | Export | Restore | Migration | Screens |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `pedigree_master.sqlite` | OPFS `/db/pedigree_master.sqlite`, or IndexedDB `pedigree_local_db` when OPFS is absent (`databaseStore.ts`, `sqliteIdbPersistence.ts`) | Local SQLite database image | storage (no hider module) | yes — JSON export reads snapshot; SQLite/ZIP backup path carries the image | no | yes — snapshot / backup path | yes — schema v18 columns in this image | No keeper screen (storage engine) |
+| `/backups/vault-index.json` | OPFS `/backups` (`opfsNamespaceAndCanary.ts`) | Backup vault index | backup-vault (active) | no | no | no | n/a — browser storage | Import / Export Hub (`/import-export/`) backup list |
+| `/backups/recovery-pre-reset-*.json` | OPFS `/backups` (`opfsStorage.ts`, `opfsNamespaceAndCanary.ts`) | Pre-reset recovery dump | backup-vault (active) | no | no | no | n/a — browser storage | Import / Export Hub recovery when auto-reset runs |
+| `/cold/cold-index.json` | OPFS `/cold` (`opfsStorage.ts`, `coldStoreMigration.ts`) | Cold-store offload index | backup-vault (active) | no | no | no | n/a — browser storage | Animal record cold-store stub / Settings offload controls |
+| `/tmp` | OPFS `/tmp` (`opfsStream.ts`, `backupArchive.ts`) | Backup/archive work files | backup-vault (active) | no | no | no | n/a — browser storage | No keeper screen (temporary work files) |
+| `pedigree_local_db` | IndexedDB (SQLite image fallback) | IndexedDB fallback database image | storage (no hider module) | same as OPFS image | no | same as OPFS image | same as OPFS image | No keeper screen (storage fallback) |
+| `pedigree_ideas_v1`, `captured-ideas` | IndexedDB / OPFS (`capturedIdeasStore.ts`) | Captured ideas backlog | suggestions (active) | no | no | no | n/a — browser storage | Admin → Suggestions (hidden in keeper build) |
+| `pedigree.lastBackupMeta.v1`, `pedigree.backupReminderSnoozedUntil.v1` | localStorage (`backupReminder.ts`) | Local backup reminder state | backup-vault (active) | no | no | no | n/a — browser storage | Home backup reminder banner; Import / Export Hub |
+| `pedigree.backupSyncMeta.v1`, `pedigree.syncExportedCounters.v1` | localStorage (`localSyncFolderHandles.ts`) | Local sync bookkeeping | p2p-sync (hidden) | no | no | no | n/a — browser storage | Import / Export Hub Sync panel (`p2p-sync`, hidden) |
+| `pedigree.bootLog.v1` | localStorage (`bootLog.ts`) | Boot diagnostic log | shell (active) | no | no | no | n/a — browser storage | Development console (admin hidden in keeper build) |
+| `pedigree.reminders.v1` | localStorage (`reminderScheduler.ts`) | Local reminder ledger | ics-calendar (active) | no | no | no | n/a — browser storage | Settings → Calendar Integration & Task Alarms; Tasks reminders |
+| `pedigree.vetDocsMeta.v1`, `pedigree.restrictedWikiSources.v1`, `pedigree.preferredWikiSources.v1`, `pedigree.allowedWikiLanguages.v1` | localStorage (`vetDocsFolder.ts`) | Vet docs / wiki preferences | healthReference (hidden) | no | no | no | n/a — browser storage | No keeper screen (healthReference hidden) |
+| `pedigree.capturedIdeas.v1` | localStorage (`capturedIdeasStore.ts`) | Captured ideas fallback | suggestions (active) | no | no | no | n/a — browser storage | Admin → Suggestions (hidden in keeper build) |
+| `pedigree.weatherForecast.cache.v1` | localStorage (`weatherForecast.ts`) | Weather forecast cache | shell (active) | no | no | no | n/a — browser storage | Home weather card (`/`) |
+| `pedigree.priorUseSentinel.v1`, `pedigree.opfsCanaryLastRunMs.v1`, `pedigree.opfsCanaryLastFailMs.v1`, `pedigree.opfsPruneWarning.v1` | localStorage (`opfsStorage.ts`, `opfsNamespaceAndCanary.ts`) | OPFS canary / prune sentinels | backup-vault (active) | no | no | no | n/a — browser storage | No keeper screen (storage diagnostics) |
+| `pedigree.dbWriteEpoch.v1` | localStorage (`localSyncChannels.ts`) | Cross-tab write stamp | shell (active) | no | no | no | n/a — browser storage | No keeper screen (internal cross-tab sync) |
+| `pedigree.cloudSyncState.v1` | localStorage (`cloudAppFolderSync.ts`) | Cloud sync local state | cloud-sync (hidden) | no | no | no | n/a — browser storage | Import / Export Hub cloud sync (hidden); Development reader |
+| `pedigree.deviceCapability.homeDismissed.v1`, `pedigree.deviceCapability.settingsDismissed.v1` | localStorage (`deviceCapabilityDetector.ts`) | Device setup card dismiss flags | shell (active) | no | no | no | n/a — browser storage | Home / Settings device capability card |
+| `pedigree.installOffer.dismissed.v1` | localStorage (`PwaInstallBanner.tsx`) | Install offer dismissed | shell (active) | no | no | no | n/a — browser storage | Home PWA install banner |
+| `pedigree.humanAttentionRegister.ticks.v1`, `pedigree.adminLostAndFound.seen.v1`, `pedigree.storageStress.lastRun.v1`, `pedigree.moduleBadges.v1`, `pedigree.previewHiddenPanels.v1`, `pedigree.heavyPanels.v1` | localStorage (`HumanAttentionRegisterPage.tsx`, `LostAndFoundPage.tsx`, `StorageStressPage.tsx`, `ModuleBadgeInspector.tsx`) | Admin local state keys | admin (hidden) | no | no | no | n/a — browser storage | Admin pages (hidden in keeper build; audit only) |
+| `app.firstAnimalDoor.v1` | sessionStorage (`HerdScreen.tsx`, `SpeciesDashboardScreen.tsx`, `HomeSpeciesScreen.tsx`) | First-animal door hint | shell (active) | no | no | no | n/a — browser storage | Herd / Species dashboard / Home first-animal door hint |
+| `pedigree.cloudPkcePending.v1` | sessionStorage (`cloudAppFolderSync.ts`) | Cloud OAuth pending state | cloud-sync (hidden) | no | no | no | n/a — browser storage | Import / Export Hub cloud sync (hidden) |
+| `pedigree.cloudSyncState.v1` | localStorage (`cloudAppFolderSync.ts`); shown in Development and Hub sync panels | Cloud sync local state | cloud-sync (hidden)` writer; `development (active)` reader | no | no | no | n/a — browser storage | Import / Export Hub cloud sync (hidden); Development reader |
+| `app.calendarPkcePending.v1` | sessionStorage (`src/utils/googleCalendarClient.ts`) | Google Calendar OAuth pending state | ics-calendar (active) | no | no | no | n/a — browser storage | Settings → Calendar Integration & Task Alarms (Google connect) |
 

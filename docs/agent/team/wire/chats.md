@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
+- Ref: All 7 REFERENCE findings pages now live in docs/agent/state with the same file names; the 2026-12-16 data dictionary at state is the accepted newer version, the old state draft is removed; checks pass and the landing goes through a queue branch and Merge Train.
+- Do not repeat: Nothing; docs/plans/handoff-v4-engine-extraction.yaml line 17 and a comment in src/domain/__tests__/ddRestore1.test.ts still name the old findings dictionary/survey path, left as is because plans and code were not edited.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 15:05 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Findings retirement landing on fresh origin/main f54f1cbd9: confirmed 160 RETIRE/CARRIED findings files from Casey's sweep and the three second-pass pages, deleted 151, left 9 in place as humanAttentionRegister evidence, removed 307 README rows, changed 98 inbound links to plain text naming the carrier, added docs/agent/state/findings-retirement-landed-2026-12-18.md; no source change, no screenshots touched, 7 REFERENCE files left for the separate move job.

@@ -83,7 +83,7 @@ Each of these is a real cost, and each would change what a keeper sees, so none 
 - **The list draws 24 rows for about 8 visible ones** (overscan 8 on this profile). Cutting the
   overscan saves layout but makes rows appear late during a fast scroll.
 - **The list already draws only the visible rows**, so there is no "renders every row" cost to
-  remove: [`MEMORY_MAP.md`](../findings/MEMORY_MAP.md) reads 427 animals as 0.9 MB and no added page
+  remove: [`MEMORY_MAP.md`](MEMORY_MAP.md) reads 427 animals as 0.9 MB and no added page
   nodes.
 
 ### How to repeat the reading

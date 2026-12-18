@@ -160,7 +160,7 @@ Bea's ask: `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST; question
   `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390` printed all
   eight steps, and the same for 1280, and both JSONs were rewritten. The stored shape was proved
   against one real `Restore / Replace` first; the proof and the numbers are in
-  `docs/agent/findings/MEMORY_MAP.md`.
+  `docs/agent/state/MEMORY_MAP.md`.
 - Everything else on this page ran on the tree that landed it, on 2026-12-13, and printed a number. What
   each printed is in that day's wire entry, with the base and the direction beside it; the page keeps no
   measured figures on purpose, because a figure on a page goes stale and a command does not.

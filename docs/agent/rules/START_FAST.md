@@ -74,7 +74,7 @@ deploy path, the master system prompt, the deploy file pair or the scorecard.**
 - App shape: `ARCHITECTURE.md` and `docs/ARCHITECTURE_GUIDE.md`. `MODULES.md` is a generated file list —
   read its summary only and query the rest.
 - `docs/agent/team/LANDED.md` is big: grep it, do not open it.
-- Memory, restore, heaps: read `docs/agent/findings/MEMORY_MAP.md` and the memory-map folder first.
+- Memory, restore, heaps: read `docs/agent/state/MEMORY_MAP.md` and the memory-map folder first.
 - Recaps: `docs/agent/rules/RECAP.md` and `AskKim/buffy` `agent/RECAP_TEMPLATE.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`.
 
