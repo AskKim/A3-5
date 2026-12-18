@@ -372,6 +372,24 @@ arms stay dark:
 | `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
 | `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
 
+##### Row M6 F5 closed with no dark arms (2026-12-18)
+
+Found by row M6 F5 of `workorder-coverage-repo-sweep-3` (`htmlPrintPackageArms.test.ts`).
+`src/features/document-export/htmlPrintPackage.ts` measures 100% statements, branches, functions and
+lines: measured with `npx vitest run src/features --coverage
+--coverage.include=src/features/document-export/htmlPrintPackage.ts` (8 files, 88 tests before;
+9 files, 99 after), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00
+(17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17). The row's
+quoted 58.8% branches came from the full suite; the focused command started at 0.00 because no
+`src/features` test imported the file. No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a title of `''` (falls back to `Printable Document`),
+a whitespace-only title, subtitle and footer, no subtitle, footer or `customCss`, a landscape
+orientation, a supplied `customCss`, a print bridge that accepts and one that refuses, download
+dispatch in default save and share modes with UTF-8 bytes, and the feature module initialised with
+no config, portrait config and landscape config. Note: the row asked for a script tag that must be
+stripped; this file strips nothing from `bodyHtml` or `customCss` and only escapes the title,
+subtitle and footer, and the suite proves both halves of that behaviour.
+
 ##### Row M4 C8 closed with no dark arms (2026-12-18)
 
 Found by row M4 C8 of `workorder-coverage-repo-sweep-3`
