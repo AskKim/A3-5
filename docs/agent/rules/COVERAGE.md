@@ -320,6 +320,21 @@ dark:
 | `src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
 | `src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
 
+Row M5 E5 (`src/engine/storage/nativeBridgeStorageAdapter.ts`, 2026-12-18) left no dark statement,
+branch arm, function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true`
+(16 files, 300 tests before; 17 files, 308 tests after): statements 73.41 (58/79) to 100.00 (79/79),
+branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12
+(53/63) to 100.00 (63/63). Proved by
+`src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts` (8 tests): an absent
+`invokeStorageBridge` (unsupported, initialize refuses, reads return null or empty, delete is a quiet
+no-op), a mounted bridge whose capabilities report no native bridge, refused writes and deletes with
+and without a host error message, and read/list answers with bad shapes (non-JSON, JSON `null`, a
+JSON string, a non-string payload, an unknown encoding, a number, a `Uint8Array`, a non-array list,
+foreign key names) plus quota bytes for string, binary and missing values and prefix/reverse/offset/
+limit list slices. The row's quoted 18 dark at 76.9/60.6/100 came from another tree/suite; on fresh
+main the focused command measured the pair above. No unreachable arm was added to this page.
+
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
 rename renamed the file, not the code) from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on its own

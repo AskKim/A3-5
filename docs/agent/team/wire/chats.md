@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:25 CST — chats (chat: freebuff-m5-e5)
+
+- Did: row M5 E5 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts (8 tests, tests only) covers an absent bridge, a bridge whose capabilities report no native bridge, refused writes and deletes with and without a host error, bad read/list shapes and every reachable dark arm of src/engine/storage/nativeBridgeStorageAdapter.ts. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true (16 files, 300 tests to 17 files, 308 tests): statements 73.41 (58/79) to 100.00 (79/79), branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12 (53/63) to 100.00 (63/63); no dark arms remain.
+- Ref: Row M5 E5 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e5-2026-12-18.md and README rows added; branch freebuff/9a94256767e3f33ceb2be2e6 lands through the Merge Train.
+- Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy.
+- Chat: freebuff-m5-e5
+
 ### 2026-12-18 05:11 CST — chats (chat: freebuff-m5-e4)
 
 - Did: row M5 E4 of workorder-coverage-repo-sweep-3: the file has no start/stop functions, so the row was wrong-shaped; new src/engine/__tests__/lifecycleCoordinatorArms.test.ts (11 tests, tests only) covers the real dark arms of src/engine/storage/lifecycleCoordinator.ts — visibility and pause probes, checkpoint before and after yield, paused-job subscribers and resume, release failures on hidden/pagehide, the foreground-transfer lease defer path and minor-job auto-resume; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true (15 files, 279 tests before; 16 files, 290 after): statements 55.00 (55/100) to 100.00 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27), lines 55.55 (55/99) to 100.00 (99/99); no dark arm.
