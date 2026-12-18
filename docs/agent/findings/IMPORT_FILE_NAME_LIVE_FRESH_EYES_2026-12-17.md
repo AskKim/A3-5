@@ -19,9 +19,12 @@ docs only. No code, copy, gate, script, test or workflow file changed.
 
 **Result: 1 break.**
 
-| Lines | What the page says | What the tree shows | Fix in one sentence |
-| --- | --- | --- | --- |
-| 85-89 | "**Files touched:** `docs/agent/state/import-file-name-live-2026-12-16.md`, rows in `docs/README.md` and `docs/agent/README.md`, and 4 PNGs under `docs/screenshots/import-file-name-live-2026-12-16/`." | Commit `05d3b595b` changes 8 files: the state page, the two README rows, the four PNGs, and `docs/agent/team/LANDED.md` (+2 lines, adding the `IMPORT-FILE-NAME-LIVE-2026-12-16` landing bullet at line 53). Landing merge `b9932f8e4` also carries that file. The page's Files touched list omits it. | Add `docs/agent/team/LANDED.md` to Files touched and note its landing entry; keep "no wire entry signed" because no wire file changed. |
+**Fix status (recorded 2026-12-17):** the break is fixed docs-only on the source page in commit
+`52e429fa5`; the row below records its fix status and commit.
+
+| Lines | What the page says | What the tree shows | Fix in one sentence | Fix status |
+| --- | --- | --- | --- | --- |
+| 85-89 | "**Files touched:** `docs/agent/state/import-file-name-live-2026-12-16.md`, rows in `docs/README.md` and `docs/agent/README.md`, and 4 PNGs under `docs/screenshots/import-file-name-live-2026-12-16/`." | Commit `05d3b595b` changes 8 files: the state page, the two README rows, the four PNGs, and `docs/agent/team/LANDED.md` (+2 lines, adding the `IMPORT-FILE-NAME-LIVE-2026-12-16` landing bullet at line 53). Landing merge `b9932f8e4` also carries that file. The page's Files touched list omits it. | Add `docs/agent/team/LANDED.md` to Files touched and note its landing entry; keep "no wire entry signed" because no wire file changed. | Fixed, docs only — `52e429fa5`. |
 
 ### What matched
 
