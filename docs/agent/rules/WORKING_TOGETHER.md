@@ -73,12 +73,15 @@ memorised. Read `docs/agent/state/FRIEND_READY_FLOOR.md` when closing a row.
 - **Staging:** files and `MANIFEST.md` under `AskKim/staging` `staging/<job>/`; see
   [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 - **Living docs:** living docs and ideas go in `AskKim/buffy`; files waiting to land go in `AskKim/staging` `staging/<job>/`; neither belongs in A3-5's load-bearing docs.
-- **Per-assistant files and recovery logs:** `memory.md` (pseudo memory notes) and `tasks.md`
-  (the standing task list) live in `AskKim/buffy` `agent/per-assistant/<name>/`; read both on the
-  poll after the jogger, each assistant writes only its own folder, the word is "tasks" because
-  these are standing files and not temporary ones, and the staging `todo/<assistant>.md` files are
-  pointers only now. Recovery logs stay at `AskKim/staging` `logs/<assistant>/<YYYY-Www>.md`;
-  recovery-only, never read on a poll; see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
+- **Per-assistant files and recovery logs:** `memory.md` (pseudo memory notes), `tasks.md`
+  (the standing task list), `scratch.md` (a general pad for open one-off tasks and jottings,
+  cleared as done) and `self.md` (a note each assistant writes to a future self after a cold
+  reset) live in `AskKim/buffy` `agent/per-assistant/<name>/`; read all four on the poll after the
+  jogger, write in your own folder only, working notes not the record; layout in `AskKim/buffy`
+  `agent/per-assistant/README.md`; the word is "tasks" because these are standing files and not
+  temporary ones, and the staging `todo/<assistant>.md` files are pointers only now. Recovery logs
+  stay at `AskKim/staging` `logs/<assistant>/<YYYY-Www>.md`; recovery-only, never read on a poll;
+  see [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md).
 - **Reply shapes:** [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md).
 - **Lessons:** [`LESSONS_BUFFY_B_2026-12-13.md`](../../archive/agent/LESSONS_BUFFY_B_2026-12-13.md)
   lessons 8 and 11.
