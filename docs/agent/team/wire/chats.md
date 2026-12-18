@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
+
+- Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Marked the sqliteRowWriters backlog line [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; added docs/agent/state/coverage-backlog-sqliterowwriters-2026-12-18.md and both docs README rows; pair recorded.
+- Do not repeat: Branch freebuff/backlog-sqliterowwriters lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog sqliteRowWriters
+
 ### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
 
 - Did: Row M8 A6 of workorder-coverage-repo-sweep-3 on src/native/pedigreeBridge.ts: tests only, no source change. New src/native/__tests__/pedigreeBridgeArms.test.ts (22 tests, real bridge never mocked) proves an absent window/document/URL/btoa, Android and iOS bridge methods throwing Error and non-Error strings on export, vault sync and control posts, and adapter capabilities reported false by the shell, plus the remaining reachable dark arms (SharedArrayBuffer copy, legacy receiver and origin refusal, container info fields and fallbacks, reminders, native print payload, OAuth refusals, incoming file limits and unsubscribe, Android onmessage host, Web Share success, download catches, diagnostic ring cap, vault defaults, subscribeOAuthRedirect). Measured with npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts --coverage.reportOnFailure=true (4 files, 70 tests before; 5 files, 92 after): statements 92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29 (81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532).
