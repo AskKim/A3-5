@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:52 CST — bo
+
+- Did: F26 of workorder-test-signals-and-fixtures on branch freebuff/f3b969fbe2989909e8c9be57 from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and writes captured ideas through the injected IdeasBacklogPort save, remove and clear methods; the file had no save test, so a save test now enters a new idea in the composer and waits on the save port recorded call and its settled result before reading the saved idea, and the remove and clear tests wait on their port calls' settled promises before reading their notices (test commit 27757fe71); replacing the ideasBacklog.save write with a fixed answer failed the save test at the port wait with AssertionError expected vi.fn() to be called at least once after 1113 ms, restored passed 4 of 4 in 264 ms with the default 1 s timeout and none raised.
+- Ref: Row F26 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f26-suggestions-ideas-port-signal-2026-12-18.md with README rows; claim cf3b969 released.
+- Do not repeat: Nothing; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or gate changed.
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
