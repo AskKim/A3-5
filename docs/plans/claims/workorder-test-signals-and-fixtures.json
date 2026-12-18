@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-test-signals-and-fixtures",
+  "label": "c30083b",
+  "kind": "chat",
+  "claimedAt": "2026-12-18T07:18:36Z",
+  "heartbeatAt": "2026-12-18T07:18:36Z",
+  "branch": "freebuff/30083b3fbfdd3bbb08ade591",
+  "baseSha": "c71eb249798a51c9f0d124cf5c8cd2da65daa1d7"
+}

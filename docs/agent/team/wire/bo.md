@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:25 CST — bo
+
+- Did: F22 of workorder-test-signals-and-fixtures on branch freebuff/30083b3fbfdd3bbb08ade591 from fresh origin/main c71eb2497: showsScreen.render.test.tsx has no store row to wait on; ShowsScreen keeps no store and owns no saved show entry, and the entry write is the onSaveShow(entry) port call (ShowsScreen.tsx:438) whose returned promise drives the cleared form and closed dialog. The new-show test now passes a deferred onSaveShow, checks the saved entry payload and returned promise while the dialog is open, resolves and awaits it before reading the closed dialog; the withdrawal, edit, E-Leg attach and upcoming-show save waits now also await the port promise. Red-first with the await onSaveShow call removed failed all five save tests at the port wait (expected vi.fn() to be called 1 times, but got 0 times) and left nine passing; restored passed 14 of 14 in 0.79 s of tests (2.55 s total) with no timeout raised (test commit ac3c9941c).
+- Ref: Row F22 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f22-shows-screen-save-port-signal-2026-12-18.md with README rows; claim c30083b; checks tsc exit 0, verify:gates PASS, verify:landing-tree PASS, audit:docs 0 findings, verify:agent-doc-links PASS.
+- Do not repeat: Nothing waits on Kim for the code; the Merge Train lands it while main is green; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.
