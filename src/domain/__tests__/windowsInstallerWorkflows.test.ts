@@ -126,6 +126,32 @@ describe('verify:windows-installer guard', () => {
     expect(problems(dir)).toContain('not pinned to a 40-character commit SHA');
   });
 
+  it('WINDOWS-PORTABLE-DOUBLE-ZIP-1 fails when the portable folder is zipped before upload', () => {
+    const dir = fixture();
+    mutate(dir, '.github/workflows/reusable-windows-installer.yml', (text) =>
+      text
+        .replace(
+          '      - name: Upload portable folder artifact',
+          '          Compress-Archive -Path "portable/$env:PORTABLE_DIR" -DestinationPath "portable/$env:PORTABLE_ZIP" -Force\n\n      - name: Upload portable folder artifact'
+        )
+        .replace('path: portable/${{ inputs.portable-dir }}', 'path: portable/${{ inputs.portable-zip }}')
+    );
+    const found = problems(dir);
+    expect(found).toContain('Compress-Archive');
+    expect(found).toContain('portable folder');
+  });
+
+  it('WINDOWS-PORTABLE-DOUBLE-ZIP-1 fails when a caller still passes portable-zip', () => {
+    const dir = fixture();
+    mutate(dir, '.github/workflows/build-windows-admin-test.yml', (text) =>
+      text.replace(
+        '      portable-dir: pedigree-desktop-admin-test',
+        '      portable-dir: pedigree-desktop-admin-test\n      portable-zip: pedigree-desktop-windows-admin-test.zip'
+      )
+    );
+    expect(problems(dir)).toContain('must not pass portable-zip');
+  });
+
   it('fails when Android stops calling the shared platform setup', () => {
     const dir = fixture();
     mutate(dir, '.github/workflows/build-android-apk.yml', (text) =>

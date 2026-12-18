@@ -53,7 +53,14 @@ under `%LOCALAPPDATA%\org.askkim.pedigree\sandboxes\`). The admin-test build use
 
 WebView2 does not print a hidden document the way a browser tab does. `bridge_print_document` therefore opens a **visible print window** on the static page `desktop-print.html` from `dist/`, shows the document at A4 (portrait or landscape) and calls the Windows system print dialog from that window. The static page never starts the app, so a print never opens the PWA or its database a second time; it closes its own window after the dialog closes. `bridge_print_document` returns `{ ok, status }`: `status: "opened"` means the window opened and asked WebView2 to print, not that the keeper pressed Print. Silent background printing and "all print previews" are **not** claimed. The A4 measurement on one real print preview (pedigree, certificate or barn task list) is still open and must be recorded on a real Windows machine before the shell claims every print preview works.
 
-### 4. Zero-Domain-Logic Boundary Rules
+### 4. In-app updates (WIN-SHELL-UPDATER-1)
+
+- The shell runs the Tauri v2 updater plugin (`tauri-plugin-updater`). The minisign public key is embedded in `tauri.conf.json` (`plugins.updater.pubkey`), `requireSignedVersion: true` is set, and the endpoint is `https://github.com/AskKim/A3-5/releases/latest/download/latest.json`. The private signing key is never in the repository.
+- On launch the app checks quietly through `bridge_update_check`. No update, a portable copy, offline or a failed check shows nothing and keeps the existing honest build text. An available signed update shows one line in the app with version, waiting state and an **Install Update & Restart** button.
+- The install button and `bridge_update_apply` work only while the app is idle: no save in flight, no open dialog, no print job and no running import. The shell also checks print windows and native Save dialogs before and after the download. The installer verifies the signature and signed version before it runs; unsigned or tampered metadata is refused.
+- Release signing commands, the `latest.json` shape and the real-Windows proof checklist are in [`UPDATER_RELEASE.md`](./UPDATER_RELEASE.md). The real-Windows update proof is still open.
+
+### 5. Zero-Domain-Logic Boundary Rules
 - **Framework Separation:** Zero domain-specific references inside desktop wrapper scaffolding.
 - **Strict IPC Decoupling:** Desktop host scripts handle only window management, IPC message routing, and file system bytes.
 - **No Domain Duplication:** All business logic, calculations, and UI rendering remain strictly in the React PWA (`src/`).

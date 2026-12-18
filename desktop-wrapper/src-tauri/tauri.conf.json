@@ -29,5 +29,14 @@
         "version": "0.1.0.3"
       }
     }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg3RDY2OEVDQjQ3MTA3RTMKUldUakIzRzA3R2pXaDJLMTlONzVwazB2NFQyVHNSaW5majRwSUUwY1dycXpvK2hyRXBKVEJEWXcK",
+      "endpoints": [
+        "https://github.com/AskKim/A3-5/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true
+    }
   }
 }
