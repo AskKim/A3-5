@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 23:30 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 23:47 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
 - Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 23:44 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fixed OAUTH-CALLBACK-CROSSTALK-1 (row 1 of SCANNER-PRETAG-1): the cloud and calendar OAuth callback consumers now ignore native and web results whose state prefix belongs to the other flow, while own-flow results with missing or stale pending state still report the honest error; added red-first tests for both directions, a PHONE_TEST_LIST quick check, and refreshed the generated KNOWLEDGE_BASE footprint. Landed commit 78f61c53a, merge f13a4afb3, main tip f13a4afb3.
+- Ref: docs/plans/workorder-scanner-pretag.md row 1; branch fix/oauth-callback-crosstalk-1; focused vitest 8 files / 228 tests, tsc, verify:bundle-budget (dev preview base /A3-5/ precache 4949 KiB of 4949 KiB, keeper base / precache 4584 KiB of 4639 KiB), verify:gates, audit:docs -- --check and git diff --check green; no gate, ceiling, budget or live repo changed.
+- Do not repeat: Rows 2-5 and SCANNER-POSTTAG-1 untouched; no live repo, gate, ceiling, budget, master prompt or WebView2 change; first queue attempt failed on dev preview (base /A3-5/) precache 4950 KiB over the 4949 KiB ceiling and was fixed by tightening the guard without moving the budget.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-17 23:09 CST — chats (chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a))
 
