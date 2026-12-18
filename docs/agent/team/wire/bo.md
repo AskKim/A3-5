@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:20 CST — bo
+
+- Did: M3 H5 of workorder-coverage-repo-sweep-3 on branch freebuff/b099ec94230427a8a1395e30 from fresh origin/main 6a1b61fef: extended src/hooks/__tests__/speciesDataActions.test.ts with 2 tests (31 total) for a sample-data purge that removes Rabbit's rows and skips an edited Goat sample animal at the loop's continue, and for Getting Started's sample finish with feed switched on via setSandboxModuleOverride('feed','active'); no source change, no mock of useSpeciesDataActions.ts; measured statements 97.90 (327/334) to 98.80 (330/334), branches 79.26 (107/135) to 81.48 (110/135), functions 97.59 (81/83) to 100.00 (83/83); COVERAGE.md keeps lines 216-217 and 528-529 as unreachable and deletes the old row for the now-reachable continue
+- Ref: Row H5 marked [DONE] with the pair; state page docs/agent/state/h5-species-data-actions-sample-purge-2026-12-18.md with README rows; claim cb099ec will be released; branch pushed, not queued through the Merge Train because main is CI-red
+- Do not repeat: Main CI green before the branch can land; nothing else from Kim
 ### 2026-12-18 02:24 CST — bo
 
 - Did: M3 H3 done: added src/hooks/__tests__/startupHydrationArms.test.ts (21 tests) for newer-schema, absent-snapshot and throwing-port hydration plus the remaining reachable dark arms; coverage 92.99/81.76/88.46/96.5 to 99.06/96.22/96.15/99.5, remaining arms recorded in COVERAGE.md; branch freebuff/ed3411b087e9e735a0d625c9 pushed, not landed because main is CI-red.
