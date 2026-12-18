@@ -286,6 +286,8 @@ export function HerdOverlays({
       }
       onDelete={onDeleteAnimal}
       deleteSnapshot={() => snapshot}
+      quickAddSnapshot={snapshot}
+      onQuickAddRefresh={() => store.resetDatabaseConnection()}
       onArchive={async (animal) => {
         setShowAnimalModal(false);
         await store.archiveAnimals([animal.id], true);

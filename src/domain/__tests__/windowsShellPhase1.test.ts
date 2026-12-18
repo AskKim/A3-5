@@ -276,4 +276,23 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(mainCapability.permissions).toContain('core:default');
     expect(mainCapability.permissions).toContain('notification:default');
   });
+
+  it('WIN-WEBVIEW2-FIXED-1 bundles Fixed Version WebView2 Runtime in installers and portable zip', () => {
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      bundle: { windows: { webviewInstallMode?: { type: string; path?: string } } };
+    };
+    expect(conf.bundle.windows.webviewInstallMode).toEqual({
+      type: 'fixedRuntime',
+      path: './webview2-fixed-runtime',
+    });
+    for (const wfPath of [
+      '.github/workflows/build-windows-installer.yml',
+      '.github/workflows/build-windows-admin-test.yml',
+    ]) {
+      const wf = readRepoFile(wfPath);
+      expect(wf).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
+      expect(wf).toContain('Get-AuthenticodeSignature');
+      expect(wf).toContain('webview2-fixed-runtime');
+    }
+  });
 });

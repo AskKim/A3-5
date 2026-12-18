@@ -120,6 +120,7 @@ Read this before you start:
 | 8. Two tabs | `A` + `B` | yes, the later save keeps your typing and says so | no | `safe` |
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
+| Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
 | Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
@@ -609,6 +610,43 @@ Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
 
 ---
 
+### Quick check — Admin Quick Add on Add Rabbit Record
+
+This is a plain check for `ADMIN-QUICK-ADD-1`. It needs a build with the `admin` module on (the
+dev preview or an Admin installer build). On a keeper build the button is absent, which is correct
+and is half of the check.
+
+**What to press**
+
+1. Tap `Herd`, then `Add Rabbit Record` (or edit a rabbit so the same header opens). Look at the top
+   center/right for the button `Admin Quick Add`. On a keeper build, confirm it is not there.
+2. On the Admin-enabled build, tap `Admin Quick Add`. Pick a preset (for example `5`) or type a
+   custom count, then tap `Add 5 quick-add rabbits`.
+3. Close the editor and find the new rabbits in `Herd`. They should have `qadd-` ids and the
+   `admin-quick-add` note/tag, and no sample (`seed-`) or Storage Stress (`stress-`) row should change.
+4. To check photos, open `Settings` → `Admin` → `Installer builds`, tap
+   `Download & cache quick-add pack`, wait for `Cached on this device: 4 photos`, then add again.
+   Turn Airplane mode on and add again: it should still work with the cached photos; with no pack
+   cached it should still add text-only rabbits.
+5. Tap `Clear quick-add rabbits` in the panel. Only the generated `qadd-` rabbits and photos should
+   disappear; sample, stress and your own rabbits should stay.
+
+**What should happen**
+
+- The button is present only while `admin` is on, and a keeper build hides/stubs it completely.
+- Every click gives a different random batch; count presets and custom numbers (1–200) work.
+- Clear removes only `qadd-` rows and reports how many rabbits/photos it removed.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Button present on Admin-enabled build: yes / no   Absent on keeper build: yes / no
+Count added: ..........   `qadd-` ids/tags seen: yes / no   Clear removed only qadd rows: yes / no
+Pack cached count: ..........   Worked offline after download: yes / no   Text-only without pack: yes / no
+
+---
+
 ### Quick check — A rabbit with no breed in the Herd breed filter
 
 This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either state, A or B.
@@ -632,6 +670,38 @@ This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either stat
 Pass A (browser): ☐   Pass B (installed): ☐
 
 Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-breed rabbits: yes / no
+
+---
+
+### Quick check — Calm Home notices on a later load
+
+This is a plain check for `HOME-BANNER-CALM-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Open Home on a later load, after the farm name is set and there is at least one real animal with
+   sample data still present.
+2. Look at the stack under the page heading: backup reminder, sample data, real-beside-sample
+   warning and the Device Capability row.
+3. Tap `Details` on the Device Capability row.
+4. Open `Settings`, look for the backup reminder there, then come back to Home. Tap `Snooze 24h`
+   on the backup reminder row.
+
+**What should happen**
+
+- Home shows one compact stack of four rows, not four large panels. The real-beside-sample warning
+  is visible with its warning triangle and border.
+- The tier/scoring card starts as one compact row; `Details` opens the full card with
+  `See All 5 Tiers`, and coming back to Home shows it compact again.
+- The backup reminder has `Save to Vault`, `Open Backups` and `Snooze 24h`; `Snooze 24h` removes the
+  row, while `Settings` still shows the full backup banner.
+- Onboarding for a new workspace is unchanged.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card: yes / no   Settings banner still there: yes / no
 
 ---
 
