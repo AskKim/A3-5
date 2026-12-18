@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:20 CST — bo
+
+- Did: M3 H5 of workorder-coverage-repo-sweep-3 on branch freebuff/b099ec94230427a8a1395e30 from fresh origin/main 6a1b61fef: extended src/hooks/__tests__/speciesDataActions.test.ts with 2 tests (31 total) for a sample-data purge that removes Rabbit's rows and skips an edited Goat sample animal at the loop's continue, and for Getting Started's sample finish with feed switched on via setSandboxModuleOverride('feed','active'); no source change, no mock of useSpeciesDataActions.ts; measured statements 97.90 (327/334) to 98.80 (330/334), branches 79.26 (107/135) to 81.48 (110/135), functions 97.59 (81/83) to 100.00 (83/83); COVERAGE.md keeps lines 216-217 and 528-529 as unreachable and deletes the old row for the now-reachable continue
+- Ref: Row H5 marked [DONE] with the pair; state page docs/agent/state/h5-species-data-actions-sample-purge-2026-12-18.md with README rows; claim cb099ec will be released; branch pushed, not queued through the Merge Train because main is CI-red
+- Do not repeat: Main CI green before the branch can land; nothing else from Kim
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
