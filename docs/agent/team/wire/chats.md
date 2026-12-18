@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:12 CST — chats (chat: 99d5452aefd16705b21b590e)
+
+- Did: M4 C4 JudgeAssignmentModal: the row was wrong-shaped (no judge chooser, class list or removal confirmation in this form); extended judgeAssignmentModal.render.test.tsx from 3 to 5 tests for the remaining input/select change handlers, directory-club fallbacks and mileage destination fallback (tests only, no mock of the module under test). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/judge/JudgeAssignmentModal.tsx: statements 69.35 (43/62) to 100.00 (62/62), branches 75.00 (18/24) to 100.00 (24/24), functions 68.33 (41/60) to 100.00 (60/60), lines 71.42 (25/35) to 100.00 (35/35).
+- Ref: Row M4 C4 marked [DONE] with the pair, COVERAGE.md notes no remaining dark arms, state page docs/agent/state/m4-c4-judge-assignment-modal-2026-12-18.md and README rows added; branch work/m4-c4-judge-assignment-modal from origin/main 6b700ec99.
+- Do not repeat: Land through the Merge Train; if a README, wire or work-order row quarantines, keep both sides and rebuild the generated files.
+- Chat: 99d5452aefd16705b21b590e
+
 ### 2026-12-15 16:06 CST — chats (chat: freebuff/e0873527661b7a5a2f81f4ef)
 
 - Did: Fixed C8 / ANIMAL-FACTS-FAR-1 on the animal record at 390x844: Back and the two move buttons now share one 44 px top row, the phone profile card top padding and identity gaps tightened, and the header/add-photo buttons meet 44 px. On the built keeper app with the sample herd, name heading y 301 to 227 and identifying facts block y 281 to 209 (h 98 to 92), metrics y 536 to 466; red-first test in animalProfileView.render.test.tsx.
