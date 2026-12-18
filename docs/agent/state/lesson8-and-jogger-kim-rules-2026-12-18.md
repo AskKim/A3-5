@@ -29,7 +29,11 @@ The older duplicate per-assistant line is gone; the fuller later line stays.
   - `docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md` (this page), plus its state
     rows in `docs/README.md` and `docs/agent/README.md`.
 - **Untouched:** `prompts/`, the master prompt, the scorecard, deploy files, gates and budgets.
-- **Proof:** `npm run verify:gates` and `npm run verify:agent-doc-links` pass. No generated
-  index needed a refresh.
-- **Landing:** branch `freebuff/b04dc56fff7214a86da69c9a` from fresh `origin/main`; queued on a
-  `queue-*` branch for the Merge Train.
+- **Proof:** `npm run verify:gates`, `npm run verify:agent-doc-links` and
+  `npm run verify:landing-tree` pass on the tree merged with fresh `origin/main` `b6da6ced7`.
+  No generated index needed a refresh.
+- **Landing:** not queued and not landed. Main is red at `b6da6ced7` (CI `Test, Typecheck &
+  Build` failed at `Verify no unit test fails that is not on the known-red list`, and `build`
+  failed). The work is committed on branch `freebuff/b04dc56fff7214a86da69c9a` (merge
+  `a9e959339` of `origin/main` `b6da6ced7` into `488c37cad`). The ancestry check is pending a
+  green main and a Merge Train landing.
