@@ -18,6 +18,14 @@ Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_storage_op`
 - `bridge_open_external`
 - `bridge_oauth_start`
+- `bridge_sandbox_state`
+- `bridge_sandbox_create`
+- `bridge_sandbox_switch`
+- `bridge_sandbox_rename`
+- `bridge_sandbox_delete`
+- `bridge_sandbox_backup`
+- `bridge_sandbox_set_ask_on_launch`
+- `bridge_sandbox_launch_main`
 
 The shell also emits two events to the `main` window: `app://back-press` (tray **Back** item)
 and `app://oauth-callback` (loopback sign-in result). `desktopBridgeAdapter.ts` subscribes through

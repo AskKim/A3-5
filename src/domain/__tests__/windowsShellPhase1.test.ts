@@ -104,7 +104,7 @@ describe('WIN-PRINT-BOOTS-APP-1 print window', () => {
     const naming = readRepoFile('desktop-wrapper/src-tauri/src/shell_naming.rs');
     expect(naming).toContain('format!("print-{now_millis}-{sequence}")');
     expect(lib).toContain('next_print_window_label(now_millis)');
-    expect(lib).toContain('with_filter(|label| !shell_naming::is_print_window_label(label))');
+    expect(lib).toContain('with_filter(|label| !shell_naming::is_print_window_label(label)');
 
     const mainCapability = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
@@ -294,5 +294,30 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
       expect(wf).toContain('Get-AuthenticodeSignature');
       expect(wf).toContain('webview2-fixed-runtime');
     }
+  });
+
+  it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {
+    const adminConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.admin-test.conf.json')
+    ) as { productName: string; identifier: string };
+    const keeperConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')
+    ) as { productName: string; identifier: string };
+    expect(adminConf.productName).not.toBe(keeperConf.productName);
+    expect(adminConf.identifier).not.toBe(keeperConf.identifier);
+    expect(adminConf.identifier).toContain('.admintest');
+
+    const keeperWf = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const adminWf = readRepoFile('.github/workflows/build-windows-admin-test.yml');
+    expect(keeperWf).toContain('portable.marker');
+    expect(adminWf).toContain('portable.marker');
+    expect(adminWf).toContain('tauri.admin-test.conf.json');
+
+    const chooserCap = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/chooser.json')
+    ) as { windows: string[]; permissions: string[] };
+    expect(chooserCap.windows).toContain('chooser');
+    expect(chooserCap.permissions).toContain('core:default');
+    expect(readRepoFile('public/desktop-sandbox-chooser.html')).toContain('desktop-sandbox-chooser.js');
   });
 });

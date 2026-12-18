@@ -760,12 +760,17 @@ describe('merge-train FIFO queue drainer', () => {
 
   it('skips build checks on strictly non-bundled docs diffs and runs them on src/ and prompts/ diffs', async () => {
     expect(isNonBundlePath('docs/agent/rules/LANDING.md')).toBe(true);
+    expect(isNonBundlePath('./docs/guide.md')).toBe(true);
+    expect(isNonBundlePath('docs\\agent\\README.md')).toBe(true);
     expect(isNonBundlePath('README.md')).toBe(true);
     expect(isNonBundlePath('.github/copilot-instructions.md')).toBe(true);
     expect(isNonBundlePath('src/app/adminPlanRunSummary.ts')).toBe(false);
     expect(isNonBundlePath('prompts/master_system_prompt.md')).toBe(false);
     expect(isNonBundlePath('scripts/merge-train.ts')).toBe(false);
     expect(isNonBundlePath('package.json')).toBe(false);
+    expect(isNonBundlePath('vite.config.ts')).toBe(false);
+    expect(isNonBundlePath('index.html')).toBe(false);
+    expect(isNonBundlePath('public/manifest.json')).toBe(false);
 
     const fx = setupBareFixture();
     const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);

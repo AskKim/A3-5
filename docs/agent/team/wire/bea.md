@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Fresh origin/main plus this landing branch; the posttag order header already says POST V3 TAG and waits for the tag and Kim's go.
 - Do not repeat: Do not start SCANNER-POSTTAG-1 before the V3 tag lands and Kim says go; the pre-tag order and launch-readiness X-rows are untouched.
 
+### 2026-12-17 22:18 CST — bea
+
+- Did: Staged the scanner work orders from staging/scanner-2026-12-17: added docs/plans/workorder-scanner-pretag.md and docs/plans/workorder-scanner-posttag.md
+- Ref: claim: docs/plans scanner work order files
+- Do not repeat: Do not start SCANNER-POSTTAG-1 until the V3 tag and Kim's word; SCANNER-PRETAG-1 rows start after this lands
+
 ### 2026-12-15 09:57 CST — bea
 
 - Did: Told Kim how the code chats are failing at setup with "Agent 37 SSH tunnel refused" (three jobs lost this morning, each after about 20 minutes: the blank template job, a coverage job, a coverage measurement). Told her the plan for the instability: feed the code chats small one-file jobs instead of big ones. Kim approved: first the pre-tag small rows (friend-ready can-wait rows, small coverage rows), then, when those run dry or slots sit idle, small non-structural post-tag rows (the test-signal tidy rows F1..F26, small symbol cleanups). She asked Bo, Casey, Terry, Jamie and Frank to watch for when the server clears.
