@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:25 CST — chats (chat: freebuff-m5-e5)
+
+- Did: row M5 E5 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts (8 tests, tests only) covers an absent bridge, a bridge whose capabilities report no native bridge, refused writes and deletes with and without a host error, bad read/list shapes and every reachable dark arm of src/engine/storage/nativeBridgeStorageAdapter.ts. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true (16 files, 300 tests to 17 files, 308 tests): statements 73.41 (58/79) to 100.00 (79/79), branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12 (53/63) to 100.00 (63/63); no dark arms remain.
+- Ref: Row M5 E5 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e5-2026-12-18.md and README rows added; branch freebuff/9a94256767e3f33ceb2be2e6 lands through the Merge Train.
+- Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy.
+- Chat: freebuff-m5-e5
+
 ### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
 
 - Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).
