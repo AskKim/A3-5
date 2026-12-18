@@ -42,6 +42,12 @@ marker, newest first.
 - Do not repeat: Nothing waits; no AskKim/Pedigree push and no live deploy.
 - Chat: m7-x5-arch-scan
 
+### 2026-12-18 10:39 CST — chats (chat: freebuff/9dc4968eab4e523e3ec8c86c)
+
+- Did: Covered the reachable arms of src/domain/breedingCalendar.ts with new src/domain/__tests__/breedingCalendarArms.test.ts (5 tests, module not mocked, no source change). Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/breedingCalendar.ts (249 files, 2,376 tests): statements 91.83 (281/306) to 100.00 (306/306), branches 79.00 (207/262) to 98.85 (259/262), functions 95.45 (21/22) to 100.00 (22/22), lines 96.65 (260/269) to 100.00 (269/269). Recorded three unreachable branch arms in docs/agent/rules/COVERAGE.md: line 178 false arm and the two line 516 fallback arms.
+- Ref: Coverage-backlog item src/domain/breedingCalendar.ts; sweep workorder rows and claims left alone; no production change.
+- Do not repeat: Nothing; shared docs merged against newest origin/main and landing through the Merge Train.
+- Chat: freebuff/9dc4968eab4e523e3ec8c86c
 ### 2026-12-18 10:15 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
