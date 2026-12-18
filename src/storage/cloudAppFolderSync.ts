@@ -751,26 +751,24 @@ export async function consumeCloudOAuthPkceCallback(
     // Capability probe: blocked sessionStorage means no pending PKCE redirect.
     return { handled: false };
   }
-  const nativeState = nativeResult?.state ?? null;
-  if (nativeResult && nativeState !== null && !nativeState.startsWith(CLOUD_OAUTH_STATE_PREFIX)) {
+  let state: string | null = (nativeResult && nativeResult.state) || null;
+  if (state && !state.startsWith(CLOUD_OAUTH_STATE_PREFIX)) {
     return { handled: false };
   }
   if (!rawPending) {
-    if (nativeResult && nativeState !== null) {
+    if (state) {
       return { handled: true, error: 'Sign-in expired or was already used. Press Connect to try again.' };
     }
     return { handled: false };
   }
 
-  let state: string | null = null;
   let code: string | null = null;
   let oauthError: string | null = null;
   let url: URL | null = null;
   if (nativeResult) {
-    state = nativeResult.state ?? null;
-    code = nativeResult.code ?? null;
+    code = nativeResult.code || null;
     if (nativeResult.outcome === 'cancelled' || nativeResult.outcome === 'error') {
-      oauthError = nativeResult.error ?? (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
+      oauthError = nativeResult.error || (nativeResult.outcome === 'cancelled' ? 'access_denied' : null);
     }
   } else {
     url = new URL(window.location.href);
@@ -816,7 +814,7 @@ export async function consumeCloudOAuthPkceCallback(
     return { handled: true, error: 'The saved sign-in request could not be read. Press Connect to try again.' };
   }
 
-  if (nativeResult?.outcome === 'error') {
+  if (nativeResult && nativeResult.outcome === 'error') {
     if (nativeResult.error === 'sign_in_expired') {
       return { handled: true, provider: parsed.provider, error: 'Sign-in expired. Press Connect to try again.' };
     }
@@ -833,7 +831,7 @@ export async function consumeCloudOAuthPkceCallback(
     return { handled: true, error: 'Sign-in did not match this request. Press Connect to try again.' };
   }
 
-  if (nativeResult?.outcome === 'cancelled' || oauthError === 'access_denied') {
+  if ((nativeResult && nativeResult.outcome === 'cancelled') || oauthError === 'access_denied') {
     return { handled: true, provider: parsed.provider, error: 'Sign-in was cancelled. Press Connect to try again.' };
   }
   if (oauthError) {
