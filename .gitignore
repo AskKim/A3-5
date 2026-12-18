@@ -52,3 +52,4 @@ backups/
 # Tauri build output and generated schemas
 /desktop-wrapper/src-tauri/target/
 /desktop-wrapper/src-tauri/gen/
+/desktop-wrapper/src-tauri/webview2-fixed-runtime/
