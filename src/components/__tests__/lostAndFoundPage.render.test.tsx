@@ -239,6 +239,96 @@ describe('LostAndFoundPage', () => {
     expect(document.body.textContent).toContain(`3 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
   });
 
+  it('keeps working when the browser exposes no localStorage at all', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
+    try {
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: undefined });
+      renderPage();
+      expect(document.body.textContent).toContain(`0 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+      fireEvent.click(
+        screen.getByRole('button', { name: `Mark ${LOST_AND_FOUND_ITEMS[0].title} as seen` })
+      );
+      expect(document.body.textContent).toContain(`1 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+    } finally {
+      if (original) Object.defineProperty(window, 'localStorage', original);
+    }
+  });
+
+  it('keeps one record per row when the same row is marked twice', () => {
+    renderPage();
+    const button = screen.getByRole('button', {
+      name: `Mark ${LOST_AND_FOUND_ITEMS[0].title} as seen`,
+    });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(document.body.textContent).toContain(`1 of ${LOST_AND_FOUND_ITEM_IDS.length} seen`);
+    const stored = JSON.parse(
+      window.localStorage.getItem('pedigree.adminLostAndFound.seen.v1') ?? '{}'
+    ) as { entries: { id: string }[] };
+    expect(stored.entries.map((entry) => entry.id)).toEqual([LOST_AND_FOUND_ITEMS[0].id]);
+  });
+
+  it('shows a device record with no verdict without adding a verdict word', () => {
+    window.localStorage.setItem(
+      'pedigree.adminLostAndFound.seen.v1',
+      JSON.stringify({
+        schema: 1,
+        entries: [{ id: 'offline', seenOn: '2026-12-16', by: 'owner' }],
+      })
+    );
+    renderPage();
+    const row = rowFor('Offline');
+    expect(row.textContent).toContain('Seen 2026-12-16 · owner');
+    expect(row.textContent).not.toMatch(/Seen 2026-12-16 · owner ·/);
+  });
+
+  it('ignores a served-page answer that arrives after the structured-data panel unmounts', async () => {
+    let settle: ((html: string) => void) | undefined;
+    const response = (html: string) => ({ text: async () => html }) as unknown as Response;
+    const pending = new Promise<Response>((resolve) => {
+      settle = (html) => resolve(response(html));
+    });
+    vi.stubGlobal('fetch', vi.fn(() => pending));
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const view = renderPage();
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    expect(screen.getByText(/Reading the served page/)).toBeTruthy();
+
+    view.view.unmount();
+    settle?.('<html><head></head></html>');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('ignores a served-page failure that arrives after the structured-data panel unmounts', async () => {
+    let rejectRead: ((error: unknown) => void) | undefined;
+    const pending = new Promise<Response>((_resolve, reject) => {
+      rejectRead = reject;
+    });
+    vi.stubGlobal('fetch', vi.fn(() => pending));
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const view = renderPage();
+    fireEvent.click(within(rowFor('Page structured data')).getByRole('button', { name: 'Show me' }));
+    expect(screen.getByText(/Reading the served page/)).toBeTruthy();
+
+    view.view.unmount();
+    rejectRead?.(new Error('offline'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it('shows the offline panel as online when the host has no navigator at all', () => {
+    const original = Object.getOwnPropertyDescriptor(window, 'navigator');
+    try {
+      Object.defineProperty(window, 'navigator', { configurable: true, value: undefined });
+      renderPage();
+      fireEvent.click(within(rowFor('Offline')).getByRole('button', { name: 'Show me' }));
+      expect(screen.getByText(/This browser reports: online/)).toBeTruthy();
+    } finally {
+      if (original) Object.defineProperty(window, 'navigator', original);
+    }
+  });
+
   it('keeps marking rows in memory when device storage is blocked', () => {
     const original = Object.getOwnPropertyDescriptor(window, 'localStorage');
     try {
