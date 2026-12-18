@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: freebuff/eed606eb8f95be0d7fc7ea0e
 
+### 2026-12-18 04:43 CST — chats (chat: M4 C8 AnimalEditorGeneticsSection)
+
+- Did: Closed M4 C8 of workorder-coverage-repo-sweep-3 (AnimalEditorGeneticsSection.tsx, tests only): new animalEditorGeneticsSection.states.render.test.tsx (9 tests) covers a Guinea Pig spec with loci [], a male cat X-linked O locus with every allele _, rejected tokens Xx Yy, a goat codominant locus, the variety preset select, a staged preset with no modifiers, the locus builder toggle and Clear all loci, allele 2, the rufus select, suspected and confirmed carrier comboboxes, and a test-bred clearance with no stored count. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/animalEditor/AnimalEditorGeneticsSection.tsx: statements 73.46 (36/49) to 100.00 (49/49), branches 87.09 (54/62) to 100.00 (62/62), functions 73.52 (25/34) to 100.00 (34/34), lines 73.91 (34/46) to 100.00 (46/46); no dark arms.
+- Ref: Row M4 C8 marked [DONE]; state page docs/agent/state/m4-c8-animal-editor-genetics-section-2026-12-18.md and docs/README row added; branch freebuff/561090f7605ec7df6371bc37.
+- Do not repeat: No source change; no waits except Merge Train landing.
+- Chat: M4 C8 AnimalEditorGeneticsSection
+
 ### 2026-12-18 04:41 CST — chats (chat: 99d5452aefd16705b21b590e)
 
 - Did: M4 C4 JudgeAssignmentModal: the row was wrong-shaped (no judge chooser, class list or removal confirmation in this form); judgeAssignmentModal.render.test.tsx adds direct render tests for the remaining input/select change handlers, directory-club fallbacks and mileage destination fallback (tests only, no mock of the module under test). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/judge/JudgeAssignmentModal.tsx: statements 69.35 (43/62) to 100.00 (62/62), branches 75.00 (18/24) to 100.00 (24/24), functions 68.33 (41/60) to 100.00 (60/60), lines 71.42 (25/35) to 100.00 (35/35); merged tree stays 100.00 on all four.
