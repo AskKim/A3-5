@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:04 CST — chats (chat: freebuff-timings-fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main b6da6ced7: 11 breaks (missing REVIEW_DECISIONS.md, watcher/cursor/claim/merge-train/security-audit/day/reset/recap/section 7 mismatches); wrote docs/agent/findings/TIMINGS_RULE_FRESH_EYES_2026-12-18.md and both README rows.
+- Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
+- Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
+- Chat: freebuff-timings-fresh-eyes
+
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
