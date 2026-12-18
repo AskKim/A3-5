@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.

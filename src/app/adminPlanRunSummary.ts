@@ -95,7 +95,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Cut the A3-5 file count and the stale paperwork after the V3 tag is cut, in small jobs that each land on their own.",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 10,
+    openSteps: 13,
     claimedBy: null,
     claimState: "free",
   },
