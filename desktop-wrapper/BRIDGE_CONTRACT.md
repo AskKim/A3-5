@@ -51,6 +51,15 @@ The command returns JSON, not a bare boolean:
 mean the document came out of the printer. The adapter maps `ok` to the boolean `printDocument`
 contract, so `true` means the print window opened, and a failed result is `false`.
 
+### Sandbox command result shape (WIN-SANDBOX-PATH-1)
+
+`bridge_sandbox_state`, `bridge_sandbox_create`, `bridge_sandbox_switch`,
+`bridge_sandbox_rename`, `bridge_sandbox_delete` and `bridge_sandbox_set_ask_on_launch` return
+`{ ok, isPortable, isAdminTest, productName, recordsFolderLabel, activeId, askOnLaunch, sandboxes }`.
+`recordsFolderLabel` is a friendly label (`"Beside the app (portable)"` or
+`"App data folder (installed)"`), never a raw filesystem path. `bridge_sandbox_create` also returns
+`createdId`, and `bridge_sandbox_backup` returns `{ ok, status: "saved" | "canceled" | "failed", error? }`.
+
 ### `bridge_export_binary` result shape (WIN-SAVE-CANCEL-1)
 
 - file written: `{ "ok": true, "status": "saved" }`

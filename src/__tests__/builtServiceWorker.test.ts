@@ -50,6 +50,11 @@ suite('built service worker (dist/sw.js)', () => {
     expect(worker).toContain('clients.claim');
   });
 
+  it('leaves the shell index.html without a service-worker registration script', () => {
+    const html = readFileSync(path.join(DIST, 'index.html'), 'utf8');
+    expect(html).not.toMatch(/serviceWorker|registerSW|register-sw|sw\.js|virtual:pwa/i);
+  });
+
   it('precaches only files this build emitted, and names the built entry', () => {
     const urls = [...worker.matchAll(/\{"revision":[^}]*?"url":"([^"]+)"/g)].map((match) => match[1]);
     expect(urls.length).toBeGreaterThan(0);

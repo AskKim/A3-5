@@ -47,10 +47,11 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
+import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
 import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
-type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev';
+type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 
 export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
 
@@ -232,6 +233,7 @@ export function AdminBuildStamp() {
   const [clockOff, setClockOff] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState<string | null>(null);
+  const desktopShell = isDesktopTauriShell();
 
   const handleReload = async () => {
     if (reloading) return;
@@ -352,6 +354,10 @@ export function AdminBuildStamp() {
 
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
+    if (desktopShell) {
+      setState('shell');
+      return;
+    }
     const controller = new AbortController();
     let lastForegroundAt = 0;
     const onForeground = () => {
@@ -369,7 +375,7 @@ export function AdminBuildStamp() {
       window.removeEventListener('focus', onForeground);
       document.removeEventListener('visibilitychange', onForeground);
     };
-  }, []);
+  }, [desktopShell]);
 
   if (!isAppRouteEnabled('admin')) return null;
 
@@ -383,6 +389,26 @@ export function AdminBuildStamp() {
   const runningRef = isDevServer
     ? `${remoteCommit ?? runningCommit}-dev`
     : buildReference(runningEntryFile);
+
+  if (desktopShell || state === 'shell') {
+    return (
+      <section
+        role="status"
+        aria-label="Build version"
+        className={`${SHELL_CLASS} border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)]`}
+      >
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
+        <span aria-hidden="true">·</span>
+        <span>build {runningRef}</span>
+        <span aria-hidden="true">·</span>
+        <span>{runningCommit}</span>
+        <span className="opacity-70">
+          · Windows app updates arrive with a new installer. In-app update is not available yet.
+        </span>
+      </section>
+    );
+  }
 
   if (state === 'outdated') {
     const serverRef = remoteEntry ? buildReference(remoteEntry) : 'newer';

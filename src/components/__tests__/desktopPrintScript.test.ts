@@ -185,6 +185,29 @@ describe('desktop print window lifetime', () => {
     expect(invoke).toHaveBeenCalledTimes(1);
   });
 
+  it('falls back to window.close() when plugin:window|close rejects (WIN-PRINT-CLOSE-1)', async () => {
+    const win = loadPrintPage();
+    const invoke = vi.fn(async () => {
+      throw new Error('close denied');
+    });
+    win.__TAURI_INTERNALS__ = { invoke };
+    const closeSpy = vi.spyOn(window, 'close').mockImplementation(() => undefined);
+    vi.spyOn(window, 'print').mockImplementation(() => undefined);
+
+    win.__pedigreePrint?.({
+      html: '<h1>Pedigree</h1>',
+      title: 'Pedigree',
+      label: 'print-123-4',
+    });
+    vi.advanceTimersByTime(200);
+    window.dispatchEvent(new Event('afterprint'));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(invoke).toHaveBeenCalledWith('plugin:window|close', { label: 'print-123-4' });
+    expect(closeSpy).toHaveBeenCalledTimes(1);
+  });
+
   it('closes the print window once when afterprint fires during the print call', () => {
     const win = loadPrintPage();
     const invoke = vi.fn(async () => undefined);
