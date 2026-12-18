@@ -27,7 +27,7 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
   into the lazy `comboboxNav` chunk with `utils/useVirtualWindow.ts` (which pays back the one new
   edge to `offThreadWorkerClient`), so keeper boot is 1212 KiB (under the unchanged 1213 KiB
   ceiling), dev preview edges are 670 (under the unchanged 674 ceiling), and both directions pass
-  `verify:bundle-budget` (dev precache 4937 KiB, keeper 4571 KiB; `favicon.ico` is left out of the
+  `verify:bundle-budget` (dev precache 4947 KiB, keeper 4581 KiB, boot 1215 / 1212 KiB; `favicon.ico` is left out of the
   precache because the offline app never reads the browser tab icon). Red-first tests failed before
   implementation (8 files / 12 tests), then 7 focused files / 376 tests passed; `tsc --noEmit` and
   `npm run build` pass; `verify:chunks` passes; `audit:docs`, `verify:wire`, `verify:wire-index`,
@@ -36,13 +36,12 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
   with no horizontal overflow at 390; Add Rabbit showed `type=text`, `inputMode=text`, placeholder
   `e.g. 10#5 or 10.5 (10 lb 5 oz)` with no slash notation, showed `Ounces must be 15 or less. Use 11.0.` for
   `10.20`, and saved a rabbit typed as `10#8` that then displayed `10#8`, with no overflow at 390.
-- **What is in flight:** this commit is queued for the Merge Train; landing is confirmed by
-  `git merge-base --is-ancestor <commit> origin/main`.
-- **What waits on whom:** Merge Train lands the queue branch; Kim runs the new Step 11 on a real
-  phone.
+- **Landed:** merged on `main` as `647713479` from queue
+  `queue-1797574635015-41d8e97ea`; `41d8e97ea` is confirmed an ancestor of `origin/main`, and this
+  state page was refreshed by a small follow-up docs commit after landing.
+- **What waits on whom:** Kim runs the new Step 11 on a real phone.
 - **Files touched:** see `docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`.
-- **Next exact step:** push the queue branch through `cloud_git`, fetch `origin/main`, confirm the
-  commit is an ancestor, delete the queue branch if landed, and report.
+- **Next exact step:** none for Merge Train; Kim runs Step 11.
 - **Housekeeping:** plan file deleted, claim released, dev server stopped, temporary `/tmp`
   worktree removed; the other chat's worktree (`ae8af607f6c4bbf3fbea2f2b`, prunable) and other
   chats' branches were left untouched.
