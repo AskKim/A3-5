@@ -54,7 +54,7 @@ See [Fix re-walk — 2026-12-18](#fix-re-walk--2026-12-18) for geometry, test an
 
 | Item | Value |
 | --- | --- |
-| Base `origin/main` before fix | `70c5f7e29714d9ed1d397e906bc161c90aa80f15` (`70c5f7e29`), which includes this walk page; merged latest `origin/main` `17c92382b` before landing |
+| Base `origin/main` before fix | `70c5f7e29714d9ed1d397e906bc161c90aa80f15` (`70c5f7e29`), which includes this walk page; merged concurrent `origin/main` landings (`276e2037b`, `17c92382b`, `df3240757`) before landing |
 | Fix commits | initial `00048feebedac709ad7b11a5b27fe512ae8b1f8a` (`00048feeb`) and final budget-safe commit `68a48a74c34b66b7da556e81265304cae1d582b4` (`68a48a74c`) |
 | Dev preview build | `GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx vite build --base /A3-5/`; `admin` active; entry hash varies with the build timestamp |
 | Keeper build | `npm run build`, base `/`; entry hash varies with the build timestamp |
@@ -84,7 +84,7 @@ See [Fix re-walk — 2026-12-18](#fix-re-walk--2026-12-18) for geometry, test an
 
 Work order from Kim via Casey after this walk: fix `QADD-HEADER-1` and `QADD-CUSTOM-1`, fix the
 one-line toast plural if small, leave the other nits recorded, and do not edit gates, ceilings, budget
-files, deploy files or prompts. Base `origin/main` was `70c5f7e29`; after merging concurrent main landings (`276e2037b`, then `17c92382b`) the final budget-safe fix is commit `68a48a74c` (initial fix `00048feeb`).
+files, deploy files or prompts. Base `origin/main` was `70c5f7e29`; after merging concurrent main landings (`276e2037b`, `17c92382b`, then `df3240757`) the final budget-safe fix is commit `68a48a74c` (initial fix `00048feeb`).
 
 **Code changes.** `src/components/AnimalEditorModal.tsx`: inside the shared `flex flex-wrap`
 header the title block now uses inline `style={{ flex: 1, minWidth: 0 }}` instead of `mr-auto
