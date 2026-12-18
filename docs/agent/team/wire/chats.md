@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
+
+- Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Marked the sqliteRowWriters backlog line [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; added docs/agent/state/coverage-backlog-sqliterowwriters-2026-12-18.md and both docs README rows; pair recorded.
+- Do not repeat: Branch freebuff/backlog-sqliterowwriters lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog sqliteRowWriters
 ### 2026-12-18 08:43 CST — chats (chat: sweep M8 A3)
 
 - Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
