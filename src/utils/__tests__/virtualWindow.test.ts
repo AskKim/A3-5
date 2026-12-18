@@ -51,6 +51,20 @@ describe('ES2018 Window Virtualizer (computeVirtualWindow)', () => {
     ).toBe(res.totalHeight);
   });
 
+  it('clamps a negative scroll offset to the top with default overscan', () => {
+    const res = computeVirtualWindow({
+      itemCount: 20,
+      scrollTop: -50,
+      viewportHeight: 100,
+      estimateSize: 50,
+    });
+    expect(res.startIndex).toBe(0);
+    expect(res.endIndex).toBe(7);
+    expect(res.paddingTop).toBe(0);
+    expect(res.paddingBottom).toBe(600);
+    expect(res.totalHeight).toBe(1000);
+  });
+
   it('respects measured variable row heights and clamps overscrolled offsets', () => {
     const measured = new Map<number, number>([
       [0, 120],
