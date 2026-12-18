@@ -967,6 +967,7 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     ignoredTaskIds: [],
     dismissedTaskGroupKeys: {},
     dismissedMemoAlertSignatures: {},
+    allSpeciesMemoText: '',
     speciesHubBlockOrder: {},
     includePhotoOnPedigree: false,
     calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },

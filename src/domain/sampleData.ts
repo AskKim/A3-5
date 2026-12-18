@@ -1536,6 +1536,8 @@ export function buildFullPredefinedSampleSnapshot(
     ignoredTaskIds: existingSettings?.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: existingSettings?.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: existingSettings?.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText: existingSettings?.allSpeciesMemoText ?? '',
+    allSpeciesMemoUpdatedAt: existingSettings?.allSpeciesMemoUpdatedAt,
     includePhotoOnPedigree: existingSettings?.includePhotoOnPedigree ?? false,
     feedTagPurgeWindowDays: existingSettings?.feedTagPurgeWindowDays ?? 60,
     enableJudgeNotebook: existingSettings?.enableJudgeNotebook ?? false,

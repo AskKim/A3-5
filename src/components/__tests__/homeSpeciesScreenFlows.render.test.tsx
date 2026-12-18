@@ -179,6 +179,7 @@ function renderHome(overrides: Partial<HomeProps> = {}) {
     onExportTasksToCalendar: vi.fn(),
     onNavigateToAddSpecies: vi.fn(),
     onOpenImportExportHub: vi.fn(),
+    onOpenAllSpeciesMemo: vi.fn(),
     onRemoveAllSampleData: vi.fn(),
     onLoadSampleData: vi.fn(),
   };
@@ -648,6 +649,12 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     expect(
       screen.getByRole('button', { name: /Add Species \(Configure Livestock/ })
     ).toBeTruthy();
+  });
+
+  it('opens the shared All species memo pad from the home page button', () => {
+    const { handlers } = renderHome();
+    fireEvent.click(screen.getByRole('button', { name: 'Open All species Memo Pad' }));
+    expect(handlers.onOpenAllSpeciesMemo).toHaveBeenCalledTimes(1);
   });
 
   it('routes to Add Species and the import/export hub', () => {

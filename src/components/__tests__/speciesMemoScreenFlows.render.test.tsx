@@ -159,6 +159,59 @@ describe('SpeciesMemoScreen editor', () => {
   });
 });
 
+describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
+  const goat = makeSpeciesProfile('Goat');
+
+  it('lists All species beside the species pads and reports the selected scope', () => {
+    const onSelectMemoScope = vi.fn();
+    renderMemo({
+      speciesProfiles: [species, goat],
+      onSelectMemoScope,
+    });
+
+    const select = screen.getByLabelText('Memo pad scope') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Rabbit',
+      'Goat',
+      'All species',
+    ]);
+
+    fireEvent.change(select, { target: { value: '__all-species__' } });
+    expect(onSelectMemoScope).toHaveBeenCalledWith('all');
+
+    fireEvent.change(select, { target: { value: 'Goat' } });
+    expect(onSelectMemoScope).toHaveBeenCalledWith('Goat');
+  });
+
+  it('shows and saves the shared All species pad separately from species pads', () => {
+    const onUpdateSettings = vi.fn();
+    const { onSaveMemo } = renderMemo({
+      speciesProfiles: [species, goat],
+      memoScope: 'all',
+      allSpeciesMemoText: 'Shared note',
+      allSpeciesMemoUpdatedAt: '2026-12-18T09:00:00.000Z',
+      onUpdateSettings,
+    });
+
+    expect(screen.getByText('All species Memo Pad')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to All Species' })).toBeTruthy();
+    const notes = screen.getByLabelText('All species Memo Pad Notes') as HTMLTextAreaElement;
+    expect(notes.value).toBe('Shared note');
+
+    fireEvent.change(notes, { target: { value: 'Shared note plus herd chores' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Memo/ }));
+
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      {
+        allSpeciesMemoText: 'Shared note plus herd chores',
+        allSpeciesMemoUpdatedAt: expect.any(String),
+      },
+      { silent: false }
+    );
+    expect(onSaveMemo).not.toHaveBeenCalled();
+  });
+});
+
 describe('SpeciesMemoScreen navigation and preview', () => {
   it('flushes a pending draft when going back to the hub or opening the journal', () => {
     const { onSaveMemo, onBackToHub, onOpenJournal } = renderMemo();
