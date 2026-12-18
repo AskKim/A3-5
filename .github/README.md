@@ -6,7 +6,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).
 - Derived apps built on `@engine/*` only need to adjust those top-of-file constants (`env:` / `with:`).
 
-## Top-Level Workflows (20)
+## Top-Level Workflows (21)
 
 | Workflow | Purpose |
 | --- | --- |
@@ -23,6 +23,7 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
 | `workflows/preflight.yml` | Zero-install PreFlight manifest & context validation. |
 | `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
+| `workflows/build-windows-admin-test.yml` | **TEST-ONLY:** manual `workflow_dispatch` copy of the Windows installer workflow that builds a separate admin-test portable with `DEV_PAGES_REPO: AskKim/A3-5` (Admin always active, noindex). Uploads `windows-admin-test-installer`, `windows-admin-test-msi` and `windows-admin-test-portable`; never publishes a release, tag or deploy. |
 | `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher, plus `workflow_call` for the one dev publish step. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
 | `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`); after a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. |
