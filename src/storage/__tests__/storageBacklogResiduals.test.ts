@@ -997,7 +997,14 @@ describe('the crash-log config, ring buffer and IndexedDB store', () => {
   });
 
   it('persists, lists and clears diagnostic entries through IndexedDB', async () => {
-    await persistEntryToIdb(entry('idb-1', { message: 'persisted entry' }));
+    const nowMs = Date.now();
+    await persistEntryToIdb(
+      entry('idb-1', {
+        message: 'persisted entry',
+        timestampIso: new Date(nowMs).toISOString(),
+        timestampMs: nowMs,
+      })
+    );
 
     const listed = await listDiagnosticLogs();
     expect(listed.some((e) => e.id === 'idb-1')).toBe(true);

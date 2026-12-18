@@ -37,12 +37,13 @@ wires. The file moved from 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00.
   `docs/agent/rules/COVERAGE.md`. Remaining one-armed branches are backlog there too.
 - **Checks:** focused 21-test suite PASS; `npx tsc --noEmit` exits 0; `verify:wire`,
   `verify:wire-index`, `verify:plans` and the coverage command run as part of this row.
-- **Landed:** not landed on `main` — main is CI-red, so this branch was pushed instead of queued
-  through the Merge Train.
+- **Landed:** merged `origin/main` `e3427ea9d` into the branch after main turned green and queued
+  the merged commit through the Merge Train.
 - **Files touched:** `src/hooks/__tests__/useWorkspaceStoreRefusals.test.ts`,
   `docs/plans/workorder-coverage-repo-sweep-3.yaml`, `docs/agent/rules/COVERAGE.md`,
   `docs/agent/team/wire/bo.md`, `docs/agent/team/wire/INDEX.md`, this state page.
-- **Next exact step:** merge the branch when main is green; no source change to re-verify.
+- **Next exact step:** wait for the Merge Train to land the queued commit; no source change to
+  re-verify.
 - **Housekeeping:** plan claim released, dev server not started, no `/tmp` worktree created.
 
 ## Judgement calls
