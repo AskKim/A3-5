@@ -29,6 +29,53 @@ marker, newest first.
 - Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
 - Chat: sweep M8 A5
 
+### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
+
+- Did: Closed row M8 A4 of workorder-coverage-repo-sweep-3 on src/app/pedigreePdfActions.ts with new src/app/__tests__/pedigreePdfActionsRefusals.test.ts (19 tests, tests only, no source change, module real with real scan, builders, warning store and web PDF adapter): clean print without a dialog, unprintable name asking first with yes/cancel/no-dialog, all four byte builders throwing, and photo/logo/parent/companion fallback arms; the row's quoted 75.0/68.1/80.0 with 7 dark statements was stale after 75bc2086e; measured with npx vitest run src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage --coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true: before fresh origin/main (existing suite alone) and after (new suite alone, 19 tests) both statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); no dark arm remains; state page docs/agent/state/coverage-sweep-3-m8-a4-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a4-pedigree-pdf-actions through the Merge Train.
+- Do not repeat: Nothing; the row's no-selection shape does not exist in this module and no arm stays dark.
+- Chat: sweep M8 A4
+
+### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
+
+- Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
+- Ref: Row M8 A1 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m8-a1-2026-12-18.md and README rows added; COVERAGE.md closed note only, no dark arms; branch freebuff/m8-a1-wiring-refusals lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: sweep M8 A1
+### 2026-12-18 07:46 CST — chats (chat: sweep M8 A2)
+
+- Did: Closed row M8 A2 of workorder-coverage-repo-sweep-3 on src/app/ports/incomingFile.tsx with new src/app/__tests__/incomingFilePortArms.test.tsx (8 tests, tests only, no source change): empty chosen file and empty shared-inbox entry, native payload over the guard, rejecting shared-inbox reader, two-file sort, launchQueue with no files, service-worker share-intake observer, web readBytes; measured statements 93.19 (137/147) to 97.95 (144/147), branches 87.83 (65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69 (127/130); three dark statements and four branch arms recorded in docs/agent/rules/COVERAGE.md; state page docs/agent/state/coverage-sweep-3-m8-a2-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a2-incoming-file through the Merge Train.
+- Do not repeat: Nothing; private helpers useIncomingFilePort and IncomingFilePortProvider stay unreachable without a production change.
+- Chat: sweep M8 A2
+### 2026-12-18 07:08 CST — chats (chat: M7 X1 chunkBudgetDevPreview)
+
+- Did: M7 X1 of workorder-coverage-repo-sweep-3 (scripts/lib/chunk-budget-dev-preview.ts), tests only for the module: new scripts/lib/__tests__/chunkBudgetDevPreview.test.ts (14 tests, real module) proves the preview budget against a tree-shaped fixture with a devPreview branch and the same tree with no dev preview, all writer refusals and the keeper/dev caps split. Measured with npm run coverage:scripts (same shard command plus --coverage.reportOnFailure=true because of the unrelated alpha3ModularWiring.test.ts failure; 249 files, 2,377 tests before; 250 files, 2,391 after): statements 0.00 (0/51) to 98.03 (50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00 (0/48) to 97.91 (47/48); three unreachable arms (71, 170/171) recorded in docs/agent/rules/COVERAGE.md. The row's quoted 47 statements and no-test-imports wording were stale: a src app suite imported it but sat outside the scripts shard, and this is the second scripts/lib suite after X2 landed the first.
+- Ref: Row M7 X1 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x1-2026-12-18.md and README rows added; branch freebuff/de68010748c9f0e14ba315c8.
+- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
+- Chat: M7 X1 chunkBudgetDevPreview
+
+### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
+
+- Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).
+- Ref: Claim row M7 X3 is [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x3-2026-12-18.md; README rows updated; four defensive dark statements (109, 233, 268, 334) and 20 branch arms recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m7-x3-merge-integrity lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m7-x3-merge-integrity
+
+### 2026-12-18 07:13 CST — chats (chat: c07a0e2)
+
+- Did: M7 X4 of workorder-coverage-repo-sweep-3 (scripts/lib/skip-table.ts, scripts/lib/module-cycles.ts), tests only, no source change: new scripts/lib/__tests__/architectureTables.test.ts (9 tests, both modules real) proves a skip-table line that matches nothing, a skip table with no rows, a digit run too large to be finite, rewrite and figure-problem paths, and a cycle scan on an acyclic graph plus cycles through relative, alias, index and self imports. Measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true (249 files, 2,377 tests before; 250 files, 2,386 after, one unrelated failure in alpha3ModularWiring.test.ts): skip-table.ts statements 95.83 (23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5), lines 100.00 (21/21); module-cycles.ts statements 98.63 (72/73) to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8), lines 100.00 (58/58). One unreachable branch arm at line 112 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Row M7 X4 [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x4-2026-12-18.md; README rows updated; branch freebuff/07a0e2bf92df96bcd9363b4a lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: c07a0e2
+
+### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
+
+- Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
+- Ref: Row M6 F5 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f5-2026-12-18.md; README rows updated; no dark arm remains and COVERAGE.md has the closed note only; branch freebuff/3c3f76b0cee8a8d0a842539e lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/3c3f76b0cee8a8d0a842539e
+
 ### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
 
 - Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.

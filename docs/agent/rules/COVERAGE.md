@@ -372,6 +372,24 @@ arms stay dark:
 | `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
 | `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
 
+##### Row M6 F5 closed with no dark arms (2026-12-18)
+
+Found by row M6 F5 of `workorder-coverage-repo-sweep-3` (`htmlPrintPackageArms.test.ts`).
+`src/features/document-export/htmlPrintPackage.ts` measures 100% statements, branches, functions and
+lines: measured with `npx vitest run src/features --coverage
+--coverage.include=src/features/document-export/htmlPrintPackage.ts` (8 files, 88 tests before;
+9 files, 99 after), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00
+(17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17). The row's
+quoted 58.8% branches came from the full suite; the focused command started at 0.00 because no
+`src/features` test imported the file. No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a title of `''` (falls back to `Printable Document`),
+a whitespace-only title, subtitle and footer, no subtitle, footer or `customCss`, a landscape
+orientation, a supplied `customCss`, a print bridge that accepts and one that refuses, download
+dispatch in default save and share modes with UTF-8 bytes, and the feature module initialised with
+no config, portrait config and landscape config. Note: the row asked for a script tag that must be
+stripped; this file strips nothing from `bodyHtml` or `customCss` and only escapes the title,
+subtitle and footer, and the suite proves both halves of that behaviour.
+
 ##### Row M4 C8 closed with no dark arms (2026-12-18)
 
 Found by row M4 C8 of `workorder-coverage-repo-sweep-3`
@@ -436,6 +454,118 @@ reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/
 `  ./packages/engine  `; paths `src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
 `src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
 the default; and the frozen layer, directory and alias lists.
+
+##### Residual arms in row M7 X1 (2026-12-18)
+
+Found by row M7 X1 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/chunkBudgetDevPreview.test.ts`). Measured with `npm run coverage:scripts`
+(the exact script exits 1 on the unrelated `alpha3ModularWiring.test.ts` failure, so the report used
+the same shard command plus `--coverage.reportOnFailure=true`; 249 files, 2,377 tests before; 250
+files, 2,391 after) on `scripts/lib/chunk-budget-dev-preview.ts`: statements 0.00 (0/51) to 98.03
+(50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00
+(0/48) to 97.91 (47/48). The row's quoted 47 statements and "no test imports it" were stale: a src
+suite imported the module but sat outside the scripts shard. Three arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 71, the `?? {}` right arm in `stable` | `stable` is called only on `keeperBefore` and `keeperAfter`, both plain spreads of a budget that already passed `isKeeperBudget` (a non-null object), so `value` is never null or undefined. |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 170, the true arm of `stable(keeperBefore) !== stable(keeperAfter)`, and statement 171 (the throw inside it) | The guard is belt and braces: both keeper halves come from the same budget object, and the spread adds only `devPreview`, so the two key-sorted strings always match. Only a future edit that made the spread move a keeper key could reach it. |
+
+##### Row M7 X4 closed with one dark arm (2026-12-18)
+
+Found by row M7 X4 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/architectureTables.test.ts`, 9 tests, both modules real). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true` (249 files, 2,377 tests before; 250 files, 2,386 tests after, one
+unrelated failure in `alpha3ModularWiring.test.ts`): `scripts/lib/skip-table.ts` statements 95.83
+(23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5)
+unchanged, lines 100.00 (21/21) unchanged; `scripts/lib/module-cycles.ts` statements 98.63 (72/73)
+to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8) unchanged, lines
+100.00 (58/58) unchanged. The fixtures that reached the arms: skip-table lines that match nothing
+(prose, a header row, a sizes-table row, an empty line), a digit run too large to be finite, a skip
+table with no rows, a matching table, a mismatched figure and an unresolved path; and a throwaway
+tree with an acyclic graph (nested directory, skipped `__tests__`/`node_modules`/`dist`, non-TS and
+test files, every alias form, relative and JSON targets, a missing target, a bare package import, a
+missing scan directory) plus cycles through relative, alias, index and self imports. One branch arm
+stays dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
+
+##### Row M8 A4 closed with no dark arms (2026-12-18)
+
+Found by row M8 A4 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreePdfActionsRefusals.test.ts`, 19 tests, module real). The row's quoted
+baseline of 75.0/68.1/80.0 with 7 dark statements was stale: commit `75bc2086e` added the PDF action
+tests to `pedigreePdfActions.test.ts`, which already takes `src/app/pedigreePdfActions.ts` to 100%
+on fresh `origin/main`. The row's "print request with no selection" shape does not exist in this
+module (it takes no selection argument); the nearest real case is an empty printability issue list,
+which proceeds without a dialog. Measured with `npx vitest run
+src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true`: before (fresh
+`origin/main`, existing `pedigreePdfActions.test.ts` alone, 13 tests) statements 100.00 (28/28),
+branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); after (new suite alone, 19
+tests) statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00
+(24/24); with both suites (32 tests) the same 100.00 across all four. The fixtures that reached the
+arms: a clean pedigree with no issues; an unprintable Cyrillic name with no dialog, with a keeper
+cancel and with a keeper yes; each of the four byte builders throwing; the photo, settings-logo,
+explicit option-logo and hidden-logo paths on pedigree, certificate and blank pedigrees; and a pet
+birth certificate with linked parents, a portrait and the empty companion-option buyer fallback. No
+statement, function or branch arm stays dark, so this file adds no unreachable row here.
+
+##### Row M8 A2 closed with three dark statements (2026-12-18)
+
+Found by row M8 A2 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/incomingFilePortArms.test.tsx`, 8 tests, module real). Measured with
+`npx vitest run src/app/ports/__tests__/incomingFilePort.test.ts
+src/app/__tests__/incomingFilePortArms.test.tsx --coverage
+--coverage.include=src/app/ports/incomingFile.tsx --coverage.reportOnFailure=true` (1 file, 30 tests
+before; 2 files, 38 tests after): statements 93.19 (137/147) to 97.95 (144/147), branches 87.83
+(65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69
+(127/130). The fixtures that reached the arms: two shared-inbox entries (one empty with no
+content-type header, one JSON) sorted by name; a shared-inbox response whose `arrayBuffer()`
+rejects; a native payload over the custom guard with `atob` spied; an empty native payload; a
+launchQueue consumer called with no files and with an empty chosen `File`; a stubbed
+`navigator.serviceWorker` receiving one message; and the web port's `readBytes`. Three statements
+and two functions stay dark, and four branch arms:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/app/ports/incomingFile.tsx` | 372-373, 383 (`useIncomingFilePort`, `IncomingFilePortProvider`) | Both helpers are module-private and have no callers or exports, so no test can reach them without changing production code. |
+| `src/app/ports/incomingFile.tsx` | 176, the `if (dropped)` false arm | `dropped` is `webBacklog.shift()` inside `webBacklog.length >= WEB_BACKLOG_LIMIT`, so the shifted value is always an element. |
+| `src/app/ports/incomingFile.tsx` | 314, the `if (handoff)` false arm | `handoff` is `webBacklog.shift()` inside `while (webBacklog.length > 0)`, so it is always an element. |
+| `src/app/ports/incomingFile.tsx` | 373, both arms of `injected ?? getIncomingFilePort()` | The containing `useIncomingFilePort` helper is never called. |
+
+##### Residual arms in row M7 X3 (2026-12-18)
+
+Found by row M7 X3 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/mergeIntegrityLegs.test.ts`, 17 tests, tests only). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts` (same shard as
+`npm run coverage:scripts`; 250 files, 2,394 tests after, 1 unrelated failure in
+`alpha3ModularWiring.test.ts`): statements 89.95 (197/219) to 98.17 (215/219), branches 68.11
+(126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to
+99.44 (179/180). The four dark statements stay:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/merge-integrity.ts` | 109, `if ((result.status ?? 1) !== 0) return []` in `deletedPaths` | Every `deletedPaths` call passes two commits read from `rev-list` and `rev-parse` in the same synchronous run; a non-zero `git diff` would mean git failed mid-audit, and no repository state makes this one diff fail alone. |
+| `scripts/lib/merge-integrity.ts` | 233, `if (sideLines === null) return true` in `sideChangeCarried` | Every `rel` reaching `sideChangeCarried` came from `presentPaths(side, ...)`, which already confirmed the side has a copy of the file in the same synchronous run, so `fileLines(side, rel)` is never null. |
+| `scripts/lib/merge-integrity.ts` | 268, `throw new Error(...)` in `notCarriedFrom` when `git diff` fails | The paths are placed after `--` on the command line from names git itself returned, and the commits are valid; the guard exists so an unsupported option cannot read as an empty pass, but no repository fixture makes this call fail alone. |
+| `scripts/lib/merge-integrity.ts` | 334, `if (parents.length !== 2) continue` | `rev-list --merges` lists only merge commits and `rev-parse <merge>^1 <merge>^2` yields two lines for every merge commit, including an octopus merge, so the guard cannot fire. |
+
+The 20 dark branch arms are defensive `spawnSync` fallbacks mostly (`97`, `98`, `110`, `129`,
+`131`, `207`, `270`, for a null status or missing stdout/stderr), the same four guards' branch arms
+(`109`, `233`, `267`/`268`, `334`), `236` (`base` null arm in `sideChangeCarried`, impossible when
+`contentDrops` is non-empty because `unilateralChanges` returns empty lists without a base), and two
+backlog truncation arms: `417` (more than 20 content drops, `and N more`) and `471` (more than 20
+whole-tree overwrites, `and N more`). The fixtures that reached the new arms: clean two-sided merge,
+existing-file resolution edit, `git merge -s ours` both ways, second-parent tree kept by
+`read-tree`, conflict resolved to the second tree, merges deleting files both sides had and files
+each side added, 21 dropped files, a repaired drop, a drop under an ignored prefix, a missing
+`.gitattributes`, a shallow `git clone --depth 1`, an orphan-root merge with no merge base, and a
+call with no ref.
 
 ##### Residual arms in row M6 F2 (2026-12-18)
 
@@ -529,6 +659,21 @@ stay dark, plus one branch arm at 296:
 | `src/features/reminders/reminderSchedule.ts` | 222, `if (!candidate) return` in `push` and its true arm | `buildCandidate` always returns a candidate for a valid task or milestone date, so `push` never receives null. |
 | `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
 | `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
+
+##### Row M8 A1 closed with no dark arms (2026-12-18)
+
+Found by row M8 A1 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreeAppWiringRefusals.test.ts`, extended from 9 to 22 tests; tests only, no
+source change, module under test never mocked). The row's three shapes are proved: an iOS bridge
+with no storage port (`invokeStorageBridge` absent) leaves the ideas backing store null and makes
+`createPedigreeStorageRuntime` refuse, a wiring with no bridge creates and caches the default
+adapter and a storage runtime with no bridge refuses when no persistent adapter exists, and the
+lazy-route update callbacks resolve when the update port answers nothing. Measured with `npx vitest
+run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true` (1 file, 9 tests
+before; 22 after): statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00
+(65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131). No
+statement or branch arm stays dark, so this file adds no unreachable row here.
 
 ##### Residual arms in row M8 A5 (2026-12-18)
 
