@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
+
+- Did: Fixed STRESS-MARKED-COUNT-MIXUP-1 on fresh origin/main e41316a4c: after Erase All/Clear then a refused Edge run, the card mixed the live progress counter with the snapshot and Clear added the whole refused batch including its unwritten photo, while a failed Clear was labelled Small run. Added stressRowSetWritten in src/app/storageStressRun.ts, one strict merged generated-row set for the card, Clear question and Clear in src/components/StorageStressPage.tsx, and a Clear failure notice with its own label and captured elapsed time; red-first page test storageStressPage.markedCount.test.tsx failed 3/3 before the fix, then focused 11 files / 80 tests, tsc --noEmit and gates passed; findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md and state page added.
+- Ref: Defect STRESS-MARKED-COUNT-MIXUP-1 fixed; tests in src/components/__tests__/storageStressPage.markedCount.test.tsx, edge expectation updated in storageStressPage.edge.test.tsx, stressRowSetWritten tests in src/app/__tests__/storageStressRun.test.ts; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md updated.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, domain strict predicate or duplicate-mirror change; Kim's Cricket Icon 5 build still needs a recheck of Clear counts after a refused Edge run; no temp branch or claim file from this chat remains.
+- Chat: freebuff/05ba347a4f4da626c836aab9
+
 ### 2026-12-17 18:13 CST — chats (chat: freebuff/ada4e3bb5244d37fddb221a5)
 
 - Did: DURABLE-BACKUP-NOW-1: added Back Up Now to the already-precached Admin rescue screen; one press saves a full workspace backup from local data with no network; red-first test 2/2; stale two-build offline walk at 390x844 18/18 from Herd and Settings saving 293-animal files; boot ceilings unchanged, precache ceilings unchanged with Kim's ruling in both build blocks
