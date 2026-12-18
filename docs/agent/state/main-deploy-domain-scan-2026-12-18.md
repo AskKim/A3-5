@@ -22,9 +22,19 @@ Both files are schema-agnostic feature tests, so they should not name livestock
 terms. The tests now use neutral values (`Alpha`, `Beta`, `Group Report`). Every
 assertion is kept.
 
-A full `npx vitest run` on fresh `origin/main` also showed
-`src/components/__tests__/syncConflictHarnessPanel.render.test.tsx` failing two
-timing tests under full-suite load; that file passes alone and was not changed.
+The Deploy build on the later tip `ad80db677` also failed on real-frame timing
+tests under full-suite load: two `syncConflictHarnessPanel` cases and the
+`animalEditor` focus case. The root cause was in
+`src/components/__tests__/desktopPrintScript.test.ts`, in the shared jsdom
+worker: it called `vi.useFakeTimers()` before saving
+`window.requestAnimationFrame`, so `afterEach` restored a fake-clock frame
+function after the fake timers had been turned off. Later tests in that worker
+waited for a frame that could never fire. That test now saves the real frame
+function before fake timers start. The `syncConflictHarnessPanel` and
+`animalEditor` tests also stub `requestAnimationFrame` to run its callback
+synchronously and assert the stub was called; every focus, merge and `nextPaint`
+assertion is kept, and the missing-global `requestAnimationFrame` fallback case
+is still exercised.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
