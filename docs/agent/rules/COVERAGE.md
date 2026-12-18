@@ -421,6 +421,22 @@ a foreground transfer lease that flushes rather than releases OPFS handles, reje
 OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
 and rejected handlers.
 
+##### Row M7 X2 closed with no dark arms (2026-12-18)
+
+Found by row M7 X2 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/frameworkPaths.test.ts`). Measured with `COVERAGE_AREA=scripts npx vitest
+run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true` (248 files, 2,371 tests
+before; 249 files, 2,377 tests after, one unrelated failure in `alpha3ModularWiring.test.ts` on
+`src/features/csv-importer/__tests__/csvImporterArms.test.ts`; the focused file run has 6 tests) on
+`scripts/lib/framework-paths.ts`: statements 71.42 (10/14) to 100.00 (14/14), branches 44.44 (4/9)
+to 100.00 (9/9), functions 50.00 (2/4) to 100.00 (4/4), lines 75.00 (9/12) to 100.00 (12/12). The
+dark statements were line 34 (`frameworkRoot` with a set root) and 58-59 (the whole `isFrameworkPath`
+body). No statement or branch arm stays dark, so this file adds no row here. The fixtures that
+reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/engine/` and
+`  ./packages/engine  `; paths `src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
+`src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
+the default; and the frozen layer, directory and alias lists.
+
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
