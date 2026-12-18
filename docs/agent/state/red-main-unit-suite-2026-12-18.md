@@ -30,6 +30,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - **Crash-log IndexedDB test (test fixture fault).** The test wrote an entry dated
     `2026-12-11T00:00:00Z`, which fell outside the 7-day retention window on 2026-12-18, so
     `listDiagnosticLogs()` filtered it out. The test now stamps that entry at `Date.now()`.
+  - **Print-script tests (DOM cleanup fault, found after merging newer main).** Both
+    `desktopPrintScript` test files put `<main id="print-root">` in `document.body` and left it
+    behind, so `herdLightboxes.render.test.tsx` in the shared jsdom worker found a stray `<h1>Pedigree</h1>`
+    when it asked for `getByText(/./)`. Both files now clear `document.body` and `document.head` in
+    `afterEach`.
 - **Proof.** Before the edits the full suite found those 6 failures (`8811` tests, `6` failed, exit 1);
   the 5 focused files then passed `186/186`, and the full suite passed `8811` tests with `0` failed.
   `npm run verify:test-baseline -- --results coverage/vitest-report.json` passed.
@@ -53,7 +58,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `src/domain/__tests__/modularLayerArchitecture.test.ts` untouched, `src/domain/bootEntryLocks.ts`,
 `EXTRACTION_INVENTORY.md`, `src/app/__tests__/utilsFeaturesAppResiduals.test.tsx`,
 `src/components/__tests__/reportsJournalBench.render.test.tsx`,
-`src/storage/__tests__/storageBacklogResiduals.test.ts`, `KNOWLEDGE_BASE.md` (regenerated), this
-state page, README rows and the wire entry.
+`src/storage/__tests__/storageBacklogResiduals.test.ts`,
+`src/components/__tests__/desktopPrintScript.test.ts`,
+`src/domain/__tests__/desktopPrintScript.test.ts`, `KNOWLEDGE_BASE.md` (regenerated), this state
+page, README rows and the wire entry.
 
 **Checks.** Focused 5 files `186/186`; full suite `8811` tests, `0` failed; `npm run verify:test-baseline -- --results coverage/vitest-report.json` PASS; `npx tsc --noEmit` exit 0; `npm run relock:boot` PASS; `npm run verify:gates` PASS (after the doc rows); CI step script `npm run verify:test-baseline` PASS.
