@@ -120,6 +120,45 @@ function runCmd(cmd: string, args: string[], cwd: string, extraEnv?: Record<stri
   };
 }
 
+const TRANSIENT_NETWORK_PATTERN =
+  /fetch failed|ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|unable to access|HTTP 502|HTTP 503|HTTP 504|\b502\b|\b503\b|\b504\b/i;
+
+export function isTransientNetworkError(err: unknown): boolean {
+  const message = err instanceof Error ? err.message : String(err);
+  return TRANSIENT_NETWORK_PATTERN.test(message);
+}
+
+/**
+ * Retry a transient network operation (e.g. `git fetch`, `git push`, GitHub REST `fetch()`)
+ * with exponential backoff. Never retries 4xx client errors or non-fast-forward rejections.
+ */
+export async function retryTransient<T>(
+  label: string,
+  fn: () => Promise<T> | T,
+  attempts = 3,
+  delayMs = 2000
+): Promise<T> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastErr = err;
+      if (attempt >= attempts || !isTransientNetworkError(err)) {
+        throw err;
+      }
+      const wait = delayMs * attempt;
+      console.warn(
+        `[merge-train] transient failure in ${label} (attempt ${attempt}/${attempts}): ${
+          err instanceof Error ? err.message : String(err)
+        }; retrying in ${wait}ms`
+      );
+      await new Promise((resolve) => setTimeout(resolve, wait));
+    }
+  }
+  throw lastErr;
+}
+
 function git(cwd: string, args: string[]): ExecResult {
   return runCmd('git', args, cwd);
 }
@@ -504,8 +543,10 @@ function defaultRunBuildChecks(cwd: string): { ok: boolean; detail: string } {
   return runCheckSteps(cwd, [
     // Both build-heavy gates run once per drain on the combined candidate tree (with one-by-one
     // quarantine fallback if the combined build fails), and are skipped on strictly docs-only diffs.
+    // `verify:audit-budget -- --build` leaves `dist/` as the keeper (base `/`) release build, so
+    // `verify:bundle-budget -- --reuse-keeper-dist` reuses it instead of building keeper twice.
     { label: 'verify:audit-budget', cmd: 'npm', args: ['run', 'verify:audit-budget', '--', '--build'] },
-    { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget'] },
+    { label: 'verify:bundle-budget', cmd: 'npm', args: ['run', 'verify:bundle-budget', '--', '--reuse-keeper-dist'] },
   ]);
 }
 
@@ -689,7 +730,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
    */
   const tryMergeBranch = async (branch: string, lastGoodSha: string): Promise<MergeAttempt> => {
     console.log(`[merge-train] Processing ${branch}...`);
-    gitOrThrow(cwd, ['fetch', 'origin', branch]);
+    await retryTransient(`fetch ${branch}`, () => gitOrThrow(cwd, ['fetch', 'origin', branch]));
 
     const incomingRef = `origin/${branch}`;
     const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
@@ -850,21 +891,43 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       };
     }
 
+    return {
+      kind: 'accepted',
+      item: { branch, incomingSha },
+      candidateSha: gitOrThrow(cwd, ['rev-parse', 'HEAD']),
+    };
+  };
+
+  /**
+   * Run post-merge render rebuilds, fast gates, and (unless strictly non-bundled docs-only)
+   * build checks ONCE on the combined candidate `HEAD`, then fast-forward push `origin main`,
+   * prove ancestry, post `success` status, and delete `queue-*` for every accepted branch.
+   * Returns `true` when a multi-branch batch fails any check and needs one-by-one fallback replay.
+   */
+  const finalizeAcceptedBatch = async (
+    accepted: readonly AcceptedBranch[],
+    recordResult: (result: DrainItemResult) => void
+  ): Promise<boolean> => {
+    if (accepted.length === 0) return false;
+
+    const failBatchOrFallback = async (reason: string): Promise<boolean> => {
+      resetTo('origin/main');
+      if (accepted.length > 1) {
+        console.warn(
+          `[merge-train] Combined batch check failed across ${accepted.length} branches (${reason}); falling back to one-by-one landing.`
+        );
+        return true;
+      }
+      const sole = accepted[0];
+      recordResult(await quarantineBranch(cwd, sole.branch, sole.incomingSha, reason, setStatus));
+      return false;
+    };
+
     let ranPostMerge = false;
     if (fs.existsSync(path.join(cwd, 'scripts', 'post-git-merge.sh'))) {
       const postAuto = runCmd('sh', ['scripts/post-git-merge.sh'], cwd);
       if (postAuto.status !== 0) {
-        resetTo(lastGoodSha);
-        return {
-          kind: 'done',
-          result: await quarantineBranch(
-            cwd,
-            branch,
-            incomingSha,
-            `post-git-merge.sh failed: ${(postAuto.stderr || postAuto.stdout).trim()}`,
-            setStatus
-          ),
-        };
+        return failBatchOrFallback(`post-git-merge.sh failed: ${(postAuto.stderr || postAuto.stdout).trim()}`);
       }
       ranPostMerge = true;
     }
@@ -878,60 +941,21 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         'chore(registry): auto-claim, renumber, and rebuild renders',
       ]);
       if (autoCommit.status !== 0) {
-        resetTo(lastGoodSha);
-        return {
-          kind: 'done',
-          result: await quarantineBranch(
-            cwd,
-            branch,
-            incomingSha,
-            `auto-claim commit failed: ${(autoCommit.stderr || autoCommit.stdout).trim()}`,
-            setStatus
-          ),
-        };
+        return failBatchOrFallback(`auto-claim commit failed: ${(autoCommit.stderr || autoCommit.stdout).trim()}`);
       }
     }
 
-    // `scripts/post-git-merge.sh` already runs `npm run -s rules:load`; only run it here when
-    // that script is absent (e.g. synthetic repos).
     if (!options.skipRulesLoad && !ranPostMerge) {
       const rulesRes = runCmd('npm', ['run', 'rules:load'], cwd);
       if (rulesRes.status !== 0) {
-        resetTo(lastGoodSha);
-        return {
-          kind: 'done',
-          result: await quarantineBranch(cwd, branch, incomingSha, 'npm run rules:load failed', setStatus),
-        };
+        return failBatchOrFallback('npm run rules:load failed');
       }
     }
 
-    const checkResult = runFastChecks(cwd);
-    if (!checkResult.ok) {
-      resetTo(lastGoodSha);
-      return {
-        kind: 'done',
-        result: await quarantineBranch(cwd, branch, incomingSha, checkResult.detail, setStatus),
-      };
+    const fastResult = runFastChecks(cwd);
+    if (!fastResult.ok) {
+      return failBatchOrFallback(fastResult.detail);
     }
-
-    return {
-      kind: 'accepted',
-      item: { branch, incomingSha },
-      candidateSha: gitOrThrow(cwd, ['rev-parse', 'HEAD']),
-    };
-  };
-
-  /**
-   * Run build checks (skipped on strictly non-bundled docs diffs) on the current local `main`
-   * candidate, then fast-forward push `origin main`, prove ancestry, post `success` status, and
-   * delete `queue-*` for every accepted branch. Returns `true` when a multi-branch batch failed
-   * build checks and needs a one-by-one fallback replay.
-   */
-  const finalizeAcceptedBatch = async (
-    accepted: readonly AcceptedBranch[],
-    recordResult: (result: DrainItemResult) => void
-  ): Promise<boolean> => {
-    if (accepted.length === 0) return false;
 
     const changedFiles = gitOrThrow(cwd, ['diff', '--name-only', 'origin/main..HEAD'])
       .split('\n')
@@ -947,16 +971,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     if (!buildResult.ok) {
-      resetTo('origin/main');
-      if (accepted.length > 1) {
-        console.warn(
-          `[merge-train] Combined build checks failed across ${accepted.length} branches (${buildResult.detail}); falling back to one-by-one landing.`
-        );
-        return true;
-      }
-      const sole = accepted[0];
-      recordResult(await quarantineBranch(cwd, sole.branch, sole.incomingSha, buildResult.detail, setStatus));
-      return false;
+      return failBatchOrFallback(buildResult.detail);
     }
 
     // Strict fast-forward push (never --force).

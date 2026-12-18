@@ -131,7 +131,7 @@ The pieces:
 - **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
 - **Pre-flight before queuing:** run `npm run plans:sync`, `node prompts/preflight/uni/scripts/gen-preflight.mjs`, and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
-- **Per-drain build batching:** the train runs fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers `verify:audit-budget -- --build` and `verify:bundle-budget` to once per drain pass (falling back one-by-one if the combined build fails), and skips both on strictly non-bundled docs diffs (never `src/` or `prompts/`).
+- **Per-drain batching:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
 ##### What was retired, and why
 

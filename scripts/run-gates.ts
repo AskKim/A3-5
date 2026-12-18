@@ -34,7 +34,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildNpmCommand } from './lib/processCommand';
+import { buildNodeCliCommand, buildNpmCommand } from './lib/processCommand';
 
 interface GateResult {
   entry: string;
@@ -111,9 +111,43 @@ export function buildGateCommand(
   return buildNpmCommand(args, platform);
 }
 
-/** Run one gate through npm, collecting stdout and stderr together so a failure quotes itself. */
-function runGate(entry: string): Promise<GateResult> {
-  const { command, args, shell } = buildGateCommand(entry);
+export function buildDirectGateCommand(
+  entry: string,
+  packageScripts: Readonly<Record<string, string>>,
+  root: string = ROOT,
+  platform: NodeJS.Platform = process.platform
+): GateCommand {
+  const { command, extra } = parseEntry(entry);
+  const scriptBody = packageScripts[command];
+  if (
+    typeof scriptBody === 'string' &&
+    scriptBody.startsWith('tsx ') &&
+    !/[|&;<>()$`\\"]/.test(scriptBody)
+  ) {
+    const scriptArgs = scriptBody.slice(4).trim().split(/\s+/).filter(Boolean);
+    try {
+      return buildNodeCliCommand(root, 'tsx', 'tsx', [...scriptArgs, ...extra]);
+    } catch {
+      // Fall back to npm when tsx's package bin cannot be resolved (e.g. synthetic fixtures).
+    }
+  }
+  return buildGateCommand(entry, platform);
+}
+
+function readPackageScripts(root: string): Record<string, string> {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    return raw.scripts ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Run one gate directly via node+tsx when possible, else through npm, collecting stdout and stderr. */
+function runGate(entry: string, packageScripts: Readonly<Record<string, string>>): Promise<GateResult> {
+  const { command, args, shell } = buildDirectGateCommand(entry, packageScripts);
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: ROOT,
@@ -148,13 +182,14 @@ async function main(): Promise<void> {
   const skipped = skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : [];
   const gates = skipBuild ? allGates.filter((entry) => !BUILD_GATES.has(parseEntry(entry).command)) : allGates;
 
+  const packageScripts = readPackageScripts(ROOT);
   const results = new Map<string, GateResult>();
   const first = gates.filter((entry) => WAVE_ONE.has(parseEntry(entry).command));
   const rest = gates.filter((entry) => !first.includes(entry));
 
   await Promise.all(
     first.map(async (entry) => {
-      results.set(entry, await runGate(entry));
+      results.set(entry, await runGate(entry, packageScripts));
     })
   );
 
@@ -165,7 +200,7 @@ async function main(): Promise<void> {
       while (cursor < rest.length) {
         const entry = rest[cursor];
         cursor += 1;
-        results.set(entry, await runGate(entry));
+        results.set(entry, await runGate(entry, packageScripts));
       }
     })
   );
