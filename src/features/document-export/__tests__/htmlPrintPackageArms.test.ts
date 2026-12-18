@@ -111,7 +111,7 @@ describe('buildPrintableHtmlDocument branch arms', () => {
 
   it('renders subtitle, footer, landscape orientation and custom CSS when all are supplied', () => {
     const pkg = buildPrintableHtmlDocument({
-      title: 'Herd Report',
+      title: 'Group Report',
       subtitle: 'Spring 2026',
       footerText: 'Page one',
       orientation: 'landscape',
@@ -119,7 +119,7 @@ describe('buildPrintableHtmlDocument branch arms', () => {
       bodyHtml: '<section>All good</section>',
     });
 
-    expect(pkg.title).toBe('Herd Report');
+    expect(pkg.title).toBe('Group Report');
     expect(pkg.orientation).toBe('landscape');
     expect(pkg.htmlContent).toContain('@page { size: letter landscape; margin: 0.45in; }');
     expect(pkg.htmlContent).toContain('<p class="doc-subtitle">Spring 2026</p>');

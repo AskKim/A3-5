@@ -238,7 +238,7 @@ describe('csv importer: field coercion and validation', () => {
         { key: 'int', label: 'Int', aliases: ['int'], type: 'integer' },
         { key: 'bool', label: 'Bool', aliases: ['bool'], type: 'boolean' },
         { key: 'date', label: 'Date', aliases: ['date'], type: 'date' },
-        { key: 'en', label: 'En', aliases: ['en'], type: 'enum', enumValues: ['Goat', 'Sheep'] },
+        { key: 'en', label: 'En', aliases: ['en'], type: 'enum', enumValues: ['Alpha', 'Beta'] },
         { key: 'enFree', label: 'EnFree', aliases: ['enfree'], type: 'enum' },
         { key: 'plain', label: 'Plain', aliases: ['plain'] },
         {
@@ -255,8 +255,8 @@ describe('csv importer: field coercion and validation', () => {
     };
     const csv = [
       'norm,strdef,strempty,num,int,bool,date,en,enfree,plain,checked,req,extra',
-      'a,,,12.5,3,true,2026-01-02,goat,  free  ,  plain  ,ok,reqval,extraval',
-      'b,set,set,abc,1.5,maybe,bad-date,cow,free2,plain2,nope,,',
+      'a,,,12.5,3,true,2026-01-02,alpha,  free  ,  plain  ,ok,reqval,extraval',
+      'b,set,set,abc,1.5,maybe,bad-date,gamma,free2,plain2,nope,,',
     ].join('\n');
 
     const result = parseAndValidateCsv(csv, schema);
@@ -269,7 +269,7 @@ describe('csv importer: field coercion and validation', () => {
         int: 3,
         bool: true,
         date: '2026-01-02',
-        en: 'Goat',
+        en: 'Alpha',
         enFree: 'free',
         plain: 'plain',
         checked: 'ok',
@@ -283,7 +283,7 @@ describe('csv importer: field coercion and validation', () => {
       ['int', 'Field "Int" expects an integer'],
       ['bool', 'Field "Bool" expects a boolean value'],
       ['date', 'Field "Date" has an unrecognized date format'],
-      ['en', 'Field "En" must be one of: Goat, Sheep'],
+      ['en', 'Field "En" must be one of: Alpha, Beta'],
       ['checked', 'bad value'],
       ['req', 'Required field "Req" is missing'],
     ]);

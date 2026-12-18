@@ -29,6 +29,20 @@ marker, newest first.
 - Do not repeat: Nothing; main tip recorded after landing.
 - Chat: backlog sqliteRowMappers
 
+### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
+
+- Did: Row M8 A6 of workorder-coverage-repo-sweep-3 on src/native/pedigreeBridge.ts: tests only, no source change. New src/native/__tests__/pedigreeBridgeArms.test.ts (22 tests, real bridge never mocked) proves an absent window/document/URL/btoa, Android and iOS bridge methods throwing Error and non-Error strings on export, vault sync and control posts, and adapter capabilities reported false by the shell, plus the remaining reachable dark arms (SharedArrayBuffer copy, legacy receiver and origin refusal, container info fields and fallbacks, reminders, native print payload, OAuth refusals, incoming file limits and unsubscribe, Android onmessage host, Web Share success, download catches, diagnostic ring cap, vault defaults, subscribeOAuthRedirect). Measured with npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts --coverage.reportOnFailure=true (4 files, 70 tests before; 5 files, 92 after): statements 92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29 (81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532).
+- Ref: Row M8 A6 marked [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; state page docs/agent/state/coverage-sweep-3-m8-a6-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; residual rows in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a6-pedigree-bridge lands through the Merge Train.
+- Do not repeat: No source change. Nine defensive statements (428, 470, 673, 719, 911, 1105, 1113, 1131, 1146) and eight branch arms (427, 469, 672, 718, 1096 false, 1112, 1128 false, 1130) stay dark and are recorded in COVERAGE.md; do not re-measure them. No prompt, scorecard, deploy file, budget or AskKim/Pedigree change.
+- Chat: sweep M8 A6
+
+### 2026-12-18 08:17 CST — chats (chat: sweep M8 A5)
+
+- Did: Closed workorder-coverage-repo-sweep-3 row M8 A5 (src/utils/webFileActions.ts) with tests only, no source change: new src/utils/__tests__/webFileActionsRefusals.test.ts (16 tests) proves a download the host refuses, a sanitised file name before OPFS staging, a host with no share sheet, and the remaining reachable dark arms; measured with npx vitest run src/utils/__tests__ --coverage --coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true, statements 97.80 (267/273) to 99.63 (272/273), branches 91.81 (213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61 (260/261); only line 65 and its anonymous function stay dark, recorded in docs/agent/rules/COVERAGE.md
+- Ref: row M8 A5 on branch freebuff/m8-a5-web-file-actions from fresh origin/main f8ace68eb; docs/plans/workorder-coverage-repo-sweep-3.yaml marked [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a5-2026-12-18.md
+- Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
+- Chat: sweep M8 A5
+
 ### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
 
 - Did: Closed row M8 A4 of workorder-coverage-repo-sweep-3 on src/app/pedigreePdfActions.ts with new src/app/__tests__/pedigreePdfActionsRefusals.test.ts (19 tests, tests only, no source change, module real with real scan, builders, warning store and web PDF adapter): clean print without a dialog, unprintable name asking first with yes/cancel/no-dialog, all four byte builders throwing, and photo/logo/parent/companion fallback arms; the row's quoted 75.0/68.1/80.0 with 7 dark statements was stale after 75bc2086e; measured with npx vitest run src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage --coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true: before fresh origin/main (existing suite alone) and after (new suite alone, 19 tests) both statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); no dark arm remains; state page docs/agent/state/coverage-sweep-3-m8-a4-2026-12-18.md; row marked [DONE].
