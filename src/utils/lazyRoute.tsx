@@ -12,7 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
-import { withFreshReloadMarker } from './freshShellReload';
+import { freshReloadNowMs, withFreshReloadMarker } from './freshShellReload';
 import {
   type ShellBuildStatus,
   clearFreshReloadPending,
@@ -442,7 +442,7 @@ function reloadWindowFresh(): void {
     const href = typeof loc.href === 'string' ? loc.href : '';
     const replace = loc.replace;
     if (online && href && typeof replace === 'function') {
-      replace.call(loc, withFreshReloadMarker(href, Date.now()));
+      replace.call(loc, withFreshReloadMarker(href, freshReloadNowMs()));
       return;
     }
   } catch {

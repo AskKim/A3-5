@@ -57,10 +57,31 @@ export function withoutFreshReloadMarker(href: string): string | null {
   }
 }
 
-/** True when a stored marker is recent enough to mean this page already reloaded once. */
+/**
+ * One clock base for the marker: the page's monotonic clock anchored to wall time at load, so a
+ * device clock jump cannot shorten or stretch the five-minute window. Falls back to `Date.now()`
+ * on a host without the performance clock.
+ */
+export function freshReloadNowMs(): number {
+  if (
+    typeof performance !== 'undefined' &&
+    typeof performance.now === 'function' &&
+    typeof performance.timeOrigin === 'number' &&
+    Number.isFinite(performance.timeOrigin)
+  ) {
+    return Math.round(performance.timeOrigin + performance.now());
+  }
+  return Date.now();
+}
+
+/**
+ * True when a stored marker is recent enough to mean this page already reloaded once.
+ * A stamp ahead of `nowMs` (a backward clock jump) is treated as expired so recovery is not blocked.
+ */
 export function isFreshReloadMarkerRecent(raw: string | null, nowMs: number): boolean {
   if (!raw) return false;
   const stamp = Number(raw);
   if (!Number.isFinite(stamp) || stamp <= 0) return false;
-  return nowMs - stamp < FRESH_RELOAD_MAX_AGE_MS;
+  const ageMs = nowMs - stamp;
+  return ageMs >= 0 && ageMs < FRESH_RELOAD_MAX_AGE_MS;
 }
