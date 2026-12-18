@@ -741,7 +741,14 @@ export async function consumeCloudOAuthPkceCallback(
   provider?: CloudSyncProvider;
   error?: string;
 }> {
-  if (typeof window === 'undefined') return { handled: false };
+  // A result whose state carries another flow's prefix (for example `cpcal_`) belongs to that
+  // consumer; ignore it and leave this flow's pending request untouched.
+  if (
+    typeof window === 'undefined' ||
+    (nativeResult?.state && !nativeResult.state.startsWith(CLOUD_OAUTH_STATE_PREFIX))
+  ) {
+    return { handled: false };
+  }
   const ss = getSafeSessionStorage();
   if (!ss) return { handled: false };
   let rawPending: string | null = null;

@@ -277,6 +277,27 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(mainCapability.permissions).toContain('notification:default');
   });
 
+  it('WEBVIEW2-DOWNLOAD-PIN-1 pins the runtime archive and verifies its SHA-256 before use', () => {
+    const pinUrl =
+      'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
+    const pinSha = '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    for (const wfPath of [
+      '.github/workflows/build-windows-installer.yml',
+      '.github/workflows/build-windows-admin-test.yml',
+    ]) {
+      const wf = readRepoFile(wfPath);
+      expect(wf).not.toContain('/releases/latest/');
+      expect(wf).not.toContain('http://');
+      expect(wf).toContain(pinUrl);
+      expect(wf).toContain(pinSha);
+      expect(wf).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
+      expect(wf).toContain('SHA-256 mismatch');
+      expect(wf).toContain('Remove-Item -Force $cab');
+      expect(wf).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
+      expect(wf).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
+    }
+  });
+
   it('WIN-WEBVIEW2-FIXED-1 bundles Fixed Version WebView2 Runtime in installers and portable zip', () => {
     const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
       bundle: { windows: { webviewInstallMode?: { type: string; path?: string } } };
@@ -294,23 +315,6 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
       expect(wf).toContain('Get-AuthenticodeSignature');
       expect(wf).toContain('webview2-fixed-runtime');
     }
-  });
-
-  it('WEBVIEW2-DOWNLOAD-PIN-1 pins the WebView2 archive URL and SHA-256 before extracting it', () => {
-    const wf = readRepoFile('.github/workflows/build-windows-installer.yml');
-    const pinnedUrl =
-      'https://github.com/ciderapp/WebView2-Archives/releases/download/159.0.4402.55/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
-    const pinnedSha256 =
-      '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
-    expect(wf).toContain(pinnedUrl);
-    expect(wf).not.toMatch(/releases\/latest\//);
-    expect(wf).toContain(pinnedSha256);
-    expect(wf).toContain('$expectedVersion = "159.0.4402.55"');
-    expect(wf).toMatch(/Get-FileHash\s+-Algorithm\s+SHA256/);
-    expect(wf).toMatch(/if\s*\(\s*\$actualSha256\s*-ne\s*\$expectedSha256\s*\)\s*\{\s*throw/);
-    expect(wf).toMatch(/Join-Path\s+\$extractDir\s+\$expectedRuntimeDir/);
-    expect(wf).toMatch(/\.VersionInfo\.FileVersion/);
-    expect(wf.indexOf('Get-FileHash')).toBeLessThan(wf.indexOf('expand.exe'));
   });
 
   it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {

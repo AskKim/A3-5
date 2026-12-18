@@ -70,6 +70,12 @@ marker, newest first.
 - Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
 - Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
 - Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-17 22:34 CST — chats (chat: a59808 scanner-pretag)
+
+- Did: Completed SCANNER-PRETAG-1: fixed OAuth callback crosstalk, Windows print stage cleanup and print-page sanitizer, Tauri storage key colon encoding, installer repo slug identity, and pinned official Microsoft WebView2 runtime URL with SHA-256 check; staged scanner work orders; added findings/state pages and phone rows
+- Ref: claim: workorder-scanner-pretag rows 1-5
+- Do not repeat: SCANNER-POSTTAG-1 waits for the V3 tag and Kim's word; real Android/Windows device checks are Kim's
+- Chat: a59808 scanner-pretag
 
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
