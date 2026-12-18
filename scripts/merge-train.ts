@@ -7,7 +7,8 @@
  * (oldest timestamp first). Generated files are rebuilt from the merged sources, and any branch
  * with a real conflict or red gate
  * is quarantined intact to `failed-<id>` without ever touching `main` or losing commits. After the
- * drain it asks for one dev GitHub Pages publish, on the tip `main` ended at.
+ * drain it asks for one dev GitHub Pages publish, on the tip `main` ended at, unless every landing
+ * in the drain changed only docs and other non-bundled files.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Dev Pages publish: one "run workflow" request per drain, sent in a `finally` so a failed branch
@@ -707,6 +708,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const seenBranches = new Set<string>();
   let prevLockHash = fileHash(path.join(cwd, 'package-lock.json'));
   let lastLandedSha: string | null = null;
+  let drainNeedsPublish = false;
 
   interface AcceptedBranch {
     branch: string;
@@ -984,6 +986,10 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
       return false;
     }
+    // The dev Pages publish is the automatic deploy: a drain whose every landed change is docs-only
+    // publishes nothing, the same path rule the CI heavy jobs use (`isNonBundlePath`). Any code,
+    // workflow, script, config, package, Rust or Tauri path in the drain keeps the publish.
+    if (!docsOnly) drainNeedsPublish = true;
 
     for (const item of accepted) {
       // `success` is written for exactly one fact: <incomingSha> is an ancestor of the `origin/main`
@@ -1051,6 +1057,11 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const publishDevPages = async (): Promise<void> => {
     if (lastLandedSha === null) return;
     const sha = lastLandedSha;
+    if (!drainNeedsPublish) {
+      console.log('[merge-train] Skipping dev Pages publish (docs-only diff)');
+      appendSummaryLine(`| Dev Pages publish | skipped (docs-only) | \`${sha.slice(0, 7)}\` | \`deploy-pages.yml\` not dispatched |`);
+      return;
+    }
     try {
       await publishPages({ sha });
       appendSummaryLine(`| Dev Pages publish | queued | \`${sha.slice(0, 7)}\` | \`deploy-pages.yml\` on \`main\` |`);
