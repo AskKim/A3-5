@@ -1,5 +1,4 @@
 goal: Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the Phase 1 rows on a real Windows run, then add the Phase 2 and Phase 3 extras on Kim's word. Rebuilt 2026-12-15 from the current tree after two fresh-eyes audits (docs/agent/findings/WINDOWS_SHELL_FRESH_EYES_2026-12-15.md); the old order named loopback OAuth as a decision but gave no row to build it.
-claimed_by: c01fb0a
 
 status:
   - [DONE] PHASE 1 — built and unopened | desktop-wrapper/src-tauri/ shell (one window, single instance, window-state, tray Show/Back/Quit with app://back-press), three targets and manual workflow .github/workflows/build-windows-installer.yml. Built: run 49501968556 on main 4ded958a8 succeeded and uploaded windows-installer-nsis 4,833,169 B, windows-installer-msi 5,781,710 B and windows-portable-zip 5,844,479 B; nothing published. Recorded in docs/agent/state/windows-installer-build-2026-12-15.md. Not proven: nobody has launched the shell on Windows yet (the Windows run row).
