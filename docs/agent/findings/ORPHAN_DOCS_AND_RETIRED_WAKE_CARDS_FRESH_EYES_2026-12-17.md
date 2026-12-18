@@ -45,6 +45,14 @@ runs at "02:17 every six hours". The actual cron at
 18:17 UTC). Both files were left unchanged as the work order asked; Kim or Bea should correct
 those comments or approve a workflow edit.
 
+**Fix status (2026-12-18, commit `17a68d333`).** Bea approved the correction at 13:02. Commit
+`17a68d333` changes the two workflow header comments
+(`.github/workflows/orphan-docs-retired-cards.yml:13` and `.github/workflows/weekly-doc-sweep.yml:13`)
+and the state page (`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md:19`) to say the
+failed-branch cleanup runs at minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC), matching
+`.github/workflows/cleanup-failed-branches.yml:31` (`"17 */6 * * *"`). It also sets the state page's
+Last-Edited Timestamp to 2026-12-18. The read and its 3 breaks are unchanged.
+
 | Lines | What the page says | What the tree shows | Fix in one sentence |
 | --- | --- | --- | --- |
 | 30-31 | "The slot does not collide with `repo-ops.yml` (Sunday 02:00), `weekly-doc-sweep.yml` (Sunday 02:23), `cleanup-failed-branches.yml` (02:17 every six hours), `security-audit.yml` (Monday 06:00) or `codeql.yml` (Monday 05:00)." | `.github/workflows/cleanup-failed-branches.yml:31` has cron `"17 */6 * * *"`, which runs at minute 17 of hours 00, 06, 12 and 18 UTC — 00:17, 06:17, 12:17 and 18:17 UTC — not at 02:17. The orphan workflow header comment (`.github/workflows/orphan-docs-retired-cards.yml:13`) and the state page (`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md:19`) repeat "02:17 every six hours", but the cleanup workflow's cron is the schedule GitHub uses. The other four times match their workflows: `repo-ops.yml:16` is `"0 2 * * 0"`, `weekly-doc-sweep.yml:21` is `"23 2 * * 0"`, `security-audit.yml:13` is `"0 6 * * 1"` and `codeql.yml:25` is `"0 5 * * 1"`. The orphan slot at Sunday 02:41 UTC is still clear of all actual cleanup times. | Say `cleanup-failed-branches.yml` runs at minute 17 every six hours (00:17, 06:17, 12:17 and 18:17 UTC), not at 02:17. |
