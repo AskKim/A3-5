@@ -439,6 +439,37 @@ describe('consumeGoogleCalendarOAuthCallback', () => {
     expect(expired.error).toMatch(/Press Connect/);
   });
 
+  it('ignores a native result for the Cloud Sync flow and keeps a pending calendar sign-in', async () => {
+    stubLocation(`${ORIGIN}${PATH}`);
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_1',
+      })
+    ).toEqual({ handled: false });
+
+    queuePending('cpcal_state', {});
+    expect(
+      await consumeGoogleCalendarOAuthCallback({
+        outcome: 'code',
+        code: 'auth-code',
+        state: 'cpcloud_1',
+      })
+    ).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
+  it('ignores a browser callback for the Cloud Sync flow and keeps a pending calendar sign-in', async () => {
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_1&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+
+    queuePending('cpcal_state', {});
+    stubLocation(`${ORIGIN}${PATH}?state=cpcloud_1&code=auth-code`);
+    expect(await consumeGoogleCalendarOAuthCallback()).toEqual({ handled: false });
+    expect(window.sessionStorage.getItem(PENDING_KEY)).toBeTruthy();
+  });
+
   it('does nothing when the URL is not a sign-in callback', async () => {
     const result = await consumeGoogleCalendarOAuthCallback();
     expect(result.handled).toBe(false);
