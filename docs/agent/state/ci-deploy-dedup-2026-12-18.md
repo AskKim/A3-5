@@ -18,8 +18,8 @@ Only `.github/workflows/deploy-pages.yml` changed, in two commits that landed th
 - `fcf3e2c4f` (`ci(pages): queue deploys so a CI-backed deploy is not cancelled`), merged as
   `3e094d451` on 2026-12-18 19:29:57 UTC.
 
-The Deploy build removed the repeated `bun run test`, `verify:versions`, `verify:decisions`,
-`verify:layers`, `verify:engine`, `verify:extraction`, `lint` and `tsc` steps. It now waits for the
+The Deploy build removed 5 steps running 7 commands (no `tsc` step; `bun run lint` is `tsc --noEmit`): `bun run test`,
+`verify:versions`, `verify:decisions`, `verify:layers`, `verify:engine`, `verify:extraction` and `lint`. It now waits for the
 `ci.yml` push run for its exact `github.sha`; a red, cancelled, missing (after 28 min) or unfinished
 CI run fails the Deploy build before any Bun install, build or publish. Deploy keeps its own Bun
 install, `bun run build --base=...`, `bun run verify:chunks`, artifact file checks,
@@ -66,8 +66,8 @@ edits above do not change that path.
 
 Before, Deploy published 18:30:32 while CI did not finish until 18:34:45; the same commit's unit
 tests had run twice. After, CI is the only place the unit suite, versions, decisions,
-layers/engine/extraction, lint, typecheck and builds run, and Deploy reads that result instead of
-repeating it.
+layers/engine/extraction, lint and typecheck run; Deploy still runs `bun run build --base=...` and
+`bun run verify:chunks`, and Deploy reads CI's result instead of repeating the checks.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -77,9 +77,9 @@ repeating it.
 - **Deploy workflow changes (`.github/workflows/deploy-pages.yml` only):** added `actions: read`;
   added the `Require CI to pass for this commit before deploying` step, which polls
   `actions/workflows/ci.yml/runs?head_sha=<SHA>&event=push`, takes the newest run by `created_at`
-  and requires `status=completed` and `conclusion=success` within 1680 s; removed the seven
-  duplicate checks and `tsc`; kept the Bun setup, `bun install --frozen-lockfile`, `bun run build
-  --base=...`, `bun run verify:chunks`, artifact checks, `bun scripts/verify-site-identity.ts`,
+  and requires `status=completed` and `conclusion=success` within 1680 s; removed 5 steps running 7
+  commands (no `tsc` step; `bun run lint` is `tsc --noEmit`); kept the Bun setup, `bun install --frozen-lockfile`,
+  `bun run build --base=...`, `bun run verify:chunks`, artifact checks, `bun scripts/verify-site-identity.ts`,
   upload and deploy steps unchanged. `concurrency: pages` is now `cancel-in-progress: false`.
 - **Deploy-only checks kept:** Bun install, Bun subpath production build, `verify:chunks` on that
   artifact, `robots.txt` / `sitemap.xml` / `404.html` / manifest / base-path checks,
