@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
+
+- Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit f84d5bdc1
+- Do not repeat: Land via fresh queue branch; open rows I and M-Y stay.
+- Chat: chat 807b019b
+
 ### 2026-12-18 12:50 CST — chats (chat: chat 807b019b)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-J on main: stale-shell one-reload marker uses one monotonic clock anchored to wall time (freshReloadNowMs), future stamps expire; red-first staleShell.test.ts failed for forward and backward jumps, then 6 focused files / 64 tests and tsc pass.
