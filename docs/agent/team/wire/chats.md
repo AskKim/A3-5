@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
 - Chat: freebuff/aa14facc93f6a6991558a2dd
 
+### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
+
+- Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
+- Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
+- Chat: freebuff/05cc64a062055c9d46cf578c
+
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 
 - Did: Fixed STRESS-MARKED-COUNT-MIXUP-1 on fresh origin/main e41316a4c: after Erase All/Clear then a refused Edge run, the card mixed the live progress counter with the snapshot and Clear added the whole refused batch including its unwritten photo, while a failed Clear was labelled Small run. Added stressRowSetWritten in src/app/storageStressRun.ts, one strict merged generated-row set for the card, Clear question and Clear in src/components/StorageStressPage.tsx, and a Clear failure notice with its own label and captured elapsed time; red-first page test storageStressPage.markedCount.test.tsx failed 3/3 before the fix, then focused 11 files / 80 tests, tsc --noEmit and gates passed; findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md and state page added.
