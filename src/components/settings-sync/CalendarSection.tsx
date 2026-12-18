@@ -824,7 +824,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                   {tasksEnabled && onExportTasksToCalendar && (
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]">
                       <span className="text-[11px] text-[var(--workspace-muted)]">
-                        {openDatedTasks.length} open dated {openDatedTasks.length === 1 ? 'task' : 'tasks'} available
+                        {openDatedTasks.length === 0
+                          ? 'No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.'
+                          : `${openDatedTasks.length} open dated ${openDatedTasks.length === 1 ? 'task' : 'tasks'} available`}
                       </span>
                       <button
                         type="button"

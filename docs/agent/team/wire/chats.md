@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing waits on another chat; the 5 KEEP plan rows and 2 remaining KEEP files need owner or plan attention.
 - Chat: findings second pass 2 fresh-eyes
 
+### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
+
+- Did: Fixed CALENDAR-EMPTY-STATE-1 on fresh origin/main 5c3731238: the empty Settings calendar task row now reads No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.; disabled Export 0 Open Tasks (.ICS) button and label unchanged; other screens, error rows and layout unchanged. Red-first test failed then focused 3 tests and tsc passed; empty workspace walked at 390 x 844 and 1280 x 900.
+- Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
+- Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
+- Chat: freebuff/25408c2473e90dc2a090e31f
 ### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
