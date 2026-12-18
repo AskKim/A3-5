@@ -19,7 +19,8 @@
  *   - `submitTask`'s blank-title guard, and the refused-save arm that must leave the form open.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesDashboardScreen } from '../SpeciesDashboardScreen';
 import { buildDashboardStoreStub } from './support/dashboardStoreStub';
@@ -43,6 +44,47 @@ vi.mock('@engine/primitives/appConfig', async (importOriginal) => {
     ...actual,
     isModuleEnabled: (config: Parameters<typeof actual.isModuleEnabled>[0], id: string) =>
       forced.has(id) ? true : actual.isModuleEnabled(config, id),
+  };
+});
+
+// The print buttons write the preview document into screen state; the modal receives that write as
+// props. This probe records the props and mount count so each test can wait on the write itself
+// instead of on the title text the modal renders.
+const previewProbe = vi.hoisted(() => ({
+  lastProps: null as null | {
+    title?: string;
+    filename?: string;
+    htmlContent?: string;
+    includeCageCardQr?: boolean;
+    batchAnimalCount?: number;
+    batchPrintOptions?: { layout?: string; includeQrCodes?: boolean };
+    headerNotice?: ReactNode;
+    onClose?: () => void;
+  },
+  mounted: 0,
+}));
+
+vi.mock('../PrintPreviewModal', async () => {
+  const { useEffect } = await import('react');
+  return {
+    PrintPreviewModal: (props: NonNullable<typeof previewProbe.lastProps>) => {
+      previewProbe.lastProps = props;
+      useEffect(() => {
+        previewProbe.mounted += 1;
+        return () => {
+          previewProbe.mounted -= 1;
+        };
+      }, []);
+      return (
+        <div role="dialog" aria-label="Print preview probe">
+          <h2>{props.title}</h2>
+          {props.headerNotice}
+          <button type="button" onClick={() => props.onClose?.()}>
+            Close preview
+          </button>
+        </div>
+      );
+    },
   };
 });
 
@@ -141,6 +183,8 @@ function renderHub(options: {
 
 afterEach(() => {
   cleanup();
+  previewProbe.lastProps = null;
+  previewProbe.mounted = 0;
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
   vi.clearAllMocks();
@@ -156,8 +200,15 @@ describe('species dashboard residual cage cards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'QR Cards' }));
 
+    await waitFor(() => expect(previewProbe.lastProps).not.toBeNull());
     // The sheet counts every housed animal, not just the first pen that has one.
-    await waitFor(() => expect(screen.getByText(/^QR Cage Cards — .*\(3\)$/)).toBeTruthy());
+    expect(previewProbe.lastProps?.title).toMatch(/^QR Cage Cards — .*\(3\)$/);
+    expect(previewProbe.lastProps?.batchAnimalCount).toBe(3);
+    expect(previewProbe.lastProps?.batchPrintOptions).toMatchObject({
+      layout: 'qr_cards',
+      includeQrCodes: true,
+    });
+    expect(screen.getByText(/^QR Cage Cards — .*\(3\)$/)).toBeTruthy();
   });
 
   it('prints a plain card for one pen and titles it with the animal, not the pen', async () => {
@@ -165,7 +216,10 @@ describe('species dashboard residual cage cards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Print cage cards for Cage A' }));
 
-    await waitFor(() => expect(screen.getByText('Cage Card — Solo Doe')).toBeTruthy());
+    await waitFor(() => expect(previewProbe.lastProps).not.toBeNull());
+    expect(previewProbe.lastProps?.title).toBe('Cage Card — Solo Doe');
+    expect(previewProbe.lastProps?.filename).toBe('animal-solo-doe-cage-card.html');
+    expect(screen.getByText('Cage Card — Solo Doe')).toBeTruthy();
   });
 
   it('prints a QR card for one pen and names the QR variant in the title', async () => {
@@ -173,18 +227,24 @@ describe('species dashboard residual cage cards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Print QR cage cards for Cage A' }));
 
-    await waitFor(() => expect(screen.getByText('QR Cage Card — Solo Doe')).toBeTruthy());
+    await waitFor(() => expect(previewProbe.lastProps).not.toBeNull());
+    expect(previewProbe.lastProps?.title).toBe('QR Cage Card — Solo Doe');
+    expect(previewProbe.lastProps?.filename).toBe('animal-solo-doe-qr-cage-card.html');
+    expect(previewProbe.lastProps?.includeCageCardQr).toBe(true);
+    expect(screen.getByText('QR Cage Card — Solo Doe')).toBeTruthy();
   });
 
   it('keeps the QR sheet available on the batch preview and closes it again', async () => {
     renderHub({ activeData: housedData() });
 
     fireEvent.click(screen.getByRole('button', { name: 'QR Cards' }));
-    await screen.findByText(/^QR Cage Cards — .*\(3\)$/);
+    await waitFor(() => expect(previewProbe.mounted).toBe(1));
+    expect(previewProbe.lastProps?.title).toMatch(/^QR Cage Cards — .*\(3\)$/);
     const dialog = screen.getByRole('dialog');
 
-    fireEvent.click(within(dialog).getAllByRole('button', { name: 'Close preview' })[0]!);
-    await waitFor(() => expect(screen.queryByText(/^QR Cage Cards — /)).toBeNull());
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Close preview' }));
+    await waitFor(() => expect(previewProbe.mounted).toBe(0));
+    expect(screen.queryByText(/^QR Cage Cards — /)).toBeNull();
   });
 });
 
@@ -214,6 +274,11 @@ describe('species dashboard residual chore form', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
 
     await waitFor(() => expect(saveTask).toHaveBeenCalledTimes(1));
+    const saveResult = saveTask.mock.results[0]?.value;
+    expect(saveResult).toBeInstanceOf(Promise);
+    await act(async () => {
+      await saveResult;
+    });
     expect((screen.getByLabelText('Chore title') as HTMLInputElement).value).toBe(
       'Fill the water bottles'
     );
