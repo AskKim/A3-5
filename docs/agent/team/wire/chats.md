@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
+
+- Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).
+- Ref: Claim row M7 X3 is [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x3-2026-12-18.md; README rows updated; four defensive dark statements (109, 233, 268, 334) and 20 branch arms recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m7-x3-merge-integrity lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m7-x3-merge-integrity
+
 ### 2026-12-18 07:13 CST — chats (chat: c07a0e2)
 
 - Did: M7 X4 of workorder-coverage-repo-sweep-3 (scripts/lib/skip-table.ts, scripts/lib/module-cycles.ts), tests only, no source change: new scripts/lib/__tests__/architectureTables.test.ts (9 tests, both modules real) proves a skip-table line that matches nothing, a skip table with no rows, a digit run too large to be finite, rewrite and figure-problem paths, and a cycle scan on an acyclic graph plus cycles through relative, alias, index and self imports. Measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true (249 files, 2,377 tests before; 250 files, 2,386 after, one unrelated failure in alpha3ModularWiring.test.ts): skip-table.ts statements 95.83 (23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5), lines 100.00 (21/21); module-cycles.ts statements 98.63 (72/73) to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8), lines 100.00 (58/58). One unreachable branch arm at line 112 recorded in docs/agent/rules/COVERAGE.md.

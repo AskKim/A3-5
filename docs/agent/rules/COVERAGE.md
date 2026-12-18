@@ -477,6 +477,36 @@ stays dark:
 | --- | --- | --- |
 | `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
 
+##### Residual arms in row M7 X3 (2026-12-18)
+
+Found by row M7 X3 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/mergeIntegrityLegs.test.ts`, 17 tests, tests only). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts` (same shard as
+`npm run coverage:scripts`; 250 files, 2,394 tests after, 1 unrelated failure in
+`alpha3ModularWiring.test.ts`): statements 89.95 (197/219) to 98.17 (215/219), branches 68.11
+(126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to
+99.44 (179/180). The four dark statements stay:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/merge-integrity.ts` | 109, `if ((result.status ?? 1) !== 0) return []` in `deletedPaths` | Every `deletedPaths` call passes two commits read from `rev-list` and `rev-parse` in the same synchronous run; a non-zero `git diff` would mean git failed mid-audit, and no repository state makes this one diff fail alone. |
+| `scripts/lib/merge-integrity.ts` | 233, `if (sideLines === null) return true` in `sideChangeCarried` | Every `rel` reaching `sideChangeCarried` came from `presentPaths(side, ...)`, which already confirmed the side has a copy of the file in the same synchronous run, so `fileLines(side, rel)` is never null. |
+| `scripts/lib/merge-integrity.ts` | 268, `throw new Error(...)` in `notCarriedFrom` when `git diff` fails | The paths are placed after `--` on the command line from names git itself returned, and the commits are valid; the guard exists so an unsupported option cannot read as an empty pass, but no repository fixture makes this call fail alone. |
+| `scripts/lib/merge-integrity.ts` | 334, `if (parents.length !== 2) continue` | `rev-list --merges` lists only merge commits and `rev-parse <merge>^1 <merge>^2` yields two lines for every merge commit, including an octopus merge, so the guard cannot fire. |
+
+The 20 dark branch arms are defensive `spawnSync` fallbacks mostly (`97`, `98`, `110`, `129`,
+`131`, `207`, `270`, for a null status or missing stdout/stderr), the same four guards' branch arms
+(`109`, `233`, `267`/`268`, `334`), `236` (`base` null arm in `sideChangeCarried`, impossible when
+`contentDrops` is non-empty because `unilateralChanges` returns empty lists without a base), and two
+backlog truncation arms: `417` (more than 20 content drops, `and N more`) and `471` (more than 20
+whole-tree overwrites, `and N more`). The fixtures that reached the new arms: clean two-sided merge,
+existing-file resolution edit, `git merge -s ours` both ways, second-parent tree kept by
+`read-tree`, conflict resolved to the second tree, merges deleting files both sides had and files
+each side added, 21 dropped files, a repaired drop, a drop under an ignored prefix, a missing
+`.gitattributes`, a shallow `git clone --depth 1`, an orphan-root merge with no merge base, and a
+call with no ref.
+
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
