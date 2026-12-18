@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:47 CST — chats (chat: freebuff/a8621c03c8b36ca6d19e6075)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-L: checkForPwaUpdateNow now races waitingRegistration.update() against an 8 s bound (UPDATE_CHECK_TIMEOUT_MS = 8000), clears the timer, and lets the existing catch return unavailable with checking false. Red-first check pwaUpdateFinalSeams.test.ts 'settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)' failed with checking still true after 8000 ms before fix 19ae14119; focused 4 files / 31 tests pass, tsc 0; keeper boot 1,242,103 B (9 B under the unchanged ceiling). Added state page docs/agent/state/network-gain-loss-1-l-2026-12-18.md and README rows.
+- Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/a8621c03c8b36ca6d19e6075
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
