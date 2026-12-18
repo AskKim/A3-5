@@ -64,6 +64,5 @@ export const freshReloadNowMs = () => performance.timeOrigin + performance.now()
 export function isFreshReloadMarkerRecent(raw: string | null, nowMs: number): boolean {
   if (!raw) return false;
   const stamp = Number(raw);
-  if (!Number.isFinite(stamp) || stamp <= 0) return false;
-  return nowMs >= stamp && nowMs - stamp < FRESH_RELOAD_MAX_AGE_MS;
+  return stamp > 0 && stamp < 1e15 && nowMs >= stamp && nowMs - stamp < FRESH_RELOAD_MAX_AGE_MS;
 }
