@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:05 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement landing on fresh origin/main f54f1cbd9: confirmed 160 RETIRE/CARRIED findings files from Casey's sweep and the three second-pass pages, deleted 151, left 9 in place as humanAttentionRegister evidence, removed 307 README rows, changed 98 inbound links to plain text naming the carrier, added docs/agent/state/findings-retirement-landed-2026-12-18.md; no source change, no screenshots touched, 7 REFERENCE files left for the separate move job.
+- Ref: Checks: audit:docs --check, verify:agent-doc-links, verify:gates, git diff --check. Landing through queue branch and Merge Train.
+- Do not repeat: Wait for the Merge Train merge; 9 skipped files wait on their owner-register rows and the 7 REFERENCE files wait on their separate move job.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.

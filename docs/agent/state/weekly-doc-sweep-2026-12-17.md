@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Chat and plan.** One job on branch `ci/weekly-doc-sweep-2026-12-17`, cut from fresh
   `origin/main` `f02951df4`. No plan file or claim owns this job.
 - **What is built.** The second offload candidate from
-  [`docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`](../findings/OFFLOAD_CANDIDATES_2026-12-17.md):
+  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offload-candidates-2026-12-17.md:
   a weekly GitHub job that runs the full doc-claims and dead-link sweep instead of Nightly Upkeep's
   one-in-28 slice per night.
   - Workflow: `.github/workflows/weekly-doc-sweep.yml` (`Weekly Doc Sweep`), Sunday `23 2 * * 0`

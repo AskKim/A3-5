@@ -13,7 +13,7 @@ up from this page alone.
 - **Which chat and plan.** The chat that owns this working copy, on its own branch
   `freebuff/88f3d5c99e79889fff357334`. There is no `docs/plans/` file: the job came as a direct
   request, so the request is the plan. The goal is
-  [`STALE_RECORD_COUNT_PROMPT.md`](../findings/STALE_RECORD_COUNT_PROMPT.md).
+  `STALE_RECORD_COUNT_PROMPT.md` — retired 2026-12-18; see docs/agent/state/fix-restore-prompt-stale-count.md and docs/agent/state/fix-restore-prompt-marker-only-2026-12-15.md.
 - **What was wrong.** After a keeper cleared the browser's site data, the card
   "Browser Storage Cleared — Restore Your Herd?" said "(20000 prior records)" while the database and
   the OPFS vault were empty. The number came from the prior-use marker in localStorage first, and

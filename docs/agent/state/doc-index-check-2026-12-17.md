@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 Offload candidate 4 from
-[`docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`](../findings/OFFLOAD_CANDIDATES_2026-12-17.md)
+`OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offload-candidates-2026-12-17.md
 is built. A scheduled read-only job checks the doc index every day and reports to one rolling
 GitHub issue. It never edits a repository file, never pushes to `main` and never opens a pull
 request.

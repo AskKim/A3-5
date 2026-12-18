@@ -194,7 +194,7 @@ and OPFS `/cold` were kept. Reloaded `/` in a fresh page. Both widths, **PASS**:
   fix `693e09841` was already on main; this walk freshly proves its current look.)
 - **Old proof kept beside this:** the earlier run from base `7e8735e6a` used button `Restore Latest
   OPFS Backup (5 animals)` and toast `Restored 5 animals & 0 photos from OPFS Vault.`
-  ([`../findings/STORAGE_CLEARED_DIALOG.md`](../findings/STORAGE_CLEARED_DIALOG.md)). The count fix
+  (`STORAGE_CLEARED_DIALOG.md` — retired 2026-12-18; carried by owner register row device-real-device-smoke). The count fix
   `1be8715ff` landed `a9380b8df` ([`./fix-restore-prompt-stale-count.md`](./fix-restore-prompt-stale-count.md));
   that page called the post-fix card look unverified, and this walk verifies it. Console/page
   errors: none.

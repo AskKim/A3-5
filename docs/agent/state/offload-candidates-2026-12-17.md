@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   the cleanup-failed-branches and land-queue workflows, housekeeping and landing rules, the bridge
   rules, the upkeep and poll state pages, the owner attention register, and the plans and findings
   on recurring chores. Wrote
-  [`docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`](../findings/OFFLOAD_CANDIDATES_2026-12-17.md)
+  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offload-candidates-2026-12-17.md
   with eight candidates, best first: wire and ask index rebuild; full doc-claims and dead-link
   sweep; generated catalogs and queue page refresh; state-page and findings index check; owner
   register liveness digest; failed-branch unmerged report refresh; orphan docs and retired wake

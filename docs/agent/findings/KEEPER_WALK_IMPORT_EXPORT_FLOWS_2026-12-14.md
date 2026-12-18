@@ -245,7 +245,7 @@ file will fail again; `pick another backup` is the useful half.
 **What should happen.** Keep the sentence and the guarantee. For a file that is not backup-shaped,
 say what to pick instead ("choose a backup made in Section 01, or a Handover Pack is not a
 backup") rather than inviting the same file again. This does not change the open gap on
-[`RESTORE_ONTO_A_WORKSPACE.md`](./RESTORE_ONTO_A_WORKSPACE.md) that a refused backup names no
+`RESTORE_ONTO_A_WORKSPACE.md` — retired 2026-12-18; see docs/agent/state/fix-backup-directions-2026-12-14.md that a refused backup names no
 reason.
 
 ### 5. `Load .SQLITE File` — FAIL: the door does not tell the keeper what they are choosing
@@ -391,7 +391,7 @@ does not make a phone keeper open the ZIP README to learn what they have.
   export message and the section's promise were read), and the browser's print-to-PDF dialog for
   the Formal Pedigree `.HTM`.
 - A restore that fails partway through the write. That path is covered by
-  [`DURABILITY_KILL_POINTS.md`](./DURABILITY_KILL_POINTS.md).
+  `DURABILITY_KILL_POINTS.md` — retired 2026-12-18; see docs/agent/state/findings-retirement-landed-2026-12-18.md.
 
 ### Walk artifact
 

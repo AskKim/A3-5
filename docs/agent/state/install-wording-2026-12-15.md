@@ -21,7 +21,7 @@ waits on Kim for this change.
 ### Chat and source
 
 - Chat: `freebuff/6b38ffd1b0270708fe55e783`
-- Options page: [`docs/agent/findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md`](../findings/INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md)
+- Options page: `INSTALL_HINT_WORDING_OPTIONS_2026-12-15.md` — retired 2026-12-18; see docs/agent/state/install-wording-2026-12-15.md and docs/agent/state/install-hint-android-fallback-2026-12-15.md
 - The options page now records which candidate goes where.
 
 ### Exact words implemented

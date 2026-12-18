@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** `origin/main` at `1c4d5444f`
 **Live site:** `https://askkim.github.io/A3-5/` serving `assets/index-DTzKmmMa.js` (379,436 B; live
 `build.json` `commit: f354143f`, `builtAt: 2026-12-16T18:14:45.194Z`, `dev: false`)
-**Defects:** MESSY-2 and MESSY-3 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defects:** MESSY-2 and MESSY-3 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Earlier live proof:** [`messy-fixes-live-preview-2026-12-16.md`](./messy-fixes-live-preview-2026-12-16.md)
 
 ## PART 1 — FOR HUMANS

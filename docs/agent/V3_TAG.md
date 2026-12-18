@@ -116,7 +116,7 @@ plus the destructive tests and the database tests. *Kim's word.*
   `src/hooks/useWorkspaceStore.ts`.*
 
 - **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
-  *Code and [`SAVE_FAILURE_VISIBILITY.md`](./findings/SAVE_FAILURE_VISIBILITY.md).* The wording "Not
+  *Code and `SAVE_FAILURE_VISIBILITY.md` — retired 2026-12-18; see docs/agent/state/findings-retirement-landed-2026-12-18.md.* The wording "Not
   saved. Open the warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on

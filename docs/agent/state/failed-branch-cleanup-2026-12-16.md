@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Chat and plan.** One job on branch `freebuff/7fd5b3f8083411404cfe1ee0`, based on fresh
   `origin/main` `ea6e931f7fde2f4716599f0cc88b427c67dd8880`. No plan file or claim owns this job.
 - **Kim's decision.** Kim chose **option 2** from
-  [`../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`](../findings/QUARANTINE_BRANCH_PILE_2026-12-16.md):
+  `QUARANTINE_BRANCH_PILE_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/quarantine-branch-pile-2026-12-16.md:
   delete the merged `failed-*` branches only, keep the unique-work branches, and make the cleanup
   automatic. On 2026-12-16 Kim refined the rule: delete a `failed-*` branch when all of its changes
   are already on current `origin/main`, including a branch whose changes reached main in another

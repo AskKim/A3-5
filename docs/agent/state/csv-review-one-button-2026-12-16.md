@@ -45,7 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   app's own export adds 3 new, mixed add+update (3 matched + 1 new), blank-fill update (3
   matched), all matched (3 matched), and changed-value conflict (4 matched, 1 animal · 2 fields).
   Exact headings, badges, warnings, button labels and one-commit-button counts are in the table on
-  [`../findings/CSV_IMPORT_REVIEW_WORDING_2026-12-16.md`](../findings/CSV_IMPORT_REVIEW_WORDING_2026-12-16.md).
+  `CSV_IMPORT_REVIEW_WORDING_2026-12-16.md` — retired 2026-12-18; carried by docs/agent/state/csv-review-one-button-2026-12-16.md.
 - **Errors.** 0 page errors and 0 app console errors. The preview host logged
   `manifest.webmanifest` 403 and a blocked Cloudflare beacon CSP message; every app asset returned
   200.

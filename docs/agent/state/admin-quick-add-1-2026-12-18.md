@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Findings page: [`docs/agent/findings/ADMIN_QUICK_ADD_1_2026-12-18.md`](../findings/ADMIN_QUICK_ADD_1_2026-12-18.md).
+Findings page: `ADMIN_QUICK_ADD_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/admin-quick-add-1-2026-12-18.md.
 
 **Add Rabbit Record** now has an **Admin Quick Add** button at the top of the form, owned by the
 `admin` module. A keeper build hides the button and stubs its panel. In an Admin-enabled build the

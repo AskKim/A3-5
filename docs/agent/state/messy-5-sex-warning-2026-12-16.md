@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** MESSY-5
 **Branch:** `fix/messy-5-sex-warning-2026-12-16`, cut from fresh `origin/main` `982ac448d`
 **Code commit:** `8d7e279a4`
-**Findings:** [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Findings:** `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 
 ## PART 1 — FOR HUMANS
 

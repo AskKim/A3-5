@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `job-19-done-without-check`
 **Base:** fresh `origin/main` at `fc3e775c156227806a815576a0d0f6824343d2d4` (`fc3e775c1`), fetched 2026-12-16
-**Findings page:** [`../findings/DONE_WITHOUT_CHECK_2026-12-16.md`](../findings/DONE_WITHOUT_CHECK_2026-12-16.md)
+**Findings page:** `DONE_WITHOUT_CHECK_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/done-without-check-2026-12-16.md
 
 ## PART 1 — FOR HUMANS
 

@@ -35,7 +35,7 @@ cover the header, and the way to Settings must stay reachable while any notice i
   covering none of the header.
 - Other fixed notices are anchored to the bottom, or are user-opened modals/lightboxes; the full
   sweep list and the reasons for what was left are in
-  [`docs/agent/findings/NOTICE_HEADER_SWEEP_2026-12-15.md`](../findings/NOTICE_HEADER_SWEEP_2026-12-15.md).
+  `NOTICE_HEADER_SWEEP_2026-12-15.md` — retired 2026-12-18; see docs/agent/state/notice-header-2026-12-15.md.
 
 ### Measured on the built app
 

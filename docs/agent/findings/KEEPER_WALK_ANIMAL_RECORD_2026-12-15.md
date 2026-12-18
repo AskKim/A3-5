@@ -65,7 +65,7 @@ the walk (`89fe8a338`); the rest are findings for Kim and were left alone.
    entry.` (`390-14`, `1280-14`). The count is accurate for dated journal rows and the weight sits
    on the animal, so each half is true for what it counts; together the keeper reads a
    contradiction. This is question 2 in
-   [`docs/agent/findings/IMPORT_RECEIPT_WORDS.md`](./IMPORT_RECEIPT_WORDS.md) (seen there after a
+   `IMPORT_RECEIPT_WORDS.md` — retired 2026-12-18; carried by decisions 2026-12-14-import-merge-button-prints-no-zero and 2026-12-14-spreadsheet-weight-stays-on-the-animal in docs/decisions/decisions.json (seen there after a
    spreadsheet import; here on a typed add). Left OPEN for Kim: either write a dated journal row
    when a weight is saved (a date rule is needed), or make the heading and empty line say the
    saved weight is not a journal entry. The heading already says `entries`

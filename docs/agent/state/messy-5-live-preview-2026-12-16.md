@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `8adb18b61`
 **Live site:** `https://askkim.github.io/A3-5/` serving `assets/index-Bs57v6Jn.js`
 (379,436 B; live `build.json` commit `8adb18b6`, built `2026-12-16T17:55:11.566Z`, `dev: false`)
-**Defect:** MESSY-5 in [`docs/agent/findings/MESSY_DATA_2026-12-16.md`](../findings/MESSY_DATA_2026-12-16.md)
+**Defect:** MESSY-5 in `MESSY_DATA_2026-12-16.md` — retired 2026-12-18; fixed in `93e65e2e6`; see docs/agent/state/findings-retirement-landed-2026-12-18.md
 **Earlier local proof:** [`messy-5-sex-warning-2026-12-16.md`](./messy-5-sex-warning-2026-12-16.md)
 
 ## PART 1 — FOR HUMANS
