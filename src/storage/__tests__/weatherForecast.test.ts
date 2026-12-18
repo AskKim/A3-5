@@ -17,7 +17,11 @@ import {
   readCachedWeatherForecast,
   searchWeatherLocations,
 } from '../weatherForecast';
-import { setManualOfflineMode } from '../storageProtection';
+import {
+  recordServerDateHeaderSkew,
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../storageProtection';
 import type { WeatherForecastBundle } from '../../domain/breedingCalendar';
 
 const CACHE_KEY = 'pedigree.weatherForecast.cache.v1';
@@ -64,6 +68,7 @@ function setNavigatorOnline(online: boolean) {
 
 beforeEach(() => {
   window.localStorage.clear();
+  resetConnectivityStateForTests();
   setManualOfflineMode(false);
   setNavigatorOnline(true);
 });
@@ -72,6 +77,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   window.localStorage.clear();
+  resetConnectivityStateForTests();
   setManualOfflineMode(false);
   if (originalOnLine) {
     Object.defineProperty(Navigator.prototype, 'onLine', originalOnLine);
@@ -191,6 +197,82 @@ describe('fetchWeeklyWeatherForecast', () => {
     await expect(
       fetchWeeklyWeatherForecast({ latitude: Number.NaN, longitude: 0, locationLabel: 'x' })
     ).resolves.toMatchObject({ bundle: null, source: 'error' });
+  });
+
+  it('uses the server-adjusted clock for a fresh cache when the device clock is behind (NETWORK-GAIN-LOSS-1-I)', async () => {
+    vi.useFakeTimers();
+    try {
+      const deviceMs = Date.parse('2026-06-01T12:00:00.000Z');
+      vi.setSystemTime(deviceMs);
+      recordServerDateHeaderSkew('Mon, 01 Jun 2026 14:00:00 GMT', deviceMs);
+      const fetchMock = vi.fn(async () =>
+        jsonResponse({
+          daily: {
+            time: ['2026-06-01'],
+            weather_code: [3],
+            temperature_2m_max: [4.2],
+            temperature_2m_min: [-3.1],
+            precipitation_probability_max: [40],
+          },
+        })
+      );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const first = await fetchWeeklyWeatherForecast({
+        latitude: 44.5,
+        longitude: -72.9,
+        locationLabel: 'Copper Creek',
+        forceRefresh: true,
+      });
+      expect(first.source).toBe('live');
+      expect(first.bundle?.fetchedAtIso).toBe('2026-06-01T14:00:00.000Z');
+
+      fetchMock.mockClear();
+      const second = await fetchWeeklyWeatherForecast({
+        latitude: 44.5,
+        longitude: -72.9,
+        locationLabel: 'Copper Creek',
+      });
+      expect(second.source).toBe('cache');
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('uses the server-adjusted clock for cache freshness when the device clock is ahead (NETWORK-GAIN-LOSS-1-I)', async () => {
+    vi.useFakeTimers();
+    try {
+      const deviceMs = Date.parse('2026-06-01T14:00:00.000Z');
+      vi.setSystemTime(deviceMs);
+      recordServerDateHeaderSkew('Mon, 01 Jun 2026 12:00:00 GMT', deviceMs);
+      window.localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify(bundle({ fetchedAtIso: '2026-06-01T10:30:00.000Z' }))
+      );
+      const fetchMock = vi.fn(async () =>
+        jsonResponse({
+          daily: {
+            time: ['2026-06-01'],
+            weather_code: [3],
+            temperature_2m_max: [4.2],
+            temperature_2m_min: [-3.1],
+            precipitation_probability_max: [40],
+          },
+        })
+      );
+      vi.stubGlobal('fetch', fetchMock);
+
+      const result = await fetchWeeklyWeatherForecast({
+        latitude: 44.5,
+        longitude: -72.9,
+        locationLabel: 'Copper Creek',
+      });
+      expect(result.source).toBe('cache');
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('serves a fresh cache without touching the network', async () => {
