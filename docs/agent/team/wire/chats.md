@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
+
+- Did: Row M6 F2 of workorder-coverage-repo-sweep-3: new src/features/csv-importer/__tests__/csvImporterArms.test.ts (22 tests, tests only, no source change) covers a duplicate header column, a row shorter than its header, an import where every row fails validation, plus column overrides, every field type, validation, unmapped columns, runCsvImport save outcomes and the feature module lifecycle. Measured with npx vitest run src/features/csv-importer --coverage --coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true (2 files, 17 tests before; 3 files, 39 after): statements 59.15 (84/142) to 99.29 (141/142), branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55 (81/136) to 100.00 (136/136); two dark arms stay (222, 227) with reasons in docs/agent/rules/COVERAGE.md.
+- Ref: Row M6 F2 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f2-2026-12-18.md and README rows added; branch freebuff/m6-f2 lands through the Merge Train.
+- Do not repeat: No source file changed; no fake test for 222 or 227; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m6-f2
+
 ### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
 
 - Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).

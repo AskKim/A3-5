@@ -406,6 +406,22 @@ a foreground transfer lease that flushes rather than releases OPFS handles, reje
 OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
 and rejected handlers.
 
+##### Residual arms in row M6 F2 (2026-12-18)
+
+Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
+(`src/features/csv-importer/__tests__/csvImporterArms.test.ts`). The row's three shapes are proved:
+a duplicate header column, a row shorter than its header, and an import where every row fails
+validation. Measured with `npx vitest run src/features/csv-importer --coverage
+--coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true`
+(2 files, 17 tests before; 3 files, 39 tests after): statements 59.15 (84/142) to 99.29 (141/142),
+branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55
+(81/136) to 100.00 (136/136). Two dark arms stay:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
+| `src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
