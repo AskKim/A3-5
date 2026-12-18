@@ -386,6 +386,26 @@ measured command; these two statements and their guards stay dark:
 | `src/engine/storage/browserStorageAdapters.ts` | 325, `throw new Error('IndexedDB failed to initialize')` in `ensureDb` and its `if (!this.db)` arm at 324 | `ensureDb` calls `initialize()` when `this.db` is null, and `initialize()` either sets `this.db` from a successful open or throws; no public call can return from `initialize()` with `this.db` still null, so the second guard's throw cannot fire. |
 | `src/engine/storage/browserStorageAdapters.ts` | 568, `throw new Error('OPFS root directory unavailable')` in `ensureDir` and its `if (!this.rootDir)` arm at 567 | `ensureDir` calls `initialize()` when `rootDir` is null, and `initialize()` either throws for a missing directory API or assigns the directory handle `getDirectoryHandle` resolves; an honest host cannot return from it with `rootDir` still null, so the second guard cannot fire. |
 
+##### Row M5 E4 closed with no dark arms (2026-12-18)
+
+Found by row M5 E4 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/lifecycleCoordinatorArms.test.ts`). The row's wording did not match the file:
+`src/engine/storage/lifecycleCoordinator.ts` has no start or stop functions, so the requested
+start-before-start, stop-before-start and pending-start-stop cases do not exist there. The suite
+covers the real dark arms instead. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true`
+(15 files, 279 tests before; 16 files, 290 tests after): statements 55.00 (55/100) to 100.00
+(100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27),
+lines 55.55 (55/99) to 100.00 (99/99). No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a hidden and a throwing `document` re-imported at
+module load, a throwing document override, a visible-to-hidden flip during `checkpointAwareStep`,
+subscribers that throw on the first or a later emit, clearing an absent job, resume with and
+without a handler, listeners with missing callbacks, rejected promises and synchronous throws,
+throwing `abortPendingWebLocks`/`releaseOpenIdbResources`/`releaseOpenBroadcastChannels` edge calls,
+a foreground transfer lease that flushes rather than releases OPFS handles, rejected and throwing
+OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
+and rejected handlers.
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
