@@ -75,6 +75,24 @@ jobs:
       - name: Install Tauri v2 CLI
         run: cargo install tauri-cli --version "^2" --locked
 
+      - name: Download and extract WebView2 Fixed Version Runtime (x64)
+        shell: pwsh
+        run: |
+          $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
+          $extractDir = "$env:RUNNER_TEMP\webview2-extract"
+          $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
+          Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+          curl.exe -fsSL -L "https://github.com/ciderapp/WebView2-Archives/releases/latest/download/x64.cab" -o $cab
+          expand.exe $cab -F:* $extractDir | Out-Null
+          $exe = Get-ChildItem -Path $extractDir -Recurse -Filter "msedgewebview2.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Missing msedgewebview2.exe after extracting WebView2 Fixed Version Runtime" }
+          $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
+            throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"
+          }
+          Move-Item -Path $exe.Directory.FullName -Destination $targetDir
+
       - name: Build NSIS installer and MSI
         working-directory: desktop-wrapper
         run: cargo tauri build --bundles nsis,msi
@@ -84,8 +102,11 @@ jobs:
         run: |
           $exe = "desktop-wrapper/src-tauri/target/release/pedigree-desktop.exe"
           if (-not (Test-Path $exe)) { throw "Missing built executable: $exe" }
+          $runtimeDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
+          if (-not (Test-Path "$runtimeDir/msedgewebview2.exe")) { throw "Missing WebView2 fixed runtime: $runtimeDir" }
           New-Item -ItemType Directory -Force -Path portable/pedigree-desktop-admin-test | Out-Null
           Copy-Item $exe portable/pedigree-desktop-admin-test/pedigree-desktop.exe
+          Copy-Item -Recurse $runtimeDir portable/pedigree-desktop-admin-test/webview2-fixed-runtime
           Compress-Archive -Path portable/pedigree-desktop-admin-test -DestinationPath portable/pedigree-desktop-windows-admin-test.zip -Force
 
       - name: Upload admin-test NSIS installer artifact
