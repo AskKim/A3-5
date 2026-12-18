@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 07:13 CST — chats (chat: c07a0e2)
+
+- Did: M7 X4 of workorder-coverage-repo-sweep-3 (scripts/lib/skip-table.ts, scripts/lib/module-cycles.ts), tests only, no source change: new scripts/lib/__tests__/architectureTables.test.ts (9 tests, both modules real) proves a skip-table line that matches nothing, a skip table with no rows, a digit run too large to be finite, rewrite and figure-problem paths, and a cycle scan on an acyclic graph plus cycles through relative, alias, index and self imports. Measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true (249 files, 2,377 tests before; 250 files, 2,386 after, one unrelated failure in alpha3ModularWiring.test.ts): skip-table.ts statements 95.83 (23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5), lines 100.00 (21/21); module-cycles.ts statements 98.63 (72/73) to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8), lines 100.00 (58/58). One unreachable branch arm at line 112 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Row M7 X4 [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x4-2026-12-18.md; README rows updated; branch freebuff/07a0e2bf92df96bcd9363b4a lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: c07a0e2
+
 ### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
 
 - Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
