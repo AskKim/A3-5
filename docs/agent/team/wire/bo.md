@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:38 CST — bo
+
+- Did: Fixed the red main unit suite on fresh origin/main c71eb2497 (CI run 50243758033, job Test, Typecheck & Build 154962307508, step verify:test-baseline exit 1): six tests failed in five files. Updated the two exact hidden-omission stub lists for the AdminQuickAddPanel mounted panel added by ADMIN-QUICK-ADD-1; relocked the boot-entry SHA-256 for src/App.tsx after 84b683d3d changed its applyError line; updated the lazy-route reload diagnostic expectation to the route-naming message from aca0f01e4; updated the Reports header expectation to Unit: Pounds & Oz; stamped the crash-log IndexedDB test entry at Date.now() so it stays inside the 7-day retention window. No assertion loosened, no timeout raised, docs/agent/known-red-tests.json stays empty; added state page docs/agent/state/red-main-unit-suite-2026-12-18.md and README rows.
+- Ref: Branch fix/red-main from origin/main c71eb2497; focused 5 files 186/186 passed, full suite 8811 tests 0 failed, verify:test-baseline --results coverage/vitest-report.json PASS, npx tsc --noEmit exit 0, relock:boot PASS, verify:gates PASS.
+- Do not repeat: Nothing; known-red list stays empty; no prompt, scorecard, deploy file, budget, keep-off list or AskKim/Pedigree file changed.
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.
