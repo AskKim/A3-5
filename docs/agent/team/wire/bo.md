@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:40 CST — bo
+
+- Did: F23 of workorder-test-signals-and-fixtures on branch freebuff/c0742a15ce510ec31487cfaf from fresh origin/main b1043ff9f: the store-counter premise is wrong for speciesDashboardResiduals.render.test.tsx (the dashboard keeps no print counter in the store); the three cage-card print buttons write the preview document into screen state (cageCardPrintState in SpeciesDashboardScreen.tsx:470) passed as props to PrintPreviewModal and close clears it (SpeciesDashboardOverlays.tsx:678), so a mocked PrintPreviewModal probe records props and mount count and the four cage-card tests wait on that write and its close unmount before reading titles, and the refused-save chore test awaits the recorded store.saveTask call and its settled false promise (test commit 8611e3d90); removing the print state write failed all four cage-card tests at the probe wait, removing the close write failed the close test at the unmount wait, removing store.saveTask failed the refused-save test at the port wait, all assertion errors not timeouts; restored passed 6 of 6 in 593 ms with default 1 s timeout
+- Ref: Row F23 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f23-species-dashboard-residuals-signal-2026-12-18.md with README rows; claim cc0742a released; branch pushed only because main is CI-red at c71eb2497/b1043ff9f
+- Do not repeat: Do not land through the Merge Train until main is green; no store-held print counter exists in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.

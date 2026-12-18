@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 19,
+  freePlans: 20,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -194,9 +194,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 9,
-    claimedBy: "cc0742a",
-    claimState: "claimed",
+    openSteps: 8,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-unreachable-screens",
