@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:47 CST — chats (chat: freebuff/eed606eb8f95be0d7fc7ea0e)
+
+- Did: Closed M4 C9 of workorder-coverage-repo-sweep-3: extended processingTab.render.test.tsx from 4 to 11 tests (tests only, no source change) for the empty tab and its empty KPIs, upcoming schedule chip, linked animal, notes and cancelled row, value fallbacks, row Edit, delete confirm and Keep, and a blank-cost save through the real EconomicsLedgerScreen fixture (cost omission lives in handleSubmitProcessing, not ProcessingTab). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/economics/ProcessingTab.tsx: statements 52.17 (12/23) to 100.00 (23/23), branches 87.93 (51/58) to 100.00 (58/58), functions 61.53 (8/13) to 100.00 (13/13), lines 52.17 (12/23) to 100.00 (23/23); no dark statements remain.
+- Ref: Row marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m4-c9-2026-12-18.md; branch freebuff/eed606eb8f95be0d7fc7ea0e lands through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/eed606eb8f95be0d7fc7ea0e
+
 ### 2026-12-18 04:41 CST — chats (chat: 99d5452aefd16705b21b590e)
 
 - Did: M4 C4 JudgeAssignmentModal: the row was wrong-shaped (no judge chooser, class list or removal confirmation in this form); judgeAssignmentModal.render.test.tsx adds direct render tests for the remaining input/select change handlers, directory-club fallbacks and mileage destination fallback (tests only, no mock of the module under test). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/judge/JudgeAssignmentModal.tsx: statements 69.35 (43/62) to 100.00 (62/62), branches 75.00 (18/24) to 100.00 (24/24), functions 68.33 (41/60) to 100.00 (60/60), lines 71.42 (25/35) to 100.00 (35/35); merged tree stays 100.00 on all four.
