@@ -753,6 +753,65 @@ to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77). One statement stays dar
 | --- | --- | --- |
 | `src/storage/sqliteRowWriters.ts` | 104, the `catch` in private `queryExistingImageColumnValue` | Its only callers pass the fixed `feed_batches` and `ledger_entries` table names and their image columns, all present in `sqliteSchema.ts`; the try only throws when the schema is missing or the database rejects the SELECT, so an honest database with the real schema never takes it. |
 
+##### Residual arms in backlog PrintPreviewModal (2026-12-18)
+
+Found by the backlog sweep of `src/components/PrintPreviewModal.tsx`
+(`src/components/__tests__/printPreviewCoverage.render.test.tsx`, 24 tests, module never mocked,
+switches at the outer edges). Measured over the six existing print-preview suites (6 files, 103
+tests before) and the same command plus the new suite (7 files, 126 tests after), with
+`--coverage.include=src/components/PrintPreviewModal.tsx`: statements 93.24 (400/429) to 97.66
+(419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54),
+lines 94.86 to 98.53. The remaining dark statements, branch arms and one function are:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/PrintPreviewModal.tsx` | 122, the `if (settled) return` in the guard timer callback | Both attempt settlement handlers call `clearTimeout(timer)` before settling, so the timer callback never runs with `settled` true. |
+| `src/components/PrintPreviewModal.tsx` | 295, 299, 302, 313, 317, 320, 324, the false arms of the sizer, iframe, viewport and zoom-label ref checks | Those refs are attached to elements rendered on every render; the effect and gesture callbacks that read them only run while mounted, so no false arm can fire. |
+| `src/components/PrintPreviewModal.tsx` | 345 plus 346-348, the `if (!viewport)` guard and body in `applyZoomCentered`, and 359, the `sizerRect ?? null` arm | The gesture listeners are attached to the mounted viewport and removed on unmount; every call comes from those listeners or the toolbar while mounted, so the viewport and sizer refs are always set. |
+| `src/components/PrintPreviewModal.tsx` | 410, 416, 522, 531, the missing-viewport and missing-documentElement guards | The viewport ref is set during render before effects, `measurePreviewWidth` and `handleIframeLoad` run only while mounted, and an HTML document always has `documentElement`. |
+| `src/components/PrintPreviewModal.tsx` | 587, the `if (!onDownloadPdf) return` in `handleDownloadPdf` | `PreviewToolbar` renders the Save PDF button only when `onDownloadPdf` is truthy, so no UI click reaches the guard. |
+| `src/components/PrintPreviewModal.tsx` | 691 and 692-693, the `printSafetyTimerRef` clear at the start of `handlePrint` | Every path that sets the safety timer also sets `cleanupPrintStageRef`, and the next `handlePrint` first calls `cleanup()`, which clears the safety timer and nulls the ref before this check. |
+| `src/components/PrintPreviewModal.tsx` | 705, the `sourceDoc.styleSheets || []` fallback arm | `Document.styleSheets` always returns a `StyleSheetList`, never null or undefined. |
+| `src/components/PrintPreviewModal.tsx` | 708, the false arm of `if (rules)` in the stylesheet loop | A same-origin `CSSStyleSheet` exposes a truthy `CSSRuleList` for `cssRules`; a cross-origin sheet throws on access and the surrounding `catch` handles it, so `rules` is never null here. |
+| `src/components/PrintPreviewModal.tsx` | 750 and its anonymous callback, the `node.remove()` pass over forbidden tags | `stageEl.innerHTML` is always set from `sanitizePrintStageHtml`, and that sanitizer strips every tag the selector names (`script`, `iframe`, `object`, `embed`, `applet`, `base`, `meta`) before the query, so the list is always empty. |
+| `src/components/PrintPreviewModal.tsx` | 838, the false arm of `cleanupPrintStageRef.current === cleanup` | `handlePrint` clears the previous cleanup through the ref before replacing it, and `cleanup` clears the ref when equal; no cleanup runs while the ref holds a different cleanup. |
+| `src/components/PrintPreviewModal.tsx` | 864, the false arm of `if (printFitSheetWidth !== null)` | `printFitScale` is set below 1 only in the same block that sets `printFitSheetWidth`, so a scaled fit always has a sheet width. |
+| `src/components/PrintPreviewModal.tsx` | 931, the false arm of `if (!printEventFired)` inside the print fallback timer | `beforeprint` clears the fallback timer in `onBeforePrint`, so if the timer callback runs `printEventFired` is still false. |
+##### Residual arms in backlog AnimalPhotoGallery (2026-12-18)
+
+Found by the backlog sweep of `src/components/AnimalPhotoGallery.tsx`
+(`src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx`, 21 tests, the component
+never mocked). Measured with
+`npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true`
+(234 files, 2,740 tests before; 235 files, 2,761 tests after): statements 93.05 (268/288) to 97.91
+(282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62),
+lines 93.86 (245/261) to 98.46 (257/261). Six statements and 16 branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/AnimalPhotoGallery.tsx` | 238, 239-240, the duplicate/previous hydrated URL guard inside the `setHydratedUrls` updater | The hydration effect returns early when `hydratedUrlsRef.current[activePhotoId]` already holds a URL or a load for that id is in flight, and the updater writes `hydratedUrlsRef.current = next` in the same update. A photo id leaves the map only through delete or animal switch, both of which clear the stored URL before a fresh load can start, so `prev[targetId]` cannot already hold a URL when that photo's own load resolves. |
+| `src/components/AnimalPhotoGallery.tsx` | 273, the `curr !== targetId` arm of `setLoadingPhotoId((curr) => (curr === targetId ? null : curr))` | Only one hydration effect is current at a time. When the active photo or animal changes, the previous effect's cleanup sets `cancelled = true`, so its `finally` skips this setter at the line 272 guard, and an unmount likewise skips it. The current effect always set `loadingPhotoId` to its own `targetId` at line 219, so `curr` is always that id. |
+| `src/components/AnimalPhotoGallery.tsx` | 306, 310, 639, 650, 898, 909, the falsy arms of the `if (next)` / `if (prev)` guards after a modulo index | Each guard sits behind `photos.length > 1` (or the keyboard effect's `photos.length <= 1` early return), so `(activeIndex ± 1 + photos.length) % photos.length` always names a real photo. The guards are defensive only. |
+| `src/components/AnimalPhotoGallery.tsx` | 323, the `[]` arm of `fileList ?? []` | `processFiles` is private and called only from the file input change handler and the drop handler, both of which check `files?.length` before calling, so `fileList` is always a live FileList or File array. |
+| `src/components/AnimalPhotoGallery.tsx` | 397-404, the outer `catch` of `processFiles` (statements 398-400 and the ternary at 401) | The upload lock never throws by itself, and the lock callback catches its own per-file optimizer failures and add failure. The remaining calls are pure validation and local state setters; reaching this catch needs a synthetic File whose property getter throws inside the filter, like the recorded `AnimalEditorModal` outer catch. |
+| `src/components/AnimalPhotoGallery.tsx` | 409, `if (!activePhoto) return;` in `commitCaptionIfChanged` | The caption input that calls it renders only inside the `activePhoto &&` block, so it exists only while a photo is present; when photos become empty React unmounts the input before a blur or Enter can reach the handler. |
+| `src/components/AnimalPhotoGallery.tsx` | 526, the `'Optimizing...'` arm of `optimizeStatus || 'Optimizing...'` | `optimizeStatus` is set in the same synchronous turn as `setIsOptimizing(true)` before the first optimizer await, and cleared together with `setIsOptimizing(false)` in the inner finally or outer catch. The button therefore never renders while optimizing with an empty status. |
+##### Residual arms in backlog syncAndExports (2026-12-18)
+
+Found by the backlog sweep of `src/domain/syncAndExports.ts`
+(`src/domain/__tests__/syncAndExportsBacklog.test.ts`, 8 tests, module under test never mocked).
+Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true`
+(248 files, 2,371 tests before; 249 files, 2,379 tests after): statements 91.21 (301/330) to 100.00
+(330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68),
+lines 93.47 (272/291) to 100.00 (291/291). Three branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/syncAndExports.ts` | 191, the non-string arm of `typeof prev.memoUpdatedAt === 'string' ? prev.memoUpdatedAt : ''` in `mergeWorkspaceSnapshots` | `prev` comes from `speciesByName`, which is seeded only from the local species loop at lines 162-170; that loop already normalizes every `memoUpdatedAt` to a string (`typeof sp.memoUpdatedAt === 'string' ? sp.memoUpdatedAt : ''`), so the stored value is always a string. |
+| `src/domain/syncAndExports.ts` | 829, the `'null'` arm of `JSON.stringify(items[i], null, 2) ?? 'null'` in `generateWorkspaceBackupJsonChunks` | Every section item is a record object from a snapshot collection (`speciesProfiles`, `animals`, and the row collections); `JSON.stringify` on such an object always returns a string. The fallback can only run for `undefined`, a function or a symbol, which no typed snapshot collection holds. |
+| `src/domain/syncAndExports.ts` | 846, the false arm of `if (buffer.length > 0)` at the end of `generateWorkspaceBackupJsonChunks` | The line just before it appends `}` to `buffer`, so its length is at least 1 at the guard; the false arm cannot run. |
+
 ##### Residual arms in backlog photoHydration (2026-12-18)
 
 Found by the backlog sweep of `src/storage/photoHydration.ts`
