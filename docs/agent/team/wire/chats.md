@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 22:58 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 23:12 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
 - Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 22:48 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Fixed NEW-USER-ONBOARDING-TIDY-1 (rebased on origin/main 4a2ef90e7 after wire-file conflicts in the queue): walked first-run flow as a brand-new user at 390x844 and 1280x900, listed 7 faults, fixed them (steps 2-3 compact header, shell nav and Settings hidden during setup via CSS on data-g, accept-default labels Keep My Workspace / Keep Rabbit / Finish with sample herd / Finish with empty workspace, step label 3. Start, step 2 copy, Finish and open Import button and Import/Export copy, empty Home heading Start your herd); red-first 19 failed/50 passed then 12 focused files/159 tests; 390/1280 after-walk 0 console errors, Finish setup at 595-639 on 844 screen, re-onboarding after clear returns wizard; keeper build (base /, keeper) assets/index-Bn3kZlD1.js 378,918 B, keeper boot 25 chunks/1,213 KiB, dev preview precache (base /A3-5/) 4,939 KiB (27 B spare), verify:chunks/bundle-budget/gates PASS
+- Ref: WO NEW-USER-ONBOARDING-TIDY-1; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md, state docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, screenshots docs/agent/state/new-user-onboarding-tidy-1-2026-12-18/, PHONE_TEST_LIST first-run row and section; no gate, ceiling, budget or master prompt changed
+- Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands this queue branch then state page records landing sha; nothing waits on Kim.
+- Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
 
 ### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
 

@@ -20,6 +20,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-17 22:18 CST — bea
 
+- Did: Landed SCANNER-POSTTAG-1 at docs/plans/workorder-scanner-posttag.md and added its post-V3-tag pointer row to docs/plans/handoff-v4-engine-extraction.yaml so the V4 process carries the order.
+- Ref: Fresh origin/main plus this landing branch; the posttag order header already says POST V3 TAG and waits for the tag and Kim's go.
+- Do not repeat: Do not start SCANNER-POSTTAG-1 before the V3 tag lands and Kim says go; the pre-tag order and launch-readiness X-rows are untouched.
+
+### 2026-12-17 22:18 CST — bea
+
 - Did: Staged the scanner work orders from staging/scanner-2026-12-17: added docs/plans/workorder-scanner-pretag.md and docs/plans/workorder-scanner-posttag.md
 - Ref: claim: docs/plans scanner work order files
 - Do not repeat: Do not start SCANNER-POSTTAG-1 until the V3 tag and Kim's word; SCANNER-PRETAG-1 rows start after this lands

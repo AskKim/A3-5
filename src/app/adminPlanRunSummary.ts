@@ -68,7 +68,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 8,
+    openSteps: 9,
     claimedBy: null,
     claimState: "free",
   },
