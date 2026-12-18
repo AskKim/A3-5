@@ -40,6 +40,12 @@ marker, newest first.
 - Ref: NETWORK-GAIN-LOSS-1-M row DONE; state page and README rows on branch freebuff/1e026f468f57ac73c012d3eb.
 - Do not repeat: Plan claim on workorder-network-gain-loss-1 is live under ca8621c (refused as c1e026f); row M otherwise ready to land through the Merge Train.
 - Chat: freebuff/1e026f468f57ac73c012d3eb
+### 2026-12-18 13:21 CST — chats (chat: docs-only-ci-skip)
+
+- Did: Added docs-only path filtering: ci.yml changes job skips Test, Typecheck & Build and Build & Size Checks on docs-only diffs while both names still report skipped, and merge-train skips dev Pages dispatch on docs-only drains; measured docs-only push 961d00f22 (CI 50367879881, 16 s jobs, no deploy) and code push 0cbbf3d40 (CI 50366931247 attempt 2, 7m36s, full pipeline).
+- Ref: State page docs/agent/state/docs-only-ci-skip-2026-12-18.md; code commit 10aac766c merged as 0cbbf3d40; required Test, Typecheck & Build on Pedigree Main unchanged; branch protection, live deploy, prompts, budgets and test thresholds untouched.
+- Do not repeat: Kim decides whether the existing fail-closed deploy losing to a cancelled pending CI run on rapid landings should stay or get its own job; nothing else waits.
+- Chat: docs-only-ci-skip
 
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
