@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:43 CST — chats (chat: M4 C8 AnimalEditorGeneticsSection)
+
+- Did: Closed M4 C8 of workorder-coverage-repo-sweep-3 (AnimalEditorGeneticsSection.tsx, tests only): new animalEditorGeneticsSection.states.render.test.tsx (9 tests) covers a Guinea Pig spec with loci [], a male cat X-linked O locus with every allele _, rejected tokens Xx Yy, a goat codominant locus, the variety preset select, a staged preset with no modifiers, the locus builder toggle and Clear all loci, allele 2, the rufus select, suspected and confirmed carrier comboboxes, and a test-bred clearance with no stored count. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/animalEditor/AnimalEditorGeneticsSection.tsx: statements 73.46 (36/49) to 100.00 (49/49), branches 87.09 (54/62) to 100.00 (62/62), functions 73.52 (25/34) to 100.00 (34/34), lines 73.91 (34/46) to 100.00 (46/46); no dark arms.
+- Ref: Row M4 C8 marked [DONE]; state page docs/agent/state/m4-c8-animal-editor-genetics-section-2026-12-18.md and docs/README row added; branch freebuff/561090f7605ec7df6371bc37.
+- Do not repeat: No source change; no waits except Merge Train landing.
+- Chat: M4 C8 AnimalEditorGeneticsSection
+
 ### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
 
 - Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
