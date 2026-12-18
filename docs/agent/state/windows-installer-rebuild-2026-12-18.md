@@ -40,7 +40,9 @@ Nothing was run on Windows: the real installer build and launch are still for a 
     `scripts/gates.json` and `ci.yml`; focused tests are in
     `src/domain/__tests__/windowsInstallerWorkflows.test.ts`; existing Windows shell tests were
     updated for the shared workflow.
-- **What is in flight:** nothing; the branch is ready to land through the Merge Train.
+- **What is in flight:** nothing. The first landing (queue branch `queue-1797621155825-b77a8f118`,
+  commit `b51016212` plus merges) landed on `main` as merge `e16e93333` on tip `93a687a73`; this
+  follow-up state-page note records that landing.
 - **What waits on whom:** a real Windows 11 run still has to dispatch both workflows and confirm the
   WebView2 download, NSIS/MSI bundling, portable zip launch, sandbox folders, printing and sign-in.
 - **Files touched:** `.github/workflows/reusable-platform-setup.yml`,
@@ -65,7 +67,9 @@ Nothing was run on Windows: the real installer build and launch are still for a 
 - Removed: no temporary files or worktrees were created; no dev server was started.
 - Kept: the chat branch until the landing is proved by ancestry; other chats' branches and plans
   untouched.
-- Checked: `npm run verify:gates`, `npm run verify:dev-preview-admin`, `npm run verify:structure`,
-  `npm run verify:sweep-parity`, `npm run verify:android`, `npm run workflows:write`,
-  `npm run knowledge:write` (if needed), focused Vitest suites, `audit:docs -- --check`,
-  `verify:agent-doc-links`, `verify:landing-tree`, `git diff --check`, and actionlint if available.
+- Checked: `npm run verify:gates` (PASS on the merged tree), `verify:windows-installer`,
+  `verify:dev-preview-admin`, `verify:android`, `verify:structure`, `verify:sweep-parity`,
+  focused Vitest suites (27 tests), `workflows:write`, `knowledge:write`, `regen:agent-config`,
+  `gen-preflight`, `preflight:lint`, `audit:docs -- --check`, `verify:agent-doc-links`,
+  `verify:landing-tree`, `verify:agent-config`, `verify:wire`, `verify:wire-index`,
+  `git diff --check`, and actionlint 1.7.12 on every touched workflow (all PASS).
