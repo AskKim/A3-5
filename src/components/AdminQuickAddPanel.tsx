@@ -92,7 +92,7 @@ export function AdminQuickAddPanel({
       custom >= ADMIN_QUICK_ADD_CUSTOM_MIN &&
       custom <= ADMIN_QUICK_ADD_CUSTOM_MAX);
   const count = selectedPreset ?? clampAdminQuickAddCount(custom || 1);
-  const shownError = selectedPreset === null && !customInRange ? COUNT_ERROR : error;
+  const shownError = customInRange ? error : COUNT_ERROR;
   const baseIds = selectAdminQuickAddIds(snapshot);
   const animalIds = [...new Set([...baseIds.animalIds, ...added.a])].filter(
     (id) => !cleared.a.includes(id)
@@ -170,7 +170,7 @@ export function AdminQuickAddPanel({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`${BUTTON_CLASS} ml-2`}
+        className={BUTTON_CLASS}
       >
         Admin Quick Add
       </button>
@@ -178,7 +178,7 @@ export function AdminQuickAddPanel({
         <div
           role="region"
           aria-label="Admin Quick Add panel"
-          className="col-span-full order-last rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
+          className="order-last basis-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2"
         >
           <p className="text-[var(--workspace-muted)]">
             Random test rabbits for {speciesProfile.name}: qadd- ids, {ADMIN_QUICK_ADD_TAG} tag;
@@ -237,7 +237,7 @@ export function AdminQuickAddPanel({
               onClick={() => void handleAdd()}
               className={CUSTOM_BUTTON_CLASS}
             >
-              {busy ? 'Working…' : `Add ${count} quick-add rabbit${count === 1 ? '' : 's'}`}
+              {busy ? 'Working…' : `Add ${count} quick-add rabbit${count > 1 ? 's' : ''}`}
             </button>
             <button
               type="button"
@@ -248,11 +248,11 @@ export function AdminQuickAddPanel({
               Clear quick-add rabbits ({clearableCount})
             </button>
           </div>
-          {shownError ? (
+          {shownError && (
             <p role="alert" className="text-[var(--workspace-danger)]">
               {shownError}
             </p>
-          ) : null}
+          )}
         </div>
       ) : null}
     </>

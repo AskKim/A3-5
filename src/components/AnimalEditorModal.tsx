@@ -1087,11 +1087,8 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div
-          className="grid items-center gap-y-2 px-6 py-4 border-b border-[var(--workspace-border)]"
-          style={{ gridTemplateColumns: '1fr auto auto' }}
-        >
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+          <div style={{ flex: 1, minWidth: 0 }}>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
@@ -1116,7 +1113,7 @@ export function AnimalEditorModal({
             type="button"
             onClick={requestClose}
             aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center ml-2"
+            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
           >
             <X className="w-5 h-5" />
           </button>

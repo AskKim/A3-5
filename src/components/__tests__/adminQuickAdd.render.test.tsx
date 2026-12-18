@@ -122,21 +122,19 @@ describe('Add Rabbit Record header layout at phone and desktop widths', () => {
         const quickAdd = screen.getByRole('button', { name: /^Admin Quick Add$/i });
         const close = screen.getByRole('button', { name: 'Close modal' });
 
-        // jsdom has no layout: the header must use a three-column grid that cannot wrap its row,
-        // and the title column must be allowed to shrink while the two controls keep their size.
-        // Measured browser geometry at 390 x 844 and 1280 x 900 is in
-        // docs/agent/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md.
-        expect(header.className).not.toContain('flex-wrap');
-        expect(header.className).toContain('grid');
-        expect(header.className).toContain('gap-y-2');
-        expect(header.style.gridTemplateColumns).toBe('1fr auto auto');
-        expect(titleBlock.className).toContain('min-w-0');
-        expect(quickAdd.className).toContain('ml-2');
-        expect(close.className).toContain('ml-2');
+        // jsdom has no layout: the title block must use flex: 1 with min-width 0 (inline, so the
+        // shared .flex-wrap > div.flex-1.min-w-0 rule does not give it a 15rem basis) so the two
+        // controls share row 1 instead of the title forcing a wrap, while the open panel keeps
+        // basis-full and order-last so it wraps to row 2. Measured browser geometry at
+        // 390 x 844 and 1280 x 900 is in docs/agent/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md.
+        expect(header.className).toContain('flex-wrap');
+        expect(titleBlock.className).not.toContain('mr-auto');
+        expect(titleBlock.style.flex).not.toBe('');
+        expect(titleBlock.style.minWidth).toBe('0px');
 
         fireEvent.click(quickAdd);
         const panel = screen.getByRole('region', { name: 'Admin Quick Add panel' });
-        expect(panel.className).toContain('col-span-full');
+        expect(panel.className).toContain('basis-full');
         expect(panel.className).toContain('order-last');
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalWidth });
@@ -154,12 +152,11 @@ describe('Add Rabbit Record header layout at phone and desktop widths', () => {
     const close = screen.getByRole('button', { name: 'Close modal' });
 
     expect(screen.queryByRole('button', { name: /Admin Quick Add/i })).toBeNull();
-    expect(header.className).not.toContain('flex-wrap');
-    expect(header.className).toContain('grid');
-    expect(header.className).toContain('gap-y-2');
-    expect(header.style.gridTemplateColumns).toBe('1fr auto auto');
-    expect(titleBlock.className).toContain('min-w-0');
-    expect(close.className).toContain('ml-2');
+    expect(header.className).toContain('flex-wrap');
+    expect(titleBlock.className).not.toContain('mr-auto');
+    expect(titleBlock.style.flex).not.toBe('');
+    expect(titleBlock.style.minWidth).toBe('0px');
+    expect(close.className).toContain('min-w-[40px]');
   });
 });
 
