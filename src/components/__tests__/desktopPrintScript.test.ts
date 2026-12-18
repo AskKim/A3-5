@@ -82,6 +82,8 @@ afterEach(() => {
   delete win.__pedigreePrint;
   delete win.__pedigreeSanitizePrintHtml;
   delete win.__TAURI_INTERNALS__;
+  document.body.innerHTML = '';
+  document.head.innerHTML = '';
 });
 
 describe('desktop print page sanitizer', () => {
