@@ -17,6 +17,12 @@ run id, outcome, job, step timing and commit status is a GitHub Actions reading,
 data; each was checked against the public GitHub REST API on 2026-12-18. The source page was not
 edited; docs only. No code, workflow or plan changed.
 
+**Fresh re-check on `origin/main` `5c3731238` (2026-12-18).** The page was re-read on a later
+fresh `origin/main` (`5c373123821f62861177d626fc9b16508a1fc355`). Its blob is still
+`8d76fab59997c59f6c20a34f9ba5edea24825426`, the 96 lines are unchanged, and every claim was checked
+again against the tree, git history and the public GitHub Actions API. The focused test was rerun:
+1 file, 5 tests passed. Result stays **0 breaks**.
+
 **Result: 0 breaks.** No claim in the page is contradicted by the tree, git history or the GitHub
 Actions data.
 
@@ -67,7 +73,10 @@ budget; the workflow job names, step numbers and paths; and the docs landing com
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Basis.** `origin/main` at read: `961d00f22d76d495c91a8a5aa4547afa1d685244`. Target page blob
+**Fresh re-check.** `origin/main` at re-check: `5c373123821f62861177d626fc9b16508a1fc355`
+(2026-12-18T23:16:52Z). The target page blob is unchanged; the original read below stays valid.
+
+**Basis.** `origin/main` at first read: `961d00f22d76d495c91a8a5aa4547afa1d685244`. Target page blob
 `8d76fab59997c59f6c20a34f9ba5edea24825426`, unchanged since `04d778e6a`
 (`docs(state): record merge train timing 2026-12-18`, committer 2026-12-18T18:22:03Z, parent
 `23006a8f5`), which changed 5 files: the state page, both READMEs, and the wire entry

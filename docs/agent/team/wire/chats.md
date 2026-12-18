@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
 - Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
 - Chat: freebuff/25408c2473e90dc2a090e31f
+### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
+- Ref: State page unchanged since 04d778e6a; findings page MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md; source page, code, workflows and plans not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 ### 2026-12-18 17:20 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
 
 - Did: Fix round for docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main 0ceac9e4a, commit 054b1b376: corrected the no-code-edited lines and Files touched (added src/app/adminPlanRunSummary.ts openSteps 13 to 29), fixed the 22 second-pass page line refs and the exporter-labels ref to 75-81, and fixed both README state rows.
