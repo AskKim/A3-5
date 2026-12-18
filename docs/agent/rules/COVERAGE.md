@@ -771,6 +771,22 @@ lines 93.86 (245/261) to 98.46 (257/261). Six statements and 16 branch arms stay
 | `src/components/AnimalPhotoGallery.tsx` | 397-404, the outer `catch` of `processFiles` (statements 398-400 and the ternary at 401) | The upload lock never throws by itself, and the lock callback catches its own per-file optimizer failures and add failure. The remaining calls are pure validation and local state setters; reaching this catch needs a synthetic File whose property getter throws inside the filter, like the recorded `AnimalEditorModal` outer catch. |
 | `src/components/AnimalPhotoGallery.tsx` | 409, `if (!activePhoto) return;` in `commitCaptionIfChanged` | The caption input that calls it renders only inside the `activePhoto &&` block, so it exists only while a photo is present; when photos become empty React unmounts the input before a blur or Enter can reach the handler. |
 | `src/components/AnimalPhotoGallery.tsx` | 526, the `'Optimizing...'` arm of `optimizeStatus || 'Optimizing...'` | `optimizeStatus` is set in the same synchronous turn as `setIsOptimizing(true)` before the first optimizer await, and cleared together with `setIsOptimizing(false)` in the inner finally or outer catch. The button therefore never renders while optimizing with an empty status. |
+##### Residual arms in backlog syncAndExports (2026-12-18)
+
+Found by the backlog sweep of `src/domain/syncAndExports.ts`
+(`src/domain/__tests__/syncAndExportsBacklog.test.ts`, 8 tests, module under test never mocked).
+Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true`
+(248 files, 2,371 tests before; 249 files, 2,379 tests after): statements 91.21 (301/330) to 100.00
+(330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68),
+lines 93.47 (272/291) to 100.00 (291/291). Three branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/syncAndExports.ts` | 191, the non-string arm of `typeof prev.memoUpdatedAt === 'string' ? prev.memoUpdatedAt : ''` in `mergeWorkspaceSnapshots` | `prev` comes from `speciesByName`, which is seeded only from the local species loop at lines 162-170; that loop already normalizes every `memoUpdatedAt` to a string (`typeof sp.memoUpdatedAt === 'string' ? sp.memoUpdatedAt : ''`), so the stored value is always a string. |
+| `src/domain/syncAndExports.ts` | 829, the `'null'` arm of `JSON.stringify(items[i], null, 2) ?? 'null'` in `generateWorkspaceBackupJsonChunks` | Every section item is a record object from a snapshot collection (`speciesProfiles`, `animals`, and the row collections); `JSON.stringify` on such an object always returns a string. The fallback can only run for `undefined`, a function or a symbol, which no typed snapshot collection holds. |
+| `src/domain/syncAndExports.ts` | 846, the false arm of `if (buffer.length > 0)` at the end of `generateWorkspaceBackupJsonChunks` | The line just before it appends `}` to `buffer`, so its length is at least 1 at the guard; the false arm cannot run. |
+
 ##### Residual arms in backlog photoHydration (2026-12-18)
 
 Found by the backlog sweep of `src/storage/photoHydration.ts`
