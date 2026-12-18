@@ -35,6 +35,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: row S7c workorder-coverage-repo-sweep-3 DONE; commits 148712d5c and 4ad6cc117 on branch freebuff/936944802a14be451558ab1c
 - Do not repeat: not queued: main CI run 50250893332 on 6a1b61fef concluded failure, so the branch is pushed for a later green main; S7b and S8b stay [TODO] on purpose; do not re-open the four recorded dark guards (83, 264, 614, 763) and no claim was held or left
 
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed row M3 H1 of workorder-coverage-repo-sweep-3 with useWorkspaceStoreRefusals.test.ts (21 tests, no source change): refused port saves, deletes of gone records, pre-hydration actions and wired slice callbacks. Measured pair 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00; remaining unreachable guards recorded in COVERAGE.md. Not landed: main is CI-red.
+- Ref: commit 8d2b2351e on branch freebuff/6e17cdf2217a771b9c599c6b (pushed, unlanded because main is CI-red); claim c6e17cd released
+- Do not repeat: do not re-open the unreachable guards listed in COVERAGE.md under M3 H1 (197, 314, 503, 1087, 1101, 1242, 1417); remaining one-armed branches are backlog
+
 ### 2026-12-18 01:52 CST — bo
 
 - Did: F26 of workorder-test-signals-and-fixtures on branch freebuff/f3b969fbe2989909e8c9be57 from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and writes captured ideas through the injected IdeasBacklogPort save, remove and clear methods; the file had no save test, so a save test now enters a new idea in the composer and waits on the save port recorded call and its settled result before reading the saved idea, and the remove and clear tests wait on their port calls' settled promises before reading their notices (test commit 27757fe71); replacing the ideasBacklog.save write with a fixed answer failed the save test at the port wait with AssertionError expected vi.fn() to be called at least once after 1113 ms, restored passed 4 of 4 in 264 ms with the default 1 s timeout and none raised.

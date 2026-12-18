@@ -180,6 +180,25 @@ statements in those files are backlog, not listed here.
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
 
+##### Residual arms in row M3 H1 (2026-12-18)
+
+Found by row M3 H1 of `workorder-coverage-repo-sweep-3` (`useWorkspaceStoreRefusals.test.ts`). The
+memory-monitor interval formerly listed at line 208 is now covered: the suite installs a stub
+`performance.memory` and runs the interval callback low then high, and it also hides the global to
+cover line 223's missing-host return. What remains dark in `src/hooks/useWorkspaceStore.ts`:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 197, the default no-op `reloadFromAdapterSilentlyRef` | `useSnapshotReload` overwrites the ref during the first render before any user action can queue a mutation, so the initial async no-op is never called. |
+| `src/hooks/useWorkspaceStore.ts` | 314, the default no-op `scheduleBackgroundCloudSyncRef` | `useBackupRestoreSlice` replaces the ref during render before any save can call `recordOutboxOps`, so the initial `() => {}` never runs. |
+| `src/hooks/useWorkspaceStore.ts` | 503, `typeof window === 'undefined'` return in `addressBarHrefFor` | The hook and its suite run in jsdom, where `window` always exists; hiding `window` would break React itself. |
+| `src/hooks/useWorkspaceStore.ts` | 1087, `if (!currentSnapshot) return` in the feed auto-purge effect | The effect returns unless `hasSnapshotReady` is true and `hasSnapshotReady` is `Boolean(snapshot)`; `snapshotRef.current` is assigned that same snapshot every render, so the ref is never null at this guard. |
+| `src/hooks/useWorkspaceStore.ts` | 1101, `if (feedAutoPurgeRanRef.current) return` inside the 2.5 s timer | The ref is set true only inside this callback and the effect cleanup clears the timer on every re-run and unmount, so no second live timer can see it true. |
+| `src/hooks/useWorkspaceStore.ts` | 1242, 1417, the null-`adapterRef` arms of `loadFreshSnapshot` and `engineName` | `adapterRef.current` is filled in the first render (from options or the default factory) and never cleared, so the fallback arm is unreachable. |
+
+The remaining one-armed history branches (393, 530, 544, 558, 563, 593, 597, 618, 703, 1093) are
+ordinary backlog, not unreachable guards.
+
 ##### Residual arms in the third store-hooks child
 
 Found by the eight rows of `workorder-coverage-store-hooks-3` (2026-12-11). The 82 statements that
