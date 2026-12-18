@@ -421,6 +421,25 @@ a foreground transfer lease that flushes rather than releases OPFS handles, reje
 OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
 and rejected handlers.
 
+##### Residual arms in row M6 F1 (2026-12-18)
+
+Found by row M6 F1 of `workorder-coverage-repo-sweep-3` (`src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts`).
+The row's wording did not match the file: `src/features/ocr-parser/ocrTextPipeline.ts` has no page
+cap and never reads `OcrWordToken.confidence`, and an empty text layer reaches no dark line. The
+suite covers the real dark arms instead. Measured with `npx vitest run
+src/features/ocr-parser/__tests__ --coverage
+--coverage.include=src/features/ocr-parser/ocrTextPipeline.ts`: before, the folder held no test
+file, so the focused command read 0.00 (0/82), 0.00 (0/51), 0.00 (0/22), 0.00 (0/72) (the existing
+`src/app/__tests__/utilsFeaturesAppResiduals.test.tsx` alone read 90.24 (74/82), 64.71 (33/51),
+100.00 (22/22), 95.83 (69/72) under the same include); after (1 file, 6 tests) statements 98.78
+(81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72). One statement and
+two branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
+| `src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
