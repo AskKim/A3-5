@@ -744,6 +744,31 @@ to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77). One statement stays dar
 | --- | --- | --- |
 | `src/storage/sqliteRowWriters.ts` | 104, the `catch` in private `queryExistingImageColumnValue` | Its only callers pass the fixed `feed_batches` and `ledger_entries` table names and their image columns, all present in `sqliteSchema.ts`; the try only throws when the schema is missing or the database rejects the SELECT, so an honest database with the real schema never takes it. |
 
+##### Residual arms in backlog PrintPreviewModal (2026-12-18)
+
+Found by the backlog sweep of `src/components/PrintPreviewModal.tsx`
+(`src/components/__tests__/printPreviewCoverage.render.test.tsx`, 24 tests, module never mocked,
+switches at the outer edges). Measured over the six existing print-preview suites (6 files, 103
+tests before) and the same command plus the new suite (7 files, 126 tests after), with
+`--coverage.include=src/components/PrintPreviewModal.tsx`: statements 93.24 (400/429) to 97.66
+(419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54),
+lines 94.86 to 98.53. The remaining dark statements, branch arms and one function are:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/PrintPreviewModal.tsx` | 122, the `if (settled) return` in the guard timer callback | Both attempt settlement handlers call `clearTimeout(timer)` before settling, so the timer callback never runs with `settled` true. |
+| `src/components/PrintPreviewModal.tsx` | 295, 299, 302, 313, 317, 320, 324, the false arms of the sizer, iframe, viewport and zoom-label ref checks | Those refs are attached to elements rendered on every render; the effect and gesture callbacks that read them only run while mounted, so no false arm can fire. |
+| `src/components/PrintPreviewModal.tsx` | 345 plus 346-348, the `if (!viewport)` guard and body in `applyZoomCentered`, and 359, the `sizerRect ?? null` arm | The gesture listeners are attached to the mounted viewport and removed on unmount; every call comes from those listeners or the toolbar while mounted, so the viewport and sizer refs are always set. |
+| `src/components/PrintPreviewModal.tsx` | 410, 416, 522, 531, the missing-viewport and missing-documentElement guards | The viewport ref is set during render before effects, `measurePreviewWidth` and `handleIframeLoad` run only while mounted, and an HTML document always has `documentElement`. |
+| `src/components/PrintPreviewModal.tsx` | 587, the `if (!onDownloadPdf) return` in `handleDownloadPdf` | `PreviewToolbar` renders the Save PDF button only when `onDownloadPdf` is truthy, so no UI click reaches the guard. |
+| `src/components/PrintPreviewModal.tsx` | 691 and 692-693, the `printSafetyTimerRef` clear at the start of `handlePrint` | Every path that sets the safety timer also sets `cleanupPrintStageRef`, and the next `handlePrint` first calls `cleanup()`, which clears the safety timer and nulls the ref before this check. |
+| `src/components/PrintPreviewModal.tsx` | 705, the `sourceDoc.styleSheets || []` fallback arm | `Document.styleSheets` always returns a `StyleSheetList`, never null or undefined. |
+| `src/components/PrintPreviewModal.tsx` | 708, the false arm of `if (rules)` in the stylesheet loop | A same-origin `CSSStyleSheet` exposes a truthy `CSSRuleList` for `cssRules`; a cross-origin sheet throws on access and the surrounding `catch` handles it, so `rules` is never null here. |
+| `src/components/PrintPreviewModal.tsx` | 750 and its anonymous callback, the `node.remove()` pass over forbidden tags | `stageEl.innerHTML` is always set from `sanitizePrintStageHtml`, and that sanitizer strips every tag the selector names (`script`, `iframe`, `object`, `embed`, `applet`, `base`, `meta`) before the query, so the list is always empty. |
+| `src/components/PrintPreviewModal.tsx` | 838, the false arm of `cleanupPrintStageRef.current === cleanup` | `handlePrint` clears the previous cleanup through the ref before replacing it, and `cleanup` clears the ref when equal; no cleanup runs while the ref holds a different cleanup. |
+| `src/components/PrintPreviewModal.tsx` | 864, the false arm of `if (printFitSheetWidth !== null)` | `printFitScale` is set below 1 only in the same block that sets `printFitSheetWidth`, so a scaled fit always has a sheet width. |
+| `src/components/PrintPreviewModal.tsx` | 931, the false arm of `if (!printEventFired)` inside the print fallback timer | `beforeprint` clears the fallback timer in `onBeforePrint`, so if the timer callback runs `printEventFired` is still false. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

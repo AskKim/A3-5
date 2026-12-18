@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:12 CST — chats (chat: backlog PrintPreviewModal)
+
+- Did: Swept the coverage backlog file src/components/PrintPreviewModal.tsx with new src/components/__tests__/printPreviewCoverage.render.test.tsx (24 tests, tests only, no source change, module never mocked): statements 93.24 (400/429) to 97.66 (419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54), lines 94.86 to 98.53; remaining timer, ref-absence, hidden-callback and stylesheet guard arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Backlog outside workorder-coverage-repo-sweep-3 (no workorder row or claim touched); added docs/agent/state/coverage-backlog-print-preview-modal-2026-12-18.md and both docs README rows.
+- Do not repeat: Branch freebuff/print-preview-coverage lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog PrintPreviewModal
+
 ### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
 
 - Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
