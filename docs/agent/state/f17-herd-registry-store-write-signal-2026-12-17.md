@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 - **Chat and plan.** Row F17 of `workorder-test-signals-and-fixtures` by chat `cc77667` on branch
   `freebuff/c77667a905c6825311be4cb5`, cut from fresh `origin/main` `9504fef8c` and merged with
-  `origin/main` `62160b1ad` before landing.
+  `origin/main` `c71eb2497` before landing.
 - **What F17 really is.** The row said "waits on text where a herd action writes; wait on the herd
   rows the store holds." That store-row premise is wrong for this file. `HerdScreen` reads its rows
   from the `snapshot` prop (and `activeData`), and the test passes a stateless no-op store stub
@@ -34,9 +34,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Proof.** Temporarily removing those store write calls from `HerdScreen.tsx`,
   `HerdBulkActionBar.tsx` and `AnimalProfileView.tsx` failed 13 tests with assertion errors at the
   write waits (`expected 0 to be greater than 0` or `expected "vi.fn()" to be called 1 times, but got
-  0 times`), including all 9 changed tests, and not at a timeout; the other 31 passed. Restored, the
-  focused file passed 44 of 44 in 3.69 s with the default 1 s `waitFor` timeout and none raised (test
-  commit `a1fa52f0c`).
+  0 times`), including all 9 changed tests, and not at a timeout; the other 35 passed. Restored, the
+  focused file passed 48 of 48 in 3.4 s with the default 1 s `waitFor` timeout and none raised (test
+  commit `a1fa52f0c`; re-run after merging `origin/main` `c71eb2497`, which added four breed-filter
+  and weight-unit tests to the file).
 - **Files touched.** `src/components/__tests__/herdRegistry.render.test.tsx` (test commit
   `a1fa52f0c`), `docs/plans/workorder-test-signals-and-fixtures.yaml` (row F17 marked `[DONE]` and
   rewritten to the real signal), this state page, `docs/README.md`, `docs/agent/README.md`,
@@ -49,7 +50,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 2 — FOR AI / DEVELOPERS
 
 **Base and branch.** `freebuff/c77667a905c6825311be4cb5` from fresh `origin/main` `9504fef8c`, test
-commit `a1fa52f0c`, merged with `origin/main` `62160b1ad` before landing.
+commit `a1fa52f0c`, merged with `origin/main` `c71eb2497` before landing.
 
 **Signal used.** `waitForWrite<T>(spy, callIndex)` waits with `waitFor` for the spy to record its
 call, checks the recorded result is a promise, awaits it inside `act`, and returns the settled value.
@@ -66,6 +67,6 @@ record score`, `records a palpation`, `disables the show-leg button`) already wa
 the `onDeleteCareLog` call; the lazy-dialog tests that run no herd write keep their existing 5 s
 lazy-import timeouts. The cancel, filter, sort, page and read-only tests drive no write.
 
-**Checks.** Focused file 44/44 passed; red-first proof recorded above; `npx tsc --noEmit`,
+**Checks.** Focused file 48/48 passed; red-first proof recorded above; `npx tsc --noEmit`,
 `npm run verify:gates`, `npm run verify:landing-tree`, `npm run audit:docs -- --check`,
 `npm run verify:agent-doc-links` and `npm run verify:wire-index` PASS.
