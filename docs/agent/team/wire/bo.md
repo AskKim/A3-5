@@ -18,6 +18,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:13 CST — bo (chat: chat 0afdf8025d26f1fdb956c6fc)
+
+- Did: M4 C2 of workorder-coverage-repo-sweep-3 done with no source change: extended lostAndFoundPage.render.test.tsx (6 added, 19 total) and added lostAndFoundPageRepoLog.render.test.tsx (3 tests) with a mocked adminSeenLog.json?raw edge fixture; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/LostAndFoundPage.tsx: statements 95.28 (101/106) to 98.11 (104/106), branches 87.14 (61/70) to 97.14 (68/70), functions 92.11 (35/38) to 94.74 (36/38), lines 96.81 (91/94) to 97.87 (92/94); remaining dark 228/275 statements, 227/240 functions and 143/259 arms recorded in COVERAGE.md; row marked [DONE] with state page m4-c2-lost-and-found-page-2026-12-18.md and README rows
+- Ref: M4 C2 works; claim released after landing through the Merge Train
+- Do not repeat: Nothing from Kim
+- Chat: chat 0afdf8025d26f1fdb956c6fc
+
 ### 2026-12-18 02:20 CST — bo
 
 - Did: M3 H5 of workorder-coverage-repo-sweep-3 on branch freebuff/b099ec94230427a8a1395e30 from fresh origin/main 6a1b61fef: extended src/hooks/__tests__/speciesDataActions.test.ts with 2 tests (31 total) for a sample-data purge that removes Rabbit's rows and skips an edited Goat sample animal at the loop's continue, and for Getting Started's sample finish with feed switched on via setSandboxModuleOverride('feed','active'); no source change, no mock of useSpeciesDataActions.ts; measured statements 97.90 (327/334) to 98.80 (330/334), branches 79.26 (107/135) to 81.48 (110/135), functions 97.59 (81/83) to 100.00 (83/83); COVERAGE.md keeps lines 216-217 and 528-529 as unreachable and deletes the old row for the now-reachable continue
