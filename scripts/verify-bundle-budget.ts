@@ -125,13 +125,23 @@ export function budgetFailureLine(label: string, stderr: string): string {
   return `${label}: ${withFile}`;
 }
 
-/** True when `dist/hidden-omitted.json` confirms a release (keeper, base `/`) build is already on disk. */
+/**
+ * True only for the manifest a keeper (`base /`, no preview identity) release build writes. The dev
+ * preview is also `auditBuild: false`, so checking that alone would reuse its Admin-carrying 114-chunk
+ * tree as the keeper tree and fail the 112-chunk keeper ceiling with the preview's count.
+ */
+export function isReusableKeeperManifest(manifest: unknown): boolean {
+  if (manifest === null || typeof manifest !== 'object') return false;
+  const parsed = manifest as { auditBuild?: boolean; devPreview?: boolean };
+  return parsed.auditBuild === false && parsed.devPreview === false;
+}
+
+/** True when `dist/hidden-omitted.json` confirms a keeper release build is already on disk. */
 function hasReusableKeeperDist(): boolean {
   const marker = path.join(ROOT, 'dist', 'hidden-omitted.json');
   if (!fs.existsSync(marker)) return false;
   try {
-    const parsed = JSON.parse(fs.readFileSync(marker, 'utf8')) as { auditBuild?: boolean };
-    return parsed.auditBuild === false;
+    return isReusableKeeperManifest(JSON.parse(fs.readFileSync(marker, 'utf8')));
   } catch {
     // A malformed or unreadable marker means we cannot trust the existing dist/, so fall back to rebuilding.
     return false;

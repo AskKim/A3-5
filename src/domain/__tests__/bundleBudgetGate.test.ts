@@ -9,7 +9,11 @@
  * named ceiling must say so instead of reporting an empty success.
  */
 import { describe, expect, it } from 'vitest';
-import { previewBase, summariseBudgetFailure } from '../../../scripts/verify-bundle-budget.ts';
+import {
+  isReusableKeeperManifest,
+  previewBase,
+  summariseBudgetFailure,
+} from '../../../scripts/verify-bundle-budget.ts';
 
 describe('bundle budget gate', () => {
   it('turns the first measured overage into one line naming the ceiling, the value and the file', () => {
@@ -33,6 +37,16 @@ describe('bundle budget gate', () => {
     expect(summariseBudgetFailure('[verify:chunks] PASS — nothing here')).toBe(
       'the bundle budget check failed without naming a ceiling'
     );
+  });
+
+  it('reuses only a keeper release dist, never the dev preview or an audit build', () => {
+    expect(isReusableKeeperManifest({ auditBuild: false, devPreview: false })).toBe(true);
+    // The dev preview also says auditBuild: false but carries Admin and its 114 chunks.
+    expect(isReusableKeeperManifest({ auditBuild: false, devPreview: true })).toBe(false);
+    expect(isReusableKeeperManifest({ auditBuild: true, devPreview: false })).toBe(false);
+    // A manifest written before devPreview was recorded cannot prove it is keeper.
+    expect(isReusableKeeperManifest({ auditBuild: false })).toBe(false);
+    expect(isReusableKeeperManifest(null)).toBe(false);
   });
 
   it('builds the base the deploy publishes at, from the repository name', () => {
