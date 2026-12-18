@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 16:51 CST — chats (chat: freebuff/4dff84c7975d06dfeff0bebe)
+
+- Did: Shape 21 look job at 390 × 844 on keeper build assets/index-FBTcXqBv.js (629ddbf3): measured Home, Herd, Pedigree, Tasks and Settings all sections open in headless Chromium with touch emulation and wrote docs/agent/state/tap-and-contrast-phone-2026-12-18.md with README rows; 68 enabled controls under 44 px (Home 2, Herd 12, Pedigree 5, Tasks 13, Settings 36) and 1 contrast failure (selected Pedigree card Doe label #c88265 on #293c2e at 3.83:1); 0 placeholder or icon failures; no app code changed.
+- Ref: State page docs/agent/state/tap-and-contrast-phone-2026-12-18.md on main; lands through a queue branch and Merge Train.
+- Do not repeat: No gate, ceiling, budget, prompt or source change; Kim need not recheck the measurement here, and the next job is the fix for the 68 tap targets and the selected-card Doe pair.
+- Chat: freebuff/4dff84c7975d06dfeff0bebe
+
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
