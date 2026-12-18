@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 18:40 CST — chats (chat: backup-now-rescue)
+
+- Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing full-backup builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; merged the landed DURABLE-BACKUP-NOW-1 work with the hardened helper that hydrates, merges cold-store bundles, blocks empty export over a non-empty herd and records the export; red-first test failed 2 then passed; stale two-build 390x844 offline walk 31/31 checks saving two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling raised by measured +4 KiB (4935 to 4939), boot ceilings unchanged (1213 keeper / 1216 dev); focused 7 files / 55 tests pass and broader backup/export 45 files / 452 tests pass.
+- Ref: State page docs/agent/state/durable-backup-now-1-2026-12-18.md; plan D1 docs/plans/workorder-durable-backup-now-1.yaml and REMAINING_WORK; ruling in V3_TAG and both build blocks; Housekeeping complete; resubmitted through the Merge Train as one commit on fresh origin/main e41316a4c after the earlier merge commit was quarantined by verify:merge-integrity for replacing a README line the parallel landing added.
+- Do not repeat: Import and restore wait after the tag; Kim's future installer-builds page link for the rescue entry and backup is recorded, not built; no live repo, gate or master prompt changed; overlapped DURABLE-BACKUP-NOW-1 landed by chat freebuff/ada4e3bb5244d37fddb221a5.
+- Chat: backup-now-rescue
+
 ### 2026-12-17 18:13 CST — chats (chat: freebuff/ada4e3bb5244d37fddb221a5)
 
 - Did: DURABLE-BACKUP-NOW-1: added Back Up Now to the already-precached Admin rescue screen; one press saves a full workspace backup from local data with no network; red-first test 2/2; stale two-build offline walk at 390x844 18/18 from Herd and Settings saving 293-animal files; boot ceilings unchanged, precache ceilings unchanged with Kim's ruling in both build blocks

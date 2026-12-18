@@ -26,10 +26,8 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
-import { formatTimestampedBackupSlug, generateWorkspaceBackupJsonChunks } from '../domain/syncAndExports';
-import { downloadTextChunks } from '../utils/webFileActions';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -44,6 +42,8 @@ import { RunPage } from './RunPage';
 import { MarkdownLite } from './MarkdownLite';
 import { DialogShell } from './DialogShell';
 import type { WorkspaceSnapshot } from './routes/types';
+import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
+import { saveBackupNowAction } from '../app/backupNowAction';
 // Imported, not lazily split: Lost & Found is a page inside Admin, and Admin is one chunk that a
 // release build drops whole. A lazy page here would buy a separate chunk, a route-shaped edge and a
 // boot-closure entry for a page nobody but the owner opens.
@@ -60,8 +60,9 @@ interface AdminScreenProps {
   onOpenWorkflows: () => void;
   /** The live workspace, so a Lost & Found demo draws real counts. Absent only in a bare test. */
   snapshot?: WorkspaceSnapshot;
-  /** The store handle the Storage Stress page writes through. Absent only in a bare test. */
-  store?: StorageStressStorePort;
+  /** The store handle the Storage Stress page and Back Up Now write through. Absent only in a bare test. */
+  store?: StorageStressStorePort &
+    Partial<Pick<WorkspaceStore, 'hydrateSnapshotForExport' | 'recordBackupExport'>>;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
 }
@@ -129,34 +130,38 @@ export function AdminScreen({
   const [showRunPage, setShowRunPage] = useState(false);
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
-  const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [backupFeedback, setBackupFeedback] = useState<string | null>(null);
   const [backupError, setBackupError] = useState<string | null>(null);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
 
-  // DURABLE-BACKUP-NOW-1 / Kim's 2026-12-17 ruling: one press writes a full workspace backup to a
-  // local file using only local data, so a rescue does not need the hub or a network.
-  const handleBackUpNow = async () => {
-    if (!snapshot || backupBusy) return;
+  const handleBackupNow = async () => {
+    if (backupBusy) return;
     setBackupBusy(true);
-    setBackupStatus(null);
     setBackupError(null);
+    setBackupFeedback(null);
     try {
-      const stampSlug = formatTimestampedBackupSlug();
-      const filename = `pedigree-full-backup-${stampSlug}.json`;
-      await downloadTextChunks(
-        filename,
-        generateWorkspaceBackupJsonChunks(snapshot),
-        'application/json'
+      if (!snapshot) {
+        throw new Error(
+          'The workspace is not ready to back up yet. Wait for the app to finish opening, then try again.'
+        );
+      }
+      const result = await saveBackupNowAction({
+        liveSnapshot: snapshot,
+        hydrateSnapshotForExport: store?.hydrateSnapshotForExport
+          ? () => store.hydrateSnapshotForExport!(snapshot)
+          : undefined,
+      });
+      await store?.recordBackupExport?.('json', result.filename);
+      const coldWarning =
+        result.unreadableColdCount > 0
+          ? `; ${result.unreadableColdCount} cold-store bundle${result.unreadableColdCount === 1 ? '' : 's'} could not be read`
+          : '';
+      setBackupFeedback(
+        `Saved ${result.filename} (${result.animals} animal${result.animals === 1 ? '' : 's'}, ${result.photos} embedded photo${result.photos === 1 ? '' : 's'}${coldWarning}).`
       );
-      const count = snapshot.animals.length;
-      setBackupStatus(
-        `Saved ${filename} to this device (${count} animal${count === 1 ? '' : 's'}).`
-      );
-    } catch (err) {
-      // The rescue card shows this error to the keeper, so the catch is not silent.
-      setBackupError(
-        err instanceof Error ? err.message : 'Could not save the backup file.'
-      );
+    } catch (err: unknown) {
+      // The rescue card shows this failure in its alert line; no backup file was written.
+      setBackupError(err instanceof Error ? err.message : 'Could not save a workspace backup.');
     } finally {
       setBackupBusy(false);
     }
@@ -229,58 +234,54 @@ export function AdminScreen({
         </button>
       </header>
 
-      <section
-        className={`${CARD_CLASS} space-y-3`}
-        aria-labelledby="admin-rescue-backup-title"
-      >
-        <div className="flex items-start gap-2.5">
-          <Download className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+      {/*
+        Back Up Now: the one durable rescue action before the V3 tag (Bea's ruling, 2026-12-17
+        18:04, on Kim's tag bar line). It sits in the always-cached Admin rescue screen and calls
+        the existing full-backup builder through the local file save, with no network.
+      */}
+      <section className={CARD_CLASS} aria-labelledby="admin-backup-now-title">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <h2
-              id="admin-rescue-backup-title"
-              className="font-display text-sm font-bold text-[var(--workspace-ink)]"
-            >
-              Rescue backup
-            </h2>
-            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
-              Saves a full workspace backup file to this device from local data. It works offline
-              and uses no network.
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleBackUpNow()}
-            disabled={!snapshot || backupBusy}
-            aria-busy={backupBusy}
-            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
-          >
-            <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{backupBusy ? 'Saving backup...' : 'Back Up Now'}</span>
-          </button>
-          {backupStatus && (
-            <span
-              role="status"
-              aria-live="polite"
-              className="text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
-            >
-              <CheckCircle2
-                className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]"
+            <div className="flex items-center gap-2">
+              <Download
+                className="h-4 w-4 shrink-0 text-[var(--workspace-sage)]"
                 aria-hidden="true"
               />
-              {backupStatus}
-            </span>
-          )}
-        </div>
-        {backupError && (
-          <div
-            role="alert"
-            className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-xs leading-relaxed text-[var(--workspace-ink)]"
-          >
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0 inline mr-1" aria-hidden="true" />
-            {backupError}
+              <h2
+                id="admin-backup-now-title"
+                className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+              >
+                Back Up Now
+              </h2>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              One press saves a full workspace backup file from the data already on this device,
+              using the local file save. It works offline and never uses the network.
+            </p>
           </div>
+          <button
+            type="button"
+            onClick={() => void handleBackupNow()}
+            disabled={backupBusy}
+            aria-busy={backupBusy}
+            className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+          >
+            <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{backupBusy ? 'Backing Up…' : 'Back Up Now'}</span>
+          </button>
+        </div>
+        {backupFeedback && (
+          <p
+            role="status"
+            className="mt-3 text-xs leading-relaxed text-[var(--workspace-ink)]"
+          >
+            {backupFeedback}
+          </p>
+        )}
+        {backupError && (
+          <p role="alert" className="mt-3 text-xs leading-relaxed text-[var(--workspace-danger)]">
+            {backupError}
+          </p>
         )}
       </section>
 
