@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:21 CST — chats (chat: docs-only-ci-skip)
+
+- Did: Added docs-only path filtering: ci.yml changes job skips Test, Typecheck & Build and Build & Size Checks on docs-only diffs while both names still report skipped, and merge-train skips dev Pages dispatch on docs-only drains; measured docs-only push 961d00f22 (CI 50367879881, 16 s jobs, no deploy) and code push 0cbbf3d40 (CI 50366931247 attempt 2, 7m36s, full pipeline).
+- Ref: State page docs/agent/state/docs-only-ci-skip-2026-12-18.md; code commit 10aac766c merged as 0cbbf3d40; required Test, Typecheck & Build on Pedigree Main unchanged; branch protection, live deploy, prompts, budgets and test thresholds untouched.
+- Do not repeat: Kim decides whether the existing fail-closed deploy losing to a cancelled pending CI run on rapid landings should stay or get its own job; nothing else waits.
+- Chat: docs-only-ci-skip
+
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
