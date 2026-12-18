@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:28 CST — chats (chat: backlog healthReference)
+
+- Did: Closed backlog file src/domain/healthReference.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/healthReferenceBacklog.test.ts (13 tests, tests only, no source change, module never mocked): odd domain and URL inputs, custom restricted and preferred source lists, blank species and option objects, sparse meta, empty PDF names, PDF path ties and invalid or missing reminder dates; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/healthReference.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2392 after), statements 93.40 (255/273) to 98.90 (270/273), branches 85.05 (239/281) to 97.86 (275/281), functions 97.91 (47/48) to 100.00 (48/48), lines 97.51 (235/241) to 100.00 (241/241); three unreachable statements (509, 679, 814) and six branch arms (444, 509, 679, 800, 814, 1061) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-healthreference-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog healthReference
+
 ### 2026-12-18 10:04 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
 
 - Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.

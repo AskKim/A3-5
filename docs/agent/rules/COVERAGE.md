@@ -847,6 +847,25 @@ so the old residual row for lines 382-384 is removed. Seven branch arms stay dar
 | `src/components/herd/HerdOverlays.tsx` | 337, the `[]` fallback arm of `store.coldStoreBundles ?? []` | `coldStoreBundles` is a required store key initialized to `[]` by `useWorkspaceStore`, so it is always an array. |
 | `src/components/herd/HerdOverlays.tsx` | 343, 348, 353, the false arms of the `if (store.restoreColdStoreBundle)`, `if (store.downloadColdStoreBundle)` and `if (store.deleteColdStoreBundle)` guards | All three are required store keys and always functions from `useSyncActions`; the only production caller passes that complete store, so no honest path makes any of them falsy. |
 
+##### Residual arms in backlog healthReference (2026-12-18)
+
+Found by the backlog sweep of `src/domain/healthReference.ts`
+(`src/domain/__tests__/healthReferenceBacklog.test.ts`, 13 tests, module under test never mocked).
+Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/healthReference.ts --coverage.reportOnFailure=true`
+(249 files, 2,379 tests before; 250 files, 2,392 tests after): statements 93.40 (255/273) to 98.90
+(270/273), branches 85.05 (239/281) to 97.86 (275/281), functions 97.91 (47/48) to 100.00 (48/48),
+lines 97.51 (235/241) to 100.00 (241/241). Three statements and six branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/healthReference.ts` | 444, the right arm of `clean.split(/[/?#]/)[0] ?? ''` in `normalizeRestrictedDomain` | `String.prototype.split` always returns at least one element, and element 0 is a string (possibly empty); it is never null or undefined, so the `?? ''` fallback cannot run. |
+| `src/domain/healthReference.ts` | 509, the `continue` statement and its true arm in `normalizeRestrictedWikiSources` | A built-in id cannot be reached as `existing?.builtIn`: a `rawId` equal to a built-in id is rejected by `!merged.has(rawId)`, and a generated id uses the `restricted-custom-` prefix while the built-in ids do not, so an existing built-in entry never collides with the map key. |
+| `src/domain/healthReference.ts` | 679, the `continue` statement and its true arm in `normalizePreferredWikiSources` | Same invariant as line 509: built-in ids are not `preferred-custom-*`; a `rawId` equal to a built-in id is rejected by `!merged.has(rawId)`, and a generated id carries the `preferred-custom-` prefix, so `existing?.builtIn` is never true. |
+| `src/domain/healthReference.ts` | 800, the right arm of `normalizeBcp47LanguageTag(entry.language) \|\| APP_LOCALE` in `HEALTH_WIKI_REFERENCES` | Every entry in `RAW_HEALTH_WIKI_REFERENCES` has language `'en-US'`, which normalizes to the truthy `'en-US'`; the constant is built once at import, so no caller can supply another language. |
+| `src/domain/healthReference.ts` | 814, the `return false` statement and its true arm in `doesReferenceMatchSpecies` | The only caller (`getHealthWikiLinksForSpecies`) buckets every reference whose `speciesTags` includes exact `'General'` before calling this helper; every remaining curated tag is nonempty and is not lowercase `'general'`, so neither guard arm can fire. |
+| `src/domain/healthReference.ts` | 1061, the `? nowMs` arm of `Number.isNaN(configuredMs) ? nowMs : configuredMs` in `evaluateVetDocsBackupReminder` | That line runs only inside `if (setupAgeDays < INITIAL_UNVERIFIED_GRACE_DAYS)`. When `configuredMs` is `NaN`, `setupAgeDays` is set to `INITIAL_UNVERIFIED_GRACE_DAYS`, so the condition is false and the true arm cannot run. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
