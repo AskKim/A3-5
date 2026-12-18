@@ -50,10 +50,15 @@ a backup fully durable. In her words: "if I can't run a backup then we don't del
 promise." *Kim's word.*
 
 Admin and Developer durability landed under `ADMIN-DEV-BULLETPROOF-1`, which precached their rescue
-chunks. The one durable backup action before the tag is **Back Up Now**, landed under
-`DURABLE-BACKUP-NOW-1` on 2026-12-18: one press on the Admin rescue screen writes a full workspace
-backup file from local data with no network, reachable offline from Herd and Settings after a failed
-refresh. Import/restore stays after the tag by Bea's ruling.
+chunks. Bea ruled at 2026-12-17 18:04 CST, on Kim's tag bar line, that the one durable action before
+the V3 tag is **Back Up Now**, landed under `DURABLE-BACKUP-NOW-1` / `BACKUP-NOW-1` on 2026-12-18:
+one press on the Admin rescue screen writes a full workspace backup file from local data with no
+network, through the existing full-backup builder and local save, reachable offline from Herd and
+Settings after a failed refresh. It adds no new backup format. Import/restore waits after the tag.
+The boot ceilings stay unchanged (1,213 KiB keeper, 1,216 KiB dev); only the dev-preview precache
+ceiling rose, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling recorded in both build
+blocks. Kim's note that the future Admin installer-builds page may link the rescue entry and the
+backup is recorded, not built in this job.
 
 ### The device bar: not perfect on every device
 
@@ -132,6 +137,15 @@ A run works from this page and stops where it says unconfirmed.
   calendar. Anything else is outside the tag, including the importers and the exporters. Her own files
   are not part of it: they are Evans files, and the Evans work is after V3 (Kim, 2026-12-14 14:44). No
   run waits on them.
+- **The one durable action before the tag is Back Up Now.** Bea's ruling at 2026-12-17 18:04 CST, on
+  Kim's tag bar line, puts one local-only full-workspace backup button in the Admin rescue screen
+  (`src/components/AdminScreen.tsx`, using `src/app/backupNowAction.ts`), reachable offline from
+  Herd and Settings through the always-cached rescue area. It hydrates the snapshot, merges the
+  OPFS cold-store bundles when readable, blocks an empty export over a non-empty live herd, records
+  the export and calls the existing full-backup builder with no new format and no network. Import
+  and restore wait for after the tag. The durable plan row is D1 of
+  `docs/plans/workorder-durable-backup-now-1.yaml` (D2 waits after the tag); Kim's note about a
+  future installer-builds page linking the rescue entry and backup is recorded, not built.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no
