@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 The keeper walk of 2026-12-14 (finding 2,
-[`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`](../findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md))
+`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md` — retired 2026-12-18; see docs/agent/state/fix-wizard-2026-12-14.md, docs/agent/state/fix-first-animal-door-2026-12-15.md and docs/agent/state/fix-finding-5-first-screens-2026-12-15.md)
 found that choosing **Add your first animal** during setup ended on an empty herd screen with a second
 button, so the keeper pressed Register twice before they could type anything.
 

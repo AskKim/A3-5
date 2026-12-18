@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Findings page: [`docs/agent/findings/HOME_BANNER_CALM_1_2026-12-18.md`](../findings/HOME_BANNER_CALM_1_2026-12-18.md).
+Findings page: `HOME_BANNER_CALM_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/home-banner-calm-1-2026-12-18.md.
 
 On a later Home load the screen stacked four large panels: the red backup banner, two green sample
 notices and an expanded scoring/tier card on desktop. Home now shows one compact `Home notices`

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Findings page: [`docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md`](../findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md).
+Findings page: `STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md.
 
 Kim's Edge run reported 27,231 rows in 10 completed batches and the Clear card said 39,919 rows now
 marked. The refused 11th batch had already written its profile, 11,543 animals and 1,154 breedings

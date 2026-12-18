@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-16
 **Branch:** `job-10-delete-restore-counts`
 **Base:** fresh `origin/main` at `25648a09c6fec32d8eb6d5bb5a77f48e6e4c5a8e`, fetched 2026-12-16
-**Findings page:** [`../findings/JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md`](../findings/JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md)
+**Findings page:** `JOB_10_DELETE_RESTORE_COUNTS_2026-12-16.md` — retired 2026-12-18; carried by docs/agent/state/job-10-delete-restore-counts-2026-12-16.md and owner register rows decision-herd-bulk-delete-honesty and decision-herd-archive-restore-controls
 **Screenshots:** [`./job-10-delete-restore-counts-2026-12-16/`](./job-10-delete-restore-counts-2026-12-16/)
 
 ## PART 1 — FOR HUMANS

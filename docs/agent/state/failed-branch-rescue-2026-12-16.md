@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `origin/main` `a89c85ef7a`. No plan file and no claim.
 - **What is done.** Fresh explicit fetch listed 74 `failed-*` branches: 3 fully merged into main,
   7 patch-equivalent only, 64 with a unique patch. Every unique-work branch has a verdict in
-  [`../findings/FAILED_BRANCH_RESCUE_2026-12-16.md`](../findings/FAILED_BRANCH_RESCUE_2026-12-16.md):
+  `FAILED_BRANCH_RESCUE_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/failed-branch-rescue-2026-12-16.md:
   **52 on main, 2 newly landed, 7 obsolete, 3 needs a call**.
 - **Rescued.** The two named branches: `failed-1797174786868-2df7169` (hands-off list gate) and
   `failed-1797425408934-022acf1` (lesson 8 recovery-keys decision row), both in commit `7eb517ed3c`.
@@ -54,7 +54,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Verdicts.** 74 `failed-*`: 3 ancestors of `origin/main`, 7 merge-only patch-equivalent, 64
 unique-patch. Of the 64: 52 on main by named main commits, 2 newly landed (`7eb517ed3c`), 7
 obsolete, 3 needs a call. Full one-line-per-branch table:
-[`../findings/FAILED_BRANCH_RESCUE_2026-12-16.md`](../findings/FAILED_BRANCH_RESCUE_2026-12-16.md).
+`FAILED_BRANCH_RESCUE_2026-12-16.md` — retired 2026-12-18; see docs/agent/state/failed-branch-rescue-2026-12-16.md.
 
 **No app code changed on this branch.** MESSY-5 (`8d7e279a4`) and its live-preview proof
 (`029b00adab`) landed on main while this job ran, and the delete-restore finding (`eec61ea01`) landed

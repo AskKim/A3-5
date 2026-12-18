@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 45 ("The network drop") walked the main keeper paths with Manual App Offline Mode on and recorded every request that still went out. The full record is in [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+Idle job 45 ("The network drop") walked the main keeper paths with Manual App Offline Mode on and recorded every request that still went out. The full record is in `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 
 ### Build and environment
 
@@ -60,7 +60,7 @@ All other browser-log requests while the switch was on were answered by the serv
 
 - Capture method: browser request/response listeners in the cloud browser plus python `http.server` access log `/tmp/job45-server.log` (removed after the walk).
 - Build log `/tmp/job45-build.log`; server start command `python3 -m http.server 3004 --bind 0.0.0.0 --directory /tmp/job45-serve` (removed after the walk).
-- Findings page: [`docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md`](../findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md).
+- Findings page: `OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md` — retired 2026-12-18; fixed in `e062ac391` and `db9aaacf7`; see docs/agent/state/offline-switch-network-log-2026-12-17.md.
 
 ### Limits
 

@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:05 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement landing on fresh origin/main f54f1cbd9: confirmed 160 RETIRE/CARRIED findings files from Casey's sweep and the three second-pass pages, deleted 151, left 9 in place as humanAttentionRegister evidence, removed 307 README rows, changed 98 inbound links to plain text naming the carrier, added docs/agent/state/findings-retirement-landed-2026-12-18.md; no source change, no screenshots touched, 7 REFERENCE files left for the separate move job.
+- Ref: Checks: audit:docs --check, verify:agent-doc-links, verify:gates, git diff --check. Landing through queue branch and Merge Train.
+- Do not repeat: Wait for the Merge Train merge; 9 skipped files wait on their owner-register rows and the 7 REFERENCE files wait on their separate move job.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 ### 2026-12-18 15:16 CST — chats (chat: freebuff/c63608c381c7956dc5be9118)
 
 - Did: Built WIN-SHELL-UPDATER-1: tauri-plugin-updater with embedded minisign public key, HTTPS endpoint and requireSignedVersion; bridge_update_check/busy/apply with unsigned/tampered refusal, post-download busy re-check and native dialog/print guards; main-window update script desktop-wrapper/src-tauri/src/desktop_update.js embedded in the init script (no new chunk or precache entry) with launch check, keeper-visible waiting line, and install gated on Web Lock pedigree_db_write_v1, open dialog, running import and shell print/native-dialog busy; AdminBuildStamp waiting text; UPDATER_RELEASE.md signing and real-Windows checklist; state page, tests, plan row and wire entry.

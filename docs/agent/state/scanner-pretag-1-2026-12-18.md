@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 Findings page:
-[`docs/agent/findings/SCANNER_PRETAG_1_2026-12-18.md`](../findings/SCANNER_PRETAG_1_2026-12-18.md).
+`SCANNER_PRETAG_1_2026-12-18.md` — retired 2026-12-18; see docs/agent/state/scanner-pretag-1-2026-12-18.md.
 
 All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and docs:
 

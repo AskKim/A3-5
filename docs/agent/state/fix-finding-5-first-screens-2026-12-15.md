@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 The keeper walk of 2026-12-14 (finding 5,
-[`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md`](../findings/KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md))
+`KEEPER_WALK_SETUP_AND_FIRST_ANIMAL_2026-12-14.md` — retired 2026-12-18; see docs/agent/state/fix-wizard-2026-12-14.md, docs/agent/state/fix-first-animal-door-2026-12-15.md and docs/agent/state/fix-finding-5-first-screens-2026-12-15.md)
 found that two of the three setup choices ended on a first screen whose next step was below the fold.
 A keeper who chose the sample herd saw only **Remove sample data**, and a keeper who chose Import saw a
 sentence and a selected tab, with the first import button 311 px below an 844 px screen.
