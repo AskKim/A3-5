@@ -873,20 +873,34 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     }
 
     if (platformBridge.getCapabilities().hasNativeBridge) {
-      void platformBridge
-        .printDocument({
-          title: docTitle,
-          orientation,
-          htmlContent,
-        })
-        .then((dispatched) => {
+      const printRequest = platformBridge.printDocument({
+        title: docTitle,
+        orientation,
+        htmlContent,
+      });
+      if (platformBridge.shellType === 'desktop-tauri') {
+        // The Tauri bridge prints from its own hidden window and its own copy of the HTML, so the
+        // main-window stage and style are done as soon as the print window call returns. Leaving
+        // them mounted hides the app's content and stacks a second page style in the main window.
+        const finishTauriPrint = (dispatched: boolean) => {
+          cleanup();
           if (!dispatched) {
-            cleanup();
             setPrintBlockedMessage(
               'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
             );
           }
-        });
+        };
+        void printRequest.then(finishTauriPrint, () => finishTauriPrint(false));
+        return;
+      }
+      void printRequest.then((dispatched) => {
+        if (!dispatched) {
+          cleanup();
+          setPrintBlockedMessage(
+            'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+          );
+        }
+      });
       // Keep #workspace-print-stage mounted while non-Android native PrintManager snapshots the WebView DOM.
       printSafetyTimerRef.current = window.setTimeout(cleanup, 120000);
       return;
