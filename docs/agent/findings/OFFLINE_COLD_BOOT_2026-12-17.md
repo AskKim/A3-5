@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 47 of `docs/agent/state/IDLE_WORK.md`: *Offline cold boot: one online load, airplane mode, force-close, reopen. Done when the app opens fully and a keeper can add an animal and print.*
+Idle job 47 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Offline cold boot: one online load, airplane mode, force-close, reopen. Done when the app opens fully and a keeper can add an animal and print.*
 
 **The short answer — the done condition is MET. The app opened fully on an offline cold boot with no error, a keeper added an animal offline, and the pedigree and birth-certificate previews opened and produced PDF downloads offline. No defect was found and no defect ID is needed.**
 

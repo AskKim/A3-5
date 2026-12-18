@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 44 of `docs/agent/state/IDLE_WORK.md`: *Offline switch during an app update. Done when both are observed and written.* Its own words: *With the switch on and a newer build deployed, the app must not update; off, it must update once.*
+Idle job 44 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Offline switch during an app update. Done when both are observed and written.* Its own words: *With the switch on and a newer build deployed, the app must not update; off, it must update once.*
 
 **The short answer — the done condition is NOT met on the reload path. With Manual Offline Mode on and a newer build B deployed, a page reload at `/settings/` updated the app from build A to build B, then the app showed its update banner and reloaded itself; the switch stayed on throughout (`localStorage["pedigree_manual_offline_v1"] = "true"`, header pill `Manual Offline — work saved here`). A second trigger did the same while the switch was still on: opening `Developer` after a newer deploy had removed the old route chunk gave a 404 and the stale-shell recovery reloaded the app to build C. With the switch off, a focus check updated the app from C to build D exactly once, and a manual reload and a later focus kept D with no loop.**
 

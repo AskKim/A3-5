@@ -488,7 +488,7 @@ no SUMMARY (`cal-no-summary`), and unclosed (`cal-unclosed`).
 
 - Fixtures: `npm run verify:fixtures` (PASS, 4 samples) before commit `004f0e505`.
 - This job touched only docs, fixtures and screenshots: this page, the `docs/README.md` row,
-  `docs/agent/state/IDLE_WORK.md` job 9 done line, one `bo` wire entry in
+  `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) job 9 done line, one `bo` wire entry in
   `docs/agent/team/wire/bo.md` with its generated `INDEX.md`, the fixture folder and the 28
   screenshots. No `src/` file, test, prompt, scorecard, deploy file, budget, ceiling, keep-off list
   or `AskKim/Pedigree` file was changed.

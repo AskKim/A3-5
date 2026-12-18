@@ -88,7 +88,7 @@ code and the calendar code. The source page was not edited; docs only. No code o
 ### Notes and what could not be verified
 
 - The page has no `**Last-Edited Timestamp:**` line; `npm run audit:docs -- --check` passes without
-  it, as on `docs/agent/rules/OFF_HOURS.md`. Not counted as a break.
+  it, as on `docs/agent/rules/OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`). Not counted as a break.
 - The talk times 21:57 to 22:44 are not recorded in the tree (the conversation is outside it); the
   `e1c5ee42e` write time of 22:57 CST is consistent with them. Statements read as design intent —
   the grouping boundaries, the steer example, the two file shapes, the emit contract, the deferred

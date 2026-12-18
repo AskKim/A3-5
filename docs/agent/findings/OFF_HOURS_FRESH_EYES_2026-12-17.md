@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/rules/OFF_HOURS.md`](../rules/OFF_HOURS.md) on fresh
+This is a read-only check of `docs/agent/rules/OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`) on fresh
 `origin/main` `4a65708fb` (`4a65708fbbb0b42e6b63ddb667b193277f290ea5`). All 37 lines (23 non-blank)
 were read. Every named command, repo and claim was checked against the tree, the connected GitHub
 tools and `AskKim/buffy`. The page names no Markdown links, paths, quotes, counts or commits. The

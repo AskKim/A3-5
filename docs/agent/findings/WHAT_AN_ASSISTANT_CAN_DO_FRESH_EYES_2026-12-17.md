@@ -11,7 +11,7 @@ This is a read-only check of [`docs/agent/rules/WHAT_AN_ASSISTANT_CAN_DO.md`](..
 on fresh `origin/main` `d02029ba6` (`d02029ba61b72bdc5a458f2a4c3d3aaa2fcf13b1`). All 43 lines (35
 non-blank) were read word for word. Every named path, command, link, quote, count and claim was checked
 against the tree and the pages it points to or overlaps: `LANDING.md`, `BROWSER_EVIDENCE.md`,
-`OFF_HOURS.md`, `docs/agent/platforms/`, `FREEBUFF.md`, `PLATFORM_RULES_FINDINGS.md`,
+`OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`), `docs/agent/platforms/`, `FREEBUFF.md`, `PLATFORM_RULES_FINDINGS.md`,
 `AGENT_READING_MAP.md`, the landing workflow and scripts, the Merge Train, and the connected GitHub
 and preview tools. The source page was not edited; docs only. No code or copy changed.
 

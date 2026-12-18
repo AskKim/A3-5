@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 20,
+  totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 19,
+  freePlans: 18,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 13,
+  notBlocked: 12,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 1,
+  finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -68,7 +68,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 8,
+    openSteps: 9,
     claimedBy: null,
     claimState: "free",
   },
@@ -150,15 +150,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-merge-train-speedup",
-    title: "Speed up multi-agent merge train landings by deferring all four per-branch Vite builds to once per drain (with one-by-one fallback), skipping build…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 7,
     claimedBy: null,
     claimState: "free",
   },

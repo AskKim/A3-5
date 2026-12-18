@@ -14,7 +14,7 @@ On fresh `origin/main` at `13d1efe64` (fetched 2026-12-16; the tree moved from `
 - **19** under `docs/archive/`
 - **6** under `docs/plans/`
 
-No page under `docs/agent/state/`, `docs/agent/rules/`, `docs/agent/findings/` or `docs/agent/reports/` is an orphan. `docs/agent/state/IDLE_WORK.md`, the page that started this check, is named in the memory jogger and both indexes, so it is not one of the 25.
+No page under `docs/agent/state/`, `docs/agent/rules/`, `docs/agent/findings/` or `docs/agent/reports/` is an orphan. `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), the page that started this check, is named in the memory jogger and both indexes, so it is not one of the 25.
 
 **Follow-up pointers (2026-12-16).** Two orphans are now named in `docs/README.md`: `docs/archive/README.md` (the archive map, under Archive) and `docs/plans/claims/README.md` (the claim procedure, under Plans and handoffs). `MEMORY_JOGGER.md` was not touched, and no other index line was rewritten. The original look job added only one row in `docs/README.md` for this findings page itself, because `npm run audit:docs -- --check` fails a findings page missing from that index. The docs tree, app code and copy are otherwise unchanged; no wire entry was signed.
 
@@ -94,7 +94,7 @@ These 16 pages are named in `docs/agent/MEMORY_JOGGER.md`: 16 of the 497 checked
 | --- | --- |
 | `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md` | Read once after the jogger. |
 | `docs/agent/rules/WORKING_TOGETHER.md` | Shared working rules read on every poll. |
-| `docs/agent/rules/OFF_HOURS.md` | Off-hours chat rules. |
+| `docs/agent/rules/OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`) | Off-hours chat rules. |
 | `docs/agent/rules/BROWSER_EVIDENCE.md` | Browser screen-walk recipe. |
 | `docs/agent/rules/MEMORY_AND_JUDGEMENT.md` | Artifact is scratch; the repo is the record. |
 | `docs/agent/team/CHANNEL.md` | Wire and chat-box channel. |
