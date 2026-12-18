@@ -38,7 +38,7 @@ export function DesktopSandboxSection() {
       })
       .catch((err: unknown) => {
         if (!active) return;
-        setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+        showError(err);
       });
     return () => {
       active = false;
@@ -46,6 +46,9 @@ export function DesktopSandboxSection() {
   }, [client]);
 
   if (!client) return null;
+
+  const showError = (err: unknown) =>
+    setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
 
   const applyResponse = (res: DesktopSandboxState, okMessage?: string) => {
     if (!res.ok) {
@@ -66,7 +69,7 @@ export function DesktopSandboxSection() {
       applyResponse(res, switchTo ? 'Switching to new sandbox…' : 'Sandbox created.');
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -80,7 +83,7 @@ export function DesktopSandboxSection() {
       applyResponse(res, 'Switching sandbox…');
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -99,7 +102,7 @@ export function DesktopSandboxSection() {
       applyResponse(res, 'Sandbox renamed.');
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -120,7 +123,7 @@ export function DesktopSandboxSection() {
       }
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -135,7 +138,7 @@ export function DesktopSandboxSection() {
       applyResponse(res, 'Sandbox deleted.');
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }
@@ -149,7 +152,7 @@ export function DesktopSandboxSection() {
       applyResponse(res);
     } catch (err: unknown) {
       // Surfaced in the sandbox notice banner for the user.
-      setNotice({ text: err instanceof Error ? err.message : String(err), isError: true });
+      showError(err);
     } finally {
       setBusy(false);
     }

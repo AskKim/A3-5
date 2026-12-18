@@ -19,7 +19,6 @@ import type {
   NativeStorageBridgeResult,
 } from '@engine/bridge';
 import { NativeBridgeStorageAdapter } from '../nativeBridgeStorageAdapter';
-import { decodeNativeStorageKeyPart, encodeNativeStorageKeyPart } from '../nativeBridgeStorageAdapter';
 
 const RESERVED_NAMES = [
   'CON', 'PRN', 'AUX', 'NUL',
@@ -134,24 +133,32 @@ describe('NativeBridgeStorageAdapter safe key encoding', () => {
     expect(await adapter.keys()).toEqual([]);
   });
 
-  it('uses a two-segment encoding that round-trips and stays unique', () => {
+  it('uses a two-segment encoding that round-trips and stays unique', async () => {
     const samples = [
       ['app_core', 'activeSpeciesData'],
       ['scope__pedigree_db', 'pedigree.snapshot.v2'],
       ['a_b', 'c:d'],
       ['CON', 'key'],
       ['ns', 'a..b'],
+      ['ns', 'café_2E/ok'],
     ];
     const seen = new Set<string>();
     for (const [namespace, key] of samples) {
-      const ns = encodeNativeStorageKeyPart(namespace);
-      const k = encodeNativeStorageKeyPart(key);
-      const scoped = `${ns}.${k}`;
+      const { bridge, store } = createStrictHostBridge();
+      const adapter = new NativeBridgeStorageAdapter(bridge, namespace);
+      await adapter.initialize();
+      await adapter.setItem(key, 'value');
+      const scoped = [...store.keys()][0];
       expect(isSafeRustStorageKey(scoped)).toBe(true);
       expect(seen.has(scoped)).toBe(false);
       seen.add(scoped);
-      expect(decodeNativeStorageKeyPart(ns)).toBe(namespace);
-      expect(decodeNativeStorageKeyPart(k)).toBe(key);
+      expect(await adapter.getItem(key)).toBe('value');
+      expect(await adapter.keys()).toEqual([key]);
     }
+    const { bridge, store } = createStrictHostBridge();
+    const adapter = new NativeBridgeStorageAdapter(bridge, 'ios_backing');
+    await adapter.initialize();
+    await adapter.setItem('ios:text', 'hello');
+    expect([...store.keys()]).toEqual(['sios_5Fbacking.sios_3Atext']);
   });
 });

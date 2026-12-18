@@ -41,9 +41,10 @@ export function installerRepoForBuild(devPreview: boolean): string {
 }
 
 /** Active repository for this build, following the same dev-preview switch as `MODULE_STATUS`. */
-export const INSTALLER_REPO = installerRepoForBuild(
+export const INSTALLER_REPO =
   typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active'
-);
+    ? DEV_INSTALLER_REPO
+    : LIVE_INSTALLER_REPO;
 export const INSTALLER_API_BASE = 'https://api.github.com';
 
 export type InstallerWorkflowId = 'android' | 'windows';

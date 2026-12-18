@@ -17,7 +17,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 - `WINDOWS-PRINT-STAGE-CLEANUP-1`: no hidden stage/style/title left in the main window on Tauri; the
   print window sanitises HTML and closes only after printing finishes.
 - `TAURI-STORAGE-KEY-COLON-1`: adapter and Rust validator now share one safe key encoding
-  (`<encoded namespace>.<encoded key>`, `s` prefix, `_HH` escapes); colon keys round-trip.
+  (`<encoded namespace>.<encoded key>`, `s` prefix, upper-case `_HH`/`_uHHHH` escapes); colon keys
+  round-trip.
 - `INSTALLER-REPO-SLUG-1`: installer builds query the active repo identity (`AskKim/A3-5` for the
   dev preview build, `AskKim/Pedigree` for the keeper/live build).
 - `WEBVIEW2-DOWNLOAD-PIN-1`: both Windows workflows use the official pinned Microsoft WebView2
@@ -36,7 +37,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
   `src/engine/storage/nativeBridgeStorageAdapter.ts`,
   `desktop-wrapper/src-tauri/src/shell_naming.rs`, `src/app/installerBuilds.ts`,
   `.github/workflows/build-windows-installer.yml`,
-  `.github/workflows/build-windows-admin-test.yml`.
+  `.github/workflows/build-windows-admin-test.yml`, plus a one-helper dedupe of error notices in
+  `src/components/settings-sync/DesktopSandboxSection.tsx` to make bundle room.
 - **Tests:** `src/storage/__tests__/cloudAppFolderSync.test.ts`,
   `src/utils/__tests__/googleCalendarOAuth.test.ts`,
   `src/domain/__tests__/desktopPrintScript.test.ts`,
@@ -47,6 +49,7 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
   `src/app/__tests__/installerBuilds.test.ts`,
   `src/components/__tests__/adminInstallerBuildsPage.render.test.tsx`,
   `src/domain/__tests__/windowsShellPhase1.test.ts`.
+- **Bundle:** `verify:bundle-budget` PASS in both directions (no ceiling or budget record changed).
 - **Not run:** real Windows machine/WebView2 dialog and workflow run; Android device OAuth
   round-trip; `rustc --test` (Rust toolchain not installed in this container); full 437 MB archive
   download.

@@ -10,12 +10,7 @@
  * and desktop native containers bypass evictable WebKit storage.
  */
 
-import {
-  base64ToBytesPure,
-  bytesToBase64Pure,
-  bytesToUtf8String,
-  utf8StringToBytes,
-} from '../binaryEncoding';
+import { base64ToBytesPure, bytesToBase64Pure, utf8StringToBytes } from '../binaryEncoding';
 import type { IPlatformBridge } from '../bridge/platformBridge.interface';
 import type {
   IStorageAdapter,
@@ -29,33 +24,20 @@ interface SerializedBridgeValue {
   payload: string;
 }
 
-function encodeBridgeValue(value: Uint8Array | string): string {
-  const envelope: SerializedBridgeValue =
-    typeof value === 'string'
-      ? { encoding: 'utf8', payload: value }
-      : { encoding: 'base64', payload: bytesToBase64Pure(value) };
-  return JSON.stringify(envelope);
-}
-
 function decodeBridgeValue(raw: unknown): Uint8Array | string | null {
-  if (raw === null || raw === undefined) return null;
+  if (raw == null) return null;
   if (raw instanceof Uint8Array) return new Uint8Array(raw);
-  if (typeof raw === 'string') {
-    try {
-      const parsed = JSON.parse(raw) as Partial<SerializedBridgeValue>;
-      if (parsed && parsed.encoding === 'utf8' && typeof parsed.payload === 'string') {
-        return parsed.payload;
-      }
-      if (parsed && parsed.encoding === 'base64' && typeof parsed.payload === 'string') {
-        return base64ToBytesPure(parsed.payload);
-      }
-    } catch {
-      // Absence is the answer: non-JSON bridge payload returns raw string.
-      return raw;
+  if (typeof raw !== 'string') return String(raw);
+  try {
+    const parsed = JSON.parse(raw) as Partial<SerializedBridgeValue>;
+    if (parsed?.encoding === 'utf8' && typeof parsed.payload === 'string') return parsed.payload;
+    if (parsed?.encoding === 'base64' && typeof parsed.payload === 'string') {
+      return base64ToBytesPure(parsed.payload);
     }
-    return raw;
+  } catch {
+    // Absence is the answer: non-JSON bridge payload returns raw string.
   }
-  return String(raw);
+  return raw;
 }
 
 /**
@@ -64,43 +46,21 @@ function decodeBridgeValue(raw: unknown): Uint8Array | string | null {
  * The Tauri host stores each key as a file name and accepts only ASCII letters, digits, `.`, `_`
  * and `-` (at most 200 characters, no `..`, no leading/trailing dot, no reserved device name). A
  * scoped key is `<encoded namespace>.<encoded key>`: each part starts with `s`, keeps `A-Z`, `a-z`,
- * `0-9` and `-`, and writes every other UTF-8 byte as `_HH` (upper-case hex). The `.` separator is
- * never produced inside a part, so the two parts cannot collide and every value round-trips.
+ * `0-9` and `-`, and writes every other character with `escape` as upper-case hex (`_HH`, or
+ * `_uHHHH` above 255). The `.` separator is never produced inside a part, so the two parts cannot
+ * collide and every value round-trips.
  *
  * Windows refused every colon-scoped key before this, so no Windows user data exists in the old
  * format; the Apple wrapper is a contract with no shipped shell yet. The bridge payload is the
  * only format that moved.
  */
-export function encodeNativeStorageKeyPart(raw: string): string {
-  const bytes = utf8StringToBytes(raw);
-  let out = 's';
-  for (let i = 0; i < bytes.length; i += 1) {
-    const byte = bytes[i];
-    const keep =
-      (byte >= 48 && byte <= 57) ||
-      (byte >= 65 && byte <= 90) ||
-      (byte >= 97 && byte <= 122) ||
-      byte === 45;
-    out += keep ? String.fromCharCode(byte) : `_${byte.toString(16).toUpperCase().padStart(2, '0')}`;
-  }
-  return out;
-}
-
-export function decodeNativeStorageKeyPart(encoded: string): string {
-  if (!encoded.startsWith('s')) return encoded;
-  const bytes: number[] = [];
-  for (let i = 1; i < encoded.length; i += 1) {
-    const ch = encoded[i];
-    if (ch === '_') {
-      const hex = encoded.slice(i + 1, i + 3);
-      if (!/^[0-9A-Fa-f]{2}$/.test(hex)) return encoded;
-      bytes.push(parseInt(hex, 16));
-      i += 2;
-    } else {
-      bytes.push(ch.charCodeAt(0));
-    }
-  }
-  return bytesToUtf8String(new Uint8Array(bytes));
+function encodeNativeStorageKeyPart(raw: string): string {
+  return (
+    's' +
+    escape(raw).replace(/[%._@*+/]/g, (ch) =>
+      ch === '%' ? '_' : `_${ch.charCodeAt(0).toString(16).toUpperCase()}`
+    )
+  );
 }
 
 export class NativeBridgeStorageAdapter implements IStorageAdapter {
@@ -132,7 +92,7 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
   private unscopeKey(fullKey: string): string {
     const prefix = `${encodeNativeStorageKeyPart(this.namespace)}.`;
     return fullKey.indexOf(prefix) === 0
-      ? decodeNativeStorageKeyPart(fullKey.slice(prefix.length))
+      ? unescape(fullKey.slice(prefix.length + 1).replace(/_/g, '%'))
       : fullKey;
   }
 
@@ -168,10 +128,14 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     if (!this.bridge.invokeStorageBridge) {
       throw new Error('Native storage bridge is unavailable');
     }
+    const envelope: SerializedBridgeValue =
+      typeof value === 'string'
+        ? { encoding: 'utf8', payload: value }
+        : { encoding: 'base64', payload: bytesToBase64Pure(value) };
     const res = await this.bridge.invokeStorageBridge({
       action: 'write',
       key: this.scopedKey(key),
-      data: encodeBridgeValue(value),
+      data: JSON.stringify(envelope),
     });
     if (!res.ok) {
       throw new Error(res.error || 'Native storage bridge write failed');
@@ -214,7 +178,7 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     if (filter?.reverse) out.reverse();
     const offset = filter?.offset && filter.offset > 0 ? filter.offset : 0;
     const limit = filter?.limit && filter.limit > 0 ? filter.limit : undefined;
-    return limit !== undefined ? out.slice(offset, offset + limit) : out.slice(offset);
+    return out.slice(offset, limit === undefined ? undefined : offset + limit);
   }
 
   public async hasItem(key: string): Promise<boolean> {

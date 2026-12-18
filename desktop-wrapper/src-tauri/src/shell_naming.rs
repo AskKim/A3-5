@@ -71,8 +71,9 @@ pub fn safe_file_name(filename: &str) -> String {
 /// plain (`activeSpeciesData`, `backupStatus`, ...), and the backup vault id is `manual_<millis>`.
 /// `NativeBridgeStorageAdapter` (TAURI-STORAGE-KEY-COLON-1) encodes a scoped key as
 /// `<encoded namespace>.<encoded key>`: each part starts with `s`, keeps `A-Z`, `a-z`, `0-9` and
-/// `-`, and writes every other UTF-8 byte as `_HH`, so the colon-scoped key never reaches this
-/// validator and every adapter key passes it. `vaultSnapshot` ignores the key.
+/// `-`, and writes every other character as upper-case hex (`_HH`, or `_uHHHH` above 255), so the
+/// colon-scoped key never reaches this validator and every adapter key passes it. `vaultSnapshot`
+/// ignores the key.
 pub fn safe_storage_key(key: &str) -> Result<String, String> {
     if key.is_empty()
         || key.len() > 200

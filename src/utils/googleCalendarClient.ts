@@ -508,10 +508,12 @@ export interface GoogleCalendarOAuthCallbackResult {
 export async function consumeGoogleCalendarOAuthCallback(
   nativeResult?: NativeOAuthRedirectResult
 ): Promise<GoogleCalendarOAuthCallbackResult> {
-  if (typeof window === 'undefined') return { handled: false };
   // A result whose state carries another flow's prefix (for example `cpcloud_`) belongs to that
   // consumer; ignore it and leave this flow's pending request untouched.
-  if (nativeResult?.state && !nativeResult.state.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX)) {
+  if (
+    typeof window === 'undefined' ||
+    (nativeResult?.state && !nativeResult.state.startsWith(GOOGLE_CALENDAR_OAUTH_STATE_PREFIX))
+  ) {
     return { handled: false };
   }
 

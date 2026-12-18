@@ -17,7 +17,7 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
 | --- | --- | --- |
 | `OAUTH-CALLBACK-CROSSTALK-1` | Finishing Google Calendar sign-in made Cloud Sync show a false "expired or already used" error, and the reverse could happen too. | Each consumer checks its own state prefix (`cpcal_` or `cpcloud_`). A result for the other flow is ignored and its pending request is left alone. A result with its own prefix but missing or stale pending state still reports the honest error. |
 | `WINDOWS-PRINT-STAGE-CLEANUP-1` | On Windows, the hidden `#workspace-print-stage`, its style and the title change stayed for 120 s; the print window could close 150 ms after opening the dialog; and `root.innerHTML` skipped the print sanitizer. | The Tauri print path no longer mounts a hidden stage, style or title in the main window. The print window sanitises HTML with the same rules as `sanitizePrintStageHtml` plus a DOM scrub. It closes only after `afterprint` (or when `window.print()` throws), not on a blind timer. |
-| `TAURI-STORAGE-KEY-COLON-1` | The Tauri bridge refused storage keys with `:` (the old `namespace:key` scoped key), so every read, write and delete failed if Windows fell back to the native bridge. | One safe encoding on both sides: `<encoded namespace>.<encoded key>`. Each part starts with `s`, keeps `A-Z`, `a-z`, `0-9` and `-`, and writes every other UTF-8 byte as `_HH`. Every adapter key now passes the Rust validator and round-trips. No Windows data existed in the old colon format, and the Apple wrapper is a contract with no shipped shell, so no user data format needed migration. |
+| `TAURI-STORAGE-KEY-COLON-1` | The Tauri bridge refused storage keys with `:` (the old `namespace:key` scoped key), so every read, write and delete failed if Windows fell back to the native bridge. | One safe encoding on both sides: `<encoded namespace>.<encoded key>`. Each part starts with `s`, keeps `A-Z`, `a-z`, `0-9` and `-`, and writes every other character as upper-case hex (`_HH`, or `_uHHHH` above 255). Every adapter key now passes the Rust validator and round-trips. No Windows data existed in the old colon format, and the Apple wrapper is a contract with no shipped shell, so no user data format needed migration. |
 | `INSTALLER-REPO-SLUG-1` | Admin → Installer builds queried `AskKim/A3-5` even in a build made from `AskKim/Pedigree`. | The repo identity follows the same dev-preview switch as the rest of the app (`__PEDIGREE_ADMIN_STATUS__`, from `DEV_PAGES_REPO`): dev preview uses `AskKim/A3-5`, keeper/live uses `AskKim/Pedigree`. CSP keeps `https://api.github.com`. |
 | `WEBVIEW2-DOWNLOAD-PIN-1` | The Windows workflows fetched a third-party `releases/latest` CAB URL with no SHA-256 check. | Both Windows workflows use the official, immutable Microsoft delivery URL for WebView2 Fixed Version Runtime **159.0.4402.55 (x64)**, verify SHA-256 `959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4` before extracting, fail closed and delete the downloaded file on mismatch, check the extracted folder/version, and keep the Authenticode check. The URL answers HTTP 200 with `Content-Length` 437491712, the same size and digest as the third-party release asset metadata. |
 
@@ -64,8 +64,8 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
   - Red-first tests: new `src/domain/__tests__/desktopPrintScript.test.ts` and a desktop-tauri case
     in `src/components/__tests__/printPreviewModes.render.test.tsx`.
 - **Row 3 (`TAURI-STORAGE-KEY-COLON-1`):**
-  - `src/engine/storage/nativeBridgeStorageAdapter.ts`: exported `encodeNativeStorageKeyPart` /
-    `decodeNativeStorageKeyPart`; scoped keys and list prefixes use the safe encoding.
+  - `src/engine/storage/nativeBridgeStorageAdapter.ts`: `encodeNativeStorageKeyPart` and an
+    inline `unescape` decode in `unscopeKey`; scoped keys and list prefixes use the safe encoding.
   - `desktop-wrapper/src-tauri/src/shell_naming.rs`: validator unchanged; doc updated and test
     added for encoded keys (Rust compiler not installed in this container, so the Rust test was not
     run; the TypeScript test mirrors the same validator rules).
@@ -84,4 +84,8 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
     hash check code present).
 - **Docs:** `docs/agent/PHONE_TEST_LIST.md` plain rows for connecting Google Calendar and for the
   Windows portable print check; findings and state pages with README rows; wire entry.
-- **No change:** live repo, gates, ceilings, bundle budget, master prompt, WebView2 bundling.
+- **Bundle room:** both ceiling directions pass without a ceiling change. The new code was kept
+  small and the repeated sandbox error notice in `DesktopSandboxSection.tsx` became one helper;
+  `verify:bundle-budget` passes dev preview (4949 KiB) and keeper (boot 1213 KiB).
+- **No change:** live repo, gates, ceilings, bundle-budget headings, master prompt, WebView2
+  bundling.
