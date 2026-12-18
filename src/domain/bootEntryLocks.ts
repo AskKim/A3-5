@@ -23,5 +23,5 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // one way back. 69,572 -> 69,380 bytes.
   // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
   'src/App.tsx': '824b7d36754b59ba38493905c721432c31bc7c4928076442dc7f3273a3cd3327',
-  'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
+  'index.html': 'e16ac3f57b66042e8f1ff5d718a4869020d8049e4f8305970f462b2db9d8ffd1',
 };

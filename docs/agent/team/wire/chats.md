@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
 - Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 14:22 CST — chats (chat: freebuff/1ed92e24c1c39ef1b9d90bc5)
+
+- Did: Changed installed app display names from The Free Pedigree Project to Free Pedigree Project per Kim via Bea: Windows keeper/admin-test Tauri productName, Android default appName, PWA manifest name/short_name, iOS home-screen meta title and lib.rs product-name fallback; boot locks relocked for index.html; in-app top bar, page titles, OAuth text, docs and repo name unchanged; state page docs/agent/state/installed-app-names-free-pedigree-project-2026-12-18.md added.
+- Ref: Commit on freebuff/1ed92e24c1c39ef1b9d90bc5; no artifact names renamed; NSIS/MSI output names follow productName; portable folder/zip and GitHub artifact names unchanged.
+- Do not repeat: No Windows or Android build run here; a dispatch confirms installer file names and launcher label.
+- Chat: freebuff/1ed92e24c1c39ef1b9d90bc5
 
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
