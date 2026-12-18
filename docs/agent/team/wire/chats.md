@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
+- Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
+- Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
 - Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
