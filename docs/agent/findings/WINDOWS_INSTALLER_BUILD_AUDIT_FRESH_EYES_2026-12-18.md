@@ -16,6 +16,15 @@ against `f250d58f8`; every cited source, workflow, plan and test file is unchang
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-18, commit `71e759159`).** All 4 breaks are fixed on
+[`windows-installer-build-2026-12-18.md`](../../audits/windows-installer-build-2026-12-18.md) in
+`71e759159`: lines 27-30 now record the two Windows builds (`49501968556` and `49990832125`) with no
+runtime launch recorded; line 81 cites `shell_naming.rs:23`; lines 169-170 state that no unreachable
+code follows `app.restart()` and lines 704 and 725 after the `if` are reachable when the condition
+is false; and lines 174-176 say line 342 of the 344-line test file only checks that the chooser
+HTML contains the script name. The audit's verdicts and other items are unchanged, and the read
+below is kept as written.
+
 | # | Audit lines | What the audit says | What is true | Proof |
 | --- | --- | --- | --- | --- |
 | 1 | 27 | "nothing has been run on Windows." | The tree records successful Windows-runner builds before the 2026-12-18 pin commits. Run `49501968556` on `main` `4ded958a8` uploaded all three artifacts (2026-12-15); Windows run `49990832125` from `2fb472a` had all three Windows artifacts available on 2026-12-17. No runtime launch of the shell is recorded, so the current pinned rebuild and the Windows 11 walk remain unproven, but "nothing" is false. Line 209's "neither workflow was dispatched" is true only for this audit session. | `docs/agent/state/windows-installer-build-2026-12-15.md:19,48-51`; `docs/agent/state/admin-installer-builds-2026-12-17.md:24-27`; `docs/plans/workorder-windows-installer.yaml:4`; both state pages exist at `f250d58f8` (`git show f250d58f8:docs/agent/state/...`). |
