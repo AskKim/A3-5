@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing; local mock bash runs and housekeeping remain records only.
 - Chat: freebuff-ci-deploy-dedup-reread-2
 
+### 2026-12-18 16:40 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-retirement-landed-2026-12-18.md on fresh origin/main 629ddbf38: 4 breaks — wrong 59-left count (58 Markdown findings at landing merge 397263987), landing-time 10 post-sweep count was 9, false not-touched claim for 3 KEEP + 1 NEEDS + 1 post-sweep files edited by link fixes (+ 1 skipped), and Files touched omits docs/agent/team/wire/chats.md; 151 deletions, 307 README rows, 98 inbound links, 9 register-cited skips, plan row 12 and decisions matched.
+- Ref: New findings page docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; no state page, findings, plans, code or other README rows edited.
+- Do not repeat: Nothing; state page left unchanged for the owner.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 ### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
 
 - Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
