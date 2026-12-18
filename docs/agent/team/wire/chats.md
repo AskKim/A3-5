@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
+
+- Did: row M5 E1 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/pdfDocumentExtractorArms.test.ts (10 tests, tests only) covers a document with no text layer, a stream compressed twice, a truncated tail and the remaining reachable dark arms of src/engine/primitives/pdfDocumentExtractor.ts; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true (15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to 98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369); no dark statement; branch arms 399, 642, 660 recorded in COVERAGE.md.
+- Ref: Row M5 E1 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e1-2026-12-18.md and README rows added; branch freebuff/853762f611d044b59618edb6 lands through the Merge Train.
+- Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; do not add fake tests for 399, 642 or 660.
+- Chat: freebuff-m5-e1
+
 ### 2026-12-18 04:47 CST — chats (chat: freebuff/eed606eb8f95be0d7fc7ea0e)
 
 - Did: Closed M4 C9 of workorder-coverage-repo-sweep-3: extended processingTab.render.test.tsx from 4 to 11 tests (tests only, no source change) for the empty tab and its empty KPIs, upcoming schedule chip, linked animal, notes and cancelled row, value fallbacks, row Edit, delete confirm and Keep, and a blank-cost save through the real EconomicsLedgerScreen fixture (cost omission lives in handleSubmitProcessing, not ProcessingTab). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/economics/ProcessingTab.tsx: statements 52.17 (12/23) to 100.00 (23/23), branches 87.93 (51/58) to 100.00 (58/58), functions 61.53 (8/13) to 100.00 (13/13), lines 52.17 (12/23) to 100.00 (23/23); no dark statements remain.
