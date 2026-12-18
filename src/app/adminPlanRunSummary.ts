@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -131,7 +131,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 29,
+    openSteps: 26,
     claimedBy: null,
     claimState: "free",
   },
