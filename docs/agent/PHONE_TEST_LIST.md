@@ -229,6 +229,9 @@ Address bar still showing: yes / no  Seconds to the first screen: ..............
   27,231 up to 93,031.
 - Either way the panel names: the rows, the batch, the batches done, the seconds, the bytes this run
   wrote, and the space the app uses in this browser.
+- A refused batch can already have written its species row, animals and litters before its photo
+  write fails. The first line counts the completed batches; `Rows marked for Clear`, the card and
+  Clear also count those already-written rows, each row once, and never count an unwritten photo.
 - The bytes this run wrote is much larger than the space the rows take, and it changes from run to
   run on the same phone: here it read 1.3 GiB on one run and 6.2 GiB on the next. Write it down, but
   do not compare it between phones. The rows at the refusal or cap and the rows per second are the
@@ -708,7 +711,7 @@ The four Storage Stress pass boxes stay empty: the state and build date were not
 | 3 | The four named sizes, their rows in seconds, their bytes written, and Clear's freed space. | `STORAGE_STRESS_PRESETS`, `writeStressRun`, the finished panel and the `Cleared` panel. |
 | 4 | The number a keeper feels: cold open and first herd screen with a big database on the phone. | No app figure exists for this; the page cannot time a screen it is not mounted on. The list carries the stopwatch instead. |
 | 5 | That a carrier flag survives the app's own whole-workspace backup out and back, and that the bloat export and the restore door take a large file on this phone. | `Timestamped Full Backup (.JSON)`, the rabbit's `Confirmed Carrier Of`, then `Restore / Replace (.JSON / .ZIP)` and `Pre-Restore Inspector`. 5B is `Export the bloat workspace`, as `FRIEND_TEST_KIT.md` step 7 words it. |
-| 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and `countClearableRows`. |
+| 6 | Clear removes exactly the marked rows and the space comes back. | The `Cleared` panel and the merged generated-row set: the card, the Clear question and Clear use one count. |
 | 7 | The service worker serves the app shell offline, after a reload. | Same check as `PRE_RELEASE_DEVICE_VERIFICATION.md` Phase 4. |
 | 8 | Two tabs on the same animal: the second tab catches up; a second save on the same field stops and says so, and a one-click save keeps the other tab's change. | `docs/agent/findings/TWO_TABS.md`, which pins the mechanism in Node tests and was driven in two tabs of Chromium at 390 on 2026-12-14; the last of its fixes is `73944561a`. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
