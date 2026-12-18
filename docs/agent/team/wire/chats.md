@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 11:51 CST — chats (chat: m7-x5-arch-scan)
+
+- Did: M7 X5 of workorder-coverage-repo-sweep-3: added scripts/lib/__tests__/architectureScanArms.test.ts (3 tests, real module) for a path with no modules, a module with no index file and a missing path; scripts/lib/architecture-scan.ts statements 94.44 (17/18) to 100.00 (18/18), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 unchanged, lines 100.00 unchanged; updated the row note that X1 to X4 already landed owned suites under scripts/lib/__tests__/; no source change.
+- Ref: Row M7 X5 [DONE]; branch freebuff/da812f5443a5fe0740e0dd67 lands through the Merge Train.
+- Do not repeat: Nothing waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m7-x5-arch-scan
+
 ### 2026-12-18 10:15 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
