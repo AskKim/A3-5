@@ -5,15 +5,19 @@
 #   build the app, and confirm it renders properly on phones and GitHub Pages.
 # PART 2 — FOR AI / DEVELOPERS: Authoritative CI pipeline. Keep gate parity with `scripts/gates.json`
 #   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust storage
-#   schema paths in `schema-guard` below. Two jobs, and the split is deliberate: `verify` is the cheap
-#   gates, `build-size` is the build and every size ceiling, with no `needs:` between them, so a red
-#   gate can never skip a size check (see the comment on `build-size`).
+#   schema paths in `schema-guard` below. `changes` classifies the diff; `verify` is the cheap gates
+#   and unit suite, `build-size` is the build and every size ceiling, with no `needs:` between them,
+#   so a red gate can never skip a size check (see the comment on `build-size`). A docs-only diff
+#   skips both heavy jobs at job level, so their check names still report as `skipped`.
 
 name: CI
 
 on:
-  # Deliberately unfiltered on paths: `Test, Typecheck & Build` can be a required check on `main`, and
-  # a check skipped for a path never reports — which would block that SHA forever.
+  # Deliberately unfiltered on paths: `Test, Typecheck & Build` is a required check on the home
+  # repo's `main`, and a workflow filtered out before it starts reports no check at all — which
+  # would leave that SHA pending forever. The `changes` job classifies docs-only diffs instead, and
+  # the heavy jobs it skips still report their names with conclusion `skipped`, which GitHub counts
+  # as passing for a required check.
   # `queue-*`, `failed-*`, and `backup/*` skip duplicate runs on transient/backup branches.
   push:
     branches-ignore:
@@ -33,8 +37,91 @@ permissions:
   contents: read
 
 jobs:
+  # Docs-only path filter. The workflow still triggers on every push and PR so the required job
+  # names always report; this job decides whether the heavy jobs run. It fails open: an empty,
+  # unreadable or unknown diff means `docs_only=false` and everything runs exactly as before.
+  changes:
+    name: Classify changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Detect docs-only change
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -u
+          docs_only=false
+          reason="not a push or pull request"
+          if [ "$EVENT_NAME" = "push" ]; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              if git fetch --no-tags --depth=1 origin "$BEFORE_SHA" >/dev/null 2>&1; then
+                if files=$(git diff --name-only "$BEFORE_SHA" HEAD 2>/dev/null); then
+                  reason="push diff ${BEFORE_SHA:0:7}..HEAD"
+                else
+                  files=""
+                  reason="could not diff push range"
+                fi
+              else
+                files=""
+                reason="could not fetch previous tip"
+              fi
+            else
+              files=""
+              reason="new branch or missing previous tip"
+            fi
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ -n "$BASE_REF" ] && git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1; then
+              if files=$(git diff --name-only FETCH_HEAD HEAD 2>/dev/null); then
+                reason="pull request diff origin/${BASE_REF}..HEAD"
+              else
+                files=""
+                reason="could not diff pull request range"
+              fi
+            else
+              files=""
+              reason="could not fetch pull request base"
+            fi
+          else
+            files=""
+          fi
+          if [ -n "$files" ]; then
+            if printf '%s\n' "$files" | node -e '
+              const fs = require("fs");
+              const files = fs.readFileSync(0, "utf8").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+              const isDocsPath = (raw) => {
+                const p = raw.replace(/\\/g, "/").replace(/^\.\//, "");
+                if (p === "") return false;
+                if (p.startsWith("docs/")) return true;
+                if (p.startsWith(".cursor/") || p.startsWith(".roo/")) return true;
+                if ([".windsurfrules", ".clinerules", ".roorules", ".github/copilot-instructions.md"].includes(p)) return true;
+                return !p.includes("/") && p.endsWith(".md");
+              };
+              process.exit(files.length > 0 && files.every(isDocsPath) ? 0 : 1);
+            '; then
+              docs_only=true
+              reason="docs-only diff ($(printf '%s\n' "$files" | wc -l | tr -d ' ') file(s))"
+            else
+              reason="non-doc path in diff"
+            fi
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only ($reason)"
+
   verify:
     name: Test, Typecheck & Build
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -265,9 +352,13 @@ jobs:
   # every step behind it: the build, `verify:chunks`, `verify:hidden-omission` and the audit budget all
   # reported nothing at all, while the run showed one small failure. A job with no `needs` reports its
   # own result whatever happens next door, so "did the size check run" no longer depends on an earlier
-  # gate. No `needs:` may be added to this job without moving the size checks back into `verify`.
+  # gate. `needs: changes` is the one exception: it is a path classifier with no gate and it fails
+  # open (never errors, never reports docs-only on a missing diff), so a red gate can still never skip
+  # a size check. No gate job may be added to `needs:` without moving the size checks back into `verify`.
   build-size:
     name: Build & Size Checks
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
