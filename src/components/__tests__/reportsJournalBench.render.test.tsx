@@ -61,7 +61,7 @@ describe('ReportsScreen', () => {
       />
     );
 
-    expect(document.body.textContent).toMatch(/28 reports · Unit: lbs \/ oz/);
+    expect(document.body.textContent).toMatch(/28 reports · Unit: Pounds & Oz/);
     expect(document.body.textContent).not.toContain('lbs_oz');
     expect(screen.getAllByText('Rabbit Roster Report').length).toBeGreaterThan(0);
 

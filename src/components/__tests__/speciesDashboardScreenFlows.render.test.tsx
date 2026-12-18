@@ -112,7 +112,9 @@ function renderHub(options: HubOptions = {}) {
     tasks: [openTask, doneTask],
     shows: [show],
   };
-  const reorderSpeciesHubBlocks = vi.fn<SpeciesDashboardStore['reorderSpeciesHubBlocks']>();
+  const reorderSpeciesHubBlocks = vi.fn<SpeciesDashboardStore['reorderSpeciesHubBlocks']>(
+    async () => {}
+  );
   const store = buildDashboardStoreStub(snapshot, {
     activeSpeciesName: species.name,
     highlightedTaskId: options.highlightedTaskId ?? null,
@@ -159,15 +161,18 @@ describe('species dashboard residual flows', () => {
 
   it('switches to Done when the highlighted chore is already completed', async () => {
     renderHub({ highlightedTaskId: doneTask.id });
-    const done = await screen.findByRole('button', { name: /^Done \(/ });
-    await waitFor(() => expect(done.getAttribute('aria-pressed')).toBe('true'));
+    await waitFor(() =>
+      expect(document.getElementById(`pedigree-task-${doneTask.id}`)).toBeTruthy()
+    );
+    const done = screen.getByRole('button', { name: /^Done \(/ });
+    expect(done.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('Weigh the litter')).toBeTruthy();
     expect(screen.queryByText('Scrub water bottles')).toBeNull();
   });
 
-  it('ignores a highlighted chore that is not in this species list', async () => {
+  it('ignores a highlighted chore that is not in this species list', () => {
     renderHub({ highlightedTaskId: 'task-gone' });
-    const open = await screen.findByRole('button', { name: /^Open \(/ });
+    const open = screen.getByRole('button', { name: /^Open \(/ });
     expect(open.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByText('Scrub water bottles')).toBeTruthy();
     expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
@@ -192,8 +197,9 @@ describe('species dashboard residual flows', () => {
     fireEvent.dragOver(cages, { dataTransfer: {} });
     fireEvent.drop(cages, { dataTransfer: {} });
 
-    expect(reorderSpeciesHubBlocks).toHaveBeenCalledTimes(1);
-    const [reorderedSpecies, order] = reorderSpeciesHubBlocks.mock.calls[0];
+    await waitFor(() => expect(reorderSpeciesHubBlocks).toHaveBeenCalledTimes(1));
+    await reorderSpeciesHubBlocks.mock.results[0]?.value;
+    const [reorderedSpecies, order] = reorderSpeciesHubBlocks.mock.calls[0]!;
     expect(reorderedSpecies).toBe(species.name);
     expect(order.indexOf('shows')).toBe(order.indexOf('cages') - 1);
     expect(order).toHaveLength(5);
