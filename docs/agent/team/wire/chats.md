@@ -147,6 +147,13 @@ marker, newest first.
 - Do not repeat: waits Kim on Google Calendar boot fix or budget decision and outbox drain
 - Chat: c20579c
 
+### 2026-12-17 16:33 CST — chats (chat: freebuff/c77667a905c6825311be4cb5)
+
+- Did: F17 of workorder-test-signals-and-fixtures on branch freebuff/c77667a905c6825311be4cb5 from fresh origin/main 9504fef8c: the store-rows premise is wrong for herdRegistry.render.test.tsx (HerdScreen reads its herd rows from the snapshot prop and the test passes a stateless buildHerdStoreStub, so there are no store-held herd rows to wait on); its herd actions write through the stub store methods (store.archiveAnimals in HerdBulkActionBar.tsx:93,108 and AnimalProfileView.tsx:279; store.deleteAnimalsBatch via onDeleteAnimalsBatch at HerdBulkActionBar.tsx:134 and herdScreenStoreProps.ts:163; store.addCareLog in HerdScreen.tsx:1033,1072; store.deleteSpeciesTestingData at :371; store.saveAnimal for the attention resolve at AnimalProfileView.tsx:385). Nine text-wait tests now use waitForWrite to wait on each spy's recorded call and its settled promise before reading the notice, alert, closed form, lazy dialog or cleared selection, keeping every screen assertion (test commit a1fa52f0c). Removing those store write calls failed 13 tests with assertion errors at the write waits (expected 0 to be greater than 0 or expected vi.fn() to be called 1 times, but got 0 times), including all 9 changed tests, not timeouts; restored passed 44 of 44 in 3.69 s with the default 1 s timeout and none raised.
+- Ref: Row F17 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f17-herd-registry-store-write-signal-2026-12-17.md with README rows; claim cc77667 released; branch freebuff/c77667a905c6825311be4cb5 lands through the Merge Train.
+- Do not repeat: No store-held herd rows exist in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/c77667a905c6825311be4cb5
+
 ### 2026-12-17 16:16 CST — chats (chat: c20579c)
 
 - Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
@@ -161,7 +168,6 @@ marker, newest first.
 - Chat: s6b-local-sync-internals
 
 
->>>>>>> d815e6f72f8a21d9563be4fdc10c480aebf2595d
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 
 - Did: F16 of workorder-test-signals-and-fixtures on branch freebuff/d90720590e71158de8cd8be9 from fresh origin/main 9504fef8c: HealthReferencePanel keeps no store and writes no row; its save ports (saveVetDocsLocationNote, markVetDocsBackedUpNow, snoozeVetDocsBackupReminder, setVetDocsReminderIntervalDays and the four add/remove wiki-source ports) are synchronous app-layer calls already asserted by call, and the async folder/PDF ports (connectVetDocsFolder, reauthorizeVetDocsFolder, refreshVetDocsFolderScan, disconnectVetDocsFolder, readVetPdfFromHandle, downloadBlobDirect) drive status, scan, preview and download state; the five folder/PDF tests now wait on each port's recorded call and settled promise (resolved, or rejected for picker failure and refused re-authorization) before reading the rendered status, scan count, alert or preview header (test commit 44c009b0f); removing those port calls failed all 5 at the port wait with assertion errors, not timeouts, the 14 unchanged passed, restored passed 19 of 19 in 1006 ms with the default 1 s timeout and none raised.
@@ -169,7 +175,6 @@ marker, newest first.
 - Do not repeat: No store or row write exists on HealthReferencePanel; the failed folder status check remains a text wait on the getVetDocsFolderStatus read; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: cd90720
 
->>>>>>> 2fbd1f7be41de36ba2efba027122314f46841f95
 ### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
 
 - Did: F15 of workorder-test-signals-and-fixtures on branch freebuff/5e9992bdff622fe9f28e47f1 from fresh origin/main c27d0c257: FeedLedgerScreen keeps no store and owns no row, so useFeedLedgerBindings writes through parent ports; the tag-photo OCR save test now waits on the onSaveFeedBatch port call and its settled deferred promise before reading the closed dialog, and the purge test waits on the onRunBiosecurityPurge port call and settled promise before reading Purging... and the restored button, keeping every screen assertion (test commit 635e2c8a1); the other save tests already watched onSaveFeedBatch or onLogFeedAllocation and the OCR reader and lightbox waits follow read ports; removing the port calls failed both changed tests at their port waits with assertion errors, restored passed 16 of 16 in 2412 ms with the default 1 s timeout and none raised.
