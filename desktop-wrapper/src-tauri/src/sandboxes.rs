@@ -83,6 +83,18 @@ pub fn sanitize_sandbox_id(name: &str, existing_ids: &[String]) -> String {
     }
 }
 
+/// True when `entry_path` is the backup zip being written, so the archive never reads itself
+/// back while walking the sandbox folder.
+pub fn is_backup_destination(entry_path: &Path, dest_zip: &Path) -> bool {
+    if entry_path == dest_zip {
+        return true;
+    }
+    match (fs::canonicalize(entry_path), fs::canonicalize(dest_zip)) {
+        (Ok(entry), Ok(dest)) => entry == dest,
+        _ => false,
+    }
+}
+
 /// Validates that a sandbox id is safe to join onto `sandboxes_root`.
 pub fn is_valid_sandbox_id(id: &str) -> bool {
     !id.is_empty()
@@ -189,6 +201,21 @@ mod tests {
         assert_eq!(sanitize_sandbox_id("...", &[]), "sandbox");
         let existing = vec!["main".to_string(), "main-2".to_string()];
         assert_eq!(sanitize_sandbox_id("Main", &existing), "main-3");
+    }
+
+    #[test]
+    fn backup_saved_inside_sandbox_is_never_zipped_into_itself() {
+        let root = temp_dir("backup-self");
+        let src = root.join("sandbox");
+        fs::create_dir_all(&src).unwrap();
+        fs::write(src.join("data.txt"), b"keeper-records").unwrap();
+        let dest = src.join("backup.zip");
+        fs::write(&dest, b"partial-zip").unwrap();
+
+        assert!(is_backup_destination(&dest, &dest));
+        assert!(!is_backup_destination(&src.join("data.txt"), &dest));
+
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

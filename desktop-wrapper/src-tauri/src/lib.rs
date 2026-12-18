@@ -30,8 +30,9 @@ use oauth_loopback::{
     OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
 };
 use sandboxes::{
-    is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root,
-    sanitize_sandbox_id, SandboxEntry, SandboxManifest, SANDBOX_MANIFEST_FILE,
+    is_backup_destination, is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed,
+    resolve_sandboxes_root, sanitize_sandbox_id, SandboxEntry, SandboxManifest,
+    SANDBOX_MANIFEST_FILE,
 };
 use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
 
@@ -414,6 +415,14 @@ struct SandboxManager {
     inner: Mutex<SandboxManagerInner>,
 }
 
+fn records_folder_label(is_portable: bool) -> &'static str {
+    if is_portable {
+        "Beside the app (portable)"
+    } else {
+        "App data folder (installed)"
+    }
+}
+
 fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
     let entries: Vec<serde_json::Value> = inner
         .manifest
@@ -432,7 +441,7 @@ fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
         "isPortable": inner.is_portable,
         "isAdminTest": inner.is_admin_test,
         "productName": inner.product_name,
-        "sandboxesRoot": inner.sandboxes_root.to_string_lossy(),
+        "recordsFolderLabel": records_folder_label(inner.is_portable),
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
         "sandboxes": entries,
@@ -631,6 +640,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
     fn add_dir_entries(
         base: &Path,
         current: &Path,
+        dest_zip: &Path,
         writer: &mut zip::ZipWriter<fs::File>,
         options: zip::write::SimpleFileOptions,
     ) -> Result<(), String> {
@@ -638,6 +648,9 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         for entry in entries {
             let entry = entry.map_err(|err| err.to_string())?;
             let path = entry.path();
+            if is_backup_destination(&path, dest_zip) {
+                continue;
+            }
             let rel = path
                 .strip_prefix(base)
                 .map_err(|err| err.to_string())?
@@ -647,7 +660,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
                 writer
                     .add_directory(format!("{rel}/"), options)
                     .map_err(|err| err.to_string())?;
-                add_dir_entries(base, &path, writer, options)?;
+                add_dir_entries(base, &path, dest_zip, writer, options)?;
             } else if path.is_file() {
                 writer
                     .start_file(&rel, options)
@@ -658,7 +671,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         }
         Ok(())
     }
-    add_dir_entries(src_dir, src_dir, &mut writer, options)?;
+    add_dir_entries(src_dir, src_dir, dest_zip, &mut writer, options)?;
     writer.finish().map_err(|err| err.to_string())?;
     Ok(())
 }
@@ -696,14 +709,17 @@ async fn bridge_sandbox_create(
         guard.manifest.active_id = id.clone();
     }
     save_sandbox_manifest(&guard)?;
-    if should_switch && app.get_webview_window("main").is_some() {
+    let should_restart = should_switch && app.get_webview_window("main").is_some();
+    if should_restart {
         let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
-        drop(guard);
-        app.restart();
     }
     let mut out = manifest_to_json(&guard);
     if let Some(obj) = out.as_object_mut() {
         obj.insert("createdId".to_string(), json!(id));
+    }
+    drop(guard);
+    if should_restart {
+        app.request_restart();
     }
     Ok(out)
 }
@@ -717,12 +733,16 @@ async fn bridge_sandbox_switch(app: AppHandle, id: String) -> Result<serde_json:
     }
     guard.manifest.active_id = id;
     save_sandbox_manifest(&guard)?;
-    if app.get_webview_window("main").is_some() {
+    let should_restart = app.get_webview_window("main").is_some();
+    if should_restart {
         let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
-        drop(guard);
-        app.restart();
     }
-    Ok(manifest_to_json(&guard))
+    let out = manifest_to_json(&guard);
+    drop(guard);
+    if should_restart {
+        app.request_restart();
+    }
+    Ok(out)
 }
 
 #[tauri::command]

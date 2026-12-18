@@ -22,7 +22,7 @@ export interface DesktopSandboxState {
   isPortable: boolean;
   isAdminTest: boolean;
   productName: string;
-  sandboxesRoot: string;
+  recordsFolderLabel: string;
   activeId: string;
   askOnLaunch: boolean;
   sandboxes: DesktopSandboxEntry[];
