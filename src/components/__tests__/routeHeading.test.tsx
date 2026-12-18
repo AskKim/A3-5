@@ -41,6 +41,8 @@ beforeEach(() => {
   };
   window.cancelAnimationFrame = (): void => {};
   document.title = '';
+  window.history.replaceState(null, '', '/');
+  window.history.scrollRestoration = 'auto';
 });
 
 afterEach(() => {
@@ -48,6 +50,8 @@ afterEach(() => {
   window.requestAnimationFrame = nativeRequestFrame;
   window.cancelAnimationFrame = nativeCancelFrame;
   document.body.innerHTML = '';
+  window.history.replaceState(null, '', '/');
+  window.history.scrollRestoration = 'auto';
 });
 
 /** Runs the queued frame callbacks in order; the hook re-queues itself while it waits for a heading. */
@@ -133,6 +137,28 @@ describe('useRouteChrome — a new route starts at the top', () => {
     rerender(<ChromeHarness route="settings" heading="main" />);
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'auto' });
 
+    scrollTo.mockRestore();
+  });
+
+  it('HOME-CONTENT-ORDER-1 turns browser scroll restoration off so Back opens Home at the top', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    window.history.scrollRestoration = 'auto';
+
+    const { rerender } = render(<ChromeHarness route="home" heading="page-title" />);
+
+    expect(window.history.scrollRestoration).toBe('manual');
+    rerender(<ChromeHarness route="settings" heading="main" />);
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'auto' });
+    scrollTo.mockRestore();
+  });
+
+  it('HOME-CONTENT-ORDER-1 leaves a hash target to the browser on first paint', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    window.history.replaceState(null, '', '/#anchor-target');
+
+    render(<ChromeHarness route="home" heading="page-title" />);
+
+    expect(scrollTo).not.toHaveBeenCalled();
     scrollTo.mockRestore();
   });
 });

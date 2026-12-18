@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:47 CST — bo
+
+- Did: Correction to the 15:01 CST entry: the Lesson 8 and MEMORY_JOGGER edit on branch freebuff/b04dc56fff7214a86da69c9a was pushed after merging fresh origin/main as commit 852bc4545 and landed by the Merge Train as merge 6ceaab355; main was red at b6da6ced7 at the time, and the exact landed commit 852bc4545 is now an ancestor of origin/main.
+- Ref: State page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md now records the landing; git merge-base --is-ancestor 852bc4545 origin/main is true; verify:wire-index, verify:agent-doc-links and verify:gates PASS.
+- Do not repeat: Do not redo Lesson 8 or the jogger edits; the branch is landed, so no queue retry and no ancestry claim is pending.
+
 ### 2026-12-18 15:01 CST — bo
 
 - Did: Correction to the entry above: main is red at b6da6ced7 (CI Test, Typecheck & Build failed at Verify no unit test fails that is not on the known-red list, and build failed), so the Lesson 8 and MEMORY_JOGGER edit is committed on branch freebuff/b04dc56fff7214a86da69c9a and was not queued to the Merge Train. Merged fresh origin/main b6da6ced7 into 488c37cad as a9e959339 and resolved the two README state-row conflicts by keeping both rows.
