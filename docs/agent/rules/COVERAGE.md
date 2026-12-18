@@ -320,6 +320,21 @@ dark:
 | `src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
 | `src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
 
+Row M5 E5 (`src/engine/storage/nativeBridgeStorageAdapter.ts`, 2026-12-18) left no dark statement,
+branch arm, function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true`
+(16 files, 300 tests before; 17 files, 308 tests after): statements 73.41 (58/79) to 100.00 (79/79),
+branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12
+(53/63) to 100.00 (63/63). Proved by
+`src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts` (8 tests): an absent
+`invokeStorageBridge` (unsupported, initialize refuses, reads return null or empty, delete is a quiet
+no-op), a mounted bridge whose capabilities report no native bridge, refused writes and deletes with
+and without a host error message, and read/list answers with bad shapes (non-JSON, JSON `null`, a
+JSON string, a non-string payload, an unknown encoding, a number, a `Uint8Array`, a non-array list,
+foreign key names) plus quota bytes for string, binary and missing values and prefix/reverse/offset/
+limit list slices. The row's quoted 18 dark at 76.9/60.6/100 came from another tree/suite; on fresh
+main the focused command measured the pair above. No unreachable arm was added to this page.
+
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
 rename renamed the file, not the code) from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on its own
@@ -421,6 +436,23 @@ branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15
 | --- | --- | --- |
 | `src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
 | `src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
+##### Row M5 E6 closed with no dark arms (2026-12-18)
+
+Found by row M5 E6 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/browserProbesArms.test.ts`). Measured with `npx vitest run
+src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts` (17 files,
+316 tests before; 18 files, 334 tests after): statements 58.52 (103/176) to 100.00 (176/176),
+branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04
+(103/166) to 100.00 (166/166). The row's quoted 18 dark at 89.8/81.3/86.1 came from the full
+suite, which storage tests also exercise; the focused engine run started lower. No statement or
+branch arm stays dark, so this file adds no row here. The fixtures that reached the arms: globals
+deleted or set to `undefined` (absent), throwing getters on `localStorage`, `sessionStorage`,
+`indexedDB`, `navigator`, `navigator.storage`, `navigator.locks` and `BroadcastChannel`, stores
+whose `getItem`/`setItem`/`close`/constructor throws, a BroadcastChannel whose `close` throws, a
+connection whose `onversionchange` read or write throws and whose prior handler throws, a
+transaction whose `abort` or `addEventListener` throws and one with no `abort`, channels with a
+throwing force-close, a throwing close or no close, a lease released twice, and a dumper that
+resolves, rejects, throws synchronously or is unset.
 
 ##### Why these are kept rather than deleted
 
