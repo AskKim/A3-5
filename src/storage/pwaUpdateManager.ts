@@ -345,12 +345,16 @@ export function attachControllerChangeReloadGuard(
 ): void {
   if (!swContainer || controllerChangeAttached) return;
   controllerChangeAttached = true;
-  // IMP-618 D: only a page that booted WITH a worker has something replaced when a worker takes
-  // over. A first install claiming an uncontrolled page — a first visit, or site data just cleared —
-  // leaves nothing newer behind, so reloading there is a flash with no update and no log line.
-  const bootedWithController = Boolean(swContainer.controller);
+  // IMP-618 D: only a takeover that replaces a worker has something newer behind it. A first
+  // install claiming an uncontrolled page — a first visit, or site data just cleared — leaves
+  // nothing newer behind, so reloading there is a flash with no update and no log line. Once the
+  // page has a controller, a later waiting-worker takeover replaces build A (NETWORK-GAIN-LOSS-1-H).
+  let hasController = Boolean(swContainer.controller);
   swContainer.addEventListener('controllerchange', () => {
-    if (!bootedWithController) return;
+    if (!hasController) {
+      hasController = true;
+      return;
+    }
     if (refreshing) return;
     if (autoUpdateReloadPending && !isAutoUpdateIdle()) {
       deferredReloadFn = reloadFn;

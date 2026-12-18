@@ -53,7 +53,6 @@ describe('controllerchange reload guard (IMP-618 D)', () => {
     attachControllerChangeReloadGuard(sw, reload);
     // A first install claims the page: nothing was replaced, so nothing should reload.
     sw.fire();
-    sw.fire();
 
     expect(reload).not.toHaveBeenCalled();
   });
@@ -63,6 +62,22 @@ describe('controllerchange reload guard (IMP-618 D)', () => {
     const sw = containerWithController({ state: 'activated' });
 
     attachControllerChangeReloadGuard(sw, reload);
+    sw.fire();
+    sw.fire();
+
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('reloads once when a waiting worker takes over after a first claim (NETWORK-GAIN-LOSS-1-H)', () => {
+    const reload = vi.fn();
+    const sw = containerWithController(null);
+
+    attachControllerChangeReloadGuard(sw, reload);
+    // First install claims the page: nothing was replaced, so no reload.
+    sw.fire();
+    expect(reload).not.toHaveBeenCalled();
+
+    // A later waiting worker takes over the now-controlled page: this one replaces build A.
     sw.fire();
     sw.fire();
 
