@@ -55,6 +55,8 @@ describe('desktop-print.js print page', () => {
     vi.restoreAllMocks();
     delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
     delete (window as unknown as { __pedigreePrint?: unknown }).__pedigreePrint;
+    document.body.innerHTML = '';
+    document.head.innerHTML = '';
   });
 
   it('sanitises the document before putting it in the print root', () => {
