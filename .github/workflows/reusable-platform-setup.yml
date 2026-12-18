@@ -1,0 +1,108 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: The one shared setup every platform build runs first: install Node, cache
+#   npm downloads, install dependencies, run the repository checks, build the web app at the root
+#   base, and upload the built `dist/` folder for the platform packaging job.
+# PART 2 — FOR AI / DEVELOPERS: Reusable `workflow_call` setup for Android and Windows builds.
+#   Inputs keep each caller's existing commands and environment: `install-command` (default
+#   `npm ci`), `run-tests` (Android runs `npm test`), `dev-pages-repo` (admin-test only), and
+#   `oauth-client-id` (Android passes the public repo variable; Windows leaves it empty). The
+#   platform workflows keep their own packaging steps and artifact names.
+
+name: Reusable Platform Setup
+
+on:
+  workflow_call:
+    inputs:
+      runs-on:
+        description: Runner for the setup job
+        type: string
+        default: "ubuntu-latest"
+      node-version-file:
+        description: File holding the Node.js version
+        type: string
+        default: ".nvmrc"
+      install-command:
+        description: Dependency install command
+        type: string
+        default: "npm ci"
+      run-tests:
+        description: Run npm test before the repository checks
+        type: boolean
+        default: false
+      dev-pages-repo:
+        description: DEV_PAGES_REPO value for a dev preview build (empty for keeper)
+        type: string
+        default: ""
+      oauth-client-id:
+        description: Public Google OAuth client ID for the wrapped bundle (empty leaves it unset)
+        type: string
+        default: ""
+      dist-artifact-name:
+        description: Artifact name for the built dist/ folder
+        type: string
+        default: "platform-setup-dist"
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Shared platform setup and web build
+    runs-on: ${{ inputs.runs-on }}
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: ${{ inputs.node-version-file }}
+
+      - name: Setup Bun
+        if: hashFiles('bun.lock', 'bun.lockb') != ''
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Cache npm downloads
+        if: hashFiles('bun.lock', 'bun.lockb') == ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
+      - name: Install dependencies
+        shell: bash
+        env:
+          INSTALL_COMMAND: ${{ inputs.install-command }}
+        run: |
+          set -euo pipefail
+          bash -c "$INSTALL_COMMAND"
+
+      - name: Run unit tests
+        if: ${{ inputs.run-tests }}
+        shell: bash
+        run: npm test
+
+      - name: Run repository checks before building
+        shell: bash
+        run: npm run verify:gates
+
+      - name: Build the PWA at the root base
+        shell: bash
+        env:
+          NODE_ENV: production
+          DEV_PAGES_REPO: ${{ inputs.dev-pages-repo }}
+          VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID: ${{ inputs.oauth-client-id }}
+        run: npm run build -- --base=/
+
+      - name: Upload built PWA bundle
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.dist-artifact-name }}
+          path: dist/
+          retention-days: 1
+          if-no-files-found: error

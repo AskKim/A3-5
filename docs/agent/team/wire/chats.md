@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
 - Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
 - Chat: freebuff/a8621c03c8b36ca6d19e6075
+### 2026-12-18 12:56 CST — chats (chat: freebuff/388b6a1ccda4000316e8f649)
+
+- Did: Windows installer rebuild steps 2 and 3 plus cross-platform setup wrap: both Windows callers now use reusable-windows-installer.yml (one WebView2 159.0.4402.55 pin block, SHA-256 before expand.exe, ProductVersion and Microsoft Authenticode checks, one portable.marker, one build), Android and Windows share reusable-platform-setup.yml, actions and Tauri CLI 2.13.1 are pinned, and verify:windows-installer is in gates.json and CI with focused tests.
+- Ref: Branch freebuff/388b6a1ccda4000316e8f649; plan docs/plans/windows-installer-rebuild-2026-12-18.md steps 2-3 DONE (Markdown plan has no claimable yaml row); state page docs/agent/state/windows-installer-rebuild-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Real Windows 11 dispatch and launch of both workflows (step 4) still waits on Kim; no live repo, release.yml, deploy, prompt, budget or ceiling changed.
+- Chat: freebuff/388b6a1ccda4000316e8f649
 ### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
 
 - Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
