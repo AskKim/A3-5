@@ -503,6 +503,8 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                                 className={
                                   a.sex === 'Male'
                                     ? 'text-[var(--workspace-slate)] font-medium shrink-0'
+                                    : isSubject || isLinebred
+                                    ? 'text-[var(--workspace-ink)] font-medium shrink-0'
                                     : 'text-[var(--workspace-terracotta)] font-medium shrink-0'
                                 }
                               >

@@ -272,6 +272,45 @@ label:has(> input[type='checkbox']) {
 }
 
 /*
+ * On a touch screen every control and checkbox label meets a 44 px floor on both sides. Unlayered
+ * on purpose: it must beat the layered utilities that state smaller `min-h-[34px]` sizes and the
+ * flex-wrap containment guard that resets `min-width: 0` inside wrapping rows. The 24px desktop
+ * checkbox-label rule above stays unchanged.
+ */
+@media (hover: none) {
+  label:has(> input[type='checkbox']) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  button[class],
+  [role='button'][class],
+  [role='tab'][class],
+  [role='option'][class],
+  [role='menuitem'][class],
+  summary[class],
+  a[href][class] {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  /*
+   * Form fields join the same floor on both sides: the phone sweep measured selects at 30-42 px,
+   * text inputs at 38-42 px and colour pickers at 36 x 36 px. Checkbox and radio dots are measured
+   * through their wrapping label above.
+   */
+  input[class]:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select[class],
+  textarea[class],
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/*
  * First run owns the whole screen. The shell nav links and the Settings button stay on dead doors
  * while Getting Started holds every route (the gate on every route is unchanged), so they hide
  * while the wizard is on the page and come back when setup finishes.

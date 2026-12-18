@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: New findings page KEEPER_CHUNK_BUDGET_REUSE_FRESH_EYES_2026-12-18.md with README rows in both READMEs; cause, fix scripts, f250 red reproduction, 2a9 green results, chunkCount ceilings and README rows match; source page, scripts and budget file not edited.
 - Do not repeat: Nothing.
 - Chat: freebuff-keeper-chunk-reread
+### 2026-12-18 17:27 CST — chats (chat: freebuff/567216f56188ff02b21253f3)
+
+- Did: Did: Fix job TAP-AND-CONTRAST-PHONE-FIX-1 for TAP-UNDER-44-1 and CONTRAST-DOE-1: unlayered 44 px touch floor for buttons, inputs, selects, textareas and checkbox labels plus Settings privacy link hit area; selected Pedigree Doe label uses ink; red-first test phoneTapAndContrastFix.test.tsx; fresh keeper build re-walk at 390 x 844 shows 0 controls under 44 px and 0 contrast failures, selected Doe 9.88:1 and unselected Doe 5.98:1 unchanged, keeper boot at base `/` (keeper direction) is 25 chunks / 1213 KiB.
+- Ref: Ref: docs/agent/findings/TAP_AND_CONTRAST_PHONE_FIX_2026-12-18.md with README rows in docs/README.md and docs/agent/README.md; lands through the Merge Train.
+- Do not repeat: Do not repeat: No gate, ceiling, budget, prompt or live-repo change; Kim need not recheck this measurement.
+- Chat: freebuff/567216f56188ff02b21253f3
 
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
