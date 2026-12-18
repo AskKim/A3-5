@@ -122,24 +122,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 745 TypeScript/TSX/CSS files, 258,082 lines.
-- **Tests:** 817 test files, 229,949 lines, run by Vitest.
-- **Module split:** 745 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 664 content-specific modules.
+- **Source files:** 748 TypeScript/TSX/CSS files, 258,701 lines.
+- **Tests:** 846 test files, 249,797 lines, run by Vitest.
+- **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 309 | 108,023 |
-| `src/domain/` | 173 | 76,382 |
-| `src/storage/` | 48 | 22,498 |
-| `src/hooks/` | 69 | 18,768 |
-| `src/engine/` | 43 | 12,762 |
-| `src/app/` | 59 | 8,054 |
-| `src/utils/` | 16 | 4,580 |
+| `src/components/` | 310 | 108,469 |
+| `src/domain/` | 174 | 76,420 |
+| `src/storage/` | 48 | 22,508 |
+| `src/hooks/` | 69 | 18,769 |
+| `src/engine/` | 44 | 12,846 |
+| `src/app/` | 59 | 8,075 |
+| `src/utils/` | 16 | 4,589 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
 | `src/native/` | 1 | 1,413 |
-| `src/index.css/` | 1 | 780 |
+| `src/index.css/` | 1 | 790 |
 | `src/sw.ts/` | 1 | 465 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 25 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 43 | 5.8% |
-| Non-content features (`src/features/`) | 22 | 3.0% |
+| Engine foundation (`src/engine/`) | 44 | 5.9% |
+| Non-content features (`src/features/`) | 22 | 2.9% |
 | Reusable utilities (`src/utils/`) | 16 | 2.1% |
-| Domain engines (`src/domain/`) | 173 | 23.2% |
+| Domain engines (`src/domain/`) | 174 | 23.3% |
 | App composition (`src/app/`) | 59 | 7.9% |
 | Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 69 | 9.3% |
-| UI screens (`src/components/`) | 309 | 41.5% |
+| State hooks (`src/hooks/`) | 69 | 9.2% |
+| UI screens (`src/components/`) | 310 | 41.4% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 745 | 100% |
+| **Total** | 748 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1336,7 +1336,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
-| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
+| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
 **Other (24)**
 
@@ -1376,8 +1376,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 273 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1402,7 +1402,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 13 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 4 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
@@ -1577,10 +1577,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 110 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 111 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
 | 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
 | 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
@@ -1592,7 +1593,6 @@ usually a scar.
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.autoPromote` (`species_profiles.crossbreed_json.autoPromote`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

@@ -48,7 +48,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **19 open plan files, 119 open rows (134 `[DONE]`, 4 `[OWNER]`), 1 claimed, 1 quiet** of 19 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **19 open plan files, 78 open rows (179 `[DONE]`, 4 `[OWNER]`), 0 claimed, 1 quiet** of 19 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -79,11 +79,11 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 
 ## 1. Holds
 
-1 plan file is held by a live claim: `workorder-windows-installer` by `c01fb0a`. 1 quiet claim is scored free: `workorder-android-sign-in-return` (`c24f845`).
+No plan file carries a live `claimed_by:` on this tip. 1 quiet claim is scored free: `workorder-android-sign-in-return` (`c24f845`).
 
 ## 2. Open plans
 
-**19 plan files are open: 13 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 17 are free to claim and 1 holds a live claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**19 plan files are open: 13 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 18 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
@@ -91,19 +91,19 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-agent-struggle-ledger` | 1 (9 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | quiet claim `c24f845`, scored free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
-| `workorder-coverage-repo-sweep-3` | 36 (27 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
+| `workorder-coverage-repo-sweep-3` | 2 (63 `[DONE]`) | Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain,… | free |
 | `workorder-durable-backup-now-1` | 1 (1 `[DONE]`) | DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network,… | free |
 | `workorder-keeper-budget-direction` | 1 (1 `[DONE]`) | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
 | `workorder-network-gain-loss-1` | 16 (36 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | free |
 | `workorder-spaghetti-shape-residuals` | 4 (3 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
-| `workorder-test-signals-and-fixtures` | 10 (17 `[DONE]`) | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
+| `workorder-test-signals-and-fixtures` | 2 (25 `[DONE]`) | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 1 (8 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | free |
-| `workorder-windows-installer` | 7 (8 `[DONE]`, 1 `[OWNER]`) | Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell,… | claimed by `c01fb0a` |
+| `workorder-windows-installer` | 7 (9 `[DONE]`, 1 `[OWNER]`) | Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell,… | free, 1 `[OWNER]` row(s) |
 | `handoff-opfs-sahpool-hardening` | 3 (3 `[DONE]`) | Land the incremental OPFS SQLite driver as a safe upgrade path — a writer lease instead of a second-tab failure, a whole-image snapshot… | free |
 | `handoff-v4-barrel-and-import-cleanup` | 7 | Complete V4 M2 mechanical import, barrel, protocol-split, and build-path cleanup so `@engine/*`, `@features/*`, and `@utils/*` have zero… | free |
 | `handoff-v4-boot-lock-shims-and-cutover` | 1 (3 `[DONE]`, 2 `[OWNER]`) | Preserve all 5 boot-locked relative import targets in `src/main.tsx` and `src/App.tsx` via verified 1-line shims… | free, 2 `[OWNER]` row(s) |
-| `handoff-v4-engine-extraction` | 8 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
+| `handoff-v4-engine-extraction` | 9 (1 `[DONE]`) | V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own… | free |
 | `handoff-v4-package-shell-and-gate-split` | 1 (5 `[DONE]`) | Build the V4 framework package shell, exports map, standalone Vitest config, split architecture tests, recalibrated coverage floors, and… | free |
 | `handoff-v4-post-extraction-launch-readiness` | 7 (1 `[OWNER]`) | Post-extraction public-launch readiness — prove zero domain leakage, an opt-in plugin surface, one documented Android bridge config, a… | free, 1 `[OWNER]` row(s) |
 

@@ -26,6 +26,7 @@ import {
   type PagesPublishUpdate,
   drainQueue,
   isNonBundlePath,
+  retryTransient,
   summariseRun,
 } from '../../../scripts/merge-train';
 
@@ -707,7 +708,7 @@ describe('merge-train FIFO queue drainer', () => {
 
     expect(summary.landed).toBe(2);
     expect(summary.quarantined).toBe(0);
-    expect(fastCalls).toBe(2);
+    expect(fastCalls).toBe(1);
     expect(buildCalls).toBe(1);
     expect(git(fx.bare, ['show', 'main:src/one.ts'])).toContain('one = 1');
     expect(git(fx.bare, ['show', 'main:src/two.ts'])).toContain('two = 2');
@@ -760,12 +761,17 @@ describe('merge-train FIFO queue drainer', () => {
 
   it('skips build checks on strictly non-bundled docs diffs and runs them on src/ and prompts/ diffs', async () => {
     expect(isNonBundlePath('docs/agent/rules/LANDING.md')).toBe(true);
+    expect(isNonBundlePath('./docs/guide.md')).toBe(true);
+    expect(isNonBundlePath('docs\\agent\\README.md')).toBe(true);
     expect(isNonBundlePath('README.md')).toBe(true);
     expect(isNonBundlePath('.github/copilot-instructions.md')).toBe(true);
     expect(isNonBundlePath('src/app/adminPlanRunSummary.ts')).toBe(false);
     expect(isNonBundlePath('prompts/master_system_prompt.md')).toBe(false);
     expect(isNonBundlePath('scripts/merge-train.ts')).toBe(false);
     expect(isNonBundlePath('package.json')).toBe(false);
+    expect(isNonBundlePath('vite.config.ts')).toBe(false);
+    expect(isNonBundlePath('index.html')).toBe(false);
+    expect(isNonBundlePath('public/manifest.json')).toBe(false);
 
     const fx = setupBareFixture();
     const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);
@@ -819,5 +825,76 @@ describe('merge-train FIFO queue drainer', () => {
     });
     expect(promptSummary.landed).toBe(1);
     expect(buildCalls).toBe(1);
+  });
+
+  it('falls back one-by-one when batched fast gates fail so clean branches land and only the failing branch is quarantined', async () => {
+    const fx = setupBareFixture();
+    const initialMain = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'fg-good', initialMain]);
+    writeFile(fx.dev, 'src/fg-good.ts', 'export const fgGood = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'fg good']);
+    const goodSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${goodSha}:refs/heads/queue-1000-${goodSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'fg-bad', initialMain]);
+    writeFile(fx.dev, 'src/fg-bad.ts', 'export const fgBad = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'fg bad']);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/queue-2000-${badSha.slice(0, 7)}`]);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: (cwd) => {
+        if (existsSync(join(cwd, 'src/fg-bad.ts'))) {
+          return { ok: false, detail: 'verify:gates: FAIL lint' };
+        }
+        return { ok: true, detail: 'ok' };
+      },
+      runBuildChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(summary.quarantined).toBe(1);
+    expect(summary.processed.map((p) => p.outcome)).toEqual(['landed', 'quarantined']);
+    expect(git(fx.bare, ['show', 'main:src/fg-good.ts'])).toContain('fgGood = 1');
+    expect(() => git(fx.bare, ['show', 'main:src/fg-bad.ts'])).toThrow();
+  });
+
+  it('retries transient network errors and fails immediately on non-transient errors', async () => {
+    let attempts = 0;
+    const okResult = await retryTransient(
+      'fetch',
+      () => {
+        attempts += 1;
+        if (attempts < 3) throw new Error('fetch failed');
+        return 'ok';
+      },
+      3,
+      1
+    );
+    expect(okResult).toBe('ok');
+    expect(attempts).toBe(3);
+
+    let nonTransientAttempts = 0;
+    await expect(
+      retryTransient(
+        'push',
+        () => {
+          nonTransientAttempts += 1;
+          throw new Error('non-fast-forward');
+        },
+        3,
+        1
+      )
+    ).rejects.toThrow('non-fast-forward');
+    expect(nonTransientAttempts).toBe(1);
   });
 });

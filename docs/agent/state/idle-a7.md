@@ -18,7 +18,7 @@ this run touched, and the next exact step. It is short on purpose: the work itse
 
 - **Chat:** `8a9de0a57801455a709cde40`, branch `freebuff/8a9de0a57801455a709cde40`, workspace
   `/workspace/chats/8a9de0a57801455a709cde40`.
-- **Job:** Tier A item 7 of [`IDLE_WORK.md`](./IDLE_WORK.md) — "A new keeper's first ten minutes: import,
+- **Job:** Tier A item 7 of `IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) — "A new keeper's first ten minutes: import,
   add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop and
   ask a question."
 - **Owner's terms for this run:** no code change, no new gate; walk first, read code only where a step

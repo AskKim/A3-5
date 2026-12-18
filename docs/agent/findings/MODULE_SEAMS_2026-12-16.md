@@ -501,7 +501,7 @@ PNGs show the fixed `SEAM-11-1`/`SEAM-11-2` screens at both widths.
   `src/domain/humanAttentionRegister.ts:440` (open leg-count register row).
 - **Walk change:** this findings page, 34 original screenshots under
   `docs/agent/state/module-seams-2026-12-16/`, one `docs/README.md` row, job 11 marked done in
-  `docs/agent/state/IDLE_WORK.md`, and one `bo` wire entry. The follow-up fix `e711e53bc` changed
+  `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), and one `bo` wire entry. The follow-up fix `e711e53bc` changed
   source, tests and one decision row; this docs update adds the 16 fixed-screen PNGs and the
   old/new notes above. No gate, ceiling, budget, prompt, scorecard, deploy file, keep-off list or
   `AskKim/Pedigree` changed.

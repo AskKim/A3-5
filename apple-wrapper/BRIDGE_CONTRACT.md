@@ -19,12 +19,14 @@ All storage operations post a structured dictionary to `window.webkit.messageHan
   "replyGlobal": "__platformBridgeStorageReceive",
   "payload": {
     "action": "read | write | delete | list | vaultSnapshot",
-    "key": "<namespace>:<key>",
+    "key": "kv__<namespace>__<key>",
     "data": "<utf8 or JSON-encoded base64 envelope>",
-    "options": { "prefix": "<namespace>:", "dataEncoding": "base64" }
+    "options": { "prefix": "kv__<namespace>__", "dataEncoding": "base64" }
   }
 }
 ```
+
+Scoped keys use `kv__<namespace>__<key>`: each part keeps ASCII letters and digits and writes every other UTF-16 code unit as `_<lowercase hex>_` (`:` is `_3a_`, `.` is `_2e_`, `_` is `_5f_`).
 
 ## 3. Correlated Reply Dispatch (`Swift -> JS`)
 Swift executes each operation asynchronously off the main thread, then dispatches the correlated reply on the main thread via `WKWebView.evaluateJavaScript(...)`:

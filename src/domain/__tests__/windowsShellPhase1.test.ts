@@ -104,7 +104,7 @@ describe('WIN-PRINT-BOOTS-APP-1 print window', () => {
     const naming = readRepoFile('desktop-wrapper/src-tauri/src/shell_naming.rs');
     expect(naming).toContain('format!("print-{now_millis}-{sequence}")');
     expect(lib).toContain('next_print_window_label(now_millis)');
-    expect(lib).toContain('with_filter(|label| !shell_naming::is_print_window_label(label))');
+    expect(lib).toContain('with_filter(|label| !shell_naming::is_print_window_label(label)');
 
     const mainCapability = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
@@ -277,6 +277,27 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(mainCapability.permissions).toContain('notification:default');
   });
 
+  it('WEBVIEW2-DOWNLOAD-PIN-1 pins the runtime archive and verifies its SHA-256 before use', () => {
+    const pinUrl =
+      'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
+    const pinSha = '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    for (const wfPath of [
+      '.github/workflows/build-windows-installer.yml',
+      '.github/workflows/build-windows-admin-test.yml',
+    ]) {
+      const wf = readRepoFile(wfPath);
+      expect(wf).not.toContain('/releases/latest/');
+      expect(wf).not.toContain('http://');
+      expect(wf).toContain(pinUrl);
+      expect(wf).toContain(pinSha);
+      expect(wf).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
+      expect(wf).toContain('SHA-256 mismatch');
+      expect(wf).toContain('Remove-Item -Force $cab');
+      expect(wf).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
+      expect(wf).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
+    }
+  });
+
   it('WIN-WEBVIEW2-FIXED-1 bundles Fixed Version WebView2 Runtime in installers and portable zip', () => {
     const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
       bundle: { windows: { webviewInstallMode?: { type: string; path?: string } } };
@@ -294,5 +315,30 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
       expect(wf).toContain('Get-AuthenticodeSignature');
       expect(wf).toContain('webview2-fixed-runtime');
     }
+  });
+
+  it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {
+    const adminConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.admin-test.conf.json')
+    ) as { productName: string; identifier: string };
+    const keeperConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')
+    ) as { productName: string; identifier: string };
+    expect(adminConf.productName).not.toBe(keeperConf.productName);
+    expect(adminConf.identifier).not.toBe(keeperConf.identifier);
+    expect(adminConf.identifier).toContain('.admintest');
+
+    const keeperWf = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const adminWf = readRepoFile('.github/workflows/build-windows-admin-test.yml');
+    expect(keeperWf).toContain('portable.marker');
+    expect(adminWf).toContain('portable.marker');
+    expect(adminWf).toContain('tauri.admin-test.conf.json');
+
+    const chooserCap = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/capabilities/chooser.json')
+    ) as { windows: string[]; permissions: string[] };
+    expect(chooserCap.windows).toContain('chooser');
+    expect(chooserCap.permissions).toContain('core:default');
+    expect(readRepoFile('public/desktop-sandbox-chooser.html')).toContain('desktop-sandbox-chooser.js');
   });
 });

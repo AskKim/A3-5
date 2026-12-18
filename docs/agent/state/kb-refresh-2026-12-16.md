@@ -82,7 +82,7 @@ docs job.
 - Rename: every written docs repo path in the touched pages and rows, the state page, the LANDED
   bullet and the existing `bo` wire entry now reads `AskKim/buffy`; no old name remains in the
   files this job touched.
-- Docs hygiene: removed the duplicate `OFF_HOURS.md` row in `docs/README.md`; added the KB state
+- Docs hygiene: removed the duplicate `OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`) row in `docs/README.md`; added the KB state
   page row; updated the `kim/` history note in the two `misc-bridge` rows; updated `MISC_BRIDGE.md`,
   `CHANNEL.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `MEMORY_JOGGER.md`,
   `WORKING_TOGETHER.md` and `docs/agent/team/README.md` for `AskKim/buffy`, `AskKim/Misc`

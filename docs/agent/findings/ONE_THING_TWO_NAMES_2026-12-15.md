@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 23 of `docs/agent/state/IDLE_WORK.md`: every keeper-facing term that means the same thing
+Idle job 23 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): every keeper-facing term that means the same thing
 in two places but is written two ways, or two different things that share one word.
 
 **Tier A, look-and-record. No app code, gate, ceiling, budget or count moved.** This page lists

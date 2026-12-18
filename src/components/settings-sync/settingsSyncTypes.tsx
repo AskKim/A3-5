@@ -126,10 +126,10 @@ export function buildBackupInstallShortcutsLabels(
 }
 
 export const WEIGHT_UNIT_LABELS: Record<WeightUnit, string> = {
-  lbs_oz: 'lbs & oz',
-  lbs_oz_hash: 'lb#oz (7#6)',
-  lbs: 'decimal lbs',
-  kg: 'kg',
+  lbs_oz: 'pounds and ounces',
+  lbs_oz_hash: 'pounds # ounces (7#6)',
+  lbs: 'decimal pounds',
+  kg: 'kilograms',
   grams: 'grams',
 };
 

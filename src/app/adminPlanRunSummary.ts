@@ -23,15 +23,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 18,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 12,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 2,
+  finishedToday: 3,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -68,7 +68,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "V4 — Survey the engine shape the code already grew into, run pre-split prep sets 1–5, extract the content-agnostic framework into its own repo + st…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 8,
+    openSteps: 9,
     claimedBy: null,
     claimState: "free",
   },
@@ -131,7 +131,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
     targetRelease: "v0.1.0-alpha.4 or later",
     blockedByMilestone: true,
-    openSteps: 36,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
@@ -185,7 +185,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and re-importe…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 10,
+    openSteps: 2,
     claimedBy: null,
     claimState: "free",
   },
@@ -204,8 +204,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: null,
     blockedByMilestone: false,
     openSteps: 7,
-    claimedBy: "c01fb0a",
-    claimState: "claimed",
+    claimedBy: null,
+    claimState: "free",
   },
   ],
 } as const satisfies {
