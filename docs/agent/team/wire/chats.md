@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:14 CST — chats (chat: freebuff/121e7f227a73b8a98105f5f8)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-H on fresh origin/main 05f329df7: attachControllerChangeReloadGuard in src/storage/pwaUpdateManager.ts captured bootedWithController once, so a page that booted with no controller ignored a later waiting-worker takeover and applyPwaUpdateNow stayed applying until the 10 s timeout. The guard now tracks whether the page has a controller: the first claim still does not reload, a later takeover reloads once, and pages that booted with a controller keep their once-only reload. Red-first check controllerChangeReloadGuard.test.ts 'reloads once when a waiting worker takes over after a first claim (NETWORK-GAIN-LOSS-1-H)' failed with reload called 0 times before fix 92edddd1e; focused 5 files / 55 tests pass, tsc 0. Added state page docs/agent/state/network-gain-loss-1-h-2026-12-18.md and README rows.
+- Ref: Land freebuff/121e7f227a73b8a98105f5f8 through the Merge Train; plan row H [DONE], rows I-V and physical-phone row untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/121e7f227a73b8a98105f5f8
+
 ### 2026-12-18 11:34 CST — chats (chat: c637ec5)
 
 - Did: MEMO-ALL-SPECIES-1 follow-up: trimmed boot/entry size to pass both bundle budgets (keeper (base `/`) boot 1213 KiB, dev preview (base `/A3-5/`) entry 372 KiB) by moving the shared-memo save into the lazy memo screen through the existing updateSettings action; store contract is now 209 keys (memoScope and openAllSpeciesMemo only) and focused tests are 6 files / 76 tests.
