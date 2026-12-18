@@ -71,20 +71,37 @@ jobs:
       - name: Download and extract WebView2 Fixed Version Runtime (x64)
         shell: pwsh
         run: |
+          $expectedVersion = "159.0.4402.55"
+          $expectedRuntimeDir = "Microsoft.WebView2.FixedVersionRuntime.$expectedVersion.x64"
+          $expectedUrl = "https://github.com/ciderapp/WebView2-Archives/releases/download/159.0.4402.55/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab"
+          $expectedSha256 = "959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4"
           $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
           $extractDir = "$env:RUNNER_TEMP\webview2-extract"
           $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
           Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-          curl.exe -fsSL -L "https://github.com/ciderapp/WebView2-Archives/releases/latest/download/x64.cab" -o $cab
+          curl.exe -fsSL -L $expectedUrl -o $cab
+          if ($LASTEXITCODE -ne 0) { throw "Could not download the pinned WebView2 archive: $expectedUrl" }
+          $actualSha256 = (Get-FileHash -Algorithm SHA256 -LiteralPath $cab).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "WebView2 archive SHA-256 mismatch for pinned $expectedVersion x64: expected $expectedSha256, got $actualSha256"
+          }
           expand.exe $cab -F:* $extractDir | Out-Null
-          $exe = Get-ChildItem -Path $extractDir -Recurse -Filter "msedgewebview2.exe" | Select-Object -First 1
-          if (-not $exe) { throw "Missing msedgewebview2.exe after extracting WebView2 Fixed Version Runtime" }
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract the pinned WebView2 archive: $cab" }
+          $runtimeDir = Join-Path $extractDir $expectedRuntimeDir
+          $exe = Get-Item -LiteralPath (Join-Path $runtimeDir "msedgewebview2.exe") -ErrorAction SilentlyContinue
+          if (-not $exe) {
+            throw "Missing expected msedgewebview2.exe in the pinned WebView2 runtime folder: $expectedRuntimeDir"
+          }
+          $fileVersion = ($exe.VersionInfo.FileVersion -split '\s+')[0]
+          if ($fileVersion -ne $expectedVersion) {
+            throw "Unexpected msedgewebview2.exe version from the pinned archive: $fileVersion (expected $expectedVersion)"
+          }
           $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
           if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
             throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"
           }
-          Move-Item -Path $exe.Directory.FullName -Destination $targetDir
+          Move-Item -Path $runtimeDir -Destination $targetDir
 
       - name: Build NSIS installer and MSI
         working-directory: desktop-wrapper
