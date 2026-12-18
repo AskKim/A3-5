@@ -36,6 +36,19 @@ Just like the Android and Apple wrappers, the desktop wrapper does not replace o
 - **Installer targets:** NSIS `.exe`, `.msi` and a portable zip, built by the manual `build-windows-installer.yml` caller of the shared `reusable-windows-installer.yml` workflow. It uploads artifacts and never publishes. All three targets bundle the x64 Fixed Version WebView2 Runtime (`./webview2-fixed-runtime`, verified with Microsoft Authenticode in CI) so the installers and portable zip run offline without a pre-installed system WebView2.
 - **Admin-test debug build (test-only):** the manual `build-windows-admin-test.yml` caller uses the same shared `reusable-windows-installer.yml` workflow with its admin-test config (`src-tauri/tauri.admin-test.conf.json`) and `dev-pages-repo: AskKim/A3-5`, so Admin is always on and the build is `noindex` and for testing only. It is `workflow_dispatch` only, never publishes a release, tag or deploy, and uploads distinct artifacts (`windows-admin-test-installer`, `windows-admin-test-msi`, `windows-admin-test-portable`). The keeper caller never sets `DEV_PAGES_REPO`, and every keeper/live build keeps Admin hidden. The Admin Installer builds page reads only `build-windows-installer.yml`, so it ignores this test build.
 
+### Uninstalling on Windows
+
+Uninstalling the Windows app removes the app, but it leaves the app's data folder in place. Your
+records therefore stay on the PC and come back if you install the app again. To remove the records
+before uninstalling, open Settings, scroll to the bottom and use the erase-everything box
+(`Start over: erase everything in this browser`) to erase the app's data. Then uninstall the app.
+The uninstaller itself does not delete app data.
+
+The installed app keeps its data in `%LOCALAPPDATA%\org.askkim.pedigree\` (the WebView2 data lives
+under `%LOCALAPPDATA%\org.askkim.pedigree\sandboxes\`). The admin-test build uses
+`%LOCALAPPDATA%\org.askkim.pedigree.admintest\`. A portable copy keeps its data in
+`sandboxes\` beside the `.exe`. To remove the data by hand, close the app and delete that folder.
+
 ### Printing on Windows — Phase 1 limit
 
 WebView2 does not print a hidden document the way a browser tab does. `bridge_print_document` therefore opens a **visible print window** on the static page `desktop-print.html` from `dist/`, shows the document at A4 (portrait or landscape) and calls the Windows system print dialog from that window. The static page never starts the app, so a print never opens the PWA or its database a second time; it closes its own window after the dialog closes. `bridge_print_document` returns `{ ok, status }`: `status: "opened"` means the window opened and asked WebView2 to print, not that the keeper pressed Print. Silent background printing and "all print previews" are **not** claimed. The A4 measurement on one real print preview (pedigree, certificate or barn task list) is still open and must be recorded on a real Windows machine before the shell claims every print preview works.

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
+
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
