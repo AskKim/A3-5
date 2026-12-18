@@ -35,6 +35,13 @@ marker, newest first.
 - Ref: New findings page docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; no state page, findings, plans, code or other README rows edited.
 - Do not repeat: Nothing; state page left unchanged for the owner.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 16:51 CST — chats (chat: freebuff/1d9429c7d497e451b84e786f)
+
+- Did: Idle shape 23 one thing, two names on fresh HEAD 9580512c8: walked the keeper build in the cloud browser at 390 x 844 (Home, Species Hub, Herd Active/Archived, active and archived animal records, Add Rabbit Record, Edit Animal, Breeding, kindling dialog, Bench, Tasks, Memo Pad, Pedigree, Settings, Import / Export Hub, About) and wrote docs/agent/state/one-thing-two-names-2026-12-18.md listing 23 keeper-facing pairs with exact wording and screen each. Weight wording is now consistent pounds and ounces; Herd filter options changed; archived/retired, kindling/litter, task/chore and backup/export pairs remain. Added docs/README.md and docs/agent/README.md rows; no app copy, code, gate, ceiling or budget changed.
+- Ref: docs/agent/state/one-thing-two-names-2026-12-18.md and README rows; landing through the Merge Train.
+- Do not repeat: Kim to recheck the wording choices and any new pairs; no other work waits.
+- Chat: freebuff/1d9429c7d497e451b84e786f
+
 ### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
 
 - Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
