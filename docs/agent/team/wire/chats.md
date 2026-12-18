@@ -35,6 +35,13 @@ marker, newest first.
 - Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
 - Chat: freebuff/2773f8f79271e90a75c3bc19
 
+### 2026-12-18 09:12 CST — chats (chat: backlog PrintPreviewModal)
+
+- Did: Swept the coverage backlog file src/components/PrintPreviewModal.tsx with new src/components/__tests__/printPreviewCoverage.render.test.tsx (24 tests, tests only, no source change, module never mocked): statements 93.24 (400/429) to 97.66 (419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54), lines 94.86 to 98.53; remaining timer, ref-absence, hidden-callback and stylesheet guard arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Backlog outside workorder-coverage-repo-sweep-3 (no workorder row or claim touched); added docs/agent/state/coverage-backlog-print-preview-modal-2026-12-18.md and both docs README rows.
+- Do not repeat: Branch freebuff/print-preview-coverage lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog PrintPreviewModal
+
 ### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
 
 - Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
