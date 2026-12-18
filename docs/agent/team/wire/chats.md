@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 23:12 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 23:30 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
 - Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 23:09 CST — chats (chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Repaired docs/agent/rules/ASSISTANT_ROUND.md 'Any other brief': the usual case keeps the full block, but a round that codes nothing and saves nothing is a Q&A round and drops the whole status block as AGENTS.md section 7 and WORK_ORDER_PROTOCOL.md say; a Q&A still reads the rules it needs and stops to say so if it turns out to need a save. Added one line to docs/agent/MEMORY_JOGGER.md PART 2 pointing to AskKim/buffy agent/work-chat-guidance.md for the team's work-chat rules.
+- Ref: Docs-only small WO from Casey; audit:docs --check, verify:agent-doc-links, verify:gates (57 gates), git diff --check all pass; no code, gate, ceiling or budget change
+- Do not repeat: None; nothing waits on Kim.
+- Chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a)
 
 ### 2026-12-17 22:48 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
 
