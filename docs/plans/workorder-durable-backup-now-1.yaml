@@ -1,0 +1,18 @@
+# WO: DURABLE-BACKUP-NOW-1, a work order from Bea via the desk box at 2026-12-17.
+# Kim's tag bar line: we do not tag without Admin, Developer and at least one way to run a backup
+# fully durable. Admin and Developer durability landed (ADMIN-DEV-BULLETPROOF-1, precached rescue
+# chunks). This order adds the one durable backup action before the tag: Back Up Now.
+target_release: v0.1.0-alpha.3
+goal: "DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network, reachable offline from Herd and Settings after a failed refresh or stale two-build open. Import/restore stays after the tag."
+status:
+  - [DONE] src/components/AdminScreen.tsx, src/components/__tests__/adminRescueBackupNow.render.test.tsx, scripts/chunk-budget.json | D1 — Back Up Now sits on the already-precached Admin screen as a rescue door. It calls the existing backup builder (`generateWorkspaceBackupJsonChunks`) and local save (`downloadTextChunks`) with no network. Red-first test failed before the button and passes after (offline start with a two-animal herd yields a valid full backup file and zero fetch calls); stale two-build offline walk at 390 x 844 opened it from Herd and Settings and saved 293-animal files, 18/18 checks. Boot ceilings unchanged; precache ceilings unchanged because no new chunk or entry joined (dev preview measured 136 entries / 4922 KiB against 137 / 4935; keeper 129 / 4570 against 133 / 4639); Kim's 2026-12-17 ruling recorded in both build blocks. See docs/agent/state/durable-backup-now-1-2026-12-18.md.
+  - [TODO] src/components/AdminScreen.tsx, src/domain/ | D2 — Import/restore from the rescue area stays after the V3 tag by Bea's ruling. Wait for the tag and Kim's word, then add the restore path with its own red-first tests and offline walk; do not start before the tag.
+constraints:
+  - "Work only in AskKim/A3-5 on fresh origin/main; never touch the live repo AskKim/Pedigree."
+  - "Do not touch gates, the bundle budget, the master prompt, release, deploy-pages.yml or release.yml."
+  - "Boot ceilings stay unchanged (keeper 1,213 KiB, dev preview 1,216 KiB); raise only a precache ceiling by the measured amount of whatever chunk must join the precache, with Kim's ruling recorded in both build blocks."
+  - "Call the existing backup builder; do not invent a new backup format."
+  - "Import/restore stays after the tag."
+decisions: "Put Back Up Now on the already-cached Admin rescue screen so offline Herd and Settings opens reach it without a new chunk, entry or boot byte; record Kim's ruling in both build blocks; leave import/restore for after the tag."
+verified: "2026-12-18 on branch freebuff/ada4e3bb5244d37fddb221a5 from fresh origin/main 8832d95da: red-first adminRescueBackupNow.render.test.tsx 2/2 pass; stale two-build offline walk at 390 x 844 18/18 checks, two valid 293-animal backup files saved offline from Herd and Settings, 0 server responses and 0 console/page errors; existing backup suites pass; verify:chunks, verify:memory, verify:bundle-budget and verify:gates pass; wire entry and V3_TAG updated."
+next_action: "D1 is done and landed through the Merge Train; D2 waits for the V3 tag."
