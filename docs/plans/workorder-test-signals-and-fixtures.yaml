@@ -1,5 +1,4 @@
 # Every row here replaces a wait on visible text, on a one-second default, where a write is the fact
-claimed_by: c30083b
 # being proved. A rendered sentence can lag a store write or follow it, so the wait proves the render
 # and not the write. One row per test file, named with the signal that would prove the write landed.
 target_release: v0.1.0-alpha.3
