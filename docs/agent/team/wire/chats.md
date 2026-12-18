@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
+
+- Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-syncexportbuilders-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncExportBuilders.ts --coverage.reportOnFailure=true; branch freebuff/backlog-syncExportBuilders lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim or other row touched.
+- Chat: freebuff/backlog-syncExportBuilders
 ### 2026-12-18 10:04 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
 
 - Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.

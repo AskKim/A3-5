@@ -752,6 +752,20 @@ to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77). One statement stays dar
 | --- | --- | --- |
 | `src/storage/sqliteRowWriters.ts` | 104, the `catch` in private `queryExistingImageColumnValue` | Its only callers pass the fixed `feed_batches` and `ledger_entries` table names and their image columns, all present in `sqliteSchema.ts`; the try only throws when the schema is missing or the database rejects the SELECT, so an honest database with the real schema never takes it. |
 
+##### Residual arms in backlog syncExportBuilders (2026-12-18)
+
+Found by the backlog sweep of `src/domain/syncExportBuilders.ts`
+(`src/domain/__tests__/syncExportBuildersCoverage.test.ts`, 17 tests, builders never mocked,
+switches at the public option edges). Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncExportBuilders.ts --coverage.reportOnFailure=true`
+(248 files, 2,371 tests before; 249 files, 2,388 tests after): statements 98.18 (216/220) to 100.00
+(220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) both ways, lines
+98.54 (203/206) to 100.00 (206/206). Two branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/syncExportBuilders.ts` | 267, the `ancWool.highestIagarbScore` arm | `ancWool` comes only from `buildWoolHarvestSummaryByAnimalId`, which adds an entry only for an id that has at least one harvest and sets `harvestCount` to that count; so when `ancWool` exists `harvestCount > 0` is always true and the `highestIagarbScore` arm is never evaluated. |
+| `src/domain/syncExportBuilders.ts` | 488, the `subjectHonors.gcField` true arm | `buildShowHonorParts` sets `gcField` only when `number` is truthy and `normalizedLabel !== number`, but `normalizedLabel = number || label`, so `normalizedLabel` equals `number` whenever `number` is truthy; `gcField` is always `''`. |
 ##### Residual arms in backlog PrintPreviewModal (2026-12-18)
 
 Found by the backlog sweep of `src/components/PrintPreviewModal.tsx`
