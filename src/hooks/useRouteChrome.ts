@@ -127,19 +127,20 @@ export function useRouteChrome(route: WorkspaceRoute): void {
     // error screen). Focus always leaves the old control either way.
     let frames = 0;
     let frameId = 0;
+    const focusWithoutScroll: FocusOptions = { preventScroll: true };
     const focusRouteHeading = () => {
-      const heading = document.querySelector<HTMLElement>('main h1, #page-title');
+      const heading = document.querySelector<HTMLElement>('main h1,#page-title');
       if (heading) {
         if (!heading.hasAttribute('tabindex')) heading.setAttribute('tabindex', '-1');
-        heading.focus({ preventScroll: true });
+        heading.focus(focusWithoutScroll);
         return;
       }
       if (frames < 30) {
-        frames += 1;
+        frames++;
         frameId = requestAnimationFrame(focusRouteHeading);
         return;
       }
-      document.getElementById('main-content')?.focus({ preventScroll: true });
+      document.getElementById('main-content')?.focus(focusWithoutScroll);
     };
     frameId = requestAnimationFrame(focusRouteHeading);
     return () => cancelAnimationFrame(frameId);
