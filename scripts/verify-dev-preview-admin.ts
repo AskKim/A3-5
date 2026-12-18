@@ -62,8 +62,10 @@ import { isDevPreviewRepo } from './siteIdentity';
 const WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
 const KEEPER_WINDOWS_WORKFLOW_PATH = '.github/workflows/build-windows-installer.yml';
 const ADMIN_TEST_WINDOWS_WORKFLOW_PATH = '.github/workflows/build-windows-admin-test.yml';
-/** The Windows admin-test build must pass this exact proof on its PWA build step. */
-const ADMIN_TEST_DEV_PROOF = 'DEV_PAGES_REPO: AskKim/A3-5';
+/** The Windows admin-test caller must pass this exact proof to the shared Windows workflow. */
+const ADMIN_TEST_DEV_PROOF = 'dev-pages-repo: AskKim/A3-5';
+const WINDOWS_REUSABLE_WORKFLOW_PATH = '.github/workflows/reusable-windows-installer.yml';
+const PLATFORM_SETUP_WORKFLOW_PATH = '.github/workflows/reusable-platform-setup.yml';
 /** Distinct artifact names for the admin-test build, so the keeper installer cannot be confused with it. */
 const ADMIN_TEST_ARTIFACTS = [
   'windows-admin-test-installer',
@@ -205,9 +207,9 @@ if (!fs.existsSync(keeperWorkflowFile)) {
   fail(`${KEEPER_WINDOWS_WORKFLOW_PATH} is missing, so the keeper Windows builds have no workflow this gate can read.`);
 } else {
   const keeperWorkflow = fs.readFileSync(keeperWorkflowFile, 'utf8');
-  if (/DEV_PAGES_REPO/.test(keeperWorkflow)) {
+  if (/DEV_PAGES_REPO|dev-pages-repo/.test(keeperWorkflow)) {
     fail(
-      `${KEEPER_WINDOWS_WORKFLOW_PATH} names DEV_PAGES_REPO; the keeper Windows installer must stay a keeper build with Admin hidden. Put the dev proof only in ${ADMIN_TEST_WINDOWS_WORKFLOW_PATH}.`
+      `${KEEPER_WINDOWS_WORKFLOW_PATH} names DEV_PAGES_REPO or passes dev-pages-repo; the keeper Windows installer must stay a keeper build with Admin hidden. Put the dev proof only in ${ADMIN_TEST_WINDOWS_WORKFLOW_PATH}.`
     );
   }
 }
@@ -228,15 +230,34 @@ if (!fs.existsSync(adminTestWorkflowFile)) {
       fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} contains \`${forbidden}\`; the admin-test build must never publish a release, tag or deploy.`);
     }
   }
-  const buildStep = workflowStep(adminTestWorkflow, 'Build the PWA at the root base (Admin active, noindex)');
-  if (buildStep === null) {
-    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} has no admin-test PWA build step, so Admin would not be compiled active.`);
-  } else if (!buildStep.includes(ADMIN_TEST_DEV_PROOF)) {
-    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} does not set \`${ADMIN_TEST_DEV_PROOF}\` on its PWA build step, so the admin-test portable would compile Admin hidden.`);
+  const adminTestCode = adminTestWorkflow
+    .split(/\r?\n/)
+    .filter((line) => !line.trim().startsWith('#'))
+    .join('\n');
+  if (!/^\s+dev-pages-repo:\s*AskKim\/A3-5\s*$/m.test(adminTestCode)) {
+    fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} does not pass \`${ADMIN_TEST_DEV_PROOF}\` to the shared Windows workflow, so the admin-test build would compile Admin hidden.`);
   }
   for (const artifact of ADMIN_TEST_ARTIFACTS) {
-    if (!adminTestWorkflow.includes(`name: ${artifact}`)) {
+    if (!adminTestWorkflow.includes(artifact)) {
       fail(`${ADMIN_TEST_WINDOWS_WORKFLOW_PATH} does not upload its artifact as \`${artifact}\`, so the admin-test build could be mixed with the keeper installer.`);
+    }
+  }
+  const windowsReusableFile = path.join(process.cwd(), WINDOWS_REUSABLE_WORKFLOW_PATH);
+  const platformSetupFile = path.join(process.cwd(), PLATFORM_SETUP_WORKFLOW_PATH);
+  if (!fs.existsSync(windowsReusableFile)) {
+    fail(`${WINDOWS_REUSABLE_WORKFLOW_PATH} is missing, so the Windows callers have no shared build.`);
+  } else {
+    const windowsReusable = fs.readFileSync(windowsReusableFile, 'utf8');
+    if (!windowsReusable.includes('dev-pages-repo: ${{ inputs.dev-pages-repo }}')) {
+      fail(`${WINDOWS_REUSABLE_WORKFLOW_PATH} no longer passes dev-pages-repo to the shared platform setup.`);
+    }
+  }
+  if (!fs.existsSync(platformSetupFile)) {
+    fail(`${PLATFORM_SETUP_WORKFLOW_PATH} is missing, so the shared PWA build has no dev proof wiring.`);
+  } else {
+    const platformSetup = fs.readFileSync(platformSetupFile, 'utf8');
+    if (!platformSetup.includes('DEV_PAGES_REPO: ${{ inputs.dev-pages-repo }}')) {
+      fail(`${PLATFORM_SETUP_WORKFLOW_PATH} no longer maps inputs.dev-pages-repo to DEV_PAGES_REPO on the PWA build.`);
     }
   }
   if (!adminTestWorkflow.includes('Build Windows Admin-Test Portable')) {

@@ -22,8 +22,8 @@ Pedigree/
 │   │   ├── ai-studio-1-launch-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
 │   │   ├── build-android-apk.yml
-│   │   ├── build-windows-admin-test.yml <-- Manual workflow_dispatch TEST build of the Tauri Windows portable with Admin active and noindex; separate artifact names, never publishes
-│   │   ├── build-windows-installer.yml <-- Manual workflow_dispatch build of the Tauri Windows installer; uploads artifacts, never publishes
+│   │   ├── build-windows-admin-test.yml <-- Manual workflow_dispatch TEST caller of reusable-windows-installer.yml with Admin active and noindex; separate artifact names, never publishes
+│   │   ├── build-windows-installer.yml <-- Manual workflow_dispatch caller of reusable-windows-installer.yml; uploads artifacts, never publishes
 │   │   ├── ci-reusable.yml
 │   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)
 │   │   ├── cleanup-failed-branches.yml
@@ -55,6 +55,7 @@ Pedigree/
 │   │   ├── reusable-license-check.yml
 │   │   ├── reusable-paths-filter.yml
 │   │   ├── reusable-pii-scrub.yml
+│   │   ├── reusable-platform-setup.yml   <-- Shared Node/npm/verify/build setup called by Android and Windows builds
 │   │   ├── reusable-pwa-audit.yml
 │   │   ├── reusable-release.yml
 │   │   ├── reusable-repo-guard.yml
@@ -66,6 +67,7 @@ Pedigree/
 │   │   ├── reusable-smoke-test.yml
 │   │   ├── reusable-triage-engine.yml
 │   │   ├── reusable-web-extras.yml
+│   │   ├── reusable-windows-installer.yml <-- Shared Windows installer/portable build called by both Windows callers
 │   │   ├── security-audit.yml
 │   │   ├── unzip.yml
 │   │   └── weekly-doc-sweep.yml           <-- Weekly Sunday 02:23 UTC full doc sweep; updates one rolling issue, never edits files or main
