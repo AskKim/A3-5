@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "The Free Pedigree Project",
+  "productName": "Free Pedigree Project",
   "version": "../../package.json",
   "identifier": "org.askkim.pedigree",
   "build": {

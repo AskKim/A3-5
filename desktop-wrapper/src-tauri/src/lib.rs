@@ -526,7 +526,7 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
         .config()
         .product_name
         .clone()
-        .unwrap_or_else(|| "The Free Pedigree Project".to_string());
+        .unwrap_or_else(|| "Free Pedigree Project".to_string());
 
     let manifest_path = sandboxes_root.join(SANDBOX_MANIFEST_FILE);
     let manifest = if let Some(loaded) = load_manifest_from_disk(&manifest_path) {

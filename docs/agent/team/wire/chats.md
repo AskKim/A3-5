@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:22 CST — chats (chat: freebuff/1ed92e24c1c39ef1b9d90bc5)
+
+- Did: Changed installed app display names from The Free Pedigree Project to Free Pedigree Project per Kim via Bea: Windows keeper/admin-test Tauri productName, Android default appName, PWA manifest name/short_name, iOS home-screen meta title and lib.rs product-name fallback; boot locks relocked for index.html; in-app top bar, page titles, OAuth text, docs and repo name unchanged; state page docs/agent/state/installed-app-names-free-pedigree-project-2026-12-18.md added.
+- Ref: Commit on freebuff/1ed92e24c1c39ef1b9d90bc5; no artifact names renamed; NSIS/MSI output names follow productName; portable folder/zip and GitHub artifact names unchanged.
+- Do not repeat: No Windows or Android build run here; a dispatch confirms installer file names and launcher label.
+- Chat: freebuff/1ed92e24c1c39ef1b9d90bc5
+
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
 - Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
