@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 45 of `docs/agent/state/IDLE_WORK.md`: *With the switch on, nothing reaches the network. Done when each thing that still does is a defect with its request named.*
+Idle job 45 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *With the switch on, nothing reaches the network. Done when each thing that still does is a defect with its request named.*
 
 **The short answer — the done condition is MET. Four real outbound requests left the app while Manual App Offline Mode was on, and each one is recorded below with a defect ID. Three are defects (all addressed: two fixed and one app-gated with the browser's own check named as the limit); `OFFLINE-NET-4` is a deliberate user-clicked outside link and was checked on 2026-12-17 and recorded as not a fault. Everything else the browser network log showed after the switch was on was answered by the service worker from its local cache and never reached the origin server.**
 

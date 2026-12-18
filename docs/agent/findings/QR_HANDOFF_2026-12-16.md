@@ -19,7 +19,7 @@ settle when the QR module is next worked on:
 - (b) should `PEDIGREE_QR_GENERATIONS = 3` apply to the share card or be retired;
 - (c) should the pedigree QR be reachable in the keeper build.
 
-Idle job 13 of `docs/agent/state/IDLE_WORK.md`: "The QR handoff: what a buyer receives and what the
+Idle job 13 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): "The QR handoff: what a buyer receives and what the
 importing phone shows. Done when the file says what arrives, what is missing, and at what
 generation count it stops."
 

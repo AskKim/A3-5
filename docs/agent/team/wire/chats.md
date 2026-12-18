@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup: --skip-build in run-gates.ts, per-drain build batching with one-by-one fallback and docs-only skip in merge-train.ts, 5-min cron + node_modules cache in land-queue.yml, fast-landing habits in LANDING.md, rule row in decisions.json

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 19 of `docs/agent/state/IDLE_WORK.md`: *The defect list swept for anything marked done
+Idle job 19 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *The defect list swept for anything marked done
 without a check. Done when each one says whether a keeper could still hit it.*
 
 **Look and record only. I changed no code, no copy, no check and no keeper-facing word.** Only this

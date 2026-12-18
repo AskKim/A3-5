@@ -20,7 +20,7 @@ Pick this up cold with nothing but this page.
 ### The chat and the job
 
 - Chat: Freebuff, branch `freebuff/0b498950ca2290b2438afa9d`, cut from `main` at `bc253bca1`.
-- Job: `docs/agent/state/IDLE_WORK.md`, Tier A item 10 — "Delete and restore at each step. Done when
+- Job: `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), Tier A item 10 — "Delete and restore at each step. Done when
   the file shows the counts a keeper is shown beside the counts that are true."
 - Tier A: no code, no gate, one file.
 

@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 7 of `docs/agent/state/IDLE_WORK.md`: *A new keeper's first ten minutes: import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop and ask a question.*
+Idle job 7 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *A new keeper's first ten minutes: import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop and ask a question.*
 
 This page holds **only the import flow**. One job row per chat is the owner's rule, so add, breed, weigh, print and export are not walked here.
 

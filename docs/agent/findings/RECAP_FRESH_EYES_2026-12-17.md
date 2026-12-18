@@ -44,7 +44,7 @@ duplicate stale `docs/README.md` RECAP row removed.
   `ask/INDEX.md`; repo files and git history exist. `RECAP.md` names no commit to check.
 - Saving and rotation: the template says "Keep this template, the newest Recap and the one before it.
   When a third is written, the oldest goes. First in, first out." This matches lines 14-16 and 39-41.
-  `OFF_HOURS.md:10` places the shared chat-box artifact in the account's shared document store, not in
+  `OFF_HOURS.md:10` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`) places the shared chat-box artifact in the account's shared document store, not in
   the repo, which is consistent with "doc artifact".
 - The template findings page `RECAP_TEMPLATE_FRESH_EYES_2026-12-17.md` records the earlier 12-section
   buffy copy; after docs-move batch 1 (`ee2c035e4`), the buffy copy is aligned to the nine-section

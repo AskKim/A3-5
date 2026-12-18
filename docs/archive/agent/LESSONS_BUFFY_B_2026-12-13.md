@@ -122,7 +122,7 @@ last a day. The pages that change while a chat is idle were read once and never 
 list: `docs/agent/MEMORY_JOGGER.md`, your own wake card under `docs/agent/team/wake/`,
 `docs/agent/team/wire/INDEX.md` and your own wire file, `docs/agent/team/ask/INDEX.md`,
 `docs/agent/team/STATE_OF_PLAY.md`, and the newest `docs/agent/team/RULINGS_*.md` page. When looking
-for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md`. When closing
+for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`). When closing
 a row, `docs/agent/state/FRIEND_READY_FLOOR.md`. Inside one turn they do not change, so once per poll
 is enough. A fresh read is cheaper than a redone job.
 **How to notice next time.** If you are about to act on something you remember rather than something
