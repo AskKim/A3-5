@@ -93,7 +93,7 @@ export function BenchQuickAddModal({
     () => getSpeciesIdentifierLabels(speciesProfile.name),
     [speciesProfile.name]
   );
-  const weightMeta = useMemo(() => getWeightInputMeta(weightUnit), [weightUnit]);
+  const weightMeta = getWeightInputMeta(weightUnit);
   const breedSuggestions = useMemo(
     () => breedSuggestionsForSpecies(speciesProfile.name, speciesProfile.exampleBreeds),
     [speciesProfile.name, speciesProfile.exampleBreeds]
@@ -423,22 +423,11 @@ export function BenchQuickAddModal({
                 id={`${baseId}-weight`}
                 type="text"
                 inputMode="text"
-                aria-invalid={weightError ? true : undefined}
-                aria-describedby={weightError ? `${baseId}-weight-error` : undefined}
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
                 placeholder={weightMeta.placeholder}
                 className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
-              {weightError && (
-                <p
-                  id={`${baseId}-weight-error`}
-                  role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
-                >
-                  {weightError}
-                </p>
-              )}
             </div>
 
             {cages.length > 0 && (

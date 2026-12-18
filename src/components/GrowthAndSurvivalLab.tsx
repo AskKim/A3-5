@@ -123,7 +123,7 @@ export function GrowthAndSurvivalLab({
       ),
     [speciesProfile, settings]
   );
-  const weightMeta = useMemo(() => getWeightInputMeta(unit), [unit]);
+  const weightMeta = getWeightInputMeta(unit);
 
   const [activeTab, setActiveTab] = useState<LabTab>('growth');
   const [chartMode, setChartMode] = useState<ChartMetricMode>('weight');

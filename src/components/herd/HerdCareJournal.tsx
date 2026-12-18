@@ -145,6 +145,7 @@ export function HerdCareJournal({
   // with no weight is a record the growth chart can never place: refuse it here, in words, and
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
+  const weightInputError = getWeightInputError(logWeightInput, effectiveWeightUnit);
   const showLegSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const showLegNotice = useActionNotice({ paused: showLegSubmitLock.isSubmitting });
   const dismissShowLegNotice = showLegNotice.dismiss;
@@ -230,7 +231,7 @@ export function HerdCareJournal({
           onSubmit={(event) => {
             if (
               logType === 'Weight Check' &&
-              (getWeightInputError(logWeightInput, effectiveWeightUnit) !== null ||
+              (weightInputError !== null ||
                 parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0)
             ) {
               event.preventDefault();
@@ -270,11 +271,9 @@ export function HerdCareJournal({
               type="text"
               inputMode="text"
               aria-label={`Weight (${weightMeta.shortUnit})`}
-              aria-invalid={weightRefusal || getWeightInputError(logWeightInput, effectiveWeightUnit) ? true : undefined}
+              aria-invalid={weightRefusal || weightInputError ? true : undefined}
               aria-describedby={
-                weightRefusal || getWeightInputError(logWeightInput, effectiveWeightUnit)
-                  ? 'care-log-weight-error'
-                  : undefined
+                weightRefusal || weightInputError ? 'care-log-weight-error' : undefined
               }
               placeholder={weightMeta.placeholder}
               value={logWeightInput}
@@ -288,11 +287,10 @@ export function HerdCareJournal({
           {(() => {
             // One line under the weight box: the refusal when the save was held back, or the plain
             // reading of what was typed. The stored value stays in grams either way.
-            const inputError = getWeightInputError(logWeightInput, effectiveWeightUnit);
-            if (inputError) {
+            if (weightInputError) {
               return (
-                <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  {inputError}
+                <p id="care-log-weight-error">
+                  {weightInputError}
                 </p>
               );
             }

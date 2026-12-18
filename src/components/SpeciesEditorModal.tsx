@@ -809,10 +809,6 @@ export function SpeciesEditorModal({
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-[var(--workspace-muted)] mt-1">
-                Blank or Use main setting follows the main weight unit in Settings. Pick a unit to
-                override it for this species only.
-              </p>
             </div>
           </div>
 

@@ -138,7 +138,7 @@ export function BenchScreen({
     () => resolveSpeciesWeightUnit(speciesProfile, settings),
     [speciesProfile, settings]
   );
-  const weightMeta = useMemo(() => getWeightInputMeta(weightUnit), [weightUnit]);
+  const weightMeta = getWeightInputMeta(weightUnit);
   const idLabels = useMemo(
     () => getSpeciesIdentifierLabels(speciesProfile.name),
     [speciesProfile.name]
@@ -333,10 +333,7 @@ export function BenchScreen({
     () => parseWeightInputToGrams(weightInput, weightUnit),
     [weightInput, weightUnit]
   );
-  const weightError = useMemo(
-    () => getWeightInputError(weightInput, weightUnit),
-    [weightInput, weightUnit]
-  );
+  const weightError = getWeightInputError(weightInput, weightUnit);
 
   const effectiveBcs = useMemo(() => {
     const customTrimmed = customBcsInput.trim();
@@ -989,8 +986,6 @@ export function BenchScreen({
                       id={`${baseId}-weight`}
                       type="text"
                       inputMode="text"
-                      aria-invalid={weightError ? true : undefined}
-                      aria-describedby={weightError ? `${baseId}-weight-error` : undefined}
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
                       placeholder={weightMeta.placeholder}
@@ -1009,11 +1004,7 @@ export function BenchScreen({
                     )}
                   </div>
                   {weightError && (
-                    <div
-                      id={`${baseId}-weight-error`}
-                      role="alert"
-                      className="text-[11px] font-medium text-[var(--workspace-terracotta)]"
-                    >
+                    <div role="alert" className="text-xs text-[var(--workspace-danger)]">
                       {weightError}
                     </div>
                   )}

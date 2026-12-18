@@ -1031,7 +1031,6 @@ export function AnimalEditorModal({
       return;
     }
     if (weightError) {
-      setSubmitGuardError(null);
       document.getElementById(`${baseId}-weight`)?.focus();
       return;
     }
@@ -1439,8 +1438,6 @@ export function AnimalEditorModal({
                   type="text"
                   inputMode="text"
                   aria-label={weightFieldLabel}
-                  aria-invalid={weightError ? true : undefined}
-                  aria-describedby={weightError ? `${baseId}-weight-error` : undefined}
                   placeholder={weightMeta.placeholder}
                   value={weightInput}
                   onChange={(e) => setWeightInput(e.target.value)}
@@ -1468,11 +1465,7 @@ export function AnimalEditorModal({
                 </select>
               </div>
               {weightError && (
-                <p
-                  id={`${baseId}-weight-error`}
-                  role="alert"
-                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
-                >
+                <p>
                   {weightError}
                 </p>
               )}

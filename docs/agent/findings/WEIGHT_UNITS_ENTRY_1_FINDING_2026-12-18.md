@@ -74,7 +74,10 @@ does not accept the `#` symbol. Kim asked for:
   the keeper boot closure does not grow; grouped into the existing lazy `comboboxNav` chunk in
   `vite.config.ts` so it adds no chunk and no new importer edge; `src/domain/README.md`, `MODULES.md`,
   `EXTRACTION_INVENTORY.md`)
-- `vite.config.ts` (weight input helpers grouped with the existing lazy combobox chunk)
+- `vite.config.ts` (weight input helpers grouped with the existing lazy combobox chunk;
+  `utils/useVirtualWindow.ts` rides there too to pay back the one new edge, and `favicon.ico` is
+  left out of the precache because the offline app never reads the browser tab icon, keeping the
+  unchanged precache ceiling)
 - `src/domain/models/helpers.ts` (weight input helpers moved out; species weight-unit resolution stays)
 - `src/domain/models/primitives.ts` (plain weight unit short labels, no slash notation)
 - `src/components/settings-sync/settingsSyncTypes.tsx` (plain weight unit summary labels)

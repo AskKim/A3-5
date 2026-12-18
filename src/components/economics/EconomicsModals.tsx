@@ -618,11 +618,10 @@ export function EconomicsModals({
               setProcDraft((prev) => ({ ...prev, liveWeightInput: e.target.value }))
             }
             placeholder={weightMeta.placeholder}
-            aria-invalid={liveWeightError ? true : undefined}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
           {liveWeightError && (
-            <span role="alert" className="block text-[11px] font-medium text-[var(--workspace-terracotta)]">
+            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
               {liveWeightError}
             </span>
           )}
@@ -645,11 +644,10 @@ export function EconomicsModals({
               setProcDraft((prev) => ({ ...prev, dressedWeightInput: e.target.value }))
             }
             placeholder={weightMeta.placeholder}
-            aria-invalid={dressedWeightError ? true : undefined}
             className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
           />
           {dressedWeightError && (
-            <span role="alert" className="block text-[11px] font-medium text-[var(--workspace-terracotta)]">
+            <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
               {dressedWeightError}
             </span>
           )}

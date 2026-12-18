@@ -56,11 +56,20 @@ export type SpeciesStandardsSectionProps = Pick<
 
 export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
   const { baseId, currencyCode, defaultGenerations, defaultSpecies, includePhotoOnPedigree, pinnedLandingSpecies, preferredUnit, setCurrencyCode, setDefaultGenerations, setDefaultSpecies, setIncludePhotoOnPedigree, setPinnedLandingSpecies, setPreferredUnit, setShowCustomSpeciesModal, speciesProfiles, subunitOpen, toggleSubunit } = props;
-  const imperialUnits = WEIGHT_UNIT_OPTIONS.filter(
-    (option) => option.value === 'lbs_oz' || option.value === 'lbs_oz_hash' || option.value === 'lbs'
-  );
-  const metricUnits = WEIGHT_UNIT_OPTIONS.filter(
-    (option) => option.value === 'kg' || option.value === 'grams'
+  const weightButton = (option: (typeof WEIGHT_UNIT_OPTIONS)[number]) => (
+    <button
+      key={option.value}
+      type="button"
+      aria-pressed={preferredUnit === option.value}
+      onClick={() => setPreferredUnit(option.value)}
+      className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border ${
+        preferredUnit === option.value
+          ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent'
+          : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)]'
+      }`}
+    >
+      {option.label}
+    </button>
   );
 
   return (
@@ -194,55 +203,15 @@ export function SpeciesStandardsSection(props: SpeciesStandardsSectionProps) {
                     {/* Default Weight Unit */}
                     <div className="space-y-2">
                       <span className="block text-xs font-semibold text-[var(--workspace-ink)]">
-                        Default Weight Display Unit
+                        Default Weight Display Unit. A species can set its own unit.
                       </span>
-                      <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Used for new records and displays. A species can set its own unit in Species
-                        settings.
-                      </p>
-                      <div className="space-y-1.5">
-                        <span className="block text-[11px] font-semibold text-[var(--workspace-muted)]">
-                          Imperial
-                        </span>
-                        <div className="grid grid-cols-3 gap-2">
-                          {imperialUnits.map((option) => (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={preferredUnit === option.value}
-                              onClick={() => setPreferredUnit(option.value)}
-                              className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                                preferredUnit === option.value
-                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {option.label}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        <span className="col-span-3 text-xs font-semibold">Imperial</span>
+                        {WEIGHT_UNIT_OPTIONS.slice(0, 3).map(weightButton)}
                       </div>
-                      <div className="space-y-1.5">
-                        <span className="block text-[11px] font-semibold text-[var(--workspace-muted)]">
-                          Metric
-                        </span>
-                        <div className="grid grid-cols-2 gap-2">
-                          {metricUnits.map((option) => (
-                            <button
-                              key={option.value}
-                              type="button"
-                              aria-pressed={preferredUnit === option.value}
-                              onClick={() => setPreferredUnit(option.value)}
-                              className={`min-h-[40px] px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${
-                                preferredUnit === option.value
-                                  ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] border-transparent shadow-2xs'
-                                  : 'border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
-                              }`}
-                            >
-                              {option.label}
-                            </button>
-                          ))}
-                        </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <span className="col-span-2 text-xs font-semibold">Metric</span>
+                        {WEIGHT_UNIT_OPTIONS.slice(3).map(weightButton)}
                       </div>
                     </div>
 
