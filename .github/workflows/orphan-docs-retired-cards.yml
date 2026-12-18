@@ -10,7 +10,7 @@
 # PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/orphan-docs-retired-cards.ts`. Uses
 #   only the default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: read` for the checkout and
 #   `issues: write` for the rolling issue. Why Sunday 02:41 UTC: repo-ops owns Sunday 02:00, the
-#   weekly doc sweep runs at 02:23, and the failed-branch cleanup runs at 02:17 every six hours,
+#   weekly doc sweep runs at 02:23, and the failed-branch cleanup runs at minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC),
 #   so this slot collides with none of them and stays off the hour and overnight in the owner's
 #   timezone. A finding is reported in the issue, never made red on `main`.
 

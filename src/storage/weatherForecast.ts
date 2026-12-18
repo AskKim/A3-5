@@ -21,7 +21,7 @@ import {
   WeatherForecastDay,
 } from '../domain/breedingCalendar';
 import { sanitizeSingleLineText } from '../domain/inputSanitization';
-import { nowIsoUtc } from '../domain/models';
+import { nowEpochMs, nowIsoUtc } from '../domain/models';
 import { getSafeLocalStorage } from './storageProbes';
 import { getConnectivitySnapshot } from './storageProtection';
 
@@ -115,7 +115,7 @@ export function clearWeatherForecastCache(): void {
   }
 }
 
-export function isWeatherCacheFresh(bundle: WeatherForecastBundle, nowMs = Date.now()): boolean {
+export function isWeatherCacheFresh(bundle: WeatherForecastBundle, nowMs = nowEpochMs()): boolean {
   if (!bundle.fetchedAtIso) return false;
   const fetchedMs = Date.parse(bundle.fetchedAtIso);
   if (!Number.isFinite(fetchedMs)) return false;

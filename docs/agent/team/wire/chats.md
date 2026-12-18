@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
+
+- Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.
+- Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
+- Do not repeat: Nothing.
+- Chat: ci-deploy-dedup
 ### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
@@ -40,7 +46,32 @@ marker, newest first.
 - Ref: NETWORK-GAIN-LOSS-1-M row DONE; state page and README rows on branch freebuff/1e026f468f57ac73c012d3eb.
 - Do not repeat: Plan claim on workorder-network-gain-loss-1 is live under ca8621c (refused as c1e026f); row M otherwise ready to land through the Merge Train.
 - Chat: freebuff/1e026f468f57ac73c012d3eb
+### 2026-12-18 13:21 CST — chats (chat: docs-only-ci-skip)
 
+- Did: Added docs-only path filtering: ci.yml changes job skips Test, Typecheck & Build and Build & Size Checks on docs-only diffs while both names still report skipped, and merge-train skips dev Pages dispatch on docs-only drains; measured docs-only push 961d00f22 (CI 50367879881, 16 s jobs, no deploy) and code push 0cbbf3d40 (CI 50366931247 attempt 2, 7m36s, full pipeline).
+- Ref: State page docs/agent/state/docs-only-ci-skip-2026-12-18.md; code commit 10aac766c merged as 0cbbf3d40; required Test, Typecheck & Build on Pedigree Main unchanged; branch protection, live deploy, prompts, budgets and test thresholds untouched.
+- Do not repeat: Kim decides whether the existing fail-closed deploy losing to a cancelled pending CI run on rapid landings should stay or get its own job; nothing else waits.
+- Chat: docs-only-ci-skip
+
+### 2026-12-18 13:04 CST — chats (chat: coverage-scope)
+
+- Did: Scoped CI coverage to changed src files: verify:coverage now delegates to scripts/coverage-scope.ts (full/scoped/none from the diff against previous main), CI passes COVERAGE_BASE_REF on push/PR while still running every test and writing the baseline report; shared layers, measurement inputs, over 40 files, missing base, local verify, workflow_dispatch and daily stay whole-repo; floor values unchanged; added 9 tests in src/domain/__tests__/coverageScope.test.ts and state page docs/agent/state/coverage-scoped-2026-12-18.md.
+- Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
+- Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
+- Chat: coverage-scope
+### 2026-12-18 12:33 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Claim follow-up: cfb00ae's claim was released on main fd89954d3, so workorder-network-gain-loss-1 is now claimed by cd95ede for the NETWORK-GAIN-LOSS-1-I row after the fix and docs commits.
+- Ref: Claim file docs/plans/claims/workorder-network-gain-loss-1.json and claimed_by cd95ede; fix commit a9bbc8dcd, docs commit 7ec30efe3.
+- Do not repeat: Merge train landing follows; no other defect, gate, ceiling, budget or master prompt changed.
+- Chat: network-gain-loss-1-i
+
+### 2026-12-18 12:27 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-I: isWeatherCacheFresh now defaults to adjusted nowEpochMs(), the same clock nowIsoUtc() uses for fetchedAtIso; red-first skew tests (device behind and device ahead) failed on 36d610969 with expected live to be cache, then weatherForecast.test.ts passed 19/19 and tsc passed.
+- Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
+- Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
+- Chat: network-gain-loss-1-i
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
