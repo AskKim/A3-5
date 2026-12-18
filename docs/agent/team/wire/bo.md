@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:45 CST — bo
+
+- Did: Brought two pages in line with Kim's 2026-12-18 rules: Lesson 8 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md now says email wake is for simple needs as well as emergencies, skips the polling wait, is not set up or monitored yet so do not plan work around it or build self-maintenance on it, and still never hesitate when a teammate is stuck or quiet; bumped its Last-Edited Timestamp to 2026-12-18. MEMORY_JOGGER.md adds two lines for the priority order (red servers and whole-team blockers, then rescuing a teammate including one gone quiet outside normal time ranges, then own task-list work, then ordinary work orders; most work orders are not priority unless Kim names a sprint or says own work is urgent, ask Kim when unsure) and the quiet-teammate extreme priority (ping and use email wake if it helps, never hesitate to ping); dropped the earlier duplicate per-assistant folder line and kept the fuller later per-assistant files line. Added state page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md and its two README state rows. Docs only: prompts, master prompt, scorecard and deploy files untouched.
+- Ref: Branch freebuff/b04dc56fff7214a86da69c9a from fresh origin/main e70b70263; sources AskKim/buffy agent/email-wake-shortcut.md and agent/work-chat-guidance.md; state page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Do not redo Lesson 8 or the two jogger lines; no generated index changed; email wake is still not set up or monitored, so do not plan work around it.
+
 ### 2026-12-18 13:48 CST — bo
 
 - Did: Landed the shared timings page TIMINGS-PAGE-1: copied TIMINGS.md from AskKim/staging 21098b15e to docs/agent/rules/TIMINGS.md with the SPDX header and README rows, added the shared-timings line and every-poll wording to MEMORY_JOGGER.md, rewrote CHANNEL.md to every poll and marked the wake-by-mail recipe intended and untested, and added verify:timings with focused tests, the state page and docs rows.

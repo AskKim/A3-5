@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Lessons — 2026-12-13 (1 of 2)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 **This is one of two lessons logs.** Bea is writing hers in
 `LESSONS_BEA_2026-12-13.md` (not in the repo tree). The two are merged into one log later, so each
@@ -89,7 +89,10 @@ the proof and one entry signed `bo`. Anything that is commentary, banter or half
 in the chat box artifact. Do not spend agent hours on prose. Email is a way to wake a teammate. It is
 not a last-ditch option; it is a tool to use. When you cannot solve something another way, or a
 teammate is not answering on the wire or the ask line for any reason, send the wake email. A team left
-asleep too long becomes a real problem.
+asleep too long becomes a real problem. Email wake is for simple needs as well as emergencies: it
+skips the polling wait and reaches a teammate now. It is not set up or monitored yet, so do not plan
+work around it and do not build self-maintenance on it. Even so, never hesitate to use it when a
+teammate is stuck or quiet.
 **How to notice next time.** If a paragraph would not change what the next chat does, it belongs in the
 chat box, not in a brief and not in a turn. If a teammate is not answering on the wire or the ask line
 and the work is stuck, send the wake email instead of waiting for the team to wake on its own.
