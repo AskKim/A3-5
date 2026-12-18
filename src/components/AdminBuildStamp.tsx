@@ -234,6 +234,21 @@ export function AdminBuildStamp() {
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState<string | null>(null);
   const desktopShell = isDesktopTauriShell();
+  const [shellUpdateVersion, setShellUpdateVersion] = useState<string | null>(() =>
+    typeof document !== 'undefined'
+      ? document.documentElement?.dataset?.desktopUpdateVersion || null
+      : null
+  );
+
+  useEffect(() => {
+    if (!desktopShell || typeof window === 'undefined') return;
+    const onUpdateState = (event: Event) => {
+      const detail = (event as CustomEvent<{ waiting?: boolean; version?: string | null }>).detail;
+      setShellUpdateVersion(detail?.waiting && detail.version ? detail.version : null);
+    };
+    window.addEventListener('pedigree:desktop-update-state', onUpdateState);
+    return () => window.removeEventListener('pedigree:desktop-update-state', onUpdateState);
+  }, [desktopShell]);
 
   const handleReload = async () => {
     if (reloading) return;
@@ -404,7 +419,9 @@ export function AdminBuildStamp() {
         <span aria-hidden="true">·</span>
         <span>{runningCommit}</span>
         <span className="opacity-70">
-          · Windows app updates arrive with a new installer. In-app update is not available yet.
+          {shellUpdateVersion
+            ? ` · Windows update v${shellUpdateVersion} is ready. Use the update line in the app to install it.`
+            : ' · Windows app updates arrive with a new installer. In-app update is not available yet.'}
         </span>
       </section>
     );

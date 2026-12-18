@@ -53,3 +53,5 @@ backups/
 /desktop-wrapper/src-tauri/target/
 /desktop-wrapper/src-tauri/gen/
 /desktop-wrapper/src-tauri/webview2-fixed-runtime/
+# Updater signing private key: never commit it; keep it in a GitHub secret.
+/desktop-wrapper/updater-signing.key

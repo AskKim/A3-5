@@ -3,8 +3,9 @@
 #
 # PART 1 — FOR HUMANS: The one shared source for the Windows installer builds. It runs the shared
 #   platform setup, downloads and verifies the pinned WebView2 Fixed Version Runtime, builds the
-#   NSIS `.exe` and `.msi`, assembles the portable zip with its `portable.marker`, and uploads the
-#   three artifacts. It never publishes a release, tag or deploy.
+#   NSIS `.exe` and `.msi`, assembles the portable folder with its `portable.marker`, and uploads the
+#   three artifacts. The portable folder is uploaded as a folder, so GitHub wraps it in one zip on
+#   download. It never publishes a release, tag or deploy.
 # PART 2 — FOR AI / DEVELOPERS: Reusable `workflow_call` Windows builder. Both
 #   `build-windows-installer.yml` (keeper) and `build-windows-admin-test.yml` (admin-test) call
 #   this file, so the WebView2 pin block, hash-before-extract check, runtime version and Microsoft
@@ -28,10 +29,6 @@ on:
         description: Folder name inside the portable zip
         type: string
         default: "pedigree-desktop"
-      portable-zip:
-        description: Portable zip file name
-        type: string
-        default: "pedigree-desktop-windows.zip"
       nsis-artifact-name:
         description: Uploaded NSIS installer artifact name
         type: string
@@ -41,7 +38,7 @@ on:
         type: string
         default: "windows-installer-msi"
       portable-artifact-name:
-        description: Uploaded portable zip artifact name
+        description: Uploaded portable folder artifact name (GitHub zips it once on download)
         type: string
         default: "windows-portable-zip"
 
@@ -57,7 +54,7 @@ jobs:
       dev-pages-repo: ${{ inputs.dev-pages-repo }}
 
   build-windows:
-    name: Build Tauri v2 Windows installers and portable zip
+    name: Build Tauri v2 Windows installers and portable folder
     needs: setup
     runs-on: windows-latest
     timeout-minutes: 60
@@ -132,11 +129,10 @@ jobs:
             cargo tauri build --bundles nsis,msi
           }
 
-      - name: Assemble portable zip
+      - name: Assemble portable folder
         shell: pwsh
         env:
           PORTABLE_DIR: ${{ inputs.portable-dir }}
-          PORTABLE_ZIP: ${{ inputs.portable-zip }}
         run: |
           $exe = "desktop-wrapper/src-tauri/target/release/pedigree-desktop.exe"
           if (-not (Test-Path $exe)) { throw "Missing built executable: $exe" }
@@ -146,7 +142,6 @@ jobs:
           Copy-Item $exe "portable/$env:PORTABLE_DIR/pedigree-desktop.exe"
           Copy-Item -Recurse $runtimeDir "portable/$env:PORTABLE_DIR/webview2-fixed-runtime"
           Set-Content -Path "portable/$env:PORTABLE_DIR/portable.marker" -Value "portable" -NoNewline
-          Compress-Archive -Path "portable/$env:PORTABLE_DIR" -DestinationPath "portable/$env:PORTABLE_ZIP" -Force
 
       - name: Upload NSIS installer artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -162,9 +157,9 @@ jobs:
           path: desktop-wrapper/src-tauri/target/release/bundle/msi/*.msi
           if-no-files-found: error
 
-      - name: Upload portable zip artifact
+      - name: Upload portable folder artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ inputs.portable-artifact-name }}
-          path: portable/${{ inputs.portable-zip }}
+          path: portable/${{ inputs.portable-dir }}
           if-no-files-found: error
