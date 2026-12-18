@@ -1177,6 +1177,46 @@ describe('runtime caches — the files kept out of the precache stay usable offl
     await expect(storedResponse.text()).resolves.toBe('fresh wasm');
   });
 
+  it('answers with the fetched response when a cache write hits QuotaExceededError (NETWORK-GAIN-LOSS-1-K)', async () => {
+    const put = vi.fn(async () => {
+      throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+    });
+    stubCaches({ open: async () => ({ put, match: async () => undefined }) });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('fresh diagnostics chunk', { status: 200 }))
+    );
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[1];
+
+    const request = new Request(`${APP_ORIGIN}/assets/improvement-registry-a1b2.js`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe('fresh diagnostics chunk');
+    expect(put).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to the network when reading the cache fails (NETWORK-GAIN-LOSS-1-K)', async () => {
+    stubCaches({
+      match: async () => {
+        throw new DOMException('Cache Storage is unavailable.', 'InvalidStateError');
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('fresh ocr worker', { status: 200 }))
+    );
+    const worker = await bootWorker();
+    const [, cacheFirst] = worker.routes[3];
+
+    const request = new Request(`${APP_ORIGIN}/ocr/worker.min.js`);
+    const response = await cacheFirst({ request, url: new URL(request.url) });
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe('fresh ocr worker');
+  });
+
   it('never stores a failed answer as the cached copy', async () => {
     const put = vi.fn(async () => undefined);
     const { open } = stubCaches({ open: async () => ({ put, match: async () => undefined }) });

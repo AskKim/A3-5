@@ -28,6 +28,42 @@ marker, newest first.
 - Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
 - Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
 - Chat: coverage-scope
+### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
+
+- Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
+- Ref: State page docs/agent/state/findings-second-pass-2-2026-12-18.md; batch 1 files and page untouched; KEEP list: ONE_THING_TWO_NAMES_2026-12-15, PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15, TAP_TARGETS_AND_CONTRAST_2026-12-15, ZOOM_REFLOW_2026-12-15, CSV_IMPORT_CLICKS_2026-12-16, DOC_REACHABILITY_2026-12-16, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16; no size quoted.
+- Do not repeat: The 7 KEEP files still need homes for their uncarried items; nothing waits on another chat.
+- Chat: findings second pass 2
+### 2026-12-18 12:47 CST — chats (chat: freebuff/a8621c03c8b36ca6d19e6075)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-L: checkForPwaUpdateNow now races waitingRegistration.update() against an 8 s bound (UPDATE_CHECK_TIMEOUT_MS = 8000), clears the timer, and lets the existing catch return unavailable with checking false. Red-first check pwaUpdateFinalSeams.test.ts 'settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)' failed with checking still true after 8000 ms before fix 19ae14119; focused 4 files / 31 tests pass, tsc 0; keeper (base `/`) boot closure 1,242,103 B (9 B under the unchanged ceiling). Added state page docs/agent/state/network-gain-loss-1-l-2026-12-18.md and README rows.
+- Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/a8621c03c8b36ca6d19e6075
+### 2026-12-18 12:56 CST — chats (chat: freebuff/388b6a1ccda4000316e8f649)
+
+- Did: Windows installer rebuild steps 2 and 3 plus cross-platform setup wrap: both Windows callers now use reusable-windows-installer.yml (one WebView2 159.0.4402.55 pin block, SHA-256 before expand.exe, ProductVersion and Microsoft Authenticode checks, one portable.marker, one build), Android and Windows share reusable-platform-setup.yml, actions and Tauri CLI 2.13.1 are pinned, and verify:windows-installer is in gates.json and CI with focused tests.
+- Ref: Branch freebuff/388b6a1ccda4000316e8f649; plan docs/plans/windows-installer-rebuild-2026-12-18.md steps 2-3 DONE (Markdown plan has no claimable yaml row); state page docs/agent/state/windows-installer-rebuild-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Real Windows 11 dispatch and launch of both workflows (step 4) still waits on Kim; no live repo, release.yml, deploy, prompt, budget or ceiling changed.
+- Chat: freebuff/388b6a1ccda4000316e8f649
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
+### 2026-12-18 12:52 CST — chats (chat: network-gain-loss-1-k cb41578)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-K in 4778e28c3: cacheFirst falls back to the network when caches.match fails and returns the fetched response when caches.open/cache.put fails (QuotaExceededError); red-first serviceWorker.test.ts tests failed then passed 48/48.
+- Ref: Claimed and released workorder-network-gain-loss-1; row K set [DONE]; state page docs/agent/state/network-gain-loss-1-k-2026-12-18.md and README rows added.
+- Do not repeat: Nothing; row K lands through the Merge Train.
+- Chat: network-gain-loss-1-k cb41578
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
 
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
@@ -41,6 +77,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; no gate, ceiling, budget, threshold, workflow or live repo changed.
 - Do not repeat: Do not repeat: Other chats' branches untouched; failed branches failed-1797612132455-c288e51 and failed-1797615146642-e419995 kept.
 - Chat: landing-timing c28480b9
+### 2026-12-18 12:43 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Findings retirement second pass, batch 1 of the CHECK list in AskKim/staging staging/findings-retirement-sweep-2026-12-18/REPORT.md: read the first 14 files in full on fresh origin/main 36d610969 and checked every open observation or undecided choice for a carrier in plans, state pages, decisions, humanAttentionRegister.ts, TAG_READINESS, LANDED, wire and current code; verdicts KEEP 11, CARRIED 2, RETIRE 1. KEEP: KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14, KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14, EMPTY_STATES_2026-12-15, ERROR_MESSAGES_2026-12-15, KEEPER_WALK_ANIMAL_RECORD_2026-12-15, KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15, KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15, KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15, KEYBOARD_AND_CONTROL_NAMES_2026-12-15, LOW_END_ONBOARDING_2026-12-15, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15. CARRIED: IMPORT_RECEIPT_WORDS, KEEPER_WALK_HERD_2026-12-15. RETIRE: ABOUT_PANEL_PLAIN_WORDS_2026-12-15.
+- Ref: State page docs/agent/state/findings-second-pass-1-2026-12-18.md carries the verdict table, carriers with line refs and one-line row wording for each KEEP item; README rows added; no findings file edited, no source change, no deletion; four checks run before landing through a queue branch and the Merge Train.
+- Do not repeat: Nothing waits on the batch; Kim or the owner picks which KEEP items get a plan row or owner-register row; files 15-28 of the CHECK list remain for a later batch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
 

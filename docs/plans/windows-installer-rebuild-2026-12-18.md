@@ -16,8 +16,8 @@ Pick up the whole Windows installer effort and rebuild it as one project, aligne
 ## Steps
 
 1. DONE 01:01 CST: Bea's part finished. Stale claim released (`38092ef66`); `WEBVIEW2-ADMIN-TEST-PIN-1` was already on main (`c71eb2497`).
-2. Rebuild the two workflows as one source, so they cannot drift: one shared workflow with a single WebView2 pin block, one portable marker, one set of build steps. The admin-test build differs only by its admin-test config, `DEV_PAGES_REPO: AskKim/A3-5`, `noindex`, distinct artifact names and its own label.
-3. Add a verify check that guards both variants: no `latest` URL, hash check present before extraction, runtime version and signature checked.
+2. DONE 2026-12-18: Rebuild the two workflows as one source, so they cannot drift: one shared workflow with a single WebView2 pin block, one portable marker, one set of build steps. The admin-test build differs only by its admin-test config, `DEV_PAGES_REPO: AskKim/A3-5`, `noindex`, distinct artifact names and its own label. Both callers use `reusable-windows-installer.yml`; Android and Windows share `reusable-platform-setup.yml`; actions and the Tauri CLI are pinned to fixed versions.
+3. DONE 2026-12-18: Add a verify check that guards both variants: no `latest` URL, hash check present before extraction, runtime version and signature checked. `verify:windows-installer` is in `scripts/gates.json` and CI, with focused tests in `src/domain/__tests__/windowsInstallerWorkflows.test.ts`.
 4. Walk the whole Windows build end to end against the current code, including the sandbox work, and list what a real Windows machine must confirm.
 5. Land as one project through the Merge Train, after the V3 blockers. Never edit the live repo, gates, ceilings or prompts; keep WebView2 out of user downloads.
 

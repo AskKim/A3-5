@@ -17,6 +17,7 @@
   "verify:framework-manifest",
   "verify:extraction",
   "verify:android",
+  "verify:windows-installer",
   "verify:versions",
   "verify:licence",
   "verify:changelog-modules",
