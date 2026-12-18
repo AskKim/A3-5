@@ -325,6 +325,12 @@ arms stay dark:
 | `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
 | `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
 
+
+| `src/components/LostAndFoundPage.tsx` | 227-228, `demoWipedContext` | The helper is defined but has no caller anywhere in `src/`; the page's demo union covers only `structured-data`, `offline` and `storage-stress`. It is an uncalled helper left in place, not deleted for a number (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 240, `noopAsync` | The helper has no caller anywhere in `src/`; no demo passes it to the wiped-storage dialog any more (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 143, right arm of `node.textContent ?? ''` | `querySelectorAll('script')` returns Element nodes, and `Node.textContent` on an element is always a string (`null` only for a Document or DocumentType), so the empty-string fallback cannot fire (M4 C2, 2026-12-18). |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
