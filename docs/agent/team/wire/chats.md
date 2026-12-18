@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
+
+- Did: Fixed STRESS-MARKED-COUNT-MIXUP-1 on fresh origin/main e41316a4c: after Erase All/Clear then a refused Edge run, the card mixed the live progress counter with the snapshot and Clear added the whole refused batch including its unwritten photo, while a failed Clear was labelled Small run. Added stressRowSetWritten in src/app/storageStressRun.ts, one strict merged generated-row set for the card, Clear question and Clear in src/components/StorageStressPage.tsx, and a Clear failure notice with its own label and captured elapsed time; red-first page test storageStressPage.markedCount.test.tsx failed 3/3 before the fix, then focused 11 files / 80 tests, tsc --noEmit and gates passed; findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md and state page added.
+- Ref: Defect STRESS-MARKED-COUNT-MIXUP-1 fixed; tests in src/components/__tests__/storageStressPage.markedCount.test.tsx, edge expectation updated in storageStressPage.edge.test.tsx, stressRowSetWritten tests in src/app/__tests__/storageStressRun.test.ts; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md updated.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, domain strict predicate or duplicate-mirror change; Kim's Cricket Icon 5 build still needs a recheck of Clear counts after a refused Edge run; no temp branch or claim file from this chat remains.
+- Chat: freebuff/05ba347a4f4da626c836aab9
+
 ### 2026-12-17 18:40 CST — chats (chat: backup-now-rescue)
 
 - Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing full-backup builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; merged the landed DURABLE-BACKUP-NOW-1 work with the hardened helper that hydrates, merges cold-store bundles, blocks empty export over a non-empty herd and records the export; red-first test failed 2 then passed; stale two-build 390x844 offline walk 31/31 checks saving two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling raised by measured +4 KiB (4935 to 4939), boot ceilings unchanged (1213 keeper / 1216 dev); focused 7 files / 55 tests pass and broader backup/export 45 files / 452 tests pass.
