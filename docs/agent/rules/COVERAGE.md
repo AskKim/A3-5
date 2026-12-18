@@ -493,6 +493,29 @@ stays dark:
 | --- | --- | --- |
 | `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
 
+##### Row M8 A2 closed with three dark statements (2026-12-18)
+
+Found by row M8 A2 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/incomingFilePortArms.test.tsx`, 8 tests, module real). Measured with
+`npx vitest run src/app/ports/__tests__/incomingFilePort.test.ts
+src/app/__tests__/incomingFilePortArms.test.tsx --coverage
+--coverage.include=src/app/ports/incomingFile.tsx --coverage.reportOnFailure=true` (1 file, 30 tests
+before; 2 files, 38 tests after): statements 93.19 (137/147) to 97.95 (144/147), branches 87.83
+(65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69
+(127/130). The fixtures that reached the arms: two shared-inbox entries (one empty with no
+content-type header, one JSON) sorted by name; a shared-inbox response whose `arrayBuffer()`
+rejects; a native payload over the custom guard with `atob` spied; an empty native payload; a
+launchQueue consumer called with no files and with an empty chosen `File`; a stubbed
+`navigator.serviceWorker` receiving one message; and the web port's `readBytes`. Three statements
+and two functions stay dark, and four branch arms:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/app/ports/incomingFile.tsx` | 372-373, 383 (`useIncomingFilePort`, `IncomingFilePortProvider`) | Both helpers are module-private and have no callers or exports, so no test can reach them without changing production code. |
+| `src/app/ports/incomingFile.tsx` | 176, the `if (dropped)` false arm | `dropped` is `webBacklog.shift()` inside `webBacklog.length >= WEB_BACKLOG_LIMIT`, so the shifted value is always an element. |
+| `src/app/ports/incomingFile.tsx` | 314, the `if (handoff)` false arm | `handoff` is `webBacklog.shift()` inside `while (webBacklog.length > 0)`, so it is always an element. |
+| `src/app/ports/incomingFile.tsx` | 373, both arms of `injected ?? getIncomingFilePort()` | The containing `useIncomingFilePort` helper is never called. |
+
 ##### Residual arms in row M7 X3 (2026-12-18)
 
 Found by row M7 X3 of `workorder-coverage-repo-sweep-3`
