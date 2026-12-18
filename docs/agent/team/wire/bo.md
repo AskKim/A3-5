@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:23 CST — bo
+
+- Did: Fixed main Deploy red: removed livestock terms from two feature tests so the alpha3ModularWiring domain-term scan passes
+- Ref: Neutral test values only in csvImporterArms.test.ts and htmlPrintPackageArms.test.ts; no rule or assertion weakened; state page docs/agent/state/main-deploy-domain-scan-2026-12-18.md added
+- Do not repeat: Merge Train lands the fix and Deploy to GitHub Pages passes on the new tip
+
 ### 2026-12-18 04:38 CST — bo
 
 - Did: M4 C7 of workorder-coverage-repo-sweep-3 done with no source change: extended src/components/__tests__/speciesPulseStrip.render.test.tsx (5 added, 10 tests total) with all route-gated shortcut cards in both layouts, singular/plural counters, a flagged feed lot, a due CRM reminder and the health route/callback guard, real module never mocked; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/speciesDashboard/SpeciesPulseStrip.tsx: statements 40.90 (9/22) to 100.00 (22/22), branches 67.56 (50/74) to 100.00 (74/74), functions 38.09 (8/21) to 100.00 (21/21), lines 40.90 (9/22) to 100.00 (22/22); no statement stays dark; row marked [DONE] with state page m4-c7-species-pulse-strip-2026-12-18.md and README rows
