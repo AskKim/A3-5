@@ -421,6 +421,24 @@ a foreground transfer lease that flushes rather than releases OPFS handles, reje
 OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
 and rejected handlers.
 
+##### Row M5 E6 closed with no dark arms (2026-12-18)
+
+Found by row M5 E6 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/browserProbesArms.test.ts`). Measured with `npx vitest run
+src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts` (17 files,
+316 tests before; 18 files, 334 tests after): statements 58.52 (103/176) to 100.00 (176/176),
+branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04
+(103/166) to 100.00 (166/166). The row's quoted 18 dark at 89.8/81.3/86.1 came from the full
+suite, which storage tests also exercise; the focused engine run started lower. No statement or
+branch arm stays dark, so this file adds no row here. The fixtures that reached the arms: globals
+deleted or set to `undefined` (absent), throwing getters on `localStorage`, `sessionStorage`,
+`indexedDB`, `navigator`, `navigator.storage`, `navigator.locks` and `BroadcastChannel`, stores
+whose `getItem`/`setItem`/`close`/constructor throws, a BroadcastChannel whose `close` throws, a
+connection whose `onversionchange` read or write throws and whose prior handler throws, a
+transaction whose `abort` or `addEventListener` throws and one with no `abort`, channels with a
+throwing force-close, a throwing close or no close, a lease released twice, and a dumper that
+resolves, rejects, throws synchronously or is unset.
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
