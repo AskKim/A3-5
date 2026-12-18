@@ -7,11 +7,19 @@
  * to the shows screen, and each disappears only when its own route is off.
  */
 
+import type { ComponentProps } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SpeciesPulseStrip } from '../speciesDashboard/SpeciesPulseStrip';
 import { evaluateFeedInventorySummary } from '../../domain/feedInventory';
 import { evaluateCrmFollowUpReminders } from '../../domain/clientCrm';
+import type {
+  AnimalReservation,
+  FeedBatch,
+  JournalEntry,
+  JudgeAssignment,
+  JudgeClubContact,
+} from '../../domain/models';
 import { makeCompactSampleSnapshot, makeSettings } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 
@@ -44,25 +52,189 @@ const crmSummary = evaluateCrmFollowUpReminders({
   todayIso: '2026-12-11',
 });
 
-function renderStrip(onNavigate = vi.fn()) {
-  const utils = render(
-    <SpeciesPulseStrip
-      showSummaryGrid
-      onNavigate={onNavigate}
-      speciesProfile={speciesProfile}
-      animals={[]}
-      activeHerdCount={0}
-      activeGestations={[]}
-      openTasksCount={3}
-      cages={[]}
-      upcomingShows={[]}
-      feedSummary={feedSummary}
-      crmSummary={crmSummary}
-      activeData={activeData}
-      settings={makeSettings()}
-    />
-  );
-  return { ...utils, onNavigate };
+const ALL_ROUTES = [
+  'herd',
+  'breeding',
+  'tasks',
+  'shows',
+  'cages',
+  'bench',
+  'memo',
+  'journal',
+  'feed',
+  'economics',
+  'crm',
+  'judge',
+  'healthReference',
+];
+
+const TS = '2026-12-01T12:00:00.000Z';
+
+function makeFeedBatch(id: string, overrides: Partial<FeedBatch> = {}): FeedBatch {
+  return {
+    id,
+    species: speciesProfile.name,
+    brand: 'Purina',
+    productName: 'Show Hutch 17%',
+    lotNumber: `LOT-${id}`,
+    millCode: 'P12',
+    manufactureDateIso: '2026-11-10',
+    purchaseDateIso: '2026-11-15',
+    bagCount: 2,
+    bagWeightValue: 50,
+    bagWeightUnit: 'lbs',
+    totalQuantity: 100,
+    remainingQuantity: 80,
+    lowStockThreshold: 10,
+    totalCostCents: 4800,
+    supplierName: 'Valley Feed Co-op',
+    proteinPercent: 17,
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+function makeReservation(overrides: Partial<AnimalReservation> = {}): AnimalReservation {
+  return {
+    id: 'res-1',
+    species: speciesProfile.name,
+    agreementNumber: 'SA-0001',
+    clientId: 'cli-1',
+    clientName: 'Alice Walker',
+    itemLabel: 'Maple',
+    status: 'Pending Deposit',
+    reservedDateIso: '2026-12-01',
+    holdExpiresDateIso: '',
+    totalPriceCents: 15000,
+    depositRequiredCents: 5000,
+    depositPaidCents: 0,
+    depositDueDateIso: '2026-12-08',
+    depositPaidDateIso: '',
+    pickupScheduledDateIso: '',
+    completedDateIso: '',
+    balanceReminderDateIso: '',
+    paymentMethod: 'Cash',
+    termsSummary: '',
+    healthGuaranteeNotes: '',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+    ...overrides,
+  };
+}
+
+function makeJournalEntry(id: string): JournalEntry {
+  return {
+    id,
+    species: speciesProfile.name,
+    entryDateIso: '2026-12-01',
+    title: 'Notes',
+    body: 'Body',
+    colorCategory: 'sage',
+    starRating: 0,
+    tags: [],
+    pinned: false,
+    linkedAnimalIds: [],
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function makeJudgeAssignment(id: string): JudgeAssignment {
+  return {
+    id,
+    species: speciesProfile.name,
+    showName: 'Tri-County Spring',
+    clubName: 'Tri-County Club',
+    sanctioningBody: 'ARBA',
+    showDateIso: '2026-12-15',
+    endDateIso: '',
+    location: 'Springfield, IL',
+    venueAddress: '100 Fair Way',
+    assignmentRole: 'All-Breed Open',
+    breedsAssigned: 'Holland Lop',
+    bidStatus: 'Bid Submitted',
+    bidSubmittedDateIso: '2026-09-01',
+    bidResponseDueIso: '',
+    contractStatus: 'Sent to Club',
+    contractNumber: '',
+    contractSignedDateIso: '',
+    judgingFeeCents: 50000,
+    perDiemCents: 10000,
+    hotelProvided: false,
+    mileageReimbursementRateCents: 0,
+    estimatedMiles: 120,
+    actualMiles: 0,
+    feePaid: false,
+    feePaidDateIso: '',
+    contractTermsSummary: '',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function makeJudgeClub(id: string): JudgeClubContact {
+  return {
+    id,
+    species: speciesProfile.name,
+    clubName: 'Tri-County Club',
+    sanctioningBody: 'ARBA',
+    contactPerson: 'Dana Reed',
+    roleTitle: 'Show Secretary',
+    email: 'dana@example.com',
+    phone: '555-0100',
+    cityState: 'Springfield, IL',
+    venueName: 'Fairgrounds Hall',
+    notes: '',
+    createdAt: TS,
+    updatedAt: TS,
+  };
+}
+
+function feedSummaryFor(batches: FeedBatch[]) {
+  return evaluateFeedInventorySummary({
+    batches,
+    allocations: [],
+    speciesName: speciesProfile.name,
+    purgeWindowDays: 30,
+    todayIso: '2026-12-11',
+  });
+}
+
+function crmSummaryFor(reservations: AnimalReservation[]) {
+  return evaluateCrmFollowUpReminders({
+    clients: [],
+    waitlistEntries: [],
+    reservations,
+    todayIso: '2026-12-11',
+  });
+}
+
+function renderStrip(
+  onNavigate = vi.fn(),
+  overrides: Partial<ComponentProps<typeof SpeciesPulseStrip>> = {}
+) {
+  const props: ComponentProps<typeof SpeciesPulseStrip> = {
+    showSummaryGrid: true,
+    onNavigate,
+    speciesProfile,
+    animals: [],
+    activeHerdCount: 0,
+    activeGestations: [],
+    openTasksCount: 3,
+    cages: [],
+    upcomingShows: [],
+    feedSummary,
+    crmSummary,
+    activeData,
+    settings: makeSettings(),
+    ...overrides,
+  };
+  const utils = render(<SpeciesPulseStrip {...props} />);
+  return { ...utils, onNavigate: props.onNavigate };
 }
 
 afterEach(() => {
@@ -116,5 +288,182 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
 
     expect(screen.getByRole('button', { name: /Open Chores/ })).toBeTruthy();
     expect(screen.queryByText('Cages / Shows')).toBeNull();
+  });
+});
+
+describe('SpeciesPulseStrip all route-gated tiles and counters', () => {
+  function enableAllRoutes() {
+    for (const route of ALL_ROUTES) ENABLED_ROUTES.add(route);
+  }
+
+  it('shows every shortcut tile, its zero or single counter and drives each callback', () => {
+    enableAllRoutes();
+    const onNavigate = vi.fn();
+    const onOpenHealthReference = vi.fn();
+    const openBinder = vi.fn();
+    const emptyTotals = activeDataFrom(snapshot, speciesProfile.name, {
+      ledgerEntries: [],
+      processingLogs: [],
+      youthProjectBooks: [],
+      journalEntries: [],
+      judgeAssignments: [],
+      judgeClubs: [],
+    });
+    renderStrip(onNavigate, {
+      feedSummary: feedSummaryFor([makeFeedBatch('fb-1'), makeFeedBatch('fb-2')]),
+      crmSummary: crmSummaryFor([]),
+      activeData: emptyTotals,
+      onOpenHealthReference,
+      openBinder,
+      openTasksCount: 2,
+    });
+
+    expect(screen.getByText('0 (0 active)')).toBeTruthy();
+    expect(screen.getByText('0 active')).toBeTruthy();
+    expect(screen.getByText('2')).toBeTruthy();
+    expect(screen.getByText('2 active lots')).toBeTruthy();
+    expect(screen.getByText('0 waitlist · 0 holds')).toBeTruthy();
+    expect(screen.getByText('0 entries')).toBeTruthy();
+    expect(screen.getByText('0 shows · 0 clubs')).toBeTruthy();
+    expect(screen.getByText('0 ledger · 0 yield · 0 4-H')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.name} Herd`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`${speciesProfile.birthEventLabel}s`) }));
+    fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Memo Pad/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Personal Journal/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Economics & 4-H Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Client CRM & Deposits/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Judge's Notebook/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Printable Binder/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Health Wikis & Vet PDFs/ }));
+
+    expect(onNavigate.mock.calls.map(([route]) => route)).toEqual([
+      'herd',
+      'breeding',
+      'bench',
+      'memo',
+      'journal',
+      'feed',
+      'economics',
+      'crm',
+      'judge',
+    ]);
+    expect(openBinder).toHaveBeenCalledTimes(1);
+    expect(onOpenHealthReference).toHaveBeenCalledWith('all');
+  });
+
+  it('shows singular counters, a flagged feed lot and a due reminder', () => {
+    enableAllRoutes();
+    const richData = activeDataFrom(snapshot, speciesProfile.name, {
+      journalEntries: [makeJournalEntry('je-1')],
+      judgeAssignments: [makeJudgeAssignment('ja-1')],
+      judgeClubs: [makeJudgeClub('jc-1')],
+    });
+    renderStrip(vi.fn(), {
+      feedSummary: feedSummaryFor([
+        makeFeedBatch('fb-1', { remainingQuantity: 0 }),
+        makeFeedBatch('fb-2', { recallFlagged: true, recallNote: 'Watch lot' }),
+      ]),
+      crmSummary: crmSummaryFor([makeReservation()]),
+      activeData: richData,
+      onOpenHealthReference: vi.fn(),
+      openBinder: vi.fn(),
+    });
+
+    expect(screen.getByText('1 active lot · 1 flagged')).toBeTruthy();
+    expect(screen.getByText('0 waitlist · 1 holds · 1 due')).toBeTruthy();
+    expect(screen.getByText('1 entry')).toBeTruthy();
+    expect(screen.getByText('1 show · 1 club')).toBeTruthy();
+  });
+
+  it('shows every shortcut tile when the summary strip is hidden', () => {
+    enableAllRoutes();
+    const onNavigate = vi.fn();
+    const onOpenHealthReference = vi.fn();
+    const openBinder = vi.fn();
+    const emptyTotals = activeDataFrom(snapshot, speciesProfile.name, {
+      ledgerEntries: [],
+      youthProjectBooks: [],
+      journalEntries: [],
+      judgeAssignments: [],
+    });
+    renderStrip(onNavigate, {
+      showSummaryGrid: false,
+      feedSummary: feedSummaryFor([makeFeedBatch('fb-1')]),
+      crmSummary: crmSummaryFor([]),
+      activeData: emptyTotals,
+      onOpenHealthReference,
+      openBinder,
+    });
+
+    expect(screen.queryByText('Hide strip')).toBeNull();
+    expect(screen.getByText('1 active lot')).toBeTruthy();
+    expect(screen.getByText('0 waitlist · 0 holds')).toBeTruthy();
+    expect(screen.getByText('0 entries')).toBeTruthy();
+    expect(screen.getByText('0 shows')).toBeTruthy();
+    expect(screen.getByText('0 ledger · 0 4-H')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Bench Mode/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Feed & Lot Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Economics & 4-H Ledger/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Client CRM & Deposits/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Printable Binder/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Memo Pad/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Personal Journal/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Judge's Notebook/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Health Wikis & Vet PDFs/ }));
+
+    expect(onNavigate.mock.calls.map(([route]) => route)).toEqual([
+      'bench',
+      'feed',
+      'economics',
+      'crm',
+      'memo',
+      'journal',
+      'judge',
+    ]);
+    expect(openBinder).toHaveBeenCalledTimes(1);
+    expect(onOpenHealthReference).toHaveBeenCalledWith('all');
+  });
+
+  it('shows singular counters and due reminder when the summary strip is hidden', () => {
+    enableAllRoutes();
+    const richData = activeDataFrom(snapshot, speciesProfile.name, {
+      journalEntries: [makeJournalEntry('je-1')],
+      judgeAssignments: [makeJudgeAssignment('ja-1')],
+    });
+    renderStrip(vi.fn(), {
+      showSummaryGrid: false,
+      feedSummary: feedSummaryFor([
+        makeFeedBatch('fb-1'),
+        makeFeedBatch('fb-2', { recallFlagged: true, recallNote: 'Watch lot' }),
+      ]),
+      crmSummary: crmSummaryFor([makeReservation()]),
+      activeData: richData,
+      onOpenHealthReference: vi.fn(),
+      openBinder: vi.fn(),
+    });
+
+    expect(screen.getByText('2 active lots')).toBeTruthy();
+    expect(screen.getByText('0 waitlist · 1 holds · 1 due')).toBeTruthy();
+    expect(screen.getByText('1 entry')).toBeTruthy();
+    expect(screen.getByText('1 show')).toBeTruthy();
+  });
+
+  it('hides the health tile when its route is off or its callback is absent', () => {
+    for (const showSummaryGrid of [true, false]) {
+      enableAllRoutes();
+      ENABLED_ROUTES.delete('healthReference');
+      renderStrip(vi.fn(), { showSummaryGrid, onOpenHealthReference: vi.fn() });
+      expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
+      cleanup();
+
+      enableAllRoutes();
+      renderStrip(vi.fn(), { showSummaryGrid });
+      expect(screen.queryByRole('button', { name: /Health Wikis & Vet PDFs/ })).toBeNull();
+      cleanup();
+    }
   });
 });

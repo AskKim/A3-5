@@ -131,12 +131,16 @@ export function workspace(): {
   return { activeData, settings, snapshot };
 }
 
-export function renderEconomics(overrides: { youthProjectBooks?: YouthProjectBook[] } = {}) {
+export function renderEconomics(
+  overrides: { youthProjectBooks?: YouthProjectBook[]; processingLogs?: ProcessingLog[] } = {}
+) {
   const base = workspace();
   const settings = base.settings;
-  const activeData: ActiveSpeciesData = overrides.youthProjectBooks
-    ? { ...base.activeData, youthProjectBooks: overrides.youthProjectBooks }
-    : base.activeData;
+  const activeData: ActiveSpeciesData = {
+    ...base.activeData,
+    ...(overrides.youthProjectBooks ? { youthProjectBooks: overrides.youthProjectBooks } : {}),
+    ...(overrides.processingLogs ? { processingLogs: overrides.processingLogs } : {}),
+  };
   const spies = {
     onBackToHub: vi.fn(),
     onOpenAnimal: vi.fn(),
