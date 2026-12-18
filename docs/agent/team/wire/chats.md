@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 23:09 CST — chats (chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Repaired docs/agent/rules/ASSISTANT_ROUND.md 'Any other brief': the usual case keeps the full block, but a round that codes nothing and saves nothing is a Q&A round and drops the whole status block as AGENTS.md section 7 and WORK_ORDER_PROTOCOL.md say; a Q&A still reads the rules it needs and stops to say so if it turns out to need a save. Added one line to docs/agent/MEMORY_JOGGER.md PART 2 pointing to AskKim/buffy agent/work-chat-guidance.md for the team's work-chat rules.
+- Ref: Docs-only small WO from Casey; audit:docs --check, verify:agent-doc-links, verify:gates (57 gates), git diff --check all pass; no code, gate, ceiling or budget change
+- Do not repeat: None; nothing waits on Kim.
+- Chat: WORK-CHAT GUIDANCE DOCS (chat eb1817f7da4c6597e81cca3a)
+
 ### 2026-12-17 22:48 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
 
 - Did: Fixed NEW-USER-ONBOARDING-TIDY-1 (rebased on origin/main 4a2ef90e7 after wire-file conflicts in the queue): walked first-run flow as a brand-new user at 390x844 and 1280x900, listed 7 faults, fixed them (steps 2-3 compact header, shell nav and Settings hidden during setup via CSS on data-g, accept-default labels Keep My Workspace / Keep Rabbit / Finish with sample herd / Finish with empty workspace, step label 3. Start, step 2 copy, Finish and open Import button and Import/Export copy, empty Home heading Start your herd); red-first 19 failed/50 passed then 12 focused files/159 tests; 390/1280 after-walk 0 console errors, Finish setup at 595-639 on 844 screen, re-onboarding after clear returns wizard; keeper build (base /, keeper) assets/index-Bn3kZlD1.js 378,918 B, keeper boot 25 chunks/1,213 KiB, dev preview precache (base /A3-5/) 4,939 KiB (27 B spare), verify:chunks/bundle-budget/gates PASS
