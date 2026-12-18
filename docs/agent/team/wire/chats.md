@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
+
+- Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.
+- Ref: Rewrote docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md with 0 breaks, updated its README row in docs/agent/README.md and added its row in docs/README.md. Source state page, workflows, scripts and other README text were not edited.
+- Do not repeat: Nothing; local mock bash runs and housekeeping remain records only.
+- Chat: freebuff-ci-deploy-dedup-reread-2
+
 ### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
 
 - Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
