@@ -175,7 +175,7 @@ not part of the local habit. Read this before a push that took an hour to prepar
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a 30-minute cron.
+The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a `*/5 * * * *` cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
 `main`. `defaultRunChecks` runs exactly four steps on the **merged** tree:
 
