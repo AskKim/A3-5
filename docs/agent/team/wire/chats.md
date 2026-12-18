@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
+- Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
+- Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
+- Chat: findings-needs fresh-eyes
+
 ### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
 
 - Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
