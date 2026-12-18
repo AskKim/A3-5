@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SampleDataNudges } from '../SampleDataNudges';
 import { SampleDataNotice } from '../SampleDataNotice';
+import { evaluateSetupState } from '../../domain/onboarding';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 
 const snapshot = makeEmptySnapshot({
@@ -63,15 +64,21 @@ describe('SampleDataNudges', () => {
     expect(screen.getByText(/3 sample animals will be in this backup/)).toBeTruthy();
   });
 
-  it('renders nothing on Home when no real record sits beside a sample animal', () => {
+  it('shows the short sample-only notice on Home when no real record sits beside sample animals', () => {
     const sampleOnly = makeEmptySnapshot({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
       animals: [makeAnimal('seed-rabbit-1')],
     });
-    const { container } = render(
-      <SampleDataNudges snapshot={sampleOnly} variant="home" onRemoveSampleAnimals={vi.fn()} />
+    render(
+      <SampleDataNudges
+        snapshot={sampleOnly}
+        variant="home"
+        sampleSetup={evaluateSetupState(sampleOnly)}
+        onRemoveSampleAnimals={vi.fn()}
+      />
     );
-    expect(container.firstChild).toBeNull();
+    expect(screen.getByText('Sample data: 1 record across 1 species')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Remove sample animals/i })).toBeTruthy();
   });
 });
 

@@ -635,6 +635,32 @@ Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-
 
 ---
 
+### Quick check — Home banners and the tier card
+
+This is a plain check for `HOME-BANNER-CALM-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Open `Home` on a normal home screen (not first-run setup).
+2. Look at the notices at the top: the backup reminder should be one compact row (`No external backup exported yet`, with `Save to Vault` when shown, `Open Backups` and `Snooze 24h`). If sample animals and real records both exist, look for one terracotta warning `Real records sit beside sample animals` with the counts, `Open ... herd`, `Remove sample animals` and `Dismiss`. If only sample animals exist, look for one short green line `Sample data: ...`.
+3. Find the scoring/tier row. It should be one compact row showing `Tier ...` and a `Details` button, with the full card closed.
+4. Tap `Details`, then tap `Hide details`.
+5. Look at the whole page after it closes. Scroll up and down a little.
+
+**What should happen**
+
+- Only one sample notice shows at a time, the backup notice is one compact row, and the full long download sentence is not on Home.
+- The scoring/tier card starts closed on normal Home; `Details` opens it and `Hide details` closes it.
+- After closing it, the page looks normal with no garbled or overlapping text and no fine dotted grid.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Top notices seen (count and words): ..........   Tier row closed at first: yes / no   Page normal after closing tier card: yes / no (if no, phone and browser: ..........)
+
+---
+
 ### Step 11 — Send it back
 
 Write a few sentences:

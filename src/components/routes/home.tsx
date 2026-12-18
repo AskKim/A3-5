@@ -101,6 +101,10 @@ export const homeRoute = {
       }}
       onOpenSettings={() => navigate('settings')}
       onOpenImportExportHub={openHubDoor}
+      backup={store.backupStatus}
+      opfs={store.opfsSupported}
+      onSave={store.saveManualOpfsVaultBackup}
+      onSnooze={store.snoozeBackupReminder}
     />
   ),
 } as const satisfies RouteView;

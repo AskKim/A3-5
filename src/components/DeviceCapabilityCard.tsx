@@ -128,6 +128,8 @@ export function DeviceCapabilityCard({
   // The breakpoint below `sm` decides, so a wider window still shows the whole card. Onboarding
   // counts too — the setup form above is what the first run has to reach.
   const [showHomeDetails, setShowHomeDetails] = useState(false);
+  // Normal Home is one collapsed tier row at every width. Onboarding keeps its older width rule.
+  const [homeExpanded, setHomeExpanded] = useState(false);
   const tierMatrixId = useId();
   const browserMatrixId = useId();
   const homeDetailsId = useId();
@@ -213,7 +215,8 @@ export function DeviceCapabilityCard({
         ? 'text-[var(--workspace-terracotta)]'
         : 'text-[var(--workspace-sage)]';
 
-  const collapseOnPhone = location === 'home';
+  const compactHome = location === 'home' && !isOnboardingActive;
+  const collapseOnPhone = location === 'home' && isOnboardingActive;
   const boundaryTier = assessment.nearTierBoundary ?? null;
   const deviceNoun = formFactor === 'tablet' ? 'tablet' : 'phone';
   const recordLimitLabel = definition.maxRecommendedRecords
@@ -231,6 +234,13 @@ export function DeviceCapabilityCard({
     boundaryTier && assessment.signals.deviceMemoryGb !== null
       ? `Measured about ${assessment.signals.deviceMemoryGb} GB of browser memory. The browser rounds this figure, so this ${deviceNoun} sits on the line between Tier ${boundaryTier.lowerTier} and Tier ${boundaryTier.higherTier}. The tier shown here is a best guess; the ${deviceNoun} may belong to either tier.`
       : null;
+  // The collapsed Home row states the device tier; the desktop needs no capacity repeat.
+  const collapsedSummary =
+    boundaryTier && assessment.signals.deviceMemoryGb !== null
+      ? `${definition.shortLabel} · about ${assessment.signals.deviceMemoryGb} GB memory, near the Tier ${boundaryTier.lowerTier}/${boundaryTier.higherTier} line`
+      : formFactor === 'desktop'
+        ? definition.shortLabel
+        : `${definition.shortLabel} · ${recordLimitLabel ? `up to ${recordLimitLabel}` : 'any herd size'}`;
   // Keep every measured number, in words a keeper can read without knowing what a JS heap is.
   const measuredParts: string[] = [];
   if (assessment.signals.deviceMemoryGb !== null) {
@@ -251,7 +261,38 @@ export function DeviceCapabilityCard({
       aria-label="Device Capability & Memory Profile"
       className={`border rounded-2xl text-xs ${cardSurfaceClass}`}
     >
-      {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
+      {/* Normal Home: one compact tier row at every width, collapsed until tapped. */}
+      {compactHome && (
+        <div className="flex items-center gap-2 p-3">
+          <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
+          <div className="min-w-0 flex-1">
+            <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
+              {collapsedSummary}
+            </div>
+          </div>
+          <button
+            type="button"
+            aria-expanded={homeExpanded}
+            aria-controls={homeDetailsId}
+            onClick={() => setHomeExpanded((prev) => !prev)}
+            className="min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+          >
+            {homeExpanded ? 'Hide details' : 'Details'}
+          </button>
+          {canCloseHere && !homeExpanded && (
+            <button
+              type="button"
+              onClick={controller.dismissOnHome}
+              aria-label="Close device capability notice"
+              className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Onboarding phone: one-row summary under `sm`, so the workspace heading comes first. */}
       {collapseOnPhone && !showHomeDetails && (
         <div className="sm:hidden flex items-center gap-2 p-3">
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
@@ -284,7 +325,15 @@ export function DeviceCapabilityCard({
 
       <div
         id={homeDetailsId}
-        className={`${collapseOnPhone && !showHomeDetails ? 'hidden sm:block' : 'block'} p-4 sm:p-5 space-y-3`}
+        className={`${
+          compactHome
+            ? homeExpanded
+              ? 'block'
+              : 'hidden'
+            : collapseOnPhone && !showHomeDetails
+              ? 'hidden sm:block'
+              : 'block'
+        } p-4 sm:p-5 space-y-3`}
       >
       {/* Header Row: on a phone the tier chip or Close button drops below the heading, so the
           heading keeps the full card width and never wraps one word per line. */}

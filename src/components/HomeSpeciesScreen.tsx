@@ -57,6 +57,8 @@ import {
 } from '../domain/models';
 import { SampleDataNotice } from './SampleDataNotice';
 import { SampleDataNudges } from './SampleDataNudges';
+import { evaluateSetupState } from '../domain/onboarding';
+import type { BackupStatusEvaluation } from '../domain/backupStatus';
 import type { WorkspaceRoute } from '../hooks/workspaceStore/storeFacades';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { DeviceCapabilityCard } from './DeviceCapabilityCard';
@@ -89,6 +91,10 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
+  backup?: BackupStatusEvaluation | null;
+  opfs?: boolean;
+  onSave?: (note?: string) => void | Promise<unknown>;
+  onSnooze?: (hours?: number) => void | Promise<unknown>;
   /** Returned so the sample-data strip can hold its busy state for the whole write. */
   onRemoveAllSampleData?: () => void | Promise<void>;
   onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
@@ -116,6 +122,10 @@ export function HomeSpeciesScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
   onOpenImportExportHub,
+  backup,
+  opfs,
+  onSave,
+  onSnooze,
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
   onLoadSampleData,
@@ -128,6 +138,7 @@ export function HomeSpeciesScreen({
   // The first-run prompt starts empty: a pre-filled "Copper Creek" read like the app had already
   // named the workspace for the keeper.
   const [onboardingWorkspaceName, setOnboardingWorkspaceName] = useState<string>('');
+  const [backupBusy, setBackupBusy] = useState(false);
 
   const onboardingInputId = useId();
   const today = todayDateIso();
@@ -142,6 +153,21 @@ export function HomeSpeciesScreen({
     return counts;
   }, [snapshot]);
   const showSummaryGrid = snapshot.settings.showHomeSummaryGrid !== false;
+  const sampleSetup = useMemo(() => evaluateSetupState(snapshot), [snapshot]);
+  const showEmptySamplePrompt =
+    sampleSetup.sampleRecordCount === 0 &&
+    sampleSetup.sampleAnimalCount === 0 &&
+    sampleSetup.realRecordCount === 0;
+
+  const runSaveVaultBackup = async () => {
+    if (backupBusy || !onSave) return;
+    setBackupBusy(true);
+    try {
+      await onSave('Banner 1-click save');
+    } finally {
+      setBackupBusy(false);
+    }
+  };
 
   const ignoredTaskIdSet = useMemo(
     () => new Set(snapshot.settings.ignoredTaskIds || []),
@@ -393,21 +419,81 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      <SampleDataNotice
-        snapshot={snapshot}
-        onRemoveAllSampleData={onRemoveAllSampleData}
-        onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
-        onLoadSampleData={onLoadSampleData}
-        // The sample herd's own door, on the first screen: the species card's Open Hub is below it.
-        onOpenSpecies={
-          herdEnabled ? (speciesName) => onOpenSpecies(speciesName, 'herd') : undefined
-        }
-      />
+      {/* One compact backup row on Home; the long download sentence stays in the hub. */}
+      {backup?.showDismissibleBanner && onOpenImportExportHub && (
+        <section
+          aria-label="Backup reminder"
+          role="status"
+          className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] rounded-2xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle
+              className="w-4 h-4 text-[var(--workspace-terracotta)] shrink-0"
+              aria-hidden="true"
+            />
+            <span className="font-semibold text-[var(--workspace-ink)]">
+              {backup.headline}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {opfs && onSave && (
+              <button
+                type="button"
+                disabled={backupBusy}
+                aria-busy={backupBusy}
+                onClick={() => void runSaveVaultBackup()}
+                className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+              >
+                {backupBusy ? 'Saving...' : 'Save to Vault'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenImportExportHub('backup')}
+              className={`min-h-[36px] px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
+                opfs && onSave
+                  ? 'border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]'
+                  : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+              }`}
+            >
+              Open Backups
+            </button>
+            {onSnooze && (
+              <button
+                type="button"
+                onClick={() => {
+                  void onSnooze(24);
+                }}
+                className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
+              >
+                Snooze 24h
+              </button>
+            )}
+          </div>
+        </section>
+      )}
+
+      {showEmptySamplePrompt && (
+        <SampleDataNotice
+          snapshot={snapshot}
+          onRemoveAllSampleData={onRemoveAllSampleData}
+          onRemoveSpeciesSampleData={onRemoveSpeciesSampleData}
+          onLoadSampleData={onLoadSampleData}
+          // The sample herd's own door, on the first screen: the species card's Open Hub is below it.
+          onOpenSpecies={
+            herdEnabled ? (speciesName) => onOpenSpecies(speciesName, 'herd') : undefined
+          }
+        />
+      )}
 
       <SampleDataNudges
         snapshot={snapshot}
         variant="home"
+        sampleSetup={sampleSetup}
         onRemoveSampleAnimals={onRemoveAllSampleData}
+        onOpenSpecies={
+          herdEnabled ? (speciesName) => onOpenSpecies(speciesName, 'herd') : undefined
+        }
       />
 
       {/* Device Capability Onboarding & Low-Memory Protection Box */}

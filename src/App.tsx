@@ -152,7 +152,6 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     key: string;
     label: string;
   } | null>(null);
-  const vaultBannerLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
   const reconnectDbLock = useAsyncSubmitLock({ postSettleCooldownMs: 300 });
 
   useEffect(() => {
@@ -1191,7 +1190,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.backupStatus &&
                 store.backupStatus.showDismissibleBanner &&
                 openHubDoor &&
-                route !== ROUTES.importExport && (
+                route !== ROUTES.importExport &&
+                route !== ROUTES.home && (
                   <div
                     role="status"
                     className="w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3"
@@ -1208,20 +1208,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       {store.opfsSupported && (
                         <button
                           type="button"
-                          disabled={vaultBannerLock.isSubmitting}
-                          aria-busy={vaultBannerLock.isSubmitting}
                           onClick={() =>
-                            void vaultBannerLock.runLocked(() =>
-                              store.saveManualOpfsVaultBackup(
-                                "Banner 1-click save",
-                              ),
+                            void store.saveManualOpfsVaultBackup(
+                              "Banner 1-click save",
                             )
                           }
                           className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                         >
-                          {vaultBannerLock.isSubmitting
-                            ? "Saving..."
-                            : "Save to Vault"}
+                          Save to Vault
                         </button>
                       )}
                       <button

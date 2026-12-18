@@ -122,14 +122,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 741 TypeScript/TSX/CSS files, 257,083 lines.
-- **Tests:** 811 test files, 228,678 lines, run by Vitest.
+- **Source files:** 741 TypeScript/TSX/CSS files, 257,316 lines.
+- **Tests:** 812 test files, 228,909 lines, run by Vitest.
 - **Module split:** 741 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 660 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 308 | 107,528 |
+| `src/components/` | 308 | 107,767 |
 | `src/domain/` | 172 | 76,135 |
 | `src/storage/` | 48 | 22,498 |
 | `src/hooks/` | 69 | 18,768 |
@@ -137,7 +137,7 @@ claim to be current.
 | `src/app/` | 57 | 7,797 |
 | `src/utils/` | 16 | 4,580 |
 | `src/features/` | 22 | 2,679 |
-| `src/App.tsx/` | 1 | 1,565 |
+| `src/App.tsx/` | 1 | 1,559 |
 | `src/native/` | 1 | 1,413 |
 | `src/index.css/` | 1 | 780 |
 | `src/sw.ts/` | 1 | 465 |
@@ -227,7 +227,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 111 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
 | `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |

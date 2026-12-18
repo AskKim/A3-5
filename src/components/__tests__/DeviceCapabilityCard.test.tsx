@@ -9,6 +9,7 @@
  * Settings reopen strip, both matrix toggles and the two low-memory outcomes.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildEmptyFallbackSettings } from '../../domain/models';
 import {
@@ -224,6 +225,62 @@ describe('DeviceCapabilityCard', () => {
     expect(container.innerHTML).not.toBe('');
   });
 
+  it('keeps a normal desktop Home visit as one collapsed tier row, never auto-expanded', () => {
+    const desktopUa =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36';
+    render(
+      <DeviceCapabilityCard
+        location="home"
+        controller={makeController(3, {}, desktopUa)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={5}
+      />,
+    );
+
+    const details = screen.getByRole('button', { name: 'Details' });
+    expect(details.getAttribute('aria-expanded')).toBe('false');
+    const summary = details.parentElement?.textContent ?? '';
+    expect(summary).toMatch(/Tier \d · (Desktop or laptop|Newer phone or tablet|Main phone or tablet)/);
+    const panel = document.getElementById(details.getAttribute('aria-controls') ?? '');
+    expect(panel).toBeTruthy();
+    expect(panel?.className).toContain('hidden');
+    expect(panel?.className).not.toContain('sm:block');
+
+    fireEvent.click(details);
+    expect(document.getElementById(panel!.id)?.className).not.toContain('hidden');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide details' }));
+    expect(document.getElementById(panel!.id)?.className).toContain('hidden');
+  });
+
+  it('unmounts the tier card on dismiss and leaves no overlay or body lock behind', () => {
+    document.body.style.overflow = '';
+    function ClosableHomeCard() {
+      const [visible, setVisible] = useState(true);
+      const base = makeController(3);
+      return (
+        <DeviceCapabilityCard
+          location="home"
+          controller={{
+            ...base,
+            homeVisible: visible,
+            homeDismissed: !visible,
+            dismissOnHome: () => setVisible(false),
+          }}
+          settings={buildEmptyFallbackSettings()}
+          totalWorkspaceRecords={5}
+        />
+      );
+    }
+    const { container } = render(<ClosableHomeCard />);
+
+    fireEvent.click(screen.getAllByLabelText('Close device capability notice')[0]);
+
+    expect(container.innerHTML).toBe('');
+    expect(document.body.style.overflow).not.toBe('hidden');
+    expect(document.querySelector('[role="dialog"], [aria-modal="true"]')).toBeNull();
+    expect(document.querySelector('.fixed.inset-0')).toBeNull();
+  });
+
   it('starts a phone Home visit as one summary row and opens the full advice from Details', () => {
     const controller = makeController(3);
 
@@ -258,7 +315,8 @@ describe('DeviceCapabilityCard', () => {
 
     const details = screen.getByRole('button', { name: 'Details' });
     const compactRowText = details.parentElement?.textContent ?? '';
-    expect(compactRowText).toContain('Phone · up to about 10,000 records');
+    expect(compactRowText).toContain('Tier 3 · Main phone or tablet');
+    expect(compactRowText).toContain('up to about 10,000 records');
     expect(compactRowText).not.toContain('A phone');
   });
 
@@ -301,7 +359,8 @@ describe('DeviceCapabilityCard', () => {
 
     const details = screen.getByRole('button', { name: 'Details' });
     const compactRowText = details.parentElement?.textContent ?? '';
-    expect(compactRowText).toContain('Phone · about 2 GB memory, near the Tier 1/2 line');
+    expect(compactRowText).toContain('Tier 2 · Everyday phone');
+    expect(compactRowText).toContain('about 2 GB memory, near the Tier 1/2 line');
 
     fireEvent.click(details);
     const text = () => document.body.textContent ?? '';
