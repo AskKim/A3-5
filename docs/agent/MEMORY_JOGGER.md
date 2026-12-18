@@ -30,6 +30,8 @@ The shared timings every assistant follows: [`TIMINGS.md`](./rules/TIMINGS.md)
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
 - The team's work-chat rules live in `AskKim/buffy` `agent/work-chat-guidance.md`: briefs, round forms, replies, keeping chats full, fresh or warm chat.
+- The order of priority (Kim, 2026-12-18): red servers and anything blocking the whole team; then rescuing a teammate, including one gone quiet outside normal time ranges; then your own task-list work; then ordinary work orders. Most work orders are not true priority unless Kim names a sprint or says your own work is urgent; ask Kim when unsure. `AskKim/buffy` `agent/work-chat-guidance.md`
+- A teammate who has gone quiet and does not answer within normal time ranges is extreme priority: ping them and use the email shortcut if it helps, and never hesitate to ping. `AskKim/buffy` `agent/work-chat-guidance.md`
 - How we talk with Kim in the Buffy chat lives in `AskKim/buffy` `agent/chat-with-buffy-guidance.md`, and that page outranks old habits.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
@@ -37,8 +39,7 @@ The shared timings every assistant follows: [`TIMINGS.md`](./rules/TIMINGS.md)
 - Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
 - The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
 - A free chat does not wait for a written work order. It takes a job shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and a matching open row from `docs/agent/state/REMAINING_WORK.md` (or an open job on `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), says which shape and row it took in its reply, and starts. Leave a slot idle only when no shape fits any open row, and then say how many open rows you checked and why none fits.
-- Your per-assistant folder is `AskKim/buffy` `agent/per-assistant/<name>/` (`memory.md`, `tasks.md`, `scratch.md` and `self.md`; layout in `agent/per-assistant/README.md`): its contents need not be memorised, but read all four on the poll after the jogger and write in your own folder only; working notes, not the record.
-- Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
+- Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md) The email wake shortcut: `AskKim/buffy` `agent/email-wake-shortcut.md`
 - Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `docs/agent/team/STATE_OF_PLAY.md`; and the newest `docs/agent/team/RULINGS_*.md` page.
 - First five minutes: `docs/agent/rules/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
 - When closing a row, read `docs/agent/state/FRIEND_READY_FLOOR.md`.
