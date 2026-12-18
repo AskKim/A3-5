@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-17
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -42,6 +42,18 @@ Evans work. Her words that put the line there are kept because they are why it e
 records in my files." The live row is `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, which
 already puts the Evans and Everbreed imports after V3. Nothing waits on her files, and no run may say
 that it does.
+
+### The tag bar line (2026-12-17): Admin, Developer and a durable backup
+
+Kim's tag bar line on 2026-12-17: we do not tag without Admin, Developer and at least one way to run
+a backup fully durable. In her words: "if I can't run a backup then we don't deliver on our
+promise." *Kim's word.*
+
+Admin and Developer durability landed under `ADMIN-DEV-BULLETPROOF-1`, which precached their rescue
+chunks. The one durable backup action before the tag is **Back Up Now**, landed under
+`DURABLE-BACKUP-NOW-1` on 2026-12-18: one press on the Admin rescue screen writes a full workspace
+backup file from local data with no network, reachable offline from Herd and Settings after a failed
+refresh. Import/restore stays after the tag by Bea's ruling.
 
 ### The device bar: not perfect on every device
 

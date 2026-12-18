@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 18:13 CST — chats (chat: freebuff/ada4e3bb5244d37fddb221a5)
+
+- Did: DURABLE-BACKUP-NOW-1: added Back Up Now to the already-precached Admin rescue screen; one press saves a full workspace backup from local data with no network; red-first test 2/2; stale two-build offline walk at 390x844 18/18 from Herd and Settings saving 293-animal files; boot ceilings unchanged, precache ceilings unchanged with Kim's ruling in both build blocks
+- Ref: D1 done in docs/plans/workorder-durable-backup-now-1.yaml; D2 import/restore waits after the V3 tag
+- Do not repeat: Import/restore stays after the tag per Bea; no blocker for D1
+- Chat: freebuff/ada4e3bb5244d37fddb221a5
+
 ### 2026-12-17 17:02 CST — chats (chat: c20579c)
 
 - Did: NETWORK-GAIN-LOSS-1 update after merging newer main: keeper (base /) boot closure had only about 25 bytes of room, so UPDATE-CHECK-HANG-1 (race fix 51 bytes) and the two Google Calendar boot fixes (100 and 281 bytes) stay recorded not fixed; landed fixes are MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 59/59; emit 0 open
