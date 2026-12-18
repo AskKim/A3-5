@@ -286,6 +286,7 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 891 of `pedigreeImportEngine.ts`. |
 | `src/domain/backupVaultMerge.ts` | 409, the collision branch that renames a packed photo path | The path always ends in the photo's own index (`01`, `02`, ...), and indices are unique inside one archive, so two photos can never compute the same path. |
 | `src/domain/reportGenerators/reports/birthCalendarReports.ts` | 109, `if (b.ultrasoundResult === 'Negative' && !hasScan) return false` | `hasScan` is true whenever `ultrasoundResult` is set, so a Negative result always has a scan and the guard can never fire. It is a leftover second guard over the same test at line 108. |
+| `src/hooks/workspaceStore/useBreeding.ts` | 260, the `?? 1` fallback arm on `kit._rev` in `updateBreedingOutcomeAction` | Every kit in `allKits` comes from `planLitterKitRecords` or `planLitterStillbornRecords`; both planners set `_rev: 1` for a new kit and `_rev: kitRev` (the numeric result of `nextEntityRev`) for an updated one, so `kit._rev` is always a number. All other branch arms are covered by `src/hooks/__tests__/breeding.test.ts` (H2, 2026-12-18). |
 
 ##### Why these are kept rather than deleted
 
