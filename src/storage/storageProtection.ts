@@ -766,7 +766,11 @@ export async function probeNetworkConnectivity(options?: {
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   try {
-    const baseProbeUrl = options?.probeUrl || './version.json';
+    // Resolve the manifest from the app base, never beside the current page: `./version.json`
+    // on `/herd/` asks for `/herd/version.json` and a 404 reads as a captive portal.
+    const appBase = import.meta.env?.BASE_URL || '/';
+    const defaultProbeUrl = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json`;
+    const baseProbeUrl = options?.probeUrl || defaultProbeUrl;
     const sep = baseProbeUrl.includes('?') ? '&' : '?';
     const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${Date.now()}`, {
       method: 'GET',
