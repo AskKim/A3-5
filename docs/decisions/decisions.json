@@ -1634,6 +1634,15 @@
       "level": "rule",
       "status": "active",
       "where": "docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md"
+    },
+    {
+      "id": "2026-12-17-merge-train-per-drain-build-batching",
+      "decidedOn": "2026-12-17",
+      "decision": "The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`).",
+      "why": "Every queued branch previously paid four full Vite production builds (all-modules + release in verify:audit-budget and dev-preview + keeper in verify:bundle-budget), creating multi-minute serial backlogs across multi-agent queues without adding safety over measuring the combined candidate tree before pushing main.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts"
     }
   ]
 }
