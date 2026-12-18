@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:04 CST — chats (chat: coverage-scope)
+
+- Did: Scoped CI coverage to changed src files: verify:coverage now delegates to scripts/coverage-scope.ts (full/scoped/none from the diff against previous main), CI passes COVERAGE_BASE_REF on push/PR while still running every test and writing the baseline report; shared layers, measurement inputs, over 40 files, missing base, local verify, workflow_dispatch and daily stay whole-repo; floor values unchanged; added 9 tests in src/domain/__tests__/coverageScope.test.ts and state page docs/agent/state/coverage-scoped-2026-12-18.md.
+- Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
+- Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
+- Chat: coverage-scope
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
