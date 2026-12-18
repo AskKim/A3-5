@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row M6 F4 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f4-2026-12-18.md and both README rows added; branch freebuff/03cd13cbd29fe4507e133a2d lands through the Merge Train.
 - Do not repeat: No source file changed; no fake tests; no AskKim/Pedigree push and no live deploy.
 - Chat: freebuff/03cd13cbd29fe4507e133a2d
+### 2026-12-18 06:24 CST — chats (chat: m6-f3 680bd1f2)
+
+- Did: Did M6 F3 of workorder-coverage-repo-sweep-3 (src/features/reminders/reminderSchedule.ts), tests only, no source change: extended the existing reminderSchedule.test.ts from 17 to 25 tests for due-exactly-now, empty-list rebuild, stale snooze and invalid milestone anchor targets, and the reachable dark arms; measured with npx vitest run src/features/reminders --coverage --coverage.include=src/features/reminders/reminderSchedule.ts, statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109), functions 100.00 (11/11), lines 98.88 to 100.00.
+- Ref: Row M6 F3 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f3-2026-12-18.md; README rows updated; residual dark arms 136, 178, 180, 222, 277 and 296 recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m6-f3 lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m6-f3 680bd1f2
 
 ### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
 

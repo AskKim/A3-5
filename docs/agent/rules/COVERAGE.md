@@ -489,6 +489,30 @@ a missing `appFormatTag`, and the whole `createBackupVaultFeatureModule` lifecyc
 branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47
 (39/51) to 100.00 (51/51). No statement or branch arm stays dark, so this file adds no unreachable
 row here.
+##### Residual arms in row M6 F3 (2026-12-18)
+
+Found by row M6 F3 of `workorder-coverage-repo-sweep-3`
+(`src/features/reminders/__tests__/reminderSchedule.test.ts`, extended from 17 to 25 tests, tests
+only, no source change). The row's wording partly did not match the file: this pure builder has no
+target lookup, because the caller supplies the tasks and milestones. The suite covers a reminder due
+exactly now, a rebuild from an empty task and milestone list, a stale snooze key whose target is
+gone, an invalid snooze entry, a milestone whose anchor date no longer resolves, a non-finite
+horizon or grace falling back to zero, an invalid `addReminderDaysIso` input, a snooze wake time
+outside the window, and the reverse sort orders plus the distinct-key tie-break. Measured with
+`npx vitest run src/features/reminders --coverage
+--coverage.include=src/features/reminders/reminderSchedule.ts` (1 file, 17 tests before; 25 tests
+after): statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109),
+functions 100.00 (11/11) unchanged, lines 98.88 to 100.00. Five statements and their branch arms
+stay dark, plus one branch arm at 296:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/reminders/reminderSchedule.ts` | 136, `if (!parts) return null` in `fireInstant` and its true arm | Every caller passes either a task due date already parsed at 233 or an `addReminderDaysIso` result checked non-null at 178, so the date is always valid. |
+| `src/features/reminders/reminderSchedule.ts` | 178, `if (!reminderDateIso) return null` in `buildCandidate` and its true arm | For lead 0 the base date was parsed at 233 or came from `addReminderDaysIso`; for lead > 0 `addReminderDaysIso` shifts a valid date by a positive integer from `uniqueLeadDays`, so it always returns a date string. |
+| `src/features/reminders/reminderSchedule.ts` | 180, `if (!fireAtIso) return null` and its true arm | `fireInstant` returns null only for an invalid date, and line 136 is unreachable for these callers, so it always returns a string. |
+| `src/features/reminders/reminderSchedule.ts` | 222, `if (!candidate) return` in `push` and its true arm | `buildCandidate` always returns a candidate for a valid task or milestone date, so `push` never receives null. |
+| `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
+| `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
 
 ##### Why these are kept rather than deleted
 
