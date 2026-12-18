@@ -61,18 +61,18 @@ export function getWeightInputMeta(unit: WeightUnit): {
       return { unitLabel: 'kg', shortUnit: 'kg', placeholder: 'e.g. 1.2 or 1.2 kg' };
     case 'lbs_oz_hash':
       return {
-        unitLabel: 'lb#oz or decimal lbs',
-        shortUnit: 'lb#oz',
-        placeholder: 'e.g. 10#8 or 10.5 (10 lb 5 oz)',
+        unitLabel: 'pounds and ounces',
+        shortUnit: 'pounds and ounces',
+        placeholder: 'e.g. 10#5 or 10.5 (10 lb 5 oz)',
       };
     case 'lbs_oz':
       return {
-        unitLabel: 'pounds & ounces',
-        shortUnit: 'lbs / oz',
-        placeholder: 'e.g. 10.5 (10 lb 5 oz) or 10#8',
+        unitLabel: 'pounds and ounces',
+        shortUnit: 'pounds and ounces',
+        placeholder: 'e.g. 10.5 or 10#5 (10 lb 5 oz)',
       };
     default:
-      return { unitLabel: 'decimal lbs', shortUnit: 'lbs', placeholder: 'e.g. 10.5 or 7#6' };
+      return { unitLabel: 'decimal pounds', shortUnit: 'pounds', placeholder: 'e.g. 10.5 or 7#6' };
   }
 }
 

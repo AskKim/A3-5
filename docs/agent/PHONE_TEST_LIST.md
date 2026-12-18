@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The phone test list: Storage Stress on a real phone
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -121,6 +121,7 @@ Read this before you start:
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 | 11. Weight units, dot and # | `A` + `B` | yes, changes the main unit and adds a rabbit | no | `safe` |
+| Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -617,9 +618,9 @@ Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
    `Imperial` with `Pounds & Oz`, `Pounds # Oz (7#6)` and `Decimal Pounds`, and `Metric` with
    `Kilograms (Metric)` and `Grams (Metric)`. Read the line under the heading that says a species can
    set its own unit.
-2. Tap `Pounds # Oz (7#6)`. Go to `Herd`, tap `Add Rabbit`, and look at the weight box. It shows an
-   example with `10#8`. Type `10#8`, tap `Save Rabbit`, open the rabbit and check the weight reads
-   `10#8`.
+2. Tap `Pounds # Oz (7#6)`. Go to `Herd`, tap `Add Rabbit`, and look at the weight box. It shows
+   real examples such as `10#5` and `10.5`, both meaning 10 lb 5 oz, with no slash notation. Type
+   `10#8`, tap `Save Rabbit`, open the rabbit and check the weight reads `10#8`.
 3. Tap `Edit`, change the weight box to `10.20`, and watch the line under the box. It should say the
    ounces must be 15 or less. Do not save that change.
 4. Back in `Settings` → `Species & Units`, tap `Pounds & Oz`. Edit the same rabbit's weight and type
@@ -638,6 +639,7 @@ Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
   450 g in any unit.
 - An ounce count of 16 or more shows a plain message and is not silently changed.
 - A blank species override follows the main unit.
+- No weight hint shows a slash like `lbs/oz` as something to type.
 
 **If it does not, write down**
 
@@ -651,6 +653,32 @@ Pass A (browser): ☐   Pass B (installed): ☐
 Captured input mode: ................  Message for 10.20: ..........................
 
 `10#8` saved as: ..........  `10.5` saved as: ..........  `450 g` saved as: ..........
+
+---
+
+### Quick check — A rabbit with no breed in the Herd breed filter
+
+This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Tap `Herd`. Keep at least one rabbit with no breed (leave `Breed` empty when you add or edit one).
+2. Change `Herd view` to `Herd view: One breed at a time`.
+3. Tap the breed button that starts with `All breeds (`. Look for the option `No breed (` and its number.
+4. Tap `No breed (`.
+
+**What should happen**
+
+- The breed button shows `No breed (` with the count of rabbits in the current status that have no
+  breed, and the list shows only those rabbits.
+- If every rabbit in the current status has a breed, the `No breed` option is not in the list.
+- Named breeds still filter to their own rabbits as before.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-breed rabbits: yes / no
 
 ---
 
@@ -762,7 +790,7 @@ The four Storage Stress pass boxes stay empty: the state and build date were not
 | 8 | Two tabs on the same animal: the second tab catches up; a second save on the same field stops and says so, and a one-click save keeps the other tab's change. | `docs/agent/findings/TWO_TABS.md`, which pins the mechanism in Node tests and was driven in two tabs of Chromium at 390 on 2026-12-14; the last of its fixes is `73944561a`. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
 | 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; `Settings` → `Species & Units` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences` sets the workspace unit, the box label `Weight (kg)` follows it, and the read-back is the journal line and the page header. |
-| 11 | That the main weight unit offers all five units with an override note, the phone keyboard can type `#`, dot and named-unit entry parse as Kim asked, and an ounce count of 16 or more shows a plain message. | `WEIGHT-UNITS-ENTRY-1`; parser rules in `parseWeightInputToGrams` and `getWeightInputError`, the Settings control in `SpeciesStandardsSection`, and the weigh-in box in `AnimalEditorModal` and `BenchScreen`. |
+| 11 | That the main weight unit offers all five units with an override note, the phone keyboard can type `#`, dot and named-unit entry parse as Kim asked, hints show real examples with no slash notation, and an ounce count of 16 or more shows a plain message. | `WEIGHT-UNITS-ENTRY-1`; parser rules in `parseWeightInputToGrams` and `getWeightInputError`, the Settings control in `SpeciesStandardsSection`, and the weigh-in box in `AnimalEditorModal` and `BenchScreen`. |
 
 ### The `Safe before tonight's fixes?` column
 
@@ -771,7 +799,7 @@ carrier flags, a duplicate-only import that says nothing, and two tabs that lose
 build the public preview serves today, made on 2026-12-15 at 01:05 GMT from tip `6a825bf7`, entry
 `index-CHZUE22G.js`, holds all four: the editor's two-tab warning, the one-click save compared with
 the newer record (`ccf92ccb7`), and a stale tab's pre-write copy as the merge base (`73944561a`).
-All eleven rows are `safe` on the build the link serves today.
+All twelve rows are `safe` on the build the link serves today.
 
 The column header is kept as it was, for the same reason the step numbers were: the page is already
 referred to by these words. No row reads `wait` now. Step 8 was the last to flip, after `73944561a`:

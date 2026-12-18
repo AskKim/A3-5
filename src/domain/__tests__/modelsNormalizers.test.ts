@@ -507,8 +507,8 @@ describe('weight input helpers', () => {
     });
     expect(getWeightInputMeta('kg').shortUnit).toBe('kg');
     expect(getWeightInputMeta('lbs')).toEqual({
-      unitLabel: 'decimal lbs',
-      shortUnit: 'lbs',
+      unitLabel: 'decimal pounds',
+      shortUnit: 'pounds',
       placeholder: 'e.g. 10.5 or 7#6',
     });
   });

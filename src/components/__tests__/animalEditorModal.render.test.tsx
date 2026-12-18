@@ -251,7 +251,7 @@ describe('AnimalEditorModal accessible names (SR-1 to SR-4)', () => {
     expect(submit.textContent).toContain('Save Rabbit');
   });
 
-  it('names the weight field in plain words for lb#oz and lbs / oz (SR-4)', () => {
+  it('names the weight field in plain words for both pound-ounce units (SR-4)', () => {
     for (const preferredUnit of ['lbs_oz_hash', 'lbs_oz'] as const) {
       renderEditor({ preferredUnit });
       expect(screen.getByLabelText('Weight in pounds and ounces')).toBeTruthy();
@@ -266,8 +266,9 @@ describe('AnimalEditorModal weight unit', () => {
     const input = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
     expect(input.type).toBe('text');
     expect(input.getAttribute('inputmode')).toBe('text');
-    expect(input.placeholder).toMatch(/10#8/);
+    expect(input.placeholder).toMatch(/10#5/);
     expect(input.placeholder).toMatch(/10\.5/);
+    expect(input.placeholder).not.toContain('/');
 
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Doe' } });
     fireEvent.change(input, { target: { value: '10#8' } });
@@ -289,7 +290,8 @@ describe('AnimalEditorModal weight unit', () => {
 
     const second = renderEditor({ preferredUnit: 'lbs_oz_hash' });
     const hashInput = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
-    expect(hashInput.placeholder).toMatch(/10#8/);
+    expect(hashInput.placeholder).toMatch(/10#5/);
+    expect(hashInput.placeholder).not.toContain('/');
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Dot Doe' } });
     fireEvent.change(hashInput, { target: { value: '10.5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));

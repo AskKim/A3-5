@@ -226,7 +226,13 @@ describe('models helpers — status and weight', () => {
     expect(parseWeightInputToGrams('18.5', 'kg')).toBe(18500);
     expect(parseWeightInputToGrams('Infinity', 'grams')).toBe(0);
     expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 1.2 or 1.2 kg');
-    expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('lb#oz');
+    expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('pounds and ounces');
+    expect(getWeightInputMeta('lbs_oz').placeholder).toBe('e.g. 10.5 or 10#5 (10 lb 5 oz)');
+    expect(getWeightInputMeta('lbs_oz_hash').placeholder).toBe('e.g. 10#5 or 10.5 (10 lb 5 oz)');
+    for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs', 'kg', 'grams'] as const) {
+      expect(getWeightInputMeta(unit).placeholder).not.toContain('/');
+      expect(getWeightInputMeta(unit).shortUnit).not.toContain('/');
+    }
   });
 
   it('WEIGHT-UNITS-ENTRY-1: reads # as pounds and ounces in any pound unit', () => {

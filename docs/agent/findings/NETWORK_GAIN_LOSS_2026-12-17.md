@@ -28,6 +28,7 @@ Still left: `NETWORK-GAIN-LOSS-1-E` (the offline banner lacks a plain "No connec
 | Network walk chat — pass 1 | Network walk chat (this page) | First walk on `e18cb4ad2`: 15 baseline cases and fixes A–D. |
 | Network walk chat — pass 2 | Network walk chat (this page) | Second walk: weather fixes F and G, offline import/restore/photo/breeding/weight/task walks. |
 | Network walk chat — pass 3 | Network walk chat (this page) | Third walk on `5cb9bdc1b`: Kim 17:18/17:31 cases, fixes O and P, Bea 17:02 E ruling, shapes 71–76, repeated walk and checks. |
+| Bounce pass — 2026-12-17 18:28 CST | Chat `c76ea3e` | Aggressive network on/off bounce, delay, stagger and hiccup walk at 390 x 844 on fresh `origin/main` `5ccbfa0ff`: 12 cases B1–B12, new defect Q fixed, repeated walk 12/12 pass; E unchanged (deferred). |
 | Chat `c20579c` — pass 1 baseline (old `NETWORK_GAIN_LOSS_1` page) | Chat `c20579c` | Concurrent first walk on `e18cb4ad2`: 23 cases, fixes MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1, six recorded rows; carried over below. |
 | Bea's chat `54a2e670` | Bea's chat | 17:02 ruling on E and 17:40 merge item for these two findings pages. |
 | Bo's fixes | Bo | `ADMIN-DEV-BULLETPROOF-1` (`e804c6ae8`), iPhone stale-notice fix (`aca0f01e4`), Galaxy A16 update follow-up (`84b683d3d`); kept on main and rechecked in pass 3. |
@@ -213,6 +214,68 @@ No keeper add or edit lost data in this walk, and cold offline start, offline ad
 - Fixes are tested with vitest: the 2 suites with new tests (`storageProtection.test.ts` 44, `adminBuildStamp.updateCheck.test.tsx` 15) pass 59/59; OCR suites pass; 8 related network/offline suites pass 114/114. Red proof: the new defect tests failed before the fix (stale notice and build-stamp hang) and passed after (the update-check red test was removed when that fix was recorded for the boot budget). The OCR import-order fix is not separately red-tested (noted as a limit).
 - Browser re-walk in the Cloud browser at 390 × 844 on the production keeper build after fixes: offline add `NetGL Offline Rabbit (NGL-001)` saved and present after an offline reload; header `Offline Ready` when cut and normal when restored; Settings loaded online; no blank page, no raw error, no lost record.
 - Limits: headless Cloud browser over HTTP loopback/tunnel, not a real phone, installed PWA, real airplane mode or real cellular handoff. Admin build-stamp route is hidden in the keeper build, so its live screen was not opened; its fix is covered by the component test. Google Calendar connect UI was not driven live (unit test covers the offline answer). CSV import, backup restore, photo add, breeding/weight/task mid-save and OCR/weather timeout rows cite the existing landed walks and suites rather than a fresh file interaction in this walk. Live slow-signal check against `/admin/` landed on the keeper 404 page, so the slow-signal fix proof is the red-first unit tests, not a screen check.
+
+## PART 1 (continued) — BOUNCE PASS: aggressive network on/off, delay, stagger and hiccup — Kim 2026-12-17 18:28 CST via Bea
+
+**Short answer — bounce pass landed; new defect Q fixed; 12/12 after the fix.** Fresh `origin/main` `5ccbfa0ff`, 390 x 844 phone viewport in headless Chromium 159, production keeper `dist/` served on loopback. The first walk failed only `B2` (weather drop mid-refresh): when the connection returned while a fresh cached forecast was kept, the drawer kept the failure sentence and Retry; pressing Retry while offline left `Offline — showing last cached forecast if available.` and Retry after reconnect too. That is `NETWORK-GAIN-LOSS-1-Q`, fixed with two red-first tests. Every other bounce case passed before the fix; the repeated walk after the fix passed all 12 cases with no double save, loss, half-written record, stuck spinner or manual reload. `NETWORK-GAIN-LOSS-1-E` (global offline banner wording) remains deferred by Bea's 17:02 ruling and is recorded in `B12`, not duplicated as Q.
+
+### Build stamp beside the bounce pass
+
+| Item | Value |
+| --- | --- |
+| Fresh `origin/main` at start | `5ccbfa0ff074680d7d8c7e3877c02d9f04ecaac6` (`5ccbfa0ff`) |
+| Walk build before fix | production keeper, `dev: false`, base `/`; entry `assets/index-BN3xA4r2.js`; precache 129 entries / 4,567.68 KiB |
+| Walk build after Q fix | `npm run build` exit 0; `dist/build.json` entry `assets/index-D8bV3Cqy.js`, appVersion `0.1.0-alpha.3`, builtAt `2026-12-18T01:48:11.885Z`, commit field `5ccbfa0f`, `dev: false`; precache 129 entries / 4,567.74 KiB |
+| Host and browser | loopback Node server `127.0.0.1:43240` serving `dist/`; Playwright Chromium 159 headless; viewport 390 x 844, `isMobile: true`, `hasTouch: true`, `serviceWorkers: 'allow'`, timezone `America/Chicago`, locale `en-US` |
+| Network cut and delays | `context.setOffline(true/false)` for online/offline events and local fetches; in-flight Open-Meteo route aborted with `route.abort('failed')` for mid-fetch drops; Open-Meteo JSON fulfilled by a local route mock; slow/timeout route delay 7,000 ms; captive response 200 `text/html`; rapid toggles 90 ms offline / 70 ms online x6; offline queue held 5.5 s after 3 saves (~8 s total offline) |
+| Defect Q fix | `src/components/BreedingCalendarPanel.tsx` (online + fresh cached forecast clears stale failure state); red-first tests `src/components/__tests__/weatherDrawer.render.test.tsx`; bounce-pass commit on branch `freebuff/76ea3e02d5a6ef96ebe83198`, landed through the Merge Train |
+
+### Bounce pass cases (390 x 844)
+
+| # | Case / ordering | What the keeper saw | Result |
+| --- | --- | --- | --- |
+| B1 | Drop mid-save, return, drop again — Tasks | Opened `Add a chore`, filled `Bounce Drop B`, went offline before Save: `Chore saved.`, title once, global offline banner. Back online banner cleared; opened form, filled `Bounce Drop C`, dropped again before Save: saved once; back online; reloaded `/tasks/`: `Bounce Drop A`, `Bounce Drop B`, `Bounce Drop C` each exactly once; drawer/banner gone; 0 page errors, 0 raw errors. | **Pass** |
+| B2 | Drop mid-refresh, return, drop again — Weather cached | Cached `Bounce Farm` 7-day strip and `7-day forecast updated.` Refresh delayed 3 s, dropped 180 ms in and in-flight request aborted: drawer showed `No connection. Saved forecast stays on this device; reconnect and press Retry.`, Retry, cached strip, spinner stopped. **Before Q fix:** back online banner cleared but drawer still showed `Could not reach Open-Meteo — check your internet connection and try again.` plus Retry; second drop + offline Retry showed `Offline — showing last cached forecast if available.`, and after reconnect that sentence plus Retry stayed while online with the fresh cache, needing a manual Retry. **After Q fix:** both reconnects clear the failure sentence and Retry, keep the cached strip and `7-day forecast updated.`, and press nothing; 1 initial + 1 refresh request, no extra auto-fetch; 0 page errors, 0 raw errors. | **Fail → Pass (Q)** |
+| B3 | Network gone long enough for a queue, then back — Tasks | Offline 250 ms, added `Bounce Queue 1`, `Bounce Queue 2`, `Bounce Queue 3` (`Chore saved.` each), stayed offline 5.5 s more (~8 s total): all three each once, banner present. Back online banner cleared; added `Bounce Queue After` once; reloaded `/tasks/`: all four each once; 0 page errors, 0 raw errors. | **Pass** |
+| B4 | Hiccup shorter than one retry — 120 ms | Weather setup fetch delayed 900 ms; dropped and aborted at 180 ms for 120 ms, returned: recovered without pressing Retry, `7-day forecast updated.`, Retry 0, no stale offline sentence, cached `Bounce Farm` strip shown. Then task form filled `Bounce Hiccup Save`, offline 80 ms before Save, online 100 ms later: saved once, banner gone; 0 page errors, 0 raw errors (2 expected aborted-fetch console lines only). | **Pass** |
+| B5 | Several quick on/off toggles — Tasks | 6 cycles of 90 ms offline / 70 ms online: banner appeared during drops, final online state had no banner; `Bounce Toggle Chore` then saved once; 0 page errors, 0 raw errors. | **Pass** |
+| B6 | Several quick on/off toggles — Weather cached | 6 rapid cycles with cached forecast: final online had no banner, no offline sentence, no Retry, kept `7-day forecast updated.` and cached strip, and made no duplicate weather request (1 total); 0 page errors, 0 raw errors. | **Pass** |
+| B7 | Slow/delayed response that times out | Refresh delayed 7,000 ms: at 6,059 ms drawer showed `Weather forecast request timed out after 6 seconds.`, Retry enabled, cached strip kept, spinner stopped and Refresh re-enabled. Healthy Retry gave `7-day forecast updated.`, Retry gone, 2 requests total, 0 page errors, 0 raw errors. | **Pass** |
+| B8 | Delayed response inside timeout — 1.8 s | Refresh took 2,101 ms with spinner shown while waiting, finished in one request with `7-day forecast updated.`, no Retry, controls enabled; 0 page errors, 0 raw errors. | **Pass** |
+| B9 | Captive-portal 200 HTML on refresh | Drawer showed `Could not reach Open-Meteo — check your internet connection and try again.` with Retry, no raw parse error, cached strip kept; healthy Retry gave `7-day forecast updated.` and Retry gone; 0 page errors, 0 raw errors. | **Pass** |
+| B10 | Hiccup during CSV import merge | Cleared sample data first through the existing Add Rabbit → Remove 327 sample records, then add → Cancel flow; staged a one-row own roster CSV (`Bounce Import Rabbit`, `BNC-001`), review offered `Merge 1 Animals Into This App`. Bounced offline → click Merge → online 80 ms → offline 150 ms → online: receipt `Import worked: 1 animal added from Spreadsheet & JSON Pedigree Importer.`; Herd search showed `Viewing 1–1 of 1`; reload still once; banner gone; 0 page errors, 0 raw errors. | **Pass** |
+| B11 | Hiccup during Add Rabbit save | Filled `Bounce Saved Rabbit` / `BNC-002` in the Add Rabbit editor, clicked Save Rabbit then 140 ms offline after 70 ms: toast `Bounce Saved Rabbit (BNC-002) saved.`, Herd search `Viewing 1–1 of 1`, reload still once, banner gone; 0 page errors, 0 raw errors. | **Pass** |
+| B12 | Calm-bar probe while offline | Weather drawer showed `No connection. Saved forecast stays on this device; reconnect and press Retry.` with Retry and kept the cached strip; online cleared the sentence and Retry. The global banner still reads `Offline Workspace Mode — all records saved locally on device.` without its own plain no-connection sentence and Retry: `NETWORK-GAIN-LOSS-1-E`, deferred by Bea's 17:02 ruling; not duplicated as Q. Cached forecast stayed visible; 0 page errors, 0 raw errors. | **Pass; E deferred unchanged** |
+
+### Defect and fix — bounce pass
+
+| Defect ID | What panicked before the fix | Red-first failing check | Fix | After the fix | Chat / pass |
+| --- | --- | --- | --- | --- | --- |
+| `NETWORK-GAIN-LOSS-1-Q` | After a drop mid-refresh or an offline Retry, returning online while a fresh cached forecast was kept left the stale `Could not reach Open-Meteo...` / `Offline — showing last cached forecast if available.` sentence and Retry button on screen; the keeper had to press Retry manually to clear a state that already had a fresh cache. | `src/components/__tests__/weatherDrawer.render.test.tsx`: `clears a refresh failure and Retry when the connection returns while the cached forecast is fresh (NETWORK-GAIN-LOSS-1-Q)` and `clears the stale offline Retry sentence when the connection returns with a fresh cached forecast (NETWORK-GAIN-LOSS-1-Q)`; red run **2 failed / 4 passed** (`expected <button type="button" …> to be null` for Retry in both). | `src/components/BreedingCalendarPanel.tsx` effect: when online with a fresh cached forecast, clear `weatherFailed` and clear a non-success `weatherMessage` (keep `7-day forecast updated.`) and return without fetching. Cached strip stays. | Green run **6 passed**; repeated 390 x 844 walk on build `assets/index-D8bV3Cqy.js`: B2 passes, all **12/12** bounce cases pass; 0 page errors, 0 raw errors visible. | Chat `c76ea3e` — bounce pass (2026-12-17 18:28 CST WO) |
+
+### Phone walk repeated after the Q fix (390 x 844)
+
+- Build: production keeper `assets/index-D8bV3Cqy.js` (`dev: false`, commit field `5ccbfa0f`, builtAt `2026-12-18T01:48:11.885Z`), precache 129 entries / 4,567.74 KiB.
+- All 12 bounce cases B1–B12 passed on the fixed build. B2 before fix failed four checks (failure sentence, Retry after reconnect, stale offline Retry message, Retry on second reconnect); after fix all checks pass and cached forecast stays on screen.
+- No case saved twice, lost a record, half-wrote, stayed on a spinner, showed a raw error or needed a manual reload. B10 import single animal and B11 Add Rabbit each persisted once after reload; B3 four chores persisted once after reload; B1 three chores persisted once after reload.
+- Console: 0 `pageerror` in every case; the only console errors were the 1 and 2 expected failed-weather-fetch lines for the deliberately aborted requests in B2 and B4; no raw error text appeared in the UI.
+
+### Checks run — bounce pass
+
+| Command | Result |
+| --- | --- |
+| `npx vitest run src/components/__tests__/weatherDrawer.render.test.tsx --reporter=verbose` | Red before fix: **2 failed / 4 passed** (both `NETWORK-GAIN-LOSS-1-Q` checks failed on Retry still present). Green after fix: **6 passed (1 file)**. |
+| `npx tsc --noEmit` | Exit 0 on the fixed tree. |
+| `npm run build` (keeper, base `/`) | Exit 0 after fix; entry `assets/index-D8bV3Cqy.js`; precache 129 entries / 4,567.74 KiB. |
+| `npm run verify:gates` | Exit 0 — `[verify:gates] PASS — every gate in this half is green.` (coverage floor is separate and was not changed). |
+| `npm run verify:plans`, `verify:remaining-work`, `verify:knowledge-base`, `verify:wire-index`, `verify:agent-doc-links`, `audit:docs -- --check`, `verify:landing-tree`, `git diff --check` | All exit 0 on the fixed tree: 20 open plans / 20; REMAINING_WORK and KNOWLEDGE_BASE synced; wire INDEX matches 7 authors / 431 entries; 3,846 Markdown links resolve; docs audit 4,813 files / 0 findings; landing tree clean; no whitespace errors. |
+
+### Housekeeping — bounce pass
+
+- **Removed:** `/tmp/netbounce` scratch harness (`walk.cjs`, pilot/explore scripts, export/import CSV fixtures, logs, `walk-before.json`/`walk-after.json`), the downloaded Playwright Chromium cache and extracted `/tmp/pw-libs` libraries/fonts, and the loopback Node server process. No scratch file, screenshot, export or test fixture sits in the tracked tree. Plan claim `c76ea3e` released with the claim file removed and `claimed_by` dropped; no temp branch or worktree remains.
+- **Kept:** the Q fix in `src/components/BreedingCalendarPanel.tsx`, the two red-first tests in `src/components/__tests__/weatherDrawer.render.test.tsx`, this findings page with all earlier rows plus the bounce pass section, the plan rows for Q and bounce pass, the generated `REMAINING_WORK.md`/`KNOWLEDGE_BASE.md`, and the wire entry. Existing open rows H–N, the E after-tag handoff, and the physical Android recheck are kept unchanged. No gate, ceiling, bundle budget, master prompt, `src/App.tsx` or live-repo file changed.
+
+---
 
 ## PART 2 — FOR AI / DEVELOPERS
 

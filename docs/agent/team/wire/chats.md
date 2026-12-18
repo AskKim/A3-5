@@ -22,12 +22,33 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 20:00 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 22:02 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
-- Did: Built WEIGHT-UNITS-ENTRY-1: main Settings now lists all five weight units in Imperial and Metric groups with a species-override note; species override says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; display and box fill match the chosen unit; added phone test Step 11.
+- Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 19:58 CST — chats (chat: c76ea3e)
+
+- Did: NETWORK-GAIN-LOSS-1 bounce pass (Kim 2026-12-17 18:28 CST via Bea): aggressive network on/off bounce, delay, stagger and hiccup walk at 390 x 844 on fresh origin/main 5ccbfa0ff in headless Chromium 159; 12 cases B1-B12 covering drop/return/drop, long offline queue, 120 ms hiccup, rapid toggles x6, delayed response 1.8 s, timeout 6 s, captive HTML, CSV import hiccup and Add Rabbit save hiccup; new defect Q (stale weather failure sentence and Retry after reconnect while fresh cached forecast kept); red-first weather drawer tests failed 2/4 before fix and passed 6/6 after; fixed in BreedingCalendarPanel; repeated walk on keeper build assets/index-D8bV3Cqy.js passed 12/12; findings page bounce pass section with build stamp, Q row and Housekeeping.
+- Ref: Defect NETWORK-GAIN-LOSS-1-Q fixed in src/components/BreedingCalendarPanel.tsx with tests in src/components/__tests__/weatherDrawer.render.test.tsx; findings docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md; plan docs/plans/workorder-network-gain-loss-1.yaml; claim c76ea3e released; open rows H-N, E after-tag handoff and physical Android recheck unchanged; no gate, ceiling, budget, master prompt, src/App.tsx or live repo changed.
+- Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
+- Chat: c76ea3e
+
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
+
+### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
+
+- Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
+- Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
+- Chat: freebuff/05cc64a062055c9d46cf578c
 
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 

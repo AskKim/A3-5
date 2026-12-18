@@ -21,8 +21,9 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
   weigh-in box uses a text keyboard and shows examples for the active unit; `parseWeightInputToGrams`
   reads dot form as pounds.ounces in `lbs_oz` / `lbs_oz_hash`, `#` as pounds#ounces, named units
   including g/kg as written, and bare numbers in the active unit; ounces 16 or more shows a plain
-  inline message and is not silently rewritten; `formatWeightInputValue` and display formatting match
-  the chosen unit. The four weight input helpers live in `src/domain/models/weightInput.ts`, grouped
+  inline message and is not silently rewritten; hints show real accepted examples such as `10.5` or
+  `10#5` meaning 10 lb 5 oz with no slash notation; `formatWeightInputValue` and display formatting
+  match the chosen unit. The four weight input helpers live in `src/domain/models/weightInput.ts`, grouped
   into the lazy `comboboxNav` chunk, so keeper boot is 1212 KiB (under the unchanged 1213 KiB
   ceiling), dev preview edges are 674 (at the 674 ceiling), and both directions pass
   `verify:bundle-budget`. Red-first tests failed before implementation (8 files / 12 tests), then 11
@@ -32,7 +33,7 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
   `verify:wire-index`, `preflight:lint`, `gen-preflight` and `verify:landing-tree` pass.
 - **Browser look:** Settings showed the Imperial and Metric groups and override note at 1024 width
   with no horizontal overflow at 390; Add Rabbit showed `type=text`, `inputMode=text`, placeholder
-  `e.g. 10#8 or 10.5 (10 lb 5 oz)`, showed `Ounces must be 15 or less. Use 11.0 for 11 lb.` for
+  `e.g. 10#5 or 10.5 (10 lb 5 oz)` with no slash notation, showed `Ounces must be 15 or less. Use 11.0 for 11 lb.` for
   `10.20`, and saved a rabbit typed as `10#8` that then displayed `10#8`, with no overflow at 390.
 - **What is in flight:** this commit is queued for the Merge Train; landing is confirmed by
   `git merge-base --is-ancestor <commit> origin/main`.

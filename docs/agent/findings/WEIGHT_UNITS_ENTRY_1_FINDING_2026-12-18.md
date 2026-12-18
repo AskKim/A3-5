@@ -9,10 +9,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Kim reported that the Add Rabbit Record weight box offered `lb#oz` but would not accept `#` on a
+Kim reported that the Add Rabbit Record weight box offered Pounds # Oz but would not accept `#` on a
 phone. Main Settings now shows all five weight units in Imperial and Metric groups, a species can
 override the main unit or say `Use main setting`, every weight box accepts `#` and unit words on a
-text keyboard, and pounds-ounce fields read `10.5` as 10 lb 5 oz. Ounces 16 or more shows a plain
+text keyboard, and pounds-ounce fields read `10.5` as 10 lb 5 oz. Hints show real accepted examples
+such as `10.5` or `10#5` meaning 10 lb 5 oz, with no slash notation. Ounces 16 or more shows a plain
 message instead of being rewritten. Stored grams and existing records did not change.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -54,6 +55,9 @@ does not accept the `#` symbol. Kim asked for:
   digits are unreadable and become 0.
 - **Input keyboard:** every weight box uses `type="text"` with `inputMode="text"`, so `#` and unit
   words are reachable on a phone keyboard. Decimal entry still works.
+- **Hint copy:** no hint or unit label shows a slash such as `lbs/oz` as something to type. The
+  pound-ounce hints show real accepted examples: `10.5` or `10#5` means 10 lb 5 oz. Unit labels use
+  plain words (`pounds and ounces`, `decimal pounds`, `kilograms`, `grams`).
 - **Named unit words:** `g`, `gm`, `gms`, `gram`, `grams`, `kg`, `kgs`, `kilogram`, `kilograms`,
   `lb`, `lbs`, `pound`, `pounds`, `oz`, `ounce`, `ounces` are honored as written, case-insensitively.
 - **Box fill shape:** `formatWeightInputValue` now fills a `lbs_oz` box in the ARBA dot shape
@@ -72,6 +76,8 @@ does not accept the `#` symbol. Kim asked for:
   `EXTRACTION_INVENTORY.md`)
 - `vite.config.ts` (weight input helpers grouped with the existing lazy combobox chunk)
 - `src/domain/models/helpers.ts` (weight input helpers moved out; species weight-unit resolution stays)
+- `src/domain/models/primitives.ts` (plain weight unit short labels, no slash notation)
+- `src/components/settings-sync/settingsSyncTypes.tsx` (plain weight unit summary labels)
 - `src/components/settings-sync/SpeciesStandardsSection.tsx`
 - `src/components/SpeciesEditorModal.tsx`
 - `src/components/AnimalEditorModal.tsx`

@@ -252,7 +252,8 @@ describe('BenchScreen entry drafts', () => {
     const input = screen.getByLabelText(/Weight Check/) as HTMLInputElement;
     expect(input.type).toBe('text');
     expect(input.getAttribute('inputmode')).toBe('text');
-    expect(input.placeholder).toMatch(/10#8/);
+    expect(input.placeholder).toMatch(/10#5/);
+    expect(input.placeholder).not.toContain('/');
     fireEvent.change(input, { target: { value: '10#8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
