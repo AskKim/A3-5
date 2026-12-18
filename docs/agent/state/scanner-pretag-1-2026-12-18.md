@@ -14,8 +14,9 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 
 - `OAUTH-CALLBACK-CROSSTALK-1`: each OAuth consumer ignores results for the other flow's state
   prefix; own-flow expired/missing-state errors stay honest.
-- `WINDOWS-PRINT-STAGE-CLEANUP-1`: no hidden stage/style/title left in the main window on Tauri; the
-  print window sanitises HTML and closes only after printing finishes.
+- `WINDOWS-PRINT-STAGE-CLEANUP-1`: on Tauri the main-window stage/style/title are removed as soon
+  as the print call returns or rejects; the print window sanitises HTML and closes only after
+  printing finishes.
 - `TAURI-STORAGE-KEY-COLON-1`: adapter and Rust validator now share one safe key encoding
   (`<encoded namespace>.<encoded key>`, `s` prefix, upper-case `_HH`/`_uHHHH` escapes); colon keys
   round-trip.
@@ -41,7 +42,7 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
   `src/components/settings-sync/DesktopSandboxSection.tsx` to make bundle room.
 - **Tests:** `src/storage/__tests__/cloudAppFolderSync.test.ts`,
   `src/utils/__tests__/googleCalendarOAuth.test.ts`,
-  `src/domain/__tests__/desktopPrintScript.test.ts`,
+  `src/components/__tests__/desktopPrintScript.test.ts`,
   `src/components/__tests__/printPreviewModes.render.test.tsx`,
   `src/engine/storage/__tests__/nativeBridgeStorageKey.test.ts`,
   `src/engine/storage/__tests__/storageOperationParity.test.ts`,

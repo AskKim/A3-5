@@ -56,13 +56,15 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
     `src/utils/__tests__/googleCalendarOAuth.test.ts` cover both directions on native and web paths
     and keep the honest expired error for the own prefix.
 - **Row 2 (`WINDOWS-PRINT-STAGE-CLEANUP-1`):**
-  - `src/components/PrintPreviewModal.tsx`: `desktop-tauri` prints without mounting
-    `#workspace-print-stage`, the style or the title change.
-  - `public/desktop-print.js`: mirrored `sanitizePrintStageHtml` rules (paired/single forbidden tags,
-    inline handlers, dangerous URL schemes, fixed-point pass cap) plus DOM scrub; closes only after
-    `afterprint` or a thrown `window.print()`.
-  - Red-first tests: new `src/domain/__tests__/desktopPrintScript.test.ts` and a desktop-tauri case
-    in `src/components/__tests__/printPreviewModes.render.test.tsx`.
+  - A parallel fix landed on `main` during this run (`46ce8eae6`) and was merged in; the final tree
+    keeps that landed version.
+  - `src/components/PrintPreviewModal.tsx`: `desktop-tauri` removes the main-window print stage,
+    style and title as soon as `printDocument` returns or rejects, instead of waiting 120 s.
+  - `public/desktop-print.js`: sanitises HTML with the web rules (forbidden tags, handlers,
+    dangerous schemes, fixed-point cap) plus DOM scrub; closes only after `afterprint` or a thrown
+    `window.print()`.
+  - Tests in `src/components/__tests__/desktopPrintScript.test.ts` and desktop-tauri cases in
+    `src/components/__tests__/printPreviewModes.render.test.tsx`.
 - **Row 3 (`TAURI-STORAGE-KEY-COLON-1`):**
   - `src/engine/storage/nativeBridgeStorageAdapter.ts`: `encodeNativeStorageKeyPart` and an
     inline `unescape` decode in `unscopeKey`; scoped keys and list prefixes use the safe encoding.
