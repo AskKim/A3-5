@@ -22,8 +22,9 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/codeql.yml` | Advanced CodeQL for `actions`, `javascript-typescript` and `java-kotlin`; the wrapper is really built with the PWA staged first, so `:app:verifyWebAssets` passes. |
 | `workflows/guardrails.yml` | Fast YAML + `actionlint` + protected folder (`import/`, `export/`, `upload/`, `old/`) + React entrypoint checks. |
 | `workflows/preflight.yml` | Zero-install PreFlight manifest & context validation. |
-| `workflows/build-android-apk.yml` | Runs `npm test` + `npm run verify:gates`, builds root PWA, packages debug/release Android APKs. |
-| `workflows/build-windows-admin-test.yml` | **TEST-ONLY:** manual `workflow_dispatch` copy of the Windows installer workflow that builds a separate admin-test portable with `DEV_PAGES_REPO: AskKim/A3-5` (Admin always active, noindex). Uploads `windows-admin-test-installer`, `windows-admin-test-msi` and `windows-admin-test-portable`; never publishes a release, tag or deploy. |
+| `workflows/build-android-apk.yml` | Calls `reusable-platform-setup.yml` (`npm test` + `npm run verify:gates` + root PWA build), then packages debug/release Android APKs. |
+| `workflows/build-windows-installer.yml` | Manual `workflow_dispatch` caller of `reusable-windows-installer.yml`; uploads `windows-installer-nsis`, `windows-installer-msi` and `windows-portable-zip`, never publishes. |
+| `workflows/build-windows-admin-test.yml` | **TEST-ONLY:** manual `workflow_dispatch` caller of `reusable-windows-installer.yml` with the admin-test config and `dev-pages-repo: AskKim/A3-5` (Admin always active, noindex). Uploads `windows-admin-test-installer`, `windows-admin-test-msi` and `windows-admin-test-portable`; never publishes a release, tag or deploy. |
 | `workflows/deploy-pages.yml` | **LIVE / OFF-LIMITS:** Manual-only (`workflow_dispatch`) Bun-only GitHub Pages publisher, plus `workflow_call` for the one dev publish step. |
 | `workflows/release.yml` | **LIVE / OFF-LIMITS:** Manual/tag dual PWA + Android release bundler with PreFlight wart gate. |
 | `workflows/promote-to-pedigree.yml` | Manual cross-repo `main` promotion (`dry_run: true` + `create_backups: true` defaults; uses `PEDIGREE_PROMOTE_TOKEN` or `DEV_REPO_PUSH_TOKEN`, optional `PROMOTE_TARGET_REPO`); after a successful push it keeps the two newest backups per repo and deletes older ones with the same prefix. |
@@ -35,8 +36,8 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
 | `workflows/unzip.yml` | Manual zip-slip-guarded archive unpacker (`dry_run: true` default; opens PR on `main`). |
 
-## Shared Reusable Library (`workflows/reusable-*.yml`, 24 modules: 15 wired, 9 templates)
-- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`.
+## Shared Reusable Library (`workflows/reusable-*.yml`, 26 modules: 17 wired, 9 templates)
+- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-platform-setup.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`, `reusable-windows-installer.yml`.
 - **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-engine.yml`.
 
 ## Rules

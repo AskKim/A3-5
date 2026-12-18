@@ -56,8 +56,10 @@ permissions:
   id-token: write
 
 concurrency:
+  # Queue deploys in order instead of cancelling one that is waiting for its commit's CI result;
+  # cancelling it would let a burst of landings publish nothing until the burst paused.
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # A copy of this repository, or one whose Pages source is a branch, cannot deploy through
