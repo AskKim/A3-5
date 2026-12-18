@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
 - Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
 - Chat: c3435f5
+### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
+
+- Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
+- Ref: Row M4 C5 marked [DONE]; state page docs/agent/state/m4-c5-hub-imports-panel-2026-12-18.md and docs/README row added; branch freebuff/f55a4a8a3a2087e1786f3ffb.
+- Do not repeat: No source change; no waits except Merge Train landing.
+- Chat: cf55a4a
 
 ### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
 

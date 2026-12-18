@@ -271,6 +271,23 @@ describe('HubImportsPanel', () => {
     expect(screen.queryByText("This app's own CSV")).toBeNull();
   });
 
+  it('shows the refusal and moves focus to it when a chosen file fails validation', async () => {
+    renderHub({ section: 'imports' });
+    const mergeInput = fileInputs().find(
+      (input) => input.accept === '.json,.zip,application/json,application/zip'
+    );
+    expect(mergeInput).toBeTruthy();
+    inspectMock.fn.mockRejectedValueOnce(new Error('Unexpected token in JSON'));
+    fireEvent.change(mergeInput as HTMLInputElement, {
+      target: {
+        files: [new File(['{"hello":"world"}'], 'not-a-backup.json', { type: 'application/json' })],
+      },
+    });
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent ?? '').toMatch(/could not be read as a backup/);
+    await waitFor(() => expect(document.activeElement).toBe(alert));
+  });
+
   it('stays out of the way when another section is active', () => {
     const { container } = renderHub({ section: 'backup' });
     expect(container.querySelector('#hub-section-imports')).toBeNull();
