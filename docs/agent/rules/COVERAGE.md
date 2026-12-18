@@ -439,6 +439,22 @@ a foreground transfer lease that flushes rather than releases OPFS handles, reje
 OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
 and rejected handlers.
 
+##### Row M7 X2 closed with no dark arms (2026-12-18)
+
+Found by row M7 X2 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/frameworkPaths.test.ts`). Measured with `COVERAGE_AREA=scripts npx vitest
+run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true` (248 files, 2,371 tests
+before; 249 files, 2,377 tests after, one unrelated failure in `alpha3ModularWiring.test.ts` on
+`src/features/csv-importer/__tests__/csvImporterArms.test.ts`; the focused file run has 6 tests) on
+`scripts/lib/framework-paths.ts`: statements 71.42 (10/14) to 100.00 (14/14), branches 44.44 (4/9)
+to 100.00 (9/9), functions 50.00 (2/4) to 100.00 (4/4), lines 75.00 (9/12) to 100.00 (12/12). The
+dark statements were line 34 (`frameworkRoot` with a set root) and 58-59 (the whole `isFrameworkPath`
+body). No statement or branch arm stays dark, so this file adds no row here. The fixtures that
+reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/engine/` and
+`  ./packages/engine  `; paths `src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
+`src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
+the default; and the frozen layer, directory and alias lists.
+
 ##### Residual arms in row M6 F2 (2026-12-18)
 
 Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
@@ -490,6 +506,23 @@ two branch arms stay dark:
 | `src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
 | `src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
 
+##### Row M6 F4 closed with no dark arms (2026-12-18)
+
+Found by row M6 F4 of `workorder-coverage-repo-sweep-3` (extended
+`src/features/backup-vault/__tests__/portableVaultCaps.test.ts` from 6 to 13 tests; tests only, no
+source change, module under test never mocked). The row's two shapes are proved: a compressed ZIP
+archive without the `vault-backup.json` entry is refused with the missing-entry message (this file's
+manifest analogue), and an envelope whose format is `engine-portable-vault-v2` is refused as an
+unsupported/newer format (plus an envelope with no bundle). The other dark arms were the
+uncompressed export return, the pre-parsed envelope object path (parse and restore), non-object
+envelopes (`null`, array, string), the expected-format tag as a string and as a list, a mismatch and
+a missing `appFormatTag`, and the whole `createBackupVaultFeatureModule` lifecycle. Measured with
+`npx vitest run src/features/backup-vault --coverage
+--coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true`
+(1 file, 6 tests before; 1 file, 13 tests after): statements 76.92 (40/52) to 100.00 (52/52),
+branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47
+(39/51) to 100.00 (51/51). No statement or branch arm stays dark, so this file adds no unreachable
+row here.
 ##### Residual arms in row M6 F3 (2026-12-18)
 
 Found by row M6 F3 of `workorder-coverage-repo-sweep-3`
