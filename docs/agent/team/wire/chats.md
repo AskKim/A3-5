@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:22 CST — chats (chat: c3435f5)
+
+- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
+- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
+- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
+- Chat: c3435f5
 ### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
 
 - Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
