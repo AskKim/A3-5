@@ -48,6 +48,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/tap-and-contrast-phone-2026-12-18.md on main; lands through a queue branch and Merge Train.
 - Do not repeat: No gate, ceiling, budget, prompt or source change; Kim need not recheck the measurement here, and the next job is the fix for the 68 tap targets and the selected-card Doe pair.
 - Chat: freebuff/4dff84c7975d06dfeff0bebe
+### 2026-12-18 17:03 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Walked the keeper screens on fresh origin/main 0ae4f481d (tree 629ddbf38) for idle shapes 4 and 5: 1 failing empty state (Settings -> Calendar Integration shows only 0 open dated tasks available and a disabled export button) and 26 failing error-message rows; wrote the state page and README rows; no app code changed.
+- Ref: docs/agent/state/empty-states-and-errors-2026-12-18.md; no plan row; chat branch freebuff/8e4fdf8092620b031c8ca95b.
+- Do not repeat: Nothing before landing; next job named on the page: fix the Settings Calendar empty state, then the raw-error rows in a separate code job.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
+
 ### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
 
 - Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
