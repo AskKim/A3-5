@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 17:20 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main 0ceac9e4a, commit 054b1b376: corrected the no-code-edited lines and Files touched (added src/app/adminPlanRunSummary.ts openSteps 13 to 29), fixed the 22 second-pass page line refs and the exporter-labels ref to 75-81, and fixed both README state rows.
+- Ref: All 3 fresh-eyes breaks fixed in place; break count stays 3 in docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as history; no findings file, batch page, plan, code or register edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
 - Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.

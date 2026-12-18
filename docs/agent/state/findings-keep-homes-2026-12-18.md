@@ -17,8 +17,9 @@ listed under **Left for Kim or Bea (owner register)** below.
 **Totals:** 16 plan rows added across 16 files (one row per file; `EMPTY_STATES_2026-12-15.md`
 combines its two suggested plan rows into one file row). 17 KEEP files keep an owner/decision
 item for Kim or Bea: 12 are LEFT only and 5 are PLAN ROW + LEFT, so 11 files are covered by a
-plan row alone. No findings file, batch page, code file or
-`src/domain/humanAttentionRegister.ts` was edited.
+plan row alone. No findings file, batch page or `src/domain/humanAttentionRegister.ts` was
+edited; `src/app/adminPlanRunSummary.ts:98` was updated from `openSteps` 13 to 29 to match the
+29 plan rows.
 
 | KEEP file | Verdict | Plan and row, or the question |
 | --- | --- | --- |
@@ -65,7 +66,7 @@ PART 2 suggestion.
 - [`KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`](../findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md) — owner register (soft), Formal Pedigree hint:
 
   > Decide whether the Formal Pedigree card carries a print-to-PDF hint
-  > (`docs/agent/state/exporter-labels-match-files.md:75-84`).
+  > (`docs/agent/state/exporter-labels-match-files.md:75-81`).
 
 - [`KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](../findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md) — owner register (soft):
 
@@ -193,7 +194,8 @@ full: [`findings-second-pass-1-2026-12-18.md`](./findings-second-pass-1-2026-12-
 [`findings-second-pass-2-2026-12-18.md`](./findings-second-pass-2-2026-12-18.md) (7 KEEP) and
 [`findings-second-pass-3-2026-12-18.md`](./findings-second-pass-3-2026-12-18.md) (10 KEEP), plus
 [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml). No findings file,
-batch page, code or `src/domain/humanAttentionRegister.ts` was edited. The pages name no other
+batch page or `src/domain/humanAttentionRegister.ts` was edited; `src/app/adminPlanRunSummary.ts:98`
+changed `openSteps` 13 to 29 to match the added rows. The pages name no other
 existing plan as the target for these suggestions, so all plan rows went to
 `docs/plans/workorder-after-tag-tidy.yaml` (status list, before `constraints:`). Each row is one
 line, starts `- [TODO]` in the existing style, names its code or doc paths, the fix and the
@@ -203,7 +205,7 @@ one-row-per-file instruction, the two fixes are combined in one row.
 ### Batch 1 — `docs/agent/state/findings-second-pass-1-2026-12-18.md`
 
 - `docs/agent/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md` — LEFT (owner register). Source
-  suggestion at page lines 97–100; pointer-state ring for
+  suggestion at page lines 98–102; pointer-state ring for
   `src/components/settings-sync/CalendarSection.tsx:199-221`. No plan row added.
 - `docs/agent/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md` — PLAN ROW + LEFT. Plan row
   `PHASE B — Keeper copy in Import / Export hub (IMPORT-EXPORT-HUB-WORDS-1)` in
@@ -212,10 +214,10 @@ one-row-per-file instruction, the two fixes are combined in one row.
   `src/components/hub/HubHeader.tsx`,
   `src/hooks/workspaceStore/collectionBackupImportActions.ts` and
   `src/domain/importedAnimalCompleteness.ts`. Left item: Formal Pedigree print-to-PDF hint
-  (`docs/agent/state/exporter-labels-match-files.md:75-84`).
+  (`docs/agent/state/exporter-labels-match-files.md:75-81`).
 - `docs/agent/findings/EMPTY_STATES_2026-12-15.md` — PLAN ROW. One combined row
   `PHASE B — Empty states and dead copy (EMPTY-STATES-1)` covers both page suggestions (lines
-  228–234): Economics/Mileage/Settings empty states in
+  222–236): Economics/Mileage/Settings empty states in
   `src/components/economics/LedgerTab.tsx`, `src/components/MileageTaxPanel.tsx`,
   `src/components/settings-sync/CalendarSection.tsx`; dead sentence in
   `src/components/breeding/PairingLoggerSection.tsx:127` and Shows picker in
@@ -225,31 +227,31 @@ one-row-per-file instruction, the two fixes are combined in one row.
   `docs/agent/findings/ERROR_MESSAGES_2026-12-15.md`) and lists the message files from the
   findings table; keep the boot lock in `src/App.tsx` for S15.
 - `docs/agent/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md` — LEFT (owner register, soft).
-  Source suggestion at page lines 339–343; code refs include
+  Source suggestion at page lines 339–344; code refs include
   `src/components/herd/HerdCareJournal.tsx:544`,
   `src/components/herd/AnimalEditorSections.tsx:380,436,1034-1093` and
   `src/components/herd/HerdOverlays.tsx:271`. No plan row added.
 - `docs/agent/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md` — LEFT (three
-  owner-register rows). Source suggestions at page lines 391–398. No plan row added; page note
+  owner-register rows). Source suggestions at page lines 386–401. No plan row added; page note
   says findings 6 and 9 share the wording fix in the file 2 plan row.
 - `docs/agent/findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md` — LEFT (four
   owner-register rows). Source suggestions at page lines 425–447; code refs in the findings
   include `src/components/speciesDashboard/SpeciesBreedingsBlock.tsx` and the kindling count
   fields. No plan row added.
 - `docs/agent/findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md` — LEFT (owner
-  register). Source suggestion at page lines 490–493; code refs include
+  register). Source suggestion at page lines 492–496; code refs include
   `src/components/InstallTapNotice.tsx`, `src/components/settings-sync/BackupInstallShortcutsSection.tsx`,
   `src/components/settings-sync/useSettingsSyncBindings.tsx` and
   `src/engine/primitives/browserRuntimeSurfaces.ts:440`. No plan row added.
 - `docs/agent/findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md` — LEFT (owner register). Source
-  suggestion at page lines 519–522; findings 9–28 (page lines 141–188 and 502–505) cover the 20
-  visible-label fields. No plan row added.
+  suggestion at page lines 522–525; findings 9–28 (findings lines 141–188 and second-pass page
+  lines 502–508) cover the 20 visible-label fields. No plan row added.
 - `docs/agent/findings/LOW_END_ONBOARDING_2026-12-15.md` — LEFT (owner register). Source
-  suggestion at page lines 546–552; code refs `src/components/DeviceCapabilityCard.tsx:594` and
+  suggestion at page lines 547–553; code refs `src/components/DeviceCapabilityCard.tsx:594` and
   `src/domain/deviceCapability.ts:299-300`. No plan row added.
 - `docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md` — PLAN ROW + LEFT. Row
   `PHASE B — First-import copy (FIRST-IMPORT-COPY-1)` covers the plan suggestion at page lines
-  613–620; left item is the starter CSV 3 example animals and one-tap Merge decision (soft).
+  612–620; left item is the starter CSV 3 example animals and one-tap Merge decision (soft).
   Code paths include `src/components/external-importer/useExternalImporterBindings.tsx`,
   `src/components/hub/HubImportsPanel.tsx`, `src/components/GettingStartedScreen.tsx`,
   `src/components/external-importer/ImportPreviewSection.tsx` and
@@ -262,19 +264,19 @@ one-row-per-file instruction, the two fixes are combined in one row.
   row.
 - `docs/agent/findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md` — PLAN ROW. Row
   `PHASE B — Phone-width Pedigree and certificate defects (PHONE-WIDTH-PEDIGREE-1)` covers page
-  suggestion lines 96–97; code paths `src/components/pedigree/PedigreeControlsPanel.tsx`,
+  suggestion lines 94–95; code paths `src/components/pedigree/PedigreeControlsPanel.tsx`,
   `src/components/print-preview/PreviewToolbar.tsx`, `src/components/PrintPreviewModal.tsx`.
 - `docs/agent/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md` — PLAN ROW. Row
-  `PHASE B — Tap targets under 44 px (TAP-TARGETS-44-1)` covers page suggestion lines 133–134;
+  `PHASE B — Tap targets under 44 px (TAP-TARGETS-44-1)` covers page suggestion lines 113–114;
   paths `src/index.css`, `src/components/`, `scripts/verify-a11y-targets.ts`.
 - `docs/agent/findings/ZOOM_REFLOW_2026-12-15.md` — PLAN ROW. Row
   `PHASE B — Pedigree 200% reflow and remaining zoom rows (ZOOM-REFLOW-390-1)` covers page
-  suggestion lines 169–170; paths `src/components/PedigreeScreen.tsx`,
+  suggestion lines 151–152; paths `src/components/PedigreeScreen.tsx`,
   `src/components/pedigree/PedigreeControlsPanel.tsx`,
   `src/components/pedigree/PedigreeCanvas.tsx`, `src/components/print-preview/PreviewToolbar.tsx`.
 - `docs/agent/findings/CSV_IMPORT_CLICKS_2026-12-16.md` — PLAN ROW + LEFT. Row
   `PHASE B — CSV import click and conflict wording (CSV-IMPORT-CLICKS-1)` covers page suggestion
-  lines 234–235; paths `src/components/hub/HubImportsPanel.tsx`,
+  lines 195–196; paths `src/components/hub/HubImportsPanel.tsx`,
   `src/components/external-importer/ImportCommitSection.tsx`. The owner question on keeping
   current values as the default vs incoming (findings lines 88–91, 384–387) is listed under Left;
   the row includes the `or record the owner decision on current vs incoming` clause.
@@ -290,44 +292,44 @@ one-row-per-file instruction, the two fixes are combined in one row.
 
 - `docs/agent/findings/OFFLINE_INVENTORY_2026-12-16.md` — PLAN ROW. Row
   `PHASE B — Offline recovery guard copy (OFFLINE-2-GUARD-WORDS-1)` covers page suggestion lines
-  107–110; path `public/boot/guard.js:250-265`; keep online copy, add offline test, re-check 390
+  103–108; path `public/boot/guard.js:250-265`; keep online copy, add offline test, re-check 390
   and 1280.
 - `docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md` — LEFT (owner register, soft). Source
   suggestion at page lines 132–135; all 23 pairs; no register edit and no plan row.
 - `docs/agent/findings/SCREEN_READER_FLOW_2026-12-16.md` — PLAN ROW. Row
-  `PHASE B — Breed combobox one field (BREED-PICKER-SR-1)` covers page suggestion lines 160–161;
+  `PHASE B — Breed combobox one field (BREED-PICKER-SR-1)` covers page suggestion lines 157–161;
   path `src/components/BreedPicker.tsx`; keep 57 options out of Tab order (R3-3).
 - `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` — LEFT (owner register, soft).
-  Source suggestion at page lines 201–204; single-image SQLite write/verify design decision; no
+  Source suggestion at page lines 181–185; single-image SQLite write/verify design decision; no
   plan row added.
 - `docs/agent/findings/STANDING_CHECK_COSTS_2026-12-16.md` — LEFT (owner register, soft; Bo or
-  Kim). Source suggestion at page lines 219–227; three standing-check proposals; no plan row
+  Kim). Source suggestion at page lines 199–204; three standing-check proposals; no plan row
   added.
 - `docs/agent/findings/TWO_TABS.md` — PLAN ROW. Row `PHASE B — Asleep-tab catch-up test
-  (TWO-TABS-ASLEEP-1)` covers page suggestion lines 281–283; path
+  (TWO-TABS-ASLEEP-1)` covers page suggestion lines 232–236; path
   `src/hooks/workspaceStore/useSnapshotReload.ts:281-305` and its tests.
 - `docs/agent/findings/EVERY_SCREEN_390_1280_2026-12-17.md` — PLAN ROW. Row
   `PHASE B — Pedigree and clipped-line fixes (EVERY-SCREEN-CLIPS-1)` covers page suggestion lines
-  308–311; paths `src/components/pedigree/PedigreeCanvas.tsx`,
+  304–311; paths `src/components/pedigree/PedigreeCanvas.tsx`,
   `src/components/pedigree/PedigreeControlsPanel.tsx`; re-check 390 × 844 and 1280 × 900.
 - `docs/agent/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md` — PLAN ROW + LEFT. Row
   `PHASE B — Calendar-import fixes (ICS-IMPORT-FIXES-1)` covers page suggestion lines 342–345;
   paths `src/components/CalendarImportModal.tsx`, `src/components/SpeciesEditorModal.tsx`,
   `src/components/TasksScreen.tsx`, `src/domain/calendarImportApply.ts`,
   `src/domain/importers/conflictResolver.ts`. Left item is Kim's five calendar-import choices
-  (owner, soft), page lines 338–340.
+  (owner, soft), page lines 339–341.
 - `docs/agent/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md` — PLAN ROW + LEFT. Row
   `PHASE B — New-keeper copy and layout fixes 2026-12-17 (NEW-KEEPER-WALK-12-17-1)` covers page
-  suggestion lines 375–376; paths include `src/domain/backupArchive.ts`,
+  suggestion lines 376–378; paths include `src/domain/backupArchive.ts`,
   `src/app/pedigreeAppWiring.ts`,
   `src/components/external-importer/useExternalImporterBindings.tsx`,
   `src/components/external-importer/ImportPreviewSection.tsx`,
   `src/components/HomeSpeciesScreen.tsx`, `src/components/UnifiedBackupVaultPanel.tsx`,
   `src/components/DialogShell.tsx`, `src/components/hub/HubImportsPanel.tsx`. Left item is keeper
-  defaults and wording calls (owner, soft), page lines 371–373.
+  defaults and wording calls (owner, soft), page lines 372–374.
 - `docs/agent/findings/ZOOM_REFLOW_200_400_2026-12-17.md` — PLAN ROW. Row
   `PHASE B — Zoom 200% and 400% clipped controls (ZOOM-REFLOW-200-400-1)` covers page suggestion
-  lines 396–398; paths named in the findings include the Settings sections, editor, herd cards,
+  lines 395–400; paths named in the findings include the Settings sections, editor, herd cards,
   hub, development header, print preview and Pedigree screen.
 
 ### Files touched
@@ -337,3 +339,4 @@ one-row-per-file instruction, the two fixes are combined in one row.
 - `docs/agent/state/findings-keep-homes-2026-12-18.md` (this page).
 - `docs/README.md` and `docs/agent/README.md` (state-page rows).
 - `docs/agent/team/wire/chats.md` and generated `docs/agent/team/wire/INDEX.md` (one wire entry).
+- `src/app/adminPlanRunSummary.ts` (`openSteps` 13 to 29 at line 98, matching the 16 added rows).
