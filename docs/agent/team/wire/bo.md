@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:24 CST — bo
+
+- Did: M3 H3 done: added src/hooks/__tests__/startupHydrationArms.test.ts (21 tests) for newer-schema, absent-snapshot and throwing-port hydration plus the remaining reachable dark arms; coverage 92.99/81.76/88.46/96.5 to 99.06/96.22/96.15/99.5, remaining arms recorded in COVERAGE.md; branch freebuff/ed3411b087e9e735a0d625c9 pushed, not landed because main is CI-red.
+- Ref: workorder-coverage-repo-sweep-3 row M3 H3 (chat ed3411b087e9e735a0d625c9, claim ced3411)
+- Do not repeat: Nothing from Kim; land the branch when main is green. Do not re-cover lines 337, 464, 513, 549/556-558 or 574.
+
+### 2026-12-18 01:52 CST — bo
+
+- Did: F26 of workorder-test-signals-and-fixtures on branch freebuff/f3b969fbe2989909e8c9be57 from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and writes captured ideas through the injected IdeasBacklogPort save, remove and clear methods; the file had no save test, so a save test now enters a new idea in the composer and waits on the save port recorded call and its settled result before reading the saved idea, and the remove and clear tests wait on their port calls' settled promises before reading their notices (test commit 27757fe71); replacing the ideasBacklog.save write with a fixed answer failed the save test at the port wait with AssertionError expected vi.fn() to be called at least once after 1113 ms, restored passed 4 of 4 in 264 ms with the default 1 s timeout and none raised.
+- Ref: Row F26 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f26-suggestions-ideas-port-signal-2026-12-18.md with README rows; claim cf3b969 released.
+- Do not repeat: Nothing; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or gate changed.
+
+### 2026-12-18 01:49 CST — bo
+
+- Did: F25 of workorder-test-signals-and-fixtures on branch freebuff/cf1e8f13bf03a4db7a74e98a from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and owns no backlog row, so the save is the ideasBacklog.save(draftText) port call in IdeaCaptureComposer (SuggestionsBacklogScreen.tsx:137) and the clear is ideasBacklog.clear() (:442); the two composer save tests, the save-failure test and the clear test in suggestionsBacklogWorkflows.render.test.tsx now wait on each port's recorded call and settled promise (waitForWrite, resolved or rejected) before reading the notice, saved idea, kept composer and empty list, keeping every screen assertion (test commit d304dadc8); removing the save and clear port calls failed all four at that wait with assertion errors (expected 0 to be greater than 0), not timeouts, restored passed 12 of 12 in 871 ms with the default 1 s timeout and none raised
+- Ref: Row F25 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f25-suggestions-backlog-write-port-signal-2026-12-18.md with README rows; claim ccf1e8f released; branch freebuff/cf1e8f13bf03a4db7a74e98a pushed, not queued while main is CI-red
+- Do not repeat: Main waits on CI to turn green before the Merge Train can take the branch; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed
+
 ### 2026-12-18 02:13 CST — bo
 
 - Did: M2 S8b vetDocsFolder internals: kept the landed 18 vetDocsFolderInternals tests and 19 vetDocsFolderBranches tests, extended vetDocsFolderArms.test.ts from 5 to 11 tests for the remaining reachable branch arms (picker handle with no requestPermission and blank name, saved handle reauthorized with no requestPermission, wiki-source writes with no localStorage, domain/suffix effective names, legacy-id preferred update, PDF metadata fallbacks), no source change; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/vetDocsFolder.ts (plus --coverage.reportOnFailure because one unrelated main test storageBacklogResiduals.test.ts:1003 fails here): before 121 files/1,213 tests, statements 99.02 (306/309), branches 88.63 (195/220), functions 100.00 (54/54), lines 99.31 (288/290); after 121 files/1,219 tests, statements 99.02 (306/309), branches 94.54 (208/220), functions 100.00 (54/54), lines 99.31 (288/290).
