@@ -12,11 +12,12 @@
  *
  * The two manual `workflow_dispatch` workflows (`.github/workflows/build-android-apk.yml` and
  * `.github/workflows/build-windows-installer.yml`) upload artifacts and never publish a release.
- * This module reads only the public GitHub REST API for `AskKim/A3-5`:
- * - `GET /repos/AskKim/A3-5/commits/main` for the current tip the build is compared with;
- * - `GET /repos/AskKim/A3-5/actions/workflows/<file>/runs?branch=main&per_page=10` for the recent
+ * This module reads only the public GitHub REST API for the active deployment's repository (the
+ * dev preview's repo or the live site's `AskKim/Pedigree`):
+ * - `GET /repos/<owner>/<repo>/commits/main` for the current tip the build is compared with;
+ * - `GET /repos/<owner>/<repo>/actions/workflows/<file>/runs?branch=main&per_page=10` for the recent
  *   runs on `main`, from which the newest successful run and any newer in-progress run are chosen;
- * - `GET /repos/AskKim/A3-5/actions/runs/<run_id>/artifacts?per_page=100` for that run's artifacts.
+ * - `GET /repos/<owner>/<repo>/actions/runs/<run_id>/artifacts?per_page=100` for that run's artifacts.
  *
  * Public artifact archive downloads answer HTTP 401 without a GitHub token (measured 2026-12-17),
  * so the page links to the exact run's Artifacts section (`…#artifacts`) and the workflow page
@@ -28,7 +29,27 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
-export const INSTALLER_REPO = 'AskKim/A3-5';
+const INSTALLER_REPO_OWNER = 'AskKim';
+const INSTALLER_DEV_REPO = 'AskKim/A3-5';
+
+/**
+ * Resolves the GitHub `owner/repo` for the active deployment from Vite's `BASE_URL`.
+ *
+ * The dev preview is served at `/<repo>/` (for example `/A3-5/`) and the live site at
+ * `/Pedigree/`; a root build (`/`) is the dev/admin-test direction. The repository name comes
+ * from the base path, so a rotated dev repo needs no source edit.
+ */
+export function resolveInstallerRepo(baseUrl: string = import.meta.env.BASE_URL || '/'): string {
+  const raw = (baseUrl ?? '').split(/[?#]/, 1)[0].trim();
+  const stripped = raw.replace(/^\/+|\/+$/g, '');
+  if (!stripped || stripped === '.') return INSTALLER_DEV_REPO;
+  const slug = stripped.split('/')[0]?.trim();
+  if (!slug) return INSTALLER_DEV_REPO;
+  return `${INSTALLER_REPO_OWNER}/${slug}`;
+}
+
+/** The repository for this build's active deployment (dev preview or live site). */
+export const INSTALLER_REPO = resolveInstallerRepo();
 export const INSTALLER_API_BASE = 'https://api.github.com';
 
 export type InstallerWorkflowId = 'android' | 'windows';
