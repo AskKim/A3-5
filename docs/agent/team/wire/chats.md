@@ -22,19 +22,32 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-18 09:42 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
+### 2026-12-18 09:52 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
 
 - Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.
 - Ref: Coverage-sweep backlog item src/components/herd/HerdOverlays.tsx; no source change and no sweep workorder row or claim changed. Shared docs stay fresh against newest origin/main and land through the Merge Train.
 - Do not repeat: Nothing waits on another chat; no production change.
 - Chat: freebuff/0b99716e4489569bcf8063af
 
+### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
+
+- Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-animalphotogallery-2026-12-18.md; README rows added; no work-order row or other row marked; branch freebuff/animal-photo-gallery-coverage lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog AnimalPhotoGallery
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
 - Ref: Coverage-sweep backlog item src/storage/photoHydration.ts after sqliteRowMappers and sqliteRowWriters; no source change and no sweep workorder row or claim changed.
 - Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
 - Chat: freebuff/2773f8f79271e90a75c3bc19
+
+### 2026-12-18 09:12 CST — chats (chat: backlog PrintPreviewModal)
+
+- Did: Swept the coverage backlog file src/components/PrintPreviewModal.tsx with new src/components/__tests__/printPreviewCoverage.render.test.tsx (24 tests, tests only, no source change, module never mocked): statements 93.24 (400/429) to 97.66 (419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54), lines 94.86 to 98.53; remaining timer, ref-absence, hidden-callback and stylesheet guard arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Backlog outside workorder-coverage-repo-sweep-3 (no workorder row or claim touched); added docs/agent/state/coverage-backlog-print-preview-modal-2026-12-18.md and both docs README rows.
+- Do not repeat: Branch freebuff/print-preview-coverage lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog PrintPreviewModal
 
 ### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
 
