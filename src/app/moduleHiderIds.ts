@@ -137,77 +137,80 @@ export type AppModuleStatus = 'active' | 'hidden';
  * record, and fails when one of those modules is `active` in the keeper build — so switching one back
  * on takes a decision and a row removed, not one careless word.
  */
+const HIDDEN: AppModuleStatus = 'hidden';
+const ACTIVE: AppModuleStatus = 'active';
+
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
-  herdboss: 'hidden',
-  'csv-importer': 'active',
-  'csv-exporter': 'active',
-  'pedigree-print': 'active',
-  'pedigree-cards': 'hidden',
-  'cage-cards': 'hidden',
-  'binder-export': 'hidden',
-  'report-dto': 'hidden',
-  'backup-vault': 'active',
-  'ics-calendar': 'active',
-  'ocr-parser': 'hidden',
-  'p2p-sync': 'hidden',
-  'cloud-sync': 'hidden',
-  importExport: 'active',
+  herdboss: HIDDEN,
+  'csv-importer': ACTIVE,
+  'csv-exporter': ACTIVE,
+  'pedigree-print': ACTIVE,
+  'pedigree-cards': HIDDEN,
+  'cage-cards': HIDDEN,
+  'binder-export': HIDDEN,
+  'report-dto': HIDDEN,
+  'backup-vault': ACTIVE,
+  'ics-calendar': ACTIVE,
+  'ocr-parser': HIDDEN,
+  'p2p-sync': HIDDEN,
+  'cloud-sync': HIDDEN,
+  importExport: ACTIVE,
   // The one word that is compiled per build. A keeper build (the live site, CI, `npm run dev`,
   // `tsx`) resolves `__PEDIGREE_ADMIN_STATUS__` to `hidden` — the Node default above — and the
   // owner's dev preview build resolves it to `active`. `vite.config.ts` writes the value from
   // `isDevPreviewRepo`, so the bundle and the build plugin answer one question the same way, at no
   // extra boot bytes: the minifier folds this to the one string each build ships.
-  'admin': typeof __PEDIGREE_ADMIN_STATUS__ === 'string' ? __PEDIGREE_ADMIN_STATUS__ : 'hidden',
-  prompts: 'active',
-  suggestions: 'active',
-  'hider-helper': 'active',
-  'hide-module': 'active',
-  workflows: 'active',
-  development: 'active',
-  documentation: 'hidden',
-  dashboard: 'active',
-  herd: 'active',
-  bench: 'active',
-  breeding: 'active',
+  'admin': typeof __PEDIGREE_ADMIN_STATUS__ === 'string' ? __PEDIGREE_ADMIN_STATUS__ : HIDDEN,
+  prompts: ACTIVE,
+  suggestions: ACTIVE,
+  'hider-helper': ACTIVE,
+  'hide-module': ACTIVE,
+  workflows: ACTIVE,
+  development: ACTIVE,
+  documentation: HIDDEN,
+  dashboard: ACTIVE,
+  herd: ACTIVE,
+  bench: ACTIVE,
+  breeding: ACTIVE,
   // Kim, 2026-12-15 10:27 CST: HIDE-GROWTH-1 — "I believe growth and survival lab is already in a
   // module and it needs hidden." Growth ships hidden with economics, reports, crm and feed; its
   // doors leave the staying screens, the outcome dialog stops collecting milestone data for it,
   // and stored weights, target curves and milestones stay readable through backups and imports.
-  growth: 'hidden',
-  pedigree: 'active',
-  feed: 'hidden',
-  economics: 'hidden',
-  crm: 'hidden',
-  reports: 'hidden',
-  memo: 'active',
+  growth: HIDDEN,
+  pedigree: ACTIVE,
+  feed: HIDDEN,
+  economics: HIDDEN,
+  crm: HIDDEN,
+  reports: HIDDEN,
+  memo: ACTIVE,
   // Off by choice for the lean V3 release (owner, 2026-12-12). Turning it on later means flipping
   // this word to `active` and giving the screen a real door in the same change.
-  journal: 'hidden',
-  judge: 'hidden',
-  genetics: 'hidden',
-  tasks: 'active',
+  journal: HIDDEN,
+  judge: HIDDEN,
+  genetics: HIDDEN,
+  tasks: ACTIVE,
   // Kim, 2026-12-13: Shows goes out of sight now and comes back later with legs and judges. Its
   // hub card carries show content too, so the card goes with it.
-  shows: 'hidden',
+  shows: HIDDEN,
   // Kim, 2026-12-13: E-Legs is hidden with the module hider, and the legs an animal earned stay on
   // the animal's record. Tasks is the other half of her ruling: it stays visible, as a real module
   // with a page, so it is in `DEEP_LINKABLE_ROUTE_NAMES` and the build writes `/tasks/`.
   // `e-legs` owns both the E-Legs screen and the E-Legs button on the Herd screen.
-  'e-legs': 'hidden',
-  calendar: 'hidden',
-  healthReference: 'hidden',
-  binder: 'hidden',
-  'qr-codes': 'hidden',
-  'youth-4h-books': 'hidden',
-  'youth-ffa-books': 'hidden',
+  'e-legs': HIDDEN,
+  calendar: HIDDEN,
+  healthReference: HIDDEN,
+  binder: HIDDEN,
+  'qr-codes': HIDDEN,
+  'youth-4h-books': HIDDEN,
+  'youth-ffa-books': HIDDEN,
   // Kim, 2026-12-15: WOOL-HIDE-1 — the Wool & Fiber panel showed on every animal profile
   // because it was mounted unconditionally. Wool ships hidden until the module is proved right;
   // stored harvests, backups and restores stay untouched.
-  wool: 'hidden',
+  wool: HIDDEN,
   // Kim, 2026-12-15 (10:37 and 10:46 CST): HIDE-CAGES-1 — the Cages module goes into a module
   // and is hidden for V3. Cage blocks, cage fields and the Bench cage walkthrough leave the app;
   // stored cage assignments, backups, CSV import/export and restores stay untouched.
-  cages: 'hidden',
+  cages: HIDDEN,
 });
 
 /** Every module the keeper build hides; what the build plugin reads to drop a screen. */
@@ -242,7 +245,7 @@ export function moduleStatusForBuild(
   devPreview: boolean
 ): Readonly<Record<AppModuleId, AppModuleStatus>> {
   if (!devPreview) return MODULE_STATUS;
-  return Object.freeze({ ...MODULE_STATUS, admin: 'active' as AppModuleStatus });
+  return Object.freeze({ ...MODULE_STATUS, admin: ACTIVE });
 }
 
 /**
@@ -399,6 +402,12 @@ export const MODULE_MOUNTED_PANELS: Readonly<
     {
       modulePath: 'src/components/AdminHeaderButton',
       exportName: 'AdminHeaderButton',
+    },
+    // Admin Quick Add lives in the staying Add Rabbit Record modal while the admin module owns it;
+    // hidden, this panel is replaced with `() => null` so its button, generator and pack code leave.
+    {
+      modulePath: 'src/components/AdminQuickAddPanel',
+      exportName: 'AdminQuickAddPanel',
     },
   ],
   genetics: [

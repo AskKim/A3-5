@@ -34,7 +34,8 @@ fails when UI code reaches past a port into storage.
 | `reminders.tsx` | The single place the UI asks for reminders, and the only place the schedule and its delivery meet. |
 | `storageProbes.ts` | Checks how much space the browser really allows before the app relies on it. |
 | `factoryWipe.ts` | Gives the Settings page and the Storage Stress page the one factory wipe (`@storage/factoryWipe`) and the reload to the landing path, so a component never imports the storage layer and a later placement reuses the same action. |
-| `storageStress.ts` | Gives the Admin Storage Stress page its local backup, bytes on disk and device line, without the page importing storage code. |
+| `storageStress.ts` | Gives the Admin Storage Stress page its local backup, bytes on disk and device line, and gives Admin Quick Add the open adapter getter, without the pages importing storage code. |
+| `adminQuickAddRun.ts` | The Admin Quick Add write path: saves generated `qadd-` animals before their photos and clears only the supplied `qadd-` photo and animal ids, through the Storage Stress adapter shape. |
 | `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
 | `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
 | `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |
