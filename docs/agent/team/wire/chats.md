@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
+
+- Did: Row M6 F2 of workorder-coverage-repo-sweep-3: new src/features/csv-importer/__tests__/csvImporterArms.test.ts (22 tests, tests only, no source change) covers a duplicate header column, a row shorter than its header, an import where every row fails validation, plus column overrides, every field type, validation, unmapped columns, runCsvImport save outcomes and the feature module lifecycle. Measured with npx vitest run src/features/csv-importer --coverage --coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true (2 files, 17 tests before; 3 files, 39 after): statements 59.15 (84/142) to 99.29 (141/142), branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55 (81/136) to 100.00 (136/136); two dark arms stay (222, 227) with reasons in docs/agent/rules/COVERAGE.md.
+- Ref: Row M6 F2 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f2-2026-12-18.md and README rows added; branch freebuff/m6-f2 lands through the Merge Train.
+- Do not repeat: No source file changed; no fake test for 222 or 227; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m6-f2
 ### 2026-12-18 05:52 CST — chats (chat: freebuff-m6-f1)
 
 - Did: Row M6 F1 of workorder-coverage-repo-sweep-3 on branch freebuff/01fee9670d4a675cf3aff3a5: new src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts (6 tests, tests only, no source change) covers every zone side, repeated-key skip, regex fallbacks and empty captures, normalizer, module lifecycle, empty text layer and an 800-token stream with and without confidence; focused command before 0.00/0.00/0.00/0.00 because the folder had no test (residuals suite alone 90.24/64.71/100/95.83), after statements 98.78 (81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72); one statement (60) and two branch arms (60, 167) stay dark and are recorded in docs/agent/rules/COVERAGE.md.
