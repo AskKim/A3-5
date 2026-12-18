@@ -121,6 +121,7 @@ Read this before you start:
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 | Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
+| Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -643,6 +644,32 @@ Pass A (browser): ☐   Pass B (installed): ☐
 Button present on Admin-enabled build: yes / no   Absent on keeper build: yes / no
 Count added: ..........   `qadd-` ids/tags seen: yes / no   Clear removed only qadd rows: yes / no
 Pack cached count: ..........   Worked offline after download: yes / no   Text-only without pack: yes / no
+
+---
+
+### Quick check — A rabbit with no breed in the Herd breed filter
+
+This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Tap `Herd`. Keep at least one rabbit with no breed (leave `Breed` empty when you add or edit one).
+2. Change `Herd view` to `Herd view: One breed at a time`.
+3. Tap the breed button that starts with `All breeds (`. Look for the option `No breed (` and its number.
+4. Tap `No breed (`.
+
+**What should happen**
+
+- The breed button shows `No breed (` with the count of rabbits in the current status that have no
+  breed, and the list shows only those rabbits.
+- If every rabbit in the current status has a breed, the `No breed` option is not in the list.
+- Named breeds still filter to their own rabbits as before.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-breed rabbits: yes / no
 
 ---
 
