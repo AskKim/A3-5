@@ -24,6 +24,14 @@ against the tree. The source page was not edited; no code or copy changed.
 | 4 | Lines 41-42: 16 branch arms stay dark at "238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898 and 909". | The 16 dark branch arms are at 238, 239, 273, 306, 310, 323, 401 (two arms), 402, 403, 409, 526, 639, 650, 898 and 909. The list omits 402 and 403 and counts 401 once. | Coverage JSON from the six gallery suites that import the component: 16 dark branch arms; `src/components/AnimalPhotoGallery.tsx:401-403` is the `err instanceof Error && err.message ? ... : ...` ternary in the outer catch. |
 | 5 | Line 55: "see the wire entry for the queue branch and landing check." | The wire entry names branch `freebuff/animal-photo-gallery-coverage` and says it "lands through the Merge Train". It names no queue branch and no landing check. The actual landing was queue branch `queue-1797608149276-72f1b0eca`, merged as `1efd5d6db`. | `docs/agent/team/wire/chats.md:25-30`; `git show -s --format='%h %s' 1efd5d6db`; `git merge-base --is-ancestor 14120cf59 1efd5d6db` exit 0; `git merge-base --is-ancestor 1efd5d6db origin/main` exit 0. |
 
+**Fix status (2026-12-18, re-checked on fresh `origin/main` `937602c4a`).**
+
+- Row 1 — fixed: the state page now names `AnimalPhotoGallery.tsx` as the backlog file taken after `sqliteRowWriters.ts`, behind `photoHydration` and `PrintPreviewModal` in the plan list.
+- Row 2 — fixed: both seam lists now name the image optimizer port, `URL.revokeObjectURL` and DOM events only.
+- Row 3 — fixed: the same command on fresh `937602c4a` passed 236 files / 2,792 tests with no failure; the state page now dates the before count to `ecce9bc0d` and uses the current after count. The earlier `moduleGating.render.test.tsx` failure did not recur.
+- Row 4 — fixed: the branch-arm list now names 401 (two arms), 402, 403, 409, 526, 639, 650, 898 and 909.
+- Row 5 — fixed: the landing line now names queue branch `queue-1797608149276-72f1b0eca` and landing merge `1efd5d6db`.
+
 ### What matched
 
 - The test file `src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx` exists and

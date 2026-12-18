@@ -22,12 +22,32 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-18 10:35 CST — chats (chat: c637ec5)
+### 2026-12-18 10:49 CST — chats (chat: c637ec5)
 
 - Did: MEMO-ALL-SPECIES-1 (Kim via Bea): added a shared All species memo pad on this device; the memo pad scope dropdown lists All species beside the species pads, the All Species home page has one Open All species Memo Pad button, and the notes persist in workspace settings separate from every species pad. Focused 6 files / 78 tests passed, tsc passed, build passed, every gate passed (merge-integrity PASS), and the UI was looked at at 390x844 and 1280x900 with saving, switching scope and reload persistence checked.
 - Ref: Defect rows MEMO-ALL-SPECIES-1-A..E closed and plan moved to DONE; files src/components/SpeciesMemoScreen.tsx, src/components/ActiveSpeciesSwitcher.tsx, src/components/HomeSpeciesScreen.tsx, src/components/routes/memo.tsx, src/components/routes/home.tsx, src/hooks/useWorkspaceStore.ts, src/hooks/workspaceStore/useSpeciesProfileWrites.ts, storeFacades.ts, settings model/storage/backup/checksum/sanitization/sample data, tests; store contract 210 keys; plan file deleted and claim c637ec5 released.
 - Do not repeat: No live repo, gate, ceiling, budget, master prompt, src/App.tsx, release or deploy file changed. Physical phone recheck remains for Kim.
 - Chat: c637ec5
+
+### 2026-12-18 10:15 CST — chats (chat: c8148ea)
+
+- Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
+- Ref: none
+- Do not repeat: none
+- Chat: c8148ea
+
+### 2026-12-18 10:03 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/landing-next-three-2026-12-14.md on fresh origin/main 028d87e66: all 90 lines checked; 6 breaks — three audit file counts each one low (2,327 vs 2,328, 2,332 vs 2,333, 2,333 vs 2,334), ARBA readiness card wording later changed to Not eligible for ARBA show registration yet and still needed, breed-alias question ruled Option C in e427e6403 rather than open owner call, and ARBA Reg (15) badge now 15 things to fix in the 3-gen tree; branch tips, queue/landing merges, train statuses, conflicts, sample counts, commands and pointers match; source page not edited.
+- Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
+- Do not repeat: Source page untouched; nothing waits on Kim.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 10:31 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/coverage-weak-spots-2026-12-17.md on fresh origin/main 028d87e66: all 24 lines (19 non-blank) checked; 4 breaks found — stale In flight line 21, stale Next exact step line 24, plan path docs/plans/workorder-coverage-weak-spots.yaml removed on purpose in 30f43a7bc (written in 75bc2086e), and incomplete Files touched list on line 23; landed docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md and rows in docs/README.md and docs/agent/README.md in commit 595e4ad68 (merge 8d9566c77).
+- Ref: Findings page docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md; source page not edited; 14 rows, test files, generated docs, coverage-floor claim and overall readings match; wire follow-up lands through the Merge Train.
+- Do not repeat: Do not re-run this fresh-eyes read on 028d87e66; source page not edited and the 4 breaks remain open for a follow-up edit; no code, source page, prompt, scorecard, deploy file, budget, gate or ceiling changed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
