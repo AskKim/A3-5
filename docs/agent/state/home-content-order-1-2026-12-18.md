@@ -53,9 +53,13 @@ Details and the full measurements are in
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Defect:** `HOME-CONTENT-ORDER-1` (single defect, cause b; cause a ruled out by measurements).
-- **Basis:** fresh `origin/main` `46672c14d`, branch `freebuff/7c4da9dc56ca7573c88c0f95`.
-- **Code commit:** `63e75a10a` — `fix(shell): turn history scroll restoration off so Back reopens
-  Home at the top (HOME-CONTENT-ORDER-1)`. A docs commit follows; lands through the Merge Train.
+- **Basis:** fresh `origin/main` `46672c14d`, branch `freebuff/7c4da9dc56ca7573c88c0f95`; merged
+  fresh `origin/main` `7055c9420` after the first Merge Train attempt failed on the merged tree's
+  boot closure (4 B over the unchanged 1,213 KiB budget).
+- **Code commits:** `63e75a10a` — `fix(shell): turn history scroll restoration off so Back reopens
+  Home at the top (HOME-CONTENT-ORDER-1)`; `efdaa2290` — boot trim on merged main (shared focus
+  options object, selector space removed, `frames++`), keeper boot 1,242,101 B = 1,212.99 KiB,
+  11 B spare. Docs commits follow; lands through the Merge Train.
 - **Red-first check:** `npx vitest run src/components/__tests__/routeHeading.test.tsx` failed before
   the fix because `window.history.scrollRestoration` stayed `auto` after rendering the hook (the
   earlier broader red run failed 3/12). After the fix, 3 focused files / 147 tests passed and
@@ -66,13 +70,12 @@ Details and the full measurements are in
 - **Tests updated:** `src/components/__tests__/routeHeading.test.tsx` — scroll-restoration test
   (manual mode plus route-change scroll) and first-paint hash guard; `startupAndShellResiduals.test.ts`
   and `utilsFeaturesAppResiduals.test.tsx` match main.
-- **Checks:** focused vitest 147/147; `npx tsc --noEmit` exit 0; `npm run build`; keeper 107 chunks,
-  626 edges, largest 371 KiB, precache 127 / 4,585 KiB, boot 25 / 1,213 KiB; dev preview 114 chunks,
-  670 edges, largest 372 KiB, precache 134 / 4,951 KiB, boot 25 / 1,216 KiB; `verify:chunks`,
-  `verify:bundle-budget` (both directions), `verify:gates`, `audit:docs`, `verify:readmes`,
-  `verify:agent-doc-links`, `verify:wire`, `verify:wire-index` passed; headless Chromium probes at
-  `1280 × 900`, `1280 × 800` and `1440 × 800` for baseline, Back-after-reload and hash loads;
-  after-Back screenshot viewed.
+- **Checks:** focused vitest 147/147; `npx tsc --noEmit` exit 0; `npm run build`; merged-tree
+  keeper 107 chunks, 626 edges, largest 371 KiB, precache 127 / 4,587 KiB, boot 25 / 1,213 KiB
+  (1,242,101 B, 11 B spare); `verify:chunks`, `verify:bundle-budget` (both directions),
+  `verify:gates`, `audit:docs`, `verify:readmes`, `verify:agent-doc-links`, `verify:wire`,
+  `verify:wire-index` passed; headless Chromium probes at `1280 × 900`, `1280 × 800` and
+  `1440 × 800` for baseline, Back-after-reload and hash loads; after-Back screenshot viewed.
 - **No change:** boot-locked `src/App.tsx`, `src/main.tsx`, `index.html`; top nav; banner wording;
   Home card contents; `release.yml`; live deploy; gates, ceilings, budgets and prompts.
 - **Housekeeping:** scratch probes, downloaded Chromium libraries, and the chat's dev server are

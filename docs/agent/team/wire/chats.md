@@ -25,7 +25,7 @@ marker, newest first.
 ### 2026-12-18 15:14 CST — chats (chat: freebuff-home-content-order-1)
 
 - Did: Fixed HOME-CONTENT-ORDER-1 on fresh origin/main 46672c14d: measured Home at 1280x900 and 1440x800, ruled out DOM/CSS order and sticky overlap at scrollY 0, reproduced browser history scroll restoration reopening Home at scrollY 120 with the sample banner clipped behind the sticky nav, added red-first tests (scrollRestoration stayed auto), and fixed useRouteChrome to set history.scrollRestoration = manual so Back/Forward and reload no longer restore a saved offset; first-paint focus and hash targets keep native behaviour. 147 focused tests, tsc, build, gates, chunks and bundle budgets passed; keeper build (base /) boot 25 chunks / 1,213 KiB, dev preview build (base /A3-5/) boot 25 chunks / 1,216 KiB, ceilings unchanged.
-- Ref: Code commit 63e75a10a on branch freebuff/7c4da9dc56ca7573c88c0f95; findings HOME_CONTENT_ORDER_1_2026-12-18.md and state home-content-order-1-2026-12-18.md; lands through the Merge Train.
+- Ref: Code commits 63e75a10a and efdaa2290 (merged origin/main 7055c9420; boot trim keeps keeper build base / boot at 1,242,101 B = 1,212.99 KiB) on branch freebuff/7c4da9dc56ca7573c88c0f95; findings HOME_CONTENT_ORDER_1_2026-12-18.md and state home-content-order-1-2026-12-18.md; lands through the Merge Train.
 - Do not repeat: Kim to recheck Home in a desktop browser and in the installed Windows build (Back/Forward after reload, reload on Home, and #main-content links); real Windows/WebView2 behaviour remains unproved here.
 - Chat: freebuff-home-content-order-1
 

@@ -93,10 +93,10 @@ The top nav, banner wording, Home card contents, gates, ceilings, budgets and pr
   banner — native hash target handling still works.
 - After-Back screenshot at `1280 × 900`:
   [`after-back-1280x900.png`](../state/home-content-order-1-2026-12-18/after-back-1280x900.png).
-- Keeper build: 107 chunks, 626 edges, largest code chunk 371 KiB, precache 127 entries / 4,585 KiB,
-  boot 25 chunks / 1,213 KiB (within the unchanged 1,213 KiB ceiling). Dev preview: 114 chunks, 670
-  edges, largest code chunk 372 KiB, precache 134 / 4,951 KiB, boot 25 / 1,216 KiB (within the
-  unchanged 1,213 + 4 KiB allowance). `verify:chunks`, `verify:bundle-budget` (both directions),
+- Merged tree (fresh `origin/main` `7055c9420`): keeper 107 chunks, 626 edges, largest code chunk
+  371 KiB, precache 127 entries / 4,587 KiB, boot 25 chunks / 1,213 KiB (1,242,101 B = 1,212.99 KiB,
+  11 B spare under the unchanged 1,213 KiB ceiling). Dev preview budget rerun after the merge passed
+  both directions. `verify:chunks`, `verify:bundle-budget` (both directions),
   `verify:gates`, `audit:docs`, `verify:readmes`, `verify:agent-doc-links`, `verify:wire`,
   `verify:wire-index` and `build` passed; `npx tsc --noEmit` exited 0.
 
@@ -124,7 +124,7 @@ The top nav, banner wording, Home card contents, gates, ceilings, budgets and pr
 - **Defect id:** `HOME-CONTENT-ORDER-1` (cause b: browser history scroll restoration in the shared
   page shell). Cause a (DOM/CSS order, grid/flex auto-placement, sticky overlap) was measured and
   ruled out on fresh main `46672c14d`.
-- **Code commit:** `63e75a10a` on branch `freebuff/7c4da9dc56ca7573c88c0f95` (docs commit follows).
+- **Code commits:** `63e75a10a` (manual scroll restoration fix) and `efdaa2290` (boot trim after merging fresh `origin/main` `7055c9420`) on branch `freebuff/7c4da9dc56ca7573c88c0f95`; docs commits follow. The first Merge Train attempt failed on the merged tree because fresh main left the boot closure 4 B over the unchanged 1,213 KiB budget; `efdaa2290` reuses one focus options object, drops one selector space and uses `frames++`, putting keeper boot at 1,242,101 B = 1,212.99 KiB (11 B spare).
 - **Red-first check:** on fresh main, `npx vitest run src/components/__tests__/routeHeading.test.tsx`
   failed: the new `HOME-CONTENT-ORDER-1 turns browser scroll restoration off so Back opens Home at the
   top` saw `window.history.scrollRestoration` stay `auto`. (The earlier broader red run with a
@@ -135,8 +135,9 @@ The top nav, banner wording, Home card contents, gates, ceilings, budgets and pr
 - **Fix mechanics:** in `useRouteChrome`'s `[route]` effect, `history.scrollRestoration = 'manual'`
   runs on every route effect; the existing early return for first paint and the route-change
   `scrollTo({ top: 0, left: 0, behavior: 'auto' })` remain. `scrollTo`, `requestAnimationFrame` and
-  `cancelAnimationFrame` use the global bindings instead of `window.*` to recover the bytes needed to
-  keep boot at 1,213 KiB with no ceiling change.
+  `cancelAnimationFrame` use the global bindings instead of `window.*`, and `efdaa2290` reuses one
+  focus options object, drops one selector space and uses `frames++`, keeping keeper boot at
+  1,242,101 B = 1,212.99 KiB (11 B spare) with no ceiling change.
 - **Tests:** `src/components/__tests__/routeHeading.test.tsx` adds the scroll-restoration test (manual
   mode plus route-change scroll) and a first-paint hash guard (`/#anchor-target` does not trigger
   `scrollTo` on first paint); `beforeEach`/`afterEach` reset `history.replaceState` and
