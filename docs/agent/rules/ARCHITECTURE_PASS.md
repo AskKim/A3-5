@@ -74,7 +74,7 @@ schema already exist; the page points at them.
 - Read order for any coding task: [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md). The layers: [`../../../ARCHITECTURE.md`](../../../ARCHITECTURE.md) and [`../../knowledge/05-engine-features-app.md`](../../knowledge/05-engine-features-app.md).
 - What past sweeps already ruled out: [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md). Read it before reporting, so a round does not re-solve a settled one.
 - Settled choices: [`../../decisions/decisions.json`](../../decisions/decisions.json). A finding that contradicts a live row is a finding against the row, and the row wins until the owner changes it.
-- What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../findings/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
+- What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
 - Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 
 This page adds the layer order, the finding bar, the record shape, the proof and the round close.

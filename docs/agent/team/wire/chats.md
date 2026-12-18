@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
+- Ref: All 7 REFERENCE findings pages now live in docs/agent/state with the same file names; the 2026-12-16 data dictionary at state is the accepted newer version, the old state draft is removed; checks pass and the landing goes through a queue branch and Merge Train.
+- Do not repeat: Nothing; docs/plans/handoff-v4-engine-extraction.yaml line 17 and a comment in src/domain/__tests__/ddRestore1.test.ts still name the old findings dictionary/survey path, left as is because plans and code were not edited.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 ### 2026-12-18 15:14 CST — chats (chat: freebuff-home-content-order-1)
 
 - Did: Fixed HOME-CONTENT-ORDER-1 on fresh origin/main 46672c14d: measured Home at 1280x900 and 1440x800, ruled out DOM/CSS order and sticky overlap at scrollY 0, reproduced browser history scroll restoration reopening Home at scrollY 120 with the sample banner clipped behind the sticky nav, added red-first tests (scrollRestoration stayed auto), and fixed useRouteChrome to set history.scrollRestoration = manual so Back/Forward and reload no longer restore a saved offset; first-paint focus and hash targets keep native behaviour. 147 focused tests, tsc, build, gates, chunks and bundle budgets passed; keeper build (base /) boot 25 chunks / 1,213 KiB, dev preview build (base /A3-5/) boot 25 chunks / 1,216 KiB, ceilings unchanged.

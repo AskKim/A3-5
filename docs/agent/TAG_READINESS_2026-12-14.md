@@ -283,7 +283,7 @@ judgement of the two must-works in `V3_TAG.md`, with the reason.
 | Import show fields | `importShowName` and `importShowAward` are stored by the schema, importer merge and backup restore, shown by no screen and written by no CSV/PDF export; a restored backup keeps both values invisible (`decision-import-show-fields`). | Two restored strings stay invisible; removing them would make an old backup drop them. | No — Kim's yes/no on remove or show; no stored data deleted. |
 | For-sale control | `forSale` saves and reads back (`Listed For Sale` on the profile, chip/list helpers), but the only control to set it, `Mark Available For Sale`, is inside the hidden `pedigree-cards` module; a keeper cannot create that state (`decision-herd-for-sale-control-owner`). | A keeper sees a for-sale state they cannot set in the keeper build. | No — owner decision on where sale marking belongs; readback works. |
 | Six generations | A blank write-in sheet prints at 49% portrait and 37% landscape at six generations. | Small, faint writing on paper. | No — the sheet prints. |
-| Memory reductions | The reductions in [`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
+| Memory reductions | The reductions in [`state/MEMORY_MAP.md`](./state/MEMORY_MAP.md) are recommendations, not orders. | Nothing today; the heap readings are desktop readings. | No — they are proposals. |
 | Durability limit | One path stops and says so when an image cannot be read (stated limit, not a defect). | A photo is refused, with a sentence. | No — it is a stated limit. |
 | Store limit | The 23,501-row / 9.0 s / 392 MB reading is desktop only. | Nothing on a phone is promised by it. | No — a limit on a claim, not a defect. |
 | V4 barrel gaps | Seven barrel gaps in the engine shape survey. | Nothing a keeper sees. | No — V4 architecture work. |
@@ -426,7 +426,7 @@ with the economics module (`e72752fe8`), like the other money fields.
 - **The six-generation blank sheet.** Whether six generations stays a choice
   (`decision-blank-print-six-generations`).
 - **The memory reductions.** The safe ones and the ones needing a word are recommendations
-  ([`findings/MEMORY_MAP.md`](./findings/MEMORY_MAP.md)).
+  ([`state/MEMORY_MAP.md`](./state/MEMORY_MAP.md)).
 
 ## PART 2 — FOR AI / DEVELOPERS
 

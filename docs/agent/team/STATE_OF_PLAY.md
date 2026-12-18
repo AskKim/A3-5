@@ -47,14 +47,14 @@ export, so they cannot carry that claim.
 
 | Export | What it must be | Who can supply it | State |
 | --- | --- | --- | --- |
-| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option) as flat `.XPEDX` files, and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md). A `.XPEDX` reader and exporter remain post-V3 work; the hidden `.HTM` reader was removed on 2026-12-15. No Evans import is claimed to work. |
+| Evans | Evans Software Services' own export: their XML export (File → Data Management → Export Data as XML File, the HerdMaster option) as flat `.XPEDX` files, and a printed pedigree as a PDF, plus whether photos are carried. | Kim's own Evans program, 2026-12-14: 132 printed pedigree PDFs and 111 flat `.XPEDX` files. | The flat file's shape is measured and written down: [`EVANS_XPEDX_FORMAT.md`](../state/EVANS_XPEDX_FORMAT.md). A `.XPEDX` reader and exporter remain post-V3 work; the hidden `.HTM` reader was removed on 2026-12-15. No Evans import is claimed to work. |
 | Everbreed / Hutch | Everbreed's own export, as three separate things: the full backup exactly as the app makes it (whole, not hand-picked), a single-animal export (the flat file a seller sends a buyer), and a printed pedigree as a PDF, plus how animal photos come out. Their own pages say a keeper gets a per-page CSV download, so photos are the open question. | Everbreed, `support@everbreed.com`. Asked 2026-12-14 05:52, followed up twice in the same thread. | No reply yet. The Everbreed importer stays marked unproven. |
 
 Kim's real Evans export arrived on 2026-12-14, and the Evans sample-data ban is lifted with it. The flat
 `.XPEDX` file's shape is now known from real exports: 111 files, 2,668 animal records, 47 fields each, four
 generations flattened into the records. The reader and exporter are still not built; the hidden `.HTM`
 chart reader was removed on 2026-12-15. The shape is written down in
-[`EVANS_XPEDX_FORMAT.md`](../findings/EVANS_XPEDX_FORMAT.md), so it does not live only in one person's notes.
+[`EVANS_XPEDX_FORMAT.md`](../state/EVANS_XPEDX_FORMAT.md), so it does not live only in one person's notes.
 
 **What her own file proves.** Kim's own Evans data, exported by her own Evans program, counts as a real
 Evans export. It proves only the `.XPEDX` shape it contains; a reader and exporter for that shape remain

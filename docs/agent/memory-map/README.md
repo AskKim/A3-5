@@ -2,7 +2,7 @@
 
 ## PART 1 — FOR HUMANS
 
-The files behind [`../MEMORY_MAP.md`](../findings/MEMORY_MAP.md): the generator, the measuring script, the two
+The files behind [`../state/MEMORY_MAP.md`](../state/MEMORY_MAP.md): the generator, the measuring script, the two
 CSVs and the photo it imports, and the two result files. Nothing here is imported by the app,
 bundled or shipped — the folder sits outside `src/`, `public/` and `dist/`, so it adds no boot weight
 and leaves no file in the build. Delete the folder to shelve it.
@@ -38,7 +38,7 @@ The stored shape was proved against one real `Restore / Replace` on the keeper b
 harness wrote anything: OPFS `db/pedigree_master.sqlite` becomes 561,152 B of `SQLite format 3`, and
 IndexedDB `pedigree_local_db` → `sqlite_files` holds `pedigree_fallback_json` (a structured-clone
 object, 427 animals, 512,931 B of JSON text) beside `pedigree_write_epoch`. The write and the numbers
-are on [`../MEMORY_MAP.md`](../findings/MEMORY_MAP.md#the-seed-and-where-a-restore-puts-it-2026-12-14).
+are on [`../state/MEMORY_MAP.md`](../state/MEMORY_MAP.md#the-seed-and-where-a-restore-puts-it-2026-12-14).
 
 The whole thing runs from a clean state with:
 
