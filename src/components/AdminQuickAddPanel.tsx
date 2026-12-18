@@ -129,13 +129,13 @@ export function AdminQuickAddPanel({
     setStatus(null);
     if (!customInRange) {
       setError(
-        `Enter a whole number from ${ADMIN_QUICK_ADD_CUSTOM_MIN} to ${ADMIN_QUICK_ADD_CUSTOM_MAX}.`
+        `Enter ${ADMIN_QUICK_ADD_CUSTOM_MIN}–${ADMIN_QUICK_ADD_CUSTOM_MAX}.`
       );
       return;
     }
     const writeAdapter = resolveAdapter();
     if (!writeAdapter) {
-      setError('The local database is not ready yet. Try again in a moment.');
+      setError('Local database is not ready. Try again.');
       return;
     }
     setBusy(true);
@@ -165,11 +165,12 @@ export function AdminQuickAddPanel({
           written.photos > 0
             ? ` with ${written.photos} photo${written.photos === 1 ? '' : 's'}`
             : ' (text only)'
-        }. Every row is tagged ${ADMIN_QUICK_ADD_TAG}.`
+        }. Tagged ${ADMIN_QUICK_ADD_TAG}.`
       );
     } catch (err) {
+      // Shown in the panel alert; the workspace refresh and other rows stay untouched.
       if (mountedRef.current) {
-        setError(errorLine(err, 'Could not add quick-add rabbits. Nothing was cleared.'));
+        setError(errorLine(err, 'Could not add quick-add rabbits.'));
       }
     } finally {
       if (mountedRef.current) setBusy(false);
@@ -182,7 +183,7 @@ export function AdminQuickAddPanel({
     if (selectedIds.animalIds.length === 0 && selectedIds.photoIds.length === 0) return;
     const writeAdapter = resolveAdapter();
     if (!writeAdapter) {
-      setError('The local database is not ready yet. Try again in a moment.');
+      setError('Local database is not ready. Try again.');
       return;
     }
     setBusy(true);
@@ -202,11 +203,12 @@ export function AdminQuickAddPanel({
       setStatus(
         `Cleared ${removed.animals} quick-add rabbit${removed.animals === 1 ? '' : 's'} and ${
           removed.photos
-        } photo${removed.photos === 1 ? '' : 's'}. Other records were not touched.`
+        } photo${removed.photos === 1 ? '' : 's'}. Other records untouched.`
       );
     } catch (err) {
+      // Shown in the panel alert; only the confirmed qadd ids were attempted.
       if (mountedRef.current) {
-        setError(errorLine(err, 'Clear stopped before finishing. Check the quick-add rows and try again.'));
+        setError(errorLine(err, 'Clear stopped before finishing.'));
       }
     } finally {
       if (mountedRef.current) setBusy(false);
@@ -230,10 +232,10 @@ export function AdminQuickAddPanel({
           className="order-last basis-full w-full rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-3 space-y-2 text-xs"
         >
           <p className="leading-relaxed text-[var(--workspace-muted)]">
-            Adds random test rabbits to {speciesProfile.name}. Every rabbit gets a{' '}
+            Adds random test rabbits to {speciesProfile.name}. Each gets a{' '}
             <code className="font-mono">qadd-</code> id and the{' '}
-            <code className="font-mono">{ADMIN_QUICK_ADD_TAG}</code> tag. Clear removes only those
-            rabbits; sample, stress and keeper rows stay.
+            <code className="font-mono">{ADMIN_QUICK_ADD_TAG}</code> tag. Clear removes only those;
+            sample, stress and keeper rows stay.
           </p>
           <div className="flex flex-wrap items-end gap-2">
             <span className="font-semibold text-[var(--workspace-ink)]">Count:</span>
@@ -276,12 +278,10 @@ export function AdminQuickAddPanel({
           </div>
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]" role="note">
             {packLoading
-              ? 'Checking the device for the quick-add photo pack…'
+              ? 'Checking photo pack…'
               : packPhotos.length > 0
-                ? `Photo pack: ${packPhotos.length} cached photo${
-                    packPhotos.length === 1 ? '' : 's'
-                  } on this device.`
-                : 'Photo pack: not cached on this device — text-only generation still works. Download it on Admin → Installer builds.'}
+                ? `Photo pack: ${packPhotos.length} cached.`
+                : 'No cached pack — text-only still works. Download on Admin → Installer builds.'}
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <button

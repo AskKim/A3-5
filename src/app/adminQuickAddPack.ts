@@ -112,6 +112,7 @@ async function resolveCache(cache?: QuickAddPackCache | null): Promise<QuickAddP
   try {
     return await opened;
   } catch {
+    // Cache API may be blocked in private WebViews; absence is the answer.
     return null;
   }
 }
@@ -127,6 +128,7 @@ export async function readCachedAdminQuickAddPack(
     if (!response) return null;
     return parseAdminQuickAddPack(await response.json());
   } catch {
+    // Missing or unreadable cache means text-only generation until a pack is downloaded.
     return null;
   }
 }
@@ -140,6 +142,7 @@ export async function cacheAdminQuickAddPackText(
   try {
     parsed = parseAdminQuickAddPack(JSON.parse(rawText));
   } catch {
+    // Malformed pack text is rejected and the caller falls back to text-only generation.
     return null;
   }
   if (!parsed) return null;
@@ -182,6 +185,7 @@ export async function fetchAndCacheAdminQuickAddPack(options?: {
     if (!response.ok) return null;
     text = await response.text();
   } catch {
+    // Offline or refused fetch leaves the pack uncached; text-only generation still works.
     return null;
   }
   const cached = await cacheAdminQuickAddPackText(text, options?.cache);

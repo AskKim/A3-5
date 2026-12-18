@@ -221,20 +221,21 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
       const result = await fetchAndCacheAdminQuickAddPack({ url: packUrl });
       if (!result) {
         setPackError(
-          'Could not download the quick-add pack. Check the connection or try again; Admin Quick Add still works with text only.'
+          'Could not download the pack. Check the connection or try again; quick add still works text-only.'
         );
         return;
       }
       setPackCachedCount(result.photos.length);
       await downloadTextFile(ADMIN_QUICK_ADD_PACK_FILENAME, result.text, 'application/json');
       setPackMessage(
-        `Saved ${ADMIN_QUICK_ADD_PACK_FILENAME} (${result.photos.length} photos) and cached it on this device for offline quick add.`
+        `Saved ${ADMIN_QUICK_ADD_PACK_FILENAME} (${result.photos.length} photos); cached on this device for offline quick add.`
       );
     } catch (err) {
+      // The failure is shown in the pack card; the rest of the page stays usable.
       setPackError(
         err instanceof Error && err.message
           ? err.message
-          : 'Could not save the quick-add pack to this device.'
+          : 'Could not save the pack.'
       );
     } finally {
       setPackBusy(false);
@@ -291,9 +292,9 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
             The newest successful Android APK and Windows installer builds on{' '}
             <code className="font-mono">main</code> in{' '}
-            <span className="font-mono">{INSTALLER_REPO}</span>, with links to GitHub. Read-only:
-            this page sends no token and never changes a record. The quick-add pack download below is
-            cached on this device.
+            <span className="font-mono">{INSTALLER_REPO}</span>, with GitHub links. Read-only: no
+            token is sent and no record changes. The quick-add pack below caches on this device after
+            download.
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
@@ -312,9 +313,8 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
               Quick-add photo pack
             </h2>
             <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
-              A small pool of rabbit photos for Admin Quick Add. Download it once here; it is cached
-              on this device so Admin Quick Add uses photos offline. Without it, quick add still
-              works with text only.
+              A small pool of rabbit photos for Admin Quick Add. Download once here; the cached copy
+              works offline. Without it, quick add still works text-only.
             </p>
           </div>
           <a
@@ -332,7 +332,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
         </div>
         <p role="status" className="text-xs leading-relaxed text-[var(--workspace-muted)]">
           {packCachedCount === null
-            ? 'Checking this device for a cached quick-add pack…'
+            ? 'Checking for a cached pack…'
             : packCachedCount > 0
               ? `Cached on this device: ${packCachedCount} photo${packCachedCount === 1 ? '' : 's'}.`
               : 'Not cached on this device yet.'}
