@@ -33,8 +33,7 @@ Casey's findings retirement sweep (`AskKim/staging`, `staging/findings-retiremen
 
 ### Left open
 
-- `docs/plans/handoff-v4-engine-extraction.yaml:17` still names `docs/agent/findings/V4_ENGINE_SHAPE_SURVEY.md`; plans were not edited in this job.
-- Source comments in `src/domain/__tests__/ddRestore1.test.ts:6`, `src/components/AnimalPhotoGallery.tsx:78` and `scripts/measure.ts:120` name old findings paths; code was not edited.
+- Fixed in the follow-up job: `docs/plans/handoff-v4-engine-extraction.yaml:17` and the source comments in `src/domain/__tests__/ddRestore1.test.ts:6`, `src/components/AnimalPhotoGallery.tsx:78` and `scripts/measure.ts:120` now use the `docs/agent/state/...` paths.
 - Old path strings in historical records (wire entries, `LANDED.md`, ask files, the retirement landing page and older state pages' historical text) stay as written; they are history, not links.
 - The `MEMORY_MAP.md` `../memory-map/RESTORE_RETAINERS.md` link, the `SITE_FIELD_GUIDE.md` `../rules/BROWSER_EVIDENCE.md` link and the `DATA_DICTIONARY_2026-12-16.md` `../state/dd-restore-1-2026-12-16.md` link still resolve from `state/` (same folder depth); the two `../state/` siblings were shortened to local paths.
 
@@ -50,4 +49,4 @@ Casey's findings retirement sweep (`AskKim/staging`, `staging/findings-retiremen
 
 **Counts.** `docs/agent/findings/` has 51 Markdown files after the move (58 before, 7 moved out); `docs/agent/state/` has 394 after (387 before: minus the old dictionary draft, plus 7 moved pages, plus this record). No other findings file changed.
 
-**Not changed:** the sweep report's RETIRE/CARRIED deletions (151 files stay deleted), the 9 register-evidence findings files, the 28 KEEP findings files, rule text, code, workflows and plans. `docs/plans/handoff-v4-engine-extraction.yaml:17`, the source comments in `src/domain/__tests__/ddRestore1.test.ts:6`, `src/components/AnimalPhotoGallery.tsx:78` and `scripts/measure.ts:120`, and historical state pages still carry old findings paths as text.
+**Not changed:** the sweep report's RETIRE/CARRIED deletions (151 files stay deleted), the 9 register-evidence findings files, the 28 KEEP findings files, rule text, code, workflows and plans. After the follow-up job, only historical records (older state pages, wire entries, `LANDED.md` and ask files) still carry old findings paths as text; this record's move table names the old paths as history.
