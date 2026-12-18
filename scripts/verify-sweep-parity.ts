@@ -367,7 +367,23 @@ export function checkSweepParity(root: string = process.cwd()): SweepParityRepor
       );
       continue;
     }
-    const gates = workflowCommands(fs.readFileSync(workflowPath, 'utf8')).flatMap((command) =>
+    // A shipping workflow may call a local reusable workflow (for example the shared platform
+    // setup that runs `verify:gates`); follow those calls so the aggregate gate is still found.
+    const texts: string[] = [];
+    const seen = new Set<string>();
+    const collect = (workflowFile: string): void => {
+      if (seen.has(workflowFile)) return;
+      seen.add(workflowFile);
+      const fullPath = path.join(root, '.github/workflows', workflowFile);
+      if (!fs.existsSync(fullPath)) return;
+      const text = fs.readFileSync(fullPath, 'utf8');
+      texts.push(text);
+      for (const match of text.matchAll(/uses:\s*\.\/\.github\/workflows\/([\w.-]+\.ya?ml)/g)) {
+        collect(match[1]);
+      }
+    };
+    collect(file);
+    const gates = texts.flatMap((text) => workflowCommands(text)).flatMap((command) =>
       npmRuns(command)
     );
     const gateSet = new Set(gates);

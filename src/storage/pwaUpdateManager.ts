@@ -53,6 +53,7 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
+export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again or reload the page.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Connect to the internet, then try again.';
 
@@ -526,7 +527,20 @@ export async function checkForPwaUpdateNow(options?: {
       return 'blocked';
     }
     if (waitingRegistration && typeof waitingRegistration.update === 'function') {
-      await waitingRegistration.update();
+      let updateTimer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          waitingRegistration.update(),
+          new Promise<never>((_, reject) => {
+            updateTimer = setTimeout(
+              () => reject(new Error('timeout')),
+              UPDATE_CHECK_TIMEOUT_MS
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(updateTimer);
+      }
       if (waitingRegistration.waiting && !currentState.updateAvailable) {
         setState({ updateAvailable: true, dismissed: false });
       }

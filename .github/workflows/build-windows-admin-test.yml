@@ -1,19 +1,20 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: TEST-ONLY build of the Windows portable app with Admin always on.
-#   This is a debug copy of the Windows installer workflow. It builds a separate admin-test portable
-#   where the Admin tools are always active, so Kim can test Admin screens on Windows. It is a
-#   noindex build and it is for testing only: do not install it as the normal app. Its artifacts
-#   have their own names (windows-admin-test-*) so they cannot be mixed with the normal Windows
-#   installer. It runs only by hand from Actions, runs the repository checks first, uploads the
-#   three targets as workflow artifacts and never publishes a release, tag or deploy. The files are
-#   UNSIGNED, so Windows SmartScreen warns when you open them: choose More info, then Run anyway.
-# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` on windows-latest, kept in step with
-#   `.github/workflows/build-windows-installer.yml`. The only build difference is
-#   `DEV_PAGES_REPO: AskKim/A3-5` on the PWA build step: `isDevPreviewRepo()` is then true, so
-#   `vite.config.ts` compiles `__PEDIGREE_ADMIN_STATUS__` as `active` and the build writes
-#   `noindex, nofollow`. The keeper workflow must never carry that variable. No release, tag or
+# PART 1 — FOR HUMANS: TEST-ONLY build of the Windows installers (NSIS .exe, .msi) and portable
+#   zip with Admin always on. It is a noindex build for testing only: do not install it as the
+#   normal app. Its artifacts have their own names (windows-admin-test-*) so they cannot be mixed
+#   with the normal Windows installer. It runs only by hand from Actions, runs the repository
+#   checks first, uploads the three targets as workflow artifacts and never publishes a release,
+#   tag or deploy. The files are UNSIGNED, so Windows SmartScreen warns when you open them: choose
+#   More info, then Run anyway.
+# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` caller of
+#   `.github/workflows/reusable-windows-installer.yml` on windows-latest. It differs from the
+#   keeper caller only by its admin-test config (`tauri-config:
+#   src-tauri/tauri.admin-test.conf.json`), `dev-pages-repo: AskKim/A3-5` (so `isDevPreviewRepo()`
+#   is true, `vite.config.ts` compiles `__PEDIGREE_ADMIN_STATUS__` as `active`, and the build
+#   writes `noindex, nofollow`), its portable folder/zip names, its distinct artifact names and
+#   its own label. The keeper workflow must never carry `DEV_PAGES_REPO`. No release, tag or
 #   publish step. Artifact names are distinct so the Admin installer builds page (which reads only
 #   `build-windows-installer.yml`) and Kim cannot mix them with the keeper installer.
 
@@ -31,121 +32,13 @@ concurrency:
 
 jobs:
   build-windows-admin-test:
-    name: Build Tauri v2 Windows Admin-Test portable (Admin active, test-only)
-    runs-on: windows-latest
-    timeout-minutes: 60
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-
-      - name: Cache npm downloads
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run repository checks before building
-        run: npm run verify:gates
-
-      - name: Build the PWA at the root base (Admin active, noindex)
-        env:
-          NODE_ENV: production
-          DEV_PAGES_REPO: AskKim/A3-5
-        run: npm run build -- --base=/
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo build output
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop-wrapper/src-tauri -> target
-
-      - name: Install Tauri v2 CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Download and extract WebView2 Fixed Version Runtime (x64)
-        shell: pwsh
-        env:
-          # Official Microsoft delivery URL for WebView2 Fixed Version Runtime 159.0.4402.55 (x64).
-          # The URL is immutable and the archive SHA-256 must match before anything is extracted.
-          WEBVIEW2_RUNTIME_URL: https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab
-          WEBVIEW2_RUNTIME_SHA256: 959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4
-          WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55
-        run: |
-          $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
-          $extractDir = "$env:RUNNER_TEMP\webview2-extract"
-          $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
-          Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-          curl.exe -fsSL -L "$env:WEBVIEW2_RUNTIME_URL" -o $cab
-          if ($LASTEXITCODE -ne 0) { throw "Could not download WebView2 fixed runtime archive" }
-          $actualHash = (Get-FileHash -Path $cab -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expectedHash = "$env:WEBVIEW2_RUNTIME_SHA256".ToLowerInvariant()
-          if ($actualHash -ne $expectedHash) {
-            Remove-Item -Force $cab -ErrorAction SilentlyContinue
-            throw "WebView2 runtime archive SHA-256 mismatch: expected $expectedHash, got $actualHash"
-          }
-          expand.exe $cab -F:* $extractDir | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "Could not extract verified WebView2 fixed runtime archive" }
-          $runtimeDir = Join-Path $extractDir "Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64"
-          if (-not (Test-Path $runtimeDir)) { throw "Missing expected WebView2 runtime folder after extracting the pinned archive" }
-          $exe = Get-ChildItem -Path $runtimeDir -Filter "msedgewebview2.exe" | Select-Object -First 1
-          if (-not $exe) { throw "Missing msedgewebview2.exe in the pinned WebView2 runtime folder" }
-          if ($exe.VersionInfo.ProductVersion -notlike "$env:WEBVIEW2_RUNTIME_VERSION*") {
-            throw "Unexpected WebView2 runtime version: $($exe.VersionInfo.ProductVersion)"
-          }
-          $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
-          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
-            throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"
-          }
-          Move-Item -Path $exe.Directory.FullName -Destination $targetDir
-
-      - name: Build NSIS installer and MSI
-        working-directory: desktop-wrapper
-        run: cargo tauri build --bundles nsis,msi --config src-tauri/tauri.admin-test.conf.json
-
-      - name: Assemble portable zip
-        shell: pwsh
-        run: |
-          $exe = "desktop-wrapper/src-tauri/target/release/pedigree-desktop.exe"
-          if (-not (Test-Path $exe)) { throw "Missing built executable: $exe" }
-          $runtimeDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
-          if (-not (Test-Path "$runtimeDir/msedgewebview2.exe")) { throw "Missing WebView2 fixed runtime: $runtimeDir" }
-          New-Item -ItemType Directory -Force -Path portable/pedigree-desktop-admin-test | Out-Null
-          Copy-Item $exe portable/pedigree-desktop-admin-test/pedigree-desktop.exe
-          Copy-Item -Recurse $runtimeDir portable/pedigree-desktop-admin-test/webview2-fixed-runtime
-          Set-Content -Path portable/pedigree-desktop-admin-test/portable.marker -Value "portable" -NoNewline
-          Compress-Archive -Path portable/pedigree-desktop-admin-test -DestinationPath portable/pedigree-desktop-windows-admin-test.zip -Force
-
-      - name: Upload admin-test NSIS installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-admin-test-installer
-          path: desktop-wrapper/src-tauri/target/release/bundle/nsis/*.exe
-          if-no-files-found: error
-
-      - name: Upload admin-test MSI installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-admin-test-msi
-          path: desktop-wrapper/src-tauri/target/release/bundle/msi/*.msi
-          if-no-files-found: error
-
-      - name: Upload admin-test portable zip artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-admin-test-portable
-          path: portable/pedigree-desktop-windows-admin-test.zip
-          if-no-files-found: error
+    name: Build Tauri v2 Windows Admin-Test installers and portable (Admin active, test-only)
+    uses: ./.github/workflows/reusable-windows-installer.yml
+    with:
+      dev-pages-repo: AskKim/A3-5
+      tauri-config: src-tauri/tauri.admin-test.conf.json
+      portable-dir: pedigree-desktop-admin-test
+      portable-zip: pedigree-desktop-windows-admin-test.zip
+      nsis-artifact-name: windows-admin-test-installer
+      msi-artifact-name: windows-admin-test-msi
+      portable-artifact-name: windows-admin-test-portable
