@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land the small fix through the Merge Train.
 - Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
 - Chat: freebuff/a3385de5019e67234914d743
+### 2026-12-18 14:54 CST — chats (chat: freebuff/7f3697890ac00093bcf40faa)
+
+- Did: Fixed WINDOWS-PORTABLE-DOUBLE-ZIP-1: reusable-windows-installer.yml uploads the portable folder instead of Compress-Archive, so the GitHub artifact is one zip with the single top-level folder, exe, WebView2 runtime and portable.marker inside; admin-test caller drops portable-zip; guard and focused tests updated; state page docs/agent/state/windows-portable-double-zip-2026-12-18.md.
+- Ref: Land through the Merge Train on fresh origin/main 46672c14d.
+- Do not repeat: Next Windows dispatch confirms the downloaded portable zips are one zip with one top-level folder.
+- Chat: freebuff/7f3697890ac00093bcf40faa
 
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 
