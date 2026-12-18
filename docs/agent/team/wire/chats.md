@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Nothing; main tip recorded after landing.
 - Chat: backlog sqliteRowMappers
 
+### 2026-12-18 08:43 CST — chats (chat: sweep M8 A3)
+
+- Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
+- Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config merged onto fresh origin/main e1518a1c7 with both sides of the four shared docs files kept; queue through the Merge Train.
+- Do not repeat: Landing waits on the Merge Train; no other chat needs to act.
+- Chat: sweep M8 A3
+
 ### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
 
 - Did: Row M8 A6 of workorder-coverage-repo-sweep-3 on src/native/pedigreeBridge.ts: tests only, no source change. New src/native/__tests__/pedigreeBridgeArms.test.ts (22 tests, real bridge never mocked) proves an absent window/document/URL/btoa, Android and iOS bridge methods throwing Error and non-Error strings on export, vault sync and control posts, and adapter capabilities reported false by the shell, plus the remaining reachable dark arms (SharedArrayBuffer copy, legacy receiver and origin refusal, container info fields and fallbacks, reminders, native print payload, OAuth refusals, incoming file limits and unsubscribe, Android onmessage host, Web Share success, download catches, diagnostic ring cap, vault defaults, subscribeOAuthRedirect). Measured with npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts --coverage.reportOnFailure=true (4 files, 70 tests before; 5 files, 92 after): statements 92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29 (81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532).

@@ -590,6 +590,22 @@ branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15
 | --- | --- | --- |
 | `src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
 | `src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
+
+##### Row M8 A3 closed with no dark arms (2026-12-18)
+
+Found by row M8 A3 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/animalCsvConfigArms.test.ts`). Measured with `npx vitest run
+src/app/__tests__/animalCsvConfigArms.test.ts --coverage
+--coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true` (4 tests before; 11
+after): statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70),
+functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44). No statement,
+branch arm or function stays dark, so this file adds no row here. The fixtures that reached the
+arms: a name-only row with no optional columns, a tag-only row, a Goat config with
+`defaultWeightUnit: 'kg'` over explicit/blank/absent unit columns, a duplicated `Animal Name` header
+with and without an override, an all-columns row plus a blank-species row, a direct
+`mapRecord({ name })` call for the missing legs-count default, and an animal with distinct values
+for every export column.
+
 ##### Row M5 E6 closed with no dark arms (2026-12-18)
 
 Found by row M5 E6 of `workorder-coverage-repo-sweep-3`
