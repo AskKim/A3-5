@@ -776,6 +776,25 @@ lines 94.86 to 98.53. The remaining dark statements, branch arms and one functio
 | `src/components/PrintPreviewModal.tsx` | 838, the false arm of `cleanupPrintStageRef.current === cleanup` | `handlePrint` clears the previous cleanup through the ref before replacing it, and `cleanup` clears the ref when equal; no cleanup runs while the ref holds a different cleanup. |
 | `src/components/PrintPreviewModal.tsx` | 864, the false arm of `if (printFitSheetWidth !== null)` | `printFitScale` is set below 1 only in the same block that sets `printFitSheetWidth`, so a scaled fit always has a sheet width. |
 | `src/components/PrintPreviewModal.tsx` | 931, the false arm of `if (!printEventFired)` inside the print fallback timer | `beforeprint` clears the fallback timer in `onBeforePrint`, so if the timer callback runs `printEventFired` is still false. |
+##### Residual arms in backlog AnimalPhotoGallery (2026-12-18)
+
+Found by the backlog sweep of `src/components/AnimalPhotoGallery.tsx`
+(`src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx`, 21 tests, the component
+never mocked). Measured with
+`npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true`
+(234 files, 2,740 tests before; 235 files, 2,761 tests after): statements 93.05 (268/288) to 97.91
+(282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62),
+lines 93.86 (245/261) to 98.46 (257/261). Six statements and 16 branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/AnimalPhotoGallery.tsx` | 238, 239-240, the duplicate/previous hydrated URL guard inside the `setHydratedUrls` updater | The hydration effect returns early when `hydratedUrlsRef.current[activePhotoId]` already holds a URL or a load for that id is in flight, and the updater writes `hydratedUrlsRef.current = next` in the same update. A photo id leaves the map only through delete or animal switch, both of which clear the stored URL before a fresh load can start, so `prev[targetId]` cannot already hold a URL when that photo's own load resolves. |
+| `src/components/AnimalPhotoGallery.tsx` | 273, the `curr !== targetId` arm of `setLoadingPhotoId((curr) => (curr === targetId ? null : curr))` | Only one hydration effect is current at a time. When the active photo or animal changes, the previous effect's cleanup sets `cancelled = true`, so its `finally` skips this setter at the line 272 guard, and an unmount likewise skips it. The current effect always set `loadingPhotoId` to its own `targetId` at line 219, so `curr` is always that id. |
+| `src/components/AnimalPhotoGallery.tsx` | 306, 310, 639, 650, 898, 909, the falsy arms of the `if (next)` / `if (prev)` guards after a modulo index | Each guard sits behind `photos.length > 1` (or the keyboard effect's `photos.length <= 1` early return), so `(activeIndex ± 1 + photos.length) % photos.length` always names a real photo. The guards are defensive only. |
+| `src/components/AnimalPhotoGallery.tsx` | 323, the `[]` arm of `fileList ?? []` | `processFiles` is private and called only from the file input change handler and the drop handler, both of which check `files?.length` before calling, so `fileList` is always a live FileList or File array. |
+| `src/components/AnimalPhotoGallery.tsx` | 397-404, the outer `catch` of `processFiles` (statements 398-400 and the ternary at 401) | The upload lock never throws by itself, and the lock callback catches its own per-file optimizer failures and add failure. The remaining calls are pure validation and local state setters; reaching this catch needs a synthetic File whose property getter throws inside the filter, like the recorded `AnimalEditorModal` outer catch. |
+| `src/components/AnimalPhotoGallery.tsx` | 409, `if (!activePhoto) return;` in `commitCaptionIfChanged` | The caption input that calls it renders only inside the `activePhoto &&` block, so it exists only while a photo is present; when photos become empty React unmounts the input before a blur or Enter can reach the handler. |
+| `src/components/AnimalPhotoGallery.tsx` | 526, the `'Optimizing...'` arm of `optimizeStatus || 'Optimizing...'` | `optimizeStatus` is set in the same synchronous turn as `setIsOptimizing(true)` before the first optimizer await, and cleared together with `setIsOptimizing(false)` in the inner finally or outer catch. The button therefore never renders while optimizing with an empty status. |
 ##### Residual arms in backlog photoHydration (2026-12-18)
 
 Found by the backlog sweep of `src/storage/photoHydration.ts`
