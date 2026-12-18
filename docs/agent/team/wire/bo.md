@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:38 CST — bo
+
+- Did: Fixed the red main unit suite on fresh origin/main c71eb2497 (CI run 50243758033, job Test, Typecheck & Build 154962307508, step verify:test-baseline exit 1): six tests failed in five files. Updated the two exact hidden-omission stub lists for the AdminQuickAddPanel mounted panel added by ADMIN-QUICK-ADD-1; relocked the boot-entry SHA-256 for src/App.tsx after 84b683d3d changed its applyError line; updated the lazy-route reload diagnostic expectation to the route-naming message from aca0f01e4; updated the Reports header expectation to Unit: Pounds & Oz; stamped the crash-log IndexedDB test entry at Date.now() so it stays inside the 7-day retention window. No assertion loosened, no timeout raised, docs/agent/known-red-tests.json stays empty; added state page docs/agent/state/red-main-unit-suite-2026-12-18.md and README rows.
+- Ref: Branch fix/red-main from origin/main c71eb2497; focused 5 files 186/186 passed, full suite 8811 tests 0 failed, verify:test-baseline --results coverage/vitest-report.json PASS, npx tsc --noEmit exit 0, relock:boot PASS, verify:gates PASS.
+- Do not repeat: Nothing; known-red list stays empty; no prompt, scorecard, deploy file, budget, keep-off list or AskKim/Pedigree file changed.
+
+### 2026-12-18 01:25 CST — bo
+
+- Did: F22 of workorder-test-signals-and-fixtures on branch freebuff/30083b3fbfdd3bbb08ade591 from fresh origin/main c71eb2497: showsScreen.render.test.tsx has no store row to wait on; ShowsScreen keeps no store and owns no saved show entry, and the entry write is the onSaveShow(entry) port call (ShowsScreen.tsx:438) whose returned promise drives the cleared form and closed dialog. The new-show test now passes a deferred onSaveShow, checks the saved entry payload and returned promise while the dialog is open, resolves and awaits it before reading the closed dialog; the withdrawal, edit, E-Leg attach and upcoming-show save waits now also await the port promise. Red-first with the await onSaveShow call removed failed all five save tests at the port wait (expected vi.fn() to be called 1 times, but got 0 times) and left nine passing; restored passed 14 of 14 in 0.79 s of tests (2.55 s total) with no timeout raised (test commit ac3c9941c).
+- Ref: Row F22 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f22-shows-screen-save-port-signal-2026-12-18.md with README rows; claim c30083b; checks tsc exit 0, verify:gates PASS, verify:landing-tree PASS, audit:docs 0 findings, verify:agent-doc-links PASS.
+- Do not repeat: Nothing waits on Kim for the code; the Merge Train lands it while main is green; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
@@ -28,6 +40,13 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: F24: made the species dashboard flows test wait on the store write and rendered task rows
 - Ref: Row F24 done; the store-counter premise was wrong (no dashboard action in this file writes task counters or any store row). The two deep-link tests now wait on the rendered task row or read synchronously instead of the Open/Done counter button text, and the reorder test waits on the store's reorderSpeciesHubBlocks port call and its settled promise before asserting the saved order. Removing onReorderHubBlocks(nextIds) failed the reorder test at the port wait; removing setTaskFilter(neededFilter) failed the done deep-link test at the row wait; restored passed 5 of 5 with no timeout raised (test commit 359fc0832).
 - Do not repeat: Main b1043ff9f has failing CI checks (build, Test, Typecheck & Build), so the branch is pushed and not queued through the Merge Train; no row blocker.
+
+### 2026-12-18 01:15 CST — bo (chat: freebuff/36f100f86fd17fba10f08511)
+
+- Did: F20 of workorder-test-signals-and-fixtures on branch freebuff/36f100f86fd17fba10f08511 from fresh origin/main dd3be80d4: SchedulerGantt keeps no store and owns no row, its task-date save is the onRescheduleTask port call whose promise drives rescheduleBusyId; the inspector nudge test now holds deferred onRescheduleTask answers, waits on each recorded call and its settled promise, asserts the nudge button is disabled while pending and enabled after each settle, and keeps every call-argument and screen assertion; the sibling priority text wait follows a no-op drag with no write and the LAN waits read the copy, controller and reconcile ports; removing the onRescheduleTask call in handleNudgeTaskDays failed the changed test at its port wait with AssertionError expected vi.fn() to be called with arguments, Number of calls: 0, in 1055 ms, not a timeout; restored passed 11 of 11 in 932 ms with the default 1 s timeout and no timeout raised (test commits e5f292b91 and b7d6a79f2).
+- Ref: Row F20 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f20-scheduler-gantt-save-port-signal-2026-12-17.md with README rows; claim c36f100 released; branch freebuff/36f100f86fd17fba10f08511 lands through the Merge Train.
+- Do not repeat: No store or row write exists on SchedulerGantt; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/36f100f86fd17fba10f08511
 
 ### 2026-12-17 07:39 CST — bo
 
