@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed row M3 H1 of workorder-coverage-repo-sweep-3 with useWorkspaceStoreRefusals.test.ts (21 tests, no source change): refused port saves, deletes of gone records, pre-hydration actions and wired slice callbacks. Measured pair 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00; remaining unreachable guards recorded in COVERAGE.md. Not landed: main is CI-red.
+- Ref: commit 8d2b2351e on branch freebuff/6e17cdf2217a771b9c599c6b (pushed, unlanded because main is CI-red); claim c6e17cd released
+- Do not repeat: do not re-open the unreachable guards listed in COVERAGE.md under M3 H1 (197, 314, 503, 1087, 1101, 1242, 1417); remaining one-armed branches are backlog
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
