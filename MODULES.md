@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 741
+- **Total Non-Test Source Modules:** 745
 - **Reusable Framework (non-content-specific):** 81 (10.9%)
   - Engine Foundation (`src/engine/`): 43
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 660 (89.1%)
-  - Domain Engines (`src/domain/`): 172
-  - App Composition & Configs (`src/app/`): 57
+- **Content-Specific Modules:** 664 (89.1%)
+  - Domain Engines (`src/domain/`): 173
+  - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 308
+  - UI Screens & Modals (`src/components/`): 309
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -132,12 +132,13 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (660)
+## 2. Content-Specific Modules (664)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (172)
+### Domain Engines & Compatibility Facades (`src/domain/`) (173)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
+| `src/domain/adminQuickAdd.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/alerts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/alternativeCertificates.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/animalConflicts.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -311,13 +312,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (57)
+### Application Composition & Configs (`src/app/`, `@app/*`) (59)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/app/activeNavParent.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminPlanRunSummary.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/adminQuickAddPack.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflowCatalog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflows.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/animalCsvConfig.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -340,6 +342,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/pedigreePdfActions.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/pedigreeTasksIcsFeed.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/PlatformBridgeContext.tsx` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/ports/adminQuickAddRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/backgroundFreezeCoordinator.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/cloudAppFolderSync.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ports/databaseLane.ts` | Application-level species/domain configuration or dependency-injection wiring. |
@@ -506,7 +509,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (308)
+### Content-Specific UI Screens & Modals (`src/components/`) (309)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -516,6 +519,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/AdminBuildStamp.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminHeaderButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminInstallerBuildsPage.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/AdminQuickAddPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/AdminWorkflowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/animalEditor/AnimalEditorCageField.tsx` | Content-specific React screen, panel, or modal component. |

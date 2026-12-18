@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # The phone test list: Storage Stress on a real phone
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -120,6 +120,7 @@ Read this before you start:
 | 8. Two tabs | `A` + `B` | yes, the later save keeps your typing and says so | no | `safe` |
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
+| Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -605,6 +606,43 @@ the fix.
 Pass A (browser): ☐   Pass B (installed): ☐
 
 Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
+
+---
+
+### Quick check — Admin Quick Add on Add Rabbit Record
+
+This is a plain check for `ADMIN-QUICK-ADD-1`. It needs a build with the `admin` module on (the
+dev preview or an Admin installer build). On a keeper build the button is absent, which is correct
+and is half of the check.
+
+**What to press**
+
+1. Tap `Herd`, then `Add Rabbit Record` (or edit a rabbit so the same header opens). Look at the top
+   center/right for the button `Admin Quick Add`. On a keeper build, confirm it is not there.
+2. On the Admin-enabled build, tap `Admin Quick Add`. Pick a preset (for example `5`) or type a
+   custom count, then tap `Add 5 quick-add rabbits`.
+3. Close the editor and find the new rabbits in `Herd`. They should have `qadd-` ids and the
+   `admin-quick-add` note/tag, and no sample (`seed-`) or Storage Stress (`stress-`) row should change.
+4. To check photos, open `Settings` → `Admin` → `Installer builds`, tap
+   `Download & cache quick-add pack`, wait for `Cached on this device: 4 photos`, then add again.
+   Turn Airplane mode on and add again: it should still work with the cached photos; with no pack
+   cached it should still add text-only rabbits.
+5. Tap `Clear quick-add rabbits` in the panel. Only the generated `qadd-` rabbits and photos should
+   disappear; sample, stress and your own rabbits should stay.
+
+**What should happen**
+
+- The button is present only while `admin` is on, and a keeper build hides/stubs it completely.
+- Every click gives a different random batch; count presets and custom numbers (1–200) work.
+- Clear removes only `qadd-` rows and reports how many rabbits/photos it removed.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Button present on Admin-enabled build: yes / no   Absent on keeper build: yes / no
+Count added: ..........   `qadd-` ids/tags seen: yes / no   Clear removed only qadd rows: yes / no
+Pack cached count: ..........   Worked offline after download: yes / no   Text-only without pack: yes / no
 
 ---
 

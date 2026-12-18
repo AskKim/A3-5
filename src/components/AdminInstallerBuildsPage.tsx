@@ -21,6 +21,13 @@
 
 import { AlertTriangle, ArrowLeft, FileCode2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { downloadTextFile } from '../utils/webFileActions';
+import {
+  ADMIN_QUICK_ADD_PACK_FILENAME,
+  adminQuickAddPackUrl,
+  fetchAndCacheAdminQuickAddPack,
+  readCachedAdminQuickAddPack,
+} from '../app/adminQuickAddPack';
 import {
   INSTALLER_REPO,
   daysUntil,
@@ -186,6 +193,53 @@ function BuildCard({ build, nowMs }: { build: InstallerBuildReport; nowMs: numbe
 export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuildsPageProps) {
   const [state, setState] = useState<LoadState>({ phase: 'loading' });
   const [reloadToken, setReloadToken] = useState(0);
+  const [packCachedCount, setPackCachedCount] = useState<number | null>(null);
+  const [packBusy, setPackBusy] = useState(false);
+  const [packMessage, setPackMessage] = useState<string | null>(null);
+  const [packError, setPackError] = useState<string | null>(null);
+  const packUrl = adminQuickAddPackUrl(import.meta.env.BASE_URL);
+
+  useEffect(() => {
+    let active = true;
+    void readCachedAdminQuickAddPack()
+      .then((pack) => {
+        if (active) setPackCachedCount(pack ? pack.photos.length : 0);
+      })
+      .catch(() => {
+        if (active) setPackCachedCount(0);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handlePackDownload = async () => {
+    setPackBusy(true);
+    setPackError(null);
+    setPackMessage(null);
+    try {
+      const result = await fetchAndCacheAdminQuickAddPack({ url: packUrl });
+      if (!result) {
+        setPackError(
+          'Could not download the quick-add pack. Check the connection or try again; Admin Quick Add still works with text only.'
+        );
+        return;
+      }
+      setPackCachedCount(result.photos.length);
+      await downloadTextFile(ADMIN_QUICK_ADD_PACK_FILENAME, result.text, 'application/json');
+      setPackMessage(
+        `Saved ${ADMIN_QUICK_ADD_PACK_FILENAME} (${result.photos.length} photos) and cached it on this device for offline quick add.`
+      );
+    } catch (err) {
+      setPackError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Could not save the quick-add pack to this device.'
+      );
+    } finally {
+      setPackBusy(false);
+    }
+  };
 
   useEffect(() => {
     const controller = new AbortController();
@@ -238,7 +292,8 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
             The newest successful Android APK and Windows installer builds on{' '}
             <code className="font-mono">main</code> in{' '}
             <span className="font-mono">{INSTALLER_REPO}</span>, with links to GitHub. Read-only:
-            this page sends no token and stores nothing.
+            this page sends no token and never changes a record. The quick-add pack download below is
+            cached on this device.
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
@@ -246,6 +301,49 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <span>Back to Admin</span>
         </button>
       </header>
+
+      <div className={`${CARD_CLASS} space-y-2`} aria-labelledby="quick-add-pack-title">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 space-y-1">
+            <h2
+              id="quick-add-pack-title"
+              className="font-display text-base font-bold text-[var(--workspace-ink)]"
+            >
+              Quick-add photo pack
+            </h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
+              A small pool of rabbit photos for Admin Quick Add. Download it once here; it is cached
+              on this device so Admin Quick Add uses photos offline. Without it, quick add still
+              works with text only.
+            </p>
+          </div>
+          <a
+            href={packUrl}
+            download={ADMIN_QUICK_ADD_PACK_FILENAME}
+            aria-disabled={packBusy}
+            onClick={(event) => {
+              event.preventDefault();
+              if (!packBusy) void handlePackDownload();
+            }}
+            className={`${LINK_CLASS} ${packBusy ? 'opacity-55 pointer-events-none' : ''}`}
+          >
+            {packBusy ? 'Downloading…' : 'Download & cache quick-add pack'}
+          </a>
+        </div>
+        <p role="status" className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+          {packCachedCount === null
+            ? 'Checking this device for a cached quick-add pack…'
+            : packCachedCount > 0
+              ? `Cached on this device: ${packCachedCount} photo${packCachedCount === 1 ? '' : 's'}.`
+              : 'Not cached on this device yet.'}
+          {packMessage ? ` ${packMessage}` : ''}
+        </p>
+        {packError ? (
+          <p role="alert" className="text-xs leading-relaxed text-[var(--workspace-danger)]">
+            {packError}
+          </p>
+        ) : null}
+      </div>
 
       {state.phase === 'loading' ? (
         <p role="status" className={`${CARD_CLASS} text-xs text-[var(--workspace-muted)]`}>
