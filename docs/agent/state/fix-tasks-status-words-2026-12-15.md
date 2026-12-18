@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — the Tasks screen names each chore's state in words beside the colour
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-17
 
 ## PART 1 — FOR HUMANS
 
@@ -11,11 +11,11 @@ Finding 3 of the 2026-12-15 Tasks and reminders walk is fixed: on the Tasks scre
 line-through are now a second signal, never the only one.
 
 - **What was wrong.** An overdue date was only red, today's date only sage, and a done row only
-  struck through. The words `Overdue`, `Today` and `Completed` appeared on the hub or Home agenda
-  instead. A keeper who cannot tell red from green could not tell those chores apart, and the tick
+  struck through. The hub showed `Overdue: …` or `Due …` and `Done`; Home agenda showed `(Overdue)`
+  or `(Today)`. A keeper who cannot tell red from green could not tell those chores apart, and the tick
   button read `Reopen Groom Briar` without saying `Completed`.
-- **What changed.** Every chore row on `/tasks/` now says its state in words, using the hub's
-  words:
+- **What changed.** Every chore row on `/tasks/` now says its state in words. It follows the hub's
+  `Overdue: ` and `Due ` strings and Home agenda's Today wording, and uses a `Completed` badge where the hub says `Done`:
   - overdue: `Overdue: Dec 10, 2026` (red stays as the second signal)
   - due today: `Today: Dec 15, 2026` (sage stays as the second signal)
   - done: a visible `Completed` badge beside the date (line-through stays as the second signal)
@@ -58,7 +58,7 @@ test are in commit `47fb0cd99`. The job arrived as a direct `AR:` brief, so ther
   `Overdue`, `Today` or empty. Each row's tick button gets
   `aria-label={`${task.completed ? 'Reopen' : 'Complete'} ${task.title}${statusWord ? ` (${statusWord})` : ''}`}`.
   A completed row renders a visible `Completed` badge beside the date, keeping the existing
-  `line-through` title and muted date tone. `todayDateIso()` is read once per render.
+  `line-through` title and muted date tone. The status day `todayIso` is read once per render; `todayDateIso()` is also called for the new-chore default and the `setTaskDueIso` reset on save.
 - `src/components/__tests__/tasksScreen.render.test.tsx` — new test `names overdue, today,
   completed and no-date rows in words beside the colour`: renders one overdue row, one due today,
   one completed and one with no date, switches to `All`, asserts the four visible word strings and
@@ -69,18 +69,18 @@ test are in commit `47fb0cd99`. The job arrived as a direct `AR:` brief, so ther
 - `docs/agent/findings/KEEPER_WALK_TASKS_AND_REMINDERS_2026-12-15.md` — finding 3 marked fixed.
 - `docs/README.md` — row for this state page.
 
-**Proof.**
+**Proof.** Re-measured on fresh `origin/main` `40f787007` on 2026-12-17; the failing-first and green counts are from the 2026-12-15 fix commit.
 
 - Failing first: `npx vitest run src/components/__tests__/tasksScreen.render.test.tsx` — 1 failed,
   6 passed.
 - Focused suites: `tasksScreen.render.test.tsx`, `speciesDashboardHub.render.test.tsx`,
-  `homeSpeciesScreenFlows.render.test.tsx` — 3 files, 48 tests passed.
+  `homeSpeciesScreenFlows.render.test.tsx` — 3 files, 75 tests passed.
 - `npx tsc --noEmit` — exit 0.
-- `npm run build` — exit 0; keeper build precache 128 entries / 4408.46 KiB.
-- `npm run verify:chunks` — PASS: 108 chunks, 620 static edges, 0 distinct cycles, largest code
-  chunk 372 KiB (`index-BikwPVaz.js`), precache 128 entries / 4411 KiB, boot 25 chunks / 1203 KiB.
+- `npm run build` — exit 0; keeper build precache 129 entries / 4568.39 KiB.
+- `npm run verify:chunks` — PASS: 108 chunks, 630 static edges, 0 distinct cycles, largest code
+  chunk 371 KiB (`index-DJPN95ME.js`), precache 129 entries / 4571 KiB, boot 25 chunks / 1213 KiB.
 - `npm run verify:gates` — PASS.
-- `npm run audit:docs -- --check` — 2833 files scanned, 68 READMEs, 0 findings.
+- `npm run audit:docs -- --check` — 4821 files scanned, 72 READMEs, 0 findings.
 
 **Browser look.** Built preview served from `dist/` on port 3006 at the chat preview hostname, in
 the chat browser tab at 390 × 844 and 1280 × 900. A fresh workspace `Tasks Words` with Rabbit and
