@@ -956,6 +956,23 @@ step is written as a keeper step at all.
   browser made a workspace. The list records the answer and promises nothing: the browser and the
   installed app can keep separate storage, and a wrapper routes storage differently again.
 
+### Plain Windows portable build — print a pedigree
+
+This check uses the normal Windows portable app, not the Admin test build below. It covers the
+part of printing the automated checks cannot run: the real Windows print dialog and the real print
+window.
+
+1. Open the app and open a workspace that has at least one pedigree.
+2. Open **Preview** and press **Print**. In the Windows print dialog, pick a printer or
+   **Microsoft Print to PDF** (if you save a PDF, open it and check the pedigree is there), then
+   close the dialog.
+3. Look at the main app window straight after the print window closes: the page must look normal
+   again (no blank page, no extra style and no second scrollbar).
+4. Open **Preview** again and press **Print** once more: the print window must open again and show
+   the pedigree.
+
+Write down what happened, or **Passed** if all four steps worked.
+
 ### Windows Admin test build (test-only)
 
 This is a separate debug copy of the Windows portable app where Admin is always on. It is for
