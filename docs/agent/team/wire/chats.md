@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
+
+- Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-speciesmigration-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog speciesMigration
 ### 2026-12-18 11:34 CST — chats (chat: c637ec5)
 
 - Did: MEMO-ALL-SPECIES-1 follow-up: trimmed boot/entry size to pass both bundle budgets (keeper (base `/`) boot 1213 KiB, dev preview (base `/A3-5/`) entry 372 KiB) by moving the shared-memo save into the lazy memo screen through the existing updateSettings action; store contract is now 209 keys (memoScope and openAllSpeciesMemo only) and focused tests are 6 files / 76 tests.
