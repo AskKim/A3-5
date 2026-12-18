@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:03 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement second pass, batch 3 (last 13 CHECK files) on fresh origin/main 5fac10d06: verdicts KEEP 10, CARRIED 1, RETIRE 2. KEEP: OFFLINE_INVENTORY_2026-12-16, ONE_THING_TWO_NAMES_2026-12-16, SCREEN_READER_FLOW_2026-12-16, SLOW_SAVE_LOADED_STORE_2026-12-16, STANDING_CHECK_COSTS_2026-12-16, TWO_TABS, EVERY_SCREEN_390_1280_2026-12-17, ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17, ZOOM_REFLOW_200_400_2026-12-17. CARRIED: CALENDAR_BRED_DUE_2026-12-17. RETIRE: AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17, DATABASE_MIGRATION_KILL_2026-12-17.
+- Ref: State page docs/agent/state/findings-second-pass-3-2026-12-18.md carries the verdict table, carriers with line refs and one-line row wording for each KEEP item; README rows added; no findings file edited, no source change, no deletion; four checks run before landing through a queue branch and the Merge Train.
+- Do not repeat: Nothing waits on the batch; Kim or the owner picks which KEEP items get a plan row or owner-register row; batch 2 landed while this job ran and was not touched.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
