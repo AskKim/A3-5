@@ -239,10 +239,11 @@ honest caller can take.
 | `src/domain/importers/registry.ts` | 39, the "No import format ships" throw | It needs `PLATFORM_IMPORTERS` empty at module load, which only a hidden build produces. |
 | `src/domain/importers/pedigreeImportEngine.ts` | 111, `parseShowLine`'s `if (!name) return null` | Every separator form (`' | BOB'`, `'— BOB'`, `'12'`, `'3 legs'`) leaves a non-empty name. |
 | `src/domain/carrierGenetics.ts` | 193-197, `getClearedProofLongLabel` | The helper has no caller anywhere in `src/`. |
-| `src/domain/backupArchive.ts` | 210-211, the photo-name collision loop | The duplicate prefix is per animal, so two photos of one animal never share a path. |
-| `src/domain/backupArchive.ts` | 487, 982, the blank-species-name guard | Every species name comes from a profile or an animal record, which is always non-empty. |
-| `src/domain/backupArchive.ts` | 659-661, the empty-generator arm | `generateWorkspaceBackupJsonChunks` always yields at least the closing `}`. |
-| `src/domain/backupArchive.ts` | 1141, 1217, the 150 MB refusals | They need a fixture larger than 150 MB, which is not a reasonable test cost. |
+| `src/domain/backupArchive.ts` | 149, the `(raw || '')` fallback arm | Every `sanitizePathSegment` caller passes a non-empty raw string: the species folder falls back to `Livestock`, the animal folder ends in `animal-<id>` or the animal id prefix, binder names are filtered non-blank, and the original filename base is prefixed only when non-empty. |
+| `src/domain/backupArchive.ts` | 470-471, 906-907, the blank-species-name guard and its branch arms | Every species name comes from a profile or an animal record, which is always non-empty. |
+| `src/domain/backupArchive.ts` | 642-645, the empty-generator arm | `generateWorkspaceBackupJsonChunks` always yields at least the closing `}`. |
+| `src/domain/backupArchive.ts` | 762, 765, 771-772, 781-782, the streaming ZIP error arms | fflate's `Zip` callback always passes an `Error` (762), always emits a non-empty header or EOCD chunk (765), and the only public way to set `streamError` is a rejected `zip.add`, after which every writer pushes to the entry and fflate throws the missing-ondata error before `flushChunks` runs (771-772, 781-782). |
+| `src/domain/backupArchive.ts` | 1066-1067, 1142-1143, the 150 MB refusals | They need a fixture larger than 150 MB, which is not a reasonable test cost. |
 | `src/engine/codecs/archiveAndCsvUtils.ts` | 131, 228-229, the empty-bytes arms | `validateUploadFileSize` refuses an empty upload before the decoder or `looksMostlyText` sees it. |
 | `src/engine/codecs/archiveAndCsvUtils.ts` | 153-159, 170-177, the UTF-16BE manual swap fallback | Node's `TextDecoder` always supports `utf-16be`, so the `catch` never runs here. |
 | `src/engine/codecs/archiveAndCsvUtils.ts` | 190, the missing-`windows-1252` fallback | The runtime always has that decoder. |

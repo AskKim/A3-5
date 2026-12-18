@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:55 CST — chats (chat: backlog backupArchive)
+
+- Did: Covered the remaining reachable arms of src/domain/backupArchive.ts with new src/domain/__tests__/backupArchiveArms.test.ts (16 tests, module never mocked): unknown/blank MIME extensions, folder fallbacks and collisions, photo ordering, legacy snapshots without animalPhotos, skipped photos in complete READMEs, surrogate-safe CSV slicing, oversized manifest chunking, zip entry-name refusal, blank fileName parsing, manifest row fallbacks, oversized photo skip, JSON entry search and merge metadata/updatedAt/tie-break fallbacks. Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupArchive.ts --coverage.reporter=text --coverage.reporter=json --coverage.reporter=json-summary --coverage.reportOnFailure=true: statements 95.38 (413/433) to 97.92 (424/433), branches 82.75 (288/348) to 96.55 (336/348), functions 100.00 (43/43) both ways, lines 96.00 (385/401) to 98.25 (394/401). Recorded unreachable arms in docs/agent/rules/COVERAGE.md: 149, 470-471, 642-645, 762/765/771-772/781-782, 906-907, 1066-1067 and 1142-1143; removed the now-covered collision-loop row.
+- Ref: Coverage backlog item src/domain/backupArchive.ts; no source change, no sweep workorder row or claim changed.
+- Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
+- Chat: backlog backupArchive
+
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
