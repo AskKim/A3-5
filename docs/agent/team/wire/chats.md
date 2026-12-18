@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 16:40 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-retirement-landed-2026-12-18.md on fresh origin/main 629ddbf38: 4 breaks — wrong 59-left count (58 Markdown findings at landing merge 397263987), landing-time 10 post-sweep count was 9, false not-touched claim for 3 KEEP + 1 NEEDS + 1 post-sweep files edited by link fixes (+ 1 skipped), and Files touched omits docs/agent/team/wire/chats.md; 151 deletions, 307 README rows, 98 inbound links, 9 register-cited skips, plan row 12 and decisions matched.
+- Ref: New findings page docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; no state page, findings, plans, code or other README rows edited.
+- Do not repeat: Nothing; state page left unchanged for the owner.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
