@@ -79,7 +79,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByText('manual-vault.zip')).toBeTruthy();
     expect(screen.getByText('293 animals · 1 photo')).toBeTruthy();
     expect(screen.getByText('Rolling backup')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open backup file' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Finish and open Import' })).toBeTruthy();
   });
 
   it('says plainly when this browser has no backup to list', async () => {
@@ -91,7 +91,7 @@ describe('WelcomeBackPanel', () => {
 
     expect(await screen.findByText('This browser has no backup to list.')).toBeTruthy();
     expect(screen.queryByText('This browser still holds these backups.')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Open backup file' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Finish and open Import' })).toBeTruthy();
   });
 
   it('opens the backup-file loader from the file answer', () => {
@@ -99,7 +99,7 @@ describe('WelcomeBackPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'I have a backup file' }));
     expect(screen.getByRole('heading', { name: 'Load a backup file' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open backup file' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish and open Import' }));
 
     expect(onOpenBackupLoader).toHaveBeenCalledTimes(1);
   });
@@ -111,10 +111,10 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Move to a new phone' })).toBeTruthy();
     expect(
       screen.getByText(
-        'A new phone can bring your records across with a backup file. Save the file on the new phone, then open it here.'
+        'A new phone can bring your records across with a backup file. Save it on the new phone, then open it in Import / Export.'
       )
     ).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Open backup file' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Finish and open Import' }));
 
     expect(onOpenBackupLoader).toHaveBeenCalledTimes(1);
   });
@@ -139,5 +139,26 @@ describe('WelcomeBackPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'I moved to a new phone' }));
     fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
     expect(onBackToSetup).toHaveBeenCalledTimes(4);
+  });
+  it('says the file answer finishes setup and opens Import / Export, not a file picker', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'I have a backup file' }));
+    expect(screen.getByRole('heading', { name: 'Load a backup file' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Finish and open Import' })
+    ).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Open backup file' })).toBeNull();
+  });
+
+  it('says the accident view opens the backup file in Import / Export', async () => {
+    renderPanel({ backups: [] });
+    fireEvent.click(
+      screen.getByRole('button', { name: 'I cleared or reset my data by accident' })
+    );
+    expect(
+      await screen.findByText(
+        'If you saved a backup file outside this browser, open it in Import / Export.'
+      )
+    ).toBeTruthy();
   });
 });

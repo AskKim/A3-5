@@ -409,7 +409,7 @@ export function HomeSpeciesScreen({
         snapshot.speciesProfiles.length > 0 &&
         isAppRouteEnabled('herd') && (
         <section className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3">
-          <h2 className="font-display text-lg font-semibold">Register your first animal</h2>
+          <h2 className="font-display text-lg font-semibold">Start your herd</h2>
           <button
             type="button"
             onClick={() => {

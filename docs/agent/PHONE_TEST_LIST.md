@@ -111,6 +111,7 @@ Read this before you start:
 | --- | --- | --- | --- | --- |
 | 1A. First open in the browser | `A` only | no | no | `safe` |
 | 1B. Add to Home screen, open from the icon | `B` only | no | no | `safe` |
+| First run. Setup from a clean workspace, start to next step | `A` only | **yes, it creates the workspace** | no | `safe` |
 | 2. Find the edge | `A` + `B` | yes, writes a lot and may crash the app | no | `safe` |
 | 3. The four sizes | `A` + `B` | yes | no | `safe` |
 | 4. Reload and time it | `A` + `B` | no | **yes**, for the stopwatch | `safe` |
@@ -145,11 +146,11 @@ Do this with nothing added to the home screen. This is state A.
 
 **What should happen**
 
-- Three short setup screens, in this order: `Name your workspace`, `Choose your species`, `Choose how
-  to start`.
-- Type any name, tap `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
+- Three short setup screens, in this order: `Getting Started · Step 1 of 3` with a `Name` field,
+  `Choose your species`, `Choose how to start`.
+- Type any name, keep `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
 - You land on your workspace. A bar at the bottom shows `All Species`, `Dashboard`, `Herd`,
-  `Breeding`, `Pedigree`.
+  `Breeding`, `Pedigree`, and `Settings` is at the top.
 - The address bar is still at the top, because this is a tab and not an installed app. That is
   correct for this step.
 
@@ -164,6 +165,59 @@ Do this with nothing added to the home screen. This is state A.
 Seconds to the first screen: ..............  Bottom bar present: yes / no
 
 Address bar still showing: yes / no
+
+---
+
+### First run — the new-user setup walk
+
+A plain walk of setup from a clean workspace. If the app already opens on Home, clear the app's
+site data in the browser settings first (or use a private window), then open the link again.
+
+**What to press**
+
+1. On step 1, check the screen says `GETTING STARTED · STEP 1 OF 3` and `Welcome to The Free
+   Pedigree Project`. Type any name in `Name`. Notice there is no `Settings` button and no bottom
+   bar (`All Species`, `Dashboard`, `Herd`, `Breeding`, `Pedigree`) on this screen or on steps 2
+   and 3.
+2. Tap `Continue`. Step 2 says `Choose your species` and its top-right button says `Keep Rabbit`.
+   The step bar says `2. Species`. Tap `Continue`.
+3. Step 3 says `Choose how to start`, the step bar says `3. Start`, and the top-right button says
+   `Finish with sample herd`. Check `Finish setup` is visible without scrolling. Tap `Finish
+   setup`.
+4. You land on Home: `Workspace ready — sample herds loaded for Rabbit.` The bottom bar and
+   `Settings` are back. Tap `Open Rabbit herd`; the herd screen opens.
+5. Now do the empty path: clear site data again, reload, type any name, tap `Continue`, tap
+   `Keep Rabbit`, pick `Add your first animal`, then tap `Finish setup`. Home shows the heading
+   `Start your herd` and one `Register your first animal` button. Tap that button; it opens the
+   Herd screen with the Add Rabbit dialog.
+6. Now check the welcome-back panel: clear site data again, reload, tap `Been here before?`, then
+   `I have a backup file`. The panel says `Load a backup file` and the button says `Finish and open
+   Import`. Do not press it unless you want to leave setup: it finishes setup and opens the Import
+   / Export hub, not a file picker. Tap `I'm new — set me up` to stay in setup.
+7. Clear site data once more and reload: step 1 setup comes back.
+
+**What should happen**
+
+- No welcome title, intro, clear-data notice or `Been here before?` shows on steps 2 and 3.
+- `Finish setup` is on the first screen of step 3 at phone size.
+- No bottom bar and no `Settings` button while setup is on screen; both come back on Home.
+- Both finish paths land somewhere useful with one clear next step.
+
+**If it does not, write down**
+
+- Which step, the exact words on the button you tapped, and what the next screen said.
+- If the bottom bar or `Settings` showed during setup, or did not come back on Home.
+- If `Finish setup` was off the screen and you had to scroll to find it.
+
+**What to write down**
+
+Step 3 `Finish setup` visible without scrolling: yes / no  Nav and `Settings` hidden during setup: yes / no
+
+Empty Home heading and button: ..............................
+
+Backup file button words: ..............................
+
+Setup came back after clear and reload: yes / no
 
 ---
 
