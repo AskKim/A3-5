@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:39 CST — chats (chat: freebuff/9dc4968eab4e523e3ec8c86c)
+
+- Did: Covered the reachable arms of src/domain/breedingCalendar.ts with new src/domain/__tests__/breedingCalendarArms.test.ts (5 tests, module not mocked, no source change). Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/breedingCalendar.ts (249 files, 2,376 tests): statements 91.83 (281/306) to 100.00 (306/306), branches 79.00 (207/262) to 98.85 (259/262), functions 95.45 (21/22) to 100.00 (22/22), lines 96.65 (260/269) to 100.00 (269/269). Recorded three unreachable branch arms in docs/agent/rules/COVERAGE.md: line 178 false arm and the two line 516 fallback arms.
+- Ref: Coverage-backlog item src/domain/breedingCalendar.ts; sweep workorder rows and claims left alone; no production change.
+- Do not repeat: Nothing; shared docs merged against newest origin/main and landing through the Merge Train.
+- Chat: freebuff/9dc4968eab4e523e3ec8c86c
+
 ### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
 
 - Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.

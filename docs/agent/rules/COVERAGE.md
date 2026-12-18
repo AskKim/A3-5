@@ -416,6 +416,21 @@ the rufus select, both carrier comboboxes, and a test-bred clearance with no sto
 | `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
 | `src/components/LostAndFoundPage.tsx` | 143, right arm of `node.textContent ?? ''` | `querySelectorAll('script')` returns Element nodes, and `Node.textContent` on an element is always a string (`null` only for a Document or DocumentType), so the empty-string fallback cannot fire (M4 C2, 2026-12-18). |
 
+##### Residual arms in backlog `src/domain/breedingCalendar.ts` (2026-12-18)
+
+Found while closing the coverage-backlog file `src/domain/breedingCalendar.ts` with
+`src/domain/__tests__/breedingCalendarArms.test.ts` (5 tests, module not mocked, no source change).
+Measured with `npx vitest run src/domain/__tests__ --coverage
+--coverage.include=src/domain/breedingCalendar.ts` (249 files, 2,376 tests): statements 91.83
+(281/306) to 100.00 (306/306), branches 79.00 (207/262) to 98.85 (259/262), functions 95.45 (21/22)
+to 100.00 (22/22), lines 96.65 (260/269) to 100.00 (269/269). Three branch arms stay dark and are
+unreachable by design:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/breedingCalendar.ts` | 178, false arm of `else if (ev.kind === 'breeding_wean')` in `summarizeCalendarMonth` | `BreedingCalendarEventKind` is the closed union of seven kinds; the six earlier arms handle the other six, so a cell event that reaches this check is always `breeding_wean`. Only an untyped value outside the union could fall through. |
+| `src/domain/breedingCalendar.ts` | 516, right arms `2026` and `1` of `Number(yStr) || 2026` and `Number(mStr) || 1` in `parseMonthKey` | `todayDateIso()` formats a host `Date` into numeric year, month and day, so both numbers are always truthy on any real clock. Only an Invalid Date (or a host year of 0) would fire the fallbacks. |
+
 ##### Residual arms in row M5 E2 (2026-12-18)
 
 Found by row M5 E2 of `workorder-coverage-repo-sweep-3` (`browserStorageAdaptersArms.test.ts`). The
