@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:49 CST — bo
+
+- Did: F25 of workorder-test-signals-and-fixtures on branch freebuff/cf1e8f13bf03a4db7a74e98a from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and owns no backlog row, so the save is the ideasBacklog.save(draftText) port call in IdeaCaptureComposer (SuggestionsBacklogScreen.tsx:137) and the clear is ideasBacklog.clear() (:442); the two composer save tests, the save-failure test and the clear test in suggestionsBacklogWorkflows.render.test.tsx now wait on each port's recorded call and settled promise (waitForWrite, resolved or rejected) before reading the notice, saved idea, kept composer and empty list, keeping every screen assertion (test commit d304dadc8); removing the save and clear port calls failed all four at that wait with assertion errors (expected 0 to be greater than 0), not timeouts, restored passed 12 of 12 in 871 ms with the default 1 s timeout and none raised
+- Ref: Row F25 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f25-suggestions-backlog-write-port-signal-2026-12-18.md with README rows; claim ccf1e8f released; branch freebuff/cf1e8f13bf03a4db7a74e98a pushed, not queued while main is CI-red
+- Do not repeat: Main waits on CI to turn green before the Merge Train can take the branch; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
