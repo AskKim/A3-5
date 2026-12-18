@@ -67,6 +67,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md; source page not edited; 14 rows, test files, generated docs, coverage-floor claim and overall readings match; wire follow-up lands through the Merge Train.
 - Do not repeat: Do not re-run this fresh-eyes read on 028d87e66; source page not edited and the 4 breaks remain open for a follow-up edit; no code, source page, prompt, scorecard, deploy file, budget, gate or ceiling changed.
 - Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 10:41 CST — chats (chat: freebuff/backlog-backupStatus)
+
+- Did: Swept the coverage backlog file src/domain/backupStatus.ts by extending src/domain/__tests__/backupStatus.test.ts from 10 to 17 tests (tests only, no source change, module never mocked): statements 85.15 (195/229) to 100.00 (229/229), branches 73.55 (203/276) to 100.00 (276/276), functions 81.25 (39/48) to 100.00 (48/48), lines 90.00 (171/190) to 100.00 (190/190); no dark arms remain.
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-backupstatus-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupStatus.ts; branch freebuff/backlog-backupStatus lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim, COVERAGE row or other row touched.
+- Chat: freebuff/backlog-backupStatus
 
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 

@@ -6,10 +6,59 @@ import {
   formatRelativeBackupAge,
   getLatestSnapshotTimestamp,
   hasNonTestingWorkspaceData,
+  hasWorkspaceDataToProtect,
   LastBackupMeta,
   recordIsNewerThanExport,
 } from '../backupStatus';
+import type { WorkspaceSnapshot } from '../models';
 import { makeAnimal, makeEmptySnapshot, makeSettings } from './testFixtures';
+
+const COLLECTION_FIELDS: Array<keyof WorkspaceSnapshot> = [
+  'animals',
+  'animalPhotos',
+  'speciesProfiles',
+  'cages',
+  'breedings',
+  'tasks',
+  'careLogs',
+  'shows',
+  'feedBatches',
+  'feedAllocations',
+  'ledgerEntries',
+  'processingLogs',
+  'youthProjectBooks',
+  'clientContacts',
+  'waitlistEntries',
+  'animalReservations',
+  'woolHarvests',
+  'mileageLogs',
+  'journalEntries',
+  'judgeClubs',
+  'judgeAssignments',
+  'judgeExpenses',
+];
+
+const OPTIONAL_RECORD_FIELDS: Array<keyof WorkspaceSnapshot> = [
+  'ledgerEntries',
+  'processingLogs',
+  'youthProjectBooks',
+  'clientContacts',
+  'waitlistEntries',
+  'animalReservations',
+  'woolHarvests',
+  'mileageLogs',
+  'journalEntries',
+  'judgeClubs',
+  'judgeAssignments',
+  'judgeExpenses',
+];
+
+/** An older snapshot file can omit a collection the current type requires. */
+function withoutField(snapshot: WorkspaceSnapshot, field: keyof WorkspaceSnapshot): WorkspaceSnapshot {
+  const copy: Record<string, unknown> = { ...snapshot };
+  delete copy[field];
+  return copy as unknown as WorkspaceSnapshot;
+}
 
 describe('backupStatus — freshness evaluation, sample gating & readable timestamps', () => {
   it('distinguishes sample-only testing herds from non-testing breeder data', () => {
@@ -381,5 +430,212 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(formatRelativeBackupAge('2026-06-15T09:00:00.000Z', baseMs)).toBe('3h ago');
     expect(formatRelativeBackupAge('2026-06-10T12:00:00.000Z', baseMs)).toBe('5d ago');
     expect(formatLocalDateTimeReadable(null)).toBe('Not recorded');
+  });
+
+  it('returns the raw or empty label for missing and unreadable timestamps', () => {
+    const baseMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    expect(formatLocalDateTimeReadable('not-a-date')).toBe('not-a-date');
+    expect(formatRelativeBackupAge(null, baseMs)).toBe('');
+    expect(formatRelativeBackupAge('not-a-date', baseMs)).toBe('');
+  });
+
+  it('treats each optional collection row as real data and tolerates missing lists', () => {
+    for (const field of OPTIONAL_RECORD_FIELDS) {
+      const snapshot = {
+        ...makeEmptySnapshot(),
+        [field]: [{ id: 'real-record-1', updatedAt: '2026-06-01T00:00:00.000Z' }],
+      } as unknown as WorkspaceSnapshot;
+      expect(hasNonTestingWorkspaceData(snapshot)).toBe(true);
+    }
+
+    for (const field of COLLECTION_FIELDS) {
+      const missing = withoutField(makeEmptySnapshot(), field);
+      expect(hasNonTestingWorkspaceData(missing)).toBe(false);
+      expect(getLatestSnapshotTimestamp(missing)).toBe('2026-01-15T12:00:00.000Z');
+      expect(computeBackupContentFingerprint(missing)).toMatch(/^[0-9a-f]{16}$/);
+    }
+
+    const noAnimals = withoutField(makeEmptySnapshot(), 'animals');
+    expect(hasWorkspaceDataToProtect(noAnimals)).toBe(false);
+    expect(hasWorkspaceDataToProtect(withoutField(makeEmptySnapshot(), 'settings'))).toBe(false);
+    expect(computeBackupContentFingerprint(withoutField(makeEmptySnapshot(), 'settings'))).toMatch(
+      /^[0-9a-f]{16}$/
+    );
+  });
+
+  it('uses an empty latest timestamp when the workspace settings carry none', () => {
+    const snap = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: '' }),
+      speciesProfiles: [],
+      animals: [],
+    });
+    expect(getLatestSnapshotTimestamp(snap)).toBe('');
+  });
+
+  it('ignores settings bookkeeping and hashes string image payloads only', () => {
+    const photo = (id: string, dataUrl: unknown, thumbnailDataUrl: unknown = 'thumb') =>
+      ({
+        id,
+        dataUrl,
+        thumbnailDataUrl,
+        updatedAt: '2026-06-01T00:00:00.000Z',
+      }) as unknown as WorkspaceSnapshot['animalPhotos'][number];
+
+    const withMeta = makeEmptySnapshot({
+      settings: makeSettings({
+        lastRestoreMeta: { restoredAtIso: '2026-06-01T00:00:00.000Z' },
+        backupReminderSnoozedUntilMs: 1_000,
+      }),
+      animalPhotos: [photo('photo-1', 'data:image/png;base64,AAA')],
+    });
+    const otherMeta = makeEmptySnapshot({
+      settings: makeSettings({
+        lastRestoreMeta: { restoredAtIso: '2026-06-02T00:00:00.000Z' },
+        backupReminderSnoozedUntilMs: 2_000,
+      }),
+      animalPhotos: [photo('photo-1', 'data:image/png;base64,AAA')],
+    });
+    const first = computeBackupContentFingerprint(withMeta);
+    expect(computeBackupContentFingerprint(withMeta)).toBe(first);
+    expect(computeBackupContentFingerprint(otherMeta)).toBe(first);
+
+    const nonString = makeEmptySnapshot({
+      animalPhotos: [photo('photo-2', 123, null)],
+    });
+    expect(computeBackupContentFingerprint(nonString)).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it('clears the photo payload cache after more than 4,000 distinct images', () => {
+    const many = makeEmptySnapshot({
+      animalPhotos: Array.from({ length: 4_002 }, (_, index) => ({
+        id: `photo-${index}`,
+        dataUrl: `data:image/png;base64,${index}`,
+        thumbnailDataUrl: '',
+        updatedAt: '2026-06-01T00:00:00.000Z',
+      })) as unknown as WorkspaceSnapshot['animalPhotos'],
+    });
+    expect(computeBackupContentFingerprint(many)).toMatch(/^[0-9a-f]{16}$/);
+  });
+
+  it('sorts rows without ids by their blank id', () => {
+    const rows = [{ name: 'A' }, { name: 'B' }] as unknown as WorkspaceSnapshot['animals'];
+    const snap = makeEmptySnapshot({ animals: rows });
+    const first = computeBackupContentFingerprint(snap);
+    expect(first).toMatch(/^[0-9a-f]{16}$/);
+    expect(computeBackupContentFingerprint(snap)).toBe(first);
+  });
+
+  it('reports overdue restores and backups with singular and plural day counts', () => {
+    const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
+    const dayMs = 24 * 60 * 60 * 1000;
+    const iso = (offsetMs: number) => new Date(nowMs + offsetMs).toISOString();
+    const oldRecord = makeEmptySnapshot({
+      settings: makeSettings({ updatedAt: iso(-10 * dayMs) }),
+      animals: [makeAnimal('real-1', { updatedAt: iso(-10 * dayMs) })],
+    });
+    const editedAfterRestore = (restoreOffsetMs: number) =>
+      makeEmptySnapshot({
+        settings: makeSettings({
+          updatedAt: iso(restoreOffsetMs + 120_000),
+          lastRestoreMeta: {
+            restoredAtIso: iso(restoreOffsetMs),
+            fileName: 'backup.zip',
+          },
+        }),
+        animals: [makeAnimal('real-1', { updatedAt: iso(restoreOffsetMs + 120_000) })],
+      });
+    const editedAfterExport = (exportOffsetMs: number) =>
+      makeEmptySnapshot({
+        settings: makeSettings({ updatedAt: iso(exportOffsetMs + 120_000) }),
+        animals: [makeAnimal('real-1', { updatedAt: iso(exportOffsetMs + 120_000) })],
+      });
+
+    const restoredOneDay = evaluateBackupStatus(
+      editedAfterRestore(-1 * dayMs),
+      null,
+      nowMs,
+      0,
+      1
+    );
+    expect(restoredOneDay.level).toBe('overdue');
+    expect(restoredOneDay.headline).toBe('Backup is 1 day old with new edits');
+    expect(restoredOneDay.detail).toContain('restored 1 day ago');
+
+    const restoredTwoDays = evaluateBackupStatus(
+      editedAfterRestore(-2 * dayMs),
+      null,
+      nowMs,
+      0,
+      1
+    );
+    expect(restoredTwoDays.headline).toBe('Backup is 2 days old with new edits');
+    expect(restoredTwoDays.detail).toContain('restored 2 days ago');
+
+    const oldRestoreOneDay = evaluateBackupStatus(
+      makeEmptySnapshot({
+        settings: makeSettings({
+          lastRestoreMeta: { restoredAtIso: iso(-1 * dayMs), fileName: 'backup.zip' },
+        }),
+        animals: [makeAnimal('real-1', { updatedAt: iso(-10 * dayMs) })],
+      }),
+      null,
+      nowMs,
+      0,
+      1
+    );
+    expect(oldRestoreOneDay.level).toBe('overdue');
+    expect(oldRestoreOneDay.headline).toBe('Restored backup is 1 day old');
+
+    const oldRestoreTwoDays = evaluateBackupStatus(
+      makeEmptySnapshot({
+        settings: makeSettings({
+          lastRestoreMeta: { restoredAtIso: iso(-2 * dayMs), fileName: 'backup.zip' },
+        }),
+        animals: [makeAnimal('real-1', { updatedAt: iso(-10 * dayMs) })],
+      }),
+      null,
+      nowMs,
+      0,
+      1
+    );
+    expect(oldRestoreTwoDays.headline).toBe('Restored backup is 2 days old');
+
+    const exportedOneDay = evaluateBackupStatus(
+      editedAfterExport(-1 * dayMs),
+      { exportedAtIso: iso(-1 * dayMs), format: 'zip' },
+      nowMs,
+      0,
+      1
+    );
+    expect(exportedOneDay.level).toBe('overdue');
+    expect(exportedOneDay.headline).toBe('Backup is 1 day old with new edits');
+
+    const exportedTwoDays = evaluateBackupStatus(
+      editedAfterExport(-2 * dayMs),
+      { exportedAtIso: iso(-2 * dayMs), format: 'zip' },
+      nowMs,
+      0,
+      1
+    );
+    expect(exportedTwoDays.headline).toBe('Backup is 2 days old with new edits');
+
+    const unchangedBackupOneDay = evaluateBackupStatus(
+      oldRecord,
+      { exportedAtIso: iso(-1 * dayMs), format: 'zip' },
+      nowMs,
+      0,
+      1
+    );
+    expect(unchangedBackupOneDay.level).toBe('overdue');
+    expect(unchangedBackupOneDay.headline).toBe('Last backup was 1 day ago');
+
+    const unchangedBackupTwoDays = evaluateBackupStatus(
+      oldRecord,
+      { exportedAtIso: iso(-2 * dayMs), format: 'zip' },
+      nowMs,
+      0,
+      1
+    );
+    expect(unchangedBackupTwoDays.headline).toBe('Last backup was 2 days ago');
   });
 });
