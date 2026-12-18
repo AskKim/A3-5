@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
+
+- Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
+- Ref: State page docs/agent/state/findings-second-pass-2-2026-12-18.md; batch 1 files and page untouched; KEEP list: ONE_THING_TWO_NAMES_2026-12-15, PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15, TAP_TARGETS_AND_CONTRAST_2026-12-15, ZOOM_REFLOW_2026-12-15, CSV_IMPORT_CLICKS_2026-12-16, DOC_REACHABILITY_2026-12-16, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16; no size quoted.
+- Do not repeat: The 7 KEEP files still need homes for their uncarried items; nothing waits on another chat.
+- Chat: findings second pass 2
 ### 2026-12-18 12:47 CST — chats (chat: freebuff/a8621c03c8b36ca6d19e6075)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-L: checkForPwaUpdateNow now races waitingRegistration.update() against an 8 s bound (UPDATE_CHECK_TIMEOUT_MS = 8000), clears the timer, and lets the existing catch return unavailable with checking false. Red-first check pwaUpdateFinalSeams.test.ts 'settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)' failed with checking still true after 8000 ms before fix 19ae14119; focused 4 files / 31 tests pass, tsc 0; keeper (base `/`) boot closure 1,242,103 B (9 B under the unchanged ceiling). Added state page docs/agent/state/network-gain-loss-1-l-2026-12-18.md and README rows.
