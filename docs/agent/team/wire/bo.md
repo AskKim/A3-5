@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:13 CST — bo
+
+- Did: M2 S8b vetDocsFolder internals: kept the landed 18 vetDocsFolderInternals tests and 19 vetDocsFolderBranches tests, extended vetDocsFolderArms.test.ts from 5 to 11 tests for the remaining reachable branch arms (picker handle with no requestPermission and blank name, saved handle reauthorized with no requestPermission, wiki-source writes with no localStorage, domain/suffix effective names, legacy-id preferred update, PDF metadata fallbacks), no source change; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/vetDocsFolder.ts (plus --coverage.reportOnFailure because one unrelated main test storageBacklogResiduals.test.ts:1003 fails here): before 121 files/1,213 tests, statements 99.02 (306/309), branches 88.63 (195/220), functions 100.00 (54/54), lines 99.31 (288/290); after 121 files/1,219 tests, statements 99.02 (306/309), branches 94.54 (208/220), functions 100.00 (54/54), lines 99.31 (288/290).
+- Ref: Row S8b marked [DONE] with the pair, state page docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md with README rows, COVERAGE.md row for unreachable 502 and 524-525, test commit fb83c41cf on branch freebuff/6e6556792824666586a4026e from origin/main 6a1b61fef.
+- Do not repeat: No gate, floor, budget, prompt, scorecard or deploy file changed. Main has one failing storage test storageBacklogResiduals.test.ts:1003 in this environment; S7b and S7c stay [TODO].
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
