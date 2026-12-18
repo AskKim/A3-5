@@ -21,6 +21,16 @@ import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import { activeDataFrom } from './activeSpeciesDataFixture';
 import type { Animal, AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
+import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
+
+const modalProbe = vi.hoisted(() => ({
+  throwAnimal: false,
+  throwSpecies: false,
+  throwCold: false,
+  throwMigration: false,
+  throwPrint: false,
+  deleteSnapshot: null as unknown,
+}));
 
 vi.mock('../AnimalEditorModal', () => ({
   AnimalEditorModal: (props: {
@@ -31,10 +41,36 @@ vi.mock('../AnimalEditorModal', () => ({
     onSetAutoOffloadRetired?: (enabled: boolean) => void;
     onOpenSpeciesSettings?: () => void;
     opfsSupported?: boolean;
-  }) => (
+    deleteSnapshot?: () => unknown;
+    onQuickAddRefresh?: () => void;
+    onArchive?: (animal: Animal) => Promise<void> | void;
+    onRememberWeightUnit?: (unit: string) => Promise<void> | void;
+  }) => {
+    if (modalProbe.throwAnimal) throw new Error('animal editor crashed');
+    return (
     <div role="dialog" aria-label="Animal Editor Stub" data-opfs={String(props.opfsSupported)}>
       <button type="button" onClick={() => void props.onSave({} as never)}>
         save-animal
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          modalProbe.deleteSnapshot = props.deleteSnapshot?.();
+        }}
+      >
+        delete-snapshot
+      </button>
+      <button type="button" onClick={() => props.onQuickAddRefresh?.()}>
+        quick-add-refresh
+      </button>
+      <button
+        type="button"
+        onClick={() => void props.onArchive?.({ id: 'archived-1' } as Animal)}
+      >
+        archive-animal
+      </button>
+      <button type="button" onClick={() => void props.onRememberWeightUnit?.('lb')}>
+        remember-weight-unit
       </button>
       <button type="button" onClick={() => void props.onOffloadRetiredAnimal?.('retired-1')}>
         offload-retired
@@ -52,7 +88,8 @@ vi.mock('../AnimalEditorModal', () => ({
         close-animal-editor
       </button>
     </div>
-  ),
+    );
+  },
 }));
 
 vi.mock('../SpeciesEditorModal', () => ({
@@ -61,7 +98,9 @@ vi.mock('../SpeciesEditorModal', () => ({
     speciesAnimals?: { id: string }[];
     onSave: (profile: never) => void;
     onClose: () => void;
-  }) => (
+  }) => {
+    if (modalProbe.throwSpecies) throw new Error('species settings crashed');
+    return (
     <div role="dialog" aria-label="Species Editor Stub">
       <span data-testid="species-settings-name">{props.initialProfile?.name}</span>
       <span data-testid="species-settings-animals">{props.speciesAnimals?.length ?? 0}</span>
@@ -72,7 +111,8 @@ vi.mock('../SpeciesEditorModal', () => ({
         close-species-settings
       </button>
     </div>
-  ),
+    );
+  },
 }));
 
 vi.mock('../ColdStoreModal', () => ({
@@ -82,12 +122,13 @@ vi.mock('../ColdStoreModal', () => ({
     onRestoreArchive: (coldKey: string) => Promise<void>;
     onDownloadArchive: (coldKey: string) => Promise<void>;
     onDeleteArchive: (coldKey: string) => Promise<void>;
-    opfsSupported: boolean;
+        opfsSupported: boolean;
     coldBundles: { coldKey: string }[];
-  }) => (
+  }) => {
+    if (modalProbe.throwCold) throw new Error('cold store crashed');
+    return (
     <div
-      role="dialog"
-      aria-label="Cold store Stub"
+      role="dialog" aria-label="Cold store Stub"
       data-opfs={String(props.opfsSupported)}
       data-coldBundles={String(props.coldBundles.length)}
     >
@@ -107,7 +148,8 @@ vi.mock('../ColdStoreModal', () => ({
         close-archived-herds
       </button>
     </div>
-  ),
+    );
+  },
 }));
 
 vi.mock('../SpeciesMigrationModal', () => ({
@@ -116,7 +158,9 @@ vi.mock('../SpeciesMigrationModal', () => ({
     directAnimalIds: string[];
     onClose: () => void;
     onConfirmMigrate: (animalIds: string[], targetSpecies: string) => Promise<void>;
-  }) => (
+  }) => {
+    if (modalProbe.throwMigration) throw new Error('migration crashed');
+    return (
     <div role="dialog" aria-label="Species Migration Stub" data-mode={props.mode}>
       <span data-testid="migration-ids">{props.directAnimalIds.join(',')}</span>
       <button type="button" onClick={() => void props.onConfirmMigrate(['migrated-1'], 'Rabbit')}>
@@ -126,7 +170,8 @@ vi.mock('../SpeciesMigrationModal', () => ({
         close-migration
       </button>
     </div>
-  ),
+    );
+  },
 }));
 
 vi.mock('../PrintPreviewModal', () => ({
@@ -140,9 +185,12 @@ vi.mock('../PrintPreviewModal', () => ({
     onToggleIncludeCageCardQr?: (include: boolean) => void;
     onDownloadPdf?: () => Promise<void>;
     onClose?: () => void;
+    onUpdateBreederLogo?: (dataUrl: string) => void;
     extraToolbarContent?: ReactNode;
     headerNotice?: ReactNode;
-  }) => (
+  }) => {
+    if (modalProbe.throwPrint) throw new Error('print preview crashed');
+    return (
     <div role="dialog" aria-label="Print Preview Stub">
       <span data-testid="preview-title">{props.title}</span>
       <span data-testid="preview-filename">{props.filename}</span>
@@ -164,13 +212,22 @@ vi.mock('../PrintPreviewModal', () => ({
           download-pdf
         </button>
       ) : null}
+      {props.onUpdateBreederLogo ? (
+        <button
+          type="button"
+          onClick={() => props.onUpdateBreederLogo?.('data:image/png;base64,LOGO')}
+        >
+          update-breeder-logo
+        </button>
+      ) : null}
       <button type="button" onClick={() => props.onClose?.()}>
         close-preview
       </button>
       {props.extraToolbarContent}
       {props.headerNotice}
     </div>
-  ),
+    );
+  },
 }));
 
 vi.mock('../herd/HerdBatchPrintPreview', () => ({
@@ -196,6 +253,7 @@ vi.mock('../herd/HerdLegLightbox', () => ({
 
 const pdfAction = vi.hoisted(() => ({
   buildAndDownloadPedigreePdf: vi.fn(async (_args: unknown) => undefined),
+  buildAndDownloadPetBirthCertificatePdf: vi.fn(async (_args: unknown) => undefined),
 }));
 vi.mock('../../app/pedigreePdfActions', () => pdfAction);
 
@@ -326,6 +384,13 @@ function herdOverlayProps(overrides: Partial<HerdOverlaysProps> = {}): HerdOverl
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  modalProbe.throwAnimal = false;
+  modalProbe.throwSpecies = false;
+  modalProbe.throwCold = false;
+  modalProbe.throwMigration = false;
+  modalProbe.throwPrint = false;
+  modalProbe.deleteSnapshot = null;
+  setSandboxModuleOverride('wool', null);
 });
 
 describe('HerdOverlays — species settings route', () => {
@@ -405,6 +470,26 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'delete-animal' }));
     expect(props.onDeleteAnimal).toHaveBeenCalledWith({ id: 'deleted-1' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'delete-snapshot' }));
+    expect(modalProbe.deleteSnapshot).toBe(snapshot);
+
+    fireEvent.click(screen.getByRole('button', { name: 'quick-add-refresh' }));
+    expect(props.store.resetDatabaseConnection).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByRole('button', { name: 'archive-animal' }));
+    await waitFor(() =>
+      expect(props.store.archiveAnimals).toHaveBeenCalledWith(['archived-1'], true)
+    );
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+
+    fireEvent.click(screen.getByRole('button', { name: 'remember-weight-unit' }));
+    await waitFor(() =>
+      expect(props.store.saveSpeciesProfile).toHaveBeenCalledWith({
+        ...speciesProfile,
+        preferredUnit: 'lb',
+      })
+    );
 
     fireEvent.click(screen.getByRole('button', { name: 'close-animal-editor' }));
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
@@ -518,6 +603,34 @@ describe('HerdOverlays — print preview document choice', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'toggle-photo' }));
     expect(props.setPedigreeIncludePhotoOverride).toHaveBeenCalledWith(true);
+
+    fireEvent.click(screen.getByRole('button', { name: 'update-breeder-logo' }));
+    expect(props.onUpdateSettings).toHaveBeenCalledWith(
+      { breederLogoDataUrl: 'data:image/png;base64,LOGO' },
+      { silent: true }
+    );
+  });
+
+  it('passes the wool harvests and module flag when the wool module is active', async () => {
+    setSandboxModuleOverride('wool', 'active');
+    const woolHarvests = [{ id: 'harvest-1' } as never];
+    const props = herdOverlayProps({
+      previewDoc: {
+        title: 'Pedigree',
+        filename: 'p.html',
+        html: '',
+        isPedigree: true,
+        pedigreeSubject: subject,
+      },
+      woolHarvests,
+    });
+    render(<HerdOverlays {...props} />);
+
+    await screen.findByRole('dialog', { name: 'Print Preview Stub' });
+    expect(vi.mocked(props.generateFormalPedigreeHtml).mock.calls[0][6]).toMatchObject({
+      woolHarvests,
+      woolModuleVisible: true,
+    });
   });
 
   it('falls back to the hydrated photo, then the thumbnail, then no photo at all', async () => {
@@ -593,6 +706,66 @@ describe('HerdOverlays — print preview document choice', () => {
     expect(pdfAction.buildAndDownloadPedigreePdf.mock.calls[0][0]).toMatchObject({
       subject,
       pdfFilename: 'pedigree.pdf',
+    });
+  });
+
+  it('downloads the birth certificate PDF with the buyer name or the companion fallback', async () => {
+    const withBuyer = { ...subject, buyerName: 'Jamie Buyer' };
+    const props = herdOverlayProps({
+      previewDoc: {
+        title: 'Birth certificate',
+        filename: 'cert.html',
+        html: '',
+        birthCertSubject: withBuyer,
+      },
+      birthCertOptions: {
+        companionFamilyName: 'Fallback Family',
+        keepsakeMessage: 'Welcome home',
+        includePrimaryPhoto: false,
+      },
+    });
+    render(<HerdOverlays {...props} />);
+    await screen.findByRole('dialog', { name: 'Print Preview Stub' });
+    fireEvent.click(screen.getByRole('button', { name: 'download-pdf' }));
+
+    await waitFor(() =>
+      expect(pdfAction.buildAndDownloadPetBirthCertificatePdf).toHaveBeenCalledTimes(1)
+    );
+    expect(pdfAction.buildAndDownloadPetBirthCertificatePdf.mock.calls[0][0]).toMatchObject({
+      animal: withBuyer,
+      allAnimals: snapshot.animals,
+      speciesProfiles: snapshot.speciesProfiles,
+      settings: snapshot.settings,
+      options: { companionFamilyName: 'Jamie Buyer', keepsakeMessage: 'Welcome home' },
+      pdfFilename: 'cert.pdf',
+    });
+    cleanup();
+
+    pdfAction.buildAndDownloadPetBirthCertificatePdf.mockClear();
+    const withoutBuyer = { ...subject, buyerName: '' };
+    const fallbackProps = herdOverlayProps({
+      previewDoc: {
+        title: 'Birth certificate',
+        filename: 'cert.html',
+        html: '',
+        birthCertSubject: withoutBuyer,
+      },
+      birthCertOptions: {
+        companionFamilyName: 'Fallback Family',
+        keepsakeMessage: 'Stay well',
+        includePrimaryPhoto: false,
+      },
+    });
+    render(<HerdOverlays {...fallbackProps} />);
+    await screen.findByRole('dialog', { name: 'Print Preview Stub' });
+    fireEvent.click(screen.getByRole('button', { name: 'download-pdf' }));
+
+    await waitFor(() =>
+      expect(pdfAction.buildAndDownloadPetBirthCertificatePdf).toHaveBeenCalledTimes(1)
+    );
+    expect(pdfAction.buildAndDownloadPetBirthCertificatePdf.mock.calls[0][0]).toMatchObject({
+      options: { companionFamilyName: 'Fallback Family', keepsakeMessage: 'Stay well' },
+      pdfFilename: 'cert.pdf',
     });
   });
 
@@ -677,6 +850,18 @@ describe('HerdOverlays — print preview document choice', () => {
     for (const [updater] of calls) expect(typeof updater).toBe('function');
 
     const state = { companionFamilyName: '', keepsakeMessage: '', includePrimaryPhoto: false };
+    const companionUpdater = calls[0][0];
+    if (typeof companionUpdater === 'function') {
+      const updated = companionUpdater(state);
+      expect(typeof updated.companionFamilyName).toBe('string');
+      expect(updated).toEqual({ ...state, companionFamilyName: updated.companionFamilyName });
+    }
+    const keepsakeUpdater = calls[1][0];
+    if (typeof keepsakeUpdater === 'function') {
+      const updated = keepsakeUpdater(state);
+      expect(typeof updated.keepsakeMessage).toBe('string');
+      expect(updated).toEqual({ ...state, keepsakeMessage: updated.keepsakeMessage });
+    }
     const photoUpdater = calls[2][0];
     if (typeof photoUpdater === 'function') {
       expect(photoUpdater(state)).toEqual({ ...state, includePrimaryPhoto: true });
@@ -751,7 +936,34 @@ describe('HerdOverlays — print preview document choice', () => {
     fireEvent.change(screen.getByLabelText('Showcase layout mode'), {
       target: { value: 'showcase_and_sheet' },
     });
-    expect(props.setShowcaseOptions).toHaveBeenCalledTimes(3);
+    fireEvent.click(screen.getByRole('button', { name: 'toggle-photo' }));
+    expect(props.setShowcaseOptions).toHaveBeenCalledTimes(4);
+
+    const updates = vi.mocked(props.setShowcaseOptions).mock.calls.map(([updater]) =>
+      typeof updater === 'function' ? updater : null
+    );
+    for (const update of updates) expect(typeof update).toBe('function');
+    const state = {
+      scopeAllSpecies: true,
+      includePhotos: true,
+      includeGenotypes: true,
+      layoutMode: 'stock_sheet_only' as const,
+    };
+    const scopeUpdate = updates[0]?.(state) as typeof state;
+    expect(typeof scopeUpdate.scopeAllSpecies).toBe('boolean');
+    expect(scopeUpdate).toEqual({ ...state, scopeAllSpecies: scopeUpdate.scopeAllSpecies });
+    const genotypeUpdate = updates[1]?.(state) as typeof state;
+    expect(typeof genotypeUpdate.includeGenotypes).toBe('boolean');
+    expect(genotypeUpdate).toEqual({
+      ...state,
+      includeGenotypes: genotypeUpdate.includeGenotypes,
+    });
+    const layoutUpdate = updates[2]?.(state) as typeof state;
+    expect(['showcase_and_sheet', 'stock_sheet_only']).toContain(layoutUpdate.layoutMode);
+    expect(layoutUpdate).toEqual({ ...state, layoutMode: layoutUpdate.layoutMode });
+    const photoUpdate = updates[3]?.(state) as typeof state;
+    expect(typeof photoUpdate.includePhotos).toBe('boolean');
+    expect(photoUpdate).toEqual({ ...state, includePhotos: photoUpdate.includePhotos });
   });
 
   it('uses the species name as the showcase scope when the all-species box is off', async () => {
@@ -817,5 +1029,73 @@ describe('HerdOverlays — batch print and the E-Leg lightbox', () => {
     expect(screen.getByTestId('eleg-title').textContent).toBe('E-Leg certificate');
     fireEvent.click(screen.getByRole('button', { name: 'close-eleg' }));
     expect(props.closeELegLightbox).toHaveBeenCalled();
+  });
+});
+
+describe('HerdOverlays — error boundaries close their overlays', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('closes the animal editor from its error boundary', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    modalProbe.throwAnimal = true;
+    const props = herdOverlayProps({ showAnimalModal: true });
+    render(<HerdOverlays {...props} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the species settings from its error boundary', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    modalProbe.throwSpecies = true;
+    const props = herdOverlayProps({ showSpeciesSettings: true });
+    render(<HerdOverlays {...props} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
+    expect(props.setShowSpeciesSettings).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the cold store from its error boundary', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    modalProbe.throwCold = true;
+    const props = herdOverlayProps({ showColdStoreModal: true });
+    render(<HerdOverlays {...props} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
+    expect(props.setShowColdStoreModal).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the species migration from its error boundary', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    modalProbe.throwMigration = true;
+    const props = herdOverlayProps({
+      migrationModalState: { mode: 'single', animalIds: ['migrated-1'] },
+    });
+    render(<HerdOverlays {...props} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
+    expect(props.setMigrationModalState).toHaveBeenCalledWith(null);
+  });
+
+  it('clears the print preview from its error boundary', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    modalProbe.throwPrint = true;
+    const props = herdOverlayProps({
+      previewDoc: {
+        title: 'Pedigree',
+        filename: 'p.html',
+        html: '',
+        isPedigree: true,
+        pedigreeSubject: subject,
+      },
+    });
+    render(<HerdOverlays {...props} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Back to Home' }));
+    expect(props.setPreviewDoc).toHaveBeenCalledWith(null);
+    expect(props.setHydratedPedigreePhoto).toHaveBeenCalledWith(null);
+    expect(props.setFamilyPortraitPhotosByAnimalId).toHaveBeenCalledWith({});
   });
 });
