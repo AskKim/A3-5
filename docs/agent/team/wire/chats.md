@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:15 CST — chats (chat: c8148ea)
+
+- Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
+- Ref: none
+- Do not repeat: none
+- Chat: c8148ea
+
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
 - Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
