@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:48 CST — bo
+
+- Did: Landed the shared timings page TIMINGS-PAGE-1: copied TIMINGS.md from AskKim/staging 21098b15e to docs/agent/rules/TIMINGS.md with the SPDX header and README rows, added the shared-timings line and every-poll wording to MEMORY_JOGGER.md, rewrote CHANNEL.md to every poll and marked the wake-by-mail recipe intended and untested, and added verify:timings with focused tests, the state page and docs rows.
+- Ref: Landed via the Merge Train on fresh origin/main; verify:timings compares every section 5 cron and the land-queue queue-* push trigger and */5 cron against .github/workflows/ and fails when a named source path is gone; wired into package.json, gates.json, ci.yml and scripts/README.md; master prompt, gates, ceilings and scorecard untouched.
+- Do not repeat: No need to redo the timings page; keep section 5 crons in step with .github/workflows/ or verify:timings fails; the wake-by-mail recipe stays intended and untested until a cursor and watcher exist.
+
 ### 2026-12-18 11:25 CST — Bo
 
 - Did: Fixed the Merge Train keeper chunk budget failure on fresh main f250d58f8: the keeper build (base /) is 107 chunks; with the train's DEV_PAGES_REPO set, verify:audit-budget --build restored a dev-preview release dist (114 chunks, auditBuild: false) and verify:bundle-budget --reuse-keeper-dist reused it as the keeper tree, so keeper was checked against 112 with the preview's 114. verify-audit-budget now builds its release half as keeper (PEDIGREE_HIDDEN_AUDIT and DEV_PAGES_REPO overridden empty), the hidden-omission manifest records devPreview, and isReusableKeeperManifest requires auditBuild: false and devPreview: false; chunk-budget.json ceilings stay 112 keeper / 115 dev preview.

@@ -44,6 +44,7 @@
     "verify:extraction": "tsx scripts/rehearse-engine-extraction.ts",
     "verify:android": "tsx scripts/verify-android.ts",
     "verify:windows-installer": "tsx scripts/verify-windows-installer.ts",
+    "verify:timings": "tsx scripts/verify-timings.ts",
     "verify:versions": "tsx scripts/verify-versions.ts",
     "verify:licence": "tsx scripts/verify-licence.ts",
     "verify:changelog-modules": "tsx scripts/changelog-modules.ts",

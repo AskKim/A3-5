@@ -123,9 +123,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 748 TypeScript/TSX/CSS files, 258,904 lines.
-- **Tests:** 849 test files, 251,496 lines, run by Vitest.
+- **Tests:** 850 test files, 251,599 lines, run by Vitest.
 - **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
-- **npm scripts:** 131 declared in `package.json`.
+- **npm scripts:** 132 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1139,7 +1139,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 58 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 59 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1160,6 +1160,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:extraction`
 - `npm run verify:android`
 - `npm run verify:windows-installer`
+- `npm run verify:timings`
 - `npm run verify:versions`
 - `npm run verify:licence`
 - `npm run verify:changelog-modules`
@@ -1204,11 +1205,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-131 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+132 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (76)**
+**Verification gates (77)**
 
 | Script | Command |
 | --- | --- |
@@ -1230,6 +1231,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
 | `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
+| `npm run verify:timings` | `tsx scripts/verify-timings.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
