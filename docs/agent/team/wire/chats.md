@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
 - Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
 - Chat: freebuff/25408c2473e90dc2a090e31f
+### 2026-12-18 17:20 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main 0ceac9e4a, commit 054b1b376: corrected the no-code-edited lines and Files touched (added src/app/adminPlanRunSummary.ts openSteps 13 to 29), fixed the 22 second-pass page line refs and the exporter-labels ref to 75-81, and fixed both README state rows.
+- Ref: All 3 fresh-eyes breaks fixed in place; break count stays 3 in docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as history; no findings file, batch page, plan, code or register edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 17:19 CST — chats (chat: freebuff-keeper-chunk-reread)
+
+- Did: Fresh-eyes read of docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md on fresh origin/main 0e2ae3f61: 4 breaks — largestChunkKiB is 372 for both keeper (base `/`) and dev preview (base `/A3-5/`) (not 372 / 373), quoted keeper/dev-preview and audit totals are stale at the fresh tip (keeper (base `/`) 127 / 4,587 KiB, largest 371 KiB; release 3,601 KiB; audit ceiling 5,713 KiB; dev preview (base `/A3-5/`) 134 / 4,953 KiB), test adds five manifest-reuse assertions (not three), and Files changed omits generated KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md.
+- Ref: New findings page KEEPER_CHUNK_BUDGET_REUSE_FRESH_EYES_2026-12-18.md with README rows in both READMEs; cause, fix scripts, f250 red reproduction, 2a9 green results, chunkCount ceilings and README rows match; source page, scripts and budget file not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff-keeper-chunk-reread
 
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
