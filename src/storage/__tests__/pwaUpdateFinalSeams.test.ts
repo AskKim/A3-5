@@ -16,6 +16,23 @@ import {
   setPwaUpdatePolicy,
 } from '../pwaUpdateManager';
 import { resetConnectivityStateForTests, setManualOfflineMode } from '../storageProtection';
+import { CURRENT_BACKUP_SCHEMA_VERSION } from '../../domain/models';
+
+function manifestFetch(): typeof fetch {
+  return vi.fn(async (input: RequestInfo | URL) => {
+    const body = String(input).includes('status.json')
+      ? { allowUpdates: true, revokedVersions: [] }
+      : {
+          appVersion: '0.1.0-alpha.3',
+          schemaVersion: CURRENT_BACKUP_SCHEMA_VERSION,
+          minDirectUpgradeSchema: 4,
+        };
+    return new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'content-type': 'application/json' },
+    });
+  }) as unknown as typeof fetch;
+}
 
 beforeEach(() => {
   resetPwaUpdateManagerForTests();
@@ -44,6 +61,29 @@ describe('checkForPwaUpdateNow — a registration the browser has invalidated', 
     await expect(checkForPwaUpdateNow()).resolves.toBe('unavailable');
     expect(update).toHaveBeenCalled();
     expect(getPwaUpdateState().checking).toBe(false);
+  });
+});
+
+describe('checkForPwaUpdateNow — a stalled registration update', () => {
+  it('settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)', async () => {
+    vi.useFakeTimers();
+    try {
+      setPwaUpdatePolicy('notify');
+      const update = vi.fn(() => new Promise<void>(() => {}));
+      initPwaUpdater((options) => {
+        options?.onRegisteredSW?.('/sw.js', { waiting: null, update } as never);
+        return async () => {};
+      });
+
+      const pending = checkForPwaUpdateNow({ fetchImpl: manifestFetch() });
+      await vi.advanceTimersByTimeAsync(8_000);
+
+      expect(getPwaUpdateState().checking).toBe(false);
+      await expect(pending).resolves.toBe('unavailable');
+      expect(update).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
