@@ -53,9 +53,8 @@ const NEEDS_ISOLATION_RE =
  * `cleanup()` every jsdom file already gets from `vitest.setup.jsdom.ts`, so isolating a whole file
  * for its fake timers bought nothing.
  */
-function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
+function partitionTestProjects(scanRoots: string | string[]): TestProjectConfiguration[] {
   const rootDir = import.meta.dirname;
-  const startDir = path.resolve(rootDir, scanRoot);
   const buckets = {
     nodeShared: [] as string[],
     jsdomShared: [] as string[],
@@ -82,7 +81,7 @@ function partitionTestProjects(scanRoot: string): TestProjectConfiguration[] {
     }
   }
 
-  walk(startDir);
+  for (const scanRoot of [scanRoots].flat()) walk(path.resolve(rootDir, scanRoot));
   for (const list of Object.values(buckets)) list.sort();
 
   const candidates: Array<{
@@ -151,7 +150,7 @@ const config = defineConfig({
     maxWorkers: Math.min(8, Math.max(4, availableParallelism())),
     exclude: [...configDefaults.exclude, 'import/**', 'old/**', 'android-wrapper/**'],
     projects: partitionTestProjects(
-      areaName && areaName !== 'scripts' ? path.join('src', areaName) : 'src'
+      areaName && areaName !== 'scripts' ? [path.join('src', areaName)] : ['src', 'scripts']
     ),
     coverage: {
       provider: 'v8',

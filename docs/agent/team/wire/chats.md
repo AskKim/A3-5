@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
+
+- Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.
+- Ref: Row M7 X2 [DONE], branch freebuff/cda7ea5371abeedc70ccb113 from origin/main 310fed0ab
+- Do not repeat: Other M7 chats also touch vitest.config.ts/package.json; keep both sides if the train quarantines.
+- Chat: cda7ea53
+
 ### 2026-12-18 06:15 CST — chats (chat: freebuff/03cd13cbd29fe4507e133a2d)
 
 - Did: Row M6 F4 of workorder-coverage-repo-sweep-3: extended src/features/backup-vault/__tests__/portableVaultCaps.test.ts from 6 to 13 tests (tests only, no source change, module never mocked) to prove a compressed archive without vault-backup.json, an envelope for newer format engine-portable-vault-v2, the pre-parsed object path, non-object envelopes, expected app-format tag match/mismatch, uncompressed export and the feature module lifecycle. Measured with npx vitest run src/features/backup-vault --coverage --coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true (1 file, 6 tests before; 1 file, 13 after): statements 76.92 (40/52) to 100.00 (52/52), branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47 (39/51) to 100.00 (51/51); no dark arms, no unreachable notes added.
