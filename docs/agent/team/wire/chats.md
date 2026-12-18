@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:38 CST — chats (chat: freebuff/db62d0a873dd15155a680c55)
+
+- Did: Row M5 E6 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/browserProbesArms.test.ts (18 tests, tests only, real module never mocked) covers each probe answering absent, throwing and present plus the error classifiers, IDB connection and transaction tracking with throwing edges, closeTrackedDb, broadcast-channel tracking and release, pending web-lock aborts, the foreground transfer lease and the IndexedDB OPFS dumper. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts (17 files, 316 tests before; 18 files, 334 after): statements 58.52 (103/176) to 100.00 (176/176), branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04 (103/166) to 100.00 (166/166); no dark arms.
+- Ref: Row M5 E6 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e6-2026-12-18.md and README rows added; COVERAGE.md notes no dark arms; branch freebuff/db62d0a873dd15155a680c55 lands through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/db62d0a873dd15155a680c55
 ### 2026-12-18 05:25 CST — chats (chat: freebuff-m5-e5)
 
 - Did: row M5 E5 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts (8 tests, tests only) covers an absent bridge, a bridge whose capabilities report no native bridge, refused writes and deletes with and without a host error, bad read/list shapes and every reachable dark arm of src/engine/storage/nativeBridgeStorageAdapter.ts. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true (16 files, 300 tests to 17 files, 308 tests): statements 73.41 (58/79) to 100.00 (79/79), branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12 (53/63) to 100.00 (63/63); no dark arms remain.
