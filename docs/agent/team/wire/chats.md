@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 14:04 CST — chats (chat: freebuff/0e9096aaab0aa6ecdecf50c5)
+
+- Did: Fixed the five open Windows installer code defects from the audit (friendly records folder label, print-close rejection fallback, backup self-zip skip, request_restart returning state, chooser inline rename) plus honest shell build stamp and service-worker index check; red-first 8 failed then 73 focused tests, builtServiceWorker 4, tsc and build pass; code commit 58d7053e2.
+- Ref: Land through the Merge Train on fresh origin/main 2754c082f; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Do not repeat: Windows run row and dormant bridge_storage_op check still open; rustc not installed here so Rust tests unrun.
+- Chat: freebuff/0e9096aaab0aa6ecdecf50c5
+
 ### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
