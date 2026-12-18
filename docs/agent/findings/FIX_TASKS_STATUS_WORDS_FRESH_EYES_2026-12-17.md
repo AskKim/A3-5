@@ -18,15 +18,15 @@ was read (HTTP 200, 13,510 bytes; 123 lines). No findings page existed for this 
 before this one, and no plan file or claim names it. The source page was not edited; docs
 only. No code, copy, gate, script, test or workflow file changed.
 
-**Result: 3 breaks.** The Tasks screen does not use the hub's exact words for today and
+**Result: 3 breaks; all 3 fixed, docs only — `3dc6b0d76`.** The Tasks screen does not use the hub's exact words for today and
 done rows, `todayDateIso()` is called twice on a render rather than once, and the proof
 counts are the 2026-12-15 measurements rather than current outputs.
 
 | Lines | What the page says | What the tree shows | Fix in one sentence | Fix status |
 | --- | --- | --- | --- | --- |
-| 14, 17-23 | The words `Overdue`, `Today` and `Completed` appeared on "the hub or Home agenda", and the Tasks rows use "the hub's words" with done rows showing `Completed`. | `src/components/speciesDashboard/TaskRowChrome.tsx:80-84` shows `Overdue: `, `Due ` and `No due date` on the hub, and its completed span says `Done`; Home agenda (`src/components/HomeSpeciesScreen.tsx:644-647`) shows `(Overdue)` and `(Today)`. The Tasks screen uses `Today: ` and a `Completed` badge, so only `Overdue: ` and `Due ` match the hub exactly. | Say the row follows the hub's `Overdue: ` and `Due ` strings, Home agenda's Today wording, and uses a `Completed` badge where the hub says `Done`; or drop "using the hub's words". | Open — read-only job; source page not edited. |
-| 61 | "`todayDateIso()` is read once per render." | `src/components/TasksScreen.tsx:91` calls it for `todayIso`, but line 128 passes `todayDateIso()` to `useState(todayDateIso())`, which is evaluated on every render, and line 286 calls it again on save. The same three calls are at `47fb0cd99` lines 87, 97 and 139. Only the status day is read once per render. | Say the status day `todayIso` is read once per render; `todayDateIso()` is also called for the new-chore default and reset. | Open — read-only job; source page not edited. |
-| 74-83 | Focused suites passed "48 tests"; build precache "128 entries / 4408.46 KiB"; `verify:chunks` had 620 static edges, largest 372 KiB (`index-BikwPVaz.js`), precache 128 / 4411 KiB, boot 1203 KiB; `audit:docs` scanned "2833 files, 68 READMEs". | On fresh main the same three focused files pass **75 tests** (at `47fb0cd99` they held 48: 7 + 14 + 27), build exits 0 with **129 entries / 4567.68 KiB**, `verify:chunks` exits 0 with **108 chunks, 630 static edges, 0 cycles, largest 371 KiB (`index-BN3xA4r2.js`), precache 129 entries / 4570 KiB, boot 25 chunks / 1213 KiB**, and `audit:docs -- --check` reports **4,818 files, 72 READMEs, 0 findings** before this page (4,819 with this page). | Label the quoted counts as the 2026-12-15 measurements, or refresh them to current counts; keep exit 0 and PASS. | Open — read-only job; source page not edited. |
+| 14, 17-23 | The words `Overdue`, `Today` and `Completed` appeared on "the hub or Home agenda", and the Tasks rows use "the hub's words" with done rows showing `Completed`. | `src/components/speciesDashboard/TaskRowChrome.tsx:80-84` shows `Overdue: `, `Due ` and `No due date` on the hub, and its completed span says `Done`; Home agenda (`src/components/HomeSpeciesScreen.tsx:644-647`) shows `(Overdue)` and `(Today)`. The Tasks screen uses `Today: ` and a `Completed` badge, so only `Overdue: ` and `Due ` match the hub exactly. | Say the row follows the hub's `Overdue: ` and `Due ` strings, Home agenda's Today wording, and uses a `Completed` badge where the hub says `Done`; or drop "using the hub's words". | Fixed, docs only — `3dc6b0d76`. |
+| 61 | "`todayDateIso()` is read once per render." | `src/components/TasksScreen.tsx:91` calls it for `todayIso`, but line 128 passes `todayDateIso()` to `useState(todayDateIso())`, which is evaluated on every render, and line 286 calls it again on save. The same three calls are at `47fb0cd99` lines 87, 97 and 139. Only the status day is read once per render. | Say the status day `todayIso` is read once per render; `todayDateIso()` is also called for the new-chore default and reset. | Fixed, docs only — `3dc6b0d76`. |
+| 74-83 | Focused suites passed "48 tests"; build precache "128 entries / 4408.46 KiB"; `verify:chunks` had 620 static edges, largest 372 KiB (`index-BikwPVaz.js`), precache 128 / 4411 KiB, boot 1203 KiB; `audit:docs` scanned "2833 files, 68 READMEs". | On fresh main the same three focused files pass **75 tests** (at `47fb0cd99` they held 48: 7 + 14 + 27), build exits 0 with **129 entries / 4567.68 KiB**, `verify:chunks` exits 0 with **108 chunks, 630 static edges, 0 cycles, largest 371 KiB (`index-BN3xA4r2.js`), precache 129 entries / 4570 KiB, boot 25 chunks / 1213 KiB**, and `audit:docs -- --check` reports **4,818 files, 72 READMEs, 0 findings** before this page (4,819 with this page). | Label the quoted counts as the 2026-12-15 measurements, or refresh them to current counts; keep exit 0 and PASS. | Fixed, docs only — `3dc6b0d76`. |
 
 ### What matched
 
@@ -74,10 +74,11 @@ counts are the 2026-12-15 measurements rather than current outputs.
 
 ### Notes (not counted as breaks)
 
-- **Merged branch still on origin:** `freebuff/1cbba776c6b896609b4b30cf` still points at
-  `97ccfffcc` on origin although its work is in main through `0cf29a9c8`. The source page
-  names the branch but does not claim it was deleted; this is a housekeeping cleanup item,
-  not a page break.
+- **Merged branch still on origin (deletion candidate):** `freebuff/1cbba776c6b896609b4b30cf`
+  still points at `97ccfffcc` on origin although its work is in main through `0cf29a9c8`.
+  The source page names the branch but does not claim it was deleted; this is a
+  housekeeping deletion candidate for a cleanup pass, not a page break. This docs-only fix
+  did not delete the branch.
 - **Extra README row:** `docs/agent/README.md:253` holds a row for this state page though
   the source page lists only `docs/README.md`; the row is accurate and the omission is not
   counted.
