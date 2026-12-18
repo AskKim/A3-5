@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
+
+- Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-syncexportbuilders-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncExportBuilders.ts --coverage.reportOnFailure=true; branch freebuff/backlog-syncExportBuilders lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim or other row touched.
+- Chat: freebuff/backlog-syncExportBuilders
+
 ### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
 
 - Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
