@@ -48,11 +48,11 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
   after the rows finished (Plan Lifecycle); `docs/plans/workorder-scanner-posttag.md` stays staged
   and was not started.
 - **Row 1 (`OAUTH-CALLBACK-CROSSTALK-1`):**
-  - `src/storage/cloudAppFolderSync.ts`: added `CLOUD_OAUTH_STATE_PREFIX = 'cpcloud_'`; native results
-    with a state outside that prefix return `{ handled: false }` before reading or clearing pending.
-  - `src/utils/googleCalendarClient.ts`: native results with a state outside `cpcal_` return
-    `{ handled: false }` before reading or clearing pending.
-  - Red-first tests in `src/storage/__tests__/cloudAppFolderSync.test.ts` and
+  - A parallel fix landed on `main` during this run (`d51401997`, `78f61c53a`) and was merged in;
+    the final tree keeps that landed version. `src/storage/cloudAppFolderSync.ts` checks `cpcloud_`
+    and `src/utils/googleCalendarClient.ts` checks `cpcal_`; a native result with another flow's
+    state returns `{ handled: false }` and leaves the pending request untouched.
+  - Tests in `src/storage/__tests__/cloudAppFolderSync.test.ts` and
     `src/utils/__tests__/googleCalendarOAuth.test.ts` cover both directions on native and web paths
     and keep the honest expired error for the own prefix.
 - **Row 2 (`WINDOWS-PRINT-STAGE-CLEANUP-1`):**
