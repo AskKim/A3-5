@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 22:22 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 22:58 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
 - Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 

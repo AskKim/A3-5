@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 7 of `docs/agent/state/IDLE_WORK.md`: *a new keeper's first ten minutes: import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop and ask a question.*
+Idle job 7 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *a new keeper's first ten minutes: import, add, breed, weigh, print, export. Done when the file lists every point where a keeper would stop and ask a question.*
 
 This page is the **whole six-flow walk on current `main`**. The two earlier job 7 pages walked import only ([2026-12-15](./NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md)) and setup/add/breed/weigh/print/export ([2026-12-16](./NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md)). This walk repeats all six on one fresh workspace in the same build, records the stopping points in the words the current build shows, and marks what changed.
 

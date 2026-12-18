@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Job 5 of `docs/agent/state/IDLE_WORK.md`: every error message a keeper can reach, named with its
+Job 5 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): every error message a keeper can reach, named with its
 screen and its exact words, and marked for whether it is a plain sentence with a way out.
 
 **Tier A, look-and-record.** No app code, gate, ceiling, budget or count moved. The only files in

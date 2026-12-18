@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Job 12 of `docs/agent/state/IDLE_WORK.md` asked whether every reader agrees after a stress run and
+Job 12 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) asked whether every reader agrees after a stress run and
 whether Clear takes only its own rows. The job is done; the full side-by-side table, screen words,
 code reasons, before/after counts and the 20 screenshots are in
 [`docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md`](../findings/COUNTS_AFTER_STRESS_2026-12-16.md)
