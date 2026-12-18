@@ -69,8 +69,10 @@ pub fn safe_file_name(filename: &str) -> String {
 /// The storage bridge uses the key as a file name under the app-data storage folder, so the key
 /// obeys the same Windows file rules. Measured app keys: the store contract's 207 keys are all
 /// plain (`activeSpeciesData`, `backupStatus`, ...), and the backup vault id is `manual_<millis>`.
-/// `NativeBridgeStorageAdapter` would pass `app_core:<key>` (a colon), which this rule refuses;
-/// that path is dormant on Windows (OPFS is chosen first), and `vaultSnapshot` ignores the key.
+/// `NativeBridgeStorageAdapter` scopes keys as `kv__<namespace>__<key>`: each part keeps ASCII
+/// letters and digits, and every other UTF-16 code unit becomes `_<lowercase hex>_` (`:` is
+/// `_3a_`, `.` is `_2e_`, `_` is `_5f_`). Those scoped keys use only letters, digits and `_`, so
+/// they pass this rule; a raw colon key such as `app_core:activeSpeciesData` is still refused.
 pub fn safe_storage_key(key: &str) -> Result<String, String> {
     if key.is_empty()
         || key.len() > 200
@@ -169,6 +171,20 @@ mod tests {
             "manual_1734000000000",
             "pre_reset-1734000000000",
             "workspace.v2",
+        ] {
+            assert_eq!(safe_storage_key(key), Ok(key.to_string()), "{key} must be accepted");
+        }
+    }
+
+    #[test]
+    fn win_filenames_1_scoped_bridge_keys_are_accepted() {
+        for key in [
+            "kv__app_5f_core__activeSpeciesData",
+            "kv__app_5f_core__backupStatus",
+            "kv__app_5f_core__rt_3a_text",
+            "kv__app_5f_core__a_2e_b",
+            "kv__a3_5_2d_5_3a_app_5f_db__a_5f_b",
+            "kv__app_5f_core__manual_5f_1734000000000",
         ] {
             assert_eq!(safe_storage_key(key), Ok(key.to_string()), "{key} must be accepted");
         }

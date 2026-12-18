@@ -18,6 +18,119 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:16 CST — bo
+
+- Did: Found the root cause of the shared-jsdom requestAnimationFrame stall that broke Deploy on ad80db677 and ecce9bc0d: src/components/__tests__/desktopPrintScript.test.ts called vi.useFakeTimers() before saving window.requestAnimationFrame, so afterEach restored a fake-clock frame function after real timers were back. It now captures the real frame function first. Also kept the synchronous frame stubs in syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx and updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; Deploy failures on ad80db677 and ecce9bc0d
+- Do not repeat: Do not repeat: never capture requestAnimationFrame after vi.useFakeTimers() in a shared jsdom file; restore the real frame function
+
+### 2026-12-18 09:15 CST — bo
+
+- Did: Hardened the remaining Deploy timing tests: syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx now stub requestAnimationFrame to run its callback synchronously, while keeping the focus, merge and nextPaint assertions and the no-requestAnimationFrame fallback. Updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; earlier commit b069fba5f landed on main in 2a09e550c
+- Do not repeat: Do not repeat: do not weaken the focus/merge assertions or depend on wall-clock requestAnimationFrame in jsdom tests; Deploy on ad80db677 failed these timing cases under full-suite load
+
+### 2026-12-18 08:23 CST — bo
+
+- Did: Fixed main Deploy red: removed livestock terms from two feature tests so the alpha3ModularWiring domain-term scan passes
+- Ref: Neutral test values only in csvImporterArms.test.ts and htmlPrintPackageArms.test.ts; no rule or assertion weakened; state page docs/agent/state/main-deploy-domain-scan-2026-12-18.md added
+- Do not repeat: Merge Train lands the fix and Deploy to GitHub Pages passes on the new tip
+
+### 2026-12-18 04:38 CST — bo
+
+- Did: M4 C7 of workorder-coverage-repo-sweep-3 done with no source change: extended src/components/__tests__/speciesPulseStrip.render.test.tsx (5 added, 10 tests total) with all route-gated shortcut cards in both layouts, singular/plural counters, a flagged feed lot, a due CRM reminder and the health route/callback guard, real module never mocked; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/speciesDashboard/SpeciesPulseStrip.tsx: statements 40.90 (9/22) to 100.00 (22/22), branches 67.56 (50/74) to 100.00 (74/74), functions 38.09 (8/21) to 100.00 (21/21), lines 40.90 (9/22) to 100.00 (22/22); no statement stays dark; row marked [DONE] with state page m4-c7-species-pulse-strip-2026-12-18.md and README rows
+- Ref: M4 C7 landed through the Merge Train
+- Do not repeat: Nothing from Kim
+
+### 2026-12-18 04:13 CST — bo (chat: chat 0afdf8025d26f1fdb956c6fc)
+
+- Did: M4 C2 of workorder-coverage-repo-sweep-3 done with no source change: extended lostAndFoundPage.render.test.tsx (6 added, 19 total) and added lostAndFoundPageRepoLog.render.test.tsx (3 tests) with a mocked adminSeenLog.json?raw edge fixture; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/LostAndFoundPage.tsx: statements 95.28 (101/106) to 98.11 (104/106), branches 87.14 (61/70) to 97.14 (68/70), functions 92.11 (35/38) to 94.74 (36/38), lines 96.81 (91/94) to 97.87 (92/94); remaining dark 228/275 statements, 227/240 functions and 143/259 arms recorded in COVERAGE.md; row marked [DONE] with state page m4-c2-lost-and-found-page-2026-12-18.md and README rows
+- Ref: M4 C2 works; claim released after landing through the Merge Train
+- Do not repeat: Nothing from Kim
+- Chat: chat 0afdf8025d26f1fdb956c6fc
+
+### 2026-12-18 02:20 CST — bo
+
+- Did: M3 H5 of workorder-coverage-repo-sweep-3 on branch freebuff/b099ec94230427a8a1395e30 from fresh origin/main 6a1b61fef: extended src/hooks/__tests__/speciesDataActions.test.ts with 2 tests (31 total) for a sample-data purge that removes Rabbit's rows and skips an edited Goat sample animal at the loop's continue, and for Getting Started's sample finish with feed switched on via setSandboxModuleOverride('feed','active'); no source change, no mock of useSpeciesDataActions.ts; measured statements 97.90 (327/334) to 98.80 (330/334), branches 79.26 (107/135) to 81.48 (110/135), functions 97.59 (81/83) to 100.00 (83/83); COVERAGE.md keeps lines 216-217 and 528-529 as unreachable and deletes the old row for the now-reachable continue
+- Ref: Row H5 marked [DONE] with the pair; state page docs/agent/state/h5-species-data-actions-sample-purge-2026-12-18.md with README rows; claim cb099ec will be released; branch pushed, not queued through the Merge Train because main is CI-red
+- Do not repeat: Main CI green before the branch can land; nothing else from Kim
+### 2026-12-18 02:24 CST — bo
+
+- Did: M3 H3 done: added src/hooks/__tests__/startupHydrationArms.test.ts (21 tests) for newer-schema, absent-snapshot and throwing-port hydration plus the remaining reachable dark arms; coverage 92.99/81.76/88.46/96.5 to 99.06/96.22/96.15/99.5, remaining arms recorded in COVERAGE.md; branch freebuff/ed3411b087e9e735a0d625c9 pushed, not landed because main is CI-red.
+- Ref: workorder-coverage-repo-sweep-3 row M3 H3 (chat ed3411b087e9e735a0d625c9, claim ced3411)
+- Do not repeat: Nothing from Kim; land the branch when main is green. Do not re-cover lines 337, 464, 513, 549/556-558 or 574.
+
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed M2 S7c of workorder-coverage-repo-sweep-3 (src/storage/cloudAppFolderSync.ts, tests and docs only, no source change): kept the landed 20 tests in src/storage/__tests__/cloudAppFolderSyncRefusals.test.ts and added 9 (29 total) for the 2,000-name ring cap and oldest eviction, OAuth redirect/callback edge answers, plain transport failure, breaker fallback, host defaults and provider fallback fields; the module is never mocked. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/cloudAppFolderSync.ts (plus --coverage.reportOnFailure=true for one unrelated failing test): statements 91.10 (389/427) to 99.06 (423/427), branches 75.71 (212/280) to 92.86 (260/280), functions 94.23 (49/52) to 100.00 (52/52), lines 92.46 (380/411) to 99.76 (410/411). Four statements stay dark with reasons in docs/agent/rules/COVERAGE.md: 83, 264, 614, 763. Row marked [DONE] with the pair, state page docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md added to docs/agent/README.md.
+- Ref: row S7c workorder-coverage-repo-sweep-3 DONE; commits 148712d5c and 4ad6cc117 on branch freebuff/936944802a14be451558ab1c
+- Do not repeat: not queued: main CI run 50250893332 on 6a1b61fef concluded failure, so the branch is pushed for a later green main; S7b and S8b stay [TODO] on purpose; do not re-open the four recorded dark guards (83, 264, 614, 763) and no claim was held or left
+
+### 2026-12-18 02:14 CST — bo
+
+- Did: closed row M3 H1 of workorder-coverage-repo-sweep-3 with useWorkspaceStoreRefusals.test.ts (21 tests, no source change): refused port saves, deletes of gone records, pre-hydration actions and wired slice callbacks. Measured pair 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00; remaining unreachable guards recorded in COVERAGE.md. Not landed: main is CI-red.
+- Ref: commit 8d2b2351e on branch freebuff/6e17cdf2217a771b9c599c6b (pushed, unlanded because main is CI-red); claim c6e17cd released
+- Do not repeat: do not re-open the unreachable guards listed in COVERAGE.md under M3 H1 (197, 314, 503, 1087, 1101, 1242, 1417); remaining one-armed branches are backlog
+
+### 2026-12-18 01:52 CST — bo
+
+- Did: F26 of workorder-test-signals-and-fixtures on branch freebuff/f3b969fbe2989909e8c9be57 from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and writes captured ideas through the injected IdeasBacklogPort save, remove and clear methods; the file had no save test, so a save test now enters a new idea in the composer and waits on the save port recorded call and its settled result before reading the saved idea, and the remove and clear tests wait on their port calls' settled promises before reading their notices (test commit 27757fe71); replacing the ideasBacklog.save write with a fixed answer failed the save test at the port wait with AssertionError expected vi.fn() to be called at least once after 1113 ms, restored passed 4 of 4 in 264 ms with the default 1 s timeout and none raised.
+- Ref: Row F26 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f26-suggestions-ideas-port-signal-2026-12-18.md with README rows; claim cf3b969 released.
+- Do not repeat: Nothing; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or gate changed.
+
+### 2026-12-18 01:49 CST — bo
+
+- Did: F25 of workorder-test-signals-and-fixtures on branch freebuff/cf1e8f13bf03a4db7a74e98a from fresh origin/main 6a1b61fef: SuggestionsBacklogScreen keeps no store and owns no backlog row, so the save is the ideasBacklog.save(draftText) port call in IdeaCaptureComposer (SuggestionsBacklogScreen.tsx:137) and the clear is ideasBacklog.clear() (:442); the two composer save tests, the save-failure test and the clear test in suggestionsBacklogWorkflows.render.test.tsx now wait on each port's recorded call and settled promise (waitForWrite, resolved or rejected) before reading the notice, saved idea, kept composer and empty list, keeping every screen assertion (test commit d304dadc8); removing the save and clear port calls failed all four at that wait with assertion errors (expected 0 to be greater than 0), not timeouts, restored passed 12 of 12 in 871 ms with the default 1 s timeout and none raised
+- Ref: Row F25 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f25-suggestions-backlog-write-port-signal-2026-12-18.md with README rows; claim ccf1e8f released; branch freebuff/cf1e8f13bf03a4db7a74e98a pushed, not queued while main is CI-red
+- Do not repeat: Main waits on CI to turn green before the Merge Train can take the branch; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed
+
+### 2026-12-18 02:13 CST — bo
+
+- Did: M2 S8b vetDocsFolder internals: kept the landed 18 vetDocsFolderInternals tests and 19 vetDocsFolderBranches tests, extended vetDocsFolderArms.test.ts from 5 to 11 tests for the remaining reachable branch arms (picker handle with no requestPermission and blank name, saved handle reauthorized with no requestPermission, wiki-source writes with no localStorage, domain/suffix effective names, legacy-id preferred update, PDF metadata fallbacks), no source change; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/vetDocsFolder.ts (plus --coverage.reportOnFailure because one unrelated main test storageBacklogResiduals.test.ts:1003 fails here): before 121 files/1,213 tests, statements 99.02 (306/309), branches 88.63 (195/220), functions 100.00 (54/54), lines 99.31 (288/290); after 121 files/1,219 tests, statements 99.02 (306/309), branches 94.54 (208/220), functions 100.00 (54/54), lines 99.31 (288/290).
+- Ref: Row S8b marked [DONE] with the pair, state page docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md with README rows, COVERAGE.md row for unreachable 502 and 524-525, test commit fb83c41cf on branch freebuff/6e6556792824666586a4026e from origin/main 6a1b61fef.
+- Do not repeat: No gate, floor, budget, prompt, scorecard or deploy file changed. Main has one failing storage test storageBacklogResiduals.test.ts:1003 in this environment; S7b and S7c stay [TODO].
+### 2026-12-18 01:40 CST — bo
+
+- Did: F23 of workorder-test-signals-and-fixtures on branch freebuff/c0742a15ce510ec31487cfaf from fresh origin/main b1043ff9f: the store-counter premise is wrong for speciesDashboardResiduals.render.test.tsx (the dashboard keeps no print counter in the store); the three cage-card print buttons write the preview document into screen state (cageCardPrintState in SpeciesDashboardScreen.tsx:470) passed as props to PrintPreviewModal and close clears it (SpeciesDashboardOverlays.tsx:678), so a mocked PrintPreviewModal probe records props and mount count and the four cage-card tests wait on that write and its close unmount before reading titles, and the refused-save chore test awaits the recorded store.saveTask call and its settled false promise (test commit 8611e3d90); removing the print state write failed all four cage-card tests at the probe wait, removing the close write failed the close test at the unmount wait, removing store.saveTask failed the refused-save test at the port wait, all assertion errors not timeouts; restored passed 6 of 6 in 593 ms with default 1 s timeout
+- Ref: Row F23 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f23-species-dashboard-residuals-signal-2026-12-18.md with README rows; claim cc0742a released; branch pushed only because main is CI-red at c71eb2497/b1043ff9f
+- Do not repeat: Do not land through the Merge Train until main is green; no store-held print counter exists in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed
+
+### 2026-12-18 01:38 CST — bo
+
+- Did: Fixed the red main unit suite on fresh origin/main c71eb2497 (CI run 50243758033, job Test, Typecheck & Build 154962307508, step verify:test-baseline exit 1): six tests failed in five files. Updated the two exact hidden-omission stub lists for the AdminQuickAddPanel mounted panel added by ADMIN-QUICK-ADD-1; relocked the boot-entry SHA-256 for src/App.tsx after 84b683d3d changed its applyError line; updated the lazy-route reload diagnostic expectation to the route-naming message from aca0f01e4; updated the Reports header expectation to Unit: Pounds & Oz; stamped the crash-log IndexedDB test entry at Date.now() so it stays inside the 7-day retention window. No assertion loosened, no timeout raised, docs/agent/known-red-tests.json stays empty; added state page docs/agent/state/red-main-unit-suite-2026-12-18.md and README rows.
+- Ref: Branch fix/red-main from origin/main c71eb2497; focused 5 files 186/186 passed, full suite 8811 tests 0 failed, verify:test-baseline --results coverage/vitest-report.json PASS, npx tsc --noEmit exit 0, relock:boot PASS, verify:gates PASS.
+- Do not repeat: Nothing; known-red list stays empty; no prompt, scorecard, deploy file, budget, keep-off list or AskKim/Pedigree file changed.
+
+### 2026-12-18 01:25 CST — bo
+
+- Did: F22 of workorder-test-signals-and-fixtures on branch freebuff/30083b3fbfdd3bbb08ade591 from fresh origin/main c71eb2497: showsScreen.render.test.tsx has no store row to wait on; ShowsScreen keeps no store and owns no saved show entry, and the entry write is the onSaveShow(entry) port call (ShowsScreen.tsx:438) whose returned promise drives the cleared form and closed dialog. The new-show test now passes a deferred onSaveShow, checks the saved entry payload and returned promise while the dialog is open, resolves and awaits it before reading the closed dialog; the withdrawal, edit, E-Leg attach and upcoming-show save waits now also await the port promise. Red-first with the await onSaveShow call removed failed all five save tests at the port wait (expected vi.fn() to be called 1 times, but got 0 times) and left nine passing; restored passed 14 of 14 in 0.79 s of tests (2.55 s total) with no timeout raised (test commit ac3c9941c).
+- Ref: Row F22 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f22-shows-screen-save-port-signal-2026-12-18.md with README rows; claim c30083b; checks tsc exit 0, verify:gates PASS, verify:landing-tree PASS, audit:docs 0 findings, verify:agent-doc-links PASS.
+- Do not repeat: Nothing waits on Kim for the code; the Merge Train lands it while main is green; no prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+
+### 2026-12-18 02:23 CST — bo
+
+- Did: Closed M3 H2 of workorder-coverage-repo-sweep-3 for src/hooks/workspaceStore/useBreeding.ts on branch freebuff/c13c4a6c7ce963389a881ae3 from fresh origin/main 6a1b61fef. The row was wrong-shaped: this file has no related-pair refusal and no due-date nudge. Extended src/hooks/__tests__/breeding.test.ts by 17 tests (44 total, real module never mocked) for the real branch arms: blank owner/breeder fallbacks in both kit planners, update-only and stillborn-only kit branches, every optional outcome field, the shift flag on a weaned outcome and when no chore is stale, the cleared/shifted/stillborn plurals, the unreadable palpation result guard, weaned and birth date fallbacks, and saveImportedBreedings. Measured with npx vitest run src/hooks/__tests__ --coverage --coverage.include=src/hooks/workspaceStore/useBreeding.ts (110 files, 1,305 to 1,319 tests): statements 97.22 (245/252) to 100.00 (252/252), branches 82.11 (156/190) to 99.47 (189/190), functions 94.87 (37/39) to 100.00 (39/39), lines 97.82 to 100.00. Line 260 kit._rev ?? 1 fallback arm recorded unreachable in docs/agent/rules/COVERAGE.md.
+- Ref: Row M3 H2 marked [DONE] with the measured pair, state page docs/agent/state/h2-use-breeding-arms-2026-12-18.md added with README rows; no claim was held for this order to release; branch pushed, not queued through Merge Train because main is CI-red.
+- Do not repeat: Main is CI-red, so the branch waits for a green main before Merge Train landing; no source, floor, gate, budget, ceiling, prompt, scorecard or AskKim/Pedigree file changed; the Google Calendar queue arms and personal-message plurals stay untouched.
+
+### 2026-12-18 01:18 CST — bo
+
+- Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
+- Ref: Row F21 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f21-settings-sync-screen-write-port-signal-2026-12-18.md with README rows; claim c855222 released; branch lands through the Merge Train.
+- Do not repeat: No gate, ceiling, budget, prompt, scorecard or deploy file changed; the fetchEvents/fetchAllData read-port text waits are recorded as remaining, not writes.
+### 2026-12-18 01:41 CST — bo
+
+- Did: F24: made the species dashboard flows test wait on the store write and rendered task rows
+- Ref: Row F24 done; the store-counter premise was wrong (no dashboard action in this file writes task counters or any store row). The two deep-link tests now wait on the rendered task row or read synchronously instead of the Open/Done counter button text, and the reorder test waits on the store's reorderSpeciesHubBlocks port call and its settled promise before asserting the saved order. Removing onReorderHubBlocks(nextIds) failed the reorder test at the port wait; removing setTaskFilter(neededFilter) failed the done deep-link test at the row wait; restored passed 5 of 5 with no timeout raised (test commit 359fc0832).
+- Do not repeat: Main b1043ff9f has failing CI checks (build, Test, Typecheck & Build), so the branch is pushed and not queued through the Merge Train; no row blocker.
+
+### 2026-12-18 01:15 CST — bo (chat: freebuff/36f100f86fd17fba10f08511)
+
+- Did: F20 of workorder-test-signals-and-fixtures on branch freebuff/36f100f86fd17fba10f08511 from fresh origin/main dd3be80d4: SchedulerGantt keeps no store and owns no row, its task-date save is the onRescheduleTask port call whose promise drives rescheduleBusyId; the inspector nudge test now holds deferred onRescheduleTask answers, waits on each recorded call and its settled promise, asserts the nudge button is disabled while pending and enabled after each settle, and keeps every call-argument and screen assertion; the sibling priority text wait follows a no-op drag with no write and the LAN waits read the copy, controller and reconcile ports; removing the onRescheduleTask call in handleNudgeTaskDays failed the changed test at its port wait with AssertionError expected vi.fn() to be called with arguments, Number of calls: 0, in 1055 ms, not a timeout; restored passed 11 of 11 in 932 ms with the default 1 s timeout and no timeout raised (test commits e5f292b91 and b7d6a79f2).
+- Ref: Row F20 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f20-scheduler-gantt-save-port-signal-2026-12-17.md with README rows; claim c36f100 released; branch freebuff/36f100f86fd17fba10f08511 lands through the Merge Train.
+- Do not repeat: No store or row write exists on SchedulerGantt; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/36f100f86fd17fba10f08511
+
 ### 2026-12-17 07:39 CST — bo
 
 - Did: Added the 201 missing rows to the docs/agent/README.md state and findings tables (153 state, 48 findings) from each page's own title and opening lines; added state page docs/agent/state/doc-index-rows-2026-12-17.md and README rows in docs/agent/README.md and docs/README.md; left existing rows and wording untouched. Checked the three rule-named missing pages: docs/agent/COVERAGE_DARK_LINES.md and docs/agent/SWEEP_ALREADY_RULED_OUT.md were merged into docs/agent/rules/COVERAGE.md and docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md and archived in AskKim/buffy archive/agent/, and docs/HUMAN_ACK.md was retired on 2026-12-09; the 5 remaining check hits are historical mentions, left for Bo.

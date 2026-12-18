@@ -66,7 +66,7 @@ interface SampleEstimate {
 // DEFECT "DUPLICATE LABEL": step 1 repeated the field's own words — the step read "Workspace name"
 // and the input under the "Name your workspace" heading was labelled "Workspace Name" as well. The
 // step now names the stage and the field keeps the shortest honest label, so no word is printed twice.
-const STEP_LABELS = ['Farm', 'Species', 'Records'] as const;
+const STEP_LABELS = ['Farm', 'Species', 'Start'] as const;
 
 /**
  * The one plain sentence a keeper sees on the first screen when their browser data has been
@@ -254,12 +254,12 @@ export function GettingStartedScreen({
     sampleOverBudget || sampleUnmeasurable ? 'empty' : 'sample';
   const acceptDefaultLabel =
     step === 1
-      ? `Use ${DEFAULT_WORKSPACE_NAME}`
+      ? `Keep ${DEFAULT_WORKSPACE_NAME}`
       : step === 2
-        ? `Use ${defaultSpeciesNames(profiles)[0]}`
+        ? `Keep ${defaultSpeciesNames(profiles)[0]}`
         : defaultMode === 'empty'
-          ? 'Use empty workspace'
-          : 'Use sample herd';
+          ? 'Finish with empty workspace'
+          : 'Finish with sample herd';
   const acceptDefaultDisabled =
     busy || (step === 3 && (estimatesPending || selected.length === 0));
 
@@ -347,6 +347,7 @@ export function GettingStartedScreen({
     <section
       ref={sectionRef}
       aria-labelledby="page-title"
+      data-g=""
       className="max-w-3xl mx-auto space-y-5 pb-10 scroll-mt-5"
     >
       <header className="space-y-2">
@@ -358,32 +359,38 @@ export function GettingStartedScreen({
           data-getting-started-heading
           ref={step === 1 ? headingRef : undefined}
           tabIndex={step === 1 ? -1 : undefined}
-          className="font-display text-2xl sm:text-3xl font-semibold"
+          className={
+            step === 1 ? 'font-display text-2xl sm:text-3xl font-semibold' : 'sr-only'
+          }
         >
           Welcome to The Free Pedigree Project
         </h1>
-        <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
-          Everything stays on this device. Nothing is uploaded, and no account is needed. Three short
-          steps and the app is ready.
-        </p>
-        {!welcomeBackOpen && (
-          <button
-            ref={welcomeBackTriggerRef}
-            type="button"
-            data-welcome-back-trigger=""
-            aria-controls="welcome-back-panel"
-            onClick={() => setWelcomeBackOpen(true)}
-            className="min-h-[44px] inline-flex items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
-          >
-            Been here before?
-          </button>
+        {step === 1 && (
+          <p className="text-xs text-[var(--workspace-muted)] max-w-2xl">
+            Everything stays on this device. Nothing is uploaded, and no account is needed. Three
+            short steps and the app is ready.
+          </p>
         )}
-        <p
-          data-first-run-clear-notice=""
-          className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
-        >
-          {FIRST_RUN_CLEAR_NOTICE}
-        </p>
+        {step === 1 && !welcomeBackOpen && (
+          <>
+            <button
+              ref={welcomeBackTriggerRef}
+              type="button"
+              data-welcome-back-trigger=""
+              aria-controls="welcome-back-panel"
+              onClick={() => setWelcomeBackOpen(true)}
+              className="min-h-[44px] inline-flex items-center text-xs font-semibold underline underline-offset-2 text-[var(--workspace-sage)]"
+            >
+              Been here before?
+            </button>
+            <p
+              data-first-run-clear-notice=""
+              className="text-xs leading-relaxed text-[var(--workspace-ink)] bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3 py-2 max-w-2xl"
+            >
+              {FIRST_RUN_CLEAR_NOTICE}
+            </p>
+          </>
+        )}
         <p className="sr-only" aria-live="polite">
           {`Step ${step} of 3. ${step - 1} done.`}
         </p>
@@ -469,7 +476,7 @@ export function GettingStartedScreen({
           <div className="space-y-3">
             <p className="text-xs text-[var(--workspace-muted)]">
               Pick every species you keep. Only the species you choose stay in this app, and
-              each row shows the sample herd you can explore if you ask for one.
+              each row shows the sample herd you can load next.
             </p>
             <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] overflow-hidden">
               {profiles.map((profile) => {

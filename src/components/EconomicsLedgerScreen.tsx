@@ -35,11 +35,9 @@ import { sanitizeSafeRasterImageDataUrl } from '../domain/inputSanitization';
 import {
   WorkspaceSettings,
   generateUuid,
-  getWeightInputMeta,
   LedgerEntry,
   MileageLog,
   normalizeCurrencyCode,
-  parseWeightInputToGrams,
   ProcessingLog,
   ProcessingStatus,
   resolveSpeciesWeightUnit,
@@ -47,6 +45,7 @@ import {
   YouthProjectBook,
   YouthProjectFeedLogEntry,
 } from '../domain/models';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import type {
   EconomicsTab,
   LedgerFormDraft,
@@ -737,6 +736,7 @@ export function EconomicsLedgerScreen({
           setReportPreview,
           speciesProfile,
           weightMeta,
+          weightUnit,
           youthProjectBooks,
         }}
       />

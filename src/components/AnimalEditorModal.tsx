@@ -28,6 +28,7 @@ import {
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
+import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
   duplicateTattooMessage,
   futureBirthDateMessage,
@@ -86,9 +87,7 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatWeightInputValue,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -96,11 +95,16 @@ import {
   normalizeOwnershipType,
   normalizeEarNumberUniqueness,
   normalizeRufusLevel,
-  parseWeightInputToGrams,
   SpeciesProfile,
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
+import {
+  formatWeightInputValue,
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../domain/models/weightInput';
 import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
@@ -199,6 +203,10 @@ interface AnimalEditorModalProps {
   onDelete?: (animal: Animal) => Promise<boolean | void> | boolean | void;
   /** The live workspace, so the delete screen counts real records (DEF-DEL-INUSE). */
   deleteSnapshot?: () => WorkspaceSnapshot;
+  /** The live workspace, for the admin-owned Quick Add panel on the Add screen only. */
+  quickAddSnapshot?: WorkspaceSnapshot;
+  /** Refreshes the herd snapshot after Quick Add writes or clears qadd rows directly. */
+  onQuickAddRefresh?: () => Promise<void> | void;
   /** Archive instead of deleting: the recommended choice on the delete screen. */
   onArchive?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
@@ -231,6 +239,8 @@ export function AnimalEditorModal({
   onSetAutoOffloadRetired,
   onDelete,
   deleteSnapshot,
+  quickAddSnapshot,
+  onQuickAddRefresh,
   onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
@@ -296,6 +306,7 @@ export function AnimalEditorModal({
   // because a record typed from a scale that reads kilograms should not need a Settings trip first.
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
+  const weightError = getWeightInputError(weightInput, weightUnit);
   const weightFieldLabel =
     weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
       ? 'Weight in pounds and ounces'
@@ -1019,6 +1030,10 @@ export function AnimalEditorModal({
       document.getElementById(`${baseId}-birth-date`)?.focus();
       return;
     }
+    if (weightError) {
+      document.getElementById(`${baseId}-weight`)?.focus();
+      return;
+    }
     const baseAnimal = openedAnimalBaseRef.current;
     const hasJudgeShow = hasShowWithJudgeResult(baseAnimal?.id ?? '', animalShows);
     const gcChanged =
@@ -1080,8 +1095,8 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
-          <div>
+        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+          <div style={{ flex: 1, minWidth: 0 }}>
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
@@ -1093,6 +1108,15 @@ export function AnimalEditorModal({
               Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
             </p>
           </div>
+          {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
+            <ModuleOwned moduleId="admin" label="Admin Quick Add">
+              <AdminQuickAddPanel
+                speciesProfile={speciesProfile}
+                snapshot={quickAddSnapshot}
+                onRefreshWorkspace={onQuickAddRefresh}
+              />
+            </ModuleOwned>
+          )}
           <button
             type="button"
             onClick={requestClose}
@@ -1411,9 +1435,8 @@ export function AnimalEditorModal({
               <div className="flex items-stretch gap-1.5">
                 <input
                   id={`${baseId}-weight`}
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
+                  inputMode="text"
                   aria-label={weightFieldLabel}
                   placeholder={weightMeta.placeholder}
                   value={weightInput}
@@ -1441,6 +1464,11 @@ export function AnimalEditorModal({
                   ))}
                 </select>
               </div>
+              {weightError && (
+                <p>
+                  {weightError}
+                </p>
+              )}
             </div>
 
             {showsEnabled && (

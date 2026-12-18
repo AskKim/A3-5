@@ -22,12 +22,15 @@ interface SampleDataNudgesProps {
   variant: 'home' | 'export';
   /** Removes every sample animal (the existing sample-data purge). Never required to export. */
   onRemoveSampleAnimals?: (() => void | Promise<void>) | undefined;
+  /** Home keeps the warning as one visible compact row without the long demo sentence. */
+  compact?: boolean;
 }
 
 export function SampleDataNudges({
   snapshot,
   variant,
   onRemoveSampleAnimals,
+  compact = false,
 }: SampleDataNudgesProps) {
   const nudges = useMemo(() => evaluateSampleDataNudges(snapshot), [snapshot]);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
@@ -47,6 +50,7 @@ export function SampleDataNudges({
     }
   };
 
+  const compactHome = variant === 'home' && compact;
   const speciesList = nudges.rows
     .map(
       (row) =>
@@ -61,11 +65,21 @@ export function SampleDataNudges({
   return (
     <section
       aria-label={variant === 'export' ? 'Sample data in this backup' : 'Sample data beside real records'}
-      className="bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl px-4 py-3 space-y-2"
+      className={
+        compactHome
+          ? 'bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-terracotta)] rounded-xl px-3 py-2 space-y-2'
+          : 'bg-[var(--workspace-surface)] border border-dashed border-[var(--workspace-border)] rounded-2xl px-4 py-3 space-y-2'
+      }
     >
-      <div className="flex flex-wrap items-start justify-between gap-2">
+      <div
+        className={
+          compactHome
+            ? 'flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between'
+            : 'flex flex-wrap items-start justify-between gap-2'
+        }
+      >
         <div className="flex items-start gap-2 min-w-0">
-          {variant === 'export' ? (
+          {variant === 'export' || compactHome ? (
             <AlertTriangle
               className="w-4 h-4 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
               aria-hidden="true"
@@ -89,7 +103,7 @@ export function SampleDataNudges({
                 ? 'You can still export. Remove the sample animals first if this backup is for your own herd.'
                 : speciesList}
             </p>
-            {variant === 'home' && (
+            {variant === 'home' && !compactHome && (
               <p className="text-[11px] text-[var(--workspace-muted)]">
                 Sample data is demo-only — remove it whenever you like. Nothing here is blocked.
               </p>

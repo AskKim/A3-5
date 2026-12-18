@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 22 of `docs/agent/state/IDLE_WORK.md`: *One animal among 2,000, by tag, by name and by
+Idle job 22 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *One animal among 2,000, by tag, by name and by
 tattoo. Done when the tap count for each route is written, and the no-result search says so.*
 
 **Tier A, look-and-record. I changed no code, no gate, no ceiling, no count and no keeper-facing

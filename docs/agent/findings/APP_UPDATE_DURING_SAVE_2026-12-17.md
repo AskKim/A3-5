@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 39 of `docs/agent/state/IDLE_WORK.md`: *An app update arriving during a save. Done when nothing is lost and no update lands mid-write.*
+Idle job 39 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *An app update arriving during a save. Done when nothing is lost and no update lands mid-write.*
 
 **The short answer — the done condition is NOT met as a general guarantee.** On this fast host, natural saves finished in **40–100 ms**, before a same-origin second build took control at **486–687 ms** after the save started; those two natural saves survived and the update arrived after them. But with the save's OPFS write close slowed to **3,000 ms** (a simulated slow device), the app's automatic update path installed the new worker, took control, and **reloaded the page while the save was still waiting to close**. The reload arrived at **1,472–1,506 ms** after the save started, before the delayed close could finish. The new workspace name and a new rabbit were **lost**; the previously saved database was intact (293 animals, 8 care logs, 520,192 B). So **the update DOES land mid-write when a save outlasts the update takeover**, and the in-flight save is lost. The app has no write guard on the automatic update path: only the manual `Apply Update & Reload` button is disabled while a dialog is open; the automatic worker takeover ignores dialogs and pending saves.
 

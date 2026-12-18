@@ -70,6 +70,7 @@ describe('storage stress leaves a hidden build', () => {
       path.normalize('src/components/StorageStressPage.tsx'),
     ]);
     expect(importersOf('../app/ports/storageStress')).toEqual([
+      path.normalize('src/components/AdminQuickAddPanel.tsx'),
       path.normalize('src/components/StorageStressPage.tsx'),
     ]);
   });

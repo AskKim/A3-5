@@ -230,6 +230,16 @@ afterEach(() => {
 });
 
 describe('HomeSpeciesScreen — first-animal door', () => {
+  it('heads the first-animal card without repeating the button words', () => {
+    const { handlers } = renderHome({
+      snapshot: baseSnapshot({ animals: [], speciesProfiles: [memoRabbit] }),
+    });
+    expect(screen.getByRole('heading', { name: 'Start your herd' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Register your first animal' })).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Register your first animal' })).toBeNull();
+    expect(handlers.onOpenSpecies).not.toHaveBeenCalled();
+  });
+
   it('asks the herd for the add form before it opens the herd', () => {
     window.sessionStorage.clear();
     const { handlers } = renderHome({

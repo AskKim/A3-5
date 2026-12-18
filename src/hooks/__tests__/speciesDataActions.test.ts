@@ -22,7 +22,8 @@
 // @vitest-environment jsdom
 
 import { act, renderHook } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { clearSandboxModuleOverrides, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import {
   countAllSpeciesRecords,
   countSpeciesTestingRecords,
@@ -31,7 +32,11 @@ import {
   type WorkspaceSnapshot,
 } from '../../domain/models';
 import { buildSampleDataForSpecies } from '../../domain/sampleData';
-import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
+import {
+  makeAnimal,
+  makeEmptySnapshot,
+  makeSpeciesProfile,
+} from '../../domain/__tests__/testFixtures';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import { createBudgetedPhotoCache } from '../workspaceStore/usePhotoCache';
 import {
@@ -420,6 +425,10 @@ describe('seeding every predefined species', () => {
   });
 });
 
+afterEach(() => {
+  clearSandboxModuleOverrides();
+});
+
 describe('the global sample-data pair', () => {
   it('loads a sample herd only for the species the owner picked', async () => {
     const recorded = recordedState();
@@ -545,6 +554,33 @@ describe('the global sample-data pair', () => {
     expect(recorded.selectedAnimalId).toBeNull();
   });
 
+  it('skips a species whose only sample animal was edited and removes the one holding records', async () => {
+    const recorded = recordedState();
+    const deps = makeDeps(
+      makeEmptySnapshot({
+        speciesProfiles: [makeSpeciesProfile('Rabbit'), makeSpeciesProfile('Goat')],
+        animals: [
+          makeAnimal('seed-rabbit-1', { species: 'Rabbit' }),
+          makeAnimal('seed-goat-1', {
+            species: 'Goat',
+            updatedAt: '2026-01-16T12:00:00.000Z',
+          }),
+        ],
+      }),
+      recorded
+    );
+
+    await removeAllSampleDataAction(deps);
+
+    const next = recorded.replaced.at(-1)!;
+    expect(next.animals.map((a) => a.id)).toEqual(['seed-goat-1']);
+    expect(recorded.backups).toHaveLength(1);
+    expect(recorded.reloads).toBe(1);
+    expect(recorded.notifications).toEqual([
+      'Removed 1 sample animals and 1 sample records across 1 species. Your own records were not touched.',
+    ]);
+  });
+
   it('says there is nothing to remove when no sample rows are left', async () => {
     const recorded = recordedState();
     const deps = makeDeps(
@@ -619,6 +655,24 @@ describe('finishing Getting Started', () => {
         bundle.shows.length +
         bundle.woolHarvests.length
     );
+  });
+
+  it('writes the sample feed rows when the feed module is switched on', async () => {
+    setSandboxModuleOverride('feed', 'active');
+    const recorded = recordedState();
+    const deps = makeDeps(makeEmptySnapshot(), recorded);
+
+    await completeGettingStartedAction(deps, {
+      workspaceName: 'Feed Farm',
+      speciesNames: ['Rabbit'],
+      mode: 'sample',
+    });
+
+    const next = recorded.replaced.at(-1)!;
+    const bundle = buildSampleDataForSpecies('Rabbit')!;
+    expect(bundle.feedBatches.length).toBeGreaterThan(0);
+    expect(next.feedBatches).toHaveLength(bundle.feedBatches.length);
+    expect(next.feedAllocations).toHaveLength(bundle.feedAllocations.length);
   });
 
   it('reports a refused setup write and does not reload', async () => {

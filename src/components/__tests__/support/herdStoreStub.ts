@@ -37,6 +37,7 @@ export function buildHerdStoreStub(
     offloadAnimalsToColdStore: vi.fn(async () => null),
     openGrowthCompareForAnimals: vi.fn(),
     requestedHerdConflictNonce: 0,
+    resetDatabaseConnection: vi.fn(async () => undefined),
     restoreAnimalConflictAlert: vi.fn(),
     restoreColdStoreBundle: vi.fn(async () => undefined),
     saveAnimal: vi.fn(async () => null),

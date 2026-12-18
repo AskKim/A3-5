@@ -16,7 +16,7 @@ Called "engine" on purpose; "core" is not used as a layer name anywhere.
 | `codecs/` | `archiveAndCsvUtils` (ZIP/CSV primitives), `csvCells` (dependency-free RFC 4180 cell escaping, kept out of the boot closure) and `textFormats` (RFC 4180 cells, RFC 5545 ICS lines). |
 | `render/` | `htmlDocument` (one doctype/head/body wrapper for every printable or exported document, emitting the exact bytes the builders used to inline, with styles and body inserted verbatim). |
 | `storage/` | The storage contract and its adapters: `storageAdapter.interface`, `browserStorageAdapters` (memory/IndexedDB), `sqliteWasmStorageAdapter`, `nativeBridgeStorageAdapter`, `resilientStorageAdapter`, `storageWatch`, `opfsStream`, `storageNamespace`, `browserProbes`, `crossTabSync`, `lifecycleCoordinator`, `lanWebRtcTransport`, `trackedTransaction`. |
-| `bridge/` | `platformBridge.interface` (`IPlatformBridge`), `platformBridge` (capability detection, back-handler stack, correlated native storage replies), `desktopBridgeAdapter` (Electron/Tauri) and `nativeOAuth` (the custom-scheme Android OAuth return constant and result shape). |
+| `bridge/` | `platformBridge.interface` (`IPlatformBridge`), `platformBridge` (capability detection, back-handler stack, correlated native storage replies), `desktopBridgeAdapter` (Electron/Tauri), `desktopSandboxClient` (Tauri sandbox commands, kept out of boot closure) and `nativeOAuth` (the custom-scheme Android OAuth return constant and result shape). |
 | `sync/` | Sync/integrity barrel re-exporting `genericSync` and `crypto`. |
 | `index.ts` | The `@engine` entry surface. |
 

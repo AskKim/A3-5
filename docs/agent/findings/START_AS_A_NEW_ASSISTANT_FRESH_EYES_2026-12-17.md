@@ -82,7 +82,7 @@ across 541 file(s)` and `140 #fragment(s)`); `git diff --check` exit 0, no outpu
 - Wake card, jogger and state pages (lines 101 and 121-122):
   `docs/agent/team/wake/README.md` and `TEMPLATE.md` hold the three single-line fields
   (`Wire mark:`, `Next step:`, `Proof line:`), the label rule and the jogger's one-pointer rule;
-  `npm run verify:wake-cards` is in `scripts/gates.json:47`; `REMAINING_WORK.md`, `IDLE_WORK.md` and
+  `npm run verify:wake-cards` is in `scripts/gates.json:47`; `REMAINING_WORK.md`, `IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) and
   `FRIEND_READY_FLOOR.md` exist.
 - Reading order items 1-12 (lines 105-116): every named path exists: `AGENT_READING_MAP.md`,
   `ASSISTANT_ROUND.md`, `team/README.md`, `HANDS_OFF.md`, `STATE_OF_PLAY.md`, `OWNERSHIP.md`,

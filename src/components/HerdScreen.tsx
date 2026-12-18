@@ -92,19 +92,18 @@ import {
   CareLog,
   CareLogType,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   countSpeciesTestingRecords,
   isSampleRecordAnimal,
   isSampleTestingId,
   collectSampleManagedAnimalIds,
   isAnimalAvailableForSale,
-  parseWeightInputToGrams,
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
 } from '../domain/models';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,

@@ -757,7 +757,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   } = useBackupExports({
     snapshot,
     localLastBackupMeta,
-    localSnoozedUntilMs,
+    localSnoozedUntilMs: route === 'home' ? Infinity : localSnoozedUntilMs,
     clockSkewMs,
     writeQueueRef,
     snapshotRef,

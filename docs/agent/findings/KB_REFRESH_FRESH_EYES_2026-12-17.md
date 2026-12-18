@@ -57,7 +57,7 @@ script, test or workflow file changed.
 - Archive paths at the 2026-12-16 landing: at `f354143f1`, `docs/archive/README.md` did point at
   `docs/agent/reports/`, `docs/agent/rules/` and unchanged `docs/agent/state/` pages; the break is
   that the file has since moved to `AskKim/buffy`.
-- Hygiene and pointers: `docs/README.md` has one live `OFF_HOURS.md` row (line 627) and the KB
+- Hygiene and pointers: `docs/README.md` has one live `OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`) row (line 627) and the KB
   state-page row at line 177; `docs/agent/README.md` has the state-page row at line 269. The
   touched team and rule pages describe `AskKim/buffy`, `AskKim/staging` `todo/` and `logs/`,
   the two free-time pages, the `rules:load` fallback and rules 9–10. `STATE_OF_PLAY.md:32` links

@@ -2,9 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * Behaviour of the animal CSV column configuration: a status alias normalises, an unreadable birth
- * date is refused with the keeper sentence, and exported parents, weights and default units follow
- * the record the keeper sees.
+ * Behaviour of the animal CSV column configuration: a status or sex alias normalises, an unreadable
+ * birth date is refused with the keeper sentence, a sparse row or a duplicated header still maps
+ * honestly, and exported parents, weights, units and every column follow the record the keeper sees.
  */
 import { describe, expect, it } from 'vitest';
 import { parseAndValidateCsv } from '@features/csv-importer/csvImporter';
@@ -35,6 +35,122 @@ describe('animal CSV schema configuration arms', () => {
       })
     );
   });
+
+  it('reads a row with only a name and no optional columns', () => {
+    const result = parseAndValidateCsv('Animal Name\nBramble\n', createAnimalCsvSchemaConfig());
+
+    expect(result.issues).toEqual([]);
+    expect(result.validRecords).toHaveLength(1);
+    expect(result.validRecords[0]).toMatchObject({
+      name: 'Bramble',
+      tattoo: '',
+      species: 'Rabbit',
+      breed: '',
+      variety: '',
+      sex: 'Unknown',
+      birthDateIso: '',
+      weightGrams: 0,
+      sireId: '',
+      damId: '',
+      registrationNumber: '',
+      grandChampionNumber: '',
+      legsCount: 0,
+      genotypeRaw: '',
+      cageLocation: '',
+      breederName: '',
+      ownerName: '',
+      notes: '',
+    });
+  });
+
+  it('uses the tag as the name when a row has no name column', () => {
+    const result = parseAndValidateCsv('Ear Tag\nT-9\n', schema);
+
+    expect(result.issues).toEqual([]);
+    expect(result.validRecords[0]?.name).toBe('T-9');
+    expect(result.validRecords[0]?.tattoo).toBe('T-9');
+  });
+
+  it('uses the fallback species and default weight unit when those columns are absent or blank', () => {
+    const goatSchema = createAnimalCsvSchemaConfig({ fallbackSpecies: 'Goat', defaultWeightUnit: 'kg' });
+    const explicitUnit = parseAndValidateCsv(
+      'Animal Name,Weight,Weight Unit\nBramble,2,kg\n',
+      goatSchema
+    );
+    const blankUnit = parseAndValidateCsv(
+      'Animal Name,Weight,Weight Unit\nClover,2,\n',
+      goatSchema
+    );
+    const noUnitColumn = parseAndValidateCsv('Animal Name,Weight\nHazel,2\n', goatSchema);
+
+    expect(explicitUnit.validRecords[0]).toMatchObject({ species: 'Goat', weightGrams: 2000 });
+    expect(blankUnit.validRecords[0]).toMatchObject({ species: 'Goat', weightGrams: 2000 });
+    expect(noUnitColumn.validRecords[0]).toMatchObject({ species: 'Goat', weightGrams: 2000 });
+  });
+
+  it('maps a duplicated header honestly and keeps the first column unless an override fills from the second', () => {
+    const duplicated = parseAndValidateCsv(
+      'Animal Name,Animal Name,Weight,Weight Unit\nBramble,Bramble Two,2,kg\n',
+      schema
+    );
+
+    expect(duplicated.headers).toEqual(['Animal Name', 'Animal Name (2)', 'Weight', 'Weight Unit']);
+    expect(duplicated.issues).toEqual([]);
+    expect(duplicated.validRecords[0]).toMatchObject({ name: 'Bramble', weightGrams: 2000 });
+
+    const overridden = parseAndValidateCsv('Animal Name,Animal Name,Sex\n,Rascal,female\n', schema, {
+      columnOverrides: { 'Animal Name (2)': 'name' },
+    });
+
+    expect(overridden.issues).toEqual([]);
+    expect(overridden.validRecords[0]).toMatchObject({ name: 'Rascal', sex: 'Female' });
+  });
+
+  it('maps every optional column when the row supplies it and falls back on a blank species cell', () => {
+    const result = parseAndValidateCsv(
+      [
+        'Animal Name,Ear ID / Tattoo / Tag,Species,Breed,Variety / Color,Sex,Status,Birth Date (DOB),Weight,Weight Unit,Sire,Dam,Registration No.,Grand Champion No.,Show Legs,Genotype,Cage / Pen Location,Breeder Name,Owner Name,Notes',
+        'Bramble,B-1,Goat,Boer,Brown,female,Sold,2024-03-02,2,kg,Clover,Hazel,REG-1,GC-7,4,A_,Pen 3,Ada,Owen,Calm',
+        'Clover,C-2,,Rabbit,White,doe,Active,2025-01-01,2,kg,,,,,,,,,,',
+      ].join('\n') + '\n',
+      schema
+    );
+
+    expect(result.issues).toEqual([]);
+    expect(result.validRecords).toHaveLength(2);
+    expect(result.validRecords[0]).toMatchObject({
+      name: 'Bramble',
+      tattoo: 'B-1',
+      species: 'Goat',
+      breed: 'Boer',
+      variety: 'Brown',
+      sex: 'Female',
+      status: 'Sold',
+      birthDateIso: '2024-03-02',
+      weightGrams: 2000,
+      sireId: 'Clover',
+      damId: 'Hazel',
+      registrationNumber: 'REG-1',
+      grandChampionNumber: 'GC-7',
+      legsCount: 4,
+      genotypeRaw: 'A_',
+      cageLocation: 'Pen 3',
+      breederName: 'Ada',
+      ownerName: 'Owen',
+      notes: 'Calm',
+    });
+    expect(result.validRecords[1]).toMatchObject({ name: 'Clover', species: 'Rabbit', sex: 'Female' });
+  });
+
+  it('defaults a missing legs count to zero when the importer supplies no value', () => {
+    const record = schema.mapRecord(
+      { name: 'Bramble' },
+      { rowIndex: 1, rawRow: { 'Animal Name': 'Bramble' }, unmappedColumns: {} }
+    );
+
+    expect(record.name).toBe('Bramble');
+    expect(record.legsCount).toBe(0);
+  });
 });
 
 describe('animal CSV export schema formatting', () => {
@@ -62,6 +178,51 @@ describe('animal CSV export schema formatting', () => {
     expect(dam(makeAnimal('child', { damId: 'dam-1' }))).toBe('Hazel');
     expect(sire(makeAnimal('child', { sireId: 'ghost-id' }))).toBe('ghost-id');
     expect(sire(makeAnimal('child', { sireId: '   ' }))).toBe('');
+    expect(sire(makeAnimal('child', { sireId: '' }))).toBe('');
+  });
+
+  it('formats every remaining column from the animal record', () => {
+    const animal = makeAnimal('a-4', {
+      name: 'Bramble',
+      tattoo: 'B-4',
+      species: 'Goat',
+      breed: 'Boer',
+      variety: 'Brown',
+      sex: 'Female',
+      status: 'Sold',
+      birthDateIso: '2024-03-02',
+      registrationNumber: 'REG-4',
+      grandChampionNumber: 'GC-7',
+      legsCount: 4,
+      genotypeRaw: 'A_',
+      cageLocation: 'Pen 3',
+      breederName: 'Ada',
+      ownerName: 'Owen',
+      notes: 'Calm',
+    });
+    const schema = createAnimalCsvExportSchema();
+    const expected: Record<string, unknown> = {
+      name: 'Bramble',
+      tattoo: 'B-4',
+      species: 'Goat',
+      breed: 'Boer',
+      variety: 'Brown',
+      sex: 'Female',
+      status: 'Sold',
+      birthDateIso: '2024-03-02',
+      registrationNumber: 'REG-4',
+      grandChampionNumber: 'GC-7',
+      legsCount: 4,
+      genotypeRaw: 'A_',
+      cageLocation: 'Pen 3',
+      breederName: 'Ada',
+      ownerName: 'Owen',
+      notes: 'Calm',
+    };
+
+    for (const [key, value] of Object.entries(expected)) {
+      expect(formatColumn(schema, key)(animal)).toBe(value);
+    }
   });
 
   it('exports a blank weight for zero grams and the chosen unit for a positive weight', () => {

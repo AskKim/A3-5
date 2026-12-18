@@ -38,11 +38,9 @@ import {
   formatSexForSpecies,
   formatWeight,
   formatWeightArbaLbsOzDot,
-  formatWeightInputValue,
   generateUuid,
   getCoreClockSkewMs,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalActive,
   juniorAgeMonthsForSpecies,
   promoteAgedKits,
@@ -57,13 +55,18 @@ import {
   normalizeRecordStamps,
   nowEpochMs,
   parseIsoUtcMs,
-  parseWeightInputToGrams,
   pluralizeSpeciesLabel,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
   setCoreClockSkewMs,
   stripAnimalNamePrefix,
 } from '../models/helpers';
+import {
+  formatWeightInputValue,
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../models/weightInput';
 import { makeSpeciesProfile } from './testFixtures';
 
 afterEach(() => {
@@ -219,11 +222,94 @@ describe('models helpers — status and weight', () => {
     expect(parseWeightInputToGrams('7 oz', 'lbs')).toBe(198);
     expect(parseWeightInputToGrams('7#6', 'lbs')).toBe(3345);
     expect(parseWeightInputToGrams('10#15', 'lbs_oz_hash')).toBe(4961);
-    expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4763);
+    expect(parseWeightInputToGrams('10.5', 'lbs_oz_hash')).toBe(4678);
     expect(parseWeightInputToGrams('18.5', 'kg')).toBe(18500);
     expect(parseWeightInputToGrams('Infinity', 'grams')).toBe(0);
-    expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 18.50');
-    expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('lb#oz');
+    expect(getWeightInputMeta('kg').placeholder).toBe('e.g. 1.2 or 1.2 kg');
+    expect(getWeightInputMeta('lbs_oz_hash').shortUnit).toBe('pounds and ounces');
+    expect(getWeightInputMeta('lbs_oz').placeholder).toBe('e.g. 10.5 or 10#5 (10 lb 5 oz)');
+    expect(getWeightInputMeta('lbs_oz_hash').placeholder).toBe('e.g. 10#5 or 10.5 (10 lb 5 oz)');
+    for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs', 'kg', 'grams'] as const) {
+      expect(getWeightInputMeta(unit).placeholder).not.toContain('/');
+      expect(getWeightInputMeta(unit).shortUnit).not.toContain('/');
+    }
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: reads # as pounds and ounces in any pound unit', () => {
+    for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs'] as const) {
+      expect(parseWeightInputToGrams('10#8', unit)).toBe(4763);
+    }
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: reads dot input as pounds.ounces in pound-ounce units', () => {
+    for (const unit of ['lbs_oz', 'lbs_oz_hash'] as const) {
+      expect(parseWeightInputToGrams('10.5', unit)).toBe(4678);
+      expect(parseWeightInputToGrams('10.05', unit)).toBe(4678);
+      expect(parseWeightInputToGrams('10.15', unit)).toBe(4961);
+      expect(parseWeightInputToGrams('10.2', unit)).toBe(4593);
+    }
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: keeps dot input as decimal pounds in Decimal Pounds', () => {
+    expect(parseWeightInputToGrams('10.5', 'lbs')).toBe(4763);
+    expect(parseWeightInputToGrams('10.2', 'lbs')).toBe(4627);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: honored named unit words always win in any unit', () => {
+    expect(parseWeightInputToGrams('450 g', 'lbs')).toBe(450);
+    expect(parseWeightInputToGrams('1.2 kg', 'lbs_oz')).toBe(1200);
+    expect(parseWeightInputToGrams('7 oz', 'grams')).toBe(198);
+    expect(parseWeightInputToGrams('7 lb', 'grams')).toBe(3175);
+    expect(parseWeightInputToGrams('7 lbs', 'kg')).toBe(3175);
+    expect(parseWeightInputToGrams('7 pounds', 'kg')).toBe(3175);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: reads a bare number in the active unit', () => {
+    expect(parseWeightInputToGrams('450', 'grams')).toBe(450);
+    expect(parseWeightInputToGrams('1.2', 'kg')).toBe(1200);
+    expect(parseWeightInputToGrams('10', 'lbs_oz')).toBe(4536);
+    expect(parseWeightInputToGrams('10.5', 'lbs')).toBe(4763);
+    expect(parseWeightInputToGrams('10', 'lbs_oz_hash')).toBe(4536);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: refuses ounces 16 or more with a plain message', () => {
+    expect(parseWeightInputToGrams('10.16', 'lbs_oz')).toBe(0);
+    expect(parseWeightInputToGrams('10.20', 'lbs_oz_hash')).toBe(0);
+    expect(parseWeightInputToGrams('10#16', 'lbs')).toBe(0);
+    expect(getWeightInputError('10.20', 'lbs_oz_hash')).toMatch(/15 or less/i);
+    expect(getWeightInputError('10.20', 'lbs_oz_hash')).toContain('11.0');
+    expect(getWeightInputError('10#16', 'lbs')).toMatch(/15 or less/i);
+    expect(getWeightInputError('10.15', 'lbs_oz')).toBeNull();
+    expect(getWeightInputError('10.20', 'lbs')).toBeNull();
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: unreadable or zero input becomes unweighed (0)', () => {
+    for (const raw of ['', 'abc', '0', '0.0', '-1', '1e400', 'Infinity', '10.5.5']) {
+      for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs', 'grams', 'kg'] as const) {
+        const grams = parseWeightInputToGrams(raw, unit);
+        expect(Number.isFinite(grams)).toBe(true);
+        expect(grams).toBe(0);
+      }
+    }
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: fills and displays each unit in the chosen shape', () => {
+    expect(formatWeightInputValue(4678, 'lbs_oz')).toBe('10.05');
+    expect(parseWeightInputToGrams(formatWeightInputValue(4678, 'lbs_oz'), 'lbs_oz')).toBe(4678);
+    expect(formatWeightInputValue(4678, 'lbs_oz_hash')).toBe('10#5');
+    expect(
+      parseWeightInputToGrams(formatWeightInputValue(4678, 'lbs_oz_hash'), 'lbs_oz_hash')
+    ).toBe(4678);
+    expect(formatWeightInputValue(4763, 'lbs')).toBe('10.50');
+    expect(parseWeightInputToGrams(formatWeightInputValue(4763, 'lbs'), 'lbs')).toBe(4763);
+    expect(formatWeightInputValue(4678, 'grams')).toBe('4678');
+    expect(formatWeightInputValue(4650, 'kg')).toBe('4.65');
+    expect(parseWeightInputToGrams(formatWeightInputValue(4650, 'kg'), 'kg')).toBe(4650);
+    expect(formatWeight(4678, 'lbs_oz')).toBe('10 lb 5 oz');
+    expect(formatWeight(4678, 'lbs_oz_hash')).toBe('10#5');
+    expect(formatWeight(4678, 'lbs')).toBe('10.3 lbs');
+    expect(formatWeight(4678, 'grams')).toBe('4,678 g');
+    expect(formatWeight(4678, 'kg')).toBe('4.68 kg');
   });
 
   it('resolves the unit a species asks for over the workspace default', () => {

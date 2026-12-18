@@ -161,12 +161,19 @@ describe('AnimalEditorModal', () => {
     const rects = vi
       .spyOn(Element.prototype, 'getClientRects')
       .mockReturnValue([{ width: 1, height: 1 }] as unknown as DOMRectList);
+    // jsdom paints frames on a wall-clock timer, which can stall under full-suite load. Run the
+    // frame callback synchronously; the focus assertion below still checks the real hook result.
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      callback(0);
+      return 1;
+    });
     renderEditor(null);
 
     const dialog = screen.getByRole('dialog');
     const nameInput = screen.getByLabelText('Animal Name *');
     await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true));
     expect(document.activeElement).toBe(nameInput);
+    expect(frame).toHaveBeenCalled();
     rects.mockRestore();
   });
 });

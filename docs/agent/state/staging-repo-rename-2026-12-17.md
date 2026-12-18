@@ -13,7 +13,7 @@ no longer exists. This pass changed every live mention to `AskKim/staging` and k
 layout (`staging/<job>/`, `todo/`, `logs/`) as it was.
 
 Changed files: the live rules and team pages (`MEMORY_JOGGER.md`, `MEMORY_AND_JUDGEMENT.md`,
-`OFF_HOURS.md`, `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `WORKING_TOGETHER.md`,
+`OFF_HOURS.md` (now `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`), `START_AS_A_NEW_ASSISTANT.md`, `START_FAST.md`, `WORKING_TOGETHER.md`,
 `CHANNEL.md`, `MISC_BRIDGE.md`, `team/README.md`), the tidy plan's live rows and constraints, the
 owner register's summary and action strings, and the live `docs/README.md` and
 `docs/agent/README.md` index rows. The `CHANNEL.md` logs link now points at

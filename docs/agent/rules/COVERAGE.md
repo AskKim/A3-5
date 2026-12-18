@@ -172,14 +172,46 @@ statements in those files are backlog, not listed here.
 | `src/hooks/useWorkspaceStore.ts` | 481, `window.location.search` in the history effect | Startup hydration clears the query string before that effect's first run, so it always reads empty. |
 | `src/hooks/useWorkspaceStore.ts` | 580-584, `stepBack` on a one-entry non-home stack | The history fixtures always keep a previous entry to go back to. |
 | `src/hooks/useWorkspaceStore.ts` | 1032-1051, the feed-tag auto-purge timer | It waits 2.5 s for a visible document before it runs; the purge it calls has its own suite. |
-| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 194-195, 486-487, 492, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
-| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 566, the `continue` in `removeAllSampleData` | `collectSampleSpeciesNames` lists only a species that holds testing records, so the purge never comes back empty. |
+| `src/hooks/workspaceStore/useSpeciesDataActions.ts` | 216-217, 528-529, the "no predefined sample dataset" notices | `buildSampleDataForSpecies` builds a bundle for any species name, custom ones included, so the bundle list never comes back empty. |
 | `src/hooks/workspaceStore/useBreeding.ts` | branches only: the Google Calendar queue arms and the personal-message plurals | The queue arm needs the hidden `ics-calendar` module route forced on, which this harness cannot do honestly; the plurals need a message count the UI cannot set. |
 | `src/hooks/workspaceStore/useBackupExports.ts` | 136-141, the >15.5 MB refusal and the second (14 MB) dehydrate pass | Reached since 2026-12-11 by `backupTransfersResiduals.test.ts`: a 14.6 MB notes fixture takes the re-encode arm and a 16 MB one takes the refusal, so this row is no longer dark. Kept as the record that the arm is honest. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 191, the writable-calendar list success arm | No suite reaches the connect flow with a resolved calendar list; every one stops at the token or the failure answer. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 288, `if (!link) return` in the app-link copy | `appBaseUrl()` is empty only on a host with no `window`, and the suite renders in jsdom. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
+
+##### Residual arms in row M5 E3 (2026-12-18)
+
+Found by row M5 E3 of `workorder-coverage-repo-sweep-3` (`deviceCapabilityProfile.test.ts`). The
+file has no per-surface present/absent probe; the dark arms were the identity and surface-resolution
+branches. What remains dark in `src/engine/primitives/browserRuntimeSurfaces.ts`:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 326, the `Number.isFinite(value) ? value : null` false arm in `parseBrandVersionMajor` | The value comes from `Number(match[1])` on a `(\\d+)` capture, so it is always a finite number. |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 855, the `PLATFORM_SURFACE_OPTIONS[platform] \|\| PLATFORM_SURFACE_OPTIONS.unknown` fallback arm in `getBrowserPlatformOptions` | `platform` is typed `BrowserPlatformId` and all eight keys exist in the record, so the fallback cannot run for any typed caller. |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 923, the `??` fallback arms, and 924 with its anonymous callback, in `recommendedSurface` | Every platform option list contains at least one `best` surface (iOS/iPadOS `safari-ios`; Android `chrome-android` and `android-apk`; Windows, Linux, ChromeOS, macOS and unknown `chrome-desktop`), so `alternatives.find((option) => option.support === 'best')` always finds one and the `good`/`null` fallback never runs. |
+
+All other statements, functions and branch arms are covered by `src/engine/__tests__/deviceCapabilityProfile.test.ts` (M5 E3, 2026-12-18).
+
+##### Residual arms in row M3 H1 (2026-12-18)
+
+Found by row M3 H1 of `workorder-coverage-repo-sweep-3` (`useWorkspaceStoreRefusals.test.ts`). The
+memory-monitor interval formerly listed at line 208 is now covered: the suite installs a stub
+`performance.memory` and runs the interval callback low then high, and it also hides the global to
+cover line 223's missing-host return. What remains dark in `src/hooks/useWorkspaceStore.ts`:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/hooks/useWorkspaceStore.ts` | 197, the default no-op `reloadFromAdapterSilentlyRef` | `useSnapshotReload` overwrites the ref during the first render before any user action can queue a mutation, so the initial async no-op is never called. |
+| `src/hooks/useWorkspaceStore.ts` | 314, the default no-op `scheduleBackgroundCloudSyncRef` | `useBackupRestoreSlice` replaces the ref during render before any save can call `recordOutboxOps`, so the initial `() => {}` never runs. |
+| `src/hooks/useWorkspaceStore.ts` | 503, `typeof window === 'undefined'` return in `addressBarHrefFor` | The hook and its suite run in jsdom, where `window` always exists; hiding `window` would break React itself. |
+| `src/hooks/useWorkspaceStore.ts` | 1087, `if (!currentSnapshot) return` in the feed auto-purge effect | The effect returns unless `hasSnapshotReady` is true and `hasSnapshotReady` is `Boolean(snapshot)`; `snapshotRef.current` is assigned that same snapshot every render, so the ref is never null at this guard. |
+| `src/hooks/useWorkspaceStore.ts` | 1101, `if (feedAutoPurgeRanRef.current) return` inside the 2.5 s timer | The ref is set true only inside this callback and the effect cleanup clears the timer on every re-run and unmount, so no second live timer can see it true. |
+| `src/hooks/useWorkspaceStore.ts` | 1242, 1417, the null-`adapterRef` arms of `loadFreshSnapshot` and `engineName` | `adapterRef.current` is filled in the first render (from options or the default factory) and never cleared, so the fallback arm is unreachable. |
+
+The remaining one-armed history branches (393, 530, 544, 558, 563, 593, 597, 618, 703, 1093) are
+ordinary backlog, not unreachable guards.
 
 ##### Residual arms in the third store-hooks child
 
@@ -247,6 +279,7 @@ statements outside the boot-locked files as ordinary backlog; these are the ones
 | `src/components/SpeciesHubBlocks.tsx` | 888, `return null` for an unknown block id | `orderedBlockIds` yields only ids an editor knows, so no other id reaches the block switch. |
 | `src/storage/localSyncFolderHandles.ts` | the 50 MB delta and 100,000-operation ceilings | Reached only with a fixture of that size, which costs more memory than a unit suite should hold; the under-ceiling path is covered. |
 | `src/storage/localSyncFolderHandles.ts` | 171, `if (settled) return` inside the 7 s sync IndexedDB open timer; 255, `if (closed) return` in `withSyncIdb`'s `safeClose`; 719, the no-handle return in `queryHandleReadWritePermission` | Every settle path of `openSyncIdb` clears its timer (`finishReject:184`, `onsuccess:231`, both catches), so the timer callback never sees `settled`; `safeClose` has one caller in one `finally`, so it cannot run twice; all callers of `queryHandleReadWritePermission` (`getPersistedBackupSyncStatus`, `pushBackupPayloadToSyncFolder`, `resumePersistedDirectorySyncIfGranted`) check `record.handle` before the call. Covered by `localSyncFolderHandlesInternals.test.ts` and `localSyncFolderHandlesArms.test.ts` (S6b, 2026-12-17). |
+| `src/storage/vetDocsFolder.ts` | 502, `if (entry.kind !== 'directory') return null` in `asSubdirectoryHandle`; 524-525, the `entries.length >= maxEntries` guard at the top of `visit` | The only caller of `asSubdirectoryHandle` (line 540) runs inside `if (handle.kind === 'directory')`, so the non-directory arm cannot fire; and the loop-head cap check (530-533) breaks before any recursive `visit` call once the list is full, so a recursive call always enters with `entries.length < maxEntries` (the initial call starts at 0 against a minimum cap of 1). The rest of the row's statements and branch arms are covered by `vetDocsFolderInternals.test.ts`, `vetDocsFolderBranches.test.ts`, `vetDocsFolder.test.ts` and `vetDocsFolderArms.test.ts` (S8b, 2026-12-18). |
 | `src/components/routes/*.tsx` | every `render` arm outside the three mounted routes (e.g. `herd.tsx` 23-44, `pedigree.tsx` 23-53) | Each arm only calls `lazyNamedRoute(() => import('../Screen'))`, so entering it in jsdom pulls that screen's chunk and its store. `routeTable.test.tsx` mounts three routes and checks the three maps for all twenty-seven; C3 (2026-12-11) left the rest as loaders rather than mounting every screen. |
 
 ##### Residual arms in the second repo-wide child's storage and engine rows
@@ -261,6 +294,7 @@ no honest caller can take them.
 | `src/storage/crashLogStore.ts` | 712-713, the `IndexedDB unavailable` rejection inside `openLogsIdbNamed`; 717, `if (settled) return` inside the 6 s open timer | All four callers of `openLogsIdb()` (`persistEntryToIdb:785`, `pruneExpiredDiagnosticLogs:852`, `listDiagnosticLogs:912`, `clearAllDiagnosticLogs:1000`) check `getSafeIndexedDb()` immediately before the call, so the inner guard needs the browser global to flip between two synchronous reads. Every settle path clears the open timer (`onblocked:747`, `onsuccess:760`, `onerror:769`, `catch:777`, upgrade error:739), so it never fires after the open settled. The blocked, timeout, late-success, late-blocked and late-error arms are covered by `crashLogStoreInternals.test.ts` and `crashLogStoreArms.test.ts` (S5b, 2026-12-17). |
 | `src/storage/webSqliteAdapter.ts` | 889, the `if (!this.db) return` guard at the top of `streamSalvageStoreBatches` | The generator is called from one place, the migration-failure rescue, which runs only while `this.db` is open. A test could set `db` to null by hand, but that proves the setter, not the salvage stream. |
 | `src/storage/storageProtection.ts` | 291-295, `req.onblocked` on the rolling-backup IndexedDB open; 299-303, the `onsuccess` that closes a request whose timeout already settled | Both need a second tab holding the upgrade open (`blocked`), or a timer that fires before the open answers (the late `onsuccess`). fake-indexeddb answers at once, so a test would prove the fake, not the backup open. |
+| `src/storage/cloudAppFolderSync.ts` | 83, the `if (set.has(fileName)) return` in `rememberSeenRemoteChunkName`; 264, the `if (newOpIds.length === 0) return state` in `appendUploadedOpIds`; 614, the `typeof window === 'undefined'` return in `isAndroidWrapperHost`; 763, the duplicate `state` prefix return in `consumeCloudOAuthPkceCallback` | 83: the download loop checks `seenNames.has(file.name)` before it calls `rememberSeenRemoteChunkName`, and the upload path passes a freshly generated chunk name the provider echoes, so the set can hold the name only if a provider renames an upload to an already-seen chunk name. 264: both callers pass a non-empty list — `collectedRemoteOps` is guarded by `length > 0`, and `planIncrementalCloudDeltaChunks` emits chunks only for pending operations. 614: `isAndroidWrapperHost` has one caller (`resolveCloudOAuthRedirectUri` line 651) after the `typeof window === 'undefined'` return at line 650. 763: the entry guard at line 740 already returns `{ handled: false }` for any `nativeResult.state` without the `cpcloud_` prefix, and `state` is otherwise null. Covered by `cloudAppFolderSyncRefusals.test.ts` (S7c, 2026-12-18); the remaining 20 branch arms are ordinary backlog. |
 
 Re-measured 2026-12-12 over the whole storage and engine suites (110 files, 1349 tests):
 `src/storage/webSqliteAdapter.ts` 95.46% lines, `src/storage/storageProtection.ts` 95.13%,
@@ -269,6 +303,45 @@ caller can take; the rest of each file's gap is the second-tab and failing-devic
 already exercise (quota recovery, permission refusals, the real IndexedDB store).
 
 ##### Residual arms in the third repo-wide sweep
+
+Row M4 C4 (`src/components/judge/JudgeAssignmentModal.tsx`, 2026-12-18) left no dark statement,
+branch arm or function; nothing is added here for it.
+
+Row M5 E1 (`src/engine/primitives/pdfDocumentExtractor.ts`, 2026-12-18) left no dark statement,
+function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true`
+(15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to
+98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369).
+Proved by `src/engine/__tests__/pdfDocumentExtractorArms.test.ts` (10 tests). Three branch arms stay
+dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
+| `src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
+
+Row M5 E5 (`src/engine/storage/nativeBridgeStorageAdapter.ts`, 2026-12-18) left no dark statement,
+branch arm, function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true`
+(16 files, 300 tests before; 17 files, 308 tests after): statements 73.41 (58/79) to 100.00 (79/79),
+branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12
+(53/63) to 100.00 (63/63). Proved by
+`src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts` (8 tests): an absent
+`invokeStorageBridge` (unsupported, initialize refuses, reads return null or empty, delete is a quiet
+no-op), a mounted bridge whose capabilities report no native bridge, refused writes and deletes with
+and without a host error message, and read/list answers with bad shapes (non-JSON, JSON `null`, a
+JSON string, a non-string payload, an unknown encoding, a number, a `Uint8Array`, a non-array list,
+foreign key names) plus quota bytes for string, binary and missing values and prefix/reverse/offset/
+limit list slices. The row's quoted 18 dark at 76.9/60.6/100 came from another tree/suite; on fresh
+main the focused command measured the pair above. No unreachable arm was added to this page.
+
+Backlog file `src/storage/sqliteRowMappers.ts` (2026-12-18, tests only) left no dark statement,
+branch arm, function or line, so nothing is added here for it. Measured with
+`npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true`
+(121 files, 1,228 tests before; 122 files, 1,258 tests after): statements 92.91 (118/127) to
+100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to
+100.00 (37/37), lines 93.49 to 100.00. Proved by
+`src/storage/__tests__/sqliteRowMappersCoverage.test.ts` (30 tests).
 
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
@@ -286,6 +359,474 @@ suites; these two statements are what is left, plus the `parseShowLine` return a
 | `src/domain/importers/herdBossSecondaryAndPhotos.ts` | 707, `if (!incomingAnimal) continue` in the conflict loop | The same map shape as line 891 of `pedigreeImportEngine.ts`. |
 | `src/domain/backupVaultMerge.ts` | 409, the collision branch that renames a packed photo path | The path always ends in the photo's own index (`01`, `02`, ...), and indices are unique inside one archive, so two photos can never compute the same path. |
 | `src/domain/reportGenerators/reports/birthCalendarReports.ts` | 109, `if (b.ultrasoundResult === 'Negative' && !hasScan) return false` | `hasScan` is true whenever `ultrasoundResult` is set, so a Negative result always has a scan and the guard can never fire. It is a leftover second guard over the same test at line 108. |
+| `src/hooks/workspaceStore/useBreeding.ts` | 260, the `?? 1` fallback arm on `kit._rev` in `updateBreedingOutcomeAction` | Every kit in `allKits` comes from `planLitterKitRecords` or `planLitterStillbornRecords`; both planners set `_rev: 1` for a new kit and `_rev: kitRev` (the numeric result of `nextEntityRev`) for an updated one, so `kit._rev` is always a number. All other branch arms are covered by `src/hooks/__tests__/breeding.test.ts` (H2, 2026-12-18). |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 337, the default `isMounted: () => boolean = () => true` callback in private `runDeferredStartupProbes` | `runDeferredStartupProbes` is not exported and its only caller, the hook, always passes its own `isMounted` function, so the default arrow is never invoked. Covered and measured by `startupHydrationArms.test.ts` (M3 H3, 2026-12-18), which leaves only this statement and its default-arg arm dark. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 464, `if (bootStartedRef.current) return;` | The effect has an empty dependency list, so React runs it once per mount and the cleanup sets `bootStartedRef.current = false` before any remount; no public path starts the effect twice without a cleanup. The single-boot test pins one boot per mount, and `startupHydrationArms.test.ts` covers the rest of the hook. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 513, right arm of `loaded.speciesProfiles \|\| []` | The adapter and the rolling-backup loader both require `speciesProfiles` to be an array, and `evaluateSetupState` dereferences it unconditionally; a snapshot with a missing list cannot pass a valid workspace contract, so this defensive fallback is unreachable through an honest snapshot. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 549 and 556-558, the `typeof window === 'undefined'` arms for `window.location.search` and `window.location.pathname` | The hook mounts inside React in a browser or jsdom, where `window` always exists; removing it would remove the DOM that `renderHook` needs, so the no-window arm is unreachable and the app never runs this effect without a window. |
+| `src/hooks/workspaceStore/useStartupHydration.ts` | 574, the final `?? null` in `(pathHintName ?? deepTarget.route?.trim() ?? null)` | `parseAppDeepLinkParams` always returns `route` as a string (empty when absent), so `deepTarget.route?.trim()` is never nullish; the final null fallback is defensive only. |
+
+| `src/components/AnimalEditorModal.tsx` | 344, 518, 547, 785, 797, 1138 (statements) and the anonymous function at 1138 | M4 C1 (2026-12-18) leaves these six statements dark: 344 `if (!picker) return` in `openBirthDatePicker` — the date-picker input ref is attached whenever the button that calls it renders; 518 `if (!file) continue` — the list is built with `.filter(Boolean)` just above; 547 the outer `catch` of `handleSelectModalPhotos` — every fallible call inside the try is guarded or caught by the inner per-file try (the optimizer call is inside it, `validateUploadFileSize` is pure over File fields, and the rest are local state setters), so reaching this catch needs a synthetic `File`/`FileList` whose property getter throws; 785 `if (!preset) return` — the variety select lists only the species' own presets; 797 `if (!stagedPreset) return` — the Apply Preset button renders only inside the `stagedPreset &&` block that calls it; and 1138 `onOffloadRetiredAnimal ?? (() => undefined)` (and its arrow function) — the offload prompt is set only when `onOffloadRetiredAnimal` is truthy at line 983, so the fallback is never built or called. The row measured `src/components/__tests__/animalEditorModalRefusals.render.test.tsx` from 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55. |
+| `src/components/AnimalEditorModal.tsx` | branch-only arms at 548, 754, 1074, 1745, 1785, 1968 | 548 is the ternary fallback inside the unreachable outer catch at 547. 754 is `pair.allele1 || '_'` / `pair.allele2 || '_'`: `parseGenotypeString` only ever returns `'_'` or a real allele, never an empty string. 1074 is the `|| initialAnimal?.name || ''` fallbacks in `animalName`: `handleSubmit` stops a blank name with `missingIdentityMessage` before this call. 1745 and 1785 are the true `submitLock.isSubmitting ? 'Saving...' : ...` arms on the withdrawal-hold and over-capacity confirm buttons: each handler clears its pending-warning state before the submit lock renders, so the panel unmounts and that button never shows the saving label. 1968 is the false arm of `field instanceof HTMLInputElement`: the element with id `${baseId}-tattoo` is always the rendered tattoo input. |
+##### Residual arms in row M4 C5 (2026-12-18)
+
+Found by row M4 C5 of `workorder-coverage-repo-sweep-3` (`hubImportsPanel.states.render.test.tsx`).
+The file measures 100% statements, functions and lines with no dark statement; these three branch
+arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/hub/HubImportsPanel.tsx` | 293, the `pending.mode \|\| 'replace'` fallback on a large archive restore | The only caller that sets `kind: 'archive'` passes the mode it was called with (`useHubBackupActions.ts:517`), which is always `'merge'` or `'replace'`, so the fallback cannot fire for an archive warning. |
+| `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
+| `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
+
+##### Row M6 F5 closed with no dark arms (2026-12-18)
+
+Found by row M6 F5 of `workorder-coverage-repo-sweep-3` (`htmlPrintPackageArms.test.ts`).
+`src/features/document-export/htmlPrintPackage.ts` measures 100% statements, branches, functions and
+lines: measured with `npx vitest run src/features --coverage
+--coverage.include=src/features/document-export/htmlPrintPackage.ts` (8 files, 88 tests before;
+9 files, 99 after), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00
+(17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17). The row's
+quoted 58.8% branches came from the full suite; the focused command started at 0.00 because no
+`src/features` test imported the file. No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a title of `''` (falls back to `Printable Document`),
+a whitespace-only title, subtitle and footer, no subtitle, footer or `customCss`, a landscape
+orientation, a supplied `customCss`, a print bridge that accepts and one that refuses, download
+dispatch in default save and share modes with UTF-8 bytes, and the feature module initialised with
+no config, portrait config and landscape config. Note: the row asked for a script tag that must be
+stripped; this file strips nothing from `bodyHtml` or `customCss` and only escapes the title,
+subtitle and footer, and the suite proves both halves of that behaviour.
+
+##### Row M4 C8 closed with no dark arms (2026-12-18)
+
+Found by row M4 C8 of `workorder-coverage-repo-sweep-3`
+(`animalEditorGeneticsSection.states.render.test.tsx`).
+`src/components/animalEditor/AnimalEditorGeneticsSection.tsx` measures 100% statements, branches,
+functions and lines: 73.46 (36/49), 87.09 (54/62), 73.52 (25/34), 73.91 (34/46) to 100.00 across
+all four. No statement or branch arm stays dark, so this file adds no row here. The fixtures that
+reached the arms: a Guinea Pig spec with `loci: []`, a male cat with the X-linked O locus and every
+allele `_`, a goat with its codominant A locus, `Xx Yy` rejected tokens, a staged preset with no
+optional confirmations, a preset select change, Clear all loci, allele 2 on a non-X-linked locus,
+the rufus select, both carrier comboboxes, and a test-bred clearance with no stored count.
+
+
+| `src/components/LostAndFoundPage.tsx` | 227-228, `demoWipedContext` | The helper is defined but has no caller anywhere in `src/`; the page's demo union covers only `structured-data`, `offline` and `storage-stress`. It is an uncalled helper left in place, not deleted for a number (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 240, `noopAsync` | The helper has no caller anywhere in `src/`; no demo passes it to the wiped-storage dialog any more (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
+| `src/components/LostAndFoundPage.tsx` | 143, right arm of `node.textContent ?? ''` | `querySelectorAll('script')` returns Element nodes, and `Node.textContent` on an element is always a string (`null` only for a Document or DocumentType), so the empty-string fallback cannot fire (M4 C2, 2026-12-18). |
+
+##### Residual arms in row M5 E2 (2026-12-18)
+
+Found by row M5 E2 of `workorder-coverage-repo-sweep-3` (`browserStorageAdaptersArms.test.ts`). The
+file measures 99.39% statements, 98.80% branches, 100.00% functions and 99.34% lines in the row's
+measured command; these two statements and their guards stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/storage/browserStorageAdapters.ts` | 325, `throw new Error('IndexedDB failed to initialize')` in `ensureDb` and its `if (!this.db)` arm at 324 | `ensureDb` calls `initialize()` when `this.db` is null, and `initialize()` either sets `this.db` from a successful open or throws; no public call can return from `initialize()` with `this.db` still null, so the second guard's throw cannot fire. |
+| `src/engine/storage/browserStorageAdapters.ts` | 568, `throw new Error('OPFS root directory unavailable')` in `ensureDir` and its `if (!this.rootDir)` arm at 567 | `ensureDir` calls `initialize()` when `rootDir` is null, and `initialize()` either throws for a missing directory API or assigns the directory handle `getDirectoryHandle` resolves; an honest host cannot return from it with `rootDir` still null, so the second guard cannot fire. |
+
+##### Row M5 E4 closed with no dark arms (2026-12-18)
+
+Found by row M5 E4 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/lifecycleCoordinatorArms.test.ts`). The row's wording did not match the file:
+`src/engine/storage/lifecycleCoordinator.ts` has no start or stop functions, so the requested
+start-before-start, stop-before-start and pending-start-stop cases do not exist there. The suite
+covers the real dark arms instead. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true`
+(15 files, 279 tests before; 16 files, 290 tests after): statements 55.00 (55/100) to 100.00
+(100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27),
+lines 55.55 (55/99) to 100.00 (99/99). No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a hidden and a throwing `document` re-imported at
+module load, a throwing document override, a visible-to-hidden flip during `checkpointAwareStep`,
+subscribers that throw on the first or a later emit, clearing an absent job, resume with and
+without a handler, listeners with missing callbacks, rejected promises and synchronous throws,
+throwing `abortPendingWebLocks`/`releaseOpenIdbResources`/`releaseOpenBroadcastChannels` edge calls,
+a foreground transfer lease that flushes rather than releases OPFS handles, rejected and throwing
+OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
+and rejected handlers.
+
+##### Row M7 X2 closed with no dark arms (2026-12-18)
+
+Found by row M7 X2 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/frameworkPaths.test.ts`). Measured with `COVERAGE_AREA=scripts npx vitest
+run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true` (248 files, 2,371 tests
+before; 249 files, 2,377 tests after, one unrelated failure in `alpha3ModularWiring.test.ts` on
+`src/features/csv-importer/__tests__/csvImporterArms.test.ts`; the focused file run has 6 tests) on
+`scripts/lib/framework-paths.ts`: statements 71.42 (10/14) to 100.00 (14/14), branches 44.44 (4/9)
+to 100.00 (9/9), functions 50.00 (2/4) to 100.00 (4/4), lines 75.00 (9/12) to 100.00 (12/12). The
+dark statements were line 34 (`frameworkRoot` with a set root) and 58-59 (the whole `isFrameworkPath`
+body). No statement or branch arm stays dark, so this file adds no row here. The fixtures that
+reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/engine/` and
+`  ./packages/engine  `; paths `src/engine/index.ts`, `src/domain/genetics.ts`, `src/engine`,
+`src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
+the default; and the frozen layer, directory and alias lists.
+
+##### Residual arms in row M7 X1 (2026-12-18)
+
+Found by row M7 X1 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/chunkBudgetDevPreview.test.ts`). Measured with `npm run coverage:scripts`
+(the exact script exits 1 on the unrelated `alpha3ModularWiring.test.ts` failure, so the report used
+the same shard command plus `--coverage.reportOnFailure=true`; 249 files, 2,377 tests before; 250
+files, 2,391 after) on `scripts/lib/chunk-budget-dev-preview.ts`: statements 0.00 (0/51) to 98.03
+(50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00
+(0/48) to 97.91 (47/48). The row's quoted 47 statements and "no test imports it" were stale: a src
+suite imported the module but sat outside the scripts shard. Three arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 71, the `?? {}` right arm in `stable` | `stable` is called only on `keeperBefore` and `keeperAfter`, both plain spreads of a budget that already passed `isKeeperBudget` (a non-null object), so `value` is never null or undefined. |
+| `scripts/lib/chunk-budget-dev-preview.ts` | 170, the true arm of `stable(keeperBefore) !== stable(keeperAfter)`, and statement 171 (the throw inside it) | The guard is belt and braces: both keeper halves come from the same budget object, and the spread adds only `devPreview`, so the two key-sorted strings always match. Only a future edit that made the spread move a keeper key could reach it. |
+
+##### Row M7 X4 closed with one dark arm (2026-12-18)
+
+Found by row M7 X4 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/architectureTables.test.ts`, 9 tests, both modules real). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true` (249 files, 2,377 tests before; 250 files, 2,386 tests after, one
+unrelated failure in `alpha3ModularWiring.test.ts`): `scripts/lib/skip-table.ts` statements 95.83
+(23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5)
+unchanged, lines 100.00 (21/21) unchanged; `scripts/lib/module-cycles.ts` statements 98.63 (72/73)
+to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8) unchanged, lines
+100.00 (58/58) unchanged. The fixtures that reached the arms: skip-table lines that match nothing
+(prose, a header row, a sizes-table row, an empty line), a digit run too large to be finite, a skip
+table with no rows, a matching table, a mismatched figure and an unresolved path; and a throwaway
+tree with an acyclic graph (nested directory, skipped `__tests__`/`node_modules`/`dist`, non-TS and
+test files, every alias form, relative and JSON targets, a missing target, a bare package import, a
+missing scan directory) plus cycles through relative, alias, index and self imports. One branch arm
+stays dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
+
+##### Row M8 A4 closed with no dark arms (2026-12-18)
+
+Found by row M8 A4 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreePdfActionsRefusals.test.ts`, 19 tests, module real). The row's quoted
+baseline of 75.0/68.1/80.0 with 7 dark statements was stale: commit `75bc2086e` added the PDF action
+tests to `pedigreePdfActions.test.ts`, which already takes `src/app/pedigreePdfActions.ts` to 100%
+on fresh `origin/main`. The row's "print request with no selection" shape does not exist in this
+module (it takes no selection argument); the nearest real case is an empty printability issue list,
+which proceeds without a dialog. Measured with `npx vitest run
+src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true`: before (fresh
+`origin/main`, existing `pedigreePdfActions.test.ts` alone, 13 tests) statements 100.00 (28/28),
+branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); after (new suite alone, 19
+tests) statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00
+(24/24); with both suites (32 tests) the same 100.00 across all four. The fixtures that reached the
+arms: a clean pedigree with no issues; an unprintable Cyrillic name with no dialog, with a keeper
+cancel and with a keeper yes; each of the four byte builders throwing; the photo, settings-logo,
+explicit option-logo and hidden-logo paths on pedigree, certificate and blank pedigrees; and a pet
+birth certificate with linked parents, a portrait and the empty companion-option buyer fallback. No
+statement, function or branch arm stays dark, so this file adds no unreachable row here.
+
+##### Row M8 A2 closed with three dark statements (2026-12-18)
+
+Found by row M8 A2 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/incomingFilePortArms.test.tsx`, 8 tests, module real). Measured with
+`npx vitest run src/app/ports/__tests__/incomingFilePort.test.ts
+src/app/__tests__/incomingFilePortArms.test.tsx --coverage
+--coverage.include=src/app/ports/incomingFile.tsx --coverage.reportOnFailure=true` (1 file, 30 tests
+before; 2 files, 38 tests after): statements 93.19 (137/147) to 97.95 (144/147), branches 87.83
+(65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69
+(127/130). The fixtures that reached the arms: two shared-inbox entries (one empty with no
+content-type header, one JSON) sorted by name; a shared-inbox response whose `arrayBuffer()`
+rejects; a native payload over the custom guard with `atob` spied; an empty native payload; a
+launchQueue consumer called with no files and with an empty chosen `File`; a stubbed
+`navigator.serviceWorker` receiving one message; and the web port's `readBytes`. Three statements
+and two functions stay dark, and four branch arms:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/app/ports/incomingFile.tsx` | 372-373, 383 (`useIncomingFilePort`, `IncomingFilePortProvider`) | Both helpers are module-private and have no callers or exports, so no test can reach them without changing production code. |
+| `src/app/ports/incomingFile.tsx` | 176, the `if (dropped)` false arm | `dropped` is `webBacklog.shift()` inside `webBacklog.length >= WEB_BACKLOG_LIMIT`, so the shifted value is always an element. |
+| `src/app/ports/incomingFile.tsx` | 314, the `if (handoff)` false arm | `handoff` is `webBacklog.shift()` inside `while (webBacklog.length > 0)`, so it is always an element. |
+| `src/app/ports/incomingFile.tsx` | 373, both arms of `injected ?? getIncomingFilePort()` | The containing `useIncomingFilePort` helper is never called. |
+
+##### Residual arms in row M7 X3 (2026-12-18)
+
+Found by row M7 X3 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/mergeIntegrityLegs.test.ts`, 17 tests, tests only). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts` (same shard as
+`npm run coverage:scripts`; 250 files, 2,394 tests after, 1 unrelated failure in
+`alpha3ModularWiring.test.ts`): statements 89.95 (197/219) to 98.17 (215/219), branches 68.11
+(126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to
+99.44 (179/180). The four dark statements stay:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/merge-integrity.ts` | 109, `if ((result.status ?? 1) !== 0) return []` in `deletedPaths` | Every `deletedPaths` call passes two commits read from `rev-list` and `rev-parse` in the same synchronous run; a non-zero `git diff` would mean git failed mid-audit, and no repository state makes this one diff fail alone. |
+| `scripts/lib/merge-integrity.ts` | 233, `if (sideLines === null) return true` in `sideChangeCarried` | Every `rel` reaching `sideChangeCarried` came from `presentPaths(side, ...)`, which already confirmed the side has a copy of the file in the same synchronous run, so `fileLines(side, rel)` is never null. |
+| `scripts/lib/merge-integrity.ts` | 268, `throw new Error(...)` in `notCarriedFrom` when `git diff` fails | The paths are placed after `--` on the command line from names git itself returned, and the commits are valid; the guard exists so an unsupported option cannot read as an empty pass, but no repository fixture makes this call fail alone. |
+| `scripts/lib/merge-integrity.ts` | 334, `if (parents.length !== 2) continue` | `rev-list --merges` lists only merge commits and `rev-parse <merge>^1 <merge>^2` yields two lines for every merge commit, including an octopus merge, so the guard cannot fire. |
+
+The 20 dark branch arms are defensive `spawnSync` fallbacks mostly (`97`, `98`, `110`, `129`,
+`131`, `207`, `270`, for a null status or missing stdout/stderr), the same four guards' branch arms
+(`109`, `233`, `267`/`268`, `334`), `236` (`base` null arm in `sideChangeCarried`, impossible when
+`contentDrops` is non-empty because `unilateralChanges` returns empty lists without a base), and two
+backlog truncation arms: `417` (more than 20 content drops, `and N more`) and `471` (more than 20
+whole-tree overwrites, `and N more`). The fixtures that reached the new arms: clean two-sided merge,
+existing-file resolution edit, `git merge -s ours` both ways, second-parent tree kept by
+`read-tree`, conflict resolved to the second tree, merges deleting files both sides had and files
+each side added, 21 dropped files, a repaired drop, a drop under an ignored prefix, a missing
+`.gitattributes`, a shallow `git clone --depth 1`, an orphan-root merge with no merge base, and a
+call with no ref.
+
+##### Residual arms in row M6 F2 (2026-12-18)
+
+Found by row M6 F2 of `workorder-coverage-repo-sweep-3`
+(`src/features/csv-importer/__tests__/csvImporterArms.test.ts`). The row's three shapes are proved:
+a duplicate header column, a row shorter than its header, and an import where every row fails
+validation. Measured with `npx vitest run src/features/csv-importer --coverage
+--coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true`
+(2 files, 17 tests before; 3 files, 39 tests after): statements 59.15 (84/142) to 99.29 (141/142),
+branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55
+(81/136) to 100.00 (136/136). Two dark arms stay:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/csv-importer/csvImporter.ts` | 222, `if (!field) continue` and its true branch arm | `headerToField` is built only from `resolveColumnMappings`, whose assigned field is either an auto-match from `aliasLookup` (built from `schema.fields`) or a valid override key checked against `validFieldKeys` (also built from `schema.fields`), so `fieldByKey.get(fieldKey)` always finds the field. |
+| `src/features/csv-importer/csvImporter.ts` | 227, the `?? ''` right arm in `rawRow[header] ?? ''` | `parseAndValidateCsv` reads rows only from `parseCsvTable`, whose `commitRow` writes every header key into `rowObj` (an empty string for a short row), so `rawRow[header]` is always a string. |
+
+##### Row M8 A3 closed with no dark arms (2026-12-18)
+
+Found by row M8 A3 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/animalCsvConfigArms.test.ts`). Measured with `npx vitest run
+src/app/__tests__/animalCsvConfigArms.test.ts --coverage
+--coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true` (4 tests before; 11
+after): statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70),
+functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44). No statement,
+branch arm or function stays dark, so this file adds no row here. The fixtures that reached the
+arms: a name-only row with no optional columns, a tag-only row, a Goat config with
+`defaultWeightUnit: 'kg'` over explicit/blank/absent unit columns, a duplicated `Animal Name` header
+with and without an override, an all-columns row plus a blank-species row, a direct
+`mapRecord({ name })` call for the missing legs-count default, and an animal with distinct values
+for every export column.
+
+##### Row M5 E6 closed with no dark arms (2026-12-18)
+
+Found by row M5 E6 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/browserProbesArms.test.ts`). Measured with `npx vitest run
+src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts` (17 files,
+316 tests before; 18 files, 334 tests after): statements 58.52 (103/176) to 100.00 (176/176),
+branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04
+(103/166) to 100.00 (166/166). The row's quoted 18 dark at 89.8/81.3/86.1 came from the full
+suite, which storage tests also exercise; the focused engine run started lower. No statement or
+branch arm stays dark, so this file adds no row here. The fixtures that reached the arms: globals
+deleted or set to `undefined` (absent), throwing getters on `localStorage`, `sessionStorage`,
+`indexedDB`, `navigator`, `navigator.storage`, `navigator.locks` and `BroadcastChannel`, stores
+whose `getItem`/`setItem`/`close`/constructor throws, a BroadcastChannel whose `close` throws, a
+connection whose `onversionchange` read or write throws and whose prior handler throws, a
+transaction whose `abort` or `addEventListener` throws and one with no `abort`, channels with a
+throwing force-close, a throwing close or no close, a lease released twice, and a dumper that
+resolves, rejects, throws synchronously or is unset.
+##### Residual arms in row M6 F1 (2026-12-18)
+
+Found by row M6 F1 of `workorder-coverage-repo-sweep-3` (`src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts`).
+The row's wording did not match the file: `src/features/ocr-parser/ocrTextPipeline.ts` has no page
+cap and never reads `OcrWordToken.confidence`, and an empty text layer reaches no dark line. The
+suite covers the real dark arms instead. Measured with `npx vitest run
+src/features/ocr-parser/__tests__ --coverage
+--coverage.include=src/features/ocr-parser/ocrTextPipeline.ts`: before, the folder held no test
+file, so the focused command read 0.00 (0/82), 0.00 (0/51), 0.00 (0/22), 0.00 (0/72) (the existing
+`src/app/__tests__/utilsFeaturesAppResiduals.test.tsx` alone read 90.24 (74/82), 64.71 (33/51),
+100.00 (22/22), 95.83 (69/72) under the same include); after (1 file, 6 tests) statements 98.78
+(81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72). One statement and
+two branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
+| `src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
+
+##### Row M6 F4 closed with no dark arms (2026-12-18)
+
+Found by row M6 F4 of `workorder-coverage-repo-sweep-3` (extended
+`src/features/backup-vault/__tests__/portableVaultCaps.test.ts` from 6 to 13 tests; tests only, no
+source change, module under test never mocked). The row's two shapes are proved: a compressed ZIP
+archive without the `vault-backup.json` entry is refused with the missing-entry message (this file's
+manifest analogue), and an envelope whose format is `engine-portable-vault-v2` is refused as an
+unsupported/newer format (plus an envelope with no bundle). The other dark arms were the
+uncompressed export return, the pre-parsed envelope object path (parse and restore), non-object
+envelopes (`null`, array, string), the expected-format tag as a string and as a list, a mismatch and
+a missing `appFormatTag`, and the whole `createBackupVaultFeatureModule` lifecycle. Measured with
+`npx vitest run src/features/backup-vault --coverage
+--coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true`
+(1 file, 6 tests before; 1 file, 13 tests after): statements 76.92 (40/52) to 100.00 (52/52),
+branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47
+(39/51) to 100.00 (51/51). No statement or branch arm stays dark, so this file adds no unreachable
+row here.
+##### Residual arms in row M6 F3 (2026-12-18)
+
+Found by row M6 F3 of `workorder-coverage-repo-sweep-3`
+(`src/features/reminders/__tests__/reminderSchedule.test.ts`, extended from 17 to 25 tests, tests
+only, no source change). The row's wording partly did not match the file: this pure builder has no
+target lookup, because the caller supplies the tasks and milestones. The suite covers a reminder due
+exactly now, a rebuild from an empty task and milestone list, a stale snooze key whose target is
+gone, an invalid snooze entry, a milestone whose anchor date no longer resolves, a non-finite
+horizon or grace falling back to zero, an invalid `addReminderDaysIso` input, a snooze wake time
+outside the window, and the reverse sort orders plus the distinct-key tie-break. Measured with
+`npx vitest run src/features/reminders --coverage
+--coverage.include=src/features/reminders/reminderSchedule.ts` (1 file, 17 tests before; 25 tests
+after): statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109),
+functions 100.00 (11/11) unchanged, lines 98.88 to 100.00. Five statements and their branch arms
+stay dark, plus one branch arm at 296:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/features/reminders/reminderSchedule.ts` | 136, `if (!parts) return null` in `fireInstant` and its true arm | Every caller passes either a task due date already parsed at 233 or an `addReminderDaysIso` result checked non-null at 178, so the date is always valid. |
+| `src/features/reminders/reminderSchedule.ts` | 178, `if (!reminderDateIso) return null` in `buildCandidate` and its true arm | For lead 0 the base date was parsed at 233 or came from `addReminderDaysIso`; for lead > 0 `addReminderDaysIso` shifts a valid date by a positive integer from `uniqueLeadDays`, so it always returns a date string. |
+| `src/features/reminders/reminderSchedule.ts` | 180, `if (!fireAtIso) return null` and its true arm | `fireInstant` returns null only for an invalid date, and line 136 is unreachable for these callers, so it always returns a string. |
+| `src/features/reminders/reminderSchedule.ts` | 222, `if (!candidate) return` in `push` and its true arm | `buildCandidate` always returns a candidate for a valid task or milestone date, so `push` never receives null. |
+| `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
+| `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
+
+##### Row M8 A1 closed with no dark arms (2026-12-18)
+
+Found by row M8 A1 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreeAppWiringRefusals.test.ts`, extended from 9 to 22 tests; tests only, no
+source change, module under test never mocked). The row's three shapes are proved: an iOS bridge
+with no storage port (`invokeStorageBridge` absent) leaves the ideas backing store null and makes
+`createPedigreeStorageRuntime` refuse, a wiring with no bridge creates and caches the default
+adapter and a storage runtime with no bridge refuses when no persistent adapter exists, and the
+lazy-route update callbacks resolve when the update port answers nothing. Measured with `npx vitest
+run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true` (1 file, 9 tests
+before; 22 after): statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00
+(65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131). No
+statement or branch arm stays dark, so this file adds no unreachable row here.
+
+##### Residual arms in row M8 A6 (2026-12-18)
+
+Found by row M8 A6 of `workorder-coverage-repo-sweep-3`
+(`src/native/__tests__/pedigreeBridgeArms.test.ts`, 22 tests, real bridge never mocked). The row's
+three shapes are proved: an absent bridge and browser APIs, a native bridge method that throws an
+Error and a non-Error string, and shell capabilities reported false by the adapter. Measured with
+`npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts
+--coverage.reportOnFailure=true` (4 files, 70 tests before; 5 files, 92 tests after): statements
+92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29
+(81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532). Nine statements and eight
+branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/native/pedigreeBridge.ts` | 427-428, 469-470, 672-673, 718-719, 1112-1113, 1130-1131, the `androidObj`/`iosHandler` null returns in `exportOrShareBinary`, `syncBackupSnapshotToNative` and `postControlEnvelope` | Each method first calls `getPlatform()`, which returns `android` only when `window.pedigreeNative.postMessage` is a function and `ios` only when `window.webkit.messageHandlers.pedigreeNative.postMessage` is a function. `getAndroidObject` and `getIosHandler` re-run the identical synchronous check on the same window object immediately after, so once the platform branch is taken the helper cannot return null. |
+| `src/native/pedigreeBridge.ts` | 1096 false arm and 1105, the `return null` in `getIosHandler` | `getIosHandler` is private and called only inside `platform === 'ios'` branches, after the same check has already passed, so its null return cannot fire. |
+| `src/native/pedigreeBridge.ts` | 911, the `catch` in `respondToNativeBack` | `dispatchBackPress` wraps every handler call in its own `try`/`catch` (including the awaited value) and records the diagnostic there, so its promise never rejects; the outer catch is a defensive fallback that no handler can reach. |
+| `src/native/pedigreeBridge.ts` | 1128 false arm and 1146, the `return false` at the end of `postControlEnvelope` | Every public caller of this private helper either returns before posting on the web (`scheduleNativeReminders`, `openNativeDevPanel`, `getNativeContainerInfo`, `respondToNativeBack` check `isNativeWrapper`) or takes its own web branch (`requestPrint`, `openExternalUrl`), so the helper is never called while the platform is `web`. |
+
+##### Residual arms in row M8 A5 (2026-12-18)
+
+Found by row M8 A5 of `workorder-coverage-repo-sweep-3`
+(`src/utils/__tests__/webFileActionsRefusals.test.ts`, 16 tests, tests only, no source change). The
+row's three shapes are proved: a download the host refuses (both `URL.createObjectURL` and the anchor
+click), a file name that must be sanitised before OPFS staging, and a share sheet the host does not
+have (no Share API, and share without `canShare`). Also covered: the iOS share paths and
+octet-stream/fallback mime, reusing an existing `File`, native save/share refusal messages, no OPFS
+streaming with an explicit charset, an oversized non-Error share refusal, Mac with no touch points,
+hook-configured iOS with no `navigator`, a subarray copied into a plain blob buffer, and a throwing
+`execCommand`. Measured with `npx vitest run src/utils/__tests__ --coverage
+--coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true` (19 files, 206 tests
+before; 20 files, 222 tests after): statements 97.80 (267/273) to 99.63 (272/273), branches 91.81
+(213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61
+(260/261). One statement and its anonymous function stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/utils/webFileActions.ts` | 65, the default `exportOrShareBinary` on `NOOP_WEB_EXPORT_BRIDGE`, and its anonymous function at 65 | The noop bridge's `isNativeWrapper` always answers false, so no code path that checks it can call `exportOrShareBinary`; `configureWebFileBridge` replaces the whole bridge object, and the bridge is not exported, so no caller can obtain the noop's method to call it directly. |
+
+##### Residual arms in backlog sqliteRowWriters (2026-12-18)
+
+Found by the backlog sweep of `src/storage/sqliteRowWriters.ts`
+(`src/storage/__tests__/sqliteRowWritersCoverage.test.ts`, 31 tests, writers never mocked, real
+sql.js schema). Measured over the four existing suites that import the file (4 files, 17 tests
+before) and the new suite alone (1 file, 31 tests after), with
+`--coverage.include=src/storage/sqliteRowWriters.ts --coverage.reportOnFailure=true`: statements
+59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24)
+to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77). One statement stays dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/storage/sqliteRowWriters.ts` | 104, the `catch` in private `queryExistingImageColumnValue` | Its only callers pass the fixed `feed_batches` and `ledger_entries` table names and their image columns, all present in `sqliteSchema.ts`; the try only throws when the schema is missing or the database rejects the SELECT, so an honest database with the real schema never takes it. |
+
+##### Residual arms in backlog PrintPreviewModal (2026-12-18)
+
+Found by the backlog sweep of `src/components/PrintPreviewModal.tsx`
+(`src/components/__tests__/printPreviewCoverage.render.test.tsx`, 24 tests, module never mocked,
+switches at the outer edges). Measured over the six existing print-preview suites (6 files, 103
+tests before) and the same command plus the new suite (7 files, 126 tests after), with
+`--coverage.include=src/components/PrintPreviewModal.tsx`: statements 93.24 (400/429) to 97.66
+(419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54),
+lines 94.86 to 98.53. The remaining dark statements, branch arms and one function are:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/PrintPreviewModal.tsx` | 122, the `if (settled) return` in the guard timer callback | Both attempt settlement handlers call `clearTimeout(timer)` before settling, so the timer callback never runs with `settled` true. |
+| `src/components/PrintPreviewModal.tsx` | 295, 299, 302, 313, 317, 320, 324, the false arms of the sizer, iframe, viewport and zoom-label ref checks | Those refs are attached to elements rendered on every render; the effect and gesture callbacks that read them only run while mounted, so no false arm can fire. |
+| `src/components/PrintPreviewModal.tsx` | 345 plus 346-348, the `if (!viewport)` guard and body in `applyZoomCentered`, and 359, the `sizerRect ?? null` arm | The gesture listeners are attached to the mounted viewport and removed on unmount; every call comes from those listeners or the toolbar while mounted, so the viewport and sizer refs are always set. |
+| `src/components/PrintPreviewModal.tsx` | 410, 416, 522, 531, the missing-viewport and missing-documentElement guards | The viewport ref is set during render before effects, `measurePreviewWidth` and `handleIframeLoad` run only while mounted, and an HTML document always has `documentElement`. |
+| `src/components/PrintPreviewModal.tsx` | 587, the `if (!onDownloadPdf) return` in `handleDownloadPdf` | `PreviewToolbar` renders the Save PDF button only when `onDownloadPdf` is truthy, so no UI click reaches the guard. |
+| `src/components/PrintPreviewModal.tsx` | 691 and 692-693, the `printSafetyTimerRef` clear at the start of `handlePrint` | Every path that sets the safety timer also sets `cleanupPrintStageRef`, and the next `handlePrint` first calls `cleanup()`, which clears the safety timer and nulls the ref before this check. |
+| `src/components/PrintPreviewModal.tsx` | 705, the `sourceDoc.styleSheets || []` fallback arm | `Document.styleSheets` always returns a `StyleSheetList`, never null or undefined. |
+| `src/components/PrintPreviewModal.tsx` | 708, the false arm of `if (rules)` in the stylesheet loop | A same-origin `CSSStyleSheet` exposes a truthy `CSSRuleList` for `cssRules`; a cross-origin sheet throws on access and the surrounding `catch` handles it, so `rules` is never null here. |
+| `src/components/PrintPreviewModal.tsx` | 750 and its anonymous callback, the `node.remove()` pass over forbidden tags | `stageEl.innerHTML` is always set from `sanitizePrintStageHtml`, and that sanitizer strips every tag the selector names (`script`, `iframe`, `object`, `embed`, `applet`, `base`, `meta`) before the query, so the list is always empty. |
+| `src/components/PrintPreviewModal.tsx` | 838, the false arm of `cleanupPrintStageRef.current === cleanup` | `handlePrint` clears the previous cleanup through the ref before replacing it, and `cleanup` clears the ref when equal; no cleanup runs while the ref holds a different cleanup. |
+| `src/components/PrintPreviewModal.tsx` | 864, the false arm of `if (printFitSheetWidth !== null)` | `printFitScale` is set below 1 only in the same block that sets `printFitSheetWidth`, so a scaled fit always has a sheet width. |
+| `src/components/PrintPreviewModal.tsx` | 931, the false arm of `if (!printEventFired)` inside the print fallback timer | `beforeprint` clears the fallback timer in `onBeforePrint`, so if the timer callback runs `printEventFired` is still false. |
+##### Residual arms in backlog AnimalPhotoGallery (2026-12-18)
+
+Found by the backlog sweep of `src/components/AnimalPhotoGallery.tsx`
+(`src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx`, 21 tests, the component
+never mocked). Measured with
+`npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true`
+(234 files, 2,740 tests before; 235 files, 2,761 tests after): statements 93.05 (268/288) to 97.91
+(282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62),
+lines 93.86 (245/261) to 98.46 (257/261). Six statements and 16 branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/components/AnimalPhotoGallery.tsx` | 238, 239-240, the duplicate/previous hydrated URL guard inside the `setHydratedUrls` updater | The hydration effect returns early when `hydratedUrlsRef.current[activePhotoId]` already holds a URL or a load for that id is in flight, and the updater writes `hydratedUrlsRef.current = next` in the same update. A photo id leaves the map only through delete or animal switch, both of which clear the stored URL before a fresh load can start, so `prev[targetId]` cannot already hold a URL when that photo's own load resolves. |
+| `src/components/AnimalPhotoGallery.tsx` | 273, the `curr !== targetId` arm of `setLoadingPhotoId((curr) => (curr === targetId ? null : curr))` | Only one hydration effect is current at a time. When the active photo or animal changes, the previous effect's cleanup sets `cancelled = true`, so its `finally` skips this setter at the line 272 guard, and an unmount likewise skips it. The current effect always set `loadingPhotoId` to its own `targetId` at line 219, so `curr` is always that id. |
+| `src/components/AnimalPhotoGallery.tsx` | 306, 310, 639, 650, 898, 909, the falsy arms of the `if (next)` / `if (prev)` guards after a modulo index | Each guard sits behind `photos.length > 1` (or the keyboard effect's `photos.length <= 1` early return), so `(activeIndex ± 1 + photos.length) % photos.length` always names a real photo. The guards are defensive only. |
+| `src/components/AnimalPhotoGallery.tsx` | 323, the `[]` arm of `fileList ?? []` | `processFiles` is private and called only from the file input change handler and the drop handler, both of which check `files?.length` before calling, so `fileList` is always a live FileList or File array. |
+| `src/components/AnimalPhotoGallery.tsx` | 397-404, the outer `catch` of `processFiles` (statements 398-400 and the ternary at 401) | The upload lock never throws by itself, and the lock callback catches its own per-file optimizer failures and add failure. The remaining calls are pure validation and local state setters; reaching this catch needs a synthetic File whose property getter throws inside the filter, like the recorded `AnimalEditorModal` outer catch. |
+| `src/components/AnimalPhotoGallery.tsx` | 409, `if (!activePhoto) return;` in `commitCaptionIfChanged` | The caption input that calls it renders only inside the `activePhoto &&` block, so it exists only while a photo is present; when photos become empty React unmounts the input before a blur or Enter can reach the handler. |
+| `src/components/AnimalPhotoGallery.tsx` | 526, the `'Optimizing...'` arm of `optimizeStatus || 'Optimizing...'` | `optimizeStatus` is set in the same synchronous turn as `setIsOptimizing(true)` before the first optimizer await, and cleared together with `setIsOptimizing(false)` in the inner finally or outer catch. The button therefore never renders while optimizing with an empty status. |
+##### Residual arms in backlog syncAndExports (2026-12-18)
+
+Found by the backlog sweep of `src/domain/syncAndExports.ts`
+(`src/domain/__tests__/syncAndExportsBacklog.test.ts`, 8 tests, module under test never mocked).
+Measured with
+`npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true`
+(248 files, 2,371 tests before; 249 files, 2,379 tests after): statements 91.21 (301/330) to 100.00
+(330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68),
+lines 93.47 (272/291) to 100.00 (291/291). Three branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/domain/syncAndExports.ts` | 191, the non-string arm of `typeof prev.memoUpdatedAt === 'string' ? prev.memoUpdatedAt : ''` in `mergeWorkspaceSnapshots` | `prev` comes from `speciesByName`, which is seeded only from the local species loop at lines 162-170; that loop already normalizes every `memoUpdatedAt` to a string (`typeof sp.memoUpdatedAt === 'string' ? sp.memoUpdatedAt : ''`), so the stored value is always a string. |
+| `src/domain/syncAndExports.ts` | 829, the `'null'` arm of `JSON.stringify(items[i], null, 2) ?? 'null'` in `generateWorkspaceBackupJsonChunks` | Every section item is a record object from a snapshot collection (`speciesProfiles`, `animals`, and the row collections); `JSON.stringify` on such an object always returns a string. The fallback can only run for `undefined`, a function or a symbol, which no typed snapshot collection holds. |
+| `src/domain/syncAndExports.ts` | 846, the false arm of `if (buffer.length > 0)` at the end of `generateWorkspaceBackupJsonChunks` | The line just before it appends `}` to `buffer`, so its length is at least 1 at the guard; the false arm cannot run. |
+
+##### Residual arms in backlog photoHydration (2026-12-18)
+
+Found by the backlog sweep of `src/storage/photoHydration.ts`
+(`src/storage/__tests__/photoHydrationArms.test.ts`, 18 tests, module under test never mocked; the
+stand-ins sit at its inputs and callbacks). Measured with `npx vitest run src/storage/__tests__
+--coverage --coverage.include=src/storage/photoHydration.ts` (121 files, 1,228 tests before; 122
+files, 1,245 tests after, and the same percentages on the merged landing trees at 123 files,
+1,276 tests and 124 files, 1,306 tests): statements 91.26 (188/206) to 99.51 (205/206), branches
+74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100.00 (35/35), lines 96.04
+(170/177) to 99.43 (176/177). One statement and two branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/storage/photoHydration.ts` | 96, the `return shares` after the water-filling `while` loop in `allocateThumbnailBudgetChars` | `capSnapshotThumbnails` calls the allocator only after `measureSnapshotThumbnailChars(snapshot) > budget`, and that total equals the sum of the allocator's `totals` input. If every active list were satisfied, the remaining budget would cover their total, which contradicts the early return; the loop always leaves through the leftover return at line 88. |
+| `src/storage/photoHydration.ts` | 344, the `snapshot.feedBatches ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read two lines earlier in `(snapshot.feedBatches ?? []).length > 0`; reaching line 344 needs that check true, so `feedBatches` is defined. |
+| `src/storage/photoHydration.ts` | 391, the `snapshot.ledgerEntries ?? []` fallback arm in `hydrateSnapshotWithPhotoDataUrls` | The same field is read one line earlier in `(snapshot.ledgerEntries ?? []).length > 0`; reaching line 391 needs that check true, so `ledgerEntries` is defined. |
 
 ##### Why these are kept rather than deleted
 

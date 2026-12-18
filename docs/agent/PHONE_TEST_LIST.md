@@ -102,7 +102,7 @@ entry `index-CHZUE22G.js`, and it holds all four fixes. The two-tab late save la
 `ccf92ccb7` compares a one-click save with the newer record, and `73944561a` gives the save a stale
 tab's pre-write copy as its merge base, so it keeps both edits or refuses with a warning.
 
-All eleven rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 8, 9 and 10.
+All twelve rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 11.
 The marks hold in both states, the browser and the installed app.
 
 Read this before you start:
@@ -111,6 +111,7 @@ Read this before you start:
 | --- | --- | --- | --- | --- |
 | 1A. First open in the browser | `A` only | no | no | `safe` |
 | 1B. Add to Home screen, open from the icon | `B` only | no | no | `safe` |
+| First run. Setup from a clean workspace, start to next step | `A` only | **yes, it creates the workspace** | no | `safe` |
 | 2. Find the edge | `A` + `B` | yes, writes a lot and may crash the app | no | `safe` |
 | 3. The four sizes | `A` + `B` | yes | no | `safe` |
 | 4. Reload and time it | `A` + `B` | no | **yes**, for the stopwatch | `safe` |
@@ -120,7 +121,10 @@ Read this before you start:
 | 8. Two tabs | `A` + `B` | yes, the later save keeps your typing and says so | no | `safe` |
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
+| 11. Weight units, dot and # | `A` + `B` | yes, changes the main unit and adds a rabbit | no | `safe` |
+| Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
 | Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
+| Quick check. Connect Google Calendar, then check no Cloud Sync error | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
 in the browser. Step 1B next, because the installed app is the other half of every phone. Step 2
@@ -144,11 +148,11 @@ Do this with nothing added to the home screen. This is state A.
 
 **What should happen**
 
-- Three short setup screens, in this order: `Name your workspace`, `Choose your species`, `Choose how
-  to start`.
-- Type any name, tap `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
+- Three short setup screens, in this order: `Getting Started · Step 1 of 3` with a `Name` field,
+  `Choose your species`, `Choose how to start`.
+- Type any name, keep `Rabbit`, tap `Add your first animal`, then tap `Finish setup`.
 - You land on your workspace. A bar at the bottom shows `All Species`, `Dashboard`, `Herd`,
-  `Breeding`, `Pedigree`.
+  `Breeding`, `Pedigree`, and `Settings` is at the top.
 - The address bar is still at the top, because this is a tab and not an installed app. That is
   correct for this step.
 
@@ -163,6 +167,59 @@ Do this with nothing added to the home screen. This is state A.
 Seconds to the first screen: ..............  Bottom bar present: yes / no
 
 Address bar still showing: yes / no
+
+---
+
+### First run — the new-user setup walk
+
+A plain walk of setup from a clean workspace. If the app already opens on Home, clear the app's
+site data in the browser settings first (or use a private window), then open the link again.
+
+**What to press**
+
+1. On step 1, check the screen says `GETTING STARTED · STEP 1 OF 3` and `Welcome to The Free
+   Pedigree Project`. Type any name in `Name`. Notice there is no `Settings` button and no bottom
+   bar (`All Species`, `Dashboard`, `Herd`, `Breeding`, `Pedigree`) on this screen or on steps 2
+   and 3.
+2. Tap `Continue`. Step 2 says `Choose your species` and its top-right button says `Keep Rabbit`.
+   The step bar says `2. Species`. Tap `Continue`.
+3. Step 3 says `Choose how to start`, the step bar says `3. Start`, and the top-right button says
+   `Finish with sample herd`. Check `Finish setup` is visible without scrolling. Tap `Finish
+   setup`.
+4. You land on Home: `Workspace ready — sample herds loaded for Rabbit.` The bottom bar and
+   `Settings` are back. Tap `Open Rabbit herd`; the herd screen opens.
+5. Now do the empty path: clear site data again, reload, type any name, tap `Continue`, tap
+   `Keep Rabbit`, pick `Add your first animal`, then tap `Finish setup`. Home shows the heading
+   `Start your herd` and one `Register your first animal` button. Tap that button; it opens the
+   Herd screen with the Add Rabbit dialog.
+6. Now check the welcome-back panel: clear site data again, reload, tap `Been here before?`, then
+   `I have a backup file`. The panel says `Load a backup file` and the button says `Finish and open
+   Import`. Do not press it unless you want to leave setup: it finishes setup and opens the Import
+   / Export hub, not a file picker. Tap `I'm new — set me up` to stay in setup.
+7. Clear site data once more and reload: step 1 setup comes back.
+
+**What should happen**
+
+- No welcome title, intro, clear-data notice or `Been here before?` shows on steps 2 and 3.
+- `Finish setup` is on the first screen of step 3 at phone size.
+- No bottom bar and no `Settings` button while setup is on screen; both come back on Home.
+- Both finish paths land somewhere useful with one clear next step.
+
+**If it does not, write down**
+
+- Which step, the exact words on the button you tapped, and what the next screen said.
+- If the bottom bar or `Settings` showed during setup, or did not come back on Home.
+- If `Finish setup` was off the screen and you had to scroll to find it.
+
+**What to write down**
+
+Step 3 `Finish setup` visible without scrolling: yes / no  Nav and `Settings` hidden during setup: yes / no
+
+Empty Home heading and button: ..............................
+
+Backup file button words: ..............................
+
+Setup came back after clear and reload: yes / no
 
 ---
 
@@ -609,6 +666,89 @@ Box unit: ..........  Typed: ..........  Journal: ..........  Header: ..........
 
 ---
 
+### Step 11 — Weight units, the dot form and the `#` box
+
+**What to press**
+
+1. Tap `Settings`, tap `Species & Units`, and find `Default Weight Display Unit`. You see two groups:
+   `Imperial` with `Pounds & Oz`, `Pounds # Oz (7#6)` and `Decimal Pounds`, and `Metric` with
+   `Kilograms (Metric)` and `Grams (Metric)`. Read the line under the heading that says a species can
+   set its own unit.
+2. Tap `Pounds # Oz (7#6)`. Go to `Herd`, tap `Add Rabbit`, and look at the weight box. It shows
+   real examples such as `10#5` and `10.5`, both meaning 10 lb 5 oz, with no slash notation. Type
+   `10#8`, tap `Save Rabbit`, open the rabbit and check the weight reads `10#8`.
+3. Tap `Edit`, change the weight box to `10.20`, and watch the line under the box. It should say the
+   ounces must be 15 or less. Do not save that change.
+4. Back in `Settings` → `Species & Units`, tap `Pounds & Oz`. Edit the same rabbit's weight and type
+   `10.5`. Save it and check the weight reads `10 lb 5 oz` (10 pounds 5 ounces, not 10 and a half
+   pounds).
+5. In the same weight box type `450 g` and save it. Check the weight reads `450 g`.
+6. In `Settings` → `Species & Units`, tap `Grams (Metric)` and open `Add Rabbit` again. The weight
+   box shows an example with `450`. Type `450` and save it. The weight reads `450 g`.
+7. Open `Settings` → `Species & Units` → `Add Livestock`, choose a species or type a name, and find
+   `Species Weight Unit Override`. Read the first choice: it says `Use main setting`.
+
+**What should happen**
+
+- The `#` symbol can be typed in the weight box on the phone keyboard.
+- `10#8` reads as 10 lb 8 oz, `10.5` in a pound-ounce unit reads as 10 lb 5 oz, and `450 g` stays
+  450 g in any unit.
+- An ounce count of 16 or more shows a plain message and is not silently changed.
+- A blank species override follows the main unit.
+- No weight hint shows a slash like `lbs/oz` as something to type.
+
+**If it does not, write down**
+
+- The unit you picked, exactly what you typed, and what the weight box or saved weight shows.
+- Whether the `#` symbol could be typed at all.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Captured input mode: ................  Message for 10.20: ..........................
+
+`10#8` saved as: ..........  `10.5` saved as: ..........  `450 g` saved as: ..........
+
+---
+
+### Quick check — Admin Quick Add on Add Rabbit Record
+
+This is a plain check for `ADMIN-QUICK-ADD-1`. It needs a build with the `admin` module on (the
+dev preview or an Admin installer build). On a keeper build the button is absent, which is correct
+and is half of the check.
+
+**What to press**
+
+1. Tap `Herd`, then `Add Rabbit Record` (or edit a rabbit so the same header opens). Look at the top
+   center/right for the button `Admin Quick Add`. On a keeper build, confirm it is not there.
+2. On the Admin-enabled build, tap `Admin Quick Add`. Pick a preset (for example `5`) or type a
+   custom count, then tap `Add 5 quick-add rabbits`.
+3. Close the editor and find the new rabbits in `Herd`. They should have `qadd-` ids and the
+   `admin-quick-add` note/tag, and no sample (`seed-`) or Storage Stress (`stress-`) row should change.
+4. To check photos, open `Settings` → `Admin` → `Installer builds`, tap
+   `Download & cache quick-add pack`, wait for `Cached on this device: 4 photos`, then add again.
+   Turn Airplane mode on and add again: it should still work with the cached photos; with no pack
+   cached it should still add text-only rabbits.
+5. Tap `Clear quick-add rabbits` in the panel. Only the generated `qadd-` rabbits and photos should
+   disappear; sample, stress and your own rabbits should stay.
+
+**What should happen**
+
+- The button is present only while `admin` is on, and a keeper build hides/stubs it completely.
+- Every click gives a different random batch; count presets and custom numbers (1–200) work.
+- Clear removes only `qadd-` rows and reports how many rabbits/photos it removed.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Button present on Admin-enabled build: yes / no   Absent on keeper build: yes / no
+Count added: ..........   `qadd-` ids/tags seen: yes / no   Clear removed only qadd rows: yes / no
+Pack cached count: ..........   Worked offline after download: yes / no   Text-only without pack: yes / no
+
+---
+
 ### Quick check — A rabbit with no breed in the Herd breed filter
 
 This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either state, A or B.
@@ -635,7 +775,69 @@ Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-
 
 ---
 
-### Step 11 — Send it back
+### Quick check — Calm Home notices on a later load
+
+This is a plain check for `HOME-BANNER-CALM-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Open Home on a later load, after the farm name is set and there is at least one real animal with
+   sample data still present.
+2. Look at the stack under the page heading: backup reminder, sample data, real-beside-sample
+   warning and the Device Capability row.
+3. Tap `Details` on the Device Capability row.
+4. Open `Settings`, look for the backup reminder there, then come back to Home. Tap `Snooze 24h`
+   on the backup reminder row.
+
+**What should happen**
+
+- Home shows one compact stack of four rows, not four large panels. The real-beside-sample warning
+  is visible with its warning triangle and border.
+- The tier/scoring card starts as one compact row; `Details` opens the full card with
+  `See All 5 Tiers`, and coming back to Home shows it compact again.
+- The backup reminder has `Save to Vault`, `Open Backups` and `Snooze 24h`; `Snooze 24h` removes the
+  row, while `Settings` still shows the full backup banner.
+- Onboarding for a new workspace is unchanged.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card: yes / no   Settings banner still there: yes / no
+
+---
+
+### Quick check — Connect Google Calendar, then check no Cloud Sync error
+
+This is a plain check for `OAUTH-CALLBACK-CROSSTALK-1`. It needs a build with Google Calendar
+connected in direct Google Calendar mode. Run it in either state, A or B.
+
+**What to press**
+
+1. Open `Settings`, find Google Calendar, and tap `Connect` (or reconnect if it is already connected).
+2. Finish the Google sign-in in the browser or the Android app.
+3. Return to the app and look at the Google Calendar row and the Cloud Sync row.
+4. Do the reverse too: connect Cloud Sync (Google Drive or OneDrive), finish sign-in, and look at
+   both rows again.
+
+**What should happen**
+
+- After Google Calendar sign-in, Google Calendar shows the connected account and Cloud Sync shows
+  no error such as `Sign-in expired or was already used. Press Connect to try again.`
+- After Cloud Sync sign-in, Cloud Sync shows the connected folder and Google Calendar shows no
+  sign-in error.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Google Calendar connected: yes / no   Cloud Sync error shown: yes / no
+Cloud Sync connected: yes / no   Google Calendar error shown: yes / no
+
+---
+
+>>>>>>> origin/main
+### Step 12 — Send it back
 
 Write a few sentences:
 
@@ -743,6 +945,7 @@ The four Storage Stress pass boxes stay empty: the state and build date were not
 | 8 | Two tabs on the same animal: the second tab catches up; a second save on the same field stops and says so, and a one-click save keeps the other tab's change. | `docs/agent/findings/TWO_TABS.md`, which pins the mechanism in Node tests and was driven in two tabs of Chromium at 390 on 2026-12-14; the last of its fixes is `73944561a`. |
 | 9 | That an import of rows the phone already has says something, instead of doing nothing quietly. | Defect 3, the import path; the step is the clean case because step 6 leaves the phone empty first. |
 | 10 | That a weight typed in kilograms reads back in kilograms, on the same screen and in the header. | Defect 1, the weight unit path; `Settings` → `Species & Units` → `Default Weight Display Unit` → `Kilograms (Metric)` → `Save Workspace Preferences` sets the workspace unit, the box label `Weight (kg)` follows it, and the read-back is the journal line and the page header. |
+| 11 | That the main weight unit offers all five units with an override note, the phone keyboard can type `#`, dot and named-unit entry parse as Kim asked, hints show real examples with no slash notation, and an ounce count of 16 or more shows a plain message. | `WEIGHT-UNITS-ENTRY-1`; parser rules in `parseWeightInputToGrams` and `getWeightInputError`, the Settings control in `SpeciesStandardsSection`, and the weigh-in box in `AnimalEditorModal` and `BenchScreen`. |
 
 ### The `Safe before tonight's fixes?` column
 
@@ -751,7 +954,7 @@ carrier flags, a duplicate-only import that says nothing, and two tabs that lose
 build the public preview serves today, made on 2026-12-15 at 01:05 GMT from tip `6a825bf7`, entry
 `index-CHZUE22G.js`, holds all four: the editor's two-tab warning, the one-click save compared with
 the newer record (`ccf92ccb7`), and a stale tab's pre-write copy as the merge base (`73944561a`).
-All eleven rows are `safe` on the build the link serves today.
+All fourteen rows are `safe` on the build the link serves today.
 
 The column header is kept as it was, for the same reason the step numbers were: the page is already
 referred to by these words. No row reads `wait` now. Step 8 was the last to flip, after `73944561a`:
@@ -801,6 +1004,43 @@ step is written as a keeper step at all.
 - **The two states sharing one workspace.** Step 1B asks what the installed app shows after the
   browser made a workspace. The list records the answer and promises nothing: the browser and the
   installed app can keep separate storage, and a wrapper routes storage differently again.
+
+### Plain Windows portable build — print a pedigree
+
+This check uses the normal Windows portable app, not the Admin test build below. It covers the
+part of printing the automated checks cannot run: the real Windows print dialog and the real print
+window.
+
+1. Open the app and open a workspace that has at least one pedigree.
+2. Open **Preview** and press **Print**. In the Windows print dialog, pick a printer or
+   **Microsoft Print to PDF** (if you save a PDF, open it and check the pedigree is there), then
+   close the dialog.
+3. Look at the main app window straight after the print window closes: the page must look normal
+   again (no blank page, no extra style and no second scrollbar).
+4. Open **Preview** again and press **Print** once more: the print window must open again and show
+   the pedigree.
+
+Write down what happened, or **Passed** if all four steps worked.
+
+### Windows Admin test build (test-only)
+
+This is a separate debug copy of the Windows portable app where Admin is always on. It is for
+testing Admin screens on Windows only: it is `noindex` (search engines are told to stay out),
+and it is not the normal app, so do not install it as the keeper app.
+
+How to start it:
+
+1. Open `AskKim/A3-5` on GitHub and go to the **Actions** tab.
+2. Pick **Build Windows Admin-Test Portable** in the left list.
+3. Press **Run workflow**, keep branch `main`, and press **Run workflow** again.
+4. When the run finishes, open the run page and download the artifact
+   `windows-admin-test-portable` from the **Artifacts** section.
+5. Unzip it and open `pedigree-desktop.exe`. Admin is on. The file is unsigned, so Windows says
+   "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+The three artifacts are named `windows-admin-test-installer`, `windows-admin-test-msi` and
+`windows-admin-test-portable`, so they cannot be mixed with the normal Windows installer on the
+Admin **Installer builds** page. That page lists only the normal installer build.
 
 ### Keeping this page honest
 

@@ -36,6 +36,12 @@ describe('reminderSchedule date helpers', () => {
     expect(addReminderDaysIso('2028-02-29', 1)).toBe('2028-03-01');
     expect(addReminderDaysIso('2026-01-01', -1)).toBe('2025-12-31');
   });
+
+  it('returns null for a bad date or a non-finite day count', () => {
+    expect(addReminderDaysIso('2026-02-30', 1)).toBeNull();
+    expect(addReminderDaysIso('2026-01-01', Number.NaN)).toBeNull();
+    expect(addReminderDaysIso('2026-01-01', Number.POSITIVE_INFINITY)).toBeNull();
+  });
 });
 
 describe('buildReminderSchedule tasks', () => {
@@ -186,6 +192,18 @@ describe('buildReminderSchedule milestone offsets', () => {
     });
     expect(entries.map((entry) => entry.reminderDateIso)).toEqual(['2026-01-30', '2026-02-01']);
   });
+
+  it('skips a milestone whose anchor date no longer resolves', () => {
+    const entries = buildReminderSchedule({
+      nowIso: '2026-01-01T00:00:00.000Z',
+      settings: settings({ horizonDays: 60 }),
+      milestones: [
+        { id: 'gone', anchorDateIso: '2026-02-30', offsetDays: 14, title: 'Gone' },
+        { id: 'live', anchorDateIso: '2026-01-01', offsetDays: 14, title: 'Live' },
+      ],
+    });
+    expect(entries.map((entry) => entry.sourceId)).toEqual(['live']);
+  });
 });
 
 describe('buildReminderSchedule watermark, snooze and ordering', () => {
@@ -240,5 +258,96 @@ describe('buildReminderSchedule watermark, snooze and ordering', () => {
     expect(
       buildReminderSchedule({ nowIso: NOW, settings: settings({ fireHour: 24 }), tasks })
     ).toEqual([]);
+  });
+
+  it('fires a reminder that is due exactly now and rebuilds cleanly from an empty list', () => {
+    const dueNow = buildReminderSchedule({
+      nowIso: '2026-03-02T09:00:00.000Z',
+      settings: settings({ horizonDays: 0 }),
+      tasks: [{ id: 'now', title: 'Due now', dueDateIso: '2026-03-02', completed: false }],
+    });
+    expect(dueNow.map((entry) => entry.fireAtIso)).toEqual(['2026-03-02T09:00:00.000Z']);
+    expect(
+      buildReminderSchedule({ nowIso: NOW, settings: settings(), tasks: [], milestones: [] })
+    ).toEqual([]);
+  });
+
+  it('treats a non-finite horizon or grace as zero', () => {
+    const entries = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings({ fireHour: 0, horizonDays: Number.NaN, graceDays: Number.NaN }),
+      tasks: [
+        { id: 'today', title: 'Today', dueDateIso: '2026-03-01', completed: false },
+        { id: 'yesterday', title: 'Yesterday', dueDateIso: '2026-02-28', completed: false },
+      ],
+    });
+    expect(entries.map((entry) => entry.sourceId)).toEqual(['today']);
+  });
+
+  it('ignores a snooze with no key or no readable wake time', () => {
+    const [entry] = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings(),
+      tasks: [{ id: 'task-1', title: 'Check water', dueDateIso: '2026-03-02', completed: false }],
+      snoozes: [
+        { key: '', untilIso: '2026-03-02T10:00:00.000Z' },
+        { key: 'task-1@2026-03-02#0', untilIso: 'not-a-date' },
+      ],
+    });
+    expect(entry?.fireAtIso).toBe('2026-03-02T09:00:00.000Z');
+  });
+
+  it('drops a snooze whose wake time is also outside the window', () => {
+    const tasks = [{ id: 'task-1', title: 'Check water', dueDateIso: '2026-02-20', completed: false }];
+    const entries = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings(),
+      tasks,
+      snoozes: [
+        { key: 'task-1@2026-02-20#0', untilIso: '2026-02-25T09:00:00.000Z' },
+        { key: 'task-1@2026-02-20#0', untilIso: '2026-05-01T09:00:00.000Z' },
+      ],
+    });
+    expect(entries).toEqual([]);
+  });
+
+  it('ignores a snooze whose reminder target is gone', () => {
+    const [entry] = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings(),
+      tasks: [{ id: 'task-1', title: 'Check water', dueDateIso: '2026-03-02', completed: false }],
+      snoozes: [{ key: 'task-gone@2026-03-02#0', untilIso: '2026-03-02T18:30:00.000Z' }],
+    });
+    expect(entry?.fireAtIso).toBe('2026-03-02T09:00:00.000Z');
+  });
+
+  it('covers the reverse sort orders and the key tie-break', () => {
+    const entries = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings(),
+      tasks: [
+        { id: 'late', title: 'Later', dueDateIso: '2026-03-05', completed: false },
+        { id: 'zeta', title: 'Zeta', dueDateIso: '2026-03-02', completed: false, priority: 'high' },
+        { id: 'alpha', title: 'Alpha', dueDateIso: '2026-03-02', completed: false, priority: 'high' },
+        { id: 'same-z', title: 'Same', dueDateIso: '2026-03-02', completed: false, priority: 'high' },
+        { id: 'same-a', title: 'Same', dueDateIso: '2026-03-02', completed: false, priority: 'high' },
+      ],
+    });
+    expect(entries.map((entry) => entry.sourceId)).toEqual([
+      'alpha',
+      'same-a',
+      'same-z',
+      'zeta',
+      'late',
+    ]);
+    const reversedKeys = buildReminderSchedule({
+      nowIso: NOW,
+      settings: settings(),
+      tasks: [
+        { id: 'same-a', title: 'Same', dueDateIso: '2026-03-02', completed: false },
+        { id: 'same-z', title: 'Same', dueDateIso: '2026-03-02', completed: false },
+      ],
+    });
+    expect(reversedKeys.map((entry) => entry.sourceId)).toEqual(['same-a', 'same-z']);
   });
 });

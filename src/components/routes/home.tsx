@@ -34,7 +34,6 @@ export const homeRoute = {
   label: 'All Species',
   render: ({
     store,
-    snapshot,
     deviceCapability,
     calendarModuleEnabled,
     openHubDoor,
@@ -44,7 +43,6 @@ export const homeRoute = {
     onRequestWithdrawalFocus,
   }: RouteRenderContext) => (
     <HomeSpeciesScreen
-      snapshot={snapshot}
       onOpenSpecies={store.selectSpeciesWorkspace}
       onMoveSpeciesCard={(id, dir) => {
         void store.moveSpeciesCard(id, dir);
@@ -102,6 +100,7 @@ export const homeRoute = {
       onOpenSettings={() => navigate('settings')}
       onOpenImportExportHub={openHubDoor}
       onOpenAllSpeciesMemo={() => store.openAllSpeciesMemo()}
+      store={store}
     />
   ),
 } as const satisfies RouteView;

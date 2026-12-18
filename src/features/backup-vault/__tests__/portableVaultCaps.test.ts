@@ -16,6 +16,7 @@ import { strToU8, zipSync } from 'fflate';
 import { MAX_JSON_BACKUP_BYTES } from '@engine/primitives';
 import { MemoryStorageAdapter } from '@engine/storage';
 import {
+  createBackupVaultFeatureModule,
   exportPortableVault,
   parseAndVerifyPortableVault,
   restorePortableVault,
@@ -107,5 +108,90 @@ describe('portable vault archive bounds', () => {
     const tampered = vault.jsonText.replace(vault.envelope.checksumSha256, 'f'.repeat(64));
 
     expect(() => parseAndVerifyPortableVault(tampered)).toThrow(/SHA-256 verification failed/i);
+  });
+});
+
+describe('portable vault envelope checks', () => {
+  it('exports a vault as plain JSON when ZIP compression is not asked for', async () => {
+    const storage = new MemoryStorageAdapter();
+    await storage.initialize();
+    await storage.setItem('alpha:one', JSON.stringify({ name: 'Maple' }));
+
+    const vault = await exportPortableVault(storage);
+
+    expect(vault.compressed).toBe(false);
+    expect(vault.envelope.appFormatTag).toBe('engine-app-vault');
+    expect(vault.envelope.schemaVersion).toBe(1);
+    expect(new TextDecoder().decode(vault.bytes)).toBe(vault.jsonText);
+  });
+
+  it('refuses a compressed archive that does not hold the vault entry', async () => {
+    const archive = zipSync({ 'other.bin': strToU8('x') });
+
+    expect(() => parseAndVerifyPortableVault(archive)).toThrow(
+      /Missing vault-backup.json inside compressed vault archive/i
+    );
+  });
+
+  it('accepts a pre-parsed envelope object and restores it', async () => {
+    const vault = await buildVault();
+    const target = new MemoryStorageAdapter();
+    await target.initialize();
+
+    const restored = await restorePortableVault(target, vault.envelope);
+
+    expect(restored.restoredCount).toBe(1);
+    expect(await target.getItem('alpha:one')).toContain('Maple');
+  });
+
+  it('refuses envelopes that are not an object', () => {
+    expect(() => parseAndVerifyPortableVault('null')).toThrow(/Invalid portable vault envelope/i);
+    expect(() => parseAndVerifyPortableVault('[]')).toThrow(/Invalid portable vault envelope/i);
+    expect(() => parseAndVerifyPortableVault('"text"')).toThrow(/Invalid portable vault envelope/i);
+  });
+
+  it('refuses a newer vault format and an envelope with no bundle', async () => {
+    const vault = await buildVault();
+    const newer = JSON.stringify({ ...vault.envelope, format: 'engine-portable-vault-v2' });
+    const noBundle = JSON.stringify({ format: vault.envelope.format });
+
+    expect(() => parseAndVerifyPortableVault(newer)).toThrow(/Unsupported portable vault format/i);
+    expect(() => parseAndVerifyPortableVault(noBundle)).toThrow(/Unsupported portable vault format/i);
+  });
+
+  it('matches the expected app format tag as a string or a list and refuses a mismatch', async () => {
+    const vault = await buildVault();
+    const { appFormatTag: _drop, ...withoutTag } = vault.envelope;
+
+    expect(parseAndVerifyPortableVault(vault.jsonText, 'engine-app-vault').checksumSha256).toBe(
+      vault.envelope.checksumSha256
+    );
+    expect(
+      parseAndVerifyPortableVault(vault.jsonText, ['other-app', 'engine-app-vault']).checksumSha256
+    ).toBe(vault.envelope.checksumSha256);
+    expect(() => parseAndVerifyPortableVault(vault.jsonText, 'other-app')).toThrow(
+      /expected other-app/i
+    );
+    expect(() =>
+      parseAndVerifyPortableVault(JSON.stringify(withoutTag), 'engine-app-vault')
+    ).toThrow(/expected engine-app-vault/i);
+  });
+});
+
+describe('portable vault feature module', () => {
+  it('starts not ready, records config on initialize, and resets on dispose', async () => {
+    const module = createBackupVaultFeatureModule();
+
+    expect(module.metadata.id).toBe('backup-vault');
+    expect(module.getStateSnapshot?.()).toEqual({ ready: false, appFormatTag: undefined });
+
+    await module.initialize({ config: { appFormatTag: 'keeper-app' } });
+    expect(module.getStateSnapshot?.()).toEqual({ ready: true, appFormatTag: 'keeper-app' });
+
+    await module.dispose?.();
+    expect(module.getStateSnapshot?.()).toEqual({ ready: false, appFormatTag: 'keeper-app' });
+
+    await module.initialize({});
+    expect(module.getStateSnapshot?.()).toEqual({ ready: true, appFormatTag: undefined });
   });
 });
