@@ -25,6 +25,7 @@
  */
 import { sha256HexPure } from '../engine/primitives/crypto';
 import { normalizeCalendarImportSettings } from './calendarImportSettings';
+import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   normalizeCalendarSyncSettings,
   normalizeBreedScheduleOverrides,
@@ -81,6 +82,8 @@ export function settingsAsStorageReadsThem(settings: WorkspaceSettings): Workspa
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText: sanitizeSpeciesMemo(s.allSpeciesMemoText ?? ''),
+    allSpeciesMemoUpdatedAt: s.allSpeciesMemoUpdatedAt ?? undefined,
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
     speciesHerdView: s.speciesHerdView ?? {},
     includePhotoOnPedigree: Boolean(s.includePhotoOnPedigree),

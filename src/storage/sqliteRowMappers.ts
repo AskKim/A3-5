@@ -217,6 +217,7 @@ export function mapSettingsRow(
       ignoredTaskIds: [],
       dismissedTaskGroupKeys: {},
       dismissedMemoAlertSignatures: {},
+      allSpeciesMemoText: '',
       speciesHubBlockOrder: {},
       includePhotoOnPedigree: false,
       calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
@@ -300,6 +301,11 @@ export function mapSettingsRow(
       typeof extraSettings.dismissedMemoAlertSignatures === 'object'
         ? (extraSettings.dismissedMemoAlertSignatures as Record<string, string>)
         : {},
+    allSpeciesMemoText: sanitizeSpeciesMemo(extraSettings.allSpeciesMemoText ?? ''),
+    ...(typeof extraSettings.allSpeciesMemoUpdatedAt === 'string' &&
+    extraSettings.allSpeciesMemoUpdatedAt.trim()
+      ? { allSpeciesMemoUpdatedAt: extraSettings.allSpeciesMemoUpdatedAt.trim() }
+      : {}),
     speciesHubBlockOrder:
       extraSettings.speciesHubBlockOrder &&
       typeof extraSettings.speciesHubBlockOrder === 'object'

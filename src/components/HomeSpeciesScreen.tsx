@@ -90,6 +90,8 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
+  /** Opens the shared All species memo pad directly from Home. */
+  onOpenAllSpeciesMemo?: () => void;
   /** Returned so the sample-data strip can hold its busy state for the whole write. */
   onRemoveAllSampleData?: () => void | Promise<void>;
   onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
@@ -123,6 +125,7 @@ export function HomeSpeciesScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
   onOpenImportExportHub,
+  onOpenAllSpeciesMemo,
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
   onLoadSampleData,
@@ -547,6 +550,16 @@ export function HomeSpeciesScreen({
             Choose a livestock species below to open its isolated workspace hub, manage records, or
             reorder cards to match your daily chore route.
           </p>
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+            <button
+              type="button"
+              onClick={onOpenAllSpeciesMemo}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+            >
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All species Memo Pad
+            </button>
+          )}
         </div>
 
         {/* Ultra-Compact Optional 4-Metric Summary Bar */}

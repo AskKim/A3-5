@@ -22,6 +22,20 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 11:34 CST — chats (chat: c637ec5)
+
+- Did: MEMO-ALL-SPECIES-1 follow-up: trimmed boot/entry size to pass both bundle budgets (keeper (base `/`) boot 1213 KiB, dev preview (base `/A3-5/`) entry 372 KiB) by moving the shared-memo save into the lazy memo screen through the existing updateSettings action; store contract is now 209 keys (memoScope and openAllSpeciesMemo only) and focused tests are 6 files / 76 tests.
+- Ref: No feature behavior changed: All species dropdown entry, Home button, persistence and separation stay; keeper and dev preview verify:bundle-budget PASS.
+- Do not repeat: Nothing waits on another chat; physical phone recheck remains for Kim.
+- Chat: c637ec5
+
+### 2026-12-18 10:49 CST — chats (chat: c637ec5)
+
+- Did: MEMO-ALL-SPECIES-1 (Kim via Bea): added a shared All species memo pad on this device; the memo pad scope dropdown lists All species beside the species pads, the All Species home page has one Open All species Memo Pad button, and the notes persist in workspace settings separate from every species pad. Focused 6 files / 78 tests passed, tsc passed, build passed, every gate passed (merge-integrity PASS), and the UI was looked at at 390x844 and 1280x900 with saving, switching scope and reload persistence checked.
+- Ref: Defect rows MEMO-ALL-SPECIES-1-A..E closed and plan moved to DONE; files src/components/SpeciesMemoScreen.tsx, src/components/ActiveSpeciesSwitcher.tsx, src/components/HomeSpeciesScreen.tsx, src/components/routes/memo.tsx, src/components/routes/home.tsx, src/hooks/useWorkspaceStore.ts, src/hooks/workspaceStore/useSpeciesProfileWrites.ts, storeFacades.ts, settings model/storage/backup/checksum/sanitization/sample data, tests; store contract 210 keys; plan file deleted and claim c637ec5 released.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, src/App.tsx, release or deploy file changed. Physical phone recheck remains for Kim.
+- Chat: c637ec5
+
 ### 2026-12-18 10:15 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
