@@ -24,9 +24,10 @@ keeper build does not carry `DEV_PAGES_REPO`.
 
 The main gaps are that the two workflows are still hand copies (so they can drift again), their
 actions and Tauri CLI are not pinned to immutable versions, the planned verify check for both
-variants does not exist yet, and nothing has been run on Windows. There are also several smaller
-code defects a Windows run would expose, listed below. A real Windows 11 run is still the only way
-to prove the download, the installer/portable layout, the sandbox folders, printing and sign-in.
+variants does not exist yet. The state pages record two Windows builds (`49501968556` and
+`49990832125`) with no runtime launch recorded. There are also several smaller code defects a
+Windows run would expose, listed below. A real Windows 11 run is still the only way to prove the
+download, the installer/portable layout, the sandbox folders, printing and sign-in.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -77,7 +78,7 @@ after the V3 blockers.
   `DEV_PAGES_REPO`.
 - **Printing no longer boots the app:** `bridge_print_document` loads the static
   `desktop-print.html` page, not `index.html` (`lib.rs:259-325`); labels are
-  `print-<millis>-<sequence>` (`shell_naming.rs:24-27`) and window-state skips them
+  `print-<millis>-<sequence>` (`shell_naming.rs:23`) and window-state skips them
   (`lib.rs:863-867`); the static page calls `window.print()` and closes itself after `afterprint`
   (`public/desktop-print.js:117-150`).
 - **OAuth loopback keeps the main webview on the app:** the Rust listener binds
@@ -165,14 +166,14 @@ after the V3 blockers.
    `tauri_plugin_single_instance` is registered first in `run()` (line 848). Tauri's restart is
    documented as best-effort for exit events, and relaunch together with the single-instance plugin
    has an upstream instability report. If the restart fails, the JS `switchTo`/`create` promise
-   never resolves and Settings shows no error. The unreachable code after `restart()` also produces
-   an `unreachable_code` warning when compiled.
+   never resolves and Settings shows no error. No unreachable code follows `app.restart()`; lines
+   704 and 725 after the `if` are reachable when the condition is false.
 
 9. **LOW — Chooser rename depends on `window.prompt`, which no test or Windows run proves.**
    `public/desktop-sandbox-chooser.js:112` renames a sandbox through `window.prompt`, while Settings
-   uses an inline input. The static tests only check that the chooser page and script are shipped
-   (`windowsShellPhase1.test.ts:320-350`). If WebView2 hides or refuses the script dialog, renaming
-   in the launch chooser silently does nothing.
+   uses an inline input. The static test only checks that the chooser HTML contains the script
+   name (`windowsShellPhase1.test.ts:342`; the file has 344 lines). If WebView2 hides or refuses
+   the script dialog, renaming in the launch chooser silently does nothing.
 
 ### What was read and run
 
