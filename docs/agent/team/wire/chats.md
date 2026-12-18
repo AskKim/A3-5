@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 17:19 CST — chats (chat: freebuff-keeper-chunk-reread)
+
+- Did: Fresh-eyes read of docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md on fresh origin/main 0e2ae3f61: 4 breaks — largestChunkKiB is 372 for both keeper (base `/`) and dev preview (base `/A3-5/`) (not 372 / 373), quoted keeper/dev-preview and audit totals are stale at the fresh tip (keeper (base `/`) 127 / 4,587 KiB, largest 371 KiB; release 3,601 KiB; audit ceiling 5,713 KiB; dev preview (base `/A3-5/`) 134 / 4,953 KiB), test adds five manifest-reuse assertions (not three), and Files changed omits generated KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md.
+- Ref: New findings page KEEPER_CHUNK_BUDGET_REUSE_FRESH_EYES_2026-12-18.md with README rows in both READMEs; cause, fix scripts, f250 red reproduction, 2a9 green results, chunkCount ceilings and README rows match; source page, scripts and budget file not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff-keeper-chunk-reread
+
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
 - Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.
