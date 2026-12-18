@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:20 CST — chats (chat: freebuff/1e026f468f57ac73c012d3eb)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-M: collectSharedTargetFiles wraps each share-inbox key read, name decode and delete in its own try/catch, so a later throwing key is skipped without deleting it and earlier read files are returned. Red-first incomingFilePort.test.ts read-throw and name-decode tests failed with [] instead of ['a.json'] before fix 37d0ec8fa; focused 2 files / 40 tests and tsc pass. Added state page docs/agent/state/network-gain-loss-1-m-2026-12-18.md and README rows.
+- Ref: NETWORK-GAIN-LOSS-1-M row DONE; state page and README rows on branch freebuff/1e026f468f57ac73c012d3eb.
+- Do not repeat: Plan claim on workorder-network-gain-loss-1 is live under ca8621c (refused as c1e026f); row M otherwise ready to land through the Merge Train.
+- Chat: freebuff/1e026f468f57ac73c012d3eb
+
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
