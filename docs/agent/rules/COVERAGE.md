@@ -530,6 +530,26 @@ stay dark, plus one branch arm at 296:
 | `src/features/reminders/reminderSchedule.ts` | 277, `if (!Number.isFinite(originalMs)) continue` and its true arm | `entry.fireAtIso` was produced by `new Date(...).toISOString()` in `fireInstant`, so `Date.parse` is always finite. |
 | `src/features/reminders/reminderSchedule.ts` | 296, the equal-key `: 0` arm of the sort comparator | Keys are deduplicated in the `seen` set at 224 before any candidate reaches the list, so two entries with the same key never reach the comparator. |
 
+##### Residual arms in row M8 A5 (2026-12-18)
+
+Found by row M8 A5 of `workorder-coverage-repo-sweep-3`
+(`src/utils/__tests__/webFileActionsRefusals.test.ts`, 16 tests, tests only, no source change). The
+row's three shapes are proved: a download the host refuses (both `URL.createObjectURL` and the anchor
+click), a file name that must be sanitised before OPFS staging, and a share sheet the host does not
+have (no Share API, and share without `canShare`). Also covered: the iOS share paths and
+octet-stream/fallback mime, reusing an existing `File`, native save/share refusal messages, no OPFS
+streaming with an explicit charset, an oversized non-Error share refusal, Mac with no touch points,
+hook-configured iOS with no `navigator`, a subarray copied into a plain blob buffer, and a throwing
+`execCommand`. Measured with `npx vitest run src/utils/__tests__ --coverage
+--coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true` (19 files, 206 tests
+before; 20 files, 222 tests after): statements 97.80 (267/273) to 99.63 (272/273), branches 91.81
+(213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61
+(260/261). One statement and its anonymous function stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/utils/webFileActions.ts` | 65, the default `exportOrShareBinary` on `NOOP_WEB_EXPORT_BRIDGE`, and its anonymous function at 65 | The noop bridge's `isNativeWrapper` always answers false, so no code path that checks it can call `exportOrShareBinary`; `configureWebFileBridge` replaces the whole bridge object, and the bridge is not exported, so no caller can obtain the noop's method to call it directly. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

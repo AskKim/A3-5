@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:17 CST — chats (chat: sweep M8 A5)
+
+- Did: Closed workorder-coverage-repo-sweep-3 row M8 A5 (src/utils/webFileActions.ts) with tests only, no source change: new src/utils/__tests__/webFileActionsRefusals.test.ts (16 tests) proves a download the host refuses, a sanitised file name before OPFS staging, a host with no share sheet, and the remaining reachable dark arms; measured with npx vitest run src/utils/__tests__ --coverage --coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true, statements 97.80 (267/273) to 99.63 (272/273), branches 91.81 (213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61 (260/261); only line 65 and its anonymous function stay dark, recorded in docs/agent/rules/COVERAGE.md
+- Ref: row M8 A5 on branch freebuff/m8-a5-web-file-actions from fresh origin/main f8ace68eb; docs/plans/workorder-coverage-repo-sweep-3.yaml marked [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a5-2026-12-18.md
+- Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
+- Chat: sweep M8 A5
+
 ### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
 
 - Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.
