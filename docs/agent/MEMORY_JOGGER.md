@@ -9,7 +9,7 @@ One screen of the things a fresh assistant must never forget. Each line names th
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it.
+Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/START_AS_A_NEW_ASSISTANT.md) once, which is the long version of all of it. A free chat takes a shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and an open row from the queue page before it waits for a work order.
 
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
@@ -32,6 +32,7 @@ The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
 - The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
+- A free chat does not wait for a written work order. It takes a job shape from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` and a matching open row from `docs/agent/state/REMAINING_WORK.md` (or an open job on `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`), says which shape and row it took in its reply, and starts. Leave a slot idle only when no shape fits any open row, and then say how many open rows you checked and why none fits.
 - Your per-assistant folder is `AskKim/buffy` `agent/per-assistant/<name>/` (`memory.md` and `tasks.md`): its contents need not be memorised, but read both on the poll after the jogger and write only your own folder.
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md)
 - Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `docs/agent/team/STATE_OF_PLAY.md`; and the newest `docs/agent/team/RULINGS_*.md` page.
