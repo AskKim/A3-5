@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Linux checks pass: tsc, windowsShellUpdater 20, adminBuildStamp 16, rustc update_gate 4, verify:versions/windows-installer/layers/plans/structure/readmes/extraction/inventory, build, verify:chunks, verify:bundle-budget (keeper and dev preview ceilings held). Real-Windows proof still open.
 - Do not repeat: Kim or a Windows chat must run the nine-step real-Windows checklist in desktop-wrapper/UPDATER_RELEASE.md (older installed build -> signed newer release -> install/restart on new version); move desktop-wrapper/updater-signing.key into the TAURI_SIGNING_PRIVATE_KEY secret and delete the working copy.
 - Chat: freebuff/c63608c381c7956dc5be9118
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
+### 2026-12-18 14:54 CST — chats (chat: freebuff/7f3697890ac00093bcf40faa)
+
+- Did: Fixed WINDOWS-PORTABLE-DOUBLE-ZIP-1: reusable-windows-installer.yml uploads the portable folder instead of Compress-Archive, so the GitHub artifact is one zip with the single top-level folder, exe, WebView2 runtime and portable.marker inside; admin-test caller drops portable-zip; guard and focused tests updated; state page docs/agent/state/windows-portable-double-zip-2026-12-18.md.
+- Ref: Land through the Merge Train on fresh origin/main 46672c14d.
+- Do not repeat: Next Windows dispatch confirms the downloaded portable zips are one zip with one top-level folder.
+- Chat: freebuff/7f3697890ac00093bcf40faa
 
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 
@@ -35,6 +47,13 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
 - Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
 - Chat: findings-needs fresh-eyes
+### 2026-12-18 14:34 CST — chats (chat: freebuff-findings-keep-homes)
+
+- Did: Added 16 post-tag plan rows and listed 17 owner/decision items in docs/agent/state/findings-keep-homes-2026-12-18.md.
+- Ref: The 28 KEEP findings files now have a plan row or a listed owner question; no findings, batch page, code or register changed.
+- Do not repeat: Kim or Bea to decide the 17 owner/decision items left under Left for Kim or Bea.
+- Chat: freebuff-findings-keep-homes
+
 ### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
