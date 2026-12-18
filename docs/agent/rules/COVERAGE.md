@@ -691,6 +691,26 @@ before; 22 after): statements 64.92 (87/134) to 100.00 (134/134), branches 55.38
 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131). No
 statement or branch arm stays dark, so this file adds no unreachable row here.
 
+##### Residual arms in row M8 A5 (2026-12-18)
+
+Found by row M8 A5 of `workorder-coverage-repo-sweep-3`
+(`src/utils/__tests__/webFileActionsRefusals.test.ts`, 16 tests, tests only, no source change). The
+row's three shapes are proved: a download the host refuses (both `URL.createObjectURL` and the anchor
+click), a file name that must be sanitised before OPFS staging, and a share sheet the host does not
+have (no Share API, and share without `canShare`). Also covered: the iOS share paths and
+octet-stream/fallback mime, reusing an existing `File`, native save/share refusal messages, no OPFS
+streaming with an explicit charset, an oversized non-Error share refusal, Mac with no touch points,
+hook-configured iOS with no `navigator`, a subarray copied into a plain blob buffer, and a throwing
+`execCommand`. Measured with `npx vitest run src/utils/__tests__ --coverage
+--coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true` (19 files, 206 tests
+before; 20 files, 222 tests after): statements 97.80 (267/273) to 99.63 (272/273), branches 91.81
+(213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61
+(260/261). One statement and its anonymous function stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/utils/webFileActions.ts` | 65, the default `exportOrShareBinary` on `NOOP_WEB_EXPORT_BRIDGE`, and its anonymous function at 65 | The noop bridge's `isNativeWrapper` always answers false, so no code path that checks it can call `exportOrShareBinary`; `configureWebFileBridge` replaces the whole bridge object, and the bridge is not exported, so no caller can obtain the noop's method to call it directly. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call

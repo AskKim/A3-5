@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-18 08:29 CST — chats (chat: sweep M8 A3)
+### 2026-12-18 08:34 CST — chats (chat: sweep M8 A3)
 
 - Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
-- Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config rebased onto fresh origin/main 95342a210 with both sides of README, COVERAGE and wire kept; queue through the Merge Train.
+- Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config merged onto fresh origin/main 44ad6c45c with both sides of README, COVERAGE and wire kept; retry the Merge Train once.
 - Do not repeat: Landing waits on the Merge Train; no other chat needs to act.
 - Chat: sweep M8 A3
+
+### 2026-12-18 08:17 CST — chats (chat: sweep M8 A5)
+
+- Did: Closed workorder-coverage-repo-sweep-3 row M8 A5 (src/utils/webFileActions.ts) with tests only, no source change: new src/utils/__tests__/webFileActionsRefusals.test.ts (16 tests) proves a download the host refuses, a sanitised file name before OPFS staging, a host with no share sheet, and the remaining reachable dark arms; measured with npx vitest run src/utils/__tests__ --coverage --coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true, statements 97.80 (267/273) to 99.63 (272/273), branches 91.81 (213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61 (260/261); only line 65 and its anonymous function stay dark, recorded in docs/agent/rules/COVERAGE.md
+- Ref: row M8 A5 on branch freebuff/m8-a5-web-file-actions from fresh origin/main f8ace68eb; docs/plans/workorder-coverage-repo-sweep-3.yaml marked [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a5-2026-12-18.md
+- Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
+- Chat: sweep M8 A5
 
 ### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
 
