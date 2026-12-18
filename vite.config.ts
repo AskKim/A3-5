@@ -693,6 +693,9 @@ export default defineConfig(() => {
           globIgnores: [
             'screenshots/**',
             'social-card.png',
+            // Browser tab icon only; the offline app never reads it, so it stays out of the
+            // precache to keep the unchanged precache ceiling while weight input ships.
+            'favicon.ico',
             // The static privacy page is opened online from Settings and About; it is not a screen
             // the offline app boots, so keeping it out of the precache leaves the install budget unchanged.
             'privacy.html',
@@ -1014,8 +1017,15 @@ export default defineConfig(() => {
                 // over its ceiling; grouping them with the combobox utility chunk the picker
                 // already imports keeps one lazy chunk for the combobox behaviour, with no boot
                 // chunk added and no new static edge for BenchScreen.
+                // `domain/models/weightInput` rides here too (WEIGHT-UNITS-ENTRY-1): all four
+                // screens that import it (AnimalEditor, Bench, Herd, Breeding) already import this
+                // chunk, so it adds no chunk and no new importer edge. It stays out of boot-loaded
+                // `helpers.ts`, so the boot ceiling is unchanged. Its one new edge to
+                // `offThreadWorkerClient` is paid back by `utils/useVirtualWindow.ts` riding here:
+                // Herd and Breeding already import this chunk, and Reports swaps its one edge to
+                // this chunk, so the dev preview stays under its unchanged static-edge ceiling.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

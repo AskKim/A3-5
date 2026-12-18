@@ -17,10 +17,10 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 import type { WorkspaceSnapshot, CareLog } from '../../domain/models';
 import {
   addDaysIso,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
+import { parseWeightInputToGrams } from '../../domain/models/weightInput';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import {
   clearSandboxModuleOverrides,
@@ -1109,6 +1109,18 @@ describe('HerdScreen sample data', () => {
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Sample rabbits' }));
     expect(rowNames()).toEqual(['Sample Willow']);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: Add Rabbit picks up the main Settings weight unit and accepts #', async () => {
+    renderHerd({ logs: [], roster: [ownDoe], settings: { preferredUnit: 'lbs_oz_hash' } });
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/ }));
+    const dialog = await screen.findByRole('dialog', { name: /Add Rabbit Record/ }, { timeout: 5_000 });
+    const weight = within(dialog).getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
+    expect(weight.getAttribute('inputmode')).toBe('text');
+    expect(weight.placeholder).toMatch(/10#5/);
+    expect(weight.placeholder).not.toContain('/');
+    fireEvent.change(weight, { target: { value: '10#8' } });
+    expect(weight.value).toBe('10#8');
   });
 
   it('names the grouped controls in the Add dialog once each', async () => {

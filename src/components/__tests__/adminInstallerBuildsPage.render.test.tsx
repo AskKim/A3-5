@@ -17,7 +17,6 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminInstallerBuildsPage } from '../AdminInstallerBuildsPage';
-import { INSTALLER_REPO } from '../../app/installerBuilds';
 
 const MAIN_SHA = '9b3cdfb6ff6c787f7bb9324f16a0d5050708c65c';
 const OLD_SHA = 'c280b0bcc2fa654d1ad06468976a2848a018f58b';
@@ -26,6 +25,7 @@ const NOW_ISO = '2026-12-17T12:00:00Z';
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -37,18 +37,21 @@ function jsonResponse(payload: unknown, status = 200, headers: Record<string, st
   });
 }
 
-function installFixture(overrides: {
-  mainSha?: string;
-  androidHeadSha?: string;
-  androidExpired?: boolean;
-  androidExpiresAt?: string;
-  inProgressAndroid?: boolean;
-} = {}) {
+function installFixture(
+  overrides: {
+    mainSha?: string;
+    androidHeadSha?: string;
+    androidExpired?: boolean;
+    androidExpiresAt?: string;
+    inProgressAndroid?: boolean;
+  } = {},
+  repo = 'AskKim/A3-5'
+) {
   const mainSha = overrides.mainSha ?? MAIN_SHA;
   const androidHead = overrides.androidHeadSha ?? MAIN_SHA;
   const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
-    if (url.endsWith(`/repos/${INSTALLER_REPO}/commits/main`)) {
+    if (url.endsWith(`/repos/${repo}/commits/main`)) {
       return jsonResponse({
         sha: mainSha,
         commit: { committer: { date: '2026-12-17T16:08:27Z' } },
@@ -151,12 +154,12 @@ describe('AdminInstallerBuildsPage', () => {
       name: 'Artifacts for run 700',
     });
     expect(artifactsLink.getAttribute('href')).toBe(
-      `https://github.com/${INSTALLER_REPO}/actions/runs/700#artifacts`
+      'https://github.com/AskKim/A3-5/actions/runs/700#artifacts'
     );
     expect(artifactsLink.getAttribute('target')).toBe('_blank');
     const workflowLink = within(androidCard).getByRole('link', { name: 'Workflow page' });
     expect(workflowLink.getAttribute('href')).toBe(
-      `https://github.com/${INSTALLER_REPO}/actions/workflows/build-android-apk.yml`
+      'https://github.com/AskKim/A3-5/actions/workflows/build-android-apk.yml'
     );
     expect(windowsCard.textContent).toContain('Run #800');
   });
@@ -261,5 +264,26 @@ describe('AdminInstallerBuildsPage', () => {
     await screen.findByRole('article', { name: 'Android APK' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to Admin' }));
     expect(onBackToAdmin).toHaveBeenCalledTimes(1);
+  });
+
+  it('uses the live repo identity on the live site base', async () => {
+    vi.stubEnv('BASE_URL', '/Pedigree/');
+    vi.resetModules();
+    try {
+      const { AdminInstallerBuildsPage: LivePage } = await import('../AdminInstallerBuildsPage');
+      installFixture({}, 'AskKim/Pedigree');
+      render(<LivePage onBackToAdmin={vi.fn()} />);
+
+      const androidCard = await screen.findByRole('article', { name: 'Android APK' });
+      expect(screen.getByText('AskKim/Pedigree')).toBeTruthy();
+      expect(
+        within(androidCard).getByRole('link', { name: 'Artifacts for run 700' }).getAttribute('href')
+      ).toBe('https://github.com/AskKim/Pedigree/actions/runs/700#artifacts');
+      expect(
+        within(androidCard).getByRole('link', { name: 'Workflow page' }).getAttribute('href')
+      ).toBe('https://github.com/AskKim/Pedigree/actions/workflows/build-android-apk.yml');
+    } finally {
+      vi.resetModules();
+    }
   });
 });

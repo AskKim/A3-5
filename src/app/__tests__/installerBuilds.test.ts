@@ -20,13 +20,13 @@ import {
   INSTALLER_API_BASE,
   INSTALLER_REPO,
   INSTALLER_WORKFLOWS,
-  installerRepoForBuild,
   evaluateInstallerBuild,
   fetchInstallerBuilds,
   formatUtc,
   parseGitHubArtifacts,
   parseGitHubRuns,
   parseMainHead,
+  resolveInstallerRepo,
   shortSha,
   type InstallerArtifact,
   type InstallerRun,
@@ -70,43 +70,6 @@ function jsonResponse(payload: unknown, status = 200, headers: Record<string, st
     headers: { 'content-type': 'application/json', ...headers },
   });
 }
-
-describe('active installer repo identity', () => {
-  it('names the dev repo for a dev preview build and the live repo for a keeper build', () => {
-    expect(installerRepoForBuild(true)).toBe('AskKim/A3-5');
-    expect(installerRepoForBuild(false)).toBe('AskKim/Pedigree');
-  });
-
-  it('queries the chosen repo identity in every public API URL', async () => {
-    const urls: string[] = [];
-    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
-      const url = String(input);
-      urls.push(url);
-      if (url.endsWith('/commits/main')) {
-        return jsonResponse({ sha: MAIN_SHA, commit: { committer: { date: '2026-12-17T16:08:27Z' } } });
-      }
-      if (url.includes('/workflows/build-android-apk.yml/runs')) {
-        return jsonResponse({ workflow_runs: [{ id: 700, status: 'completed', conclusion: 'success', head_sha: MAIN_SHA, created_at: '2026-12-17T03:40:07Z' }] });
-      }
-      if (url.includes('/workflows/build-windows-installer.yml/runs')) {
-        return jsonResponse({ workflow_runs: [{ id: 800, status: 'completed', conclusion: 'success', head_sha: MAIN_SHA, created_at: '2026-12-17T06:18:29Z' }] });
-      }
-      return jsonResponse({ artifacts: [] });
-    });
-
-    const snapshot = await fetchInstallerBuilds({
-      repo: installerRepoForBuild(false),
-      fetchImpl: fetchImpl as unknown as typeof fetch,
-      nowMs: NOW_MS,
-      isOffline: () => false,
-    });
-
-    expect(snapshot.ok).toBe(true);
-    expect(urls.length).toBeGreaterThan(0);
-    expect(urls.every((url) => url.startsWith(`${INSTALLER_API_BASE}/repos/AskKim/Pedigree/`))).toBe(true);
-    expect(urls.some((url) => url.includes('A3-5'))).toBe(false);
-  });
-});
 
 describe('installer build parsing', () => {
   it('reads runs, artifacts and the main head, and rejects unreadable payloads', () => {
@@ -191,22 +154,6 @@ describe('evaluateInstallerBuild', () => {
     expect(report.run?.id).toBe(700);
     expect(report.inProgressRun).toBeNull();
     expect(report.artifacts.map((item) => item.state)).toEqual(['available', 'available']);
-    expect(report.workflowUrl).toBe(
-      `https://github.com/${INSTALLER_REPO}/actions/workflows/build-android-apk.yml`
-    );
-    expect(report.artifactsUrl).toBe(`https://github.com/${INSTALLER_REPO}/actions/runs/700#artifacts`);
-  });
-
-  it('builds links for the dev repo identity when a dev build is active', () => {
-    const report = evaluateInstallerBuild({
-      workflow: android,
-      runs: [run({ id: 700, headSha: MAIN_SHA })],
-      artifacts: [artifact('pedigree-debug-apk'), artifact('pedigree-release-apk')],
-      mainHeadSha: MAIN_SHA,
-      nowMs: NOW_MS,
-      repo: installerRepoForBuild(true),
-    });
-
     expect(report.workflowUrl).toBe(
       'https://github.com/AskKim/A3-5/actions/workflows/build-android-apk.yml'
     );
@@ -370,9 +317,13 @@ describe('fetchInstallerBuilds', () => {
 
     expect(snapshot.ok).toBe(true);
     if (!snapshot.ok) return;
+    expect(snapshot.repo).toBe('AskKim/A3-5');
     expect(snapshot.mainHeadSha).toBe(MAIN_SHA);
     expect(snapshot.builds.map((build) => build.workflow.id)).toEqual(['android', 'windows']);
     expect(snapshot.builds.every((build) => build.state === 'fresh')).toBe(true);
+    expect(snapshot.builds[0].workflowUrl).toBe(
+      'https://github.com/AskKim/A3-5/actions/workflows/build-android-apk.yml'
+    );
 
     for (const call of fetchImpl.mock.calls) {
       const url = String(call[0]);
@@ -487,6 +438,105 @@ describe('fetchInstallerBuilds', () => {
     });
     expect(bad.ok).toBe(false);
     if (!bad.ok) expect(bad.kind).toBe('bad-response');
+  });
+});
+
+describe('installer repo identity', () => {
+  it('resolves the dev repo from the dev preview base', () => {
+    expect(resolveInstallerRepo('/A3-5/')).toBe('AskKim/A3-5');
+  });
+
+  it('resolves the live repo from the live site base', () => {
+    expect(resolveInstallerRepo('/Pedigree/')).toBe('AskKim/Pedigree');
+  });
+
+  it('falls back to the dev repo for a root build', () => {
+    expect(resolveInstallerRepo('/')).toBe('AskKim/A3-5');
+  });
+
+  it('uses the live repo for API calls and links when the build base is /Pedigree/', async () => {
+    vi.stubEnv('BASE_URL', '/Pedigree/');
+    vi.resetModules();
+    try {
+      const live = await import('../installerBuilds');
+      expect(live.INSTALLER_REPO).toBe('AskKim/Pedigree');
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url === `${live.INSTALLER_API_BASE}/repos/AskKim/Pedigree/commits/main`) {
+          return jsonResponse({
+            sha: MAIN_SHA,
+            commit: { committer: { date: '2026-12-17T16:08:27Z' } },
+          });
+        }
+        if (url.includes('/workflows/build-android-apk.yml/runs')) {
+          return jsonResponse({
+            workflow_runs: [
+              {
+                id: 700,
+                status: 'completed',
+                conclusion: 'success',
+                head_sha: MAIN_SHA,
+                created_at: '2026-12-17T03:40:07Z',
+              },
+            ],
+          });
+        }
+        if (url.includes('/workflows/build-windows-installer.yml/runs')) {
+          return jsonResponse({
+            workflow_runs: [
+              {
+                id: 800,
+                status: 'completed',
+                conclusion: 'success',
+                head_sha: MAIN_SHA,
+                created_at: '2026-12-17T06:18:29Z',
+              },
+            ],
+          });
+        }
+        if (url.includes('/actions/runs/700/artifacts')) {
+          return jsonResponse({
+            artifacts: [
+              { id: 1, name: 'pedigree-debug-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+              { id: 2, name: 'pedigree-release-apk', expired: false, expires_at: '2027-01-01T00:00:00Z' },
+            ],
+          });
+        }
+        if (url.includes('/actions/runs/800/artifacts')) {
+          return jsonResponse({
+            artifacts: [
+              { id: 3, name: 'windows-installer-nsis', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+              { id: 4, name: 'windows-installer-msi', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+              { id: 5, name: 'windows-portable-zip', expired: false, expires_at: '2027-03-01T00:00:00Z' },
+            ],
+          });
+        }
+        return jsonResponse({ message: 'unexpected' }, 404);
+      });
+
+      const snapshot = await live.fetchInstallerBuilds({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+        nowMs: NOW_MS,
+        isOffline: () => false,
+      });
+
+      expect(snapshot.ok).toBe(true);
+      if (!snapshot.ok) return;
+      expect(snapshot.repo).toBe('AskKim/Pedigree');
+      expect(snapshot.builds[0].workflowUrl).toBe(
+        'https://github.com/AskKim/Pedigree/actions/workflows/build-android-apk.yml'
+      );
+      expect(snapshot.builds[0].artifactsUrl).toBe(
+        'https://github.com/AskKim/Pedigree/actions/runs/700#artifacts'
+      );
+      for (const call of fetchImpl.mock.calls) {
+        expect(String(call[0])).toContain('/repos/AskKim/Pedigree/');
+        expect(String(call[0])).not.toContain('/repos/AskKim/A3-5/');
+      }
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
   });
 });
 

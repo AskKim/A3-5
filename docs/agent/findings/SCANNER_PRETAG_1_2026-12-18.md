@@ -73,10 +73,10 @@ pins the build-time runtime download, and WebView2 bundling stays on hold until 
     run; the TypeScript test mirrors the same validator rules).
   - Red-first test: new `src/engine/storage/__tests__/nativeBridgeStorageKey.test.ts`.
 - **Row 4 (`INSTALLER-REPO-SLUG-1`):**
-  - `src/app/installerBuilds.ts`: `installerRepoForBuild(devPreview)`, `DEV_INSTALLER_REPO`,
-    `LIVE_INSTALLER_REPO`, and `INSTALLER_REPO` selected by `__PEDIGREE_ADMIN_STATUS__ === 'active'`.
-  - Tests in `src/app/__tests__/installerBuilds.test.ts` cover both identities and API URLs; the
-    Admin page test uses `INSTALLER_REPO`.
+  - A parallel fix landed on `main` during this run (`51603f424`) and was merged in; the final tree
+    keeps that landed version. `src/app/installerBuilds.ts` resolves `INSTALLER_REPO` from the
+    active dev/live repo identity; tests in `src/app/__tests__/installerBuilds.test.ts` and
+    `src/components/__tests__/adminInstallerBuildsPage.render.test.tsx` cover both identities.
 - **Row 5 (`WEBVIEW2-DOWNLOAD-PIN-1`):**
   - A parallel pin landed on `main` during this run (`325bbc2e8`) using a GitHub mirror URL; the
     final tree keeps the official Microsoft URL from this branch in both
