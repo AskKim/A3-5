@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: New findings page docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; no state page, findings, plans, code or other README rows edited.
 - Do not repeat: Nothing; state page left unchanged for the owner.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
+- Ref: New findings page TIMINGS_FRESH_EYES_2026-12-18.md with README rows in docs/agent/README.md and docs/README.md; TIMINGS.md, scripts and workflows were not edited.
+- Do not repeat: Nothing; noted stale LANDING.md:178 30-minute cron wording left untouched because this read is read-only.
+- Chat: freebuff-timings-fresh-eyes-2
 
 ### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
@@ -119,6 +125,13 @@ marker, newest first.
 - Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
 - Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
 - Chat: chat 807b019b
+### 2026-12-18 16:30 CST — chats (chat: GUIDANCE-PAGES-WIRED-2026-12-18)
+
+- Did: Wired the two AskKim/buffy guidance pages into the new-assistant reading path: pointers in docs/agent/rules/START_FAST.md, docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order and how-we-work-together, docs/agent/rules/AGENT_READING_MAP.md section 1 and section 4, updated README rows and added docs/agent/state/new-guidance-pages-wired-2026-12-18.md; pointers only, no copied guidance.
+- Ref: State page docs/agent/state/new-guidance-pages-wired-2026-12-18.md; docs only, no code, gate, ceiling, budget, prompt or live repo change.
+- Do not repeat: None; lands through the Merge Train.
+- Chat: GUIDANCE-PAGES-WIRED-2026-12-18
+
 ### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
 
 - Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.
