@@ -472,6 +472,24 @@ two branch arms stay dark:
 | `src/features/ocr-parser/ocrTextPipeline.ts` | 60, `if (!zone) return true` and its true arm | The only caller is `isPointInsideZone(visualLines[i].bbox, rule.zone)` behind `rule.zone && ...`, so `zone` is always defined at the call; the guard is defensive only. |
 | `src/features/ocr-parser/ocrTextPipeline.ts` | 167, the `?? ''` arm of `(hit[1] ?? hit[0] ?? '').trim()` | A successful `String.match` always returns an array whose index 0 is the matched string, so `hit[0]` is never nullish. |
 
+##### Row M6 F4 closed with no dark arms (2026-12-18)
+
+Found by row M6 F4 of `workorder-coverage-repo-sweep-3` (extended
+`src/features/backup-vault/__tests__/portableVaultCaps.test.ts` from 6 to 13 tests; tests only, no
+source change, module under test never mocked). The row's two shapes are proved: a compressed ZIP
+archive without the `vault-backup.json` entry is refused with the missing-entry message (this file's
+manifest analogue), and an envelope whose format is `engine-portable-vault-v2` is refused as an
+unsupported/newer format (plus an envelope with no bundle). The other dark arms were the
+uncompressed export return, the pre-parsed envelope object path (parse and restore), non-object
+envelopes (`null`, array, string), the expected-format tag as a string and as a list, a mismatch and
+a missing `appFormatTag`, and the whole `createBackupVaultFeatureModule` lifecycle. Measured with
+`npx vitest run src/features/backup-vault --coverage
+--coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true`
+(1 file, 6 tests before; 1 file, 13 tests after): statements 76.92 (40/52) to 100.00 (52/52),
+branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47
+(39/51) to 100.00 (51/51). No statement or branch arm stays dark, so this file adds no unreachable
+row here.
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
