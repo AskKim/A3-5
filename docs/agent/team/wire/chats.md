@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
+- Ref: State page unchanged since 04d778e6a; findings page MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md; source page, code, workflows and plans not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
 
 - Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.
