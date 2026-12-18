@@ -14,7 +14,7 @@ those two tips. All 90 lines (72 non-blank, 5,530 bytes) were read word for word
 name, commit, count, quoted wording, verdict and command was checked against the tree or a command
 that ran on this machine. The source page was not edited; docs only. No code or copy changed.
 
-**Result: 6 breaks.**
+**Result: 6 breaks. Fix status (2026-12-18): all 6 fixed in `c4934d5dd`; none was moot and none is open.**
 
 | # | Lines | What the page says | What is true now | Proof | Proposed wording |
 | --- | --- | --- | --- | --- | --- |
@@ -24,6 +24,26 @@ that ran on this machine. The source page was not edited; docs only. No code or 
 | 4 | 71-73 | "The ARBA readiness card says `15 things to fix in the 3-gen tree` with a line naming both parts (1 animal missing fields + 14 empty slots), instead of `15 3-gen nodes not filled` beside `14 missing ancestor slots`." | The card now reads `Not eligible for ARBA show registration yet — {X}/14 Gen 1–3 ancestors named` and its count line reads `{N} still needed: {N} recorded animal missing ARBA fields · {N} empty Gen 1–3 ancestor slots in the tree` for the 15 = 1 + 14 case. `15 things to fix in the 3-gen tree` now appears only on the chart badge. | `nl -ba src/components/pedigree/PedigreeControlsPanel.tsx` lines 429-431 and 449-464; `pedigreeScreenModes.render.test.tsx:389-392` forbids `things to fix` in the banner and `:429-443` asserts `15 still needed`, `1 recorded animal missing ARBA fields` and `14 empty Gen 1–3 ancestor slots in the tree`; `c493b5015` (2026-12-15) changed the card heading and line. | Mark the card wording as at landing, or give the current heading and count line: `Not eligible for ARBA show registration yet — X/14 Gen 1–3 ancestors named` and `15 still needed: 1 recorded animal missing ARBA fields · 14 empty Gen 1–3 ancestor slots in the tree`. |
 | 5 | 56, 86-87 | "The breed-alias decision is left as a written finding"; under Left to do, "the breed-alias question in `docs/agent/findings/BREED_SPELLING_F10-4.md` is the owner's call (Option A, B or C)". | The question was ruled on 2026-12-14: Option C, warn on the Add form when a typed breed is a variety of a herd breed; an alias table stays a later path. The warning itself is not in source at `23380296f`. | `docs/decisions/decisions.json:1449` row `2026-12-14-breed-alias-warns-on-the-form-first`; `docs/agent/findings/BREED_SPELLING_F10-4.md:16-20, 74-76` records the ruling and says it landed in `e427e6403`; `git merge-base --is-ancestor e427e6403 origin/main` exit 0. | "The breed-alias question was ruled on 2026-12-14: Option C, warn on the form first (`2026-12-14-breed-alias-warns-on-the-form-first`, landed `e427e6403`); an alias table stays a later path and the warning is not in source yet." |
 | 6 | 87-88 | "The `ARBA Reg (15)` chart badge is unchanged because the brief said not to touch the pedigree drawing." | The badge was later changed to name what it counts: it reads `{N} things to fix in the 3-gen tree` (or `thing` for one) and never bare `ARBA Reg (15)`. | `src/components/pedigree/PedigreeCanvas.tsx:193-195`; `src/components/__tests__/pedigreeScreenModes.render.test.tsx:446-466` expects `15 things to fix in the 3-gen tree` and `queryByRole(... /ARBA Reg \(15\)/)` null; commits `2b2e87c78` (test, 2026-12-16) and `29566336e` (fix, 2026-12-16); `docs/decisions/decisions.json:1431` row `2026-12-14-arba-reg-badge-names-the-thing`. | "The `ARBA Reg (15)` chart badge was later changed to name what it counts (`15 things to fix in the 3-gen tree`); fixed in `29566336e` and pinned in `2b2e87c78`." |
+
+### Fix status (2026-12-18)
+
+All 6 breaks were re-checked on fresh `origin/main` `f250d58f8` before editing: worktree audits at
+`b797a17ca`, `ae455c3b2` and `ce6dfd4fc` again printed 2,328 / 2,333 / 2,334 files scanned
+(67 READMEs, 0 findings); `PedigreeControlsPanel.tsx:429-431, 449-464` and
+`PedigreeCanvas.tsx:193-195` still carry the current card and badge wording;
+`docs/decisions/decisions.json:1431, 1449` hold both rows; and
+`git merge-base --is-ancestor e427e6403 origin/main` exits 0. The source page was changed only in
+the six places below, using the proposed wording in the breaks table; no code, copy or other rules
+pages changed.
+
+| Break at read | Status |
+| --- | --- |
+| 1: line 50 branch 1 audit count | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
+| 2: line 60 branch 2 audit count | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
+| 3: line 77 branch 3 audit count | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
+| 4: lines 71-73 ARBA readiness card wording | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
+| 5: lines 56, 86-87 breed-alias question | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
+| 6: lines 87-88 `ARBA Reg (15)` badge | Fixed in `c4934d5ddf36605f0d4bd08fe237984336d02d78` |
 
 ### What matched
 

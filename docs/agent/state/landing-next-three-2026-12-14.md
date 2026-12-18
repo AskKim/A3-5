@@ -47,17 +47,19 @@ landing, so read it with `git fetch origin main` and `git log --oneline -1 origi
   `abe14c0a6`; the train reported `Landed on main as aee256f`, and the ancestry check
   `git merge-base --is-ancestor abe14c0a6 origin/main` passes).
 - Gates on the landed tip `b797a17ca`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
-  0 findings over 2,327 files.
+  0 findings over 2,328 files.
 - Conflicts on the merge of `origin/main`: none.
 
 ### Branch 2 — `fix/f10-4-breed-default` (tip `f557953db`)
 
 - What it does: the Breed field on Add Animal starts empty instead of `New Zealand`, and a save adopts
-  the herd's own spelling of the same breed. The breed-alias decision is left as a written finding.
+  the herd's own spelling of the same breed. The breed-alias question was ruled on 2026-12-14: Option C,
+  warn on the form first (`2026-12-14-breed-alias-warns-on-the-form-first`, landed `e427e6403`); an
+  alias table stays a later path and the warning is not in source yet.
 - Landed: merge `ae455c3b2` on `main` (queue branch `queue-1797287433985-575baf6dc`, landed commit
   `575baf6dc`; the train reported `Landed on main as ae455c3`).
 - Gates on the landed tip `ae455c3b2`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
-  0 findings over 2,332 files.
+  0 findings over 2,333 files.
 - Conflicts on the merge of `origin/main`: one, `docs/agent/rules/AGENT_READING_MAP.md` (a generated
   table of file sizes). It was taken from `origin/main` and re-measured with `npm run
   regen:agent-config`. Three gates were red at the first check (`verify:modules`,
@@ -68,13 +70,15 @@ landing, so read it with `git fetch origin main` and `git log --oneline -1 origi
 
 ### Branch 3 — `fix/f10-5-pedigree-counts` (tip `b019c7c63`)
 
-- What it does: the ARBA readiness card says `15 things to fix in the 3-gen tree` with a line naming
-  both parts (1 animal missing fields + 14 empty slots), instead of `15 3-gen nodes not filled` beside
-  `14 missing ancestor slots`. No drawing or counting rule changed.
+- What it does: the ARBA readiness card changed from `15 3-gen nodes not filled` beside
+  `14 missing ancestor slots` to name both parts of the total; it now reads
+  `Not eligible for ARBA show registration yet — X/14 Gen 1–3 ancestors named` and
+  `15 still needed: 1 recorded animal missing ARBA fields · 14 empty Gen 1–3 ancestor slots in the
+  tree`. No drawing or counting rule changed.
 - Landed: merge `ce6dfd4fc` on `main` (queue branch `queue-1797287805447-332b61779`, landed commit
   `332b61779`; the train reported `Landed on main as ce6dfd4`).
 - Gates on the landed tip `ce6dfd4fc`: `npm run verify:gates` PASS, `npm run audit:docs -- --check`
-  0 findings over 2,333 files.
+  0 findings over 2,334 files.
 - Conflicts on the merge of `origin/main`: one, `docs/README.md` (two landing rows at the same place).
   It was resolved by keeping every row, then the renders were rebuilt with the repo's own write
   commands. No ceiling or gate file was touched.
@@ -83,8 +87,10 @@ landing, so read it with `git fetch origin main` and `git log --oneline -1 origi
 
 - Nothing. The three branches are on `main`, and the final state of this page landed as one small
   docs change after the third one.
-- Not taken, on purpose: the breed-alias question in `docs/agent/findings/BREED_SPELLING_F10-4.md` is
-  the owner's call (Option A, B or C); the `ARBA Reg (15)` chart badge is unchanged because the brief
-  said not to touch the pedigree drawing.
+- Recorded, not open: the breed-alias question in `docs/agent/findings/BREED_SPELLING_F10-4.md` was
+  ruled on 2026-12-14 as Option C (`2026-12-14-breed-alias-warns-on-the-form-first`, landed
+  `e427e6403`), with an alias table left as a later path and the warning not in source yet; the
+  `ARBA Reg (15)` chart badge was later changed to name what it counts (`15 things to fix in the
+  3-gen tree`), fixed in `29566336e` and pinned in `2b2e87c78`.
 - No budget, ceiling or gate file was changed in any of the three landings. No branch was quarantined
   on a size or budget check.
