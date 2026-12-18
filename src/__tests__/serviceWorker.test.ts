@@ -600,7 +600,7 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(shells.some((key) => /index\.html$/.test(key))).toBe(false);
   });
 
-  it('keeps the cached shell when a recovery reload finds no network (NETWORK-GAIN-LOSS-1-H)', async () => {
+  it('keeps the cached shell when a recovery reload finds no network (NETWORK-GAIN-LOSS-1-O)', async () => {
     // Kim's Chrome on Android chain: an update is grabbed, the network is lost, and the refresh
     // carries `?fresh=`. With the fetch dead the worker must fall back to the shell it already
     // holds instead of answering the app with its cached 404 Page not found document.

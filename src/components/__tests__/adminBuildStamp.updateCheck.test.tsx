@@ -270,7 +270,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
-  it('stops checking after a stalled request and leaves the button ready to retry (NETWORK-GAIN-LOSS-1-I)', async () => {
+  it('stops checking after a stalled request and leaves the button ready to retry (NETWORK-GAIN-LOSS-1-P)', async () => {
     let calls = 0;
     vi.stubGlobal(
       'fetch',
