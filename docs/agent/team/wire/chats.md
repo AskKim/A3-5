@@ -22,12 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
-### 2026-12-17 22:02 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
+### 2026-12-17 22:05 CST — chats (chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1)
 
 - Did: Built WEIGHT-UNITS-ENTRY-1: main Settings lists all five weight units in Imperial and Metric groups with a species-override note; species blank says Use main setting; every weigh-in box uses a text keyboard and accepts #; parseWeightInputToGrams reads dot as pounds.ounces in lbs_oz/lbs_oz_hash, # as pounds#ounces, named g/kg/oz/lb words, and bare numbers in the active unit; ounces 16 or more shows a plain message; hints show real examples such as 10.5 or 10#5 meaning 10 lb 5 oz with no slash notation; display and box fill match the chosen unit; added phone test Step 11.
 - Ref: workorder-weight-units-entry-1, claim c1f11ce, branch freebuff/1f11ce254120a2b3ac1668e5
 - Do not repeat: Merge Train landing; Kim runs Step 11 on a real phone.
 - Chat: chat 1f11ce254120a2b3ac1668e5 / WEIGHT-UNITS-ENTRY-1
+
+### 2026-12-17 20:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed HOME-BANNER-CALM-1 on fresh origin/main f22e12bf4: a later Home load stacked the red backup banner, two green sample notices and an expanded 599 px desktop tier card. Home now shows one compact Home notices stack: a compact Backup reminder row with Save to Vault, Open Backups and Snooze 24h; compact sample-data row; visible terracotta dashed real-beside-sample warning with AlertTriangle; and a collapsed 62 px tier row that opens on Details while onboarding stays unchanged. The shell backup banner is suppressed on Home through the existing backup snooze input and still shows on Settings. Red-first tests failed 4/17 then focused 9 files / 140 tests passed; keeper (base `/`) boot 1,242,094 B (1212.98 KiB, 18 B under the unchanged 1,213 KiB ceiling), 108 chunks / 630 edges, precache 129 / 4,574 KiB; dev preview (base `/A3-5/`) 115 chunks / 673 edges, precache 136 / 4,927 KiB; 390 x 844 and 1280 x 900 later-load walks passed with 0 errors.
+- Ref: Defect HOME-BANNER-CALM-1 fixed; tests in src/components/__tests__/homeBannerCalm.render.test.tsx, src/hooks/__tests__/backupExportsResiduals.test.ts and updated src/components/__tests__/DeviceCapabilityCard.test.tsx; findings docs/agent/findings/HOME_BANNER_CALM_1_2026-12-18.md, state page docs/agent/state/home-banner-calm-1-2026-12-18.md, README rows and PHONE_TEST_LIST quick check.
+- Do not repeat: No boot ceiling, gate, budget, master prompt, boot-locked file or live repo changed; no physical phone, Windows portable or post-tag work in this run; no temp branch or claim file from this chat remains.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-17 19:58 CST — chats (chat: c76ea3e)
 

@@ -8,7 +8,7 @@ The Windows shell work is partly done. The app-side changes (OAuth loopback redi
 
 ### Chat and plan
 
-- Chat: `freebuff/6b38ffd1b0270708fe55e783` (claim label `c6b38ff`)
+- Chat: `c01fb0a` (`01fb0ad7-4d89-4e1e-b0f1-330e249c447a`, continuing `6b38ffd1b0270708fe55e783`)
 - Plan: `docs/plans/workorder-windows-installer.yaml` — PHASE 1 only. Phases 2 and 3 are not started; they wait on Kim's word.
 
 ### What is done
@@ -20,7 +20,8 @@ The Windows shell work is partly done. The app-side changes (OAuth loopback redi
 - **Service worker decision in code (partial):** `initPwaUpdater` skips `registerSW` in desktop-tauri; `src/main.tsx` was not touched. Test in `pwaUpdateRemainder.test.ts`.
 - **Tauri v2 scaffold and bridge commands (written, unbuilt):** `desktop-wrapper/src-tauri/` has `Cargo.toml`, `build.rs`, `tauri.conf.json`, capabilities, icons, `src/main.rs` and `src/lib.rs` with one window, single-instance, window-state, tray, NSIS/MSI targets, and the four bridge commands plus the `app://back-press` event. `desktop-wrapper/BRIDGE_CONTRACT.md` names the back-press event; `desktopBridgeAdapter.ts` subscribes to it.
 - **Printing fallback and keeper note (written, unmeasured):** `bridge_print_document` opens a visible A4 print window and calls the Windows system print dialog; `desktop-wrapper/README.md` states the limit and that silent printing / "all print previews" are not claimed.
-- **Windows workflow (written, unrun):** `.github/workflows/build-windows-installer.yml` is manual `workflow_dispatch` on `windows-latest`, uploads NSIS `.exe`, `.msi` and portable zip, and never publishes. `.github/structure.txt` names it; `.gitignore` ignores `desktop-wrapper/src-tauri/target/` and `gen/`. `actionlint` 1.7.7 and `verify:structure` pass.
+- **Windows workflow (written, unrun):** `.github/workflows/build-windows-installer.yml` is manual `workflow_dispatch` on `windows-latest`, uploads NSIS `.exe`, `.msi` and portable zip, and never publishes. `.github/structure.txt` names it; `.gitignore` ignores `desktop-wrapper/src-tauri/target/`, `gen/`, and `webview2-fixed-runtime/`. `actionlint` 1.7.7 and `verify:structure` pass.
+- **Bundled Fixed Version WebView2 (`WIN-WEBVIEW2-FIXED-1`, 2026-12-17):** After Kim's initial Windows 11 run of the exe and portable failed without a bundled WebView2, `desktop-wrapper/src-tauri/tauri.conf.json` now sets `bundle.windows.webviewInstallMode` to `{ "type": "fixedRuntime", "path": "./webview2-fixed-runtime" }`. Both `build-windows-installer.yml` and `build-windows-admin-test.yml` download the x64 Fixed Version WebView2 `.cab` in CI, verify `msedgewebview2.exe`'s Microsoft Authenticode signature, extract it into `desktop-wrapper/src-tauri/webview2-fixed-runtime` for NSIS/MSI bundling, and copy it alongside `pedigree-desktop.exe` in the portable zip.
 
 ### In flight / open rows
 

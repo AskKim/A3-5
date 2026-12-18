@@ -102,7 +102,7 @@ entry `index-CHZUE22G.js`, and it holds all four fixes. The two-tab late save la
 `ccf92ccb7` compares a one-click save with the newer record, and `73944561a` gives the save a stale
 tab's pre-write copy as its merge base, so it keeps both edits or refuses with a warning.
 
-All eleven rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 8, 9 and 10.
+All twelve rows are safe on the build the link serves today: 1A, 1B, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 11.
 The marks hold in both states, the browser and the installed app.
 
 Read this before you start:
@@ -121,6 +121,7 @@ Read this before you start:
 | 9. The same file in twice | `A` + `B` | **yes, it replaces the workspace** | no | `safe` |
 | 10. A weight in kg | `A` + `B` | yes, adds a weight | no | `safe` |
 | 11. Weight units, dot and # | `A` + `B` | yes, changes the main unit and adds a rabbit | no | `safe` |
+| Quick check. Admin Quick Add (Admin-enabled build) | `A` + `B` | yes, adds and clears test rabbits | no | `safe` |
 | Quick check. A no-breed rabbit in the Herd breed filter | `A` + `B` | no | no | `safe` |
 
 Do the steps in the order below. Step 1A first, because nothing else works if the app does not open
@@ -656,6 +657,43 @@ Captured input mode: ................  Message for 10.20: ......................
 
 ---
 
+### Quick check — Admin Quick Add on Add Rabbit Record
+
+This is a plain check for `ADMIN-QUICK-ADD-1`. It needs a build with the `admin` module on (the
+dev preview or an Admin installer build). On a keeper build the button is absent, which is correct
+and is half of the check.
+
+**What to press**
+
+1. Tap `Herd`, then `Add Rabbit Record` (or edit a rabbit so the same header opens). Look at the top
+   center/right for the button `Admin Quick Add`. On a keeper build, confirm it is not there.
+2. On the Admin-enabled build, tap `Admin Quick Add`. Pick a preset (for example `5`) or type a
+   custom count, then tap `Add 5 quick-add rabbits`.
+3. Close the editor and find the new rabbits in `Herd`. They should have `qadd-` ids and the
+   `admin-quick-add` note/tag, and no sample (`seed-`) or Storage Stress (`stress-`) row should change.
+4. To check photos, open `Settings` → `Admin` → `Installer builds`, tap
+   `Download & cache quick-add pack`, wait for `Cached on this device: 4 photos`, then add again.
+   Turn Airplane mode on and add again: it should still work with the cached photos; with no pack
+   cached it should still add text-only rabbits.
+5. Tap `Clear quick-add rabbits` in the panel. Only the generated `qadd-` rabbits and photos should
+   disappear; sample, stress and your own rabbits should stay.
+
+**What should happen**
+
+- The button is present only while `admin` is on, and a keeper build hides/stubs it completely.
+- Every click gives a different random batch; count presets and custom numbers (1–200) work.
+- Clear removes only `qadd-` rows and reports how many rabbits/photos it removed.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Button present on Admin-enabled build: yes / no   Absent on keeper build: yes / no
+Count added: ..........   `qadd-` ids/tags seen: yes / no   Clear removed only qadd rows: yes / no
+Pack cached count: ..........   Worked offline after download: yes / no   Text-only without pack: yes / no
+
+---
+
 ### Quick check — A rabbit with no breed in the Herd breed filter
 
 This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either state, A or B.
@@ -679,6 +717,38 @@ This is a plain check for `HERD-NOBREED-FILTER-1`. You can run it in either stat
 Pass A (browser): ☐   Pass B (installed): ☐
 
 Saw `No breed` option: yes / no   Count shown: ..........   List showed only no-breed rabbits: yes / no
+
+---
+
+### Quick check — Calm Home notices on a later load
+
+This is a plain check for `HOME-BANNER-CALM-1`. You can run it in either state, A or B.
+
+**What to press**
+
+1. Open Home on a later load, after the farm name is set and there is at least one real animal with
+   sample data still present.
+2. Look at the stack under the page heading: backup reminder, sample data, real-beside-sample
+   warning and the Device Capability row.
+3. Tap `Details` on the Device Capability row.
+4. Open `Settings`, look for the backup reminder there, then come back to Home. Tap `Snooze 24h`
+   on the backup reminder row.
+
+**What should happen**
+
+- Home shows one compact stack of four rows, not four large panels. The real-beside-sample warning
+  is visible with its warning triangle and border.
+- The tier/scoring card starts as one compact row; `Details` opens the full card with
+  `See All 5 Tiers`, and coming back to Home shows it compact again.
+- The backup reminder has `Save to Vault`, `Open Backups` and `Snooze 24h`; `Snooze 24h` removes the
+  row, while `Settings` still shows the full backup banner.
+- Onboarding for a new workspace is unchanged.
+
+**What to write down**
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+Compact rows on Home: yes / no   Warning visible: yes / no   Details opened card: yes / no   Settings banner still there: yes / no
 
 ---
 
@@ -799,7 +869,7 @@ carrier flags, a duplicate-only import that says nothing, and two tabs that lose
 build the public preview serves today, made on 2026-12-15 at 01:05 GMT from tip `6a825bf7`, entry
 `index-CHZUE22G.js`, holds all four: the editor's two-tab warning, the one-click save compared with
 the newer record (`ccf92ccb7`), and a stale tab's pre-write copy as the merge base (`73944561a`).
-All twelve rows are `safe` on the build the link serves today.
+All fourteen rows are `safe` on the build the link serves today.
 
 The column header is kept as it was, for the same reason the step numbers were: the page is already
 referred to by these words. No row reads `wait` now. Step 8 was the last to flip, after `73944561a`:
@@ -849,6 +919,26 @@ step is written as a keeper step at all.
 - **The two states sharing one workspace.** Step 1B asks what the installed app shows after the
   browser made a workspace. The list records the answer and promises nothing: the browser and the
   installed app can keep separate storage, and a wrapper routes storage differently again.
+
+### Windows Admin test build (test-only)
+
+This is a separate debug copy of the Windows portable app where Admin is always on. It is for
+testing Admin screens on Windows only: it is `noindex` (search engines are told to stay out),
+and it is not the normal app, so do not install it as the keeper app.
+
+How to start it:
+
+1. Open `AskKim/A3-5` on GitHub and go to the **Actions** tab.
+2. Pick **Build Windows Admin-Test Portable** in the left list.
+3. Press **Run workflow**, keep branch `main`, and press **Run workflow** again.
+4. When the run finishes, open the run page and download the artifact
+   `windows-admin-test-portable` from the **Artifacts** section.
+5. Unzip it and open `pedigree-desktop.exe`. Admin is on. The file is unsigned, so Windows says
+   "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+The three artifacts are named `windows-admin-test-installer`, `windows-admin-test-msi` and
+`windows-admin-test-portable`, so they cannot be mixed with the normal Windows installer on the
+Admin **Installer builds** page. That page lists only the normal installer build.
 
 ### Keeping this page honest
 

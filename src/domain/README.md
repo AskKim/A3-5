@@ -156,6 +156,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `arbaBreeds.ts` | ARBA breed and variety seed data (53 rabbit, 13 cavy) with the four mutt types, `Broken <base>` offers, and a warn-only Broken-from-solid-parents predicate. |
 | `milestones.ts` | Release milestones and what each must deliver. |
 | `storageStress.ts` | The deterministic Admin storage-stress generator: four named sizes of animal, breeding, weigh-in and photo rows, the growing batches of `Find the edge` (thirteen sizes from 200 to 25,973 animals, 93,031 rows in all, capped at 100,000 rows or 2 GiB written by the run; each batch's ids continue where the last stopped), the `stress-` marker that Clear trusts, the safety count that refuses a species holding keeper rows, and the failure naming used on screen. |
+| `adminQuickAdd.ts` | Admin Quick Add's generator and strict row ownership: fresh random `qadd-a-` rabbits with varied names, breeds, dates, weights, tattoos, notes and edge cases, optional `qadd-p-` photos from the cached pack, the `admin-quick-add` tag, count presets/custom clamp, and predicates/selection that never match keeper, `seed-` or `stress-` rows. |
 | `humanAttentionRegister.ts` | The owner's attention register: every row that waits on a person, each anchored to the file that keeps it true, checked by `verify:human-register`. |
 
 ## Subfolders

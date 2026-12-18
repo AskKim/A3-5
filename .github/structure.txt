@@ -22,6 +22,7 @@ Pedigree/
 │   │   ├── ai-studio-1-launch-dev-repo.yml
 │   │   ├── ai-studio-2-sync-back-pr.yml
 │   │   ├── build-android-apk.yml
+│   │   ├── build-windows-admin-test.yml <-- Manual workflow_dispatch TEST build of the Tauri Windows portable with Admin active and noindex; separate artifact names, never publishes
 │   │   ├── build-windows-installer.yml <-- Manual workflow_dispatch build of the Tauri Windows installer; uploads artifacts, never publishes
 │   │   ├── ci-reusable.yml
 │   │   ├── ci.yml                         <-- Full suite, all gates, builds (runs on push and pull_request)

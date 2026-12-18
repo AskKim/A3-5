@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 0,
+  claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 20,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -154,6 +154,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     claimState: "free",
   },
   {
+    name: "workorder-merge-train-speedup",
+    title: "Speed up multi-agent merge train landings by deferring all four per-branch Vite builds to once per drain (with one-by-one fallback), skipping build…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 7,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
     name: "workorder-mvp-transfer-importers-and-photos",
     title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides whether …",
     targetRelease: "v0.1.0-alpha.3",
@@ -167,16 +176,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 8,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-olddevice-randomuuid",
-    title: "Fix OLDDEVICE-RANDOMUUID-1 (post-tag unless a slot is free and nothing higher waits): replace the direct `crypto.randomUUID()` call at `src/compone…",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 16,
     claimedBy: null,
     claimState: "free",
   },
@@ -213,8 +213,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: null,
     blockedByMilestone: false,
     openSteps: 7,
-    claimedBy: null,
-    claimState: "free",
+    claimedBy: "c01fb0a",
+    claimState: "claimed",
   },
   ],
 } as const satisfies {

@@ -28,6 +28,7 @@ import {
 } from '../domain/breedSpelling';
 import type { ShowEvent, WorkspaceSnapshot } from '../domain/models';
 import { ModuleOwned } from './ModuleOwned';
+import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
   duplicateTattooMessage,
   futureBirthDateMessage,
@@ -202,6 +203,10 @@ interface AnimalEditorModalProps {
   onDelete?: (animal: Animal) => Promise<boolean | void> | boolean | void;
   /** The live workspace, so the delete screen counts real records (DEF-DEL-INUSE). */
   deleteSnapshot?: () => WorkspaceSnapshot;
+  /** The live workspace, for the admin-owned Quick Add panel on the Add screen only. */
+  quickAddSnapshot?: WorkspaceSnapshot;
+  /** Refreshes the herd snapshot after Quick Add writes or clears qadd rows directly. */
+  onQuickAddRefresh?: () => Promise<void> | void;
   /** Archive instead of deleting: the recommended choice on the delete screen. */
   onArchive?: (animal: Animal) => Promise<void> | void;
   /** Opens this species' settings, where the uniqueness level is changed. */
@@ -234,6 +239,8 @@ export function AnimalEditorModal({
   onSetAutoOffloadRetired,
   onDelete,
   deleteSnapshot,
+  quickAddSnapshot,
+  onQuickAddRefresh,
   onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
@@ -1089,8 +1096,8 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--workspace-border)]">
-          <div>
+        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+          <div className="mr-auto min-w-0">
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
@@ -1102,6 +1109,15 @@ export function AnimalEditorModal({
               Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
             </p>
           </div>
+          {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
+            <ModuleOwned moduleId="admin" label="Admin Quick Add">
+              <AdminQuickAddPanel
+                speciesProfile={speciesProfile}
+                snapshot={quickAddSnapshot}
+                onRefreshWorkspace={onQuickAddRefresh}
+              />
+            </ModuleOwned>
+          )}
           <button
             type="button"
             onClick={requestClose}

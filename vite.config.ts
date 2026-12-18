@@ -1039,6 +1039,21 @@ export default defineConfig(() => {
                 priority: 13,
               },
               {
+                // Admin Quick Add's pack cache and the Storage Stress adapter port are imported by
+                // two lazy chunks: AdminScreen (through AdminInstallerBuildsPage and StorageStressPage)
+                // and AnimalEditorModal (through the mounted AdminQuickAddPanel). Left alone rolldown
+                // makes a standalone `storageStress` chunk (+1 chunk, +1 precache entry and net +3
+                // static edges), which pushes the dev preview over its edge ceiling. Both chunks
+                // already load `DialogShell`, so grouping these helpers into that existing lazy chunk
+                // adds no chunk, no precache entry, no static edge from either importer and no boot
+                // byte. A keeper build omits AdminScreen and stubs AdminQuickAddPanel to `() => null`,
+                // so none of these modules are in its graph and its DialogShell chunk is unchanged.
+                name: 'DialogShell',
+                test: /[\\/]src[\\/]components[\\/]DialogShell\.tsx$|[\\/]src[\\/]app[\\/]ports[\\/]storageStress\.ts$|[\\/]src[\\/]app[\\/]adminQuickAddPack\.ts$|[\\/]src[\\/]domain[\\/]storageStress\.ts$/,
+                includeDependenciesRecursively: false,
+                priority: 13,
+              },
+              {
                 // The sample herd, its purge tool and the database health analyzer: lazy-only code.
                 // Every door to them is an `await import()` (Getting Started, Reload Sample Data,
                 // Diagnostics, the pre-restore inspector), so this chunk loads only when a keeper

@@ -244,11 +244,55 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     }
   });
 
+  it('WINDOWS-ADMIN-TEST-BUILD-1 splits Admin on for the admin-test workflow and keeps it hidden in the keeper workflow', () => {
+    const keeper = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const adminTest = readRepoFile('.github/workflows/build-windows-admin-test.yml');
+    expect(keeper).not.toContain('DEV_PAGES_REPO');
+    expect(adminTest).toContain('DEV_PAGES_REPO: AskKim/A3-5');
+    expect(adminTest).toContain("name: Build Windows Admin-Test Portable");
+    expect(adminTest).toMatch(/^on:\s*\n\s{2}workflow_dispatch:\s*$/m);
+    expect(adminTest).not.toMatch(/^\s{2}(push|pull_request|schedule|workflow_call):/m);
+    expect(adminTest).not.toContain('gh release');
+    expect(adminTest).not.toContain('git tag');
+    expect(adminTest).not.toContain('git push');
+    for (const artifact of [
+      'windows-admin-test-installer',
+      'windows-admin-test-msi',
+      'windows-admin-test-portable',
+    ]) {
+      expect(adminTest).toContain(`name: ${artifact}`);
+      expect(keeper).not.toContain(artifact);
+    }
+    for (const artifact of ['windows-installer-nsis', 'windows-installer-msi', 'windows-portable-zip']) {
+      expect(keeper).toContain(`name: ${artifact}`);
+      expect(adminTest).not.toContain(`name: ${artifact}`);
+    }
+  });
+
   it('WIN-CSP-VERSION-1 main window keeps the event and notification permissions', () => {
     const mainCapability = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/default.json')
     ) as { permissions: string[] };
     expect(mainCapability.permissions).toContain('core:default');
     expect(mainCapability.permissions).toContain('notification:default');
+  });
+
+  it('WIN-WEBVIEW2-FIXED-1 bundles Fixed Version WebView2 Runtime in installers and portable zip', () => {
+    const conf = JSON.parse(readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')) as {
+      bundle: { windows: { webviewInstallMode?: { type: string; path?: string } } };
+    };
+    expect(conf.bundle.windows.webviewInstallMode).toEqual({
+      type: 'fixedRuntime',
+      path: './webview2-fixed-runtime',
+    });
+    for (const wfPath of [
+      '.github/workflows/build-windows-installer.yml',
+      '.github/workflows/build-windows-admin-test.yml',
+    ]) {
+      const wf = readRepoFile(wfPath);
+      expect(wf).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
+      expect(wf).toContain('Get-AuthenticodeSignature');
+      expect(wf).toContain('webview2-fixed-runtime');
+    }
   });
 });
