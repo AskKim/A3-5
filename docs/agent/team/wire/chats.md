@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
+
+- Did: row M5 E1 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/pdfDocumentExtractorArms.test.ts (10 tests, tests only) covers a document with no text layer, a stream compressed twice, a truncated tail and the remaining reachable dark arms of src/engine/primitives/pdfDocumentExtractor.ts; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true (15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to 98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369); no dark statement; branch arms 399, 642, 660 recorded in COVERAGE.md.
+- Ref: Row M5 E1 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e1-2026-12-18.md and README rows added; branch freebuff/853762f611d044b59618edb6 lands through the Merge Train.
+- Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; do not add fake tests for 399, 642 or 660.
+- Chat: freebuff-m5-e1
+
 ### 2026-12-18 04:41 CST — chats (chat: 99d5452aefd16705b21b590e)
 
 - Did: M4 C4 JudgeAssignmentModal: the row was wrong-shaped (no judge chooser, class list or removal confirmation in this form); judgeAssignmentModal.render.test.tsx adds direct render tests for the remaining input/select change handlers, directory-club fallbacks and mileage destination fallback (tests only, no mock of the module under test). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/judge/JudgeAssignmentModal.tsx: statements 69.35 (43/62) to 100.00 (62/62), branches 75.00 (18/24) to 100.00 (24/24), functions 68.33 (41/60) to 100.00 (60/60), lines 71.42 (25/35) to 100.00 (35/35); merged tree stays 100.00 on all four.
