@@ -26,8 +26,10 @@
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
-import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
+import { Activity, AlertTriangle, ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
 import { useState } from 'react';
+import { formatTimestampedBackupSlug, generateWorkspaceBackupJsonChunks } from '../domain/syncAndExports';
+import { downloadTextChunks } from '../utils/webFileActions';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -126,7 +128,39 @@ export function AdminScreen({
   const [showStorageStress, setShowStorageStress] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
+  const [backupBusy, setBackupBusy] = useState(false);
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [backupError, setBackupError] = useState<string | null>(null);
   const openDocContent = OPERATOR_DOCS.find((doc) => doc.id === openDoc) ?? null;
+
+  // DURABLE-BACKUP-NOW-1 / Kim's 2026-12-17 ruling: one press writes a full workspace backup to a
+  // local file using only local data, so a rescue does not need the hub or a network.
+  const handleBackUpNow = async () => {
+    if (!snapshot || backupBusy) return;
+    setBackupBusy(true);
+    setBackupStatus(null);
+    setBackupError(null);
+    try {
+      const stampSlug = formatTimestampedBackupSlug();
+      const filename = `pedigree-full-backup-${stampSlug}.json`;
+      await downloadTextChunks(
+        filename,
+        generateWorkspaceBackupJsonChunks(snapshot),
+        'application/json'
+      );
+      const count = snapshot.animals.length;
+      setBackupStatus(
+        `Saved ${filename} to this device (${count} animal${count === 1 ? '' : 's'}).`
+      );
+    } catch (err) {
+      // The rescue card shows this error to the keeper, so the catch is not silent.
+      setBackupError(
+        err instanceof Error ? err.message : 'Could not save the backup file.'
+      );
+    } finally {
+      setBackupBusy(false);
+    }
+  };
 
   if (showInstallerBuilds) {
     return <AdminInstallerBuildsPage onBackToAdmin={() => setShowInstallerBuilds(false)} />;
@@ -194,6 +228,61 @@ export function AdminScreen({
           <span>Back to Settings</span>
         </button>
       </header>
+
+      <section
+        className={`${CARD_CLASS} space-y-3`}
+        aria-labelledby="admin-rescue-backup-title"
+      >
+        <div className="flex items-start gap-2.5">
+          <Download className="h-5 w-5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+          <div className="min-w-0 space-y-1">
+            <h2
+              id="admin-rescue-backup-title"
+              className="font-display text-sm font-bold text-[var(--workspace-ink)]"
+            >
+              Rescue backup
+            </h2>
+            <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
+              Saves a full workspace backup file to this device from local data. It works offline
+              and uses no network.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleBackUpNow()}
+            disabled={!snapshot || backupBusy}
+            aria-busy={backupBusy}
+            className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+          >
+            <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+            <span>{backupBusy ? 'Saving backup...' : 'Back Up Now'}</span>
+          </button>
+          {backupStatus && (
+            <span
+              role="status"
+              aria-live="polite"
+              className="text-[11px] font-medium text-[var(--workspace-ink)] inline-flex items-center gap-1.5"
+            >
+              <CheckCircle2
+                className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]"
+                aria-hidden="true"
+              />
+              {backupStatus}
+            </span>
+          )}
+        </div>
+        {backupError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-xs leading-relaxed text-[var(--workspace-ink)]"
+          >
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 inline mr-1" aria-hidden="true" />
+            {backupError}
+          </div>
+        )}
+      </section>
 
       {/*
         The project state card. Every number here is read from data the repo already generates —
