@@ -13,7 +13,7 @@
 #   keeper caller only by its admin-test config (`tauri-config:
 #   src-tauri/tauri.admin-test.conf.json`), `dev-pages-repo: AskKim/A3-5` (so `isDevPreviewRepo()`
 #   is true, `vite.config.ts` compiles `__PEDIGREE_ADMIN_STATUS__` as `active`, and the build
-#   writes `noindex, nofollow`), its portable folder/zip names, its distinct artifact names and
+#   writes `noindex, nofollow`), its portable folder name, its distinct artifact names and
 #   its own label. The keeper workflow must never carry `DEV_PAGES_REPO`. No release, tag or
 #   publish step. Artifact names are distinct so the Admin installer builds page (which reads only
 #   `build-windows-installer.yml`) and Kim cannot mix them with the keeper installer.
@@ -38,7 +38,6 @@ jobs:
       dev-pages-repo: AskKim/A3-5
       tauri-config: src-tauri/tauri.admin-test.conf.json
       portable-dir: pedigree-desktop-admin-test
-      portable-zip: pedigree-desktop-windows-admin-test.zip
       nsis-artifact-name: windows-admin-test-installer
       msi-artifact-name: windows-admin-test-msi
       portable-artifact-name: windows-admin-test-portable

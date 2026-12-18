@@ -316,7 +316,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/reusable-windows-installer.yml',
     name: 'Reusable Windows Installer Build',
     group: 'Reusable building blocks',
-    humans: 'The one shared source for the Windows installer builds. It runs the shared platform setup, downloads and verifies the pinned WebView2 Fixed Version Runtime, builds the NSIS `.exe` and `.msi`, assembles the portable zip with its `portable.marker`, and uploads the three artifacts. It never publishes a release, tag or deploy.',
+    humans: 'The one shared source for the Windows installer builds. It runs the shared platform setup, downloads and verifies the pinned WebView2 Fixed Version Runtime, builds the NSIS `.exe` and `.msi`, assembles the portable folder with its `portable.marker`, and uploads the three artifacts. The portable folder is uploaded as a folder, so GitHub wraps it in one zip on download. It never publishes a release, tag or deploy.',
   },
   {
     file: '.github/workflows/reusable-actionlint.yml',
