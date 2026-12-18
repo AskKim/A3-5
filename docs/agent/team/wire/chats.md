@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:27 CST — chats (chat: landing-timing c28480b9)
+
+- Did: Did landing timing job: landed one test-only case in src/utils/__tests__/virtualWindow.test.ts (c288e51b2, queue c6b303737, merge d1e5ba9bf, main 010a83582): enqueue 18:10:49.934 to LANDED 18:15:05.48 = 4 min 15 s; CI run 50358321464 unit suite 207 s, install 3 s, typecheck 4 s, build 1 s, build-size 32 s; deploy run 50358992868 domain tests 225 s, deploy 10 s; also hit and documented the DEV_PAGES_REPO keeper-dist bug fixed by 2a9aa60dc.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; no gate, ceiling, budget, threshold, workflow or live repo changed.
+- Do not repeat: Do not repeat: Other chats' branches untouched; failed branches failed-1797612132455-c288e51 and failed-1797615146642-e419995 kept.
+- Chat: landing-timing c28480b9
+
 ### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
 
 - Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
