@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 10:41 CST — chats (chat: freebuff/backlog-backupStatus)
+
+- Did: Swept the coverage backlog file src/domain/backupStatus.ts by extending src/domain/__tests__/backupStatus.test.ts from 10 to 17 tests (tests only, no source change, module never mocked): statements 85.15 (195/229) to 100.00 (229/229), branches 73.55 (203/276) to 100.00 (276/276), functions 81.25 (39/48) to 100.00 (48/48), lines 90.00 (171/190) to 100.00 (190/190); no dark arms remain.
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-backupstatus-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupStatus.ts; branch freebuff/backlog-backupStatus lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim, COVERAGE row or other row touched.
+- Chat: freebuff/backlog-backupStatus
+
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
 - Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
