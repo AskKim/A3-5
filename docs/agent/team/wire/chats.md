@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 15:16 CST — chats (chat: freebuff/c63608c381c7956dc5be9118)
+
+- Did: Built WIN-SHELL-UPDATER-1: tauri-plugin-updater with embedded minisign public key, HTTPS endpoint and requireSignedVersion; bridge_update_check/busy/apply with unsigned/tampered refusal, post-download busy re-check and native dialog/print guards; main-window update script desktop-wrapper/src-tauri/src/desktop_update.js embedded in the init script (no new chunk or precache entry) with launch check, keeper-visible waiting line, and install gated on Web Lock pedigree_db_write_v1, open dialog, running import and shell print/native-dialog busy; AdminBuildStamp waiting text; UPDATER_RELEASE.md signing and real-Windows checklist; state page, tests, plan row and wire entry.
+- Ref: Linux checks pass: tsc, windowsShellUpdater 20, adminBuildStamp 16, rustc update_gate 4, verify:versions/windows-installer/layers/plans/structure/readmes/extraction/inventory, build, verify:chunks, verify:bundle-budget (keeper and dev preview ceilings held). Real-Windows proof still open.
+- Do not repeat: Kim or a Windows chat must run the nine-step real-Windows checklist in desktop-wrapper/UPDATER_RELEASE.md (older installed build -> signed newer release -> install/restart on new version); move desktop-wrapper/updater-signing.key into the TAURI_SIGNING_PRIVATE_KEY secret and delete the working copy.
+- Chat: freebuff/c63608c381c7956dc5be9118
+
 ### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
