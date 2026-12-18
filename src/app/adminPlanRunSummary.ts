@@ -21,17 +21,17 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 19,
+  totalPlans: 18,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 19,
+  freePlans: 18,
   /** Plans aimed past this milestone, gated until that release lands. */
-  gatedPlans: 7,
+  gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 12,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 3,
+  finishedToday: 4,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -122,15 +122,6 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and finish the C…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
-  {
-    name: "workorder-coverage-repo-sweep-3",
-    title: "Lift the thinnest per-area coverage margins by closing dark branch arms, untested refusal paths and unrendered screens across domain, storage, hook…",
-    targetRelease: "v0.1.0-alpha.4 or later",
-    blockedByMilestone: true,
     openSteps: 1,
     claimedBy: null,
     claimState: "free",
