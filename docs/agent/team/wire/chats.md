@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 22:28 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Fixed NEW-USER-ONBOARDING-TIDY-1 on fresh origin/main 3176d9195: walked first-run flow as a brand-new user at 390x844 and 1280x900, listed 7 faults, fixed them (steps 2-3 compact header, shell nav and Settings hidden during setup via CSS on data-g, accept-default labels Keep My Workspace / Keep Rabbit / Finish with sample herd / Finish with empty workspace, step label 3. Start, step 2 copy, Finish and open Import button and Import/Export copy, empty Home heading Start your herd); red-first 19 failed/50 passed then 12 focused files/159 tests; 390/1280 after-walk 0 console errors, Finish setup at 595-639 on 844 screen, re-onboarding after clear returns wizard; keeper build (base /, keeper) assets/index-B2whkTGK.js 378,918 B, keeper boot 25 chunks/1,213 KiB, dev preview precache (base /A3-5/) 4,939 KiB (27 B spare), verify:chunks/bundle-budget/gates PASS
+- Ref: WO NEW-USER-ONBOARDING-TIDY-1; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_2026-12-18.md, state docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, screenshots docs/agent/state/new-user-onboarding-tidy-1-2026-12-18/, PHONE_TEST_LIST first-run row and section; no gate, ceiling, budget or master prompt changed
+- Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands queue branch then state page records landing sha; nothing waits on Kim.
+- Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
+
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
 - Did: Completed workorder-merge-train-speedup: --skip-build in run-gates.ts, per-drain build batching with one-by-one fallback and docs-only skip in merge-train.ts, 5-min cron + node_modules cache in land-queue.yml, fast-landing habits in LANDING.md, rule row in decisions.json
