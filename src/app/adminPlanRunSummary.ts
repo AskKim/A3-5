@@ -146,7 +146,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   },
   {
     name: "workorder-mvp-transfer-importers-and-photos",
-    title: "A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides whether …",
+    title: "Back Up Now landed before the tag from Bea's ruling at 2026-12-17 18:04 CST on Kim's tag bar line: one press writes a full workspace backup file fr…",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 3,

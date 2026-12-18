@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-17
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-18
 
 ## PART 1 — FOR HUMANS
 
@@ -34,6 +34,26 @@ Two things make the tag. It promises nothing else.
 2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
    on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
    2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
+
+### The one durable action before the tag: Back Up Now
+
+Bea ruled at 2026-12-17 18:04 CST, on Kim's tag bar line, that the one durable action before the V3
+tag is **Back Up Now**. *Bea's ruling, relayed on Kim's tag bar line.*
+
+- **One press, local only.** The button writes a full workspace backup file using only the data
+  already on this device and the local file save. It makes no network request.
+- **Where it lives.** It sits in the same always-cached rescue area as Admin and Developer, not the
+  boot shell. The rescue entry opens from Herd and Settings offline, so a keeper who cannot get past
+  a broken page or a failed update can still reach it.
+- **Reuse, no new format.** It calls the existing full-backup builder and adds no new backup format.
+  Import and restore wait for after the tag.
+- **Budget.** The boot ceilings stay unchanged (1,213 KiB keeper, 1,216 KiB dev). Only the
+  dev-preview precache ceiling rose, by the measured +4 KiB from 4,935 to 4,939 KiB, with Bea's
+  ruling recorded in both build blocks; the keeper precache stayed unchanged because Admin is
+  hidden there.
+- **Not built here.** Kim says the Admin panel is getting a page with links to the most recent
+  installer builds and how out of date they are, and linking the rescue entry and the backup from
+  there sounds good. That link is noted, not built in this job.
 
 **Her own files are not a bar for this tag, and they moved.** A third must-work stood here — her real
 records loading into a very basic subset of the data. Kim corrected it herself at 14:44 on 2026-12-14:
@@ -120,6 +140,13 @@ A run works from this page and stops where it says unconfirmed.
   calendar. Anything else is outside the tag, including the importers and the exporters. Her own files
   are not part of it: they are Evans files, and the Evans work is after V3 (Kim, 2026-12-14 14:44). No
   run waits on them.
+- **The one durable action before the tag is Back Up Now.** Bea's ruling at 2026-12-17 18:04 CST, on
+  Kim's tag bar line, puts one local-only full-workspace backup button in the Admin rescue screen
+  (`src/components/AdminScreen.tsx`, using `src/app/backupNowAction.ts`), reachable offline from
+  Herd and Settings through the always-cached rescue area. It calls the existing full-backup builder
+  with no new format and no network. Import and restore wait for after the tag. The durable plan row
+  is T0 of `docs/plans/workorder-mvp-transfer-importers-and-photos.yaml`; Kim's note about a future
+  installer-builds page linking the rescue entry and backup is recorded, not built.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no

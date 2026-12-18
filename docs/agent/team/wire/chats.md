@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-17 18:40 CST — chats (chat: backup-now-rescue)
+
+- Did: Made Back Up Now durable before the V3 tag from Bea's 2026-12-17 18:04 CST ruling on Kim's tag bar line: one press on the always-cached Admin rescue screen writes a full-workspace backup file from local data through the existing builder and local save with no network, reachable offline from Herd header Admin and Settings quick launcher; red-first test failed 2 then passed, stale two-build 390x844 offline walk 31/31 checks saved two 293-animal backups with 0 server hits and 71/71 cached responses; dev preview (base `/A3-5/`) precache ceiling +4 KiB measured, boot ceilings unchanged; focused 5 files/30 tests pass, broader backup/export suites 449/450 with one pre-existing syncAndExports failure reproduced on untouched base.
+- Ref: State page docs/agent/state/backup-now-rescue-2026-12-18.md; ruling in V3_TAG, plan T0 workorder-mvp-transfer-importers-and-photos and REMAINING_WORK; both budget blocks record BACKUP-NOW-1; landing through Merge Train from fresh origin/main 1113b2c70.
+- Do not repeat: Import and restore wait after the tag; Kim's future installer-builds page link for the rescue entry and backup is recorded, not built; no live repo, gate or master prompt changed; the pre-existing syncAndExports test failure is not from this change.
+- Chat: backup-now-rescue
+
 ### 2026-12-17 17:02 CST — chats (chat: c20579c)
 
 - Did: NETWORK-GAIN-LOSS-1 update after merging newer main: keeper (base /) boot closure had only about 25 bytes of room, so UPDATE-CHECK-HANG-1 (race fix 51 bytes) and the two Google Calendar boot fixes (100 and 281 bytes) stay recorded not fixed; landed fixes are MANUAL-OFFLINE-NOTICE-STALE-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 59/59; emit 0 open
