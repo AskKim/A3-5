@@ -149,7 +149,12 @@ export function BreedingCalendarPanel({
     if (cached) {
       setWeatherBundle(cached);
     }
-    if (!isOnline || (cached && isWeatherCacheFresh(cached))) {
+    if (!isOnline) {
+      return;
+    }
+    if (cached && isWeatherCacheFresh(cached)) {
+      setWeatherFailed(false);
+      setWeatherMessage((prev) => (prev && prev !== '7-day forecast updated.' ? null : prev));
       return;
     }
     let cancelled = false;
