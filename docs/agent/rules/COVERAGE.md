@@ -336,6 +336,17 @@ arms stay dark:
 | `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
 | `src/components/LostAndFoundPage.tsx` | 143, right arm of `node.textContent ?? ''` | `querySelectorAll('script')` returns Element nodes, and `Node.textContent` on an element is always a string (`null` only for a Document or DocumentType), so the empty-string fallback cannot fire (M4 C2, 2026-12-18). |
 
+##### Residual arms in row M5 E2 (2026-12-18)
+
+Found by row M5 E2 of `workorder-coverage-repo-sweep-3` (`browserStorageAdaptersArms.test.ts`). The
+file measures 99.39% statements, 98.80% branches, 100.00% functions and 99.34% lines in the row's
+measured command; these two statements and their guards stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/storage/browserStorageAdapters.ts` | 325, `throw new Error('IndexedDB failed to initialize')` in `ensureDb` and its `if (!this.db)` arm at 324 | `ensureDb` calls `initialize()` when `this.db` is null, and `initialize()` either sets `this.db` from a successful open or throws; no public call can return from `initialize()` with `this.db` still null, so the second guard's throw cannot fire. |
+| `src/engine/storage/browserStorageAdapters.ts` | 568, `throw new Error('OPFS root directory unavailable')` in `ensureDir` and its `if (!this.rootDir)` arm at 567 | `ensureDir` calls `initialize()` when `rootDir` is null, and `initialize()` either throws for a missing directory API or assigns the directory handle `getDirectoryHandle` resolves; an honest host cannot return from it with `rootDir` still null, so the second guard cannot fire. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
