@@ -156,7 +156,7 @@ describe('ProcessingTab', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Save Processing Log' }));
     await waitFor(() => expect(spy.onSaveProcessingLog).toHaveBeenCalledTimes(1));
-    const payload = spy.onSaveProcessingLog.mock.calls[0][0];
+    const payload = (spy.onSaveProcessingLog.mock.calls[0] as unknown as [Record<string, unknown>])[0];
     expect(payload.title).toBe('Blank Cost Harvest');
     expect(payload).not.toHaveProperty('processingCostCents');
     await waitFor(() => expect(screen.queryByLabelText('Close processing modal')).toBeNull());
