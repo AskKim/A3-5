@@ -293,6 +293,19 @@ already exercise (quota recovery, permission refusals, the real IndexedDB store)
 Row M4 C4 (`src/components/judge/JudgeAssignmentModal.tsx`, 2026-12-18) left no dark statement,
 branch arm or function; nothing is added here for it.
 
+Row M5 E1 (`src/engine/primitives/pdfDocumentExtractor.ts`, 2026-12-18) left no dark statement,
+function or line. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true`
+(15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to
+98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369).
+Proved by `src/engine/__tests__/pdfDocumentExtractorArms.test.ts` (10 tests). Three branch arms stay
+dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/primitives/pdfDocumentExtractor.ts` | 399, the false arm of `if (streamMarkerMatch)` | `streamKwIdx` comes from `body.search(/>>\s*stream\r?\n/)` and the match is then run again with the same regex on `body.slice(streamKwIdx)` from that exact index, so the second match always succeeds; the false arm is defensive only. |
+| `src/engine/primitives/pdfDocumentExtractor.ts` | 642 and 660, the `: ''` fallback arm of `(textPage.rawText \|\| '').length >= 24` | `buildTextPageFromPlacements` returns `null` when there are no placements, and every placement comes from `pushText`, which drops empty cleaned text, so a non-null text page always carries a non-empty `rawText`; the empty-string fallback cannot fire. |
+
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
 rename renamed the file, not the code) from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on its own
@@ -329,6 +342,18 @@ arms stay dark:
 | `src/components/hub/HubImportsPanel.tsx` | 293, the `pending.mode \|\| 'replace'` fallback on a large archive restore | The only caller that sets `kind: 'archive'` passes the mode it was called with (`useHubBackupActions.ts:517`), which is always `'merge'` or `'replace'`, so the fallback cannot fire for an archive warning. |
 | `src/components/hub/HubImportsPanel.tsx` | 477, the `: null` arm of the passphrase prompt updater | The input that calls it renders only while `pendingRestorePassphrasePrompt` is non-null, so `prev` is never null on an honest change event. |
 | `src/components/hub/HubImportsPanel.tsx` | 734, the false arm of `typeof document !== 'undefined'` in the OCR stage callback | The panel renders in a browser or jsdom, where `document` always exists; the guard is for a host without a DOM. |
+
+##### Row M4 C8 closed with no dark arms (2026-12-18)
+
+Found by row M4 C8 of `workorder-coverage-repo-sweep-3`
+(`animalEditorGeneticsSection.states.render.test.tsx`).
+`src/components/animalEditor/AnimalEditorGeneticsSection.tsx` measures 100% statements, branches,
+functions and lines: 73.46 (36/49), 87.09 (54/62), 73.52 (25/34), 73.91 (34/46) to 100.00 across
+all four. No statement or branch arm stays dark, so this file adds no row here. The fixtures that
+reached the arms: a Guinea Pig spec with `loci: []`, a male cat with the X-linked O locus and every
+allele `_`, a goat with its codominant A locus, `Xx Yy` rejected tokens, a staged preset with no
+optional confirmations, a preset select change, Clear all loci, allele 2 on a non-X-linked locus,
+the rufus select, both carrier comboboxes, and a test-bred clearance with no stored count.
 
 
 | `src/components/LostAndFoundPage.tsx` | 227-228, `demoWipedContext` | The helper is defined but has no caller anywhere in `src/`; the page's demo union covers only `structured-data`, `offline` and `storage-stress`. It is an uncalled helper left in place, not deleted for a number (M4 C2, 2026-12-18). |
