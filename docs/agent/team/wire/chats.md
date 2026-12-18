@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
+
+- Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-animalphotogallery-2026-12-18.md; README rows added; no work-order row or other row marked; branch freebuff/animal-photo-gallery-coverage lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog AnimalPhotoGallery
+
 ### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
 
 - Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
