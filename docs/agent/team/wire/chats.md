@@ -29,6 +29,13 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: freebuff/eed606eb8f95be0d7fc7ea0e
 
+### 2026-12-18 04:41 CST — chats (chat: 99d5452aefd16705b21b590e)
+
+- Did: M4 C4 JudgeAssignmentModal: the row was wrong-shaped (no judge chooser, class list or removal confirmation in this form); judgeAssignmentModal.render.test.tsx adds direct render tests for the remaining input/select change handlers, directory-club fallbacks and mileage destination fallback (tests only, no mock of the module under test). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/judge/JudgeAssignmentModal.tsx: statements 69.35 (43/62) to 100.00 (62/62), branches 75.00 (18/24) to 100.00 (24/24), functions 68.33 (41/60) to 100.00 (60/60), lines 71.42 (25/35) to 100.00 (35/35); merged tree stays 100.00 on all four.
+- Ref: Row M4 C4 marked [DONE] with the pair, COVERAGE.md notes no remaining dark arms, state page docs/agent/state/m4-c4-judge-assignment-modal-2026-12-18.md and README rows added; branch work/m4-c4-judge-assignment-modal.
+- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
+- Chat: 99d5452aefd16705b21b590e
+
 ### 2026-12-18 04:22 CST — chats (chat: c3435f5)
 
 - Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.

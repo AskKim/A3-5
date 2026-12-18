@@ -290,6 +290,9 @@ already exercise (quota recovery, permission refusals, the real IndexedDB store)
 
 ##### Residual arms in the third repo-wide sweep
 
+Row M4 C4 (`src/components/judge/JudgeAssignmentModal.tsx`, 2026-12-18) left no dark statement,
+branch arm or function; nothing is added here for it.
+
 Found by row D1 of `workorder-coverage-repo-sweep-3` (2026-12-13). That row took
 `src/domain/importers/pedigreeImportEngine.ts` (then named `pedigreeImportCore.ts`; the cold-store
 rename renamed the file, not the code) from 91.22/84.50/86.36/98.73 to 99.20/90.34/100/100 on its own
