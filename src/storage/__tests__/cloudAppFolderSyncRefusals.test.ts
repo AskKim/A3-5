@@ -34,8 +34,11 @@ import {
   CloudSyncTransport,
   CloudSyncTransportError,
   consumeCloudOAuthPkceCallback,
+  createGoogleDriveAppFolderTransport,
+  createOneDriveAppRootTransport,
   getCloudSyncClientState,
   hasCloudSyncMemoryToken,
+  resolveCloudOAuthRedirectUri,
   runCloudAppFolderSync,
   setCloudSyncMemoryToken,
   startCloudOAuthPkceRedirect,
@@ -125,7 +128,22 @@ const enabledOnedrive = () =>
   updatePersistedCloudSyncSettings({ enabled: true, provider: 'onedrive', autoBackgroundSync: true });
 
 const STATE_KEY = 'pedigree.cloudSyncState.v1';
+const PENDING_KEY = 'pedigree.cloudPkcePending.v1';
 let memoryLocalStorage: Storage;
+
+function seedPending(overrides: Record<string, unknown> = {}): void {
+  sessionStorage.setItem(
+    PENDING_KEY,
+    JSON.stringify({
+      provider: 'onedrive',
+      clientId: 'client-1',
+      codeVerifier: 'verifier-1',
+      state: 'cpcloud_state',
+      redirectUri: 'https://example.test/cb',
+      ...overrides,
+    })
+  );
+}
 
 /** Write a patch into the persisted cloud state, keeping every field the normal form carries. */
 function patchPersistedState(patch: Record<string, unknown>): void {
@@ -643,5 +661,287 @@ describe('state that cannot be read or stored', () => {
 
     expect(fetchMock).toHaveBeenCalled();
     expect(result.ok).toBe(true);
+  });
+});
+
+describe('the remaining edge answers', () => {
+  it('caps the remembered remote chunk names at 2,000 and forgets the oldest', async () => {
+    const files = Array.from({ length: 2001 }, (_, index) => ({
+      id: `chunk-${index}`,
+      name: `cp-delta-dev-peer-20261213T100000Z-c${String(index).padStart(4, '0')}.json`,
+    }));
+    const firstTransport: CloudSyncTransport = {
+      provider: 'onedrive',
+      async listFiles(): Promise<CloudRemoteFileEntry[]> {
+        return files;
+      },
+      async downloadFileText(): Promise<string> {
+        return '{}';
+      },
+      async uploadJsonFile(fileName: string): Promise<CloudRemoteFileEntry> {
+        return { id: `up-${fileName}`, name: fileName };
+      },
+      async deleteFile(): Promise<void> {
+        // No backups to prune.
+      },
+    };
+    const params = {
+      trigger: 'manual' as const,
+      deviceId: 'dev-local',
+      loadLocalSyncOperations: async () => [],
+      getSnapshotForRollingBackup: async () => null,
+      onMergeRemoteOperations: async () => undefined,
+      uploadRollingBackup: false,
+      isOnline: () => true,
+      isHidden: () => false,
+    };
+
+    await runCloudAppFolderSync({ ...params, transport: firstTransport });
+
+    const downloaded: string[] = [];
+    const secondTransport: CloudSyncTransport = {
+      provider: 'onedrive',
+      async listFiles(): Promise<CloudRemoteFileEntry[]> {
+        return [files[0], files[2000]];
+      },
+      async downloadFileText(file): Promise<string> {
+        downloaded.push(file.id);
+        return '{}';
+      },
+      async uploadJsonFile(fileName: string): Promise<CloudRemoteFileEntry> {
+        return { id: `up-${fileName}`, name: fileName };
+      },
+      async deleteFile(): Promise<void> {
+        // No backups to prune.
+      },
+    };
+
+    const second = await runCloudAppFolderSync({ ...params, transport: secondTransport });
+
+    expect(second.ok).toBe(true);
+    expect(downloaded).toEqual(['chunk-0']);
+  });
+
+  it('resolves the OAuth redirect for the shell, loopback config and a missing window', () => {
+    vi.stubGlobal('window', undefined);
+    expect(resolveCloudOAuthRedirectUri()).toBe('');
+
+    vi.stubGlobal('window', {
+      pedigreeNative: { postMessage: () => undefined },
+      location: { origin: 'https://example.test', pathname: '/app/' },
+    });
+    expect(resolveCloudOAuthRedirectUri()).toBe('org.askkim.wrapper.oauth:/oauth2redirect');
+
+    vi.stubGlobal('window', {
+      __TAURI_INTERNALS__: {},
+      location: { origin: 'https://example.test', pathname: '/app/' },
+    });
+    expect(resolveCloudOAuthRedirectUri()).toBe('https://example.test/app/');
+
+    vi.stubGlobal('window', {
+      __TAURI_INTERNALS__: {},
+      __PEDIGREE_DESKTOP_CONFIG__: { oauthLoopbackRedirectUri: 'not a url' },
+      location: { origin: 'https://example.test', pathname: '/app/' },
+    });
+    expect(resolveCloudOAuthRedirectUri()).toBe('https://example.test/app/');
+
+    vi.stubGlobal('window', {
+      __TAURI__: {},
+      __PEDIGREE_DESKTOP_CONFIG__: { oauthLoopbackRedirectUri: ' http://127.0.0.1:45871/oauth/callback ' },
+      location: { origin: 'https://example.test', pathname: '/app/' },
+    });
+    expect(resolveCloudOAuthRedirectUri()).toBe('http://127.0.0.1:45871/oauth/callback');
+  });
+
+  it('answers each native sign-in refusal with its own sentence', async () => {
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.test', pathname: '/app/', href: 'https://example.test/app/' },
+      history: { replaceState: vi.fn() },
+    });
+    const cases: Array<[string, string]> = [
+      ['sign_in_expired', 'Sign-in expired. Press Connect to try again.'],
+      ['state_mismatch', 'Sign-in did not match this request. Press Connect to try again.'],
+      ['missing_code', 'Sign-in did not return a code. Press Connect to try again.'],
+      ['bridge_broken', 'Sign-in could not be completed. Press Connect to try again.'],
+    ];
+    for (const [error, sentence] of cases) {
+      seedPending();
+      await expect(
+        consumeCloudOAuthPkceCallback({ outcome: 'error', error, state: 'cpcloud_state' })
+      ).resolves.toEqual({ handled: true, provider: 'onedrive', error: sentence });
+    }
+
+    seedPending();
+    await expect(
+      consumeCloudOAuthPkceCallback({ outcome: 'cancelled', state: 'cpcloud_state' })
+    ).resolves.toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'Sign-in was cancelled. Press Connect to try again.',
+    });
+
+    seedPending();
+    await expect(
+      consumeCloudOAuthPkceCallback({ outcome: 'cancelled', error: 'user_cancel', state: 'cpcloud_state' })
+    ).resolves.toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'Sign-in was cancelled. Press Connect to try again.',
+    });
+  });
+
+  it('reports a provider error from the browser URL and falls back to the page redirect', async () => {
+    vi.stubGlobal('window', {
+      location: {
+        origin: 'https://example.test',
+        pathname: '/app/',
+        href: 'https://example.test/app/?state=cpcloud_state&error=server_error',
+      },
+      history: { replaceState: vi.fn() },
+    });
+    seedPending();
+    await expect(consumeCloudOAuthPkceCallback()).resolves.toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'Sign-in was refused (server_error). Press Connect to try again.',
+    });
+
+    vi.stubGlobal('window', {
+      location: {
+        origin: 'https://example.test',
+        pathname: '/app/',
+        href: 'https://example.test/app/?state=cpcloud_state&code=abc',
+      },
+      history: { replaceState: vi.fn() },
+    });
+    seedPending({ redirectUri: undefined });
+    const fetchMock = vi.fn();
+    fetchMock.mockRejectedValueOnce('offline');
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(consumeCloudOAuthPkceCallback()).resolves.toEqual({
+      handled: true,
+      provider: 'onedrive',
+      error: 'OAuth token exchange failed.',
+    });
+    const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(init.body)).toContain('redirect_uri=https%3A%2F%2Fexample.test%2Fapp%2F');
+  });
+
+  it('records a plain transport failure without tripping the breaker', async () => {
+    const result = await runCloudAppFolderSync({
+      trigger: 'manual',
+      deviceId: 'dev-local',
+      transport: fakeTransport('onedrive', { listError: new Error('network down') }),
+      loadLocalSyncOperations: async () => [],
+      getSnapshotForRollingBackup: async () => null,
+      onMergeRemoteOperations: async () => undefined,
+      isOnline: () => true,
+      isHidden: () => false,
+    });
+
+    expect(result.ok).toBe(false);
+    expect(result.circuitBreakerTripped).toBe(false);
+    expect(result.error).toBe('network down');
+  });
+
+  it('names the default quota pause when the stored breaker has no status code', async () => {
+    patchPersistedState({
+      circuitBreaker: { tripped: true, pausedAutomatedSync: true, statusCode: null },
+    });
+
+    const result = await runCloudAppFolderSync({
+      trigger: 'manual',
+      deviceId: 'dev-local',
+      transport: fakeTransport('onedrive', {}),
+      loadLocalSyncOperations: async () => [],
+      getSnapshotForRollingBackup: async () => null,
+      onMergeRemoteOperations: async () => undefined,
+      isOnline: () => true,
+      isHidden: () => false,
+    });
+
+    expect(result.skipped).toBe(true);
+    expect(result.skipReason).toContain('Quota circuit breaker is active (HTTP 403/507)');
+  });
+
+  it('uses the host clock and visibility defaults when a sync run omits them', async () => {
+    const result = await runCloudAppFolderSync({
+      trigger: 'manual',
+      deviceId: 'dev-local',
+      transport: fakeTransport('onedrive', { files: [] }),
+      loadLocalSyncOperations: async () => [],
+      getSnapshotForRollingBackup: async () => null,
+      onMergeRemoteOperations: async () => undefined,
+    });
+
+    expect(result.ok).toBe(true);
+  });
+
+  it('runs a background sync through the provider transport when a memory token is set', async () => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify({ value: [] }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      })
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await runCloudAppFolderSync({
+      trigger: 'auto_background',
+      deviceId: 'dev-local',
+      loadLocalSyncOperations: async () => [],
+      getSnapshotForRollingBackup: async () => null,
+      onMergeRemoteOperations: async () => undefined,
+      uploadRollingBackup: false,
+      isOnline: () => true,
+      isHidden: () => false,
+    });
+
+    expect(result.ok).toBe(true);
+    expect(fetchMock).toHaveBeenCalled();
+  });
+
+  it('builds Google Drive and OneDrive requests with the provider fallback fields', async () => {
+    const responses = [
+      new Response(JSON.stringify({ files: [{ id: 'g1', name: 'cp-delta-peer.json', size: '12', modifiedTime: '2026-12-13T10:00:00Z' }, { name: 'no-id' }] }), { status: 200 }),
+      new Response('chunk body', { status: 200 }),
+      new Response(JSON.stringify({}), { status: 200 }),
+      new Response(JSON.stringify({}), { status: 200 }),
+      new Response(null, { status: 204 }),
+      new Response(JSON.stringify({}), { status: 200 }),
+      new Response(JSON.stringify({ value: [] }), { status: 200 }),
+    ];
+    const fetchMock = vi.fn(async () => responses.shift() ?? new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    const gdrive = createGoogleDriveAppFolderTransport(() => 'google-token');
+    const listed = await gdrive.listFiles();
+    expect(listed).toEqual([
+      { id: 'g1', name: 'cp-delta-peer.json', sizeBytes: 12, modifiedAtIso: '2026-12-13T10:00:00Z' },
+    ]);
+    expect(await gdrive.downloadFileText({ id: 'g1', name: 'a.json' })).toBe('chunk body');
+    expect(await gdrive.uploadJsonFile('new.json', '{}')).toEqual({
+      id: 'new.json',
+      name: 'new.json',
+      sizeBytes: undefined,
+      modifiedAtIso: undefined,
+    });
+    expect(await gdrive.uploadJsonFile('existing.json', '{}', 'g1')).toEqual({
+      id: 'g1',
+      name: 'existing.json',
+      sizeBytes: undefined,
+      modifiedAtIso: undefined,
+    });
+    await expect(gdrive.deleteFile({ id: 'g1', name: 'a.json' })).resolves.toBeUndefined();
+
+    const onedrive = createOneDriveAppRootTransport(() => 'onedrive-token');
+    expect(await onedrive.listFiles()).toEqual([]);
+    expect(await onedrive.uploadJsonFile('new.json', '{}')).toEqual({
+      id: 'new.json',
+      name: 'new.json',
+      sizeBytes: undefined,
+      modifiedAtIso: undefined,
+    });
   });
 });
