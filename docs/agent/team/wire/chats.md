@@ -34,6 +34,13 @@ marker, newest first.
 - Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
 - Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
 - Chat: freebuff-timings-fresh-eyes
+### 2026-12-18 15:31 CST — chats (chat: freebuff/0bcf6faf50f14ac91cd8722e)
+
+- Did: Fixed SANDBOX-PORTABLE-EXE-LEAK-1 on fresh origin/main 89f39f3e1: portable and installed shared identifier org.askkim.pedigree so the single-instance plugin handed an installed EXE launch to the running portable window; portable now gets a per-sandboxes-root runtime identifier, legacy EBWebView migration is installed-only, storage_root has no shared app_data_dir fallback, manager manages before windows open; red-first guard 4 failed then 26 passed, tsc 0; state page docs/agent/state/sandbox-portable-exe-leak-1-2026-12-18.md.
+- Ref: Land through the Merge Train; no records moved or deleted.
+- Do not repeat: Windows run needed: open one portable sandbox, close portable, open installed EXE and confirm only installed data; Rust tests unrun here (no rustc).
+- Chat: freebuff/0bcf6faf50f14ac91cd8722e
+
 ### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
 
 - Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.

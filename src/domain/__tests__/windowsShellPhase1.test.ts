@@ -408,3 +408,52 @@ describe('Windows installer audit LOW defects', () => {
     expect(chooser).toContain("document.createElement('input')");
   });
 });
+
+describe('SANDBOX-PORTABLE-EXE-LEAK-1 portable and installed isolation', () => {
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 scopes the portable runtime identifier per sandbox root', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const keeperConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')
+    ) as { identifier: string };
+    expect(keeperConf.identifier).toBe('org.askkim.pedigree');
+    expect(sandboxes).toContain('pub fn is_portable_build');
+    expect(sandboxes).toContain('pub fn runtime_identifier');
+    expect(lib).toContain('is_portable_build');
+    expect(lib).toContain('context.config_mut().identifier');
+    expect(lib).toContain('runtime_identifier(&base_id, true, &root)');
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 keeps legacy EBWebView migration installed-only', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    expect(sandboxes).toContain('pub fn legacy_ebwebview_source');
+    expect(lib).toContain('legacy_ebwebview_source(is_portable');
+    expect(lib).not.toContain('let legacy_ebwebview = app_local_data_dir.join("EBWebView");');
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 records root has no fixed app_data_dir fallback', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn storage_root');
+    const end = lib.indexOf('fn write_atomic', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const storageFn = lib.slice(start, end);
+    expect(storageFn).not.toContain('app_data_dir');
+    expect(storageFn).not.toContain('app_local_data_dir');
+    expect(storageFn).toContain('sandboxes_root');
+    expect(storageFn).toContain('active_id');
+    const manageAt = lib.indexOf('app.manage(manager)');
+    const openAt = lib.indexOf('open_main_window(app.handle(), &guard)');
+    expect(manageAt).toBeGreaterThan(-1);
+    expect(openAt).toBeGreaterThan(manageAt);
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 Rust tests cover disjoint roots, identifiers and migration source', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    expect(sandboxes).toContain('portable_and_installed_roots_are_disjoint');
+    expect(sandboxes).toContain('portable_identifier_is_unique_and_never_matches_installed');
+    expect(sandboxes).toContain('portable_never_reads_installed_legacy_ebwebview');
+    expect(sandboxes).toContain('installed_records_root_ignores_portable_active_sandbox');
+  });
+});
