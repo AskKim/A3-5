@@ -568,13 +568,14 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     expect(match).toHaveBeenCalledWith(`${SCOPE}index.html`, { ignoreSearch: true });
   });
 
-  it('never answers a recovery reload from the precache it called stale', async () => {
-    // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. The old precache names
-    // the file the deploy removed, so this answer must come from the origin or not at all.
+// Renumbered from NETWORK-GAIN-LOSS-1-H: main's open edge-case rows use H-N.
+  it('prefers the origin answer on a recovery reload instead of the precache it called stale', async () => {
+    // IMP-618 A: `?fresh=` marks the one reload after a failed route chunk. When the origin answers,
+    // its answer wins (including its 404); the old precache does not mask it.
     const { match } = stubCaches({
       match: async (key) => {
         const name = String(key);
-        if (name.endsWith('Settings/index.html') || name.endsWith('/index.html')) {
+        if (name.endsWith('settings/index.html') || name.endsWith('/index.html')) {
           return new Response('old precached shell');
         }
         if (name.endsWith('404.html')) return new Response('cached not-found page');
@@ -583,13 +584,11 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     });
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => {
-        throw new TypeError('offline');
-      })
+      vi.fn(async () => new Response('origin not found', { status: 404 }))
     );
     const worker = await bootWorker();
     const [, respondToNavigation] = worker.routes[0];
-    const url = new URL(`${SCOPE}Settings/?fresh=1700000000000`);
+    const url = new URL(`${SCOPE}settings/?fresh=1700000000000`);
 
     const response = await respondToNavigation({
       request: navigateRequest(`${url.pathname}${url.search}`),
@@ -597,9 +596,40 @@ describe('navigation — a shell for the app, a real 404 for everything else', (
     });
 
     expect(response.status).toBe(404);
-    await expect(response.text()).resolves.toBe('cached not-found page');
+    await expect(response.text()).resolves.toBe('origin not found');
     const shells = match.mock.calls.map((call) => String(call[0]));
     expect(shells.some((key) => /index\.html$/.test(key))).toBe(false);
+  });
+
+  it('keeps the cached shell when a recovery reload finds no network (NETWORK-GAIN-LOSS-1-O)', async () => {
+    // Kim's Chrome on Android chain: an update is grabbed, the network is lost, and the refresh
+    // carries `?fresh=`. With the fetch dead the worker must fall back to the shell it already
+    // holds instead of answering the app with its cached 404 Page not found document.
+    const { match } = stubCaches({
+      match: async (key) => {
+        const name = String(key);
+        if (name.endsWith('settings/index.html')) return new Response('cached settings shell');
+        if (name.endsWith('404.html')) return new Response('cached not-found page');
+        return undefined;
+      },
+    });
+    const fetchMock = vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    const worker = await bootWorker();
+    const [, respondToNavigation] = worker.routes[0];
+    const url = new URL(`${SCOPE}settings/?fresh=1700000000000`);
+
+    const response = await respondToNavigation({
+      request: navigateRequest(`${url.pathname}${url.search}`),
+      url,
+    });
+
+    expect(response.status).toBe(200);
+    await expect(response.text()).resolves.toBe('cached settings shell');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(match).toHaveBeenCalledWith(`${SCOPE}settings/index.html`, { ignoreSearch: true });
   });
 
   it('keeps the precache when the page asks for a fresh one, and reports nothing deleted', async () => {

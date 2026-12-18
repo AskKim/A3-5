@@ -260,6 +260,7 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
+// Renumbered from NETWORK-GAIN-LOSS-1-I: main's open edge-case rows use H-N.
   it('says Could not check, never up to date, when the server response fails', async () => {
     vi.stubEnv('DEV', false);
     vi.stubGlobal('fetch', vi.fn(async () => new Response('blocked', { status: 503 })));
@@ -268,6 +269,46 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
 
     await screen.findByText(/Could not check/i);
     expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('stops checking after a stalled request and leaves the button ready to retry (NETWORK-GAIN-LOSS-1-P)', async () => {
+    let calls = 0;
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_input: RequestInfo | URL, init?: RequestInit) => {
+        calls += 1;
+        if (calls === 1) return Promise.resolve(jsonResponse(matchingManifest()));
+        return new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError'))
+          );
+        });
+      })
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/up to date/i);
+
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', { name: /Check for update/i }));
+      expect(screen.getByText('Checking…')).toBeTruthy();
+      expect(
+        (screen.getByRole('button', { name: /Check for update/i }) as HTMLButtonElement).disabled
+      ).toBe(true);
+
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(9_000);
+      });
+
+      expect(screen.queryByText('Checking…')).toBeNull();
+      expect(screen.getByText(/Could not check/i)).toBeTruthy();
+      expect(
+        (screen.getByRole('button', { name: /Check for update/i }) as HTMLButtonElement).disabled
+      ).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('says Could not check, never up to date, when the reader cannot tell locally', async () => {
