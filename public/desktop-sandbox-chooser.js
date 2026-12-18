@@ -21,6 +21,8 @@
 
   var state = null;
   var pendingDelete = null;
+  var editingId = null;
+  var editingName = '';
 
   var appTitle = document.getElementById('app-title');
   var modeLine = document.getElementById('mode-line');
@@ -69,7 +71,8 @@
     if (modeLine) {
       var mode = state.isPortable ? 'Portable (beside exe)' : 'Installed';
       var adminTag = state.isAdminTest ? ' · Admin Test (isolated)' : '';
-      modeLine.textContent = mode + adminTag + ' · Folder: ' + (state.sandboxesRoot || '');
+      modeLine.textContent =
+        mode + adminTag + ' · Records: ' + (state.recordsFolderLabel || '');
     }
     if (askCheckbox) askCheckbox.checked = Boolean(state.askOnLaunch);
 
@@ -81,57 +84,90 @@
 
       var info = document.createElement('div');
       info.className = 'row-info';
-      var nameEl = document.createElement('div');
-      nameEl.className = 'row-name';
-      nameEl.textContent = entry.name + (entry.id === state.activeId ? ' (Last opened)' : '');
+      var actions = document.createElement('div');
+      actions.className = 'actions';
       var idEl = document.createElement('div');
       idEl.className = 'row-id';
       idEl.textContent = 'Folder: ' + entry.id;
-      info.appendChild(nameEl);
-      info.appendChild(idEl);
 
-      var actions = document.createElement('div');
-      actions.className = 'actions';
-
-      var openBtn = document.createElement('button');
-      openBtn.type = 'button';
-      openBtn.className = 'primary';
-      openBtn.textContent = 'Open';
-      openBtn.addEventListener('click', function () {
-        var invoke = getInvoke();
-        if (!invoke) return;
-        invoke('bridge_sandbox_launch_main', { id: entry.id }).catch(function (err) {
-          showNotice(String(err), true);
+      if (editingId === entry.id) {
+        var renameInput = document.createElement('input');
+        renameInput.type = 'text';
+        renameInput.value = editingName;
+        renameInput.maxLength = 60;
+        renameInput.setAttribute('aria-label', 'Rename ' + entry.name);
+        renameInput.addEventListener('input', function () {
+          editingName = renameInput.value;
         });
-      });
+        info.appendChild(renameInput);
+        info.appendChild(idEl);
 
-      var renameBtn = document.createElement('button');
-      renameBtn.type = 'button';
-      renameBtn.textContent = 'Rename';
-      renameBtn.addEventListener('click', function () {
-        var nextName = window.prompt('Rename sandbox "' + entry.name + '" to:', entry.name);
-        if (!nextName || !nextName.trim()) return;
-        var invoke = getInvoke();
-        if (!invoke) return;
-        invoke('bridge_sandbox_rename', { id: entry.id, name: nextName.trim() })
-          .then(applyResult)
-          .catch(function (err) {
+        var saveBtn = document.createElement('button');
+        saveBtn.type = 'button';
+        saveBtn.className = 'primary';
+        saveBtn.textContent = 'Save';
+        saveBtn.addEventListener('click', function () {
+          var nextName = editingName.trim();
+          if (!nextName) return;
+          var invoke = getInvoke();
+          if (!invoke) return;
+          invoke('bridge_sandbox_rename', { id: entry.id, name: nextName })
+            .then(applyResult)
+            .catch(function (err) {
+              showNotice(String(err), true);
+            });
+        });
+        var cancelRenameBtn = document.createElement('button');
+        cancelRenameBtn.type = 'button';
+        cancelRenameBtn.textContent = 'Cancel';
+        cancelRenameBtn.addEventListener('click', function () {
+          editingId = null;
+          editingName = '';
+          render();
+        });
+        actions.appendChild(saveBtn);
+        actions.appendChild(cancelRenameBtn);
+      } else {
+        var nameEl = document.createElement('div');
+        nameEl.className = 'row-name';
+        nameEl.textContent = entry.name + (entry.id === state.activeId ? ' (Last opened)' : '');
+        info.appendChild(nameEl);
+        info.appendChild(idEl);
+
+        var openBtn = document.createElement('button');
+        openBtn.type = 'button';
+        openBtn.className = 'primary';
+        openBtn.textContent = 'Open';
+        openBtn.addEventListener('click', function () {
+          var invoke = getInvoke();
+          if (!invoke) return;
+          invoke('bridge_sandbox_launch_main', { id: entry.id }).catch(function (err) {
             showNotice(String(err), true);
           });
-      });
+        });
 
-      var delBtn = document.createElement('button');
-      delBtn.type = 'button';
-      delBtn.className = 'danger';
-      delBtn.textContent = 'Delete';
-      delBtn.disabled = items.length <= 1;
-      delBtn.addEventListener('click', function () {
-        showConfirm(entry);
-      });
+        var renameBtn = document.createElement('button');
+        renameBtn.type = 'button';
+        renameBtn.textContent = 'Rename';
+        renameBtn.addEventListener('click', function () {
+          editingId = entry.id;
+          editingName = entry.name;
+          render();
+        });
 
-      actions.appendChild(openBtn);
-      actions.appendChild(renameBtn);
-      actions.appendChild(delBtn);
+        var delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'danger';
+        delBtn.textContent = 'Delete';
+        delBtn.disabled = items.length <= 1;
+        delBtn.addEventListener('click', function () {
+          showConfirm(entry);
+        });
+
+        actions.appendChild(openBtn);
+        actions.appendChild(renameBtn);
+        actions.appendChild(delBtn);
+      }
       row.appendChild(info);
       row.appendChild(actions);
       listEl.appendChild(row);
@@ -144,6 +180,8 @@
       return;
     }
     state = res;
+    editingId = null;
+    editingName = '';
     showNotice('', false);
     render();
   }

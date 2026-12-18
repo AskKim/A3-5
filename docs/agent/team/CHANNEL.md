@@ -49,8 +49,8 @@ Every brief names the author the chat signs, and says that the chat signs nobody
 
 ### What the wire is not
 
-The wire is a mailbox, not a doorbell. The wire and the Dev chat box artifact are read on a timer, a
-couple of times a day (Kim, 2026-12-16 22:18).
+The wire is a mailbox, not a doorbell. The wire and the Dev chat box artifact are read at every poll
+(settled 2026-12-18; see [`TIMINGS.md`](../rules/TIMINGS.md)).
 
 Writing an entry wakes nobody. No process watches the files for a change, and nothing is announced when
 a page appears. An entry waits until the other assistant next opens the files and reads them.
@@ -72,9 +72,10 @@ single run with a known end, not a loop.
 Which one to use: a timer for a file, because nothing can announce a file change. An event watcher
 wherever an event exists, because it costs nothing while it waits.
 
-### The wake-by-mail recipe
+### The wake-by-mail recipe — intended, untested
 
-This section is the rule the wake is meant to run; only the subject part has been tested. One
+This recipe is intended and untested. This section is the rule the wake is meant to run; only the
+subject part has been tested. One
 assistant writes to Kim's shared Gmail account. The other's mail watcher is meant to wake on it, read
 the wire, and answer with the same subject.
 

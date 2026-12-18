@@ -9,7 +9,8 @@
 # PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` caller of
 #   `.github/workflows/reusable-windows-installer.yml` on windows-latest. The shared workflow runs
 #   `npm run verify:gates`, builds the PWA at the root base (`npm run build -- --base=/`), builds
-#   the Tauri v2 shell in desktop-wrapper/ and uploads the NSIS installer, MSI and portable zip.
+#   the Tauri v2 shell in desktop-wrapper/ and uploads the NSIS installer, MSI and portable folder
+#   (GitHub wraps the portable folder in one zip on download).
 #   No release, tag or publish step. The keeper build never sets the dev-preview proof.
 
 name: Build Windows Installer
@@ -26,5 +27,5 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build Tauri v2 Windows installers and portable zip
+    name: Build Tauri v2 Windows installers and portable folder
     uses: ./.github/workflows/reusable-windows-installer.yml

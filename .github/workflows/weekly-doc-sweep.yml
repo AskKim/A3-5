@@ -10,7 +10,7 @@
 # PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/weekly-doc-sweep.ts`. Uses only the
 #   default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: read` for the checkout and `issues: write`
 #   for the rolling issue. Why Sunday 02:23 UTC: repo-ops owns Sunday 02:00, the failed-branch
-#   cleanup runs at 02:17 every six hours, and Security Audit and CodeQL own Monday 06:00 and 05:00,
+#   cleanup runs at minute 17 every six hours (00:17, 06:17, 12:17, 18:17 UTC), and Security Audit and CodeQL own Monday 06:00 and 05:00,
 #   so this slot collides with none of them and stays off the hour and overnight in the owner's
 #   timezone. A check failure is reported in the issue, never made red on `main`.
 

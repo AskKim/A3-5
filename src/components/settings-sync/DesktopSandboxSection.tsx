@@ -176,7 +176,7 @@ export function DesktopSandboxSection() {
 
       {state && (
         <p className="text-[11px] text-[var(--workspace-muted)] break-all">
-          Records folder: <code className="font-mono">{state.sandboxesRoot}</code>
+          Records folder: <code className="font-mono">{state.recordsFolderLabel}</code>
         </p>
       )}
 

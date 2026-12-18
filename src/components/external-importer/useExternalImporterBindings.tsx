@@ -761,6 +761,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     if (!preview || isImporting) return;
     setIsImporting(true);
     setParseError(null);
+    // The Windows shell updater waits for a running import; it reads this marker from the DOM.
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.pedigreeImporting = '1';
+    }
     try {
       let optimizedPhotos: AnimalPhoto[] = [];
       if (importAndOptimizePhotos && preview.stagedPhotos.length > 0) {
@@ -815,6 +819,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         describeExternalImportFailure('commit', stagedArchives[0]?.fileName ?? '', err)
       );
     } finally {
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.pedigreeImporting;
+      }
       setPhotoProgress(null);
       setIsImporting(false);
     }

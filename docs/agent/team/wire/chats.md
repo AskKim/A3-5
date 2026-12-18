@@ -29,12 +29,83 @@ marker, newest first.
 - Do not repeat: Kim to recheck Home in a desktop browser and in the installed Windows build (Back/Forward after reload, reload on Home, and #main-content links); real Windows/WebView2 behaviour remains unproved here.
 - Chat: freebuff-home-content-order-1
 
+### 2026-12-18 15:16 CST — chats (chat: freebuff/c63608c381c7956dc5be9118)
+
+- Did: Built WIN-SHELL-UPDATER-1: tauri-plugin-updater with embedded minisign public key, HTTPS endpoint and requireSignedVersion; bridge_update_check/busy/apply with unsigned/tampered refusal, post-download busy re-check and native dialog/print guards; main-window update script desktop-wrapper/src-tauri/src/desktop_update.js embedded in the init script (no new chunk or precache entry) with launch check, keeper-visible waiting line, and install gated on Web Lock pedigree_db_write_v1, open dialog, running import and shell print/native-dialog busy; AdminBuildStamp waiting text; UPDATER_RELEASE.md signing and real-Windows checklist; state page, tests, plan row and wire entry.
+- Ref: Linux checks pass: tsc, windowsShellUpdater 20, adminBuildStamp 16, rustc update_gate 4, verify:versions/windows-installer/layers/plans/structure/readmes/extraction/inventory, build, verify:chunks, verify:bundle-budget (keeper and dev preview ceilings held). Real-Windows proof still open.
+- Do not repeat: Kim or a Windows chat must run the nine-step real-Windows checklist in desktop-wrapper/UPDATER_RELEASE.md (older installed build -> signed newer release -> install/restart on new version); move desktop-wrapper/updater-signing.key into the TAURI_SIGNING_PRIVATE_KEY secret and delete the working copy.
+- Chat: freebuff/c63608c381c7956dc5be9118
+### 2026-12-18 15:04 CST — chats (chat: freebuff-timings-fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main b6da6ced7: 11 breaks (missing REVIEW_DECISIONS.md, watcher/cursor/claim/merge-train/security-audit/day/reset/recap/section 7 mismatches); wrote docs/agent/findings/TIMINGS_RULE_FRESH_EYES_2026-12-18.md and both README rows.
+- Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
+- Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
+- Chat: freebuff-timings-fresh-eyes
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
+### 2026-12-18 14:54 CST — chats (chat: freebuff/7f3697890ac00093bcf40faa)
+
+- Did: Fixed WINDOWS-PORTABLE-DOUBLE-ZIP-1: reusable-windows-installer.yml uploads the portable folder instead of Compress-Archive, so the GitHub artifact is one zip with the single top-level folder, exe, WebView2 runtime and portable.marker inside; admin-test caller drops portable-zip; guard and focused tests updated; state page docs/agent/state/windows-portable-double-zip-2026-12-18.md.
+- Ref: Land through the Merge Train on fresh origin/main 46672c14d.
+- Do not repeat: Next Windows dispatch confirms the downloaded portable zips are one zip with one top-level folder.
+- Chat: freebuff/7f3697890ac00093bcf40faa
+
+### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
+- Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
+- Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
+- Chat: findings-needs fresh-eyes
+### 2026-12-18 14:34 CST — chats (chat: freebuff-findings-keep-homes)
+
+- Did: Added 16 post-tag plan rows and listed 17 owner/decision items in docs/agent/state/findings-keep-homes-2026-12-18.md.
+- Ref: The 28 KEEP findings files now have a plan row or a listed owner question; no findings, batch page, code or register changed.
+- Do not repeat: Kim or Bea to decide the 17 owner/decision items left under Left for Kim or Bea.
+- Chat: freebuff-findings-keep-homes
+
+### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
+- Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
+- Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 14:22 CST — chats (chat: freebuff/1ed92e24c1c39ef1b9d90bc5)
+
+- Did: Changed installed app display names from The Free Pedigree Project to Free Pedigree Project per Kim via Bea: Windows keeper/admin-test Tauri productName, Android default appName, PWA manifest name/short_name, iOS home-screen meta title and lib.rs product-name fallback; boot locks relocked for index.html; in-app top bar, page titles, OAuth text, docs and repo name unchanged; state page docs/agent/state/installed-app-names-free-pedigree-project-2026-12-18.md added.
+- Ref: Commit on freebuff/1ed92e24c1c39ef1b9d90bc5; no artifact names renamed; NSIS/MSI output names follow productName; portable folder/zip and GitHub artifact names unchanged.
+- Do not repeat: No Windows or Android build run here; a dispatch confirms installer file names and launcher label.
+- Chat: freebuff/1ed92e24c1c39ef1b9d90bc5
+
+### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
+
+- Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit f84d5bdc1
+- Do not repeat: Land via fresh queue branch; open rows I and M-Y stay.
+- Chat: chat 807b019b
+
+### 2026-12-18 12:50 CST — chats (chat: chat 807b019b)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-J on main: stale-shell one-reload marker uses one monotonic clock anchored to wall time (freshReloadNowMs), future stamps expire; red-first staleShell.test.ts failed for forward and backward jumps, then 6 focused files / 64 tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
+- Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
+- Chat: chat 807b019b
 ### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
 
 - Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.
 - Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
 - Do not repeat: Nothing.
 - Chat: ci-deploy-dedup
+### 2026-12-18 14:04 CST — chats (chat: freebuff/0e9096aaab0aa6ecdecf50c5)
+
+- Did: Fixed the five open Windows installer code defects from the audit (friendly records folder label, print-close rejection fallback, backup self-zip skip, request_restart returning state, chooser inline rename) plus honest shell build stamp and service-worker index check; red-first 8 failed then 73 focused tests, builtServiceWorker 4, tsc and build pass; code commit 58d7053e2.
+- Ref: Land through the Merge Train on fresh origin/main 2754c082f; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Do not repeat: Windows run row and dormant bridge_storage_op check still open; rustc not installed here so Rust tests unrun.
+- Chat: freebuff/0e9096aaab0aa6ecdecf50c5
+
 ### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
@@ -79,6 +150,13 @@ marker, newest first.
 - Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
 - Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
 - Chat: network-gain-loss-1-i
+### 2026-12-18 14:03 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement second pass, batch 3 (last 13 CHECK files) on fresh origin/main 5fac10d06: verdicts KEEP 10, CARRIED 1, RETIRE 2. KEEP: OFFLINE_INVENTORY_2026-12-16, ONE_THING_TWO_NAMES_2026-12-16, SCREEN_READER_FLOW_2026-12-16, SLOW_SAVE_LOADED_STORE_2026-12-16, STANDING_CHECK_COSTS_2026-12-16, TWO_TABS, EVERY_SCREEN_390_1280_2026-12-17, ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17, ZOOM_REFLOW_200_400_2026-12-17. CARRIED: CALENDAR_BRED_DUE_2026-12-17. RETIRE: AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17, DATABASE_MIGRATION_KILL_2026-12-17.
+- Ref: State page docs/agent/state/findings-second-pass-3-2026-12-18.md carries the verdict table, carriers with line refs and one-line row wording for each KEEP item; README rows added; no findings file edited, no source change, no deletion; four checks run before landing through a queue branch and the Merge Train.
+- Do not repeat: Nothing waits on the batch; Kim or the owner picks which KEEP items get a plan row or owner-register row; batch 2 landed while this job ran and was not touched.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.

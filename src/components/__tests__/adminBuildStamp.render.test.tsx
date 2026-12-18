@@ -155,6 +155,25 @@ describe('AdminBuildStamp', () => {
     expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
   });
 
+  it('is honest in the Windows shell and offers no in-app update (WIN-SHELL-UPDATE-1)', async () => {
+    adminEnabled.mockReturnValue(true);
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async () => undefined,
+    };
+    try {
+      render(<AdminBuildStamp />);
+      const stamp = await screen.findByRole('status', { name: 'Build version' });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: /check for update/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /reload/i })).toBeNull();
+      expect(stamp.textContent).toMatch(/new installer/i);
+    } finally {
+      delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    }
+  });
+
   it('refuses to claim current when build.json has no entry', async () => {
     adminEnabled.mockReturnValue(true);
     stubBuildJson({ builtAt: '2026-11-30T15:51:21.348Z' });

@@ -18,6 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 13:48 CST — bo
+
+- Did: Landed the shared timings page TIMINGS-PAGE-1: copied TIMINGS.md from AskKim/staging 21098b15e to docs/agent/rules/TIMINGS.md with the SPDX header and README rows, added the shared-timings line and every-poll wording to MEMORY_JOGGER.md, rewrote CHANNEL.md to every poll and marked the wake-by-mail recipe intended and untested, and added verify:timings with focused tests, the state page and docs rows.
+- Ref: Landed via the Merge Train on fresh origin/main; verify:timings compares every section 5 cron and the land-queue queue-* push trigger and */5 cron against .github/workflows/ and fails when a named source path is gone; wired into package.json, gates.json, ci.yml and scripts/README.md; master prompt, gates, ceilings and scorecard untouched.
+- Do not repeat: No need to redo the timings page; keep section 5 crons in step with .github/workflows/ or verify:timings fails; the wake-by-mail recipe stays intended and untested until a cursor and watcher exist.
+### 2026-12-18 15:19 CST — bo
+
+- Did: Fixed the red main release-readiness test on fresh origin/main f9883a435: CI run 50388023329 on 1868ab75f (and run 50385143250 on b6da6ced7) failed verify:test-baseline on releaseReadiness.test.ts IMP-062 because b51016212 moved the Android install and PWA build steps from build-android-apk.yml into reusable-platform-setup.yml; the test now checks the same NODE_ENV=production scope on the shared workflow steps, with the status.json no-cache assertion unchanged.
+- Ref: Test-only fix in src/domain/__tests__/releaseReadiness.test.ts on branch fix/red-main-release-readiness; focused releaseReadiness.test.ts 8/8, tsc exit 0, verify:gates PASS; known-red-tests.json unchanged at [].
+- Do not repeat: No source behavior change; do not add rows to known-red-tests.json; prompts, master prompt, scorecard and deploy files untouched.
+
 ### 2026-12-18 11:25 CST — Bo
 
 - Did: Fixed the Merge Train keeper chunk budget failure on fresh main f250d58f8: the keeper build (base /) is 107 chunks; with the train's DEV_PAGES_REPO set, verify:audit-budget --build restored a dev-preview release dist (114 chunks, auditBuild: false) and verify:bundle-budget --reuse-keeper-dist reused it as the keeper tree, so keeper was checked against 112 with the preview's 114. verify-audit-budget now builds its release half as keeper (PEDIGREE_HIDDEN_AUDIT and DEV_PAGES_REPO overridden empty), the hidden-omission manifest records devPreview, and isReusableKeeperManifest requires auditBuild: false and devPreview: false; chunk-budget.json ceilings stay 112 keeper / 115 dev preview.

@@ -29,6 +29,7 @@
 
 import {
   FRESH_RELOAD_STORAGE_KEY,
+  freshReloadNowMs,
   isFreshReloadMarkerRecent,
   withFreshReloadMarker,
   withoutFreshReloadMarker,
@@ -127,7 +128,7 @@ export function resetStaleShellForTests(): void {
  * The marker is written just before the reload and survives it, so a copy that lands on a fresh
  * shell never reloads twice; a copy that fails again shows the calm notice instead of a loop.
  */
-export function freshReloadPending(nowMs: number = Date.now()): boolean {
+export function freshReloadPending(nowMs: number = freshReloadNowMs()): boolean {
   try {
     const storage = globalThis.sessionStorage;
     return isFreshReloadMarkerRecent(storage?.getItem(FRESH_RELOAD_STORAGE_KEY) ?? null, nowMs);
@@ -138,7 +139,7 @@ export function freshReloadPending(nowMs: number = Date.now()): boolean {
 }
 
 /** Records the one recovery reload this page is allowed, before the reload happens. */
-export function markFreshReloadPending(nowMs: number = Date.now()): void {
+export function markFreshReloadPending(nowMs: number = freshReloadNowMs()): void {
   try {
     globalThis.sessionStorage?.setItem(FRESH_RELOAD_STORAGE_KEY, String(nowMs));
   } catch {
@@ -156,7 +157,7 @@ export function clearFreshReloadPending(): void {
 }
 
 /** The address a recovery reload goes to: the current page plus the fresh marker. */
-export function freshShellReloadUrl(href: string, nowMs: number = Date.now()): string {
+export function freshShellReloadUrl(href: string, nowMs: number = freshReloadNowMs()): string {
   return withFreshReloadMarker(href, nowMs);
 }
 

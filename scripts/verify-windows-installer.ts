@@ -13,12 +13,14 @@
  * The two Windows callers (`build-windows-installer.yml` and `build-windows-admin-test.yml`) must
  * both call `reusable-windows-installer.yml`, which is the only file allowed to hold the WebView2
  * pin block, the portable marker and the Tauri build steps. The reusable workflow must:
+ *   - upload the portable folder itself (no `Compress-Archive`) so the artifact download is one zip;
  *   - contain no `/releases/latest/` URL and no `http://` URL;
  *   - pin the official Microsoft WebView2 Fixed Version Runtime 159.0.4402.55 URL and SHA-256;
  *   - verify the SHA-256 before `expand.exe` runs, and remove the cab on mismatch;
  *   - check `msedgewebview2.exe` `ProductVersion` against the pinned version;
  *   - check the Microsoft Authenticode signature with `Get-AuthenticodeSignature`;
- *   - keep one `portable.marker` and one WebView2 pin block.
+ *   - keep one `portable.marker` and one WebView2 pin block;
+ *   - upload the assembled portable folder, not an inner zip, so the GitHub artifact download is one zip.
  * The admin-test caller may differ only by its admin-test config, `dev-pages-repo: AskKim/A3-5`,
  * portable names, artifact names and its own label. The keeper caller must never name
  * `DEV_PAGES_REPO`. Both Windows and Android must call `reusable-platform-setup.yml`, and every
@@ -194,6 +196,19 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
     if (count(windows, 'Set-Content -Path "portable/$env:PORTABLE_DIR/portable.marker"') !== 1) {
       problems.push(`${WINDOWS_REUSABLE} must have exactly one portable.marker write`);
     }
+    if (windows.includes('Compress-Archive')) {
+      problems.push(
+        `${WINDOWS_REUSABLE} must not wrap the portable folder in a second zip with Compress-Archive; GitHub zips the artifact once on download`
+      );
+    }
+    if (!windows.includes('path: portable/${{ inputs.portable-dir }}')) {
+      problems.push(
+        `${WINDOWS_REUSABLE} must upload the assembled portable folder (path: portable/\${{ inputs.portable-dir }}) so the artifact download is one zip`
+      );
+    }
+    if (/^\s+portable-zip:/m.test(windows)) {
+      problems.push(`${WINDOWS_REUSABLE} must not keep the portable-zip input; the portable folder upload needs no inner zip`);
+    }
     if (count(windows, 'WEBVIEW2_RUNTIME_URL:') !== 1) {
       problems.push(`${WINDOWS_REUSABLE} must have exactly one WebView2 pin block`);
     }
@@ -225,8 +240,8 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
     if (!/^\s+portable-dir:\s*pedigree-desktop-admin-test\s*$/m.test(adminCode)) {
       problems.push(`${ADMIN_CALLER} must keep portable-dir: pedigree-desktop-admin-test`);
     }
-    if (!/^\s+portable-zip:\s*pedigree-desktop-windows-admin-test\.zip\s*$/m.test(adminCode)) {
-      problems.push(`${ADMIN_CALLER} must keep portable-zip: pedigree-desktop-windows-admin-test.zip`);
+    if (/^\s+portable-zip:/m.test(adminCode)) {
+      problems.push(`${ADMIN_CALLER} must not pass portable-zip; the shared workflow uploads the portable folder`);
     }
     for (const artifact of ADMIN_ARTIFACTS) {
       if (!new RegExp(`^\\s+[a-z-]+:\\s*${artifact}\\s*$`, 'm').test(adminCode)) {
@@ -289,7 +304,7 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
   return {
     problems,
     summary:
-      '[verify:windows-installer] PASS — both Windows callers use one shared workflow, the WebView2 159.0.4402.55 pin verifies SHA-256 before extraction and checks runtime version and Microsoft signature, and Android and Windows share the platform setup.',
+      '[verify:windows-installer] PASS — both Windows callers use one shared workflow, the WebView2 159.0.4402.55 pin verifies SHA-256 before extraction and checks runtime version and Microsoft signature, the portable folder uploads as a folder so the artifact download is one zip, and Android and Windows share the platform setup.',
   };
 }
 
