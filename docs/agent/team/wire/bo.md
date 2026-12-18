@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 02:24 CST — bo
+
+- Did: M3 H3 done: added src/hooks/__tests__/startupHydrationArms.test.ts (21 tests) for newer-schema, absent-snapshot and throwing-port hydration plus the remaining reachable dark arms; coverage 92.99/81.76/88.46/96.5 to 99.06/96.22/96.15/99.5, remaining arms recorded in COVERAGE.md; branch freebuff/ed3411b087e9e735a0d625c9 pushed, not landed because main is CI-red.
+- Ref: workorder-coverage-repo-sweep-3 row M3 H3 (chat ed3411b087e9e735a0d625c9, claim ced3411)
+- Do not repeat: Nothing from Kim; land the branch when main is green. Do not re-cover lines 337, 464, 513, 549/556-558 or 574.
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
