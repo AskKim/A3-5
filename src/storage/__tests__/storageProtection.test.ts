@@ -271,6 +271,42 @@ describe('probeNetworkConnectivity', () => {
     expect(getRecordedClockSkewMs()).not.toBeNull();
   });
 
+  it('asks the app base for version.json from a deep route (NETWORK-GAIN-LOSS-1-R)', async () => {
+    const originalPath = window.location.pathname;
+    vi.stubEnv('BASE_URL', '/A3-5/');
+    window.history.replaceState({}, '', '/A3-5/herd/');
+    try {
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const resolved = new URL(String(input), window.location.href);
+        if (resolved.pathname === '/A3-5/version.json') {
+          return okResponse(
+            { appVersion: '0.1.0-alpha.3' },
+            { 'content-type': 'application/json' }
+          );
+        }
+        return {
+          ok: false,
+          status: 404,
+          headers: { get: () => 'text/html' },
+          json: async () => {
+            throw new SyntaxError('Unexpected token <');
+          },
+        };
+      });
+      const snap = await probeNetworkConnectivity({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+
+      const [url] = fetchImpl.mock.calls[0] as unknown as [string];
+      expect(url.startsWith('/A3-5/version.json?')).toBe(true);
+      expect(snap.probeStatus).toBe('reachable');
+      expect(snap.reason).toBe('online');
+    } finally {
+      window.history.replaceState({}, '', originalPath);
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('treats a non-JSON content type as a captive portal', async () => {
     const fetchImpl = vi.fn(async () => okResponse({}, { 'content-type': 'text/html' }));
     const snap = await probeNetworkConnectivity({ fetchImpl: fetchImpl as unknown as typeof fetch });

@@ -24,6 +24,16 @@ code, copy, gate, script, test or workflow file changed.
 | 3 | 11, 18 | Line 11 names `docs/plans/workorder-coverage-weak-spots.yaml` as the plan the chat wrote and claimed; line 18 names plan `workorder-coverage-weak-spots`. Neither line says the plan file was removed. | The path does not exist on main. It was added in `75bc2086e` (39 lines, 14 rows) and deleted in `30f43a7bc` when the work order completed. | `ls docs/plans/workorder-coverage-weak-spots.yaml` -> "No such file or directory". `git log --all --oneline -- docs/plans/workorder-coverage-weak-spots.yaml` -> `30f43a7bc` and `75bc2086e`. `git show --name-status 30f43a7bc -- docs/plans/workorder-coverage-weak-spots.yaml` shows `D`. |
 | 4 | 23 | The "**Files touched**" list names the rows 8-14 test files and generated files, plus "work order + claim + this page". | The chat also added or extended nine rows 1-7 test files in `75bc2086e` and changed `docs/README.md` and `docs/agent/team/wire/INDEX.md`; line 23 names none of them. | `git show --name-only 75bc2086e` lists `src/app/__tests__/animalCsvConfigArms.test.ts`, `pedigreeAppWiringRefusals.test.ts`, `pedigreePdfActions.test.ts`, `src/app/ports/__tests__/incomingFilePort.test.ts`, `src/utils/__tests__/lazyRoute.test.ts`, `lazyRouteBoundary.render.test.tsx`, `lazyRouteStaleShell.test.tsx`, `staleShell.test.ts`, `webFileActionsBranches.test.ts`, `docs/README.md` and `docs/agent/team/wire/INDEX.md`. `git show --name-only 30f43a7bc` also lists `docs/README.md` and `docs/agent/team/wire/INDEX.md`. |
 
+### Fix status (2026-12-18)
+
+All 4 breaks are fixed on the source page in this fix round. Line 21 now says rows 8-14 have
+landed (`30f43a7bc` in merge `4ffb13d97`) and no landing is in flight. Line 24 now says the commit
+and landing already happened and there is no next step to confirm, commit or land. Lines 11 and 18
+now name `docs/plans/workorder-coverage-weak-spots.yaml` as added in `75bc2086e` and removed in
+`30f43a7bc` when the work order completed. Line 23 now lists the nine rows 1-7 test files from
+`75bc2086e`, `docs/README.md` and `docs/agent/team/wire/INDEX.md`. Nothing else on the source page
+changed. Left open: none.
+
 ### What matched
 
 - **Shape and history:** SPDX header, title, both PART headings, 24 lines (19 non-blank, 2,720
@@ -95,5 +105,5 @@ was read after the checks, not trusted as proof.
 | Wire record | `docs/agent/team/wire/chats.md:878-897` confirms chat `freebuff/613e74ac2db9de55a52f519f`, claim `c613e74`, and both after readings |
 | README rows | `docs/README.md:224` and `docs/agent/README.md:260` exist before adding this findings page row |
 
-**Left open.** The source page was not edited. The four breaks remain on the state page for a
-follow-up edit.
+**Fix status.** In the 2026-12-18 fix round the source page was edited to close all four breaks:
+lines 21, 24, 11, 18 and 23 now say what is true now. No source-page break remains open.

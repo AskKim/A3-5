@@ -22,6 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
+
+- Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
+- Ref: Queue run 50355305404 (branch status success; run red later in the drain pass), CI 50356807353 success, Deploy 50357477144 success; enqueue-to-merged 8m18s; longest phases drain 7m32s, unit suite 5m36s, deploy domain tests 3m13s; state page docs/agent/state/merge-train-timing-2026-12-18.md.
+- Do not repeat: No gate, budget or threshold changed and no source change; first queue branch failed chunk budget and was retried on fresh main.
+- Chat: freebuff-merge-train-timing
+### 2026-12-18 12:27 CST — chats (chat: landing-timing c28480b9)
+
+- Did: Did landing timing job: landed one test-only case in src/utils/__tests__/virtualWindow.test.ts (c288e51b2, queue c6b303737, merge d1e5ba9bf, main 010a83582): enqueue 18:10:49.934 to LANDED 18:15:05.48 = 4 min 15 s; CI run 50358321464 unit suite 207 s, install 3 s, typecheck 4 s, build 1 s, build-size 32 s; deploy run 50358992868 domain tests 225 s, deploy 10 s; also hit and documented the DEV_PAGES_REPO keeper-dist bug fixed by 2a9aa60dc.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; no gate, ceiling, budget, threshold, workflow or live repo changed.
+- Do not repeat: Do not repeat: Other chats' branches untouched; failed branches failed-1797612132455-c288e51 and failed-1797615146642-e419995 kept.
+- Chat: landing-timing c28480b9
+
+### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
+
+- Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-speciesmigration-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog speciesMigration
 ### 2026-12-18 12:14 CST — chats (chat: freebuff/121e7f227a73b8a98105f5f8)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-H on fresh origin/main 05f329df7: attachControllerChangeReloadGuard in src/storage/pwaUpdateManager.ts captured bootedWithController once, so a page that booted with no controller ignored a later waiting-worker takeover and applyPwaUpdateNow stayed applying until the 10 s timeout. The guard now tracks whether the page has a controller: the first claim still does not reload, a later takeover reloads once, and pages that booted with a controller keep their once-only reload. Red-first check controllerChangeReloadGuard.test.ts 'reloads once when a waiting worker takes over after a first claim (NETWORK-GAIN-LOSS-1-H)' failed with reload called 0 times before fix 92edddd1e; focused 5 files / 55 tests pass, tsc 0. Added state page docs/agent/state/network-gain-loss-1-h-2026-12-18.md and README rows.
@@ -74,6 +93,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md; source page not edited; 14 rows, test files, generated docs, coverage-floor claim and overall readings match; wire follow-up lands through the Merge Train.
 - Do not repeat: Do not re-run this fresh-eyes read on 028d87e66; source page not edited and the 4 breaks remain open for a follow-up edit; no code, source page, prompt, scorecard, deploy file, budget, gate or ceiling changed.
 - Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 10:41 CST — chats (chat: freebuff/backlog-backupStatus)
+
+- Did: Swept the coverage backlog file src/domain/backupStatus.ts by extending src/domain/__tests__/backupStatus.test.ts from 10 to 17 tests (tests only, no source change, module never mocked): statements 85.15 (195/229) to 100.00 (229/229), branches 73.55 (203/276) to 100.00 (276/276), functions 81.25 (39/48) to 100.00 (48/48), lines 90.00 (171/190) to 100.00 (190/190); no dark arms remain.
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-backupstatus-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupStatus.ts; branch freebuff/backlog-backupStatus lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim, COVERAGE row or other row touched.
+- Chat: freebuff/backlog-backupStatus
 
 ### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
 
