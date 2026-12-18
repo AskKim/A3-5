@@ -18,6 +18,7 @@ A green run on your own machine can still fail in the train: the train measures 
 It reads `scripts/merge-integrity.json` and names what vanished, including a file kept in an older version.
 Never land with `git merge -s ours` or a whole-tree checkout: that shape is how files disappeared.
 Both readings of the train's checks are kept below, and the newer one says which it is and why.
+Batch small edits into one landing per finished slice, run `plans:sync`, `gen-preflight`, and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
 The dated record and the repair steps for each drop are in the parts below.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -124,6 +125,13 @@ The pieces:
   coverage/build/Playwright run happens once, on the commit that lands on `main`, instead of
   duplicating on a branch that lives for seconds. `land-queue.yml` triggers on those branches
   separately and is unaffected.
+
+##### Fast-landing habits
+
+- **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
+- **Pre-flight before queuing:** run `npm run plans:sync`, `node prompts/preflight/uni/scripts/gen-preflight.mjs`, and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
+- **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
+- **Per-drain build batching:** the train runs fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers `verify:audit-budget -- --build` and `verify:bundle-budget` to once per drain pass (falling back one-by-one if the combined build fails), and skips both on strictly non-bundled docs diffs (never `src/` or `prompts/`).
 
 ##### What was retired, and why
 

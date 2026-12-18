@@ -32,7 +32,7 @@ on:
     branches:
       - "queue-*"
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 # ==============================================================================
@@ -110,8 +110,16 @@ jobs:
           node-version-file: .nvmrc
           cache: 'npm'
 
-      - name: Install dependencies
+      - name: Cache node_modules
         if: ${{ steps.gate.outputs.should_run == 'true' }}
+        id: cache-node-modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Install dependencies
+        if: ${{ steps.gate.outputs.should_run == 'true' && steps.cache-node-modules.outputs.cache-hit != 'true' }}
         run: npm ci --no-audit --no-fund
 
       - name: Configure git author for merge commits
