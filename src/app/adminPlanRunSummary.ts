@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 19,
+  totalPlans: 20,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 1,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 18,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 7,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 12,
+  notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 2,
   /** Claim files that did not parse, as `file: reason`. */
@@ -150,6 +150,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-merge-train-speedup-2",
+    title: "Cut multi-agent Merge Train drains down to ~3-5 minutes and eliminate non-code quarantine loops by batching renders and fast gates once per pass, b…",
+    targetRelease: "v0.1.0-alpha.3",
+    blockedByMilestone: false,
+    openSteps: 8,
     claimedBy: null,
     claimState: "free",
   },
