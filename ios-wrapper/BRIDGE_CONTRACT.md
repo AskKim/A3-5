@@ -30,14 +30,16 @@ Inject the app SQLite database inside the persistent app sandbox container (neve
   "replyGlobal": "__platformBridgeStorageReceive",
   "payload": {
     "action": "read | write | delete | list | vaultSnapshot",
-    "key": "namespace:entry-key",
+    "key": "kv__namespace__entry-key",
     "data": "{\"encoding\":\"utf8\",\"payload\":\"...\"}",
     "options": {
-      "prefix": "namespace:"
+      "prefix": "kv__namespace__"
     }
   }
 }
 ```
+
+Scoped keys use `kv__<namespace>__<key>`: each part keeps ASCII letters and digits and writes every other UTF-16 code unit as `_<lowercase hex>_` (`:` is `_3a_`, `.` is `_2e_`, `_` is `_5f_`).
 
 ### Supported `action` Values
 - `read`: Look up `payload.key` in SQLite `kv_store`; return `data: String | null`.

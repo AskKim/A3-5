@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
+
+- Did: Did: Fixed SCANNER-PRETAG-1 row 3 (TAURI-STORAGE-KEY-COLON-1): NativeBridgeStorageAdapter scoped keys now use kv__<namespace>__<key>, with each part keeping ASCII letters and digits and writing every other UTF-16 code unit as _<lowercase hex>_ (colon _3a_, dot _2e_, underscore _5f_), so keys pass Rust safe_storage_key and list prefixes decode back; added red-first nativeBridgeStorageKeys.test.ts (3 tests failed on the old colon key with Invalid storage key, then passed) for write, read, delete, list/prefix, non-ASCII and representative store keys under a mirrored validator; shell_naming.rs doc comment and test accept encoded scoped keys; desktop, apple and ios BRIDGE_CONTRACT docs updated; adapter internals trimmed so dev preview precache (base /A3-5/, dev preview) holds 134 entries / 4,948 KiB against the current 4,955 KiB ceiling (7,870 B spare) and boot 25 chunks / 1,215 KiB within 1,213 KiB + 4 KiB, keeper (base /, keeper) precache 127 entries / 4,582 KiB and boot 25 chunks / 1,212 KiB; verify:chunks, verify:bundle-budget, verify:gates, audit:docs and git diff --check PASS. No shipped on-disk key changes: Windows refused scoped keys before, browser storage is unchanged, and the Apple/iOS storage hosts are blueprints.
+- Ref: Ref: WO SCANNER-PRETAG-1 row 3; KNOWLEDGE_BASE.md refreshed; no gate, ceiling, budget or master prompt changed by this work; rustc is absent in this VM so the Rust shell_naming test was not run here.
+- Do not repeat: Do not repeat: Do not touch scanner rows 1, 2, 4 or 5 or WebView2; raw colon keys stay refused; plain keys and vaultSnapshot are unchanged; no shipped user data is migrated or renamed.
+- Chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a)
+
 ### 2026-12-18 00:25 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
 
 - Did: Fixed INSTALLER-REPO-SLUG-1 (row 4 of SCANNER-PRETAG-1): installer builds now resolve the active repo from Vite BASE_URL via resolveInstallerRepo() — dev preview /A3-5/ (or any /<repo>/) queries AskKim/<repo>, live /Pedigree/ queries AskKim/Pedigree, root falls back to dev; API calls, page header and GitHub links follow it; added red-first dev/live tests and updated state page, README and knowledge base. Landed commit 51603f424, merge 6258e1be5, main tip 2330d7e14.

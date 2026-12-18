@@ -24,33 +24,41 @@ interface SerializedBridgeValue {
   payload: string;
 }
 
+const BRIDGE_UNAVAILABLE = 'Native storage bridge is unavailable';
+
 function encodeBridgeValue(value: Uint8Array | string): string {
-  const envelope: SerializedBridgeValue =
+  return JSON.stringify(
     typeof value === 'string'
       ? { encoding: 'utf8', payload: value }
-      : { encoding: 'base64', payload: bytesToBase64Pure(value) };
-  return JSON.stringify(envelope);
+      : { encoding: 'base64', payload: bytesToBase64Pure(value) }
+  );
 }
 
 function decodeBridgeValue(raw: unknown): Uint8Array | string | null {
   if (raw === null || raw === undefined) return null;
   if (raw instanceof Uint8Array) return new Uint8Array(raw);
-  if (typeof raw === 'string') {
-    try {
-      const parsed = JSON.parse(raw) as Partial<SerializedBridgeValue>;
-      if (parsed && parsed.encoding === 'utf8' && typeof parsed.payload === 'string') {
-        return parsed.payload;
-      }
-      if (parsed && parsed.encoding === 'base64' && typeof parsed.payload === 'string') {
-        return base64ToBytesPure(parsed.payload);
-      }
-    } catch {
-      // Absence is the answer: non-JSON bridge payload returns raw string.
-      return raw;
+  if (typeof raw !== 'string') return String(raw);
+  try {
+    const parsed = JSON.parse(raw) as Partial<SerializedBridgeValue>;
+    if (parsed && typeof parsed.payload === 'string') {
+      if (parsed.encoding === 'utf8') return parsed.payload;
+      if (parsed.encoding === 'base64') return base64ToBytesPure(parsed.payload);
     }
-    return raw;
+  } catch {
+    // Non-JSON bridge payloads fall through and return the raw string.
   }
-  return String(raw);
+  return raw;
+}
+
+/** Scoped-key encoding: ASCII letters and digits stay; every other UTF-16 code unit becomes `_<hex>_`. */
+function encodeKeyPart(part: string): string {
+  return part.replace(/[^A-Za-z0-9]/g, (ch) => `_${ch.charCodeAt(0).toString(16)}_`);
+}
+
+function decodeKeyPart(part: string): string {
+  return part.replace(/_([0-9a-f]+)_/g, (_, hex: string) =>
+    String.fromCharCode(parseInt(hex, 16))
+  );
 }
 
 export class NativeBridgeStorageAdapter implements IStorageAdapter {
@@ -66,59 +74,60 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
     supportsStreaming: false,
   };
 
-  private readonly bridge: IPlatformBridge;
-  private readonly namespace: string;
+  private readonly host: IPlatformBridge;
+  private readonly scope: string;
 
   constructor(bridge: IPlatformBridge, namespace = 'app_storage') {
-    this.bridge = bridge;
-    this.namespace = namespace;
+    this.host = bridge;
+    this.scope = `kv__${encodeKeyPart(namespace)}__`;
     this.name = `native-bridge(${bridge.shellType})`;
   }
 
-  private scopedKey(key: string): string {
-    return `${this.namespace}:${key}`;
+  private toKey(key: string): string {
+    return `${this.scope}${encodeKeyPart(key)}`;
   }
 
-  private unscopeKey(fullKey: string): string {
-    const prefix = `${this.namespace}:`;
-    return fullKey.indexOf(prefix) === 0 ? fullKey.slice(prefix.length) : fullKey;
+  private fromKey(fullKey: string): string {
+    return fullKey.startsWith(this.scope)
+      ? decodeKeyPart(fullKey.slice(this.scope.length))
+      : fullKey;
   }
 
   public async isSupported(): Promise<boolean> {
-    if (typeof this.bridge.invokeStorageBridge !== 'function') {
+    if (typeof this.host.invokeStorageBridge !== 'function') {
       return false;
     }
-    const caps = await this.bridge.detectCapabilities();
+    const caps = await this.host.detectCapabilities();
     return caps.hasNativeBridge;
   }
 
   public async initialize(): Promise<void> {
-    if (typeof this.bridge.invokeStorageBridge !== 'function') {
-      throw new Error('Native storage bridge is unavailable');
+    if (typeof this.host.invokeStorageBridge !== 'function') {
+      throw new Error(BRIDGE_UNAVAILABLE);
     }
-    const caps = await this.bridge.detectCapabilities();
+    const caps = await this.host.detectCapabilities();
     if (!caps.hasNativeBridge) {
       throw new Error('Native storage bridge is not configured in this environment');
     }
   }
 
   public async getItem(key: string): Promise<Uint8Array | string | null> {
-    if (!this.bridge.invokeStorageBridge) return null;
-    const res = await this.bridge.invokeStorageBridge({
+    if (!this.host.invokeStorageBridge) return null;
+    const res = await this.host.invokeStorageBridge({
       action: 'read',
-      key: this.scopedKey(key),
+      key: this.toKey(key),
     });
     if (!res.ok) return null;
     return decodeBridgeValue(res.data);
   }
 
   public async setItem(key: string, value: Uint8Array | string): Promise<void> {
-    if (!this.bridge.invokeStorageBridge) {
-      throw new Error('Native storage bridge is unavailable');
+    if (!this.host.invokeStorageBridge) {
+      throw new Error(BRIDGE_UNAVAILABLE);
     }
-    const res = await this.bridge.invokeStorageBridge({
+    const res = await this.host.invokeStorageBridge({
       action: 'write',
-      key: this.scopedKey(key),
+      key: this.toKey(key),
       data: encodeBridgeValue(value),
     });
     if (!res.ok) {
@@ -127,10 +136,10 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
   }
 
   public async removeItem(key: string): Promise<void> {
-    if (!this.bridge.invokeStorageBridge) return;
-    const res = await this.bridge.invokeStorageBridge({
+    if (!this.host.invokeStorageBridge) return;
+    const res = await this.host.invokeStorageBridge({
       action: 'delete',
-      key: this.scopedKey(key),
+      key: this.toKey(key),
     });
     if (!res.ok) {
       throw new Error(res.error || 'Native storage bridge delete failed');
@@ -138,31 +147,28 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
   }
 
   public async clear(): Promise<void> {
-    const allKeys = await this.keys();
-    for (const key of allKeys) {
+    for (const key of await this.keys()) {
       await this.removeItem(key);
     }
   }
 
   public async keys(filter?: StorageFilterOptions): Promise<string[]> {
-    if (!this.bridge.invokeStorageBridge) return [];
-    const res = await this.bridge.invokeStorageBridge({
+    if (!this.host.invokeStorageBridge) return [];
+    const res = await this.host.invokeStorageBridge({
       action: 'list',
-      options: { prefix: `${this.namespace}:${filter?.prefix || ''}` },
+      options: { prefix: `${this.scope}${encodeKeyPart(filter?.prefix || '')}` },
     });
     if (!res.ok || !Array.isArray(res.data)) {
       return [];
     }
-    let out = res.data.map((item) => this.unscopeKey(String(item)));
-    if (filter?.prefix) {
-      const prefix = filter.prefix;
-      out = out.filter((k) => k.indexOf(prefix) === 0);
-    }
+    let out = res.data.map((item) => this.fromKey(String(item)));
+    const prefix = filter?.prefix;
+    if (prefix) out = out.filter((k) => k.startsWith(prefix));
     out.sort();
     if (filter?.reverse) out.reverse();
-    const offset = filter?.offset && filter.offset > 0 ? filter.offset : 0;
-    const limit = filter?.limit && filter.limit > 0 ? filter.limit : undefined;
-    return limit !== undefined ? out.slice(offset, offset + limit) : out.slice(offset);
+    const offset = Math.max(0, filter?.offset || 0);
+    const limit = filter?.limit || 0;
+    return limit > 0 ? out.slice(offset, offset + limit) : out.slice(offset);
   }
 
   public async hasItem(key: string): Promise<boolean> {
@@ -170,15 +176,11 @@ export class NativeBridgeStorageAdapter implements IStorageAdapter {
   }
 
   public async getQuotaInfo(): Promise<StorageQuotaInfo> {
-    const allKeys = await this.keys();
     let bytesUsed = 0;
-    for (const key of allKeys) {
+    for (const key of await this.keys()) {
       const val = await this.getItem(key);
-      if (typeof val === 'string') {
-        bytesUsed += utf8StringToBytes(val).byteLength;
-      } else if (val instanceof Uint8Array) {
-        bytesUsed += val.byteLength;
-      }
+      if (typeof val === 'string') bytesUsed += utf8StringToBytes(val).byteLength;
+      else if (val) bytesUsed += val.byteLength;
     }
     return { bytesUsed };
   }
