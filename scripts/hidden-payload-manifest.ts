@@ -59,6 +59,10 @@ export const PAYLOAD_UPSTREAM: Readonly<Record<string, PayloadUpstream>> = Objec
   'public/ocr/worker.min.js': { package: 'tesseract.js', version: '7.0.0' },
   'public/ocr/tesseract-core-simd-lstm.wasm.js': { package: 'tesseract.js-core', version: '7.0.0' },
   'public/ocr/eng.traineddata.gz': { package: '@tesseract.js-data/eng', version: '4.0.0_best_int' },
+  'public/quick-add/quick-add-photo-pack.json': {
+    package: 'A3-5 quick-add pack',
+    version: '2026-12-18',
+  },
 });
 
 /** The manifest as written to disk. */

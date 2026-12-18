@@ -70,6 +70,8 @@ export interface StorageStressAdapterPort {
   deleteBreedingsBatch?(ids: string[]): Promise<void>;
   deleteAnimalPhoto(id: string): Promise<void>;
   deleteAnimalPhotosBatch?(ids: string[]): Promise<void>;
+  /** One generated care log removed by Admin Quick Add Clear. */
+  deleteCareLog?(id: string): Promise<void>;
   /** Deletes the app's duplicate whole-workspace mirror, which holds the stress photos' text. */
   releaseDuplicateMirror?(): Promise<void>;
 }

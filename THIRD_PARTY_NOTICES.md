@@ -131,6 +131,8 @@ Each component remains under its own licence; nothing here relicenses it.
 - **`public/ocr/tesseract-core-simd-lstm.wasm.js`** — tesseract.js-core 7.0.0 (LSTM SIMD build), Apache-2.0.
 - **`public/ocr/eng.traineddata.gz`** — `@tesseract.js-data/eng` 4.0.0_best_int English model, Apache-2.0.
 
+- **`public/quick-add/quick-add-photo-pack.json`** — A3-5 quick-add pack 2026-12-18, eight resized and compressed JPEG variants derived from `docs/agent/memory-map/photo.jpg` in this repository; AGPL-3.0-or-later, no third-party photos.
+
 These three files ship in the app origin so the paper-scan OCR path never downloads code or data from
 `cdn.jsdelivr.net` (see `src/storage/ocrEngineAssets.ts`). They are assets of packages already listed
 above, copied rather than added as dependencies, so the package-lock generator does not list them.

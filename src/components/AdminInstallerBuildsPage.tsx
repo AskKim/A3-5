@@ -19,7 +19,7 @@
  * stale reasons, links, and a plain sentence when a newer run is in progress.
  */
 
-import { AlertTriangle, ArrowLeft, FileCode2, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, Download, FileCode2, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   INSTALLER_REPO,
@@ -34,6 +34,7 @@ import {
   type InstallerBuildsFailure,
   type InstallerBuildsSuccess,
 } from '../app/installerBuilds';
+import { quickAddPhotoPackUrl } from '../app/ports/adminQuickAdd';
 
 interface AdminInstallerBuildsPageProps {
   onBackToAdmin: () => void;
@@ -238,7 +239,7 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
             The newest successful Android APK and Windows installer builds on{' '}
             <code className="font-mono">main</code> in{' '}
             <span className="font-mono">{INSTALLER_REPO}</span>, with links to GitHub. Read-only:
-            this page sends no token and stores nothing.
+            this page sends no token and changes no record.
           </p>
         </div>
         <button type="button" onClick={onBackToAdmin} className={BUTTON_CLASS}>
@@ -246,6 +247,33 @@ export function AdminInstallerBuildsPage({ onBackToAdmin }: AdminInstallerBuilds
           <span>Back to Admin</span>
         </button>
       </header>
+
+      <section aria-labelledby="quick-add-pack-title" className={`${CARD_CLASS} space-y-2`}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1">
+            <h2
+              id="quick-add-pack-title"
+              className="font-display text-base font-bold text-[var(--workspace-ink)]"
+            >
+              Admin Quick Add photo pack
+            </h2>
+            <p className="max-w-2xl text-xs leading-relaxed text-[var(--workspace-muted)]">
+              A small JSON file with 8 varied rabbit photos for Admin Quick Add. Download it
+              once, load it in the Quick Add panel on the Add Rabbit Record screen, and this
+              browser keeps it cached for offline batches. Without it, Quick Add still works
+              with text only and says so.
+            </p>
+          </div>
+          <a
+            href={quickAddPhotoPackUrl()}
+            download="quick-add-photo-pack.json"
+            className={LINK_CLASS}
+          >
+            <Download className="mr-1.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            Download photo pack (about 257 KB)
+          </a>
+        </div>
+      </section>
 
       {state.phase === 'loading' ? (
         <p role="status" className={`${CARD_CLASS} text-xs text-[var(--workspace-muted)]`}>

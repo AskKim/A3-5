@@ -280,6 +280,8 @@ export function hiddenModuleIdsForBuild(
 export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonly string[]>>> =
   Object.freeze({
     'ocr-parser': ['ocr'],
+    // The Admin Quick Add photo pack is admin-owned; a keeper build drops the whole folder.
+    admin: ['quick-add'],
   });
 
 /**
@@ -299,6 +301,11 @@ export const MODULE_BUILD_PAYLOADS: Readonly<Partial<Record<AppModuleId, readonl
  * siblings' UI with it, and a lazily imported modal is covered too — the redirect keys on the
  * resolved path, which a dynamic `import()` shares with a static one.
  */
+const componentPanel = (name: string): HiddenBuildStubSpec => ({
+  modulePath: `src/components/${name}`,
+  exportName: name,
+});
+
 export const MODULE_BUILD_STUBS: Readonly<
   Partial<Record<AppModuleId, readonly HiddenBuildStubSpec[]>>
 > = Object.freeze({
@@ -365,12 +372,7 @@ export const MODULE_BUILD_STUBS: Readonly<
   // The documentation and species guides are not written yet, so the section is a route-less module
   // that ships hidden: its modal file is stubbed out of the release, and the three doors that open it
   // check the id. The keyboard-shortcut dialog is a separate file on purpose — it stays.
-  documentation: [
-    {
-      modulePath: 'src/components/HelpDocumentationModal',
-      exportName: 'HelpDocumentationModal',
-    },
-  ],
+  documentation: [componentPanel('HelpDocumentationModal')],
   // The sync workspace is one panel for both transports, so it leaves only once peer delta and
   // cloud folder sync are both hidden — hiding one alone must not take the other's UI with it.
   'p2p-sync': [
@@ -395,21 +397,10 @@ export const MODULE_MOUNTED_PANELS: Readonly<
 > = Object.freeze({
   // The header's Admin button is a door on a staying screen (the shell), so it leaves the keeper
   // build and the entry chunk with the `admin` module; the lazy Admin screen is omitted separately.
-  admin: [
-    {
-      modulePath: 'src/components/AdminHeaderButton',
-      exportName: 'AdminHeaderButton',
-    },
-  ],
+  admin: [componentPanel('AdminHeaderButton'), componentPanel('AdminQuickAddButton')],
   genetics: [
-    {
-      modulePath: 'src/components/CoatExplorerSandbox',
-      exportName: 'CoatExplorerSandbox',
-    },
-    {
-      modulePath: 'src/components/PairingComparisonMatrix',
-      exportName: 'PairingComparisonMatrix',
-    },
+    componentPanel('CoatExplorerSandbox'),
+    componentPanel('PairingComparisonMatrix'),
     {
       modulePath: 'src/components/breeding/GeneticsBreakdownSection',
       exportName: 'GeneticsBreakdownSection',

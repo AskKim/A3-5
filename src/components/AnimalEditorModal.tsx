@@ -13,6 +13,8 @@
  */
 
 import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X } from 'lucide-react';
+import { AdminQuickAddButton } from './AdminQuickAddButton';
+import type { QuickAddCareLogDraft } from '../domain/adminQuickAdd';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
@@ -208,6 +210,12 @@ interface AnimalEditorModalProps {
    * Called once, after a save that used a different unit from the species default.
    */
   onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
+  /** Full workspace snapshot for Admin Quick Add Clear; generated rows are selected from it. */
+  quickAddSnapshot?: WorkspaceSnapshot;
+  /** Saves one generated care log through the store's own care-log path. */
+  onSaveQuickAddCareLog?: (draft: QuickAddCareLogDraft) => Promise<boolean | void> | boolean | void;
+  /** Refreshes the screen after Admin Quick Add Clear removes generated rows. */
+  onAfterQuickAddClear?: () => Promise<void> | void;
   onClose: () => void;
 }
 
@@ -234,6 +242,9 @@ export function AnimalEditorModal({
   onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
+  quickAddSnapshot,
+  onSaveQuickAddCareLog,
+  onAfterQuickAddClear,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -1093,14 +1104,28 @@ export function AnimalEditorModal({
               Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
             </p>
           </div>
-          <button
-            type="button"
-            onClick={requestClose}
-            aria-label="Close modal"
-            className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {!isEditing && (
+              <AdminQuickAddButton
+                profile={speciesProfile}
+                animals={speciesAnimals}
+                snapshot={quickAddSnapshot}
+                breeder={defaultBreederName}
+                owner={defaultOwnerName}
+                onSave={onSave}
+                onSaveLog={onSaveQuickAddCareLog}
+                onAfterClear={onAfterQuickAddClear}
+              />
+            )}
+            <button
+              type="button"
+              onClick={requestClose}
+              aria-label="Close modal"
+              className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {pendingOffloadPrompt ? (

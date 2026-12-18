@@ -619,6 +619,16 @@ Write a few sentences:
 
 ---
 
+### Admin Quick Add — one plain row (owner builds with Admin)
+
+| Check | What to do | What to write down |
+| --- | --- | --- |
+| Admin Quick Add adds and clears test rabbits | Start with one keeper rabbit in Herd, so Clear can prove it stays. Open Settings → Admin → Installer builds and download `quick-add-photo-pack.json`. Go to Herd → Add Rabbit Record. Tap **Admin Quick Add** at the top right of the form. Tap **Load photo pack file**, choose the downloaded file, and wait for the photo pack message. Tap **10**, tap **Add**, and wait for the result beside the panel. Then tap **Clear** and wait for the cleared message. | Did the button open without leaving the form? Did it add 10 rabbits and say how long it took? Did photos get added, or did it plainly say it added them without photos? After Clear, are the `qadd-` rabbits gone and is your keeper rabbit still there? |
+
+Pass A (browser): ☐   Pass B (installed): ☐
+
+---
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 Why the page is written this way, what each step proves, and what it cannot prove.

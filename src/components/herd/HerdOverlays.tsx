@@ -297,6 +297,19 @@ export function HerdOverlays({
             }
           : undefined
       }
+      quickAddSnapshot={snapshot}
+      onSaveQuickAddCareLog={
+        store.addCareLog
+          ? async (draft) => store.addCareLog(draft)
+          : undefined
+      }
+      onAfterQuickAddClear={
+        store.saveSpeciesProfile
+          ? async () => {
+              await store.saveSpeciesProfile!({ ...speciesProfile });
+            }
+          : undefined
+      }
       onOpenSpeciesSettings={() => {
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);

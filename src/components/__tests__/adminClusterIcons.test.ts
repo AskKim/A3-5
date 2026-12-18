@@ -19,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 const ROOT = path.resolve(import.meta.dirname, '../../..');
 const ADMIN_CLUSTER_FILES = [
   'src/components/AdminHeaderButton.tsx',
+  'src/components/AdminQuickAddButton.tsx',
   'src/components/AdminScreen.tsx',
   'src/components/AdminWorkflowsScreen.tsx',
   'src/components/HideModuleHelperPage.tsx',

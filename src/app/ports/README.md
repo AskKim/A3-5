@@ -35,6 +35,7 @@ fails when UI code reaches past a port into storage.
 | `storageProbes.ts` | Checks how much space the browser really allows before the app relies on it. |
 | `factoryWipe.ts` | Gives the Settings page and the Storage Stress page the one factory wipe (`@storage/factoryWipe`) and the reload to the landing path, so a component never imports the storage layer and a later placement reuses the same action. |
 | `storageStress.ts` | Gives the Admin Storage Stress page its local backup, bytes on disk and device line, without the page importing storage code. |
+| `adminQuickAdd.ts` | Loads the Admin Quick Add photo pack from its same-origin JSON file or a chosen file, validates it, and keeps a copy in this browser so photo batches work offline after one download. |
 | `storageProtection.ts` | Asks the browser to keep the app data, notices when you go offline, and tracks whether the app is installed. |
 | `vetDocsFolder.ts` | Points the app at your folder of vet documents, and remembers those files are not in the backup. |
 | `weatherForecast.ts` | Fetches a short weather forecast only when you let it, and stays quiet while you are offline. |

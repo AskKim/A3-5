@@ -21,6 +21,13 @@
       "version": "7.0.0",
       "bytes": 111307,
       "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d"
+    },
+    "public/quick-add/quick-add-photo-pack.json": {
+      "module": "admin",
+      "package": "A3-5 quick-add pack",
+      "version": "2026-12-18",
+      "bytes": 263429,
+      "sha256": "a797d2c5d7a62148a9300231bfa0f786baf406037c458c787a67caf1e1c0abd8"
     }
   }
 }

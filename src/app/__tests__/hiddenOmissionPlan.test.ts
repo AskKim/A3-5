@@ -124,6 +124,9 @@ describe('hidden build payloads', () => {
     expect(hiddenBuildPayloads(['ocr-parser'])).toEqual([
       { moduleId: 'ocr-parser', path: 'ocr' },
     ]);
+    expect(hiddenBuildPayloads(['admin'])).toEqual([
+      { moduleId: 'admin', path: 'quick-add' },
+    ]);
   });
 
   it('follows an owner: a child of a hidden module keeps nothing of its own', () => {
@@ -141,6 +144,7 @@ describe('hidden build payloads', () => {
     // this assertion is what turns a silently re-enabled switch into a failing test.
     expect(hiddenBuildPayloads(HIDDEN_MODULE_IDS)).toEqual([
       { moduleId: 'ocr-parser', path: 'ocr' },
+      { moduleId: 'admin', path: 'quick-add' },
     ]);
   });
 });
@@ -161,12 +165,17 @@ describe('hidden module stubs', () => {
     ]);
   });
 
-  it('follows an owner: hiding admin stubs its header button and no child panel of its own', () => {
+  it('follows an owner: hiding admin stubs its header and quick-add buttons and no child panel of its own', () => {
     expect(hiddenBuildStubs(['admin'])).toEqual([
       {
         moduleId: 'admin',
         modulePath: 'src/components/AdminHeaderButton',
         exportName: 'AdminHeaderButton',
+      },
+      {
+        moduleId: 'admin',
+        modulePath: 'src/components/AdminQuickAddButton',
+        exportName: 'AdminQuickAddButton',
       },
     ]);
   });
@@ -196,6 +205,8 @@ describe('hidden module stubs', () => {
       // The header Admin button is a door on the shell, so the keeper build stubs it out of the
       // entry chunk with the hidden `admin` module while the lazy Admin screen is omitted too.
       'AdminHeaderButton',
+      // The Admin Quick Add button on the Add Rabbit form leaves the keeper build the same way.
+      'AdminQuickAddButton',
       'CoatExplorerSandbox',
       'PairingComparisonMatrix',
       'GeneticsBreakdownSection',

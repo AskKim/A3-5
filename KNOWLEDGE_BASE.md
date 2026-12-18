@@ -122,19 +122,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 741 TypeScript/TSX/CSS files, 257,035 lines.
-- **Tests:** 811 test files, 228,539 lines, run by Vitest.
-- **Module split:** 741 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 660 content-specific modules.
+- **Source files:** 744 TypeScript/TSX/CSS files, 258,222 lines.
+- **Tests:** 813 test files, 229,197 lines, run by Vitest.
+- **Module split:** 744 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 663 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 308 | 107,480 |
-| `src/domain/` | 172 | 76,135 |
+| `src/components/` | 309 | 108,053 |
+| `src/domain/` | 173 | 76,590 |
 | `src/storage/` | 48 | 22,498 |
 | `src/hooks/` | 69 | 18,768 |
 | `src/engine/` | 43 | 12,762 |
-| `src/app/` | 57 | 7,797 |
+| `src/app/` | 58 | 7,956 |
 | `src/utils/` | 16 | 4,580 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 43 | 5.8% |
 | Non-content features (`src/features/`) | 22 | 3.0% |
 | Reusable utilities (`src/utils/`) | 16 | 2.2% |
-| Domain engines (`src/domain/`) | 172 | 23.2% |
-| App composition (`src/app/`) | 57 | 7.7% |
+| Domain engines (`src/domain/`) | 173 | 23.3% |
+| App composition (`src/app/`) | 58 | 7.8% |
 | Storage adapters (`src/storage/`) | 48 | 6.5% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 69 | 9.3% |
-| UI screens (`src/components/`) | 308 | 41.6% |
+| UI screens (`src/components/`) | 309 | 41.5% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 741 | 100% |
+| **Total** | 744 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1376,8 +1376,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 272 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 273 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1410,7 +1410,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
-### Vendored payloads owned by a hidden module (3)
+### Vendored payloads owned by a hidden module (4)
 
 `MODULE_BUILD_PAYLOADS` names the `public/` folder each hidden module owns; the build deletes that folder from `dist/` while the module is off, so it never enters the bundle or npm's dependency review. The bytes and their origin are still reviewable: `scripts/hidden-payload-manifest.json` records each file's owner, upstream package and version, size and SHA-256, and `verify:module-hidability` fails when the tree, the manifest, the `PAYLOAD_UPSTREAM` table or `THIRD_PARTY_NOTICES.md` disagree.
 
@@ -1419,6 +1419,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `public/ocr/eng.traineddata.gz` | @tesseract.js-data/eng 4.0.0_best_int | `ocr-parser` | 2952873 | `45b4cb346724ac17…` |
 | `public/ocr/tesseract-core-simd-lstm.wasm.js` | tesseract.js-core 7.0.0 | `ocr-parser` | 3899472 | `c58b46a4c796c0b8…` |
 | `public/ocr/worker.min.js` | tesseract.js 7.0.0 | `ocr-parser` | 111307 | `576b7df7e3393e13…` |
+| `public/quick-add/quick-add-photo-pack.json` | A3-5 quick-add pack 2026-12-18 | `admin` | 263429 | `a797d2c5d7a62148…` |
 
 **Tests.** Test files live beside their subject in `__tests__/` folders (the live count is generated in chapter 01) and run under Vitest. Suites default to the `node` environment, and a file that needs a DOM opts in per file with an `@vitest-environment jsdom` pragma; `fake-indexeddb` supplies storage to those. Coverage is enforced by `verify:coverage` with per-area floors and collected by the `v8` provider, never `istanbul`; the shard
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so

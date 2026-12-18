@@ -245,6 +245,19 @@ describe('AdminInstallerBuildsPage', () => {
     expect(alert.textContent).toContain("GitHub's public limit resets at");
   });
 
+  it('offers the Admin Quick Add photo pack as a same-origin download', async () => {
+    installFixture();
+    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+
+    await screen.findByRole('article', { name: 'Android APK' });
+    const section = screen.getByRole('region', { name: 'Admin Quick Add photo pack' });
+    const link = within(section).getByRole('link', { name: /Download photo pack/ });
+    expect(link.getAttribute('href')).toBe('/quick-add/quick-add-photo-pack.json');
+    expect(link.getAttribute('download')).toBe('quick-add-photo-pack.json');
+    expect(section.textContent).toContain('cached for offline batches');
+    expect(section.textContent).toContain('text only');
+  });
+
   it('returns to Admin from the back button', async () => {
     installFixture();
     const onBackToAdmin = vi.fn();
