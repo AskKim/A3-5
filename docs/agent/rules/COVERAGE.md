@@ -375,6 +375,26 @@ the rufus select, both carrier comboboxes, and a test-bred clearance with no sto
 | `src/components/LostAndFoundPage.tsx` | 259 false arm and 275, `return null` in `DemoView` | `LostAndFoundDemo` is the closed union of three values; `structured-data` and `offline` return earlier and `storage-stress` returns at 259, so the fallthrough after it cannot run (M4 C2, 2026-12-18). |
 | `src/components/LostAndFoundPage.tsx` | 143, right arm of `node.textContent ?? ''` | `querySelectorAll('script')` returns Element nodes, and `Node.textContent` on an element is always a string (`null` only for a Document or DocumentType), so the empty-string fallback cannot fire (M4 C2, 2026-12-18). |
 
+##### Row M5 E4 closed with no dark arms (2026-12-18)
+
+Found by row M5 E4 of `workorder-coverage-repo-sweep-3`
+(`src/engine/__tests__/lifecycleCoordinatorArms.test.ts`). The row's wording did not match the file:
+`src/engine/storage/lifecycleCoordinator.ts` has no start or stop functions, so the requested
+start-before-start, stop-before-start and pending-start-stop cases do not exist there. The suite
+covers the real dark arms instead. Measured with `npx vitest run src/engine/__tests__ --coverage
+--coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true`
+(15 files, 279 tests before; 16 files, 290 tests after): statements 55.00 (55/100) to 100.00
+(100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27),
+lines 55.55 (55/99) to 100.00 (99/99). No statement or branch arm stays dark, so this file adds no
+row here. The fixtures that reached the arms: a hidden and a throwing `document` re-imported at
+module load, a throwing document override, a visible-to-hidden flip during `checkpointAwareStep`,
+subscribers that throw on the first or a later emit, clearing an absent job, resume with and
+without a handler, listeners with missing callbacks, rejected promises and synchronous throws,
+throwing `abortPendingWebLocks`/`releaseOpenIdbResources`/`releaseOpenBroadcastChannels` edge calls,
+a foreground transfer lease that flushes rather than releases OPFS handles, rejected and throwing
+OPFS flush/release calls, repeated hidden transitions, and minor-job auto-resume with synchronous
+and rejected handlers.
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
