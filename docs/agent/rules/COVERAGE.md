@@ -455,6 +455,28 @@ reached the arms: `FRAMEWORK_ROOT` unset, blank, `packages/engine`, `./packages/
 `src/engineer/index.ts` and `src\\engine\\index.ts`; `frameworkDir` with an explicit root and with
 the default; and the frozen layer, directory and alias lists.
 
+##### Row M7 X4 closed with one dark arm (2026-12-18)
+
+Found by row M7 X4 of `workorder-coverage-repo-sweep-3`
+(`scripts/lib/__tests__/architectureTables.test.ts`, 9 tests, both modules real). Measured with
+`COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage
+--coverage.reportOnFailure=true` (249 files, 2,377 tests before; 250 files, 2,386 tests after, one
+unrelated failure in `alpha3ModularWiring.test.ts`): `scripts/lib/skip-table.ts` statements 95.83
+(23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5)
+unchanged, lines 100.00 (21/21) unchanged; `scripts/lib/module-cycles.ts` statements 98.63 (72/73)
+to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8) unchanged, lines
+100.00 (58/58) unchanged. The fixtures that reached the arms: skip-table lines that match nothing
+(prose, a header row, a sizes-table row, an empty line), a digit run too large to be finite, a skip
+table with no rows, a matching table, a mismatched figure and an unresolved path; and a throwaway
+tree with an acyclic graph (nested directory, skipped `__tests__`/`node_modules`/`dist`, non-TS and
+test files, every alias form, relative and JSON targets, a missing target, a bare package import, a
+missing scan directory) plus cycles through relative, alias, index and self imports. One branch arm
+stays dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
+
 ##### Residual arms in row M7 X3 (2026-12-18)
 
 Found by row M7 X3 of `workorder-coverage-repo-sweep-3`
