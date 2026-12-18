@@ -47,6 +47,12 @@ marker, newest first.
 - Do not repeat: Kim decides whether the existing fail-closed deploy losing to a cancelled pending CI run on rapid landings should stay or get its own job; nothing else waits.
 - Chat: docs-only-ci-skip
 
+### 2026-12-18 13:04 CST — chats (chat: coverage-scope)
+
+- Did: Scoped CI coverage to changed src files: verify:coverage now delegates to scripts/coverage-scope.ts (full/scoped/none from the diff against previous main), CI passes COVERAGE_BASE_REF on push/PR while still running every test and writing the baseline report; shared layers, measurement inputs, over 40 files, missing base, local verify, workflow_dispatch and daily stay whole-repo; floor values unchanged; added 9 tests in src/domain/__tests__/coverageScope.test.ts and state page docs/agent/state/coverage-scoped-2026-12-18.md.
+- Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
+- Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
+- Chat: coverage-scope
 ### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
 
 - Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
