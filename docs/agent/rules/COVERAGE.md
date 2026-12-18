@@ -493,6 +493,27 @@ stays dark:
 | --- | --- | --- |
 | `scripts/lib/module-cycles.ts` | 112, the `?? []` right arm in `adjacency.get(node) ?? []` | `visit` is called only for files in `files` (all inserted into `adjacency`) or for a `next` that passed `adjacency.has(next)`, so `adjacency.get(node)` is always defined. |
 
+##### Row M8 A4 closed with no dark arms (2026-12-18)
+
+Found by row M8 A4 of `workorder-coverage-repo-sweep-3`
+(`src/app/__tests__/pedigreePdfActionsRefusals.test.ts`, 19 tests, module real). The row's quoted
+baseline of 75.0/68.1/80.0 with 7 dark statements was stale: commit `75bc2086e` added the PDF action
+tests to `pedigreePdfActions.test.ts`, which already takes `src/app/pedigreePdfActions.ts` to 100%
+on fresh `origin/main`. The row's "print request with no selection" shape does not exist in this
+module (it takes no selection argument); the nearest real case is an empty printability issue list,
+which proceeds without a dialog. Measured with `npx vitest run
+src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage
+--coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true`: before (fresh
+`origin/main`, existing `pedigreePdfActions.test.ts` alone, 13 tests) statements 100.00 (28/28),
+branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); after (new suite alone, 19
+tests) statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00
+(24/24); with both suites (32 tests) the same 100.00 across all four. The fixtures that reached the
+arms: a clean pedigree with no issues; an unprintable Cyrillic name with no dialog, with a keeper
+cancel and with a keeper yes; each of the four byte builders throwing; the photo, settings-logo,
+explicit option-logo and hidden-logo paths on pedigree, certificate and blank pedigrees; and a pet
+birth certificate with linked parents, a portrait and the empty companion-option buyer fallback. No
+statement, function or branch arm stays dark, so this file adds no unreachable row here.
+
 ##### Row M8 A2 closed with three dark statements (2026-12-18)
 
 Found by row M8 A2 of `workorder-coverage-repo-sweep-3`
@@ -672,6 +693,26 @@ branch arms stay dark:
 | `src/native/pedigreeBridge.ts` | 1096 false arm and 1105, the `return null` in `getIosHandler` | `getIosHandler` is private and called only inside `platform === 'ios'` branches, after the same check has already passed, so its null return cannot fire. |
 | `src/native/pedigreeBridge.ts` | 911, the `catch` in `respondToNativeBack` | `dispatchBackPress` wraps every handler call in its own `try`/`catch` (including the awaited value) and records the diagnostic there, so its promise never rejects; the outer catch is a defensive fallback that no handler can reach. |
 | `src/native/pedigreeBridge.ts` | 1128 false arm and 1146, the `return false` at the end of `postControlEnvelope` | Every public caller of this private helper either returns before posting on the web (`scheduleNativeReminders`, `openNativeDevPanel`, `getNativeContainerInfo`, `respondToNativeBack` check `isNativeWrapper`) or takes its own web branch (`requestPrint`, `openExternalUrl`), so the helper is never called while the platform is `web`. |
+
+##### Residual arms in row M8 A5 (2026-12-18)
+
+Found by row M8 A5 of `workorder-coverage-repo-sweep-3`
+(`src/utils/__tests__/webFileActionsRefusals.test.ts`, 16 tests, tests only, no source change). The
+row's three shapes are proved: a download the host refuses (both `URL.createObjectURL` and the anchor
+click), a file name that must be sanitised before OPFS staging, and a share sheet the host does not
+have (no Share API, and share without `canShare`). Also covered: the iOS share paths and
+octet-stream/fallback mime, reusing an existing `File`, native save/share refusal messages, no OPFS
+streaming with an explicit charset, an oversized non-Error share refusal, Mac with no touch points,
+hook-configured iOS with no `navigator`, a subarray copied into a plain blob buffer, and a throwing
+`execCommand`. Measured with `npx vitest run src/utils/__tests__ --coverage
+--coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true` (19 files, 206 tests
+before; 20 files, 222 tests after): statements 97.80 (267/273) to 99.63 (272/273), branches 91.81
+(213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61
+(260/261). One statement and its anonymous function stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/utils/webFileActions.ts` | 65, the default `exportOrShareBinary` on `NOOP_WEB_EXPORT_BRIDGE`, and its anonymous function at 65 | The noop bridge's `isNativeWrapper` always answers false, so no code path that checks it can call `exportOrShareBinary`; `configureWebFileBridge` replaces the whole bridge object, and the bridge is not exported, so no caller can obtain the noop's method to call it directly. |
 
 ##### Why these are kept rather than deleted
 

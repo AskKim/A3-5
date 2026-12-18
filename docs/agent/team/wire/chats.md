@@ -29,6 +29,20 @@ marker, newest first.
 - Do not repeat: No source change. Nine defensive statements (428, 470, 673, 719, 911, 1105, 1113, 1131, 1146) and eight branch arms (427, 469, 672, 718, 1096 false, 1112, 1128 false, 1130) stay dark and are recorded in COVERAGE.md; do not re-measure them. No prompt, scorecard, deploy file, budget or AskKim/Pedigree change.
 - Chat: sweep M8 A6
 
+### 2026-12-18 08:17 CST — chats (chat: sweep M8 A5)
+
+- Did: Closed workorder-coverage-repo-sweep-3 row M8 A5 (src/utils/webFileActions.ts) with tests only, no source change: new src/utils/__tests__/webFileActionsRefusals.test.ts (16 tests) proves a download the host refuses, a sanitised file name before OPFS staging, a host with no share sheet, and the remaining reachable dark arms; measured with npx vitest run src/utils/__tests__ --coverage --coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true, statements 97.80 (267/273) to 99.63 (272/273), branches 91.81 (213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61 (260/261); only line 65 and its anonymous function stay dark, recorded in docs/agent/rules/COVERAGE.md
+- Ref: row M8 A5 on branch freebuff/m8-a5-web-file-actions from fresh origin/main f8ace68eb; docs/plans/workorder-coverage-repo-sweep-3.yaml marked [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a5-2026-12-18.md
+- Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
+- Chat: sweep M8 A5
+
+### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
+
+- Did: Closed row M8 A4 of workorder-coverage-repo-sweep-3 on src/app/pedigreePdfActions.ts with new src/app/__tests__/pedigreePdfActionsRefusals.test.ts (19 tests, tests only, no source change, module real with real scan, builders, warning store and web PDF adapter): clean print without a dialog, unprintable name asking first with yes/cancel/no-dialog, all four byte builders throwing, and photo/logo/parent/companion fallback arms; the row's quoted 75.0/68.1/80.0 with 7 dark statements was stale after 75bc2086e; measured with npx vitest run src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage --coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true: before fresh origin/main (existing suite alone) and after (new suite alone, 19 tests) both statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); no dark arm remains; state page docs/agent/state/coverage-sweep-3-m8-a4-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a4-pedigree-pdf-actions through the Merge Train.
+- Do not repeat: Nothing; the row's no-selection shape does not exist in this module and no arm stays dark.
+- Chat: sweep M8 A4
+
 ### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
 
 - Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
