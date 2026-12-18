@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  BROWSER_RUNTIME_SURFACES,
   buildBrowserRuntimeReport,
   classifyGenericDeviceCapability,
   detectBrowserIdentity,
@@ -15,6 +16,7 @@ import {
   inferDeviceFormFactor,
   parseAndroidMajorVersion,
   parseIosMajorVersion,
+  resolveBrowserRuntimeSurfaceId,
   type BrowserRuntimeSignals,
   type DeviceHardwareSignals,
 } from '../primitives/deviceCapabilityProfile';
@@ -468,5 +470,373 @@ describe('Engine deviceCapabilityProfile browser guidance', () => {
     expect(unknown.identity.surfaceId).toBe('unknown-browser');
     expect(unknown.status).toBe('workable');
     expect(unknown.limitsNow.join(' ')).toContain('could not be read');
+  });
+});
+
+describe('Engine deviceCapabilityProfile runtime surface arms', () => {
+  it('reads every client-hint platform and its touch-point split', () => {
+    const platformFor = (brandPlatform: string, maxTouchPoints = 0) =>
+      detectBrowserIdentity(browserSignals({ brandPlatform, maxTouchPoints })).platform;
+    expect(platformFor('Android')).toBe('android');
+    expect(platformFor('iPadOS')).toBe('ipados');
+    expect(platformFor('iOS', 1)).toBe('ios');
+    expect(platformFor('iOS', 5)).toBe('ipados');
+    expect(platformFor('ChromeOS')).toBe('chromeos');
+    expect(platformFor('Windows')).toBe('windows');
+    expect(platformFor('macOS', 0)).toBe('macos');
+    expect(platformFor('macOS', 5)).toBe('ipados');
+    expect(platformFor('Linux')).toBe('linux');
+  });
+
+  it('reads iPad and ChromeOS user agents and an empty user agent', () => {
+    const ipad = detectBrowserIdentity(
+      browserSignals({ userAgent: IPAD_UA, maxTouchPoints: 5 })
+    );
+    expect(ipad.platform).toBe('ipados');
+    expect(ipad.brand).toBe('safari');
+    expect(ipad.surfaceId).toBe('safari-ios');
+
+    const chromeos = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0 Safari/537.36',
+      })
+    );
+    expect(chromeos.platform).toBe('chromeos');
+    expect(chromeos.surfaceId).toBe('chrome-desktop');
+
+    const empty = detectBrowserIdentity({ userAgent: '' });
+    expect(empty.platform).toBe('unknown');
+    expect(empty.brand).toBe('unknown');
+    expect(empty.engine).toBe('unknown');
+    expect(empty.confidence).toBe('estimated');
+    expect(empty.surfaceId).toBe('unknown-browser');
+  });
+
+  it('names Samsung Internet, Edge, Opera and hinted brands from their tokens', () => {
+    const samsung = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0 Mobile Safari/537.36',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(samsung.brand).toBe('samsung-internet');
+    expect(samsung.brandVersionMajor).toBe(23);
+    expect(samsung.surfaceId).toBe('samsung-internet-android');
+
+    const edge = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 Edg/126.0',
+      })
+    );
+    expect(edge.brand).toBe('edge');
+    expect(edge.brandVersionMajor).toBe(126);
+    expect(edge.surfaceId).toBe('chrome-desktop');
+
+    const opera = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 OPR/112.0',
+      })
+    );
+    expect(opera.brand).toBe('opera');
+    expect(opera.brandVersionMajor).toBe(112);
+
+    const hintedBrave = detectBrowserIdentity(
+      browserSignals({ brandHints: [{ brand: 'Brave', version: '126' }] })
+    );
+    expect(hintedBrave.brand).toBe('brave');
+    expect(hintedBrave.brandVersionMajor).toBe(126);
+
+    const hintedOpera = detectBrowserIdentity(
+      browserSignals({ brandHints: [{ brand: 'Opera', version: '112' }] })
+    );
+    expect(hintedOpera.brand).toBe('opera');
+
+    const hintedSamsung = detectBrowserIdentity(
+      browserSignals({ brandHints: [{ brand: 'Samsung Internet', version: '23' }] })
+    );
+    expect(hintedSamsung.brand).toBe('samsung-internet');
+    expect(hintedSamsung.brandVersionMajor).toBe(23);
+
+    const hintedSamsungUnreadable = detectBrowserIdentity(
+      browserSignals({ brandHints: [{ brand: 'Samsung Internet', version: 'beta' }] })
+    );
+    expect(hintedSamsungUnreadable.brand).toBe('samsung-internet');
+    expect(hintedSamsungUnreadable.brandVersionMajor).toBeNull();
+  });
+
+  it('reads CriOS outside iOS and an iOS browser with no Safari shell', () => {
+    const crios = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) CriOS/126.0 Safari/537.36',
+      })
+    );
+    expect(crios.brand).toBe('chrome');
+    expect(crios.platform).toBe('windows');
+    expect(crios.brandVersionMajor).toBe(126);
+
+    const bareIos = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(bareIos.brand).toBe('ios-other');
+    expect(bareIos.surfaceId).toBe('ios-third-party');
+  });
+
+  it('falls back to the engine named in the user agent when the brand is unknown', () => {
+    const webkit = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+      })
+    );
+    expect(webkit.brand).toBe('unknown');
+    expect(webkit.engine).toBe('webkit');
+    expect(webkit.engineVersionMajor).toBeNull();
+
+    const gecko = detectBrowserIdentity(
+      browserSignals({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Gecko/20100101' })
+    );
+    expect(gecko.brand).toBe('unknown');
+    expect(gecko.engine).toBe('gecko');
+    expect(gecko.engineVersionMajor).toBeNull();
+
+    const chromium = detectBrowserIdentity(
+      browserSignals({ userAgent: 'Mozilla/5.0 (X11; Linux x86_64) Chromium' })
+    );
+    expect(chromium.brand).toBe('unknown');
+    expect(chromium.engine).toBe('chromium');
+    expect(chromium.engineVersionMajor).toBeNull();
+
+    const ipadNoVersion = detectBrowserIdentity(
+      browserSignals({
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)',
+        maxTouchPoints: 5,
+      })
+    );
+    expect(ipadNoVersion.platform).toBe('ipados');
+    expect(ipadNoVersion.brand).toBe('ios-other');
+    expect(ipadNoVersion.engineVersionMajor).toBeNull();
+  });
+
+  it('reads a version from client hints when the user agent has no brand token', () => {
+    const hintedEdge = detectBrowserIdentity(
+      browserSignals({
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
+        brandHints: [{ brand: 'Microsoft Edge', version: '126' }],
+      })
+    );
+    expect(hintedEdge.brand).toBe('edge');
+    expect(hintedEdge.engine).toBe('chromium');
+    expect(hintedEdge.engineVersionMajor).toBeNull();
+    expect(hintedEdge.brandVersionMajor).toBe(126);
+
+    const fxiosOutsideIos = detectBrowserIdentity(
+      browserSignals({ userAgent: 'Mozilla/5.0 (Windows NT 10.0) FxiOS/128.0' })
+    );
+    expect(fxiosOutsideIos.brand).toBe('firefox');
+    expect(fxiosOutsideIos.engine).toBe('gecko');
+    expect(fxiosOutsideIos.engineVersionMajor).toBeNull();
+    expect(fxiosOutsideIos.brandVersionMajor).toBe(128);
+  });
+
+  it('resolves every runtime surface id, including the installed Android APK', () => {
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'native-shell', platform: 'android', isInstalled: true })
+    ).toBe('native-shell');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'in-app-browser', platform: 'ios', isInstalled: false })
+    ).toBe('in-app-browser');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'android-webview', platform: 'android', isInstalled: false })
+    ).toBe('android-webview');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'safari', platform: 'ios', isInstalled: false })
+    ).toBe('safari-ios');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'chrome', platform: 'ios', isInstalled: false })
+    ).toBe('ios-third-party');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'samsung-internet', platform: 'android', isInstalled: false })
+    ).toBe('samsung-internet-android');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'firefox', platform: 'android', isInstalled: false })
+    ).toBe('firefox-android');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'chrome', platform: 'android', isInstalled: false })
+    ).toBe('chrome-android');
+    for (const brand of ['edge', 'opera', 'brave', 'ios-other'] as const) {
+      expect(
+        resolveBrowserRuntimeSurfaceId({ brand, platform: 'android', isInstalled: false })
+      ).toBe('other-chromium-android');
+    }
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'unknown', platform: 'android', isInstalled: true })
+    ).toBe('android-apk');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'unknown', platform: 'android', isInstalled: false })
+    ).toBe('other-chromium-android');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'firefox', platform: 'linux', isInstalled: false })
+    ).toBe('firefox-desktop');
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'safari', platform: 'macos', isInstalled: false })
+    ).toBe('safari-macos');
+    for (const platform of ['windows', 'macos', 'linux', 'chromeos'] as const) {
+      expect(
+        resolveBrowserRuntimeSurfaceId({ brand: 'chrome', platform, isInstalled: false })
+      ).toBe('chrome-desktop');
+    }
+    expect(
+      resolveBrowserRuntimeSurfaceId({ brand: 'unknown', platform: 'unknown', isInstalled: false })
+    ).toBe('unknown-browser');
+  });
+
+  it('reports a complete capability object for every runtime surface', () => {
+    const supportLabels = {
+      best: 'Best available',
+      good: 'Works well',
+      limited: 'Works with limits',
+      'not-recommended': 'Not recommended',
+    } as const;
+    const engines = ['chromium', 'gecko', 'webkit', 'unknown', 'native'];
+    const installKinds = [
+      'in-page-prompt',
+      'browser-menu',
+      'ios-share-sheet',
+      'macos-add-to-dock',
+      'native-app',
+      'already-installed',
+      'cannot-install',
+    ];
+    const durability = ['strong', 'moderate', 'fragile'];
+    const entries = Object.entries(BROWSER_RUNTIME_SURFACES);
+    expect(entries).toHaveLength(14);
+    for (const [id, profile] of entries) {
+      expect(profile.id).toBe(id);
+      expect(profile.label.length).toBeGreaterThan(0);
+      expect(engines).toContain(profile.engine);
+      expect(profile.supportLabel).toBe(supportLabels[profile.support]);
+      expect(installKinds).toContain(profile.installKind);
+      expect(profile.installTitle.length).toBeGreaterThan(0);
+      expect(Array.isArray(profile.installSteps)).toBe(true);
+      expect(profile.nextActions.length).toBeGreaterThan(0);
+      expect(durability).toContain(profile.storageDurability);
+      expect(profile.storageNote.length).toBeGreaterThan(0);
+      expect(profile.runsAppAs.length).toBeGreaterThan(0);
+      if (id === 'native-shell') {
+        expect(profile.installSteps).toEqual([]);
+      } else {
+        expect(profile.installSteps.length).toBeGreaterThan(0);
+      }
+      if (id === 'unknown-browser') {
+        expect(profile.strengths).toEqual([]);
+      } else {
+        expect(profile.strengths.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('reports the matching surface, status and recommendation for every surface', () => {
+    const cases: Array<[string, BrowserRuntimeSignals]> = [
+      ['chrome-desktop', browserSignals()],
+      ['chrome-android', browserSignals({ userAgent: CHROME_ANDROID_UA, maxTouchPoints: 5 })],
+      [
+        'other-chromium-android',
+        browserSignals({
+          userAgent:
+            'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0 Mobile Safari/537.36 EdgA/119.0',
+          maxTouchPoints: 5,
+        }),
+      ],
+      [
+        'samsung-internet-android',
+        browserSignals({
+          userAgent:
+            'Mozilla/5.0 (Linux; Android 13; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0 Mobile Safari/537.36',
+          maxTouchPoints: 5,
+        }),
+      ],
+      ['firefox-desktop', browserSignals({ userAgent: FIREFOX_DESKTOP_UA })],
+      ['firefox-android', browserSignals({ userAgent: FIREFOX_ANDROID_UA, maxTouchPoints: 5 })],
+      [
+        'safari-macos',
+        browserSignals({ userAgent: SAFARI_IPAD_DESKTOP_UA, maxTouchPoints: 0 }),
+      ],
+      ['safari-ios', browserSignals({ userAgent: IPHONE_UA, maxTouchPoints: 5 })],
+      ['ios-third-party', browserSignals({ userAgent: FIREFOX_IOS_UA, maxTouchPoints: 5 })],
+      ['android-webview', browserSignals({ userAgent: ANDROID_WEBVIEW_UA, maxTouchPoints: 5 })],
+      [
+        'in-app-browser',
+        browserSignals({
+          userAgent:
+            'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 320.0.0.0',
+          maxTouchPoints: 5,
+        }),
+      ],
+      [
+        'android-apk',
+        browserSignals({
+          userAgent: 'Mozilla/5.0 (Linux; Android 13)',
+          maxTouchPoints: 5,
+          displayModeStandalone: true,
+        }),
+      ],
+      [
+        'native-shell',
+        browserSignals({ nativeShell: true, userAgent: CHROME_ANDROID_UA, maxTouchPoints: 5 }),
+      ],
+      ['unknown-browser', browserSignals({ userAgent: 'SomethingElse/1.0' })],
+    ];
+    const statusFor = (support: string) =>
+      support === 'best' || support === 'good'
+        ? 'ready'
+        : support === 'limited'
+          ? 'workable'
+          : 'act-now';
+    for (const [expectedId, input] of cases) {
+      const report = buildBrowserRuntimeReport(input);
+      expect(report.surface.id).toBe(expectedId);
+      expect(report.surface).toBe(BROWSER_RUNTIME_SURFACES[expectedId as keyof typeof BROWSER_RUNTIME_SURFACES]);
+      expect(report.status).toBe(statusFor(report.surface.support));
+      expect(report.statusLabel).toBe(report.surface.supportLabel);
+      expect(report.headline).toContain(report.identity.brandLabel);
+      expect(report.headline).toContain(report.identity.platformLabel);
+      expect(report.alternatives).toEqual(getBrowserPlatformOptions(report.identity.platform));
+      expect(report.platformNote).toBe(
+        report.identity.platform === 'unknown' ? null : report.platformNote
+      );
+      if (report.surface.support === 'best') {
+        expect(report.recommendedSurface).toBeNull();
+        expect(report.recommendationNote).toBeNull();
+      } else {
+        expect(report.recommendedSurface?.support).toBe('best');
+        expect(report.recommendationNote).toBe(report.recommendedSurface?.runsAppAs);
+      }
+      if (report.identity.isInstalled || report.surface.installSteps.length === 0) {
+        expect(report.install).toBeNull();
+      } else {
+        expect(report.install?.title).toBe(report.surface.installTitle);
+        expect(report.install?.steps).toBe(report.surface.installSteps);
+      }
+      if (report.identity.isInstalled) {
+        expect(report.nextActions[0].label).toBe('Already installed');
+      }
+    }
+  });
+
+  it('omits the file-share limit when the browser supports file sharing', () => {
+    const report = buildBrowserRuntimeReport(
+      browserSignals({ webShareFilesSupported: true })
+    );
+    expect(report.limitsNow.join(' ')).not.toContain('No native file share sheet');
   });
 });

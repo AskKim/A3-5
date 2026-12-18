@@ -180,6 +180,20 @@ statements in those files are backlog, not listed here.
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 369, `if (!currentSnapshot) return 0` | The closure only runs inside `enqueueStoreMutation`, which the store calls after hydration. |
 | `src/hooks/workspaceStore/useTaskCalendarActions.ts` | 388-390, the escalation success notify | The escalation rows assert the returned count instead of the toast. |
 
+##### Residual arms in row M5 E3 (2026-12-18)
+
+Found by row M5 E3 of `workorder-coverage-repo-sweep-3` (`deviceCapabilityProfile.test.ts`). The
+file has no per-surface present/absent probe; the dark arms were the identity and surface-resolution
+branches. What remains dark in `src/engine/primitives/browserRuntimeSurfaces.ts`:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 326, the `Number.isFinite(value) ? value : null` false arm in `parseBrandVersionMajor` | The value comes from `Number(match[1])` on a `(\\d+)` capture, so it is always a finite number. |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 855, the `PLATFORM_SURFACE_OPTIONS[platform] \|\| PLATFORM_SURFACE_OPTIONS.unknown` fallback arm in `getBrowserPlatformOptions` | `platform` is typed `BrowserPlatformId` and all eight keys exist in the record, so the fallback cannot run for any typed caller. |
+| `src/engine/primitives/browserRuntimeSurfaces.ts` | 923, the `??` fallback arms, and 924 with its anonymous callback, in `recommendedSurface` | Every platform option list contains at least one `best` surface (iOS/iPadOS `safari-ios`; Android `chrome-android` and `android-apk`; Windows, Linux, ChromeOS, macOS and unknown `chrome-desktop`), so `alternatives.find((option) => option.support === 'best')` always finds one and the `good`/`null` fallback never runs. |
+
+All other statements, functions and branch arms are covered by `src/engine/__tests__/deviceCapabilityProfile.test.ts` (M5 E3, 2026-12-18).
+
 ##### Residual arms in row M3 H1 (2026-12-18)
 
 Found by row M3 H1 of `workorder-coverage-repo-sweep-3` (`useWorkspaceStoreRefusals.test.ts`). The
