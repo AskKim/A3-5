@@ -122,18 +122,18 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 746 TypeScript/TSX/CSS files, 258,165 lines.
-- **Tests:** 817 test files, 230,174 lines, run by Vitest.
-- **Module split:** 746 non-test modules — 81 reusable framework modules (engine, features, reusable utils) and 665 content-specific modules.
+- **Source files:** 748 TypeScript/TSX/CSS files, 258,622 lines.
+- **Tests:** 818 test files, 230,279 lines, run by Vitest.
+- **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
 - **npm scripts:** 130 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 309 | 108,068 |
+| `src/components/` | 310 | 108,443 |
 | `src/domain/` | 174 | 76,420 |
 | `src/storage/` | 48 | 22,498 |
 | `src/hooks/` | 69 | 18,768 |
-| `src/engine/` | 43 | 12,762 |
+| `src/engine/` | 44 | 12,844 |
 | `src/app/` | 59 | 8,054 |
 | `src/utils/` | 16 | 4,580 |
 | `src/features/` | 22 | 2,679 |
@@ -150,7 +150,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 43 | 5.8% |
+| Engine foundation (`src/engine/`) | 44 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 2.9% |
 | Reusable utilities (`src/utils/`) | 16 | 2.1% |
 | Domain engines (`src/domain/`) | 174 | 23.3% |
@@ -158,9 +158,9 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 69 | 9.2% |
-| UI screens (`src/components/`) | 309 | 41.4% |
+| UI screens (`src/components/`) | 310 | 41.4% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 746 | 100% |
+| **Total** | 748 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1376,8 +1376,8 @@ Every package in `package.json` is listed below with the reason it is there and 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
-| `lucide-react` | `^1.89.0` | 198 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 273 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
+| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |

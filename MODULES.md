@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 746
-- **Reusable Framework (non-content-specific):** 81 (10.9%)
-  - Engine Foundation (`src/engine/`): 43
+- **Total Non-Test Source Modules:** 748
+- **Reusable Framework (non-content-specific):** 82 (11.0%)
+  - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 665 (89.1%)
+- **Content-Specific Modules:** 666 (89.0%)
   - Domain Engines (`src/domain/`): 174
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 309
+  - UI Screens & Modals (`src/components/`): 310
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -32,14 +32,15 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (81)
+## 1. Reusable Framework / Non-Content-Specific Modules (82)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (43)
+### Engine Foundation (`src/engine/`, `@engine/*`) (44)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/engine/binaryEncoding.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/desktopBridgeAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/bridge/desktopSandboxClient.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/nativeOAuth.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/bridge/platformBridge.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
@@ -132,7 +133,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (665)
+## 2. Content-Specific Modules (666)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (174)
 
@@ -510,7 +511,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (309)
+### Content-Specific UI Screens & Modals (`src/components/`) (310)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -774,6 +775,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/settings-sync/AppearanceSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/BackupInstallShortcutsSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/CalendarSection.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/settings-sync/DesktopSandboxSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/HealthReferenceCards.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/IdentitySection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/settings-sync/SettingsOverviewPanel.tsx` | Content-specific React screen, panel, or modal component. |
