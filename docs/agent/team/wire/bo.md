@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 04:38 CST — bo
+
+- Did: M4 C7 of workorder-coverage-repo-sweep-3 done with no source change: extended src/components/__tests__/speciesPulseStrip.render.test.tsx (5 added, 10 tests total) with all route-gated shortcut cards in both layouts, singular/plural counters, a flagged feed lot, a due CRM reminder and the health route/callback guard, real module never mocked; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/speciesDashboard/SpeciesPulseStrip.tsx: statements 40.90 (9/22) to 100.00 (22/22), branches 67.56 (50/74) to 100.00 (74/74), functions 38.09 (8/21) to 100.00 (21/21), lines 40.90 (9/22) to 100.00 (22/22); no statement stays dark; row marked [DONE] with state page m4-c7-species-pulse-strip-2026-12-18.md and README rows
+- Ref: M4 C7 landed through the Merge Train
+- Do not repeat: Nothing from Kim
+
 ### 2026-12-18 04:13 CST — bo (chat: chat 0afdf8025d26f1fdb956c6fc)
 
 - Did: M4 C2 of workorder-coverage-repo-sweep-3 done with no source change: extended lostAndFoundPage.render.test.tsx (6 added, 19 total) and added lostAndFoundPageRepoLog.render.test.tsx (3 tests) with a mocked adminSeenLog.json?raw edge fixture; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/LostAndFoundPage.tsx: statements 95.28 (101/106) to 98.11 (104/106), branches 87.14 (61/70) to 97.14 (68/70), functions 92.11 (35/38) to 94.74 (36/38), lines 96.81 (91/94) to 97.87 (92/94); remaining dark 228/275 statements, 227/240 functions and 143/259 arms recorded in COVERAGE.md; row marked [DONE] with state page m4-c2-lost-and-found-page-2026-12-18.md and README rows
