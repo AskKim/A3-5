@@ -219,6 +219,7 @@ export function AdminQuickAddButton({
             }
           }
         } catch {
+          // One rejected save is counted and does not stop the batch.
           failures += 1;
         }
         if (index > 0 && index % 10 === 0) await yieldToUi();
@@ -236,6 +237,7 @@ export function AdminQuickAddButton({
           : {}),
       });
     } catch (error) {
+      // The panel shows the error; busy is cleared in finally.
       if (!mountedRef.current) return;
       setResult({
         kind: 'error',
@@ -283,6 +285,7 @@ export function AdminQuickAddButton({
         elapsedMs: Date.now() - started,
       });
     } catch (error) {
+      // Clear failure is shown in the result panel; some generated rows may remain.
       if (!mountedRef.current) return;
       setResult({
         kind: 'error',

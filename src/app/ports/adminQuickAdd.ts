@@ -92,6 +92,7 @@ export function readCachedQuickAddPhotoPack(): QuickAddPhotoPack | null {
     if (!raw) return null;
     return parseQuickAddPhotoPack(JSON.parse(raw) as unknown);
   } catch {
+    // Cache read: a missing or unreadable pack means no cached pack yet.
     return null;
   }
 }
@@ -103,6 +104,7 @@ export function cacheQuickAddPhotoPack(pack: QuickAddPhotoPack): boolean {
     window.localStorage.setItem(QUICK_ADD_PHOTO_PACK_LOCAL_KEY, JSON.stringify(pack));
     return true;
   } catch {
+    // Cache write: full or blocked storage returns false so the panel still reports the pack.
     return false;
   }
 }
@@ -143,6 +145,7 @@ export async function loadQuickAddPhotoPack(options?: {
     cacheQuickAddPhotoPack(pack);
     return { ok: true, pack, source: 'download' };
   } catch (error) {
+    // Download failure is returned as a plain message to the panel.
     if (error instanceof DOMException && error.name === 'AbortError') {
       return { ok: false, message: 'The photo pack download was cancelled.' };
     }
@@ -160,6 +163,7 @@ export async function loadQuickAddPhotoPackFromFile(
     cacheQuickAddPhotoPack(pack);
     return { ok: true, pack, source: 'file' };
   } catch {
+    // File read/parse failure is returned as a plain message to the panel.
     return { ok: false, message: 'That file could not be read as a photo pack.' };
   }
 }
