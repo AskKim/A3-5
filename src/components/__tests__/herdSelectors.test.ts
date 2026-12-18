@@ -12,8 +12,10 @@ import {
   buildFullCarrierAnalysisById,
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
+  countHerdNoBreedAnimals,
   filterAndSortHerdAnimals,
   resolveHerdAgeGroup,
+  HERD_NO_BREED_FILTER,
   listHerdBreeds,
   sliceVisibleHerdAnimals,
 } from '../herd/herdSelectors';
@@ -399,6 +401,28 @@ describe('filterAndSortHerdAnimals', () => {
     ).toEqual(['b-nz', 'b-rex']);
   });
 
+  it('scopes the list to only the animals with no breed text', () => {
+    const herd = [
+      makeAnimal('b-nz', { name: 'Zed', breed: 'New Zealand' }),
+      makeAnimal('b-rex', { name: 'Rex Doe', breed: 'Rex' }),
+      makeAnimal('b-empty', { name: 'No Breed Doe', breed: '' }),
+      makeAnimal('b-spaces', { name: 'Blank Breed Doe', breed: '   ' }),
+    ];
+    expect(
+      ids(
+        filterAndSortHerdAnimals(
+          filterInputs({ animals: herd, breedFilter: HERD_NO_BREED_FILTER })
+        )
+      )
+    ).toEqual(['b-empty', 'b-spaces']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, breedFilter: 'rex' })))
+    ).toEqual(['b-rex']);
+    expect(
+      ids(filterAndSortHerdAnimals(filterInputs({ animals: herd, breedFilter: '' })))
+    ).toEqual(['b-nz', 'b-rex', 'b-empty', 'b-spaces']);
+  });
+
   it('drops animals that fail an active carrier filter', () => {
     const full = buildFullCarrierAnalysisById(roster, herdById, true);
     const filtered = filterAndSortHerdAnimals(
@@ -431,6 +455,16 @@ describe('listHerdBreeds', () => {
   it('returns nothing for an empty herd or a herd with no breed text', () => {
     expect(listHerdBreeds([])).toEqual([]);
     expect(listHerdBreeds([makeAnimal('b-1', { breed: '  ' })])).toEqual([]);
+  });
+
+  it('counts animals whose breed text is empty or only spaces', () => {
+    const herd = [
+      makeAnimal('b-1', { breed: 'Rex' }),
+      makeAnimal('b-2', { breed: '' }),
+      makeAnimal('b-3', { breed: '  ' }),
+    ];
+    expect(countHerdNoBreedAnimals(herd)).toBe(2);
+    expect(countHerdNoBreedAnimals([])).toBe(0);
   });
 });
 
