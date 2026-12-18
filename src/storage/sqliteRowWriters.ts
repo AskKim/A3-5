@@ -113,6 +113,8 @@ export function upsertSettingsRow(db: Database, s: WorkspaceSettings): void {
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText: sanitizeSpeciesMemo(s.allSpeciesMemoText ?? ''),
+    allSpeciesMemoUpdatedAt: s.allSpeciesMemoUpdatedAt ?? undefined,
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
     speciesHerdView: s.speciesHerdView ?? {},
     pedigreePreviewGenerations: s.pedigreePreviewGenerations ?? undefined,

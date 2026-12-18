@@ -78,6 +78,18 @@ describe('settings round trip through the restore checksum', () => {
     expect(computeSnapshotChecksum(loaded)).toBe(computeSnapshotChecksum(committed));
   });
 
+  it('persists the All species memo in settings, separate from species pads', () => {
+    const committed = committedRead({
+      ...mapSettingsRow(undefined, createSqliteRowMapperContext(safeParseJson)),
+      allSpeciesMemoText: 'Shared chores across every species',
+      allSpeciesMemoUpdatedAt: '2026-12-18T09:00:00.000Z',
+    });
+
+    expect(committed.settings.allSpeciesMemoText).toBe('Shared chores across every species');
+    expect(committed.settings.allSpeciesMemoUpdatedAt).toBe('2026-12-18T09:00:00.000Z');
+    expect(committed.speciesProfiles.every((sp) => !sp.memoText)).toBe(true);
+  });
+
   it('still fails when the restore lands a different settings value', () => {
     const committed = committedRead({
       ...mapSettingsRow(undefined, createSqliteRowMapperContext(safeParseJson)),

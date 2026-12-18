@@ -85,7 +85,7 @@ describe('ActiveSpeciesSwitcher', () => {
   });
 
   it('stays out of the species-free shell screens', () => {
-    for (const route of ['home', 'settings', 'importExport', 'development'] as const) {
+    for (const route of ['home', 'settings', 'importExport', 'development', 'memo'] as const) {
       expect(showsSpeciesSwitcher(route)).toBe(false);
     }
     expect(showsSpeciesSwitcher('dashboard')).toBe(true);

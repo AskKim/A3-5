@@ -15,6 +15,7 @@ describe('createPerfTimingRecorder', () => {
     expect(recorder.samples()).toEqual([
       { label: 'restore', durationMs: 25, atIso: expect.any(String) },
     ]);
+    expect(recorder.samples()[0].atIso).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 
   it('records the duration of a rejected operation and rethrows', async () => {

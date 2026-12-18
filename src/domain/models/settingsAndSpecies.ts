@@ -307,6 +307,9 @@ export interface WorkspaceSettings {
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
+  /** All-species memo pad text, shared across every species on this device. */
+  allSpeciesMemoText?: string;
+  allSpeciesMemoUpdatedAt?: string;
   speciesHubBlockOrder?: Record<string, SpeciesHubBlockId[]>;
   /** Herd list view chosen per species name: every breed together, or one breed at a time. */
   speciesHerdView?: Record<string, SpeciesHerdViewMode>;

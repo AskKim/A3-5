@@ -326,4 +326,354 @@ describe('pairingMatrix — multi-candidate side-by-side breeding comparison', (
     );
     expect(ids).toEqual(['s-same', 's-diff']);
   });
+
+  it('handles empty default selections, invalid entries, species boundaries, blank breeds, archived ties and tattoo tiebreaks', () => {
+    const anchor = makeAnimal('anchor', {
+      name: 'Same Name',
+      tattoo: 'Z-9',
+      sex: 'Female',
+      breed: '',
+    });
+    const activeOne = makeAnimal('active-1', {
+      name: 'Same Name',
+      tattoo: 'A-1',
+      sex: 'Male',
+      breed: '',
+    });
+    const activeTwo = makeAnimal('active-2', {
+      name: 'Same Name',
+      tattoo: 'B-2',
+      sex: 'Male',
+      breed: '',
+    });
+    const archivedOne = makeAnimal('archived-1', {
+      name: 'Same Name',
+      tattoo: 'C-3',
+      sex: 'Male',
+      status: 'Archived',
+      archived: true,
+    });
+    const archivedTwo = makeAnimal('archived-2', {
+      name: 'Same Name',
+      tattoo: 'D-4',
+      sex: 'Male',
+      status: 'Archived',
+      archived: true,
+    });
+    const blankId = makeAnimal('', { name: 'No Id', sex: 'Male' });
+    const wrongSpecies = makeAnimal('wrong-species', {
+      name: 'Goat Mate',
+      species: 'Goat',
+      sex: 'Male',
+    });
+
+    expect(selectDefaultMatrixCandidateIds(null, [activeOne])).toEqual([]);
+    expect(selectDefaultMatrixCandidateIds(undefined, [activeOne])).toEqual([]);
+    expect(selectDefaultMatrixCandidateIds(anchor, [])).toEqual([]);
+    expect(selectDefaultMatrixCandidateIds(anchor, [activeOne], 0)).toEqual([]);
+
+    const ids = selectDefaultMatrixCandidateIds(
+      anchor,
+      [
+        activeOne,
+        anchor,
+        blankId,
+        wrongSpecies,
+        archivedOne,
+        activeTwo,
+        archivedTwo,
+        activeOne,
+      ],
+      10
+    );
+    expect(ids).toEqual(['active-1', 'active-2', 'archived-1', 'archived-2']);
+  });
+
+  it('sorts by candidate name and uses tattoo as the final tie-break', () => {
+    const anchor = makeAnimal('anchor', { name: 'Anchor', breed: 'New Zealand' });
+    const twinB = makeAnimal('twin-b', { name: 'Twin', tattoo: 'B-2', sex: 'Male' });
+    const twinA = makeAnimal('twin-a', { name: 'Twin', tattoo: 'A-1', sex: 'Male' });
+    const result = buildPairingComparisonMatrix({
+      anchor,
+      anchorRole: 'dam',
+      candidates: [twinB, twinA],
+      herdById: toHerdMap([anchor, twinB, twinA]),
+      speciesName: 'Rabbit',
+      sortBy: 'name_asc',
+    });
+    expect(result.rows.map((r) => r.candidate.id)).toEqual(['twin-a', 'twin-b']);
+  });
+
+  it('sorts by coi_asc, breaking equal COI by danger count and then name', () => {
+    const { dam, outcrossSire, halfSibSire, fullSibSire, herdById } = buildLineageFixture();
+    const byCoiAsc = buildPairingComparisonMatrix({
+      anchor: dam,
+      anchorRole: 'dam',
+      candidates: [fullSibSire, halfSibSire, outcrossSire],
+      herdById,
+      speciesName: 'Rabbit',
+      sortBy: 'coi_asc',
+    });
+    expect(byCoiAsc.rows.map((r) => r.candidate.id)).toEqual([
+      outcrossSire.id,
+      halfSibSire.id,
+      fullSibSire.id,
+    ]);
+
+    const carrierDam = makeAnimal('carrier-dam', {
+      name: 'Carrier Dam',
+      sex: 'Female',
+      breed: 'New Zealand',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const dangerSire = makeAnimal('danger-sire', {
+      name: 'Danger Sire',
+      sex: 'Male',
+      breed: 'New Zealand',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const safeSire = makeAnimal('safe-sire', {
+      name: 'Safe Sire',
+      sex: 'Male',
+      breed: 'New Zealand',
+    });
+    const sortedTie = buildPairingComparisonMatrix({
+      anchor: carrierDam,
+      anchorRole: 'dam',
+      candidates: [dangerSire, safeSire],
+      herdById: toHerdMap([carrierDam, dangerSire, safeSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'coi_asc',
+    });
+    expect(sortedTie.rows.map((r) => r.candidate.id)).toEqual(['safe-sire', 'danger-sire']);
+
+    const plainDam = makeAnimal('plain-dam', { name: 'Plain Dam', sex: 'Female' });
+    const zed = makeAnimal('zed', { name: 'Zed', sex: 'Male' });
+    const amy = makeAnimal('amy', { name: 'Amy', sex: 'Male' });
+    const sortedByName = buildPairingComparisonMatrix({
+      anchor: plainDam,
+      anchorRole: 'dam',
+      candidates: [zed, amy],
+      herdById: toHerdMap([plainDam, zed, amy]),
+      speciesName: 'Rabbit',
+      sortBy: 'coi_asc',
+    });
+    expect(sortedByName.rows.map((r) => r.candidate.id)).toEqual(['amy', 'zed']);
+  });
+
+  it('sorts by risk_asc across danger, warning, info, COI and name tie-breaks', () => {
+    const carrierDam = makeAnimal('carrier-dam', {
+      name: 'Carrier Dam',
+      sex: 'Female',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const confirmedSire = makeAnimal('confirmed-sire', {
+      name: 'Confirmed Sire',
+      sex: 'Male',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const suspectedSire = makeAnimal('suspected-sire', {
+      name: 'Suspected Sire',
+      sex: 'Male',
+      suspectedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const plainSire = makeAnimal('plain-sire', { name: 'Plain Sire', sex: 'Male' });
+
+    const byDanger = buildPairingComparisonMatrix({
+      anchor: carrierDam,
+      anchorRole: 'dam',
+      candidates: [confirmedSire, plainSire],
+      herdById: toHerdMap([carrierDam, confirmedSire, plainSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'risk_asc',
+    });
+    expect(byDanger.rows.map((r) => r.candidate.id)).toEqual(['plain-sire', 'confirmed-sire']);
+
+    const byWarning = buildPairingComparisonMatrix({
+      anchor: carrierDam,
+      anchorRole: 'dam',
+      candidates: [suspectedSire, plainSire],
+      herdById: toHerdMap([carrierDam, suspectedSire, plainSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'risk_asc',
+    });
+    expect(byWarning.rows.map((r) => r.candidate.id)).toEqual(['plain-sire', 'suspected-sire']);
+
+    const cleanDam = makeAnimal('clean-dam', { name: 'Clean Dam', sex: 'Female' });
+    const infoSire = makeAnimal('info-sire', {
+      name: 'Info Sire',
+      sex: 'Male',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const noInfoSire = makeAnimal('no-info-sire', { name: 'No Info Sire', sex: 'Male' });
+    const byInfo = buildPairingComparisonMatrix({
+      anchor: cleanDam,
+      anchorRole: 'dam',
+      candidates: [infoSire, noInfoSire],
+      herdById: toHerdMap([cleanDam, infoSire, noInfoSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'risk_asc',
+    });
+    expect(byInfo.rows.map((r) => r.candidate.id)).toEqual(['no-info-sire', 'info-sire']);
+
+    const founderBuck = makeAnimal('risk-founder-buck', {
+      name: 'Risk Founder Buck',
+      sex: 'Male',
+      breed: 'New Zealand',
+      genotypeRaw: 'AA BB CC DD EE ww enen',
+    });
+    const founderDoe = makeAnimal('risk-founder-doe', {
+      name: 'Risk Founder Doe',
+      sex: 'Female',
+      breed: 'New Zealand',
+      genotypeRaw: 'AA BB CC DD EE ww enen',
+    });
+    const relatedDam = makeAnimal('related-dam', {
+      name: 'Related Dam',
+      sex: 'Female',
+      breed: 'New Zealand',
+      sireId: founderBuck.id,
+      damId: founderDoe.id,
+      genotypeRaw: 'AA BB CC DD EE ww enen',
+    });
+    const relatedSire = makeAnimal('related-sire', {
+      name: 'Related Sire',
+      sex: 'Male',
+      breed: 'New Zealand',
+      sireId: founderBuck.id,
+      damId: founderDoe.id,
+      genotypeRaw: 'AA BB CC DD EE ww enen',
+    });
+    const outcrossSire = makeAnimal('risk-outcross-sire', {
+      name: 'Risk Outcross Sire',
+      sex: 'Male',
+      breed: 'Rex',
+      genotypeRaw: 'AA BB CC DD EE ww enen',
+    });
+    const byCoi = buildPairingComparisonMatrix({
+      anchor: relatedDam,
+      anchorRole: 'dam',
+      candidates: [relatedSire, outcrossSire],
+      herdById: toHerdMap([founderBuck, founderDoe, relatedDam, relatedSire, outcrossSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'risk_asc',
+    });
+    expect(byCoi.rows.map((r) => r.candidate.id)).toEqual([
+      'risk-outcross-sire',
+      'related-sire',
+    ]);
+
+    const zed = makeAnimal('zed', { name: 'Zed', sex: 'Male' });
+    const amy = makeAnimal('amy', { name: 'Amy', sex: 'Male' });
+    const byName = buildPairingComparisonMatrix({
+      anchor: cleanDam,
+      anchorRole: 'dam',
+      candidates: [zed, amy],
+      herdById: toHerdMap([cleanDam, zed, amy]),
+      speciesName: 'Rabbit',
+      sortBy: 'risk_asc',
+    });
+    expect(byName.rows.map((r) => r.candidate.id)).toEqual(['amy', 'zed']);
+  });
+
+  it('sorts best_match by warning count and breed match after equal danger and COI', () => {
+    const carrierDam = makeAnimal('carrier-dam', {
+      name: 'Carrier Dam',
+      sex: 'Female',
+      confirmedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const suspectedSire = makeAnimal('suspected-sire', {
+      name: 'Suspected Sire',
+      sex: 'Male',
+      suspectedCarrierOf: ['Dilute / Blue-Lilac-Fawn (dd)'],
+    });
+    const plainSire = makeAnimal('plain-sire', { name: 'Plain Sire', sex: 'Male' });
+    const byWarning = buildPairingComparisonMatrix({
+      anchor: carrierDam,
+      anchorRole: 'dam',
+      candidates: [suspectedSire, plainSire],
+      herdById: toHerdMap([carrierDam, suspectedSire, plainSire]),
+      speciesName: 'Rabbit',
+      sortBy: 'best_match',
+    });
+    expect(byWarning.rows.map((r) => r.candidate.id)).toEqual(['plain-sire', 'suspected-sire']);
+
+    const breedDam = makeAnimal('breed-dam', {
+      name: 'Breed Dam',
+      sex: 'Female',
+      breed: 'New Zealand',
+    });
+    const sameBreedSire = makeAnimal('same-breed-sire', {
+      name: 'Same Breed Sire',
+      sex: 'Male',
+      breed: 'new zealand ',
+    });
+    const otherBreedSire = makeAnimal('other-breed-sire', {
+      name: 'Other Breed Sire',
+      sex: 'Male',
+      breed: 'Rex',
+    });
+    const herdById = toHerdMap([breedDam, sameBreedSire, otherBreedSire]);
+    const sameFirst = buildPairingComparisonMatrix({
+      anchor: breedDam,
+      anchorRole: 'dam',
+      candidates: [sameBreedSire, otherBreedSire],
+      herdById,
+      speciesName: 'Rabbit',
+      sortBy: 'best_match',
+    });
+    expect(sameFirst.rows.map((r) => r.candidate.id)).toEqual([
+      'same-breed-sire',
+      'other-breed-sire',
+    ]);
+    const otherFirst = buildPairingComparisonMatrix({
+      anchor: breedDam,
+      anchorRole: 'dam',
+      candidates: [otherBreedSire, sameBreedSire],
+      herdById,
+      speciesName: 'Rabbit',
+      sortBy: 'best_match',
+    });
+    expect(otherFirst.rows.map((r) => r.candidate.id)).toEqual([
+      'same-breed-sire',
+      'other-breed-sire',
+    ]);
+  });
+
+  it('falls back to Rabbit when the anchor species is blank and adds a missing anchor to the evaluator map', () => {
+    const anchor = makeAnimal('blank-species-anchor', {
+      name: 'Blank Species Anchor',
+      sex: 'Female',
+      species: '',
+    });
+    const mate = makeAnimal('rabbit-mate', {
+      name: 'Rabbit Mate',
+      sex: 'Male',
+      species: 'Rabbit',
+    });
+    const result = buildPairingComparisonMatrix({
+      anchor,
+      anchorRole: 'dam',
+      candidates: [mate],
+      herdById: new Map(),
+    });
+    expect(result.speciesName).toBe('Rabbit');
+    expect(result.rows).toHaveLength(1);
+    expect(result.rows[0].candidate.id).toBe('rabbit-mate');
+    expect(result.rows[0].coiPercent).toBe(0);
+  });
+
+  it('marks no candidate as lowest risk when every row is dangerous or at least 12.5% COI', () => {
+    const { dam, halfSibSire, fullSibSire, herdById } = buildLineageFixture();
+    const result = buildPairingComparisonMatrix({
+      anchor: dam,
+      anchorRole: 'dam',
+      candidates: [halfSibSire, fullSibSire],
+      herdById,
+      speciesName: 'Rabbit',
+      sortBy: 'best_match',
+    });
+    expect(result.rows).toHaveLength(2);
+    expect(result.rows.every((r) => r.isRecommendedLowestRisk === false)).toBe(true);
+  });
 });

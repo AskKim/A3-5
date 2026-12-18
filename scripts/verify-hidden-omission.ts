@@ -46,6 +46,8 @@ interface OmittedManifest {
   readonly payloads?: readonly { moduleId: string; path: string; bytes: number }[];
   /** `true` when `npm run build:audit` shipped every hidden module on purpose. */
   readonly auditBuild?: boolean;
+  /** `true` when this build carried the dev-preview identity (`DEV_PAGES_REPO`). */
+  readonly devPreview?: boolean;
 }
 
 /** A stub chunk this size or larger is carrying the module it was meant to replace. */

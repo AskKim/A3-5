@@ -42,6 +42,8 @@ export type WorkspaceStoreShellFacade = Pick<
   | 'activeSpeciesName'
   | 'activeSpeciesData'
   | 'route'
+  | 'memoScope'
+  | 'openAllSpeciesMemo'
   | 'setRoute'
   | 'goBack'
   | 'statusMessage'
