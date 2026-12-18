@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 01:38 CST — bo
+
+- Did: Fixed the red main unit suite on fresh origin/main c71eb2497 (CI run 50243758033, job Test, Typecheck & Build 154962307508, step verify:test-baseline exit 1): six tests failed in five files. Updated the two exact hidden-omission stub lists for the AdminQuickAddPanel mounted panel added by ADMIN-QUICK-ADD-1; relocked the boot-entry SHA-256 for src/App.tsx after 84b683d3d changed its applyError line; updated the lazy-route reload diagnostic expectation to the route-naming message from aca0f01e4; updated the Reports header expectation to Unit: Pounds & Oz; stamped the crash-log IndexedDB test entry at Date.now() so it stays inside the 7-day retention window. No assertion loosened, no timeout raised, docs/agent/known-red-tests.json stays empty; added state page docs/agent/state/red-main-unit-suite-2026-12-18.md and README rows.
+- Ref: Branch fix/red-main from origin/main c71eb2497; focused 5 files 186/186 passed, full suite 8811 tests 0 failed, verify:test-baseline --results coverage/vitest-report.json PASS, npx tsc --noEmit exit 0, relock:boot PASS, verify:gates PASS.
+- Do not repeat: Nothing; known-red list stays empty; no prompt, scorecard, deploy file, budget, keep-off list or AskKim/Pedigree file changed.
+
 ### 2026-12-18 01:18 CST — bo
 
 - Did: F21 of workorder-test-signals-and-fixtures on branch freebuff/85522224179a53af94973ae3 from fresh origin/main c71eb2497: SettingsAndSyncScreen keeps no store and writes settings only through the synchronous onUpdateSettings port prop (already asserted by the identity, units, theme, colour, calendar, logo-remove and logo-upload tests); the two logo optimizer tests and the Google Calendar ICS download test now wait on the optimizeImageFile and shareFile port calls and settled promises (resolved, or rejected for the optimizer failure) before reading the same rendered text (test commit ec7201c4d); removing the settings write failed the upload test at its onUpdateSettings wait, replacing the port calls failed all three at their port waits with AssertionError expected 0 to be greater than 0, not timeouts; restored passed 48 of 48 in 2843 ms with the default 1 s timeout and none raised.
