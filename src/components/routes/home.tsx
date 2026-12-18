@@ -101,6 +101,7 @@ export const homeRoute = {
       }}
       onOpenSettings={() => navigate('settings')}
       onOpenImportExportHub={openHubDoor}
+      onOpenAllSpeciesMemo={() => store.openAllSpeciesMemo()}
     />
   ),
 } as const satisfies RouteView;

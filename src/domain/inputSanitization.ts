@@ -305,6 +305,8 @@ const ALLOWED_SYNC_FIELDS_BY_ENTITY: Record<SyncEntityType, ReadonlySet<string>>
     'ignoredTaskIds',
     'dismissedTaskGroupKeys',
     'dismissedMemoAlertSignatures',
+    'allSpeciesMemoText',
+    'allSpeciesMemoUpdatedAt',
     'speciesHubBlockOrder',
     'speciesHerdView',
     'includePhotoOnPedigree',

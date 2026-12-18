@@ -236,6 +236,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }
   }, []);
   const [route, setRoute] = useState<WorkspaceRoute>('home');
+  const [memoScope, setMemoScope] = useState<'species' | 'all'>('species');
   const routeHistoryRef = useRef<WorkspaceRoute[]>([]);
   /**
    * The one route a history step already recorded, so the route-writing effect does not record it
@@ -699,6 +700,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       setSelectedAnimalId(null);
       setPedigreeAnimalId(null);
       setHighlightedTaskId(null);
+      setMemoScope('species');
       setRoute(targetRoute);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -706,6 +708,21 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     },
     []
   );
+
+  /** Opens the shared All species memo pad directly, from Home or the memo scope dropdown. */
+  const openAllSpeciesMemo = useCallback(() => {
+    setMemoScope('all');
+    setRoute('memo');
+    if (typeof window !== 'undefined') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, []);
+
+  /** Shell navigation always returns the memo pad to the active species pad. */
+  const setRouteWithMemoReset = useCallback((next: WorkspaceRoute) => {
+    setMemoScope('species');
+    setRoute(next);
+  }, []);
 
   const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
     snapshot,
@@ -898,7 +915,12 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  const { updateSpeciesTargetWeightCurve, saveSpeciesMemo, deleteSpeciesProfile } =
+  const {
+    updateSpeciesTargetWeightCurve,
+    saveSpeciesMemo,
+    saveAllSpeciesMemo,
+    deleteSpeciesProfile,
+  } =
     useSpeciesProfileWrites({
       ...sliceCorePorts,
       adapterRef,
@@ -1422,7 +1444,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recordBackupExport,
     snoozeBackupReminder,
     route,
-    setRoute,
+    memoScope,
+    openAllSpeciesMemo,
+    setRoute: setRouteWithMemoReset,
     goBack: stepBack,
     selectSpeciesWorkspace,
     selectedAnimalId,
@@ -1497,6 +1521,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     saveSpeciesProfile,
     updateSpeciesTargetWeightCurve,
     saveSpeciesMemo,
+    saveAllSpeciesMemo,
     preselectedGrowthAnimalIds,
     setPreselectedGrowthAnimalIds,
     openGrowthCompareForAnimals: (animalIds: string[]) => {

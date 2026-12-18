@@ -274,6 +274,14 @@ export function parseWorkspaceBackupSettings(
             typeof val === 'string' ? sanitizeSingleLineText(val, 200) : undefined
           )
         : fallbackSettings.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText:
+      rawSettings.allSpeciesMemoText !== undefined
+        ? sanitizeSpeciesMemo(rawSettings.allSpeciesMemoText)
+        : fallbackSettings.allSpeciesMemoText ?? '',
+    allSpeciesMemoUpdatedAt:
+      rawSettings.allSpeciesMemoUpdatedAt !== undefined
+        ? sanitizeSingleLineText(rawSettings.allSpeciesMemoUpdatedAt, 40) || undefined
+        : fallbackSettings.allSpeciesMemoUpdatedAt,
     speciesHubBlockOrder:
       rawSettings.speciesHubBlockOrder &&
       typeof rawSettings.speciesHubBlockOrder === 'object'

@@ -151,6 +151,28 @@ export async function saveSpeciesMemoAction(
   });
 }
 
+/** Writes the shared All species memo pad in workspace settings; unchanged text is not rewritten. */
+export async function saveAllSpeciesMemoAction(
+  deps: SpeciesProfileWriteDeps,
+  rawMemoText: unknown,
+  options?: { silent?: boolean }
+): Promise<void> {
+  return runMutation(deps, async () => {
+    const currentSnapshot = deps.snapshotRef.current;
+    if (!currentSnapshot) return;
+    const cleanMemo = sanitizeSpeciesMemo(rawMemoText);
+    if ((currentSnapshot.settings.allSpeciesMemoText ?? '') === cleanMemo) return;
+    const ts = getAdjustedNowIsoUtc();
+    await deps.updateSettingsInternal(
+      { allSpeciesMemoText: cleanMemo, allSpeciesMemoUpdatedAt: ts },
+      { silent: true }
+    );
+    if (!options?.silent) {
+      deps.notify('All species memo pad saved.');
+    }
+  });
+}
+
 /**
  * Removes a configured species. Refuses when it still has records or is the last one, clears the
  * landing pin if it pointed here, and moves the active species home when this was the active one.
@@ -219,6 +241,10 @@ interface SpeciesProfileWriteActions {
     rawMemoText: unknown,
     options?: { silent?: boolean }
   ) => Promise<void>;
+  saveAllSpeciesMemo: (
+    rawMemoText: unknown,
+    options?: { silent?: boolean }
+  ) => Promise<void>;
   deleteSpeciesProfile: (profile: SpeciesProfile) => Promise<void>;
 }
 
@@ -277,10 +303,21 @@ export function useSpeciesProfileWrites(deps: SpeciesProfileWriteDeps): SpeciesP
     [ports]
   );
 
+  const saveAllSpeciesMemo = useCallback(
+    (rawMemoText: unknown, options?: { silent?: boolean }) =>
+      saveAllSpeciesMemoAction(ports, rawMemoText, options),
+    [ports]
+  );
+
   const deleteSpeciesProfile = useCallback(
     (profile: SpeciesProfile) => deleteSpeciesProfileAction(ports, profile),
     [ports]
   );
 
-  return { updateSpeciesTargetWeightCurve, saveSpeciesMemo, deleteSpeciesProfile };
+  return {
+    updateSpeciesTargetWeightCurve,
+    saveSpeciesMemo,
+    saveAllSpeciesMemo,
+    deleteSpeciesProfile,
+  };
 }
