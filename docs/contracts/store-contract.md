@@ -26,12 +26,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 210
-- SHA-256: c865152d3cbfd9d8c27f80349ac937dab89ba4705d015d268e082eb63f6851f6
+- Keys: 209
+- SHA-256: 2a4bb5d36138a1a66c168f1ee775fc0c7dea6ad9ec6b50791f02d5d2578c3351
 
 ## Changelog
 
-- 2026-12-18 · 210 keys · `memoScope`, `openAllSpeciesMemo` and `saveAllSpeciesMemo` join the surface with MEMO-ALL-SPECIES-1: the memo pad scope dropdown switches to the shared All species pad, the Home button opens it directly, and the shared notes persist in workspace settings separate from species pads. Nothing removed. · sha256:c865152d3cbf
+- 2026-12-18 · 209 keys · `memoScope` and `openAllSpeciesMemo` join the surface with MEMO-ALL-SPECIES-1: the memo pad scope dropdown switches to the shared All species pad, the Home button opens it directly, and the shared notes persist in workspace settings separate from species pads. Nothing removed. · sha256:2a4bb5d36138
 - 2026-12-14 · 207 keys · `forgetPhoto` joins the surface with the photo release landing (`55f0fd6a1`): when the keeper leaves a profile, the herd screen drops that animal's photo payloads, and the cache lives inside the store hook, so the screen reaches the key through `HerdScreenStore` — a `Pick` of this surface, and the only door that carries it. Bea's ruling of 2026-12-14 05:47 CST allows it there. Nothing removed, and the snapshot was left behind until this line. · sha256:09ac1ca94509
 - 2026-12-13 · 206 keys · `storageStressAdapter` leaves the surface again: the Admin Storage Stress page reads the open adapter through `src/storage/activeWorkspaceAdapter` from its own port, so boot pays one handle instead of a store key. The count returns to `main`'s 206 and the hash above is that key set · sha256:2befc16170ca
 - 2026-12-13 · 207 keys · `storageStressAdapter` from the Admin Storage Stress tool and `saveImportedBreedings` plus the `coldStoreBundles` rename from `main` meet in one key set after merging `main` into that branch: both sides kept, nothing removed, and the snapshot, the count and this hash move together · sha256:6f86fc332ebd

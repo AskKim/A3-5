@@ -154,7 +154,6 @@
   "runFeedTagBiosecurityAutoPurge",
   "runHealthCheckAndRepair",
   "runManualCloudSyncNow",
-  "saveAllSpeciesMemo",
   "saveAnimal",
   "saveAnimalReservation",
   "saveCage",

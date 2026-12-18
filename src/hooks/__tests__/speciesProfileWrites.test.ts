@@ -3,7 +3,6 @@ import type { SpeciesProfile, WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import {
   deleteSpeciesProfileAction,
-  saveAllSpeciesMemoAction,
   saveSpeciesMemoAction,
   updateSpeciesTargetWeightCurveAction,
   type SpeciesProfileWriteDeps,
@@ -171,42 +170,6 @@ describe('saveSpeciesMemoAction', () => {
     await saveSpeciesMemoAction(h.deps, snapshot.speciesProfiles[0].id, 'unchanged');
 
     expect(h.saved).toHaveLength(0);
-  });
-});
-
-describe('saveAllSpeciesMemoAction', () => {
-  it('writes the shared memo to settings without touching species pads', async () => {
-    const snapshot = makeEmptySnapshot();
-    snapshot.speciesProfiles[0] = {
-      ...snapshot.speciesProfiles[0],
-      memoText: 'Rabbit only note',
-    };
-    const h = createDeps(snapshot);
-
-    await saveAllSpeciesMemoAction(h.deps, 'Shared \u0007note');
-
-    expect(h.updateSettingsInternal).toHaveBeenCalledWith(
-      {
-        allSpeciesMemoText: 'Shared note',
-        allSpeciesMemoUpdatedAt: expect.any(String),
-      },
-      { silent: true }
-    );
-    expect(h.saved).toHaveLength(0);
-    expect(h.notify).toHaveBeenCalledWith('All species memo pad saved.');
-  });
-
-  it('does not rewrite an unchanged shared memo and stays silent on request', async () => {
-    const snapshot = makeEmptySnapshot();
-    snapshot.settings = { ...snapshot.settings, allSpeciesMemoText: 'unchanged' };
-    const h = createDeps(snapshot);
-
-    await saveAllSpeciesMemoAction(h.deps, 'unchanged');
-    expect(h.updateSettingsInternal).not.toHaveBeenCalled();
-
-    await saveAllSpeciesMemoAction(h.deps, 'changed', { silent: true });
-    expect(h.updateSettingsInternal).toHaveBeenCalledTimes(1);
-    expect(h.notify).not.toHaveBeenCalled();
   });
 });
 

@@ -184,13 +184,13 @@ describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
   });
 
   it('shows and saves the shared All species pad separately from species pads', () => {
-    const onSaveAllSpeciesMemo = vi.fn();
+    const onUpdateSettings = vi.fn();
     const { onSaveMemo } = renderMemo({
       speciesProfiles: [species, goat],
       memoScope: 'all',
       allSpeciesMemoText: 'Shared note',
       allSpeciesMemoUpdatedAt: '2026-12-18T09:00:00.000Z',
-      onSaveAllSpeciesMemo,
+      onUpdateSettings,
     });
 
     expect(screen.getByText('All species Memo Pad')).toBeTruthy();
@@ -201,9 +201,13 @@ describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
     fireEvent.change(notes, { target: { value: 'Shared note plus herd chores' } });
     fireEvent.click(screen.getByRole('button', { name: /Save Memo/ }));
 
-    expect(onSaveAllSpeciesMemo).toHaveBeenCalledWith('Shared note plus herd chores', {
-      silent: false,
-    });
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      {
+        allSpeciesMemoText: 'Shared note plus herd chores',
+        allSpeciesMemoUpdatedAt: expect.any(String),
+      },
+      { silent: false }
+    );
     expect(onSaveMemo).not.toHaveBeenCalled();
   });
 });

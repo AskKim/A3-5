@@ -199,7 +199,6 @@ export type WorkspaceStoreSpeciesFacade = Pick<
   | 'saveSpeciesProfile'
   | 'updateSpeciesTargetWeightCurve'
   | 'saveSpeciesMemo'
-  | 'saveAllSpeciesMemo'
   | 'preselectedGrowthAnimalIds'
   | 'setPreselectedGrowthAnimalIds'
   | 'openGrowthCompareForAnimals'

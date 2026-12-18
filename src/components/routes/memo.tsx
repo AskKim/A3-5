@@ -35,7 +35,7 @@ export const memoRoute = {
       allSpeciesMemoText={snapshot.settings.allSpeciesMemoText ?? ''}
       allSpeciesMemoUpdatedAt={snapshot.settings.allSpeciesMemoUpdatedAt}
       onSaveMemo={store.saveSpeciesMemo}
-      onSaveAllSpeciesMemo={store.saveAllSpeciesMemo}
+      onUpdateSettings={store.updateSettings}
       onBackToHub={() => navigate(store.memoScope === 'all' ? 'home' : 'dashboard')}
       // The journal module owns this door: while it is hidden the memo header shows no journal
       // button, and the memo screen itself keeps rendering it only when the prop is present.

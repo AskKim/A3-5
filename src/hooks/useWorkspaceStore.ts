@@ -713,9 +713,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const openAllSpeciesMemo = useCallback(() => {
     setMemoScope('all');
     setRoute('memo');
-    if (typeof window !== 'undefined') {
-      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-    }
   }, []);
 
   /** Shell navigation always returns the memo pad to the active species pad. */
@@ -918,7 +915,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   const {
     updateSpeciesTargetWeightCurve,
     saveSpeciesMemo,
-    saveAllSpeciesMemo,
     deleteSpeciesProfile,
   } =
     useSpeciesProfileWrites({
@@ -1521,7 +1517,6 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     saveSpeciesProfile,
     updateSpeciesTargetWeightCurve,
     saveSpeciesMemo,
-    saveAllSpeciesMemo,
     preselectedGrowthAnimalIds,
     setPreselectedGrowthAnimalIds,
     openGrowthCompareForAnimals: (animalIds: string[]) => {

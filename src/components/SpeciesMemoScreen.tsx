@@ -67,10 +67,10 @@ interface SpeciesMemoScreenProps {
   onSelectMemoScope?: (scope: 'all' | string) => void;
   allSpeciesMemoText?: string;
   allSpeciesMemoUpdatedAt?: string;
-  onSaveAllSpeciesMemo?: (
-    memoText: string,
+  onUpdateSettings?: (
+    patch: { allSpeciesMemoText: string; allSpeciesMemoUpdatedAt: string },
     options?: { silent?: boolean }
-  ) => Promise<void> | void;
+  ) => Promise<unknown> | void;
 }
 
 function renderInlineTokens(tokens: MemoInlineToken[]) {
@@ -104,7 +104,7 @@ export function SpeciesMemoScreen({
   onSelectMemoScope,
   allSpeciesMemoText,
   allSpeciesMemoUpdatedAt,
-  onSaveAllSpeciesMemo,
+  onUpdateSettings,
 }: SpeciesMemoScreenProps) {
   const isAllSpecies = memoScope === 'all';
   const targetId = isAllSpecies ? ALL_SPECIES_MEMO_ID : speciesProfile.id;
@@ -134,12 +134,17 @@ export function SpeciesMemoScreen({
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
   const onSaveTargetRef = useRef<
-    (id: string, text: string, options?: { silent?: boolean }) => Promise<void> | void
+    (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
   >(() => {});
 
   draftRef.current = draft;
   onSaveTargetRef.current = (id, text, options) => {
-    if (id === ALL_SPECIES_MEMO_ID) return onSaveAllSpeciesMemo?.(text, options);
+    if (id === ALL_SPECIES_MEMO_ID) {
+      return onUpdateSettings?.(
+        { allSpeciesMemoText: text, allSpeciesMemoUpdatedAt: new Date().toISOString() },
+        options
+      );
+    }
     return onSaveMemo(id, text, options);
   };
 
