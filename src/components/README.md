@@ -342,6 +342,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `settings-sync/AppearanceSection.tsx` | Settings subunit: light/dark preview, warm-theme presets, the per-role colour pickers and the reset control. |
 | `settings-sync/CalendarSection.tsx` | Settings subunit: calendar sync settings, alarm lead, the Google connection, the ICS import entry and its sample fixture. |
 | `settings-sync/BackupInstallShortcutsSection.tsx` | Settings subunit: cloud folders, peer sync, install prompts, the APK offer and the shortcut list. |
+| `settings-sync/DesktopSandboxSection.tsx` | Settings subunit (Tauri desktop shell only): create, switch, rename, back up and delete named record sandboxes and toggle ask-on-launch. |
 | `settings-sync/settingsSyncTypes.tsx` | The settings screen's props interface, section ids, unit labels and the pure module-scope helpers the panels share. |
 | `settings-sync/useSettingsSyncBindings.tsx` | Every hook, handler, probe, lock and reset-phrase gate behind the settings screen, returned as typed bindings the panels take a slice of. |
 | `settings-sync/HealthReferenceCards.tsx` | The health reference wiki cards section (condition cards, treatment protocols, and species-specific health guidance) extracted from `HealthReferencePanel`. |

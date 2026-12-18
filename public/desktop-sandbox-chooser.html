@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+  PART 1 — FOR HUMANS: A small launch chooser the Windows shell opens when "Ask which sandbox on launch"
+  is turned on. Pick, create, rename, back up, or delete a sandbox before opening the app.
+  PART 2 — FOR AI / DEVELOPERS: Served from dist/ as desktop-sandbox-chooser.html (source public/).
+  Uses desktop-sandbox-chooser.js and Tauri invoke commands; imports no app code and touches no PWA storage.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choose Sandbox</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f8fafc;
+        --card: #ffffff;
+        --border: #cbd5e1;
+        --text: #0f172a;
+        --muted: #475569;
+        --primary: #15803d;
+        --primary-hover: #166534;
+        --danger: #b91c1c;
+        --danger-bg: #fef2f2;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.45;
+      }
+      .shell {
+        max-width: 580px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      h1 { margin: 0 0 4px; font-size: 1.25rem; }
+      h2 { margin: 0 0 10px; font-size: 1rem; }
+      .meta { margin: 0; font-size: 0.85rem; color: var(--muted); word-break: break-word; }
+      .list { display: flex; flex-direction: column; gap: 10px; }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: #fff;
+      }
+      .row.active { border-color: var(--primary); background: #f0fdf4; }
+      .row-info { min-width: 160px; flex: 1; }
+      .row-name { font-weight: 600; font-size: 0.98rem; }
+      .row-id { font-size: 0.78rem; color: var(--muted); }
+      .actions { display: flex; flex-wrap: wrap; gap: 6px; }
+      button {
+        font: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 7px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover { background: #f1f5f9; }
+      button.primary {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: #fff;
+      }
+      button.primary:hover { background: var(--primary-hover); }
+      button.danger {
+        border-color: #fecaca;
+        color: var(--danger);
+        background: var(--danger-bg);
+      }
+      button:disabled { opacity: 0.5; cursor: not-allowed; }
+      .create-form { display: flex; flex-wrap: wrap; gap: 8px; }
+      input[type="text"] {
+        flex: 1;
+        min-width: 180px;
+        font: inherit;
+        padding: 8px 10px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+      }
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        cursor: pointer;
+      }
+      .notice {
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.88rem;
+        background: #eff6ff;
+        border: 1px solid #bfdbfe;
+        color: #1e3a8a;
+      }
+      .notice.error {
+        background: var(--danger-bg);
+        border-color: #fecaca;
+        color: var(--danger);
+      }
+      .confirm-box {
+        border: 1px solid #fca5a5;
+        background: var(--danger-bg);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hidden { display: none; }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="card">
+        <h1 id="app-title">Choose Sandbox</h1>
+        <p class="meta" id="mode-line">Loading sandboxes…</p>
+      </section>
+
+      <div id="status-notice" class="notice hidden" role="status"></div>
+
+      <section id="confirm-panel" class="confirm-box hidden" role="alertdialog" aria-labelledby="confirm-title">
+        <strong id="confirm-title">Delete sandbox?</strong>
+        <p class="meta" id="confirm-body"></p>
+        <div class="actions">
+          <button type="button" id="confirm-backup-btn">Back up first (.zip)</button>
+          <button type="button" id="confirm-delete-btn" class="danger">Delete permanently</button>
+          <button type="button" id="confirm-cancel-btn">Cancel</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Saved Sandboxes</h2>
+        <div id="sandbox-list" class="list"></div>
+      </section>
+
+      <section class="card">
+        <h2>New Sandbox</h2>
+        <form id="create-form" class="create-form">
+          <input id="new-name" type="text" placeholder="Person or farm name" maxlength="60" aria-label="New sandbox name" />
+          <button type="submit" class="primary">Create &amp; Open</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <label class="toggle-row">
+          <input type="checkbox" id="ask-on-launch" />
+          <span>Ask which sandbox to open on launch</span>
+        </label>
+      </section>
+    </main>
+    <script src="desktop-sandbox-chooser.js" defer></script>
+  </body>
+</html>
