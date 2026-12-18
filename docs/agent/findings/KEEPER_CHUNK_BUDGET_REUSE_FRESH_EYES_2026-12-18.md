@@ -17,6 +17,8 @@ The source page was not edited; no script, workflow, budget file or existing REA
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-18, commit `a6cc5d612`).** All 4 breaks are fixed in [`docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md`](../state/keeper-chunk-budget-reuse-2026-12-18.md): line 36 now says `largestChunkKiB` is 372 for both keeper and dev preview; lines 18-19, 30-31, 52 and 55-57 now use the fresh-tip totals (keeper 127 entries / 4,587 KiB, largest 371 KiB; release 3,601 KiB, audit ceiling 5,713 KiB; dev preview 134 entries / 4,953 KiB); line 71 now says one new test with five manifest-reuse assertions; and **Files changed** now names generated `KNOWLEDGE_BASE.md` and `docs/agent/team/wire/INDEX.md`. The state-page README rows repeat no corrected number, so they are unchanged; old wire entries are left as written history. The read below is kept as written and the break count stays 4.
+
 | # | Lines | What the page says | What is true now | Proof |
 | --- | --- | --- | --- | --- |
 | 1 | 36 | "`largestChunkKiB` stays 372 / 373" for keeper / dev preview. | Both ceilings are 372: top-level `largestChunkKiB` is 372 and `devPreview.largestChunkKiB` is 372. | `jq '{largestChunkKiB, dev:.devPreview.largestChunkKiB}' scripts/chunk-budget.json` -> `{"largestChunkKiB":372,"dev":372}`; lines 53 and 44 of `scripts/chunk-budget.json`; same at `f250d58f8`, `2a9aa60dc` and `0e2ae3f61`. |
