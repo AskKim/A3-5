@@ -75,7 +75,7 @@ interface AnimalPhotoGalleryProps {
 /**
  * How many full-size photos this gallery keeps decoded at once. One is the photo on screen; the
  * other two are the ones the keeper just stepped back through. A stored photo costs about 1.6 MB
- * once its payload is decoded (`docs/agent/findings/MEMORY_MAP.md`, step 4), so this number is a memory
+ * once its payload is decoded (`docs/agent/state/MEMORY_MAP.md`, step 4), so this number is a memory
  * choice, not a layout one: raise it and a big gallery holds more decoded images, lower it to 1 and
  * every step back re-reads the photo from local storage. Change this line only.
  */
