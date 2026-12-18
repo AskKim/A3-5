@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:50 CST — chats (chat: chat 807b019b)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-J on main: stale-shell one-reload marker uses one monotonic clock anchored to wall time (freshReloadNowMs), future stamps expire; red-first staleShell.test.ts failed for forward and backward jumps, then 6 focused files / 64 tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
+- Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
+- Chat: chat 807b019b
+
 ### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
 
 - Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
