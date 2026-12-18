@@ -802,6 +802,26 @@ step is written as a keeper step at all.
   browser made a workspace. The list records the answer and promises nothing: the browser and the
   installed app can keep separate storage, and a wrapper routes storage differently again.
 
+### Windows Admin test build (test-only)
+
+This is a separate debug copy of the Windows portable app where Admin is always on. It is for
+testing Admin screens on Windows only: it is `noindex` (search engines are told to stay out),
+and it is not the normal app, so do not install it as the keeper app.
+
+How to start it:
+
+1. Open `AskKim/A3-5` on GitHub and go to the **Actions** tab.
+2. Pick **Build Windows Admin-Test Portable** in the left list.
+3. Press **Run workflow**, keep branch `main`, and press **Run workflow** again.
+4. When the run finishes, open the run page and download the artifact
+   `windows-admin-test-portable` from the **Artifacts** section.
+5. Unzip it and open `pedigree-desktop.exe`. Admin is on. The file is unsigned, so Windows says
+   "Windows protected your PC": choose **More info**, then **Run anyway**.
+
+The three artifacts are named `windows-admin-test-installer`, `windows-admin-test-msi` and
+`windows-admin-test-portable`, so they cannot be mixed with the normal Windows installer on the
+Admin **Installer builds** page. That page lists only the normal installer build.
+
 ### Keeping this page honest
 
 The labels above are the page's own: `Find the edge`, `Where this phone stopped`, `This phone held
