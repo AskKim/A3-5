@@ -84,6 +84,8 @@ must 'knowledge base' npm run -s knowledge:write
 # merged plan files; without this step the merge leaves a page listing plans that already landed
 # (2026-12-11, several chats were quarantined on that conflict).
 must 'remaining work' npm run -s plans:index -- --write
+must 'wire index' npm run -s wire:index
+must 'ask index' npm run -s ask:index
 # The platform rule primers, the reading map's byte table and its skip-table ledger figures, and the
 # survey page's primer sizes are renders of AGENTS.md, the engine digest and docs/agent/platforms/:
 # `.gitattributes` keeps the local copy on conflict, so they are rebuilt here — and every figure is
@@ -107,7 +109,7 @@ if [ "${1:-}" = "--stage" ]; then
   # (or this hook's own fixture, which carries no plans and so no `REMAINING_WORK.md`) red for a file
   # the render simply did not write.
   rendered=""
-  for file in MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/state/REMAINING_WORK.md src/app/adminPlanRunSummary.ts $AGENT_PRIMERS; do
+  for file in MODULES.md EXTRACTION_INVENTORY.md KNOWLEDGE_BASE.md docs/agent/state/REMAINING_WORK.md docs/agent/team/wire/INDEX.md docs/agent/team/ask/INDEX.md src/app/adminPlanRunSummary.ts $AGENT_PRIMERS; do
     if [ -e "$file" ]; then rendered="$rendered $file"; fi
   done
   # shellcheck disable=SC2086 # the list is built as one space-separated argument list above

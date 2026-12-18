@@ -117,6 +117,7 @@ jobs:
         with:
           path: node_modules
           key: ${{ runner.os }}-node-modules-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
+          save-always: true
 
       - name: Install dependencies
         if: ${{ steps.gate.outputs.should_run == 'true' && steps.cache-node-modules.outputs.cache-hit != 'true' }}
