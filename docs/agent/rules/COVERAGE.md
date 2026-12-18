@@ -654,6 +654,25 @@ before; 22 after): statements 64.92 (87/134) to 100.00 (134/134), branches 55.38
 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131). No
 statement or branch arm stays dark, so this file adds no unreachable row here.
 
+##### Residual arms in row M8 A6 (2026-12-18)
+
+Found by row M8 A6 of `workorder-coverage-repo-sweep-3`
+(`src/native/__tests__/pedigreeBridgeArms.test.ts`, 22 tests, real bridge never mocked). The row's
+three shapes are proved: an absent bridge and browser APIs, a native bridge method that throws an
+Error and a non-Error string, and shell capabilities reported false by the adapter. Measured with
+`npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts
+--coverage.reportOnFailure=true` (4 files, 70 tests before; 5 files, 92 tests after): statements
+92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29
+(81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532). Nine statements and eight
+branch arms stay dark:
+
+| File | Line(s) / member | Why no honest test reaches it |
+| --- | --- | --- |
+| `src/native/pedigreeBridge.ts` | 427-428, 469-470, 672-673, 718-719, 1112-1113, 1130-1131, the `androidObj`/`iosHandler` null returns in `exportOrShareBinary`, `syncBackupSnapshotToNative` and `postControlEnvelope` | Each method first calls `getPlatform()`, which returns `android` only when `window.pedigreeNative.postMessage` is a function and `ios` only when `window.webkit.messageHandlers.pedigreeNative.postMessage` is a function. `getAndroidObject` and `getIosHandler` re-run the identical synchronous check on the same window object immediately after, so once the platform branch is taken the helper cannot return null. |
+| `src/native/pedigreeBridge.ts` | 1096 false arm and 1105, the `return null` in `getIosHandler` | `getIosHandler` is private and called only inside `platform === 'ios'` branches, after the same check has already passed, so its null return cannot fire. |
+| `src/native/pedigreeBridge.ts` | 911, the `catch` in `respondToNativeBack` | `dispatchBackPress` wraps every handler call in its own `try`/`catch` (including the awaited value) and records the diagnostic there, so its promise never rejects; the outer catch is a defensive fallback that no handler can reach. |
+| `src/native/pedigreeBridge.ts` | 1128 false arm and 1146, the `return false` at the end of `postControlEnvelope` | Every public caller of this private helper either returns before posting on the web (`scheduleNativeReminders`, `openNativeDevPanel`, `getNativeContainerInfo`, `respondToNativeBack` check `isNativeWrapper`) or takes its own web branch (`requestPrint`, `openExternalUrl`), so the helper is never called while the platform is `web`. |
+
 ##### Why these are kept rather than deleted
 
 They are the "impossible state" half of each helper: if the parser, the inference rules or a call
