@@ -119,6 +119,12 @@ function makeAdapter(overrides: AdapterOverrides = {}): StorageAdapter {
   } as unknown as StorageAdapter;
 }
 
+function withoutAnimalPhotos(snapshot: WorkspaceSnapshot): WorkspaceSnapshot {
+  const copy: Record<string, unknown> = { ...snapshot };
+  delete copy.animalPhotos;
+  return copy as unknown as WorkspaceSnapshot;
+}
+
 function duplicateSpeciesSnapshot(): WorkspaceSnapshot {
   return makeEmptySnapshot({
     animals: [makeAnimal('a1')],
@@ -290,11 +296,12 @@ describe('startup hydration — newer schema, absent snapshot and a throwing por
   });
 
   it('recovers from a legacy rolling backup after a memory-like port failure', async () => {
-    const legacy = makeEmptySnapshot({
-      animals: [makeAnimal('r1', { species: 'Rabbit' })],
-      settings: { ...makeEmptySnapshot().settings, defaultSpecies: '' },
-    }) as WorkspaceSnapshot & { animalPhotos?: unknown };
-    delete legacy.animalPhotos;
+    const legacy = withoutAnimalPhotos(
+      makeEmptySnapshot({
+        animals: [makeAnimal('r1', { species: 'Rabbit' })],
+        settings: { ...makeEmptySnapshot().settings, defaultSpecies: '' },
+      })
+    );
     mocks.listRollingSnapshotBackups.mockResolvedValueOnce([
       { key: 'rolling-legacy', savedAtIso: '2026-12-01T09:00:00.000Z' },
     ]);
@@ -345,8 +352,7 @@ describe('startup hydration — boot result arms', () => {
   });
 
   it('counts a snapshot with no photo list as zero photos', async () => {
-    const snapshot = makeEmptySnapshot() as WorkspaceSnapshot & { animalPhotos?: unknown };
-    delete snapshot.animalPhotos;
+    const snapshot = withoutAnimalPhotos(makeEmptySnapshot());
     const adapter = makeAdapter({ initialize: async () => snapshot });
     const { deps, setters } = makeDeps(adapter);
 
