@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
+
+- Did: Closed row M8 A4 of workorder-coverage-repo-sweep-3 on src/app/pedigreePdfActions.ts with new src/app/__tests__/pedigreePdfActionsRefusals.test.ts (19 tests, tests only, no source change, module real with real scan, builders, warning store and web PDF adapter): clean print without a dialog, unprintable name asking first with yes/cancel/no-dialog, all four byte builders throwing, and photo/logo/parent/companion fallback arms; the row's quoted 75.0/68.1/80.0 with 7 dark statements was stale after 75bc2086e; measured with npx vitest run src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage --coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true: before fresh origin/main (existing suite alone) and after (new suite alone, 19 tests) both statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); no dark arm remains; state page docs/agent/state/coverage-sweep-3-m8-a4-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a4-pedigree-pdf-actions through the Merge Train.
+- Do not repeat: Nothing; the row's no-selection shape does not exist in this module and no arm stays dark.
+- Chat: sweep M8 A4
+
 ### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
 
 - Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
