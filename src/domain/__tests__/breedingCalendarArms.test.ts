@@ -40,6 +40,7 @@ function makeTask(overrides: Partial<WorkspaceTask> & { id: string }): Workspace
     title: 'Task',
     category: 'Care',
     priority: 'Normal',
+    dueDateIso: '',
     completed: false,
     createdAt: '2026-11-01T12:00:00Z',
     updatedAt: '2026-11-01T12:00:00Z',
