@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 12:27 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-I: isWeatherCacheFresh now defaults to adjusted nowEpochMs(), the same clock nowIsoUtc() uses for fetchedAtIso; red-first skew tests (device behind and device ahead) failed on 36d610969 with expected live to be cache, then weatherForecast.test.ts passed 19/19 and tsc passed.
+- Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
+- Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
+- Chat: network-gain-loss-1-i
+
 ### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
 
 - Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
