@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 05:11 CST — chats (chat: freebuff-m5-e4)
+
+- Did: row M5 E4 of workorder-coverage-repo-sweep-3: the file has no start/stop functions, so the row was wrong-shaped; new src/engine/__tests__/lifecycleCoordinatorArms.test.ts (11 tests, tests only) covers the real dark arms of src/engine/storage/lifecycleCoordinator.ts — visibility and pause probes, checkpoint before and after yield, paused-job subscribers and resume, release failures on hidden/pagehide, the foreground-transfer lease defer path and minor-job auto-resume; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true (15 files, 279 tests before; 16 files, 290 after): statements 55.00 (55/100) to 100.00 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27), lines 55.55 (55/99) to 100.00 (99/99); no dark arm.
+- Ref: Row M5 E4 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e4-2026-12-18.md and README rows added; COVERAGE.md notes the row closed with no dark arms; branch freebuff/f89fd43af8420abe2fac4a2a lands through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: freebuff-m5-e4
+
 ### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
 
 - Did: row M5 E1 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/pdfDocumentExtractorArms.test.ts (10 tests, tests only) covers a document with no text layer, a stream compressed twice, a truncated tail and the remaining reachable dark arms of src/engine/primitives/pdfDocumentExtractor.ts; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/primitives/pdfDocumentExtractor.ts --coverage.reportOnFailure=true (15 files, 279 tests): statements 89.34 (369/413) to 100.00 (413/413), branches 76.63 (223/291) to 98.96 (288/291), functions 100.00 (19/19) unchanged, lines 91.86 (339/369) to 100.00 (369/369); no dark statement; branch arms 399, 642, 660 recorded in COVERAGE.md.
