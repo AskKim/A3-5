@@ -7,9 +7,9 @@ import {
   formatWeight,
   getSpeciesIdentifierLabels,
   MileageLog,
-  parseWeightInputToGrams,
   resolveSpeciesWeightUnit,
 } from '../models';
+import { parseWeightInputToGrams } from '../models/weightInput';
 import {
   countSpeciesNonTestingRecords,
   countSpeciesTestingRecords,

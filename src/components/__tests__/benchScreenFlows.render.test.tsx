@@ -101,6 +101,7 @@ afterEach(() => {
 });
 
 describe('BenchScreen queue and filters', () => {
+  // Bench weight hints stay slash-free and use 10#5 examples.
   it('starts on the first animal and opens its profile', () => {
     const { onOpenAnimal } = renderBench();
     expect(screen.getByText('Bench · Rabbit')).toBeTruthy();
@@ -247,6 +248,29 @@ describe('BenchScreen queue and filters', () => {
 });
 
 describe('BenchScreen entry drafts', () => {
+  it('WEIGHT-UNITS-ENTRY-1: accepts 10#8 in the weigh-in box and saves pounds and ounces', async () => {
+    const { onCommitEntry } = renderBench({ settings: makeSettings({ preferredUnit: 'lbs_oz_hash' }) });
+    const input = screen.getByLabelText(/Weight Check/) as HTMLInputElement;
+    expect(input.type).toBe('text');
+    expect(input.getAttribute('inputmode')).toBe('text');
+    expect(input.placeholder).toMatch(/10#5/);
+    expect(input.placeholder).not.toContain('/');
+    fireEvent.change(input, { target: { value: '10#8' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
+    await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
+    expect(
+      (onCommitEntry.mock.calls[0][0] as unknown as { weightGrams?: number }).weightGrams
+    ).toBe(4763);
+  });
+
+  it('WEIGHT-UNITS-ENTRY-1: shows a plain message for ounces 16 or more instead of saving', async () => {
+    const { onCommitEntry } = renderBench({ settings: makeSettings({ preferredUnit: 'lbs_oz' }) });
+    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '10.20' } });
+    expect(screen.getByText(/15 or less/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
+    await waitFor(() => expect(onCommitEntry).not.toHaveBeenCalled());
+  });
+
   it('commits the weight and auto-advances to the next animal', async () => {
     const { onCommitEntry } = renderBench();
     fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });

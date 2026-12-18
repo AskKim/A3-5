@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 747
+- **Total Non-Test Source Modules:** 748
 - **Reusable Framework (non-content-specific):** 82 (11.0%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 665 (89.0%)
-  - Domain Engines (`src/domain/`): 173
+- **Content-Specific Modules:** 666 (89.0%)
+  - Domain Engines (`src/domain/`): 174
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -133,9 +133,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (665)
+## 2. Content-Specific Modules (666)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (173)
+### Domain Engines & Compatibility Facades (`src/domain/`) (174)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -235,6 +235,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/models/primitives.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/settingsAndSpecies.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/models/speciesPresets.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/models/weightInput.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/moduleCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/namingPolicy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/onboarding.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

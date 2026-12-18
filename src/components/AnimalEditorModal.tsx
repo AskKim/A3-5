@@ -87,9 +87,7 @@ import {
   ClearedCarrierRecord,
   doesAnimalNeedAttention,
   formatReadableDate,
-  formatWeightInputValue,
   getSpeciesIdentifierLabels,
-  getWeightInputMeta,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -97,11 +95,16 @@ import {
   normalizeOwnershipType,
   normalizeEarNumberUniqueness,
   normalizeRufusLevel,
-  parseWeightInputToGrams,
   SpeciesProfile,
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
+import {
+  formatWeightInputValue,
+  getWeightInputError,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../domain/models/weightInput';
 import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
@@ -303,6 +306,7 @@ export function AnimalEditorModal({
   // because a record typed from a scale that reads kilograms should not need a Settings trip first.
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
+  const weightError = getWeightInputError(weightInput, weightUnit);
   const weightFieldLabel =
     weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
       ? 'Weight in pounds and ounces'
@@ -1026,6 +1030,10 @@ export function AnimalEditorModal({
       document.getElementById(`${baseId}-birth-date`)?.focus();
       return;
     }
+    if (weightError) {
+      document.getElementById(`${baseId}-weight`)?.focus();
+      return;
+    }
     const baseAnimal = openedAnimalBaseRef.current;
     const hasJudgeShow = hasShowWithJudgeResult(baseAnimal?.id ?? '', animalShows);
     const gcChanged =
@@ -1427,9 +1435,8 @@ export function AnimalEditorModal({
               <div className="flex items-stretch gap-1.5">
                 <input
                   id={`${baseId}-weight`}
-                  type="number"
-                  step="0.01"
-                  min="0"
+                  type="text"
+                  inputMode="text"
                   aria-label={weightFieldLabel}
                   placeholder={weightMeta.placeholder}
                   value={weightInput}
@@ -1457,6 +1464,11 @@ export function AnimalEditorModal({
                   ))}
                 </select>
               </div>
+              {weightError && (
+                <p>
+                  {weightError}
+                </p>
+              )}
             </div>
 
             {showsEnabled && (

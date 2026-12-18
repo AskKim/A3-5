@@ -16,13 +16,13 @@ import { BreedingScreen } from '../BreedingScreen';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import {
   getSpeciesIdentifierLabels,
-  parseWeightInputToGrams,
   todayDateIso,
   resolveSpeciesWeightUnit,
   type Animal,
   type BreedingRecord,
   type LitterWeightMilestone,
 } from '../../domain/models';
+import { parseWeightInputToGrams } from '../../domain/models/weightInput';
 import {
   makeAnimal,
   makeEmptySnapshot,
@@ -258,7 +258,7 @@ describe('BreedingScreen residual pairing paths', () => {
 
 describe('BreedingScreen residual litter outcome paths', () => {
   it('hides the Growth-owned weigh-in milestones card while growth ships hidden and keeps saved milestones', async () => {
-    const savedGrams = parseWeightInputToGrams('1.50', weightUnit);
+    const savedGrams = parseWeightInputToGrams('1.5', weightUnit);
     const saved: LitterWeightMilestone = {
       id: 'm-hidden-21',
       ageDays: 21,
@@ -405,7 +405,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
   it('reopens saved weigh-in milestones with their age, label and weight', async () => {
     // Milestones feed the Growth lab; turn growth on in this test to drive its card (HIDE-GROWTH-1).
     setSandboxModuleOverride('growth', 'active');
-    const savedGrams = parseWeightInputToGrams('1.50', weightUnit);
+    const savedGrams = parseWeightInputToGrams('1.5', weightUnit);
     const saved: LitterWeightMilestone = {
       id: 'm-21',
       ageDays: 21,
@@ -489,7 +489,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(milestones).toHaveLength(1);
     expect(milestones[0].ageDays).toBe(30);
     expect(milestones[0].label).toBe('Month Check');
-    expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2.00', weightUnit));
+    expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2', weightUnit));
   });
 
   it('asks before it saves a litter with 0 live and 0 stillborn', async () => {

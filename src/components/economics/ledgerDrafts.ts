@@ -12,7 +12,6 @@
  */
 
 import {
-  formatWeightInputValue,
   LedgerCategory,
   LedgerEntry,
   LedgerEntryType,
@@ -24,6 +23,7 @@ import {
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
+import { formatWeightInputValue } from '../../domain/models/weightInput';
 
 export type EconomicsTab = 'ledger' | 'processing' | 'youth' | 'mileage';
 
