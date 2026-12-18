@@ -836,6 +836,7 @@ assistant embeds. Edit the page, never the primer.
 
 ### Audit records
 
+- [`audits/code-evaluation-2026-12-18.md`](./audits/code-evaluation-2026-12-18.md) — code evaluation of bugs, outdated or obsolete code, and reported or potential vulnerabilities across `src/`, the wrappers, `public/`, `scripts/`, `.github/workflows/` and the package manifests, dated 2026-12-18.
 - [`antigravity-qa-run-a.md`](./archive/antigravity-qa-run-a.md) — Run A empirical Q&A from an Antigravity
   session on which rule files auto-load, the 24,000-byte truncation boundary, precedence, and
   unverified `.agents/rules/` behavior.
