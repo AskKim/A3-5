@@ -177,6 +177,19 @@ describe('every refused backup file names its own reason', () => {
     expect(text).toContain('Choose a .JSON, .ZIP or .SQLITE backup');
   });
 
+  it('OLD-FILE-5: names a SQLite database from another program and says the records were not changed', () => {
+    const text = describeUnreadableBackup(
+      'foreign-widgets.sqlite',
+      null,
+      new Error('This SQLite file is not a backup from this app: it has no app tables, so it was not opened.')
+    );
+
+    expect(text).toContain('foreign-widgets.sqlite');
+    expect(text).toMatch(/SQLite database from another program/i);
+    expect(text).toMatch(/nothing in your records were changed/i);
+    expect(text).not.toContain('Try that file again');
+  });
+
   it('names an archive that could not be opened', () => {
     const cause = caught(() =>
       safeUnzipArchive(new Uint8Array([1, 2, 3, 4, 5]), { archiveName: 'broken.zip' })

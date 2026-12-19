@@ -80,6 +80,9 @@ function describeCutShortSqliteRefusal(fileName: string, cause: unknown): string
  */
 function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
+  if (/not a backup from this app: it has no app tables/i.test(cause.message)) {
+    return `"${fileName}" is a SQLite database from another program, not a backup from this app.${NOTHING_CHANGED_TEXT}`;
+  }
   const notABackup =
     /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header/i.test(
       cause.message
