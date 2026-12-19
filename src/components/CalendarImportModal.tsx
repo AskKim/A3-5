@@ -521,7 +521,7 @@ export function CalendarImportModal({
     } catch {
       // Silent by design: the store already reports a persistence failure to the keeper, and the
       // status line below is this dialog's whole error surface.
-      setApplyMessage('Nothing was written — the pairings could not be created.');
+      setApplyMessage('Nothing was written because the pairings could not be created. Try again.');
     } finally {
       setApplyBusy(false);
     }
