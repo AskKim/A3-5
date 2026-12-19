@@ -127,6 +127,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
   },
   {
+    file: '.github/workflows/generated-files-check.yml',
+    name: 'Generated Files Check',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main` and checks that the generated files and catalogs still match their generators: the wire and ask indexes, the knowledge base, MODULES.md, EXTRACTION_INVENTORY.md, REMAINING_WORK.md, the agent primers, the changelog modules line, the Admin workflows catalog and the Admin plan run summary. If a generated file is stale, it updates ONE rolling GitHub issue labelled `generated-files-check` that names each stale file, the command that fixes it and the tree SHA. When everything is clean, it updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
