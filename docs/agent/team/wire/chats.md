@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:23 CST — chats (chat: windows installer code defects recheck fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 7410aa499, fix commit 4796f70a1: all 3 breaks fixed — opening/Defect 7 now give the checked-on-launch and waiting-version update-line text set in b160b10e8 instead of the removed In-app update sentence; the recheck basis says the plan has no claimed_by and no claim file and chat label c61d61a was not recorded as a claim; vaultSnapshot ignores key/data, writes no file, and creates the empty bridge-storage folder if missing (fs::create_dir_all at lib.rs:371). Findings fix-status added, break count stays 3; old wire entries left as written history; target page, findings page and chats wire changed; no code, plan, workflow or other page edited.
+- Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fix round
+
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
