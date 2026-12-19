@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:30 CST — bo
+
+- Did: Moved the next docs/agent/state batch out of A3-5 to AskKim/buffy agent/archive/state/ with scripts/move-no-reader-docs.ts (Batch 19, date 2026-12-19): 2 moved (refuse-old-and-foreign-backups-2026-12-19.md, restore-drop-list-long-1-2026-12-19.md), 67 skipped (all protected, 0 unknown: 27 changed in the last hour by 79e8c0150, 19 already in the buffy map, 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 handoffs, 1 test-read, 1 in LIVE_DOCS); A3-5 README rows removed, no relative Markdown pointer left.
+- Ref: Batch 19 on fresh A3-5 origin/main 86384190d; buffy main tip 2f8befc; record page buffy agent/archive/state/docs-move-batch-19-2026-12-19.md; block 17-18 rows already in the buffy map, so 19 is the next number.
+- Do not repeat: Next state batch waits for the 79e8c0150 one-hour live window; the 19 pages already in the buffy map are skips, not moves.
+
 ### 2026-12-19 16:16 CST — bo
 
 - Did: Landed docs/agent/findings/KEEPER_FIRST_HOUR_2026-12-19.md on main 850aaf6bb (commit 5677dfcba, merged as d68de2b0a): one keeper first hour walked on the public preview https://askkim.github.io/A3-5/ build ebf7d64e in the Cloud browser at 1024 x 659 with the app's own starter data (farm Oakfield Rabbitry, Maple OAK-1, offline Clover OAK-2, starter CSV read in review only, one ZIP backup); 8-step click and screen log, 18 screenshots under docs/agent/findings/keeper-first-hour-2026-12-19/, unknown-word list, 10 findings by severity, README rows; no source, test, prompt, scorecard, deploy, workflow, staging or Pedigree change.
