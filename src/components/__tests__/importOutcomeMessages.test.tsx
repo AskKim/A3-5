@@ -285,9 +285,14 @@ describe('the hub section owns one status line at a time', () => {
       target: { files: [new File(['Name,Ear Tag\nBramble,BR-1\n'], 'herd.csv')] },
     });
 
-    await waitFor(() =>
-      expect(screen.getByRole('alert').textContent ?? '').toMatch(/could not be read as a backup/)
-    );
+    await waitFor(() => {
+      const alertText = screen.getByRole('alert').textContent ?? '';
+      expect(alertText).toContain('"herd.csv" is a spreadsheet, not an app backup.');
+      expect(alertText).toContain('section 2B below');
+      expect(alertText).toContain("the app's own JSON/ZIP/SQLITE backup");
+      expect(alertText).toContain('Nothing in your records were changed.');
+      expect(alertText).not.toContain('Try that file again');
+    });
 
     // Picking the same file on the spreadsheet importer is the other action: the refusal goes.
     const spreadsheetInput = document.querySelector(

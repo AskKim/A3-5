@@ -394,12 +394,12 @@ export async function updateBreedingOutcomeAction(
       const extraNotes: string[] = [];
       if (clearedTaskCount > 0) {
         extraNotes.push(
-          `cleared ${clearedTaskCount} pending chore${clearedTaskCount === 1 ? '' : 's'}`
+          `cleared ${clearedTaskCount} pending task${clearedTaskCount === 1 ? '' : 's'}`
         );
       }
       if (shiftedTaskCount > 0) {
         extraNotes.push(
-          `shifted ${shiftedTaskCount} post-birth chore${shiftedTaskCount === 1 ? '' : 's'} to ${patch.actualBirthDateIso}`
+          `shifted ${shiftedTaskCount} post-birth task${shiftedTaskCount === 1 ? '' : 's'} to ${patch.actualBirthDateIso}`
         );
       }
       const kitWord = sp.offspringLabel.toLowerCase();
@@ -436,7 +436,7 @@ export async function recalculateBreedingPostBirthTasksAction(
     if (!currentSnapshot) return false;
     const breeding = currentSnapshot.breedings.find((b) => b.id === breedingId);
     if (!breeding || !breeding.actualBirthDateIso || breeding.status === 'Missed') {
-      deps.notify('Record an actual birth date before recalculating post-birth chores.');
+      deps.notify('Record an actual birth date before recalculating post-birth tasks.');
       return false;
     }
     const ts = deps.nowIsoUtc();
@@ -453,7 +453,7 @@ export async function recalculateBreedingPostBirthTasksAction(
       ts
     );
     if (updatedTasks.length === 0) {
-      deps.notify('Post-birth chores already match the actual birth date.');
+      deps.notify('Post-birth tasks already match the actual birth date.');
       return true;
     }
 
@@ -482,13 +482,13 @@ export async function recalculateBreedingPostBirthTasksAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Shifted ${revAligned.length} post-birth chore${
+        `Shifted ${revAligned.length} post-birth task${
           revAligned.length === 1 ? '' : 's'
         } to ${breeding.actualBirthDateIso}.`
       );
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure('recalculate post-birth chores', err);
+      deps.reportPersistenceFailure('recalculate post-birth tasks', err);
       return false;
     }
   });
@@ -540,7 +540,7 @@ export async function completeBreedingTaskWithOutcomeAction(
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
-        notify('Chore marked complete.');
+        notify('Task marked complete.');
         return true;
       }
 
@@ -649,7 +649,7 @@ export async function completeBreedingTaskWithOutcomeAction(
         await deps.reloadFromAdapter();
         notify(
           pendingCleanup.length > 0
-            ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending chore${pendingCleanup.length === 1 ? '' : 's'}.`
+            ? `Marked ${breeding.damName} × ${breeding.sireName} Missed and cleared ${pendingCleanup.length} pending task${pendingCleanup.length === 1 ? '' : 's'}.`
             : `Marked ${breeding.damName} × ${breeding.sireName} Missed.`
         );
         return true;
@@ -764,12 +764,12 @@ export async function completeBreedingTaskWithOutcomeAction(
       notify(
         `Logged ${updatedBreeding.liveCount} live / ${updatedBreeding.stillbornCount} stillborn for ${breeding.damName}` +
           (shiftedCount > 0
-            ? ` & shifted ${shiftedCount} post-birth chore${shiftedCount === 1 ? '' : 's'}.`
+            ? ` & shifted ${shiftedCount} post-birth task${shiftedCount === 1 ? '' : 's'}.`
             : '.')
       );
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure('complete breeding outcome chore', err);
+      deps.reportPersistenceFailure('complete breeding outcome task', err);
       return false;
     }
   });
@@ -810,7 +810,7 @@ export async function deleteBreedingAction(deps: BreedingDeps, id: string): Prom
       ];
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify('Breeding & linked chores removed.');
+      deps.notify('Breeding & linked tasks removed.');
     } catch (err) {
       deps.reportPersistenceFailure('delete breeding record', err);
     }

@@ -175,7 +175,7 @@ describe('Chore completion and rescheduling', () => {
 
     adapter.saveTask = original;
     expect(ok).toBe(false);
-    expect(view.result.current.errorMessage).toBe('Could not reschedule chore. Nothing was saved; try again.');
+    expect(view.result.current.errorMessage).toBe('Could not reschedule task. Nothing was saved; try again.');
     expect(view.result.current.snapshot?.tasks[0].dueDateIso).toBe('2026-12-01');
   });
 
@@ -194,7 +194,7 @@ describe('Chore completion and rescheduling', () => {
 
     adapter.saveTasksBatch = original;
     expect(escalated).toBe(0);
-    expect(view.result.current.errorMessage).toBe('Could not escalate chores. Nothing was saved; try again.');
+    expect(view.result.current.errorMessage).toBe('Could not escalate tasks. Nothing was saved; try again.');
     expect(view.result.current.snapshot?.tasks[0].priority).toBe('Normal');
     expect(view.result.current.statusMessage ?? '').not.toContain('Escalated');
   });

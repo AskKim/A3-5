@@ -480,7 +480,7 @@ describe('CalendarSection backlog arms', () => {
 
   it('saves the breeding-chore and reminder controls through the calendar settings', () => {
     const { props } = mountSection();
-    fireEvent.click(screen.getByLabelText(/Include chores auto-generated from new breeding events/));
+    fireEvent.click(screen.getByLabelText(/Include tasks auto-generated from new breeding events/));
     expect(props.onUpdateSettings).toHaveBeenCalledWith(
       { calendarSync: expect.objectContaining({ includeBreedingTasks: false }) },
       { silent: true }

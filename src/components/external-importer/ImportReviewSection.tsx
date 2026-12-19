@@ -184,7 +184,7 @@ export function ImportReviewSection(props: ImportReviewSectionProps) {
                     <div className="font-semibold text-xs flex items-center justify-between">
                       <span>{newSp.name} Biological Schedule</span>
                       <span className="text-[11px] font-mono text-[var(--workspace-muted)]">
-                        Auto-cascades chores &amp; due dates
+                        Auto-cascades tasks &amp; due dates
                       </span>
                     </div>
 

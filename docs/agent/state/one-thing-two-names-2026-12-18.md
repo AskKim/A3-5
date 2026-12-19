@@ -10,14 +10,60 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Idle shape 23 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: one thing, two names. This page
 lists keeper-facing pairs where the same idea has two different names, with the screen of each.
 
-**Tier A, look-and-record. No app copy or code changed.** Kim's rulings are folded into the table in
-PART 2; the wording fix chat applies them after the red tests land. The earlier 2026-12-16 walk is in
+**Tier A, look-and-record, then wording fix (2026-12-19).** Kim's rulings are folded into the table in
+PART 2. The wording fix chat applied them to keeper-facing app copy and tests, one landing per group.
+The earlier 2026-12-16 walk is in
 [`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md).
-This page records what the current build shows now.
+The walk notes below describe the 2026-12-18 build; the status block says what changed after it.
 
 **Round status (2026-12-19):** all 24 pairs are either ruled or set aside; C9 follows C1.
 **Rulings source:** Kim through Bea in the Dev chat box, 2026-12-18 20:48 to 21:34 Central;
 folded 2026-12-19. The rulings table below quotes her plain words where they are the ruling.
+
+**Wording fix applied and left open (2026-12-19):**
+
+- Applied on keeper screens, with tests: A1 `Add Rabbit`; A2 `Save Rabbit`; A3 `Add Task` (read as
+  `Add Task` under C3, not separately confirmed by Kim); A4 `Clear outdated and overdue tasks`;
+  A5 `Breeding Record`; A6 typed phrase `erase everything` (already matched); A7 `Import/Export`;
+  A8 `Herd` (Herd CSV buttons, exporters heading and button, `Import Herd (.CSV)`, `Herd Review`);
+  A9 kept pair `Restore to Active Herd` / `Move to Archived`.
+- B1: weight fields say `Weight`; Add/Edit Rabbit has the weight unit drop-down and per-species
+  default. **Gap:** Bench, Care Journal and Bench Quick Add still have no weight unit drop-down,
+  so their label is `Weight` only.
+- B3: `Birth Date` on app screens. `DOB` remains on printed pedigrees, binders and report tables
+  where space is tight, as the ruling allows.
+- B4: `ID` with per-species hints on app screens, Herd sort `Sort: ID`, warning `· ID to fix`,
+  search `Name, ID, breed…`, exporter schema `ID`. Printed PDFs, binders and show documents still
+  use `Tattoo / ID`, `Tattoo / Ear #`, `Ear #`, `Ear Tattoo` and `DOB` where space is tight or the
+  ARBA ear-number exception applies; importer aliases keep old headers for other apps.
+- B5: parent fields show `Sire (Buck)` / `Dam (Doe)` in Add/Edit Animal and Bench Quick Add; the
+  sex field offers `Buck`, `Doe` and `Unknown`. Parent-conflict alerts still say `Linked Sire` /
+  `Linked Dam` without the parenthetical (they are alert text, not a field control).
+- C1 copy only: archive labels and messages use `Archived`, `Archived (storage box for records)`
+  and `Archived (records box)`. The stored status model and `isAnimalArchived` did not change, so
+  status `Retired` still counts as archived in the model. Screens still shaped by the old model:
+  the editor's `Herd Status` select still lists `Retired` (B2 was set aside), the animal header
+  prints the raw stored status, and Herd's `Active hides N retired.` sentence still counts retired
+  under hidden records.
+- C2: `Update Kindling`, `Litter Records Spreadsheet`, `Avg per Kit`, `Breeding & BreedingEvent`
+  `Ledger`; kindling is the act, litter the group, kits the individuals.
+- C3: `Task` is the word; keeper-facing `Chore` strings are replaced across screens, toasts,
+  export names, calendar copy, printed task list, metadata and tests. `Agenda` remains allowed for
+  the Calendar view. Internal code identifiers, comments and technical README headings still use
+  `chore`; they are not keeper copy.
+- C5 partly applied: backup status and reminder copy says `backup` / `saved`; `A spreadsheet is not a
+  backup` matches; internal rolling and pre-upgrade labels use `Snapshot`. **Open for Kim or Bea, no
+  replacement guessed:** Import/Export Hub still labels single files `Downloadable System Archives`,
+  `Complete Archive (.ZIP)`, `Complete Archive + Binders (.ZIP)` and `Photos Folder Archive (N) (.ZIP)`
+  (also in Settings and About reminders), because `Archive` was ruled a collection of backups, not
+  one file, and no replacement word was ruled.
+- C7: `Memo Pad` on Home, the Memo screen, the animal editor and the animal profile.
+- C9 follows C1; no separate pair and no separate copy change.
+- Set aside and untouched: B2, C4, C6, C8, C10.
+- This wording fix was checked by source read, focused vitest tests, `tsc` and `verify:gates`. It
+  was not re-walked in the browser. Hidden modules are not in the keeper build. Some screens were
+  source-read or render-tested only: Delete Animal, import review, pre-upgrade snapshot and the
+  recovery vault.
 
 **How I walked.** Production keeper build from `npm run build` on `HEAD` `9580512c8` (entry
 `assets/index-D7aCa1OD.js`, built `2026-12-18T22:41:34.209Z`), served from a copy of `dist/` and
@@ -30,8 +76,9 @@ not opened in the browser.
 **What changed since 2026-12-16:** the weight label now says `pounds and ounces` on both the editor
 and Bench (the old `Weight (decimal lbs)` vs `Weight Check (lbs)` conflict is gone), the Herd filter
 now lists `Active (11)`, `Archived (282)`, `All`, `Bucks`, `Does`, `Adults`, `Juniors`, `Kits`, and
-the Settings erase box moved to the page bottom with the same two wordings. The main conflicts below
-remain in the build; Kim's rulings on them are in PART 2.
+the Settings erase box moved to the page bottom with the same two wordings. The conflicts below were
+in the 2026-12-18 build; Kim's rulings are in PART 2 and the wording fix status above says what
+changed after the walk.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -113,8 +160,11 @@ at least two platforms at once. The others were easy; these are more challenging
 
 ### Checks
 
-- Markdown-only change: `npm run verify:gates` (docs-only; coverage and CI-owned checks not run
-  locally).
+- Wording landings on code and tests: focused vitest tests passed, `npx tsc --noEmit` was clean,
+  and `npm run verify:gates` passed on each landing.
+- Docs landing: `npm run verify:gates` passed, and `npm run audit:docs -- --check`,
+  `npm run verify:agent-doc-links`, `npm run verify:wire` and `npm run verify:wire-index` passed.
+- Coverage and CI-owned checks were not run locally.
 
 ### What this walk does not prove
 

@@ -107,7 +107,7 @@ describe('SpeciesTaskListPrintButton', () => {
     )?.[1];
     const noteText = note ?? '';
     expect(noteText).toBe(
-      'This list runs to 4 pages. Tick chores off and print again for a shorter list to carry to the barn.'
+      'This list runs to 4 pages. Tick tasks off and print again for a shorter list to carry to the barn.'
     );
     frame.contentDocument!.head.innerHTML = `<meta name="workspace-print-fit-note" content="${noteText}" />`;
     fireEvent.load(frame);

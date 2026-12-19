@@ -761,7 +761,7 @@ export function parseWorkspaceBackupHerdRecords(
       return {
         id: safeId(t.id),
         species: inferredSpecies,
-        title: sanitizeSingleLineText(t.title, 200) || 'Chore',
+        title: sanitizeSingleLineText(t.title, 200) || 'Task',
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
         ...(startDateIso ? { startDateIso } : {}),

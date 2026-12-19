@@ -226,7 +226,7 @@ describe('exportTasksToCalendar — delivery routing', () => {
 
     expect(result.current.exportTasksToCalendar([makeTask({ dueDateIso: '' })])).toBe(0);
     expect(harness.deps.notify).toHaveBeenCalledWith(
-      'Selected chore(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date to add to calendar.'
     );
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
@@ -738,7 +738,7 @@ describe('task writes through the hook', () => {
 
     expect(ok).toBe(false);
     expect(harness.deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'reschedule chore',
+      'reschedule task',
       expect.any(Error)
     );
   });
@@ -786,7 +786,7 @@ describe('task writes through the hook', () => {
 
     expect(escalated).toBe(0);
     expect(harness.deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'escalate chores',
+      'escalate tasks',
       expect.any(Error)
     );
   });

@@ -31,6 +31,7 @@ import {
 import {
   Animal,
   WorkspaceSettings,
+  formatBreedVariety,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -501,7 +502,7 @@ function buildCageCardsDocument(params: {
               <div class="cage-info">
                 <div class="cage-name">${escapeHtml(animal.name)}</div>
                 <div class="cage-row">
-                  <span>${escapeHtml([animal.breed, animal.variety].filter(Boolean).join(' ') || sp.name)}</span>
+                  <span>${escapeHtml(formatBreedVariety(animal.breed, animal.variety) || sp.name)}</span>
                   <span><strong>${escapeHtml(formatSexForSpecies(animal.sex, sp))}</strong></span>
                 </div>
                 <div class="cage-row cage-sub">
@@ -717,7 +718,7 @@ function buildStackedPedigreesDocument(params: {
           <div class="subject-box">
             <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
             <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
-            <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subject.breed)} ${escapeHtml(subject.variety)}</div>
+            <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(formatBreedVariety(subject.breed, subject.variety))}</div>
             <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
             <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
             ${options.showWeights ? `<div><strong>Weight:</strong> ${escapeHtml(formatWeight(subject.weightGrams, weightUnit))}</div>` : ''}
@@ -847,7 +848,7 @@ function buildMiniPedigree4UpDocument(params: {
           const facts = [
             subject.tattoo ? `ID: ${escapeHtml(subject.tattoo)}` : 'Unmarked',
             escapeHtml(formatSexForSpecies(subject.sex, sp)),
-            escapeHtml([subject.breed, subject.variety].filter(Boolean).join(' ') || sp.name),
+            escapeHtml(formatBreedVariety(subject.breed, subject.variety) || sp.name),
             subject.birthDateIso ? `DOB ${escapeHtml(formatReadableDate(subject.birthDateIso))}` : '',
             weightText ? escapeHtml(weightText) : '',
             subject.registrationNumber ? `Reg ${escapeHtml(subject.registrationNumber)}` : '',
@@ -1041,7 +1042,7 @@ function buildPhotoCards4x6Document(params: {
                   <span class="photo4x6-tattoo">${escapeHtml(subject.tattoo || 'UNMARKED')}</span>
                 </div>
                 <div class="photo4x6-grid">
-                  <div><strong>Breed/Var:</strong> ${escapeHtml([subject.breed, subject.variety].filter(Boolean).join(' ') || '—')}</div>
+                  <div><strong>Breed/Var:</strong> ${escapeHtml(formatBreedVariety(subject.breed, subject.variety) || '—')}</div>
                   <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
                   <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
                   ${weightText ? `<div><strong>Weight:</strong> ${escapeHtml(weightText)}</div>` : ''}

@@ -539,7 +539,7 @@ export function buildCompleteBackupZipFiles(
           : []),
         '',
         'Contents:',
-        '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
+        '- pedigree-backup.json: Complete herd, lineage, breeding, task, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
         '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
         ...(binderCount > 0
           ? [
@@ -964,7 +964,7 @@ export async function streamCompleteBackupZipArchive(
         : []),
       '',
       'Contents:',
-      '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
+      '- pedigree-backup.json: Complete herd, lineage, breeding, task, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
       '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
       ...(binderCount > 0
         ? [

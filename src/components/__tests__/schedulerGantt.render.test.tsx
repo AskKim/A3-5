@@ -172,7 +172,7 @@ describe('SchedulerGantt', () => {
     renderGantt({ tasks: [] });
     expect(
       screen.getByText(
-        `No scheduled ${speciesProfile.name.toLowerCase()} chores match the active filter.`
+        `No scheduled ${speciesProfile.name.toLowerCase()} tasks match the active filter.`
       )
     ).toBeTruthy();
   });
@@ -207,7 +207,7 @@ describe('SchedulerGantt', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     expect(handlers.onToggleTask).toHaveBeenCalledWith(task);
 
-    fireEvent.click(screen.getByRole('button', { name: `Delete chore ${task.title}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Delete task ${task.title}` }));
     expect(handlers.onDeleteTask).toHaveBeenCalledWith(task.id);
   });
 
@@ -317,7 +317,7 @@ describe('SchedulerGantt', () => {
     };
     renderGantt({ tasks: [farTask] });
 
-    expect(screen.getByText(/1 chore outside current 21d window/)).toBeTruthy();
+    expect(screen.getByText(/1 task outside current 21d window/)).toBeTruthy();
   });
 
   it('falls back to folder/manual sync when the browser has no WebRTC', () => {
@@ -439,7 +439,7 @@ describe('SchedulerGantt pointer and keyboard scheduling', () => {
     const task: WorkspaceTask = { ...sampleTasks[0], id: 'gantt-unscheduled', dueDateIso: 'not-a-date' };
     const handlers = renderGantt({ tasks: [task] });
 
-    expect(screen.getByText('Unscheduled Chores (1)')).toBeTruthy();
+    expect(screen.getByText('Unscheduled Tasks (1)')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Schedule Today' }));
     expect(handlers.onRescheduleTask).toHaveBeenCalledWith(task, {
       startDateIso: '',

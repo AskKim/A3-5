@@ -365,7 +365,7 @@ export async function archiveAnimalsAction(
         : 0;
       const choreNote =
         openChoresArchived > 0
-          ? ` ${openChoresArchived} open chore${openChoresArchived === 1 ? '' : 's'} ${
+          ? ` ${openChoresArchived} open task${openChoresArchived === 1 ? '' : 's'} ${
               openChoresArchived === 1 ? 'stays' : 'stay'
             } in Tasks, marked Sold or Archived.`
           : '';
@@ -462,7 +462,7 @@ export function describeDeletedAnimals(
   ).length;
   const choreNote =
     openChores > 0
-      ? ` ${openChores} open chore${openChores === 1 ? '' : 's'} ${
+      ? ` ${openChores} open task${openChores === 1 ? '' : 's'} ${
           openChores === 1 ? 'stays' : 'stay'
         } in Tasks, marked Archived.`
       : '';

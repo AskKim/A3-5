@@ -507,7 +507,7 @@ export function SpeciesEditorModal({
               {creationMode === 'preset' && (
                 <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2">
                   <div className="text-xs text-[var(--workspace-muted)]">
-                    Tap any preset to pre-fill its gestation dates &amp; chores, then customize the
+                    Tap any preset to pre-fill its gestation dates &amp; tasks, then customize the
                     name or dates below:
                   </div>
                   <div className="flex flex-wrap gap-1.5">

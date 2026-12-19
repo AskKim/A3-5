@@ -151,7 +151,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
 
     expect(landing.statusMessage).toBe(
-      'Linked calendar chore was not found in local records (it may have been deleted).'
+      'Linked calendar task was not found in local records (it may have been deleted).'
     );
   });
 
@@ -164,7 +164,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
     expect(
       resolveStartupLanding(snapshot, makeDeepTarget({ taskId: 'x' }), null).statusMessage
-    ).toBe('Linked calendar chore was not found in local records on this device.');
+    ).toBe('Linked calendar task was not found in local records on this device.');
   });
 });
 

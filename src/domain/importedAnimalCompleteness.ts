@@ -121,7 +121,7 @@ export function importMergeSummaryLines(
     const parts: string[] = [];
     if (animalsAdded > 0) parts.push(count(animalsAdded, 'animal'));
     if (breedingsAdded > 0) parts.push(count(breedingsAdded, 'breeding'));
-    if (tasksAdded > 0) parts.push(count(tasksAdded, 'chore'));
+    if (tasksAdded > 0) parts.push(count(tasksAdded, 'task'));
     const other = added - animalsAdded - breedingsAdded - tasksAdded;
     if (other > 0) parts.push(count(other, 'other record'));
     lines.push(`Imported ${count(added, 'record')}${parts.length > 0 ? `: ${parts.join(', ')}` : ''}.`);

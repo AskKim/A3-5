@@ -362,17 +362,17 @@ export default async function updateBreedingPairingAction(
         const changes: string[] = [];
         if (choreSync.shiftedCount > 0) {
           changes.push(
-            `shifted ${choreSync.shiftedCount} chore${choreSync.shiftedCount === 1 ? '' : 's'}`
+            `shifted ${choreSync.shiftedCount} task${choreSync.shiftedCount === 1 ? '' : 's'}`
           );
         }
         if (choreSync.createdTasks.length > 0) {
           changes.push(
-            `added ${choreSync.createdTasks.length} chore${choreSync.createdTasks.length === 1 ? '' : 's'}`
+            `added ${choreSync.createdTasks.length} task${choreSync.createdTasks.length === 1 ? '' : 's'}`
           );
         }
         if (choreSync.removedTaskIds.length > 0) {
           changes.push(
-            `removed ${choreSync.removedTaskIds.length} chore${choreSync.removedTaskIds.length === 1 ? '' : 's'}`
+            `removed ${choreSync.removedTaskIds.length} task${choreSync.removedTaskIds.length === 1 ? '' : 's'}`
           );
         }
         deps.notify(

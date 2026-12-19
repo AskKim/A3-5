@@ -153,6 +153,14 @@ export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
 }
 
 /**
+ * True when raw CSV text has the app's own herd-roster header row, so the 2A native roster door
+ * can refuse another product's spreadsheet before it opens the 2B mapping review.
+ */
+export function isHerdRosterCsvText(rawText: string): boolean {
+  return rawText.split('\n')[0].trim() === HERD_ROSTER_CSV_HEADERS.join(',');
+}
+
+/**
  * Generates an RFC-4180 UTF-8 BOM CSV spreadsheet of animal records (optionally filtered to a species),
  * resolving internal `sireId` / `damId` references into human-readable names and tattoos/ear numbers.
  */

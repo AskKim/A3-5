@@ -259,7 +259,7 @@ describe('saving a litter outcome without the optional fields', () => {
     expect(shifted).toHaveLength(1);
     expect(shifted[0].dueDateIso > '2026-01-05').toBe(true);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('shifted 1 post-birth chore to 2026-01-30')
+      expect.stringContaining('shifted 1 post-birth task to 2026-01-30')
     );
   });
 
@@ -303,7 +303,7 @@ describe('recalculating the post-birth chores', () => {
 
     expect(ok).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Record an actual birth date before recalculating post-birth chores.'
+      'Record an actual birth date before recalculating post-birth tasks.'
     );
     expect(adapter.saveTasksBatch).not.toHaveBeenCalled();
   });
@@ -320,7 +320,7 @@ describe('recalculating the post-birth chores', () => {
     const shifted = firstCall<WorkspaceTask[]>(adapter.saveTasksBatch);
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('Shifted 2 post-birth chores to 2026-01-30.')
+      expect.stringContaining('Shifted 2 post-birth tasks to 2026-01-30.')
     );
   });
 
@@ -334,7 +334,7 @@ describe('recalculating the post-birth chores', () => {
     expect(ok).toBe(true);
     expect(adapter.saveTasksBatch).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(
-      'Post-birth chores already match the actual birth date.'
+      'Post-birth tasks already match the actual birth date.'
     );
   });
 
@@ -349,7 +349,7 @@ describe('recalculating the post-birth chores', () => {
 
     expect(ok).toBe(false);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'recalculate post-birth chores',
+      'recalculate post-birth tasks',
       expect.any(Error)
     );
   });
@@ -368,7 +368,7 @@ describe('a chore that points at a breeding record that is gone', () => {
     expect(ok).toBe(true);
     expect(adapter.saveTask).toHaveBeenCalledTimes(1);
     expect(adapter.saveBreeding).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+    expect(deps.notify).toHaveBeenCalledWith('Task marked complete.');
   });
 });
 
@@ -395,7 +395,7 @@ describe('a birth checkoff that moves the post-birth chores', () => {
     expect(shifted).toHaveLength(1);
     expect(firstCall<BreedingRecord>(adapter.saveBreeding).actualBirthDateIso).toBe('2026-01-30');
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('& shifted 1 post-birth chore.')
+      expect.stringContaining('& shifted 1 post-birth task.')
     );
   });
 });

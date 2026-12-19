@@ -76,7 +76,7 @@ function exportTasksToCalendarAction(
   if (!snapshot) return 0;
   const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
   if (dated.length === 0) {
-    notify('Selected chore(s) have no due date to add to calendar.');
+    notify('Selected task(s) have no due date to add to calendar.');
     return 0;
   }
 
@@ -354,7 +354,7 @@ export async function rescheduleTaskAction(
       await deps.reloadFromAdapter();
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure('reschedule chore', err);
+      deps.reportPersistenceFailure('reschedule task', err);
       return false;
     }
   });
@@ -393,11 +393,11 @@ async function applySmartTaskEscalationsAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Escalated ${revAligned.length} time-critical chore${revAligned.length === 1 ? '' : 's'}.`
+        `Escalated ${revAligned.length} time-critical task${revAligned.length === 1 ? '' : 's'}.`
       );
       return revAligned.length;
     } catch (err) {
-      deps.reportPersistenceFailure('escalate chores', err);
+      deps.reportPersistenceFailure('escalate tasks', err);
       return 0;
     }
   });
