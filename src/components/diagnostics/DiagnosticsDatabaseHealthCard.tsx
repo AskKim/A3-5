@@ -131,6 +131,13 @@ export function DiagnosticsDatabaseHealthCard(props: DiagnosticsDatabaseHealthCa
                     <div className="min-w-0 flex-1">
                       <div className="font-semibold text-[var(--workspace-ink)]">{issue.title}</div>
                       <div className="text-[var(--workspace-muted)]">{issue.detail}</div>
+                      {issue.examples && issue.examples.length > 0 && (
+                        <ul className="list-disc pl-4 mt-1 text-[10px] text-[var(--workspace-muted)] space-y-0.5">
+                          {issue.examples.map((example, index) => (
+                            <li key={`${index}-${example}`}>{example}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
                     {onLocateConflicts &&
                       (issue.code === 'DUPLICATE_SPECIES_TATTOO' ||
