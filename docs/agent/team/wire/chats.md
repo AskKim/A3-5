@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check are green.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 12:49 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Archived 46 oldest findings pages from A3-5 docs/agent/findings to AskKim/buffy agent/archive/findings with scripts/move-no-reader-docs.ts; 11 findings pages skipped and named (10 protected, plus docs-no-reader-2026-12-19.md kept because verify:live-docs reads it); state Batch 7 and Batch 9 links reconciled in buffy.
+- Ref: AskKim/buffy agent/archive/findings Batch 8; scripts/move-no-reader-docs.ts; docs/agent/findings/docs-no-reader-2026-12-19.md (stays in A3-5).
+- Do not repeat: Nothing waits; 10 protected findings pages stay in A3-5.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 12:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
@@ -48,6 +54,7 @@ marker, newest first.
 - Ref: Row F1 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f1-app-residuals-focus-signal-2026-12-19.md and README rows added; plan next_action now names D1 as the only open row; claim c76ea3e released; branch lands through the Merge Train; no gate, ceiling, budget, release.yml, deploy file or src/App.tsx changed.
 - Do not repeat: Nothing blocks; the remaining row D1 waits for 0.1.0-alpha.3.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.
