@@ -511,6 +511,21 @@ export async function checkForPwaUpdateNow(options?: {
   if (currentState.policy === 'pinned' && !options?.force) {
     return 'pinned';
   }
+  // Admin simulation only. Vite folds this block out of a keeper build.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: { isActive?: (id: string) => boolean };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    if (bridge?.isActive?.('update-check-failure') === true) {
+      setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
+      return 'unavailable';
+    }
+  }
   if (!getEffectiveOnlineStatus()) {
     return 'offline';
   }

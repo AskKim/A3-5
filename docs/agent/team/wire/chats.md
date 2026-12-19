@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
+- Ref: Merge Train landing and Kim recheck on dev preview.
+- Do not repeat: Bea to land through the Merge Train; Kim to recheck the page on a dev preview build.
+- Chat: bf002b3d277b211ffee7fd50
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
 - Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.

@@ -282,6 +282,21 @@ export async function writeDatabaseBytes(
   bytes: Uint8Array,
   reason: string
 ): Promise<DatabaseWriteReceipt> {
+  // Admin simulation only. Vite folds this whole block out of a keeper build: the compiled Admin
+  // status is `hidden` and the mode is `production`, so nothing below reaches the release.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: {
+          saveFault?: (lane: string, byteLength: number) => void;
+        };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    bridge?.saveFault?.(lane ?? 'indexeddb', bytes?.byteLength ?? 0);
+  }
   const finishWrite = beginDatabaseWrite();
   try {
     return await writeDatabaseBytesNow(bytes, reason);

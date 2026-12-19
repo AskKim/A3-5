@@ -663,7 +663,24 @@ export function recordAcceptedResponseDateSkew(
 
 /** Snapshot of effective connectivity, manual offline mode and probe state. */
 export function getConnectivitySnapshot(): ConnectivityStatusSnapshot {
-  const navigatorOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+  let simulatedOffline = false;
+  // Admin simulation only. Vite folds this block out of a keeper build.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: { isActive?: (id: string) => boolean };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    simulatedOffline = bridge?.isActive?.('offline') === true;
+  }
+  const navigatorOnline = simulatedOffline
+    ? false
+    : typeof navigator !== 'undefined'
+      ? navigator.onLine !== false
+      : true;
   const reason = computeConnectivityReason(navigatorOnline, manualOfflineState, probeStatusState);
   const clockDriftWarning =
     clockSkewMsState !== null &&
