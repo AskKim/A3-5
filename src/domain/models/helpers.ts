@@ -1100,13 +1100,17 @@ export function collectSampleManagedAnimalIds(
   animals: readonly Pick<Animal, 'id' | 'sireId' | 'damId' | 'createdAt' | 'updatedAt'>[]
 ): Set<string> {
   const ids = new Set(animals.filter(isSampleRecordAnimal).map((a) => a.id));
-  for (let pass = 0; pass < 3; pass += 1) {
+  let changed = true;
+  while (changed) {
+    changed = false;
     for (const a of animals) {
+      if (ids.has(a.id)) continue;
       if (
         (isSampleRecordAnimal(a) || !isSampleTestingId(a.id)) &&
         (ids.has(a.sireId) || ids.has(a.damId))
       ) {
         ids.add(a.id);
+        changed = true;
       }
     }
   }

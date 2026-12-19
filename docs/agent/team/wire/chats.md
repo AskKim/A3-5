@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
 - Do not repeat: Do not repeat: Nothing; queue landing follows.
 - Chat: s8b-vet-docs-folder-internals fix
+### 2026-12-19 02:21 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Rechecked SAMPLE-PARENT-REMINDER-1 / SAMPLE-PARENT-CHILD-TAG-1 on fresh origin/main 23842337f7 against existing feature commit 45632adfc: fixed the edited built-in sample parent warning to follow sample-managed detection, fixed collectSampleManagedAnimalIds to run to a fixed point so descendants at any depth are sample-managed, and excluded sample-parent children from the OPFS prior-use sentinel nonTestingCount; added red-first tests for the warning, deep descendants and sentinel count; focused 4 files / 39 tests and 8 files / 73 tests pass, tsc 0.
+- Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
+- Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
 
 - Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.

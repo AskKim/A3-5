@@ -18,7 +18,6 @@ import {
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
   isSameSpecies,
-  isSampleTestingId,
   collectSampleManagedAnimalIds,
   type Animal,
   type BiologicalSex,
@@ -119,8 +118,7 @@ export function BenchQuickAddModal({
     () => collectSampleManagedAnimalIds(animals),
     [animals]
   );
-  const isSampleParent = (id: string) =>
-    Boolean(id && (isSampleTestingId(id) || sampleManagedIds.has(id)));
+  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
   const sampleParentSelected = isSampleParent(damId) || isSampleParent(sireId);
 
   const recentDamLitters = useMemo(() => {
