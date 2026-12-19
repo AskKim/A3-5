@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 How an agent starts a run (the `PLANS:` line), writes and resumes a work-order plan file, and clears it. Moved verbatim from the Gemini platform page; Gemini's rules file points here.
 
+The Plans Check's first run found four stale rows in the staging plan copies; they are being cleared in staging, and a red Plans Check means the staging plans drifted, never that A3-5 broke.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 ## Startup Check: Incomplete Plan / Work Notice
