@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:16 CST — bo
+
+- Did: Landed docs/agent/findings/KEEPER_FIRST_HOUR_2026-12-19.md on main 850aaf6bb (commit 5677dfcba, merged as d68de2b0a): one keeper first hour walked on the public preview https://askkim.github.io/A3-5/ build ebf7d64e in the Cloud browser at 1024 x 659 with the app's own starter data (farm Oakfield Rabbitry, Maple OAK-1, offline Clover OAK-2, starter CSV read in review only, one ZIP backup); 8-step click and screen log, 18 screenshots under docs/agent/findings/keeper-first-hour-2026-12-19/, unknown-word list, 10 findings by severity, README rows; no source, test, prompt, scorecard, deploy, workflow, staging or Pedigree change.
+- Ref: Three worst findings: (1) no door for a paper herd book - Import/Export is not in the top nav and the only starter CSV template sits inside 2B External Platform Importer, not 2A Herd CSV; (2) the first screen never says what the app is for - a Device Setup Check panel of memory numbers, tiers and /db dominates before any plain purpose line; (3) one backup is seven format buttons in jargon - Complete Backup (.ZIP) vs Timestamped Full Backup (.JSON) - and the header says Last: Never backed up next to 2 snapshots. No real defect confirmed: offline reload worked, the second rabbit saved, the ZIP backup downloaded and the starter template mapped 15 of 15 columns in review.
+- Do not repeat: Nothing waits; findings only, no fix made.
+
 ### 2026-12-19 15:26 CST — bo
 
 - Did: Moved 50 state pages from AskKim/A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 16) with scripts/move-no-reader-docs.ts. Skipped 72 protected: 50 already in AskKim/buffy map, 4 anchored in src/domain/humanAttentionRegister.ts, 8 rule-read, 4 check-read, 1 LIVE_DOCS, 1 handoff page, 3 changed in the last hour (looks live); 0 unknown skips.
