@@ -142,3 +142,13 @@ Code commit: `39cf425b6`. Landed through the Merge Train as merge `9de75d811`.
 ### All 26 rows fixed
 
 All 26 failing error-message rows are fixed, with the wrong control names corrected to `Settings -> Device Storage, Photos & Memory -> Compact View · 960px`. No layout or behaviour change, and the boot ceilings stay unchanged.
+
+### Follow-up 2026-12-19 — 17 red tests on `c743c9a1d` (Bea fix job)
+
+A full `npx vitest run` on fresh `origin/main` `c743c9a1d` failed 17 of 9,509 tests. All 17 were in the landed error-copy area:
+
+- **15 stale assertions** in 11 test files held the old raw-detail wording instead of the new plain sentences listed above: `animalPhotoGalleryEdges` (rows 7), `crossTabLockAndReload` (row 3), `localSyncFolderHandlesArms` and `vetDocsFolderBranches` (row 19), `componentsBindingResiduals` and `printPreviewCoverage` (rows 23 and 25), `sqliteRestoreAndBootRouting`, `startupHydrationArms` and `wipedStorageFreshStart` (row 3), and `workspaceStoreFacadeResiduals` (row 1). Updated to check the new keeper sentences and to reject the raw detail.
+- **One stale seam with a just-landed network change:** `passphraseAndClockSkew` put the skewed `Date` header on the HTTP 409 response. `NETWORK-GAIN-LOSS-1-N/X` (`6951816db`) records clock skew only from an accepted response, so the test now puts the skewed header on the accepted PUT 200 and still checks the 409 retry.
+- **One real defect in main:** `useHubImportActions` replaced every exporter error with `Could not export <name>. Try again, or use a JSON backup instead.` This swallowed the domain exporter's own plain `Nothing to export: no litters for Rabbit yet.` sentence, so the empty-herd case was reported as a failure. The catch now keeps an `Nothing to export:` sentence and uses the generic sentence for all other errors. The existing `backupExportSurfaces` test was the red-first check.
+
+Red check: the 17 failed before the edits. After the edits, 12 focused test files (235 tests) and `tsc --noEmit` pass.

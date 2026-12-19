@@ -107,7 +107,7 @@ describe('a delta with nothing in it', () => {
   it('refuses a delta file over the size limit, on both parsers', async () => {
     const huge = 'x'.repeat(50 * 1024 * 1024 + 64);
 
-    expect(() => parseDeltaFileJson(huge)).toThrow(/too large|exceeds|size/i);
-    await expect(parseDeltaFileTextAsync(huge)).rejects.toThrow(/too large|exceeds|size/i);
+    expect(() => parseDeltaFileJson(huge)).toThrow(/over the 50 MB limit/i);
+    await expect(parseDeltaFileTextAsync(huge)).rejects.toThrow(/over the 50 MB limit/i);
   });
 });

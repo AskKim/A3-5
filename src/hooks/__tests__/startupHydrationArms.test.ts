@@ -290,7 +290,7 @@ describe('startup hydration — newer schema, absent snapshot and a throwing por
 
     await waitFor(() => expect(setters.setErrorMessage).toHaveBeenCalled());
     expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      expect.stringContaining('empty workspace shell')
+      'The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.'
     );
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
   });
@@ -317,7 +317,7 @@ describe('startup hydration — newer schema, absent snapshot and a throwing por
 
     await waitFor(() => expect(setters.setErrorMessage).toHaveBeenCalled());
     expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      expect.stringContaining('rolling backup (2026-12-01T09:00:00.000Z)')
+      'The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.'
     );
     expect(setters.setActiveSpeciesName).toHaveBeenCalledWith('Rabbit');
     expect(mocks.logDiagnosticEvent).toHaveBeenCalledWith(

@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — One thing, two names, 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -14,6 +14,10 @@ lists keeper-facing pairs where the same idea has two different names, with the 
 The earlier 2026-12-16 walk is in
 [`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md).
 This page records what the current build shows now.
+
+**Round status (2026-12-19):** all 24 pairs are either ruled or set aside; C9 follows C1.
+**Rulings source:** Kim through Bea in the Dev chat box, 2026-12-18 20:48 to 21:34 Central;
+folded 2026-12-19. The rulings table below quotes her plain words where they are the ruling.
 
 **How I walked.** Production keeper build from `npm run build` on `HEAD` `9580512c8` (entry
 `assets/index-D7aCa1OD.js`, built `2026-12-18T22:41:34.209Z`), served from a copy of `dist/` and
@@ -74,6 +78,38 @@ remain.
 (`src/components/animalEditor/DeleteAnimalDialog.tsx:42`); `Stud / Service Fee` in the kindling
 and ledger areas (`src/components/breeding/PairingLoggerSection.tsx:452`,
 `src/components/breeding/BreedingLedgerSection.tsx:198`).
+
+### Kim's rulings — 2026-12-18
+
+| # | Status | Kim's ruling in her plain words |
+| --- | --- | --- |
+| A1 | Ruled | Simple `Add Rabbit` (Kim: "does not really matter"). |
+| A2 | Ruled | Simple `Save Rabbit` ("Does not really matter"). |
+| A3 | Ruled | Simple form, so `Add Task` under C3; Kim said "add chore" loosely and C3 already set Task as the word. "Confirm if Chore should stay here." |
+| A4 | Ruled | The outlier. Short wording must still make clear it clears both outdated and overdue tasks, for example `Clear outdated and overdue tasks`. A doe can run late after her due date and a keeper may keep that record a little longer to be sure. That is the keeper's call, so "the label must warn that a bulk clear removes all of them together." |
+| A5 | Ruled | None of the existing options. Use `Breeding Record`. |
+| A6 | Ruled | "The nuclear button", so its text must be ample and clear. Keep the typed confirmation phrase as `erase everything`. The surrounding heading and button text may be reworded for clarity, but the typed phrase stays `erase everything`. |
+| A7 | Ruled | `Import/Export`. |
+| A8 | Ruled | Simply `Herd`. |
+| A9 | Ruled | Keep the pair as it is; the two buttons differ on purpose. An archived animal is like something in a cardboard box, and you restore it to its former status as active, so `Restore to Active Herd`. An active animal is not being restored to archived; it is being moved there, so `Move to Archived`. |
+| B1 | Ruled | Weight label is `Weight`. The unit sits in a drop-down, with a default the user selects. Keepers will set their own units per species and per the unit common for that animal: pounds, kilograms and so on. |
+| B2 | Set aside tonight — still open, no ruling | No ruling yet. |
+| B3 | Ruled | `Birth Date` in most places. Use `DOB` only where space is tight, such as on pedigrees. |
+| B4 | Ruled | Depends on species. The field label is technically probably `ID`. We may add light hint text inside the field, per species. For rabbits the hint could be the ear number, but keepers can put many things in there because it is not a hard field. One exception: an ARBA pedigree requires an ear number. |
+| B5 | Ruled | In the app pages there is no reason not to show a field as `Sire (Buck)` or `Dam (Doe)`, relative to the animal's record. On a pedigree the correct words must be used: sire and dam are relative to the animal whose pedigree is shown. A sire is a buck and a dam is a doe, but not all bucks are sires ("not all men are your father"). On the animal's own record the sex is `Buck` or `Doe`, plus a third option `Unknown` for kits too young to sex; the parent fields assign the animal's sire and dam with `Buck` and `Doe` in parentheses for convenience. |
+| C1 | Ruled | `Archived` is a "storage box of notebooks", a place for records of animals we are no longer feeding or routinely editing; entries are kept. After an animal is sold, soft culled, hard culled or otherwise done, it moves to Archived. `Active` is an animal we are actively feeding or routinely editing; it can include a retired animal, one going to soft cull (usually for sale), and one going to hard cull (terminal cull, butchered or put down or euthanized) but not yet done. `Retired` is a flag: the animal is still fed and cared for, so it is still active; it does not surface in the breeding dropdown for new breeding pairs, and a keeper can still find it with a filter if an accident needs it. How it displays is not fully decided. Example: a show steer is active, retired (flag) and future terminal cull (flag). "Active and Archived are places, Retired and cull types are flags, and Archived is never a status competing with Retired." See [help doc 1](./help-doc-1-active-archived-retired-2026-12-18.md), written from this ruling. |
+| C2 | Ruled | `Kindling` is the act: a doe kindles and gives birth. She gives birth to a litter, even when it holds only one. A litter is made of individual kits, one kit, two kits. "Three different words for three different things; use each for its own thing." Kit and junior have a fuzzy line: most breeders call them kits before weaning, or at least before weaning age; after that they are juniors, and it varies by breeder. Kim will set a definitive cut-off later; "until then, do not hard-code an age cut-off." |
+| C3 | Ruled | "`Tasks` is the word. `Chore` goes. `Agenda` may still show up for a calendar view that holds tasks and events, and that view will likely be called Calendar, with Agenda a maybe for later. So: Task for the list, Calendar for the view, no Chore." |
+| C4 | Set aside tonight — still open, no ruling | No ruling yet. |
+| C5 | Ruled | `Snapshot`: an internal backup we take fast as a rescue move; keepers should not rely on it, we use it to keep the app stable. `Backup`: a copy meant to come back into your own system, usually fairly complete (whole database, whole JSON, whole CSV). `Archive`: a collection of backups, like a library is a collection of old art journals, where pre-existing backups can be found; Kim is not sure we have a real use for the word yet. `Export`: a file usually not coming back into your own app (tasks exported as ICS go into Google Calendar; a CSV can be everything, but does not have to be; in the rabbitry world an export file travels with the PDF pedigree to the buyer so a same or compatible app can read the records in without retyping; selling six rabbits means exporting their records and pedigrees and emailing the bundle). `Import`: the verb done to a file, and the name of a file that came from another system; the same file is an export for the sender and an import file for the receiver (an ICS from a calendar app, or bunny records exported by another keeper). |
+| C6 | Set aside tonight (ignored) — still open, no ruling | No ruling yet. |
+| C7 | Ruled | `Memo Pad` is the word, unless the term is trademarked. Bea checked: Memo Pad is a common generic name for a notes app (Palm's Memo Pad, many app store note apps). No blocker seen. |
+| C8 | Set aside tonight (ignored) — still open, no ruling | No ruling yet. |
+| C9 | Ruled — follows C1 | Ignored; it is another version of the archived/flags question, so it follows C1: Active is fed and cared for, Retired and pending culls stay Active, Archived is the records box. |
+| C10 | Set aside tonight (skipped) — still open, no ruling | No ruling yet. |
+
+Kim's note on the set-aside pairs: "she does not hate them. They need her awake and looking at the app on
+at least two platforms at once. The others were easy; these are more challenging. No ruling yet."
 
 ### Checks
 

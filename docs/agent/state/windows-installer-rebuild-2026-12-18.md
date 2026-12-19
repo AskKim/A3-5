@@ -45,20 +45,22 @@ Nothing was run on Windows: the real installer build and launch are still for a 
   follow-up state-page note records that landing.
 - **What waits on whom:** a real Windows 11 run still has to dispatch both workflows and confirm the
   WebView2 download, NSIS/MSI bundling, portable zip launch, sandbox folders, printing and sign-in.
-- **Files touched:** `.github/workflows/reusable-platform-setup.yml`,
+- **Files touched:** 30 files in `b51016212`:
+  `.github/workflows/reusable-platform-setup.yml`,
   `.github/workflows/reusable-windows-installer.yml`,
   `.github/workflows/build-windows-installer.yml`,
   `.github/workflows/build-windows-admin-test.yml`,
   `.github/workflows/build-android-apk.yml`,
   `.github/workflows/reusable-android-apk.yml`, `.github/workflows/ci.yml`,
-  `.github/structure.txt`, `.github/README.md`, `package.json`, `scripts/gates.json`,
-  `scripts/verify-windows-installer.ts`, `scripts/verify-android.ts`,
+  `.github/structure.txt`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`, `package.json`,
+  `scripts/gates.json`, `scripts/verify-windows-installer.ts`, `scripts/verify-android.ts`,
   `scripts/verify-dev-preview-admin.ts`, `scripts/verify-sweep-parity.ts`, `scripts/README.md`,
   `src/domain/__tests__/windowsShellPhase1.test.ts`,
   `src/domain/__tests__/windowsInstallerWorkflows.test.ts`, `src/app/adminWorkflows.ts`,
   `desktop-wrapper/README.md`, `desktop-wrapper/INSTALLER_TARGETS.md`,
-  `docs/plans/windows-installer-rebuild-2026-12-18.md`, this page, the two README state rows and
-  the wire entry.
+  `docs/plans/windows-installer-rebuild-2026-12-18.md`, this page, the two README state rows,
+  the wire entry and `docs/agent/team/wire/INDEX.md`; the regenerated `KNOWLEDGE_BASE.md` and
+  `docs/agent/rules/AGENT_READING_MAP.md`.
 - **Next exact step:** none for this chat; Kim dispatches the Windows workflows on a real Windows
   machine for step 4.
 

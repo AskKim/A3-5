@@ -102,7 +102,9 @@ describe('rule 6 — nothing that matters auto-vanishes', () => {
     await booted(view);
 
     const banner = view.result.current.errorMessage;
-    expect(banner).toContain('startup error');
+    expect(banner).toBe(
+      'The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.'
+    );
     // The banner is the dismissible channel: nothing clears it on a timer. The record holds the same
     // text, read back from storage, so it is still there after a reload.
     const crashEntry = readBootLog().find((entry) => entry.kind === 'crash');

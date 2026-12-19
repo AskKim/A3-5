@@ -16,6 +16,8 @@ lines were read. The page was added in `b51016212` (parent `688608035`) and its 
 in `4f74a9020`. The page, workflows, code and old README rows were not edited; only this findings
 page, one row in each README and one wire entry are added.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `872e8bf2a`, commit `e61735dd7`).** The 1 break is fixed in [`docs/agent/state/windows-installer-rebuild-2026-12-18.md`](../state/windows-installer-rebuild-2026-12-18.md): the **Files touched** list now names all 30 files changed by `b51016212`, including `.github/WORKFLOWS_GUIDE.md`, `KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md` and `docs/agent/team/wire/INDEX.md`. The two state README rows did not repeat the count, so they are unchanged. A new `chats` wire entry records the fix. The read below is kept as written and the break count stays 1.
+
 **Result: 1 break.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
