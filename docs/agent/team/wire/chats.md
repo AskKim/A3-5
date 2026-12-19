@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
+- Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
+- Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
+
 ### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
 
 - Did: Did fix all 6 breaks in docs/agent/state/landing-timing-2026-12-18.md in commit d76dbe455: enqueue 18:10:46.934 / 4 min 18.5 s to LANDED (4 min 16.1 s to push), 2a9aa60dc landed 18:06:54.3 / pushed 18:06:55, reflow gate 47 s with browser install 13 s separate, install 2-5 s, added generated KNOWLEDGE_BASE.md to Files touched, and c288e51b2 is on main (only e4199957 is not); updated both state-page README rows and added fix-status block to the findings page.
