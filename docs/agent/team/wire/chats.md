@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
+
+- Did: Fix round for the WEIGHT_UNITS_ENTRY_1 fresh-eyes read on fresh origin/main 67c63ec32: fixed both breaks in docs/agent/state/weight-units-entry-1-2026-12-18.md. Files touched and Judgement calls now say the findings page was retired in ea885b4aa and point to git at 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md; Chat and plan gives chat label 1f11ce254120a2b3ac1668e5 only and says no plan or claim file was recorded; Housekeeping drops 'plan file deleted, claim released' and says no plan or claim file was recorded. Fix status block added to the findings page (break count stays 2); both findings README rows note the fix round; old wire entry left as history. Docs only; no code, plan, workflow or other page changed.
+- Ref: docs/agent/state/weight-units-entry-1-2026-12-18.md; docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md
+- Do not repeat: nothing.
+- Chat: WEIGHT-UNITS-ENTRY-1 fix round
+
 ### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
 
 - Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.

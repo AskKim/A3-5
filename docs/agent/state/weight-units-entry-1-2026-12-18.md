@@ -14,8 +14,8 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
 
 ## The six fields
 
-- **Chat and plan:** chat `1f11ce254120a2b3ac1668e5` (claim `c1f11ce`), branch
-  `freebuff/1f11ce254120a2b3ac1668e5`, plan `workorder-weight-units-entry-1` in `AskKim/A3-5`.
+- **Chat and plan:** chat label `1f11ce254120a2b3ac1668e5` on branch
+  `freebuff/1f11ce254120a2b3ac1668e5`; no plan file or claim file was recorded.
 - **What is done:** main Settings now shows all five weight units in Imperial and Metric groups
   with a plain species-override note; the species editor blank choice says `Use main setting`; every
   weigh-in box uses a text keyboard and shows examples for the active unit; `parseWeightInputToGrams`
@@ -40,14 +40,15 @@ inline message. The new Step 11 in `PHONE_TEST_LIST.md` is the real-phone check.
   `queue-1797574635015-41d8e97ea`; `41d8e97ea` is confirmed an ancestor of `origin/main`, and this
   state page was refreshed by a small follow-up docs commit after landing.
 - **What waits on whom:** Kim runs the new Step 11 on a real phone.
-- **Files touched:** see `docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`.
+- **Files touched:** the findings page was retired in `ea885b4aa`; its list is in git at
+  `25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`.
 - **Next exact step:** none for Merge Train; Kim runs Step 11.
-- **Housekeeping:** plan file deleted, claim released, dev server stopped, temporary `/tmp`
+- **Housekeeping:** no plan or claim file was recorded; dev server stopped, temporary `/tmp`
   worktree removed; the other chat's worktree (`ae8af607f6c4bbf3fbea2f2b`, prunable) and other
   chats' branches were left untouched.
 
 ## Judgement calls
 
-Recorded in `docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`: `#` honored in any
+Judgement calls (the findings page was retired in `ea885b4aa`): `#` honored in any
 unit, `#` and dot with 16+ ounces refused with a plain message and 0 grams, dot fractional digits
 limited to two, all weight boxes on a text keyboard, and the `lbs_oz` box fill using ARBA dot form.
