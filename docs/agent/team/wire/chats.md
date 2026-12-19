@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
 - Do not repeat: Merge Train landing follows; nothing else.
 - Chat: freebuff/cb4a9141036076bf240ae398
+### 2026-12-19 05:05 CST — chats (chat: shape-17 repeat-questions fresh-eyes 2026-12-19)
+
+- Did: Shape 17 look job on fresh origin/main 883a4de99: wrote docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md from the ask files (all 10 open bo entries are 5 repeated pairs) and Dev chat box artifact 01a270b8 (revision 459); added one row to docs/README.md and docs/agent/README.md; 5 findings: 3 plain gaps (Kim upcoming-modules prose page, answers to What would you change about scratch todo, Dev chat box pruning owner/rule), 1 partial gap (work-order staging folder; moved pages answered by buffy MOVED_FROM_A3_5.md), 1 stale state page plus missing direct buffy per-assistant README link; 3 missing entry-page links listed as FIX-1..FIX-3 for a later fix; timings, recap, daily cap and chat-box durability left out as already answered by linked pages.
+- Ref: docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md, docs/README.md, docs/agent/README.md, docs/agent/team/wire/chats.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, git diff --check
+- Do not repeat: Q2 Kim prose page and Q3 scratch-todo answers wait on Bea and Casey; Q4 work-order staging folder and Q5 chat-box pruning rule wait on a later fix; FIX-1..FIX-3 are entry-page links left for a later fix; Q1 state page needs the Bea/Casey move confirmations; ask lines remain open.
+- Chat: shape-17 repeat-questions fresh-eyes 2026-12-19
 
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
