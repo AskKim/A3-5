@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; source docs/agent/state/misc-bridge-2026-12-16.md unchanged.
 - Do not repeat: Nothing; Merge Train landing follows for this findings page.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:15 CST — chats (chat: red-main-unit-suite fresh-eyes)
+
+- Did: Did: Fresh-eyes read of docs/agent/state/red-main-unit-suite-2026-12-18.md at origin/main cb8253e9b; wrote docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md with 4 breaks (wrong queryByText name, current tip focused five 185/186 and relock exit 1 on stale index.html lock after 184ffd89a, extra backslash in quoted Reports regex, missing .000 in crash fixture timestamp) and added one findings row to each README.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md
+- Do not repeat: Do not repeat: Nothing; queue landing follows.
+- Chat: red-main-unit-suite fresh-eyes
+
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
 - Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
