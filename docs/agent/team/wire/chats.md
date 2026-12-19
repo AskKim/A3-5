@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:14 CST — chats (chat: freebuff-5aef3b0d2bf27b75b94672dd)
+
+- Did: Shape 27 real-size look job: built audit build at base `/` on fresh origin/main cd876c1a (entry assets/index-D9bGO2_E.js, sha256 prefix 4b4836980214, builtAt 2026-12-19T13:19:31.663Z); restored a synthetic Rabbit workspace with 2,000 active animals and 500 photos through the app's real Import/Export Restore/Replace door (temporary JSON generator outside repo, no fixture code); timed 3 runs each in headless Chromium 159.0.8154.6 on the build VM at 390 x 844 and 1280 x 900 — medians: first screen interactive 634 / 499 ms, Herd list 50 / 70 ms (first open 397 / 381 ms), search 125 / 162 ms from first key (47 / 44 ms from last key), record open 48 / 50 ms, record photo panel 63 / 64 ms (4 images drawn, 9 of 12 metadata placeholders); animal-only growth about 0.3 MB heap and 0.5 MB storage per 500 animals, full workspace 8.32 MB heap / 153.22 MB storage; wrote docs/agent/findings/REAL_SIZE_TIMINGS_FRESH_EYES_2026-12-19.md and added rows to both README tables.
+- Ref: Land through the merge train; docs only, no app code, tests, workflows, ceilings or bundle budget changed; run audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check.
+- Do not repeat: Nothing until landing.
+- Chat: freebuff-5aef3b0d2bf27b75b94672dd
 ### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.
