@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 12:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Row F1 of workorder-test-signals-and-fixtures on branch freebuff/76ea3e02d5a6ef96ebe83198 from fresh origin/main 93e3bb817: the app-wiring premise is wrong for this file (no store and no saved app record); its three useAccessibleDialog focus tests that called screen.getByText('First') inside waitFor now wait on the hook's recorded focus write through new trackFocusWrites and waitForFocusWrite helpers, keeping the document.activeElement assertion and every rendered assertion (test commit 2986b7a8b); removing the three hook focus writes failed all 3 changed tests at the write wait with AssertionError expected false to be true and 35 passed, not a timeout; restored passed 38 of 38 in 485 ms with the default 1 s waitFor timeout and none raised.
+- Ref: Row F1 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f1-app-residuals-focus-signal-2026-12-19.md and README rows added; plan next_action now names D1 as the only open row; claim c76ea3e released; branch lands through the Merge Train; no gate, ceiling, budget, release.yml, deploy file or src/App.tsx changed.
+- Do not repeat: Nothing blocks; the remaining row D1 waits for 0.1.0-alpha.3.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 11:34 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
 
 - Did: Closed all 13 break groups from the data dictionary fresh-eyes findings page (docs/agent/state/data-dictionary-2026-12-19.md) against fresh origin/main be5d8e643 in commit 4245d52ab: fixed mapSqliteAnimalRow name and every animal CSV cite, Animal type-only cites, breeding sireId/damId CSV claim, judge-expense ranges, backup restore/export and model ranges, CSV writer ranges and grouped cites (clientCrm.ts:579-712, judgeNotebook.ts:637-745), defaultGenerations mapper cite, Growth and IdentitySection cites, 11 Animal Notes and 4 Herd Status labels plus 2 species labels, 32 top-level settings keys and the Herd CSV 41-column statement; added 5 reverse-direction rows for LitterWeightMilestone.id (herdRecords.ts:156, generated :194-195), BreedingRecord._rev (:253), CareLog._rev (:303), WorkspaceSettings._rev (settingsAndSpecies.ts:351) and WorkspaceTask._rev (:273), now 663 rows = 465 + 28 type-only + 139 JSON + 31 browser; findings page marks each group fixed in 4245d52ab, README rows updated.
