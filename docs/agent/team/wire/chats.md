@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:48 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 3, Weights and Weigh-ins, as a third frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because weighing is the next daily keeper task and the unit entry rules changed on 2026-12-18; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning all three doc ids and key weight sentences; added state page docs/agent/state/help-doc-3-weights-and-weigh-ins-2026-12-19.md plus README rows and component README update; open cases recorded for hidden growth/reports, no unit picker in Log Weight / Care, browser-only pre-birth date limit and the guides screen.
+- Ref: Focused tests 3 files / 51 tests, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Landing through the Merge Train follows; guides screen and the doc 2 snapshot wording remain separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
