@@ -318,9 +318,12 @@ export async function saveRollingSnapshotBackup(
       return;
     }
 
+    const recent = await listRollingSnapshotBackups();
+    const lastSavedMs = Date.parse(recent[0]?.savedAtIso ?? '');
+    const nowMs = Math.max(getAdjustedNowMs(), lastSavedMs + 1 || 0);
     const entry: StoredRollingBackup = {
-      key: `rolling-${getAdjustedNowMs()}`,
-      savedAtIso: getAdjustedNowIsoUtc(),
+      key: `rolling-${nowMs}`,
+      savedAtIso: new Date(nowMs).toISOString(),
       animalCount: targetSnapshot.animals.length,
       photoCount: (targetSnapshot.animalPhotos ?? []).length,
       speciesCount: targetSnapshot.speciesProfiles.length,
@@ -653,6 +656,19 @@ export function recordServerDateHeaderSkew(
   return skewMs;
 }
 
+/**
+ * Records clock skew from an accepted HTTP response's `Date` header.
+ *
+ * One rule for every caller (NETWORK-GAIN-LOSS-1-N, NETWORK-GAIN-LOSS-1-X): call it only after
+ * the status and payload are accepted. A non-OK response never sets the clock skew.
+ */
+export function recordAcceptedResponseDateSkew(
+  response: Pick<Response, 'ok' | 'headers'> | null | undefined
+): number | null {
+  if (!response?.ok) return null;
+  return recordServerDateHeaderSkew(response.headers?.get?.('date'));
+}
+
 /** Snapshot of effective connectivity, manual offline mode and probe state. */
 export function getConnectivitySnapshot(): ConnectivityStatusSnapshot {
   const navigatorOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
@@ -791,11 +807,6 @@ export async function probeNetworkConnectivity(options?: {
       signal: controller?.signal,
     });
 
-    const dateHdr = res.headers?.get?.('date');
-    if (dateHdr) {
-      recordServerDateHeaderSkew(dateHdr);
-    }
-
     if (!res.ok) {
       probeStatusState = 'unreachable';
       probeDetailState = `Probe returned HTTP ${res.status} (offline or captive Wi-Fi portal).`;
@@ -806,6 +817,7 @@ export async function probeNetworkConnectivity(options?: {
         probeDetailState = 'Unexpected captive portal or proxy response instead of app manifest.';
       } else {
         await res.json();
+        recordAcceptedResponseDateSkew(res);
         probeStatusState = 'reachable';
         probeDetailState = 'Live app manifest reachable.';
       }

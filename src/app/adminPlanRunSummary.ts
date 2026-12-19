@@ -158,7 +158,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 7,
+    openSteps: 3,
     claimedBy: "c10d643",
     claimState: "claimed",
   },

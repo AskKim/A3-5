@@ -28,6 +28,30 @@ marker, newest first.
 - Ref: Plan rows U and V updated in docs/plans/workorder-network-gain-loss-1.yaml; state page docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; README rows updated; no gate, ceiling, budget, prompt or gated file changed.
 - Do not repeat: No other NETWORK-GAIN-LOSS rows fixed; release.yml and live deploy untouched.
 - Chat: NETWORK-GAIN-LOSS-1-U and V fix
+### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
+- Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
+- Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
+### 2026-12-18 20:48 CST — chats (chat: HOME-BANNER-CALM-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/home-banner-calm-1-2026-12-18.md on fresh origin/main bbc4a59bf: 40 lines (33 non-blank) checked; 1 break — the page says the shell backup banner is off Home only and that Home uses the snooze input to suppress it, but a persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after a backup export, a timestamp after Snooze 24h) overrides the Home Infinity input, so showDismissibleBanner can be true again on Home; paths, quoted copy, retired findings page and defect-row history, base f22e12bf4, test names and focused 17/17 tests match; walks, red-first and old-tree build/check runs not re-run; docs only.
+- Ref: WO fresh-eyes; findings docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
+- Do not repeat: Source state page still needs a fix round for the 1 break; the same claim is repeated in docs/README.md:114, docs/agent/README.md:110 and docs/agent/team/wire/chats.md:837.
+- Chat: HOME-BANNER-CALM-1 fresh-eyes
+### 2026-12-18 20:46 CST — chats (chat: c6de48d)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
+- Ref: workorder-network-gain-loss-1 claimed by c6de48d; rows N and X done, landing through the Merge Train.
+- Do not repeat: Landing through the Merge Train; other rows E, S, T, U, V, W, Y and the physical Android recheck stay open.
+- Chat: c6de48d
+### 2026-12-18 20:44 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fix round on docs/agent/state/durable-backup-now-1-2026-12-18.md: fixed all 3 fresh-eyes breaks in place and fixed the three state README rows that repeated a stale figure or called the measured boot size a ceiling.
+- Ref: Dev preview (base `/A3-5/`) boot ceiling now reads as the 1,217 KiB cap with the measured size and the 29-chunk cap; dev preview precache ceiling reads as 4,939 at landing and the current tip value; REMAINING_WORK.md and adminPlanRunSummary.ts are attributed to the parallel landing 60d897728. Stale repeated ceiling prose in the plan constraint, V3_TAG, budget reasons and old wire entries left as written; break count stays 3.
+- Do not repeat: none; D2 import/restore waits for after the V3 tag.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
 

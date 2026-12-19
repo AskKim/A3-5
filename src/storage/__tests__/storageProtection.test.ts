@@ -326,6 +326,32 @@ describe('probeNetworkConnectivity', () => {
     expect(snap.probeDetail).toContain('HTTP 503');
   });
 
+  it('does not record clock skew from a 503 or a captive HTML probe response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    const skewed = new Date(Date.now() + 2 * 60 * 60_000).toUTCString();
+    const errorFetch = vi.fn(async () => ({
+      ok: false,
+      status: 503,
+      headers: {
+        get: (name: string) => (name.toLowerCase() === 'date' ? skewed : null),
+      },
+      json: async () => ({}),
+    }));
+    const errorSnap = await probeNetworkConnectivity({
+      fetchImpl: errorFetch as unknown as typeof fetch,
+    });
+    expect(errorSnap.probeStatus).toBe('unreachable');
+    expect(getRecordedClockSkewMs()).toBeNull();
+
+    const captiveFetch = vi.fn(async () =>
+      okResponse({}, { 'content-type': 'text/html', date: skewed })
+    );
+    const captiveSnap = await probeNetworkConnectivity({
+      fetchImpl: captiveFetch as unknown as typeof fetch,
+    });
+    expect(captiveSnap.probeStatus).toBe('unreachable');
+    expect(getRecordedClockSkewMs()).toBeNull();
+  });
+
   it('names a timeout as a timeout', async () => {
     const fetchImpl = vi.fn(async () => {
       const err = new Error('aborted');

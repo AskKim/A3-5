@@ -35,7 +35,7 @@ import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
-  recordServerDateHeaderSkew,
+  recordAcceptedResponseDateSkew,
 } from './storageProtection';
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
@@ -451,16 +451,14 @@ async function fetchJsonNoStore(
       method: 'GET',
       cache: 'no-store',
     });
-    const dateHdr = res.headers?.get?.('date');
-    if (dateHdr) {
-      recordServerDateHeaderSkew(dateHdr);
-    }
     if (!res.ok) return null;
     const contentType = res.headers?.get?.('content-type') || '';
     if (contentType && !/json|text\/plain/i.test(contentType)) {
       return null;
     }
-    return await res.json();
+    const json = await res.json();
+    recordAcceptedResponseDateSkew(res);
+    return json;
   } catch {
     // Absence is the answer: offline or invalid version.json returns null.
     return null;
