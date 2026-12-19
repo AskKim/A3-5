@@ -429,6 +429,55 @@ export async function scanPedigreeDocumentFile(
   const safeName = sanitizeSingleLineText(file.name || 'pedigree-scan', 160) || 'pedigree-scan';
   const fallbackSpecies = options?.fallbackSpecies || 'Rabbit';
   const preferredUnit = options?.preferredUnit ?? 'lbs_oz';
+  // Admin simulation only. Vite folds this block out of a keeper build.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: {
+          isActive?: (id: string) => boolean;
+          record?: (id: string, detail: string) => void;
+        };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    if (bridge?.isActive?.('ocr-failure') === true) {
+      bridge.record?.('ocr-failure', 'scanPedigreeDocumentFile returned manual entry without OCR');
+      return {
+        status: 'offline_manual',
+        sourceFileName: safeName,
+        isPdf: false,
+        pages: [
+          {
+            pageIndex: 0,
+            sourceLabel: 'Manual 3-Generation Entry',
+            engine: 'none',
+            confidence: 0,
+            rawText: '',
+            imageWidth: 0,
+            imageHeight: 0,
+            parseResult: {
+              slots: createEmptyPedigreeOcrSlots(''),
+              detectedSpecies: fallbackSpecies,
+              detectedBreed: '',
+              sanitizedRawText: '',
+              layoutMode: 'manual_empty',
+              populatedSlotCount: 0,
+              warnings: [],
+            },
+            previewBlob: null,
+          },
+        ],
+        recommendedPageIndex: 0,
+        warnings: [
+          'SIMULATED OCR failure. Photo preview stays available; enter pedigree slots manually.',
+        ],
+        errorMessage:
+          'Local OCR could not initialize (simulated OCR failure). Enter the pedigree slots manually or try again after Stop all simulations.',
+      };
+    }
+  }
   const maxDim = options?.constrainedDevice
     ? OCR_MAX_DIMENSION_CONSTRAINED_PX
     : OCR_MAX_DIMENSION_STANDARD_PX;

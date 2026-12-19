@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; source docs/agent/state/misc-bridge-2026-12-16.md unchanged.
 - Do not repeat: Nothing; Merge Train landing follows for this findings page.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
+- Ref: Merge Train landing and Kim recheck on dev preview.
+- Do not repeat: Bea to land through the Merge Train; Kim to recheck the page on a dev preview build.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:03 CST — chats (chat: windows installer code defects recheck fresh-eyes)
+
+- Did: Fresh-eyes recheck of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 3a97d5603, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_RECHECK_FRESH_EYES_2026-12-19.md (requested FRESH_EYES path already holds the earlier 99-line read, left untouched): 150 lines checked after b160b10e8; 3 breaks — PART 1/Defect 7 still quote the removed In-app update sentence as current though AdminBuildStamp now names the shell update line; plan claim c61d61a has no claimed_by or claim file (only old c01fb0a released in c21934578); vaultSnapshot calls create_dir_all so 'writes nothing' is too strong; five defect fixes, two shell checks, red-first 8 failed/38 passed, 73-test fix counts, 67 recheck tests and 9-file/106-test rerun pass, commits, plan row 13, README rows and wire match; target page untouched, docs only.
+- Ref: No state page, code, plan, workflow or old README row changed; findings rows added to docs/README.md and docs/agent/README.md; focused 9 files / 106 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fresh-eyes
+### 2026-12-19 03:05 CST — chats (chat: red-main-seven-tests fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-seven-tests.md on fresh origin/main 1f146f031: wrote docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md with 4 breaks: stale in-flight/next-step status (landed in merge 10ef1185f via queue queue-1797286728813-8579059), Files touched says four test files when only three of the four named test files changed (componentsBindingResiduals.test.tsx unchanged), Files touched omits docs/agent/state/red-main-seven-tests.md, docs/README.md and generated KNOWLEDGE_BASE.md, and stale rule-duplication counts (57 sources/1,365 blocks; tip prints 54 sources/1,376 blocks/78 pinned); replayed seven focused files at ce2468e05 (22 failed / 137 passed) and at tip (186 passed), rule-duplication PASS, vitest --changed exit 0; added rows to docs/README.md and docs/agent/README.md.
+- Ref: Seven failing test names, paths and test-side/code-side causes, the three extra red files, fix commit d9b3fd983, scan scope and fix, audit row 7 and README state rows match; chat/branch history and full suite not replayed; target state page not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fresh-eyes read
 
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
@@ -41,6 +59,19 @@ marker, newest first.
 - Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
 - Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 02:58 CST — chats (chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md on fresh origin/main 706e2db3f: all 68 lines (48 non-blank) checked; wrote docs/agent/findings/HERD_BREED_MENU_NAV_OVERLAP_1_FRESH_EYES_2026-12-18.md with 2 breaks: line 9 Files changed omits generated docs/agent/team/wire/INDEX.md changed by af348a12e, and lines 47/67 say the full herdRegistry test file had 49 passed while at the tip it has 50 tests and passes 50 after later commit dde8b9d4d added the BREED-VARIETY-DASH-1 test; HerdScreen class and diff, MobileBottomNav, test name/assertions, Shape 22 geometry, viewport table, fixture names, commits af348a12e/57e7eb4e9/162dfccb2, landing 27082c5c3, gates 58, README rows and wire entry match; old red-first/Playwright walk, tsc, build, gates and landed browser looks not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 2 breaks for a later fix round; base 9a98/165096, landing 27082c5c3 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes
+### 2026-12-19 02:57 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/tap-and-contrast-phone-2026-12-18.md on fresh origin/main 3c04debb3: all 102 lines checked against git, source, tests and the later fix page; 3 breaks — Settings chore labels are now task labels after 184ffd89a, check:doc-index now reports 4 missing docs/agent/README state rows not 5, and Next job is stale because fix job 61e4b7425 already landed with 0 controls under 44 px and 0 contrast failures; wrote docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md.
+- Ref: Findings page docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md; source state page not edited; docs only.
+- Do not repeat: Do not edit the source state page from the old build findings; its old-build measurements remain valid for 629ddbf3; old wire entry left as history.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
 
 - Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.

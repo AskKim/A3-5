@@ -22,3 +22,6 @@ declare module 'virtual:prompts-prose' {
   const base64GzipCorpus: string;
   export default base64GzipCorpus;
 }
+
+/** The compile-time Admin module status written by `vite.config.ts` from `isDevPreviewRepo()`. */
+declare const __PEDIGREE_ADMIN_STATUS__: 'active' | 'hidden';

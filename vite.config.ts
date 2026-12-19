@@ -721,6 +721,10 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
+            // AdminScreen and never part of a keeper build. It stays out of the precache so the
+            // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
+            'assets/SimulateErrorsPage-*.js',
             // The twelve prerendered screen pages (`<screen>/index.html`, written by
             // `scripts/prerender.ts`) exist so a crawler sees a real page at each address, and a
             // crawler is always online. They stay in the build and on the server; an installed copy
