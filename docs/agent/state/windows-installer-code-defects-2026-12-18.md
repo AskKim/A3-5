@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This page records the five open code defects from
-[`docs/audits/windows-installer-build-2026-12-18.md`](../../audits/windows-installer-build-2026-12-18.md)
+[`docs/audits/windows-installer-build-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/audits/windows-installer-build-2026-12-18.md)
 (items 5 to 9) and the two shell checks. All five were real on fresh `origin/main` `2754c082f` and
 are fixed with red-first checks. The built `dist/index.html` has no service-worker registration
 script, so no change was needed there. The Admin build stamp shows no browser update button in the

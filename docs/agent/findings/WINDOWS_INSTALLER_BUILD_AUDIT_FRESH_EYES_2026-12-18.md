@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only check of
-[`docs/audits/windows-installer-build-2026-12-18.md`](../../audits/windows-installer-build-2026-12-18.md)
+[`docs/audits/windows-installer-build-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/audits/windows-installer-build-2026-12-18.md)
 on fresh `origin/main` `a65e86f77` (`a65e86f77fd15e9ed6362225560303c7f4544ac4`), fetched on
 2026-12-18. All 229 lines (202 non-blank, 16,821 bytes) were read in one pass. The audit was made
 against `f250d58f8`; every cited source, workflow, plan and test file is unchanged between
@@ -17,7 +17,7 @@ against `f250d58f8`; every cited source, workflow, plan and test file is unchang
 **Result: 4 breaks.**
 
 **Fix status (2026-12-18, commit `71e759159`).** All 4 breaks are fixed on
-[`windows-installer-build-2026-12-18.md`](../../audits/windows-installer-build-2026-12-18.md) in
+[`windows-installer-build-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/audits/windows-installer-build-2026-12-18.md) in
 `71e759159`: lines 27-30 now record the two Windows builds (`49501968556` and `49990832125`) with no
 runtime launch recorded; line 81 cites `shell_naming.rs:23`; lines 169-170 state that no unreachable
 code follows `app.restart()` and lines 704 and 725 after the `if` are reachable when the condition
