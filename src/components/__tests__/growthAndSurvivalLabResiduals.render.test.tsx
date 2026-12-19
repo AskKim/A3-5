@@ -311,6 +311,14 @@ describe('GrowthAndSurvivalLab residuals', () => {
     expect(screen.queryByRole('button', { name: /Save Goal Curve/ })).toBeNull();
   });
 
+  it('explains an empty herd on the picker instead of blaming a filter', () => {
+    renderLab({ activeData: makeActiveData({ animals: [], breedings: [], careLogs: [] }) });
+
+    expect(
+      screen.getByText('No rabbits in your herd yet. Add one in the Herd Registry to compare growth.')
+    ).toBeTruthy();
+  });
+
   it('says a cohort has no data points instead of drawing an empty overlay', () => {
     renderLab({ activeData: makeActiveData({ animals: [bella], careLogs: [] }) });
 
@@ -318,7 +326,9 @@ describe('GrowthAndSurvivalLab residuals', () => {
     expect(cohort.disabled).toBe(true);
     expect(cohort.checked).toBe(false);
     expect(
-      screen.getByText(/No cohort data points yet — the cohort average needs at least one/)
+      screen.getByText(
+        'No cohort data points yet — the cohort average needs at least one weight check for rabbits. Log a weight in Herd to see it.'
+      )
     ).toBeTruthy();
   });
 

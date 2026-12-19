@@ -109,6 +109,7 @@
     "wire:index": "tsx scripts/wire-index.ts",
     "wire:append": "tsx scripts/wire-append.ts",
     "verify:hands-off": "tsx scripts/verify-hands-off.ts",
+    "verify:reading-cycle": "tsx scripts/verify-reading-cycle.ts",
     "verify:wire": "tsx scripts/verify-wire.ts",
     "verify:wire-index": "tsx scripts/verify-wire-index.ts",
     "verify:ask": "tsx scripts/verify-ask.ts",

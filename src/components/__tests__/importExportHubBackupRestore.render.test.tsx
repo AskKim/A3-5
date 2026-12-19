@@ -927,6 +927,87 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
   });
 
+  it('OLD-FILE-7: reads a SQLite backup renamed .json at the JSON/ZIP restore door as SQLite', async () => {
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'backup.json',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    renderHub({ initialSection: 'imports', onImportSqliteBytes, onInspectSqliteRestoreBytes });
+
+    const sqliteBytes = new TextEncoder().encode('SQLite format 3\0' + '\0'.repeat(200));
+    const file = new File([sqliteBytes], 'renamed-backup.json', { type: 'application/json' });
+    const archiveInputs = document.querySelectorAll(
+      'input[accept=".json,.zip,application/json,application/zip"]'
+    );
+    expect(archiveInputs.length).toBeGreaterThanOrEqual(2);
+    fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.json/);
+    expect(region.textContent).toMatch(/sqlite/i);
+  });
+
+  it('OLD-FILE-7: reads a SQLite backup renamed .zip at the JSON/ZIP restore door as SQLite', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'backup.zip',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes });
+
+    const sqliteBytes = new TextEncoder().encode('SQLite format 3\0' + '\0'.repeat(200));
+    const file = new File([sqliteBytes], 'renamed-backup.zip', { type: 'application/zip' });
+    const archiveInputs = document.querySelectorAll(
+      'input[accept=".json,.zip,application/json,application/zip"]'
+    );
+    fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.zip/);
+    expect(region.textContent).toMatch(/sqlite/i);
+  });
+
+  it('OLD-FILE-7: reads a JSON backup renamed .sqlite at the SQLite door as a JSON backup', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'renamed.sqlite',
+      sourceFormat: 'sqlite' as const,
+    }));
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes, onImportSqliteBytes });
+
+    const jsonBytes = new TextEncoder().encode(
+      JSON.stringify({
+        format: 'pedigree-backup',
+        package: 'Pedigree',
+        version: 5,
+        _schemaVersion: 6,
+        exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
+        settings: { workspaceName: 'Renamed JSON Barn', defaultSpecies: 'Rabbit' },
+        speciesProfiles: [],
+        animals: [],
+      })
+    );
+    const file = new File([jsonBytes], 'renamed-backup.sqlite', {
+      type: 'application/x-sqlite3',
+    });
+    const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
+    fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(inspectBackupArchiveOffThread).toHaveBeenCalled());
+    expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.sqlite/);
+  });
+
   it('drops a pending preview when the user cancels it', async () => {
     const onImportJson = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportJson });
