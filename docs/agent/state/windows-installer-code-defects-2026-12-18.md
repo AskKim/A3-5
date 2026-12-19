@@ -11,8 +11,10 @@ This page records the five open code defects from
 [`docs/audits/windows-installer-build-2026-12-18.md`](../../audits/windows-installer-build-2026-12-18.md)
 (items 5 to 9) and the two shell checks. All five were real on fresh `origin/main` `2754c082f` and
 are fixed with red-first checks. The built `dist/index.html` has no service-worker registration
-script, so no change was needed there. The Admin build stamp now tells the truth in the Windows
-shell and offers no in-app update. Nothing was run on a Windows machine; the Rust unit tests could
+script, so no change was needed there. The Admin build stamp shows no browser update button in the
+Windows shell and names the shell update line: "Windows app updates are checked on launch. A signed
+update shows an update line in the app." (`b160b10e8`; the 2026-12-18 sentence was replaced).
+Nothing was run on a Windows machine; the Rust unit tests could
 not run here because `rustc` is not installed in this workspace.
 
 **Recheck on 2026-12-19 (current main after the shell updater landed).** The built `dist/index.html`
@@ -20,8 +22,9 @@ still has no service-worker registration script. The shell updater path (`WIN-SH
 lands signed updates inside the app, so the stamp's old sentence "In-app update is not available
 yet." was wrong; it now names the update line in the app, and no Check for update or Reload button
 is shown in the shell. The dormant `bridge_storage_op` write is harmless: on Windows only the
-`vaultSnapshot` action is called, and the shell answers it with a file list and writes nothing; the
-text write validates the key and writes inside the active sandbox. The LOW row is done; the real
+`vaultSnapshot` action is called, and the shell answers it with a file list, ignores the key and
+data, and writes no file (it creates the empty `bridge-storage` folder if missing); the text write
+validates the key and writes inside the active sandbox. The LOW row is done; the real
 Windows run remains open.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -80,11 +83,13 @@ The new checks failed before the fixes on fresh main: 8 failed, 38 passed across
    `updateAvailable` false (`pwaUpdateRemainder.test.ts`). `AdminBuildStamp` (visible in the
    admin-test build) still rendered a "Check for update" button and, if a manifest differed, a
    "Reload to update" action the Windows shell cannot install. It now detects
-   `isDesktopTauriShell()`, skips the build check fetch and shows the build line with: "Windows app
-   updates arrive with a new installer. In-app update is not available yet." No check or reload
-   button is shown in the shell. Test: `WIN-SHELL-UPDATE-1` in
-   `adminBuildStamp.render.test.tsx` (no fetch, no buttons, honest text); all 16 browser cases and
-   16 update-check cases still pass.
+   `isDesktopTauriShell()`, skips the build check fetch and shows the build line with the
+   update-line text set in `b160b10e8` (`WIN-SHELL-UPDATER-1`): "Windows app updates are checked on
+   launch. A signed update shows an update line in the app." when no update waits, and "Windows
+   update v<version> is ready. Use the update line in the app to install it." when one waits. No
+   check or reload button is shown in the shell. Test: `WIN-SHELL-UPDATE-1` in
+   `adminBuildStamp.render.test.tsx` (no fetch, no buttons, update-line text; 17 pass now); at
+   `58d7053e2` all 16 browser cases and 16 update-check cases passed.
 
 ### Verification
 
@@ -102,9 +107,10 @@ The new checks failed before the fixes on fresh main: 8 failed, 38 passed across
 ### Recheck on current main — 2026-12-19 (LOW shell checks)
 
 Basis: `origin/main` on branch `freebuff/61d61a3395ed8dab67342250` at `01cc1dfb0` (the fetched
-`origin/main` `ac322c547` is its ancestor), node_modules from `npm ci`. Plan
-`workorder-windows-installer` claimed as `c61d61a`. No gate, ceiling, budget, prompt, workflow,
-`release.yml` or live deploy was changed.
+`origin/main` `ac322c547` is its ancestor), node_modules from `npm ci`. The plan
+`workorder-windows-installer` has no `claimed_by` and no claim file; chat label `c61d61a` was not
+recorded as a claim. No gate, ceiling, budget, prompt, workflow, `release.yml` or live deploy was
+changed.
 
 1. **Service-worker registration in the built shell `dist/index.html` — clean.**
    Command: `npm run build -- --base=/` (keeper build, base `/`, exit 0) then
@@ -134,7 +140,8 @@ Basis: `origin/main` on branch `freebuff/61d61a3395ed8dab67342250` at `01cc1dfb0
    `[A-Za-z0-9._-]` keys (no separators, `..` or reserved device names). The only Windows caller is
    the backup mirror (`mirrorSnapshotToNativeVaultIfWrappedAction` in `src/hooks/workspaceStore/useBackupExports.ts`),
    which sends `action: 'vaultSnapshot'`; the shell matches `"list" | "vaultSnapshot"` and returns a
-   file list without reading `key` or `data` or writing anything. `NativeBridgeStorageAdapter`
+   file list without reading `key` or `data` or writing any file (`fs::create_dir_all` at
+   `lib.rs:371` creates the empty `bridge-storage` folder if missing). `NativeBridgeStorageAdapter`
    (the only caller of `action: 'write'`) is not selected on Windows: `requiresIosStorageBridge` is
    only true for `ios-wkwebview` and OPFS/IndexedDB candidates run first in
    `resilientStorageAdapter.ts`, while `createPedigreeDomainStorageAdapter` gates it on the iOS
