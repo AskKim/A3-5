@@ -561,6 +561,44 @@ describe('BenchScreen navigation and failures', () => {
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
   });
 
+  it('sets the Task Date minimum to the active animal birth date (PRE-BIRTH-DATE-CARE-1)', () => {
+    renderBench(
+      undefined,
+      [makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' })],
+      [cage('c1', 'R-1', 1)]
+    );
+
+    expect((screen.getByLabelText('Task Date') as HTMLInputElement).getAttribute('min')).toBe(
+      '2026-06-01'
+    );
+  });
+
+  it('shows the store date refusal beside Save Entry and keeps the weight and Task Date (PRE-BIRTH-DATE-CARE-1)', async () => {
+    const refusal =
+      "That date is before this animal's birth date of 2026-06-01. Pick a later date.";
+    const onCommitEntry = vi.fn(async () => ({
+      ok: false,
+      animalId: 'a1',
+      summary: [],
+      reason: refusal,
+    }));
+    renderBench(
+      { onCommitEntry },
+      [makeAnimal('a1', { name: 'Maple', cageLocation: 'R-1', birthDateIso: '2026-06-01' })],
+      [cage('c1', 'R-1', 1)]
+    );
+
+    fireEvent.change(screen.getByLabelText('Task Date'), { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+
+    await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
+    expect(screen.getByRole('alert').textContent).toContain(refusal);
+    expect(onCommitEntry).toHaveBeenCalledWith(expect.objectContaining({ dateIso: '2026-05-01' }));
+    expect((screen.getByLabelText('Task Date') as HTMLInputElement).value).toBe('2026-05-01');
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2.2');
+  });
+
   it('dismisses the saved banner without clearing progress', async () => {
     renderBench();
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });

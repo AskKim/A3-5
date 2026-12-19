@@ -31,6 +31,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
+import { WeightField } from '../WeightUnitSelect';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
@@ -39,6 +40,8 @@ const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted
 const FIELD_INPUT_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
 const FIELD_INPUT_MONO_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono';
 const FIELD_GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+/** Last unit picked in Quick Add this session; cleared when the page reloads. */
+let quickAddSessionWeightUnit: WeightUnit | null = null;
 
 function parentBirthError(
   birthDateIso: string,
@@ -100,11 +103,15 @@ export function BenchQuickAddModal({
   const [sireId, setSireId] = useState('');
   const [selectedLitterId, setSelectedLitterId] = useState('');
   const [weightInput, setWeightInput] = useState('');
+  const [entryWeightUnit, setEntryWeightUnit] = useState<WeightUnit>(
+    quickAddSessionWeightUnit ?? weightUnit
+  );
   const [cageLocation, setCageLocation] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (!open) return;
+    setEntryWeightUnit(quickAddSessionWeightUnit ?? weightUnit);
     setName('');
     setTattoo('');
     setBreed('');
@@ -116,13 +123,13 @@ export function BenchQuickAddModal({
     setWeightInput('');
     setCageLocation('');
     setErrorMessage('');
-  }, [open]);
+  }, [open, weightUnit]);
 
   const idLabels = useMemo(
     () => getSpeciesIdentifierLabels(speciesProfile.name),
     [speciesProfile.name]
   );
-  const weightMeta = getWeightInputMeta(weightUnit);
+  const weightMeta = getWeightInputMeta(entryWeightUnit);
   const breedSuggestions = useMemo(
     () => breedSuggestionsForSpecies(speciesProfile.name, speciesProfile.exampleBreeds),
     [speciesProfile.name, speciesProfile.exampleBreeds]
@@ -171,8 +178,8 @@ export function BenchQuickAddModal({
 
   if (!open) return null;
 
-  const parsedWeightGrams = parseWeightInputToGrams(weightInput, weightUnit);
-  const weightError = getWeightInputError(weightInput, weightUnit);
+  const parsedWeightGrams = parseWeightInputToGrams(weightInput, entryWeightUnit);
+  const weightError = getWeightInputError(weightInput, entryWeightUnit);
 
   const handleSelectLitter = (litter: BreedingRecord) => {
     setSelectedLitterId(litter.id);
@@ -452,14 +459,16 @@ export function BenchQuickAddModal({
               <label htmlFor={`${baseId}-weight`} className={FIELD_LABEL_CLASS}>
                 Weight
               </label>
-              <input
+              <WeightField
                 id={`${baseId}-weight`}
-                type="text"
-                inputMode="text"
                 value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
+                unit={entryWeightUnit}
+                onValueChange={setWeightInput}
+                onUnitChange={(nextUnit) => {
+                  setEntryWeightUnit(nextUnit);
+                  quickAddSessionWeightUnit = nextUnit;
+                }}
                 placeholder={weightMeta.placeholder}
-                className={FIELD_INPUT_MONO_CLASS}
               />
             </div>
 

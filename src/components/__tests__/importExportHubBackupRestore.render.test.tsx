@@ -170,6 +170,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: {
     currentAnimalCount: 12,
     currentActiveAnimalCount: 10,

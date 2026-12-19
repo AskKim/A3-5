@@ -197,4 +197,73 @@ describe('archiveInspector — the full snapshot', () => {
     expect(inspection.parentSexMismatchCount).toBe(1);
     expect(inspection.duplicateTattooCount).toBe(0);
   });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: lists all three kinds of bad date in a SQLite backup inspection', () => {
+    const incoming = snapshotWith({
+      animals: [
+        makeAnimal('sire', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        makeAnimal('dam', { name: 'Daisy', sex: 'Female', birthDateIso: '2026-06-01' }),
+        makeAnimal('kit', {
+          name: 'Early Kit',
+          sex: 'Male',
+          birthDateIso: '2026-05-01',
+          sireId: 'sire',
+          damId: 'dam',
+        }),
+      ],
+      breedings: [
+        {
+          id: 'b-1',
+          species: 'Rabbit',
+          sireId: 'sire',
+          damId: 'dam',
+          sireName: 'Buck',
+          damName: 'Daisy',
+          bredDateIso: '2026-04-01',
+          expectedDueDateIso: '2026-05-01',
+          actualBirthDateIso: '2026-05-01',
+          projectedCoiPercent: 0,
+          liveCount: 1,
+          stillbornCount: 0,
+          fosteredCount: 0,
+          weanedCount: 0,
+          offspringCreated: true,
+          status: 'Born',
+          notes: '',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+      careLogs: [
+        {
+          id: 'log-1',
+          species: 'Rabbit',
+          animalId: 'kit',
+          dateIso: '2026-04-20',
+          type: 'Weight Check',
+          title: 'Weigh-in before birth',
+          weightGrams: 1200,
+          showLegEarned: false,
+          notes: '',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    });
+
+    const inspection = inspectSnapshotBeforeRestorePure(incoming, null, {
+      fileName: 'backup.sqlite',
+      sourceFormat: 'sqlite',
+    });
+
+    expect(inspection.sourceFormat).toBe('sqlite');
+    expect(inspection.preBirthDateWarnings).toHaveLength(3);
+    expect(inspection.preBirthDateWarnings).toEqual(
+      expect.arrayContaining([
+        'Weigh-in 2026-04-20 for Early Kit (Rabbit born 2026-05-01).',
+        'Kindling 2026-05-01 for dam Daisy (born 2026-06-01).',
+        'Kit Early Kit born 2026-05-01 before its Dam Daisy born 2026-06-01.',
+      ])
+    );
+  });
 });

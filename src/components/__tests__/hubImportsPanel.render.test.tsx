@@ -7,7 +7,7 @@
  * external importer picker, the paper OCR scanner entry and the dry-run inspector that a picked
  * archive opens.
  */
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { describe, expect, it } from 'vitest';
 import { button, fileInputs, renderHub } from './support/hubFixture';
@@ -42,6 +42,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: { currentAnimalCount: 12, currentActiveAnimalCount: 10, currentArchivedAnimalCount: 2, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0, droppedAnimals: [] },
   mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
 };
@@ -338,6 +339,34 @@ describe('HubImportsPanel', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent ?? '').toMatch(/could not be read as a backup/);
     await waitFor(() => expect(document.activeElement).toBe(alert));
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names each bad date before confirm and still lets the keeper restore', async () => {
+    const warnings = [
+      'Weigh-in 2026-05-01 for Edge Early Kit (Rabbit born 2026-06-01).',
+      'Kindling 2026-04-20 for dam Daisy (born 2026-06-01).',
+      'Kit Early Kit born 2026-05-01 before its Dam Daisy born 2026-06-01.',
+    ];
+    inspectMock.fn.mockResolvedValueOnce({
+      inspection: { ...inspection, healthIssueCount: 3, preBirthDateWarnings: warnings },
+    });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: {
+        files: [
+          new File(['{"schemaVersion":3}'], 'pre-birth-dates.json', { type: 'application/json' }),
+        ],
+      },
+    });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    for (const warning of warnings) {
+      expect(region.textContent).toContain(warning);
+    }
+    const confirm = within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i });
+    expect((confirm as HTMLButtonElement).disabled).toBe(false);
+    const firstWarning = within(region).getByText(warnings[0]);
+    expect(firstWarning.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('stays out of the way when another section is active', () => {

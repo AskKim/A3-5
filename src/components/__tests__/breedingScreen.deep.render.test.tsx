@@ -325,7 +325,6 @@ describe('BreedingScreen pairing logger', () => {
       tattoo: 'SR1',
       sex: 'Male',
       status: 'Retired',
-      archived: true,
     });
     renderScreen({
       activeData: makeActiveData({ animals: [sire, dam, softBuck, hardBuck, retiredBuck] }),

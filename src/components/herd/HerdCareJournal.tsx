@@ -14,7 +14,7 @@ import type React from 'react';
 import { useEffect, useState } from 'react';
 import { Award, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
-import type { Animal, CareLog, CareLogType, UltrasoundResult } from '../../domain/models';
+import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
 import { formatLegCount } from '../../domain/showResults';
 import { ActionNotice } from '../ActionNotice';
 import { SaveFailureNotice } from '../SaveFailureNotice';
@@ -24,6 +24,7 @@ import {
   addDaysIso,
   formatReadableDate,
   formatWeight,
+  recordDateRefusalMessage,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
@@ -32,6 +33,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
+import { WeightField } from '../WeightUnitSelect';
 import { useActionNotice } from '../../utils/useActionNotice';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
@@ -59,6 +61,8 @@ export interface HerdCareJournalProps {
   setLogDateIso: React.Dispatch<React.SetStateAction<string>>;
   logWeightInput: string;
   setLogWeightInput: React.Dispatch<React.SetStateAction<string>>;
+  logWeightUnit?: WeightUnit;
+  setLogWeightUnit?: React.Dispatch<React.SetStateAction<WeightUnit>>;
   logTitle: string;
   setLogTitle: React.Dispatch<React.SetStateAction<string>>;
   currentLegCount: number;
@@ -98,7 +102,6 @@ export function HerdCareJournal({
   activeAnimalLogs,
   weightPoints,
   effectiveWeightUnit,
-  weightMeta,
   showLogForm,
   setShowLogForm,
   logType,
@@ -107,6 +110,8 @@ export function HerdCareJournal({
   setLogDateIso,
   logWeightInput,
   setLogWeightInput,
+  logWeightUnit,
+  setLogWeightUnit,
   logTitle,
   setLogTitle,
   currentLegCount,
@@ -145,7 +150,11 @@ export function HerdCareJournal({
   // with no weight is a record the growth chart can never place: refuse it here, in words, and
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
-  const weightInputError = getWeightInputError(logWeightInput, effectiveWeightUnit);
+  const [dateRefusal, setDateRefusal] = useState<string | null>(null);
+  const [fallbackWeightUnit, setFallbackWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
+  const activeWeightUnit = logWeightUnit ?? fallbackWeightUnit;
+  const activeWeightMeta = getWeightInputMeta(activeWeightUnit);
+  const weightInputError = getWeightInputError(logWeightInput, activeWeightUnit);
   const showLegSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const showLegNotice = useActionNotice({ paused: showLegSubmitLock.isSubmitting });
   const dismissShowLegNotice = showLegNotice.dismiss;
@@ -212,9 +221,10 @@ export function HerdCareJournal({
             aria-expanded={showLogForm}
             onClick={() => {
               setWeightRefusal(false);
+              setDateRefusal(null);
               setShowLogForm((v) => !v);
             }}
-            className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
+            className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
             Log Weight / Care
@@ -229,10 +239,16 @@ export function HerdCareJournal({
       {showLogForm && (
         <form
           onSubmit={(event) => {
+            const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
+            if (dateMessage) {
+              event.preventDefault();
+              setDateRefusal(dateMessage);
+              return;
+            }
             if (
               logType === 'Weight Check' &&
               (weightInputError !== null ||
-                parseWeightInputToGrams(logWeightInput, effectiveWeightUnit) <= 0)
+                parseWeightInputToGrams(logWeightInput, activeWeightUnit) <= 0)
             ) {
               event.preventDefault();
               setWeightRefusal(true);
@@ -264,24 +280,30 @@ export function HerdCareJournal({
               min={activeAnimal.birthDateIso || undefined}
               max={todayDateIso()}
               value={logDateIso}
-              onChange={(e) => setLogDateIso(e.target.value)}
+              onChange={(e) => {
+                setDateRefusal(null);
+                setLogDateIso(e.target.value);
+              }}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
             />
-            <input
-              type="text"
-              inputMode="text"
-              aria-label="Weight"
-              aria-invalid={weightRefusal || weightInputError ? true : undefined}
-              aria-describedby={
+            <WeightField
+              id="care-log-weight"
+              value={logWeightInput}
+              unit={activeWeightUnit}
+              onValueChange={(value) => {
+                setWeightRefusal(false);
+                setLogWeightInput(value);
+              }}
+              onUnitChange={(nextUnit) => {
+                setFallbackWeightUnit(nextUnit);
+                setLogWeightUnit?.(nextUnit);
+                setWeightRefusal(false);
+              }}
+              placeholder={activeWeightMeta.placeholder}
+              ariaInvalid={weightRefusal || Boolean(weightInputError)}
+              ariaDescribedBy={
                 weightRefusal || weightInputError ? 'care-log-weight-error' : undefined
               }
-              placeholder={weightMeta.placeholder}
-              value={logWeightInput}
-              onChange={(e) => {
-                setWeightRefusal(false);
-                setLogWeightInput(e.target.value);
-              }}
-              className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono tabular-nums"
             />
           </div>
           {(() => {
@@ -294,19 +316,19 @@ export function HerdCareJournal({
                 </p>
               );
             }
-            if (weightRefusal) {
+            if (weightRefusal || dateRefusal) {
               return (
                 <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  Type a weight in {weightMeta.shortUnit} (for example{' '}
-                  {weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.
+                  {dateRefusal ||
+                    `Type a weight in ${activeWeightMeta.shortUnit} (for example ${activeWeightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.`}
                 </p>
               );
             }
-            const grams = parseWeightInputToGrams(logWeightInput, effectiveWeightUnit);
+            const grams = parseWeightInputToGrams(logWeightInput, activeWeightUnit);
             if (!(/(oz|ounce|lb|pound|kg|g\b)/i.test(logWeightInput) && grams > 0)) return null;
             return (
               <p className="text-[11px] text-[var(--workspace-muted)]">
-                {logWeightInput.trim()} = {formatWeight(grams, effectiveWeightUnit)}
+                {logWeightInput.trim()} = {formatWeight(grams, activeWeightUnit)}
               </p>
             );
           })()}
@@ -517,7 +539,7 @@ export function HerdCareJournal({
                 resetLogFields();
                 setShowLogForm(false);
               }}
-              className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] disabled:opacity-50"
+              className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] disabled:opacity-50"
             >
               Cancel
             </button>
@@ -525,7 +547,7 @@ export function HerdCareJournal({
               type="submit"
               disabled={careLogSubmitLock.isSubmitting}
               aria-busy={careLogSubmitLock.isSubmitting}
-              className="min-h-[34px] px-4 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
+              className="min-h-[48px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold inline-flex items-center gap-1.5 disabled:opacity-65"
             >
               {careLogSubmitLock.isSubmitting && (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
