@@ -146,13 +146,14 @@ function buildCompactAppStateSummary(
   snapshot?: WorkspaceSnapshot | null
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;
+  const s = snapshot.settings;
   return {
-    themeMode: snapshot.settings.themeMode,
-    preferredUnit: snapshot.settings.preferredUnit,
-    defaultSpecies: snapshot.settings.defaultSpecies,
-    pinnedLandingSpecies: snapshot.settings.pinnedLandingSpecies || '(Home Screen)',
-    defaultGenerations: snapshot.settings.defaultGenerations,
-    imageOptimizationPreset: snapshot.settings.imageOptimizationPreset || 'balanced',
+    themeMode: s.themeMode,
+    preferredUnit: s.preferredUnit,
+    defaultSpecies: s.defaultSpecies,
+    pinnedLandingSpecies: s.pinnedLandingSpecies || '(Home Screen)',
+    defaultGenerations: s.defaultGenerations,
+    imageOptimizationPreset: s.imageOptimizationPreset || 'balanced',
   };
 }
 
@@ -204,19 +205,14 @@ function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Removes a keeper's own workspace and breeder names wherever an exported log quotes them. */
-function redactKnownPrivateNames(input: string, names: string[]): string {
-  let out = input;
+/** Redacts device data and any workspace/breeder names quoted by an exported log. */
+function redactTextForSupportExport(input: string, names: string[]): string {
+  let out = redactSensitiveText(input);
   for (const raw of names) {
     const name = raw.trim();
-    if (name.length < 2) continue;
-    out = out.replace(new RegExp(escapeRegExp(name), 'gi'), '[name redacted]');
+    if (name.length > 1) out = out.replace(new RegExp(escapeRegExp(name), 'gi'), '[name redacted]');
   }
   return out;
-}
-
-function redactTextForSupportExport(input: string, names: string[]): string {
-  return redactKnownPrivateNames(redactSensitiveText(input), names);
 }
 
 /**
@@ -226,18 +222,14 @@ function redactTextForSupportExport(input: string, names: string[]): string {
 export function describeBrowserForSupport(userAgent: string): string {
   const raw = (userAgent || '').trim();
   if (!raw) return 'Unknown browser';
-  if (/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/.test(raw) && !/(?:Mozilla|AppleWebKit|Gecko)/i.test(raw)) {
-    return raw;
-  }
+  if (/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/.test(raw) && !/(?:Mozilla|AppleWebKit|Gecko)/i.test(raw)) return raw;
   const b = raw.match(/\b(Edg|OPR|Chrome|CriOS|Firefox)\/(\d+)/);
   const safari = raw.match(/\bVersion\/(\d+)[^\n]*Safari/);
-  const name = b
-    ? ({ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome' } as Record<string, string>)[b[1]] || b[1]
+  const browser = b
+    ? `${({ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome' } as Record<string, string>)[b[1]] || b[1]} ${b[2]}`
     : safari
-      ? 'Safari'
+      ? `Safari ${safari[1]}`
       : 'Unknown browser';
-  const version = b ? b[2] : safari?.[1];
-  const browser = version ? `${name} ${version}` : name;
   const os = /Android/.test(raw)
     ? 'Android'
     : /iPhone|iPad|iPod/.test(raw)
@@ -259,16 +251,12 @@ export function redactDiagnosticEntry(
   entry: DiagnosticLogEntry,
   privateNames: string[] = []
 ): DiagnosticLogEntry {
-  return {
-    ...entry,
-    route: redactTextForSupportExport(entry.route, privateNames),
-    message: redactTextForSupportExport(entry.message, privateNames),
-    ...(entry.stack ? { stack: redactTextForSupportExport(entry.stack, privateNames) } : {}),
-    ...(entry.componentStack
-      ? { componentStack: redactTextForSupportExport(entry.componentStack, privateNames) }
-      : {}),
-    ...(entry.details ? { details: redactTextForSupportExport(entry.details, privateNames) } : {}),
-  };
+  const out = { ...entry } as Record<string, unknown>;
+  for (const key of ['route', 'message', 'stack', 'componentStack', 'details']) {
+    const value = out[key];
+    if (typeof value === 'string') out[key] = redactTextForSupportExport(value, privateNames);
+  }
+  return out as unknown as DiagnosticLogEntry;
 }
 
 function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSummary {
@@ -343,9 +331,8 @@ export function formatSupportReportText(
     '====================================================================',
     'Pedigree — Crash & Diagnostic Support Report',
     '====================================================================',
-    'Privacy Note:       Redacted logs, app settings, browser and memory details only.',
-    '                    No workspace or breeder name, herd records or photos; workspace',
-    '                    data is added only if you tick the optional box.',
+    'Privacy Note:       Redacted logs/settings/browser/memory only; no workspace or breeder name,',
+    '                    herd records or photos. Workspace data is copied only if you tick the box.',
     `Generated UTC:      ${nowIsoUtc()}`,
     `App Version:        ${build.appVersion}`,
     `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,
@@ -475,7 +462,13 @@ export function buildSupportBundleZipArchive(
 
   zipFiles['diagnostics/support-report.txt'] = [
     strToU8(
-      formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason, buildInfo)
+      formatSupportReportText(
+        entries,
+        summary,
+        snapshot,
+        includeData ? snapshotOmissionReason : null,
+        buildInfo
+      )
     ),
     { level: 6 },
   ];
