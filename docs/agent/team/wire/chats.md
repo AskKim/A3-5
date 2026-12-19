@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:16 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Removed 24 duplicate state pages from A3-5 after checking the buffy archive copies: all 25 buffy copies exist, guards found 0 readers, and older commits predate the last hour; skipped dd-restore-1-2026-12-16 by instruction. Removed 24 rows from docs/README.md and docs/agent/README.md; buffy MOVED map keeps the same row count with 24 duplicate notes.
+- Ref: Land through the merge train; buffy MOVED map rows updated as duplicate notes; focused tests, tsc, docs, wire, live-docs, human-register, decisions, gates and diff checks green.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-19 14:32 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Archived 50 state pages from A3-5 to buffy agent/archive/state (tool label Batch 13) with scripts/move-no-reader-docs.ts; skipped 116 pages: 60 changed in the last hour (commits 2531829b5 and cd8a953e7), 43 target already exists in AskKim/buffy (Batch 11 pages), 3 stay-put on LIVE_DOCS with check readers, 2 stay-put on LIVE_DOCS with humanAttentionRegister anchors, 1 LIVE_DOCS rule page, 5 rule-read pages, 1 handoff page, 1 humanAttentionRegister anchor (plus repeats). No moved page is on LIVE_DOCS or in buffy map.
