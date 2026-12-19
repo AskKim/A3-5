@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 24 fresh-eyes look on fresh origin/main 96d341f3f and keeper build assets/index-DSFeQBuE.js at 390 x 844: eight invented old/foreign files tried at the Import doors, legacy v4 restore page not repeated; old v1 schema, not-a-backup JSON, truncated JSON and empty JSON refused clearly; 4 defects - 1 High (header-only missing-herd backup accepted as empty backup in Replace and Merge inspector), 2 Medium (Everbreed-like CSV accepted at 2A Import Herd Roster into 2B merge review; CSV/XPEDX at native backup doors gives generic could-not-read and try-same-file advice), 1 Low (Evans XPEDX at 2B skipped by generic warning with no XPEDX check); existing herd stayed 293 animals / 3 breedings; no app code changed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; docs only, no src, gate, ceiling, budget, release.yml, live repo or prompt touched.
+- Do not repeat: No blocker; the 4 defects (OLD-FILE-1 to OLD-FILE-4) wait on owner decision or a fix job, no app code changed by this look.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
 - Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
