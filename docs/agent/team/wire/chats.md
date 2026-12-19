@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:44 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fix round on docs/agent/state/durable-backup-now-1-2026-12-18.md: fixed all 3 fresh-eyes breaks in place and fixed the three state README rows that repeated a stale figure or called the measured boot size a ceiling.
+- Ref: Dev preview (base `/A3-5/`) boot ceiling now reads as the 1,217 KiB cap with the measured size and the 29-chunk cap; dev preview precache ceiling reads as 4,939 at landing and the current tip value; REMAINING_WORK.md and adminPlanRunSummary.ts are attributed to the parallel landing 60d897728. Stale repeated ceiling prose in the plan constraint, V3_TAG, budget reasons and old wire entries left as written; break count stays 3.
+- Do not repeat: none; D2 import/restore waits for after the V3 tag.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
 
 - Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
