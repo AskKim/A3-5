@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:49 CST — bo
+
+- Did: Walked READING_CYCLE.md as a fresh assistant on fresh origin/main 766fc1625 and AskKim/buffy main eead510, Day 1 morning through Day 4 afternoon; wrote docs/agent/state/reading-cycle-walkthrough-2026-12-19.md with README rows, found 7 groups with findings (moved team-page pointers, poll lists missing per-assistant files, dead NETWORK_GAIN_LOSS_2026-12-17 path, RECAP vs template churn rule, RULINGS five-floor and legs contradictions, MEASURING 32 vs 27 hidden, stale Q&A repair line, MODULE_FIELD_HOMES legs contradiction), Day 4 morning PASS, on-demand and awareness PASS
+- Ref: Docs-only report page and README rows; branch freebuff/8dd42d2a26ddaf95a69dd87a; not queued because main 766fc1625 is red
+- Do not repeat: Fix the findings separately; land when main is green
+
 ### 2026-12-18 19:56 CST — bo
 
 - Did: Moved 14 Buffy-only team pages from A3-5 to AskKim/buffy (buffy commit 4aa2e49): deleted A3-5 copies, rewired live pointers, replaced README rows with pointers, updated decisions.json and verify:decisions for repo-qualified where paths, added state page docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md.
