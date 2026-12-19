@@ -22,6 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
+
+- Did: Fixed docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main 3763d0f42, commit 68d2fd4bf: line 35 now says gates changed (verify:timings added to scripts/gates.json and .github/workflows/ci.yml by 1c3a2b517) and keeps master prompt, ceilings and scorecard unchanged; break count stays 1.
+- Ref: Fix-status block added to docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md; neither README state row repeated the wrong gates-untouched claim, so no README row changed; old bo.md wire entry left as written history; no other file edited.
+- Do not repeat: Nothing.
+- Chat: timings page 1 fix round
+### 2026-12-18 19:45 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1-FRESH-EYES (chat cd9a7581a83ee2a49e1c2399))
+
+- Did: Fresh-eyes read of docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 6bf64d43b; 4 breaks: wrong landing rebase 3176d9195 (final code parent 4a2ef90e7), stale dev preview (base /A3-5/) ceiling/spare (said 4939 KiB ceiling and 27 B spare; landing tree ceiling 4949 KiB with 10,267 B under the recorded 5,057,509 B, tip ceiling 4955 KiB), landing queue branch and merge sha absent from the old chats wire entry although landed as queue-1797569333055-4a2ef90e7 / 24f5a30fa, and stale Next exact step still waiting for that landing; seven faults/fixes, source lines, quoted wording, 5/9 screenshot count, commits and other wire claims checked; walk/red-first/build hashes not re-run; docs only.
+- Ref: WO fresh-eyes; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
+- Do not repeat: Do not repeat this read; source state page still needs a fix round for the 4 breaks; walk, red-first and old-tree build checks were not re-run; 27 B spare is repeated in both state README rows and the old wire entry.
+- Chat: NEW-USER-ONBOARDING-TIDY-1-FRESH-EYES (chat cd9a7581a83ee2a49e1c2399)
+
+### 2026-12-18 19:52 CST — chats (chat: failed-branch rule)
+
+- Did: aligned AGENTS.md, RULE_DETAILS.md and LANDING.md: own failed-* branch may be deleted after comparing with main
+- Ref: docs/agent/rules/HOUSEKEEPING.md
+- Do not repeat: nothing
+- Chat: failed-branch rule
 ### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
