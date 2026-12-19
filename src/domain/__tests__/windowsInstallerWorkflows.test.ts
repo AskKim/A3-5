@@ -152,6 +152,30 @@ describe('verify:windows-installer guard', () => {
     expect(problems(dir)).toContain('must not pass portable-zip');
   });
 
+  it('WIN-INSTALLER-EMPTY-TAURI-CONFIG-1 fails when the keeper caller passes tauri-config', () => {
+    const dir = fixture();
+    mutate(dir, '.github/workflows/build-windows-installer.yml', (text) =>
+      text.replace(
+        'uses: ./.github/workflows/reusable-windows-installer.yml',
+        'uses: ./.github/workflows/reusable-windows-installer.yml\n    with:\n      tauri-config: ""'
+      )
+    );
+    expect(problems(dir)).toContain('must not pass tauri-config');
+  });
+
+  it('WIN-INSTALLER-EMPTY-TAURI-CONFIG-1 fails on the old build step that leaves TAURI_CONFIG empty', () => {
+    const dir = fixture();
+    mutate(dir, '.github/workflows/reusable-windows-installer.yml', (text) =>
+      text.replace(
+        '          if ([string]::IsNullOrWhiteSpace($env:TAURI_CONFIG)) {\n            Remove-Item Env:TAURI_CONFIG -ErrorAction SilentlyContinue\n          }\n',
+        ''
+      )
+    );
+    const found = problems(dir);
+    expect(found).toContain('IsNullOrWhiteSpace');
+    expect(found).toContain('empty TAURI_CONFIG');
+  });
+
   it('fails when Android stops calling the shared platform setup', () => {
     const dir = fixture();
     mutate(dir, '.github/workflows/build-android-apk.yml', (text) =>

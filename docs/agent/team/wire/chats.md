@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:34 CST — chats (chat: freebuff-2faf252bdbbd7633b3ee3af6)
+
+- Did: Fixed WIN-INSTALLER-EMPTY-TAURI-CONFIG-1: reusable-windows-installer.yml removes an empty or whitespace TAURI_CONFIG before cargo tauri build and still passes --config only for a non-empty value; verify:windows-installer and focused red-first tests reject the old shape; state page docs/agent/state/windows-installer-empty-tauri-config-2026-12-19.md.
+- Ref: Land through the merge train; no Windows dispatch by this chat.
+- Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
+- Chat: freebuff-2faf252bdbbd7633b3ee3af6
+
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
 - Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
