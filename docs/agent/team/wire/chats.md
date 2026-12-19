@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Land the docs-only state page and wire entry through the Merge Train.
 - Do not repeat: Nothing.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 07:13 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 4, Breeding and Kindling, as a fourth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after states, backups and weighing a new keeper with a bred doe needs to record the mating, read the due date and log the kindling; covers starting a pairing from Breeding Record or the doe record, parent lists, quick-typed parents as Needs Attention, initial status, the six default Rabbit auto-cascade chores, due date from species gestation days and breed override, editing a pairing and shifting linked chores, the kindling dialog fields, date refusals and due-date warning, kit rows and duplicate-ID override, zero-kit confirmation, kits joining as Kit and Junior age, reopen updating existing kits instead of duplicating, lower counts keeping kits, Add weaned kits to the herd, Missed cleanup and delete pairing; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the four doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-4-breeding-and-kindling-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, pairing name order, kindled litters staying on the hub, sticky logger form, lowered counts, quick-typed parent toast and stillborn records.
+- Ref: Focused tests 3 files / 52 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; Litters and Kits, the guides screen and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:22 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Ran the web half of the Windows tab-close proof on fresh origin/main 0fdb973d4 keeper build at 390x844 then 1280x800 with the shipped Reflow Seed Rabbit fixture restored before each case; all three cases passed at both widths (6 runs, 0 failures) — save A stayed after early close during save B, post-commit close kept counts (careLogs 1 to 2) and the new weigh-in record, and network-off late save survived an offline reopen then an online reopen; wrote docs/agent/state/tab-close-windows-web-half-2026-12-19.md and README rows; no defect opened and no app code changed.
+- Ref: Nothing; the existing workorder-windows-installer TODO for a real Windows run stays open for the shell half.
+- Do not repeat: The Windows Tauri/WebView2 shell is still not run; this proves the web build only.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 

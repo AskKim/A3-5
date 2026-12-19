@@ -72,6 +72,7 @@ describe('HelpDocumentationModal', () => {
       'active-archived-retired',
       'backups-restore-and-snapshots',
       'weights-and-weigh-ins',
+      'breeding-and-kindling',
     ]);
     expect(doc.title).toBe('Backups, Restore and Snapshots');
     expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
@@ -114,6 +115,40 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Deleting an entry does not change the current weight.');
     expect(doc.markdown).toContain('The chart uses journal entries only.');
     expect(doc.markdown).toContain('`Bench Weight Check`');
+  });
+
+  it('keeps the breeding and kindling doc in the module data with all its sections', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'breeding-and-kindling');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the breeding and kindling doc is missing');
+
+    expect(doc.title).toBe('Breeding and Kindling');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('## Start a breeding');
+    expect(doc.markdown).toContain('## The due date');
+    expect(doc.markdown).toContain('## Log the kindling');
+    expect(doc.markdown).toContain('## After kindling');
+    expect(doc.markdown).toContain('Open `Breeding Record` from the menu.');
+    expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
+    expect(doc.markdown).toContain('`Auto-cascade Master Task List tasks` is ticked.');
+    expect(doc.markdown).toContain(
+      'Press `Log Rabbit Breeding`. The app says `Logged Atlas × Briar and cascaded 6 tasks.`'
+    );
+    expect(doc.markdown).toContain('Rabbit uses 31 days.');
+    expect(doc.markdown).toContain('The app says `Updated Atlas × Briar.`');
+    expect(doc.markdown).toContain('`Kindling cannot come after today.`');
+    expect(doc.markdown).toContain('`Pick the actual kindling date before saving.`');
+    expect(doc.markdown).toContain('`Due date cannot come before the bred date.`');
+    expect(doc.markdown).toContain(
+      '`0 live and 0 stillborn means no kits at all. Is that what happened?`'
+    );
+    expect(doc.markdown).toContain('`Keep these kits in the herd as animals`');
+    expect(doc.markdown).toContain(
+      '`N kit records already in the herd — kept, nothing deleted.`'
+    );
+    expect(doc.markdown).toContain('`Add weaned kits to the herd`');
+    expect(doc.markdown).toContain('`Breeding & linked tasks removed.`');
+    expect(doc.markdown).toContain('It becomes `Junior` at 6 months for Rabbit');
   });
 
   it('closes from the close button', () => {
