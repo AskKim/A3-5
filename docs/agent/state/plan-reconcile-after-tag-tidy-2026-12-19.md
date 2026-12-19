@@ -20,18 +20,18 @@ marker and no claim file in `docs/plans/claims/`.
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Chat and branch:** `freebuff/a598081882abded4577ebf76`; docs-only bookkeeping pass.
-- **Base:** fresh `origin/main` `4db37b0f5` (fetched before edits).
+- **Base:** fresh `origin/main` `4db37b0f5` (fetched before edits); merged current main `cd876c1aa` as merge `1f61f670d` before landing, and the counts below were rechecked on `1f61f670d`.
 - **Changed lines and proof:**
-  - **goal** — current counts on 2026-12-19 by `git ls-files`: 5,014 tracked files; `docs/agent`
-    1,922 files (1,645 state files, 176 findings); `docs/screenshots` 726. The old 4,133 / 1,416 /
-    1,180 / 111 / 481 numbers match `git ls-tree -r --name-only 10664298f` and are kept as the
-    2026-12-15 history.
+  - **goal** — current counts on 2026-12-19 by `git ls-files` on `1f61f670d`: 5,017 tracked files;
+    `docs/agent` 1,925 files (1,647 state files, 177 findings); `docs/screenshots` 726. The old
+    4,133 / 1,416 / 1,180 / 111 / 481 numbers match `git ls-tree -r --name-only 10664298f` and
+    are kept as the 2026-12-15 history.
   - **FIRST AFTER TAG row (`src/App.tsx` offline banner)** — boot ceiling corrected from 25 to 29
     boot chunks on 2026-12-19; `scripts/chunk-budget.json` has `maxChunks: 29` and `maxKiB: 1213`,
     and `npm run verify:plan-freshness` measured boot 29 / 1213 KiB. The byte ceiling 1,242,112 B
     is unchanged.
   - **PHASE A — docs/agent/state row** — current counts by `git ls-files` on 2026-12-19:
-    `docs/agent/state` 1,645 files; rules 39; team 23; memory-map 15; platforms 8; reports 2;
+    `docs/agent/state` 1,647 files; rules 39; team 23; memory-map 15; platforms 8; reports 2;
     proof 6; top-level pages 8. The old counts match `10664298f` and are superseded.
   - **PHASE B — Evans row** — `docs/agent/findings/EVANS_NAMING_2026-12-15.md` was retired in
     `ea885b4aa` (recorded in `docs/agent/state/findings-retirement-landed-2026-12-18.md`);
