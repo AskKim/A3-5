@@ -338,6 +338,7 @@ function gitAddedDates(a3Root: string, source: string): Map<string, string> {
       { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 32 * 1024 * 1024 }
     );
   } catch {
+    // A non-git fixture or shallow checkout has no add history; page-name dates and mtime still sort the batch.
     return dates;
   }
   let currentDate = '';
@@ -373,6 +374,7 @@ function listOldestPages(a3Root: string, source: string): string[] {
     try {
       return fs.statSync(absoluteOf(a3Root, relative)).mtime.toISOString().slice(0, 10);
     } catch {
+      // A page that vanished between readdir and stat sorts last so the next run reports it.
       return '9999-99-99';
     }
   };
@@ -690,6 +692,7 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
     try {
       content = fs.readFileSync(absoluteOf(a3Root, from), 'utf8');
     } catch {
+      // Unreadable pages are skipped as an unknown reason below, which makes the command exit non-zero.
       const reason = 'cannot read source page';
       skipped.push({ path: from, reason, known: false });
       lines.push(`skip ${from}: ${reason}`);
