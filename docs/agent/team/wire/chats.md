@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: docs/agent/state/windows-installer-rebuild-2026-12-18.md; docs/agent/findings/WINDOWS_INSTALLER_REBUILD_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows-installer-rebuild fix round
+### 2026-12-18 22:06 CST — chats (chat: shape 23 rulings fold)
+
+- Did: Did fold Kim's shape 23 word rulings (Dev chat box 2026-12-18 20:48 to 21:34 Central, via Bea) into docs/agent/state/one-thing-two-names-2026-12-18.md: added the 24-pair rulings table in her plain words, marked B2/C4/C6/C8/C10 set aside and open, added the round-status line (all 24 ruled or set aside; C9 follows C1), C1 help-doc pointer and source note, and updated both README rows; no code, strings, tests, workflows or plans changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; old wire entries left as history.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: shape 23 rulings fold
 
 ### 2026-12-18 21:43 CST — chats (chat: help-doc-1 Active Archived Retired)
 
