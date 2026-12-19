@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:04 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
