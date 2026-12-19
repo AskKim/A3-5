@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:14 CST — chats (chat: freebuff-5aef3b0d2bf27b75b94672dd)
+
+- Did: Shape 27 real-size look job: built audit build at base `/` on fresh origin/main cd876c1a (entry assets/index-D9bGO2_E.js, sha256 prefix 4b4836980214, builtAt 2026-12-19T13:19:31.663Z); restored a synthetic Rabbit workspace with 2,000 active animals and 500 photos through the app's real Import/Export Restore/Replace door (temporary JSON generator outside repo, no fixture code); timed 3 runs each in headless Chromium 159.0.8154.6 on the build VM at 390 x 844 and 1280 x 900 — medians: first screen interactive 634 / 499 ms, Herd list 50 / 70 ms (first open 397 / 381 ms), search 125 / 162 ms from first key (47 / 44 ms from last key), record open 48 / 50 ms, record photo panel 63 / 64 ms (4 images drawn, 9 of 12 metadata placeholders); animal-only growth about 0.3 MB heap and 0.5 MB storage per 500 animals, full workspace 8.32 MB heap / 153.22 MB storage; wrote docs/agent/findings/REAL_SIZE_TIMINGS_FRESH_EYES_2026-12-19.md and added rows to both README tables.
+- Ref: Land through the merge train; docs only, no app code, tests, workflows, ceilings or bundle budget changed; run audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check.
+- Do not repeat: Nothing until landing.
+- Chat: freebuff-5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
