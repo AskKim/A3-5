@@ -18,6 +18,16 @@ added. The target state page already has rows in `docs/README.md:157` and
 
 **Result: 5 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `d4e362948`, commit `4d0badddd`).** All 5 breaks are fixed in [`docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md`](../state/s8b-vet-docs-folder-internals-2026-12-18.md):
+
+- **Break 1 fixed** in `4d0badddd`: the 6 new Arms tests bullet now says "the restricted and preferred wiki-source writes and a language change".
+- **Break 2 fixed** in `4d0badddd`: the heading now qualifies tests, docs and generated bookkeeping only with no hand-authored source change; a new bullet names `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md` and `src/app/adminPlanRunSummary.ts` as generated summaries; and the No other changes line says no hand-authored source.
+- **Break 3 fixed** in `4d0badddd`: the measured pair is date-stamped at `9b3fb3294`; the caveat is dated history from the branch base before `ca4598242`; and the fresh-tip run at `b4ff5f9da` (124 files, 1,325 tests, 0 failed, no flag, 82 tests for `storageBacklogResiduals.test.ts`) is stated. Both state README rows drop the stale caveat and repeat the accurate tests/bookkeeping and measured-at facts.
+- **Break 4 fixed** in `4d0badddd`: the Row bullet now records S8b `[DONE]` at `9b3fb3294`, S7c closed `4ad6cc117`, S7b closed `8ce2b5d09`, and the plan removed in `42b1ee991`, with no live row or plan file.
+- **Break 5 fixed** in `4d0badddd`: the COVERAGE bullet now cites `docs/agent/rules/COVERAGE.md:282` instead of bare `COVERAGE.md`.
+
+Both README rows for this findings page now note this fix round. The old wire entry is left as written history; a new `chats` wire entry records the fix. The read below is kept as written and the break count stays 5.
+
 **Breaks.**
 
 1. **Line 31 overstates the wiki-source writes in the no-`localStorage` test.** The page says the

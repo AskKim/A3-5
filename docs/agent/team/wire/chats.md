@@ -28,6 +28,43 @@ marker, newest first.
 - Ref: Merge Train landing and Kim recheck on dev preview.
 - Do not repeat: Bea to land through the Merge Train; Kim to recheck the page on a dev preview build.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
+
+- Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
+- Ref: Ref: docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Do not repeat: Nothing; queue landing follows.
+- Chat: s8b-vet-docs-folder-internals fix
+### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
+
+- Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.
+- Ref: Use-workspace-store-refusals state page now matches the landed row and the tip; break count stays 4.
+- Do not repeat: Nothing.
+- Chat: USE-WORKSPACE-STORE-REFUSALS fix round
+### 2026-12-19 02:37 CST — chats (chat: SPECIES-AGE-BOUNDS-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/species-age-bounds-1-2026-12-19.md on fresh origin/main 43bb13132: all 107 lines (84 non-blank) checked; wrote docs/agent/findings/SPECIES_AGE_BOUNDS_1_FRESH_EYES_2026-12-19.md with 7 breaks: stale Part 2 after 40e06a393 (API default/fallback todayDateIso vs UTC slice, regex wording plural vs birthDateIso only, It is marked Active vs It is Active, editor call missing todayDateIso fourth arg, footer class still has removed font-medium), line 81 single-test claim vs 12 failures in two files now passing after 97a05b94d/1860d96b5, and Files changed omits generated EXTRACTION_INVENTORY.md, MODULES.md and docs/agent/rules/AGENT_READING_MAP.md changed by b68a1014b; 30 keys/27 bounds/28 sources, warning sentences, placement, shared paths, red-first names, focused 4 files / 87 tests, bundle budget, landing efc2f9ef1, README rows and wire entry match; old red-first, tsc, build, gates and browser walk not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 7 breaks for a later fix round; base 47b/7d317, landing efc2f9ef1 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1 fresh-eyes
+
+### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
+
+- Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
+- Ref: Findings status block in docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/agent/rules/COVERAGE.md:297; docs/README.md; docs/agent/README.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fix round
+### 2026-12-19 02:16 CST — chats (chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1)
+
+- Did: Fixed the 12 red-main test expectations on fresh origin/main d4e362948 in animalEditorModal.render.test.tsx and animalEditor.deep.render.test.tsx: tests only now check the ruled blank-breed warning then Save Anyway and assert the saved blanks, keeping every original weight, photo, save-failure and ear-number assertion; no app code, warning wording, gate, ceiling or budget changed; red run 2 files / 12 failed / 40 passed, after fix 2 files / 52 passed, tsc and focused 7 files / 100 tests passed.
+- Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
+### 2026-12-19 02:21 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/new-guidance-pages-wired-2026-12-18.md on fresh origin/main d4e362948: 35 lines (29 non-blank) checked; 4 breaks — START_FAST.md and START_AS_A_NEW_ASSISTANT.md paths gone from A3-5 after Batch 4 a1dc8c987 moved them to AskKim/buffy, both READMEs lost the fourteen-page START_AS description, Changed omits docs/agent/team/LANDED.md and wire INDEX.md/chats.md from 970a5b23a, and wire entry has no check result; findings page docs/agent/findings/NEW_GUIDANCE_PAGES_WIRED_FRESH_EYES_2026-12-18.md; pointer content in buffy, AGENT_READING_MAP, README state rows, sources, untouched list match; target state page not edited.
+- Ref: Nothing; read-only findings page only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
 

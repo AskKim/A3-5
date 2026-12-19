@@ -16,6 +16,8 @@ and old wire entries were not edited; only this findings page, one row in each R
 entry are added. Both state rows already exist (`docs/README.md:571`, `docs/agent/README.md:108`),
 so no state row was added.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `d4e362948`, commit `ab822478e`).** All 4 breaks are fixed in [`docs/agent/state/use-workspace-store-refusals-2026-12-18.md`](../state/use-workspace-store-refusals-2026-12-18.md): Break 1 dates the 92.75/83.76/76.81/94.11 to 99.16/90.25/97.10/100.00 reading and 111 files / 1,326 tests to row commit `8d2b2351e` (before tree `6a1b61fef`) and adds the fresh tip `d4e362948` reading (112 files / 1,364 tests, 98.63/90.78/95.77/99.42, exit 1 under the `src/hooks/**` functions threshold of 96); Break 2 records the landing merge `25878640d` (2026-12-18 09:53:01 UTC) from queue `queue-1797587548482-56ea130`, the earlier branch merges `05f2b0a90`, `5e084727b` and `56ea13042`, and `Next exact step` now says none; Break 3 adds `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md` and `src/app/adminPlanRunSummary.ts` to **Files touched**; Break 4 notes the plan file was removed in `42b1ee991`. Both state README rows (`docs/README.md`, `docs/agent/README.md`) now record the dated reading, the landing merge and the plan file removal; no state row needed to move. Old wire entries are left as written history; a new `chats` wire entry records the fix. The read below is kept as written and the break count stays 4.
+
 **Result: 4 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
