@@ -37,6 +37,7 @@ Pedigree/
 │   │   ├── nightly-upkeep.yml             <-- Daily 09:17 UTC upkeep job; opens PRs, reports findings by issue, never pushes main
 │   │   ├── orphan-docs-retired-cards.yml  <-- Weekly Sunday 02:41 UTC orphan docs and retired wake card report; updates one rolling issue, never edits files or main
 │   │   ├── owner-register-digest.yml      <-- Daily 09:27 UTC owner register digest; updates one rolling issue, never edits the register or any file
+│   │   ├── plans-check.yml                <-- Daily 07:37 UTC read-only verify:plans and verify:plan-freshness on AskKim/staging plans
 │   │   ├── preflight.yml
 │   │   ├── promote-to-pedigree.yml
 │   │   ├── push-to-dev-repo.yml

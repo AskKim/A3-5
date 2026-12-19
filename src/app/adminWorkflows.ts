@@ -157,6 +157,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Runs every day on the newest `main`: runs `npm run verify:human-register` and `npm run owner:queue`, lists every open row waiting on Kim split into hard and soft with a one-line ask, and flags any row whose evidence path or anchor text no longer matches the tree or whose tracked plan has closed. It writes the digest to one rolling GitHub issue labelled `owner-register-digest`, and a clean run still updates the same issue with a short clean result. It never edits the register or any repository file, never pushes to `main` and never opens a pull request. Closing or rewriting a row is Kim\'s or Bo\'s call.',
   },
   {
+    file: '.github/workflows/plans-check.yml',
+    name: 'Plans Check',
+    group: 'Repository ops & promotion',
+    humans: 'Runs once a day on the newest `main` and checks the plans that live in `AskKim/staging` `plans/`: `verify:plans` checks claims and open rows, and `verify:plan-freshness` checks that each plan still matches the measured tree. The scripts print the plan file and the one-line fix when something is wrong. This job only reads; it never edits a file, pushes a branch or opens a pull request.',
+  },
+  {
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
