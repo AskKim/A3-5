@@ -60,6 +60,12 @@ marker, newest first.
 - Ref: Ref: State page docs/agent/state/one-record-end-to-end-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; no plan row, gate, ceiling, budget, workflow, live repo or app code touched.
 - Do not repeat: Do not repeat: No blocker; sample-data seams in breeding ledger/Ember Cross parentage and shows legs/GC plus the certificate owner fallback need Kim's decision if any fix is wanted.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:08 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 22 fresh-eyes walk on fresh origin/main 375059b8f at 390 x 844 on the keeper build with a seeded 3,000-animal Rabbit workspace: target Bulk Rabbit 1500 found by name, ear tattoo/ID, registration, sex/age filters, all 7 sort orders, Bench Quick Jump and task link, with tap counts and exact Herd/Bench no-result words; breed filter New Zealand option blocked by fixed bottom nav, memo pad has no animal link, default Adults filter hides active Juniors/Kits; no app code changed.
+- Ref: State page docs/agent/state/one-record-among-thousands-2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; docs only, no src, gate, ceiling, budget, release.yml, live deploy, prompt or AskKim/Pedigree changed.
+- Do not repeat: Breed filter New Zealand (1500) option is under the bottom nav at 390 x 844; memo pad is text only with no animal link; Herd defaults to Adults (2460) while Active (3000) includes Juniors and Kits; leave these open for a follow-up, no code changed by this look job.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
