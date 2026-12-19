@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:22 CST — chats (chat: help-doc-1 fix round)
+
+- Did: Fixed the 2 breaks in docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md in 27c2b69fb: the page now says there is no doc list or category and names the four gated doors into the modal in staying screens (shortcuts dialog button, About dialog button, Settings quick launcher, desktop footer Docs & Species Guides), hidden while documentation is off; and the page now lists the modal copy shown while hidden (header subtitle, still-being-written notice, caution line, footer note) instead of only its one notice; added a fix-status block to docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md (break count stays 2).
+- Ref: Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; state README rows did not repeat the wrong claims; no code, workflows, plans or old wire entries edited; docs only.
+- Do not repeat: Do not repeat: Nothing; both breaks fixed.
+- Chat: help-doc-1 fix round
+
 ### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.

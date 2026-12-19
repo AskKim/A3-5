@@ -23,6 +23,20 @@ page, one row in each README and one new `chats` wire entry are added.
 | 1 | 39–42 | "there is no doc list, category or door for it." | There is no doc list or category, but four doors into the modal exist in staying screens and are gated on the `documentation` module: the shortcuts dialog button, the About dialog button, the Settings quick launcher, and the desktop footer button `Docs & Species Guides`. All four stay hidden while `documentation` is `HIDDEN` and show when it is switched on. The page's own next sentence says to switch the module on "so the modal and its doors ship", which assumes the doors exist. | `src/components/ShortcutsHelpDialog.tsx:67,104-112`; `src/components/AboutModal.tsx:176-185`; `src/components/settings-sync/SettingsOverviewPanel.tsx:213-221`; `src/App.tsx:1507-1518`; `src/app/moduleHiderIds.ts:368-376` comment "the three doors that open it check the id"; tests `src/components/__tests__/shellModals.render.test.tsx:252-281` and `src/components/__tests__/aboutModal.render.test.tsx:63-91`. |
 | 2 | 18 | "the modal shows only its one calm \"still being written\" notice" | The modal shows no guide content and never renders `KEEPER_HELP_DOCS`, but it shows more than the one notice: the header subtitle `In-app guides for everyday workflows and each species.`, the notice `The documentation and species guides are still being written, so this screen shows no guide content yet.`, a second body line `Nothing here is a care or breeding reference yet. Use your breed club or veterinarian material for those decisions.`, and the footer line `The species care notes and app guides will arrive in a later release.` | `src/components/HelpDocumentationModal.tsx:35,108-112,125-131,134-137`; the component never references `KEEPER_HELP_DOCS` (only lines 53-86 define it). |
 
+### Fix status — 2026-12-19
+
+Both breaks are fixed on the state page in `27c2b69fb` (break count stays 2).
+
+- **Break 1:** the page now says there is no doc list or category, and names the four doors into the
+  modal in staying screens (shortcuts dialog button, About dialog button, Settings quick launcher,
+  desktop footer `Docs & Species Guides`). It says all four check the `documentation` module and are
+  hidden while it is off.
+- **Break 2:** the page now says the modal shows no guide content yet and lists the full copy: the
+  header subtitle, the "still being written" notice, a caution line and a footer note. The "only
+  its one calm notice" wording is gone.
+- **State README rows:** neither repeated the wrong claims, so both were left unchanged. Code,
+  workflows, plans and old wire entries were not edited.
+
 ### What matched
 
 - **Ruling.** The doc body matches Kim's 2026-12-18 C1 ruling folded at
@@ -137,4 +151,10 @@ never referenced by the component.
 | 43-52 | tests, checks, open items, not-changed list | 4-test file, 3 files / 49 tests re-run, tsc 0, gates PASS, audit 0 findings (4,928 files at tip), open items and unchanged app/modal/module/gate/budget/boot files match |
 
 **Checks on this docs commit:** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
+`npm run verify:gates`, `git diff --check`.
+
+**Fix round (2026-12-19).** State page fix `27c2b69fb` on top of `origin/main` `771094726` fixes
+breaks 1 and 2 as recorded in PART 1. The state README rows did not repeat the wrong claims. This
+fix-status block, this note and one new `chats` wire entry are added in the follow-up docs commit.
+Checks re-run on the fix tree: `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
 `npm run verify:gates`, `git diff --check`.
