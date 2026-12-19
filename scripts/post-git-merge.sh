@@ -59,6 +59,15 @@ must() {
   fi
 }
 
+PLANS_DIR=""
+if [ -n "${PLANS_ROOT:-}" ] && [ -d "${PLANS_ROOT}" ]; then
+  PLANS_DIR="${PLANS_ROOT}"
+elif [ -d "../staging/plans" ]; then
+  PLANS_DIR="../staging/plans"
+elif [ -d "docs/plans" ]; then
+  PLANS_DIR="docs/plans"
+fi
+
 must 'module list' npx tsx scripts/list-modules.ts --write
 # `EXTRACTION_INVENTORY.md` carries rendered heading counts per layer, so another chat adding a
 # module makes every one of them stale on the next merge; the count is rebuilt here beside the other
@@ -72,7 +81,11 @@ must 'inventory counts' npx tsx scripts/verify-inventory.ts --write
 # It runs before `knowledge:write`, because that render counts the lines in `src/app/`: with the old
 # order a landing that rewrote this file left KNOWLEDGE_BASE.md quoting the pre-merge line count, and
 # the train quarantined it on `verify:gates: FAIL verify:knowledge-base` (2026-12-13).
-must 'plan run summary' npm run -s plan-run-summary -- --write
+if [ -n "$PLANS_DIR" ]; then
+  must 'plan run summary' npm run -s plan-run-summary -- --write
+else
+  echo "[merge] SKIP plan run summary — no plans folder at PLANS_ROOT, ../staging/plans or docs/plans."
+fi
 # `KNOWLEDGE_BASE.md` is a render like the ledgers are: a gate compares it against the tree, so a
 # merge that does not rebuild it lands the pre-merge copy. It was missing from this list, and on
 # 2026-12-03 a sibling fix that added it was itself lost in a landing merge — which is the second
@@ -83,7 +96,11 @@ must 'knowledge base' npm run -s knowledge:write
 # the local copy of that page during a merge, which is only safe because it is rebuilt here from the
 # merged plan files; without this step the merge leaves a page listing plans that already landed
 # (2026-12-11, several chats were quarantined on that conflict).
-must 'remaining work' npm run -s plans:index -- --write
+if [ -n "$PLANS_DIR" ]; then
+  must 'remaining work' npm run -s plans:index -- --write
+else
+  echo "[merge] SKIP remaining work — no plans folder at PLANS_ROOT, ../staging/plans or docs/plans."
+fi
 must 'wire index' npm run -s wire:index
 must 'ask index' npm run -s ask:index
 # The platform rule primers, the reading map's byte table and its skip-table ledger figures, and the
@@ -98,10 +115,16 @@ must 'agent config' npm run -s regen:agent-config
 must 'rules load' npm run -s rules:load
 # A plan claim is a pair (claimed_by marker + claims/<plan>.json). Git can merge one side from each
 # chat without a conflict, so the marker is rebuilt from the claim's heartbeat, never by hand.
-must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
+if [ -n "$PLANS_DIR" ]; then
+  must 'plan claims' npx tsx scripts/plan-claim.ts reconcile
+else
+  echo "[merge] SKIP plan claims — no plans folder at PLANS_ROOT, ../staging/plans or docs/plans."
+fi
 
 echo "[merge] Regenerated MODULES.md from its source."
-echo "[merge] Reconciled every claimed_by marker with its claim file."
+if [ -n "$PLANS_DIR" ]; then
+  echo "[merge] Reconciled every claimed_by marker with its claim file."
+fi
 echo "[merge] Re-loaded the binding rules and refreshed the session receipt."
 if [ "${1:-}" = "--stage" ]; then
   # Inside `pre-commit`, so the fresh renders belong to the commit being created. Only paths that

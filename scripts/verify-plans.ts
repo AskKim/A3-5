@@ -46,9 +46,11 @@ import {
 } from '../src/domain/planClaims';
 import { formatTouchedAge, planTouches } from './plan-activity';
 import { HUMAN_REGISTER_ITEMS } from '../src/domain/humanAttentionRegister';
+import { NO_PLANS_NOTE, findPlansRoot, plansClaimsDir } from './lib/plans-root';
 
-const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const REPO_ROOT = process.cwd();
+const plansRoot = findPlansRoot(REPO_ROOT);
+const CLAIMS_DIR = plansClaimsDir(REPO_ROOT);
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 /**
  * The `handoff-`/`plan-` files that predate the `workorder-` rename. Only these may keep the old
@@ -98,6 +100,14 @@ const VERBOSE = args.includes('--verbose');
 const slug = (file: string) =>
   file.replace(/^(?:workorder|handoff)-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
 
+if (!plansRoot) {
+  console.log(`[verify:plans] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
+}
+const PLANS_DIR = plansRoot.root;
+const PLANS_LABEL = plansRoot.relative;
+const PLANS_SOURCE = plansRoot.source;
+
 const NOW = Date.now();
 const problems: string[] = [];
 const open: string[] = [];
@@ -134,7 +144,7 @@ if (fs.existsSync(CLAIMS_DIR)) {
 }
 
 if (!fs.existsSync(PLANS_DIR)) {
-  problems.push('missing directory: docs/plans');
+  problems.push(`missing directory: ${PLANS_LABEL}`);
 } else {
   const files = fs
     .readdirSync(PLANS_DIR)
@@ -143,7 +153,8 @@ if (!fs.existsSync(PLANS_DIR)) {
   // One git pass for every plan file, so the report costs the same with ten plans or two.
   const touches = planTouches(
     files.map((file) => path.join(PLANS_DIR, file)),
-    NOW
+    NOW,
+    plansRoot.gitRoot
   );
 
   if (LEGACY_PLAN_FILES.problem) problems.push(LEGACY_PLAN_FILES.problem);
@@ -159,13 +170,13 @@ if (!fs.existsSync(PLANS_DIR)) {
   }
   for (const file of fs.readdirSync(PLANS_DIR).filter((name) => /\.yml$/i.test(name)).sort()) {
     problems.push(
-      `docs/plans/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as docs/plans/workorder-<topic>.yaml`
+      `${PLANS_LABEL}/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as ${PLANS_LABEL}/workorder-<topic>.yaml`
     );
   }
   for (const name of LEGACY_PLAN_FILES.names) {
     if (!fs.existsSync(path.join(PLANS_DIR, name))) {
       problems.push(
-        `scripts/legacy-plan-files.json lists ${name}, but docs/plans/${name} is gone — remove the line, because a listed name may keep the retired prefix`
+        `scripts/legacy-plan-files.json lists ${name}, but ${PLANS_LABEL}/${name} is gone — remove the line, because a listed name may keep the retired prefix`
       );
     }
   }
@@ -173,7 +184,7 @@ if (!fs.existsSync(PLANS_DIR)) {
   for (const file of files) {
     if (/^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) && !LEGACY_PLAN_FILES.names.has(file)) {
       problems.push(
-        `docs/plans/${file} uses the retired \`handoff-\`/\`plan-\` prefix — save new plans as docs/plans/workorder-<topic>.yaml; only the names in scripts/legacy-plan-files.json may keep the old prefix`
+        `${PLANS_LABEL}/${file} uses the retired \`handoff-\`/\`plan-\` prefix — save new plans as docs/plans/workorder-<topic>.yaml (the active folder is ${PLANS_LABEL}); only the names in scripts/legacy-plan-files.json may keep the old prefix`
       );
     }
     const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
@@ -184,8 +195,8 @@ if (!fs.existsSync(PLANS_DIR)) {
     if (!isOpen) {
       problems.push(
         OWNER_ONLY.test(text)
-          ? `${file} has no open agent step — its remaining work is [OWNER], which lives in src/domain/humanAttentionRegister.ts: git rm docs/plans/${file}, and release any claim with it`
-          : `${file} has no open steps — finished files are deleted: git rm docs/plans/${file}`
+          ? `${file} has no open agent step — its remaining work is [OWNER], which lives in src/domain/humanAttentionRegister.ts: git rm ${PLANS_LABEL}/${file}, and release any claim with it`
+          : `${file} has no open steps — finished files are deleted: git rm ${PLANS_LABEL}/${file}`
       );
       if (claimedBy) problems.push(`${file} is still claimed_by: ${claimedBy[1]} but has nothing left to do — delete it`);
       if (claim) {
@@ -231,54 +242,59 @@ if (!fs.existsSync(PLANS_DIR)) {
         `${file} has a [WIP] step but no claim — a [WIP] row marks work in progress: run npm run plans:claim -- claim --plan ${planName} --mine <label>, or return the row to [TODO]`
       );
     }
+    let holder = claimedBy?.[1];
     if (!claimedBy) {
-      if (claim) {
+      if (claim && PLANS_SOURCE !== 'docs') {
+        // Plans outside A3-5 are read-only: the A3-5 claim file is the claim, with no YAML marker.
+        holder = claim.label;
+      } else if (claim) {
         problems.push(
           `claims/${planName}.json claims the plan but ${file} has no claimed_by: — run npm run plans:claim -- reconcile, or release the claim`
         );
         continue;
+      } else {
+        // Free of a claim, but edited inside the claim window: report it instead of calling it free.
+        // This worktree's own dirty edit or own commit is skipped: it is not a collision.
+        const touch = touches.get(path.join(PLANS_DIR, file));
+        if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+          workedUnclaimed.push({ file, touchedHoursAgo: touch?.hours ?? 0 });
+        }
+        continue;
       }
-      // Free of a claim, but edited inside the claim window: report it instead of calling it free.
-      // This worktree's own dirty edit or own commit is skipped: it is not a collision.
-      const touch = touches.get(path.join(PLANS_DIR, file));
-      if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
-        workedUnclaimed.push({ file, touchedHoursAgo: touch?.hours ?? 0 });
-      }
-      continue;
     }
-    if (!PLAN_CLAIM_LABEL.test(claimedBy[1])) {
+    if (!holder || !PLAN_CLAIM_LABEL.test(holder)) {
       problems.push(
-        claimedBy[1]
-          ? `${file} claimed_by: "${claimedBy[1]}" is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)`
+        holder
+          ? `${file} claimed_by: "${holder}" is not a short kebab slug (a-z, 0-9, dash, 2-24 chars)`
           : `${file} has claimed_by: with no label — name the claiming chat, or drop the key`
       );
       continue;
     }
     // A claim written before the c<hex6> rule keeps working: failing it would strand the chat that
     // still has to `touch` or `release` it. It is reported instead, so the source is not hidden.
-    if (!PLAN_CHAT_LABEL.test(claimedBy[1]) && claim?.kind !== 'project') {
-      legacyLabels.push({ file, label: claimedBy[1] });
+    if (!PLAN_CHAT_LABEL.test(holder) && claim?.kind !== 'project') {
+      legacyLabels.push({ file, label: holder });
     }
-    const verdict = planClaimState(claimedBy[1], claim, NOW);
+    const verdict = planClaimState(holder, claim, NOW);
     if (verdict.state === 'unclaimed') {
       problems.push(
-        `${file} is claimed_by: ${claimedBy[1]} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${claimedBy[1]}`
+        `${file} is claimed_by: ${holder} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${holder}`
       );
       continue;
     }
     if (verdict.state === 'mismatch') {
       problems.push(
-        `${file} claimed_by: ${claimedBy[1]} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
+        `${file} claimed_by: ${holder} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
       );
       continue;
     }
     if (verdict.state === 'quiet') {
-      quiet.push({ file, label: claimedBy[1], ageHours: verdict.ageHours });
+      quiet.push({ file, label: holder, ageHours: verdict.ageHours });
       continue;
     }
-    claimed.push({ file, label: claimedBy[1] });
+    claimed.push({ file, label: holder });
     const hoursLeft = claim ? planClaimExpiryHours(claim, NOW) : null;
-    if (hoursLeft !== null) expiring.push({ file, label: claimedBy[1], hoursLeft });
+    if (hoursLeft !== null) expiring.push({ file, label: holder, hoursLeft });
   }
 }
 

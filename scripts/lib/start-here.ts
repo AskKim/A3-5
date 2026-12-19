@@ -67,6 +67,7 @@ export interface StartHereState {
   readonly reading: readonly string[];
   readonly repo: RepoState;
   readonly plans: PlanState;
+  readonly plansLabel?: string;
   readonly owner: OwnerState;
   readonly gates: GateState;
   readonly coverage: CoverageState;
@@ -204,7 +205,7 @@ export function renderStartHere(state: StartHereState): string {
     )
   );
   out.push('');
-  out.push('Plans (docs/plans/)');
+  out.push(`Plans (${state.plansLabel ?? 'docs/plans'}/)`);
   out.push(
     line(
       'open',

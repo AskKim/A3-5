@@ -19,9 +19,16 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { NO_PLANS_NOTE, findPlansRoot } from './lib/plans-root';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PLANS_DIR = path.join(ROOT, 'docs/plans');
+const plansRoot = findPlansRoot(ROOT);
+if (!plansRoot) {
+  console.log(`[plans:list] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
+}
+const PLANS_DIR = plansRoot.root;
+const PLANS_LABEL = plansRoot.relative;
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/gm;
 const BLOCKED_STEP = /\(blocked: ([^)]+)\)/g;
@@ -47,7 +54,7 @@ function titleFor(goal: string | undefined, slug: string): string {
 function lastCommit(relPath: string): string {
   try {
     const line = execFileSync('git', ['log', '-1', '--format=%h %ad', '--date=short', '--', relPath], {
-      cwd: ROOT,
+      cwd: plansRoot!.gitRoot,
       encoding: 'utf8',
     }).trim();
     return line || 'untracked';
@@ -57,18 +64,14 @@ function lastCommit(relPath: string): string {
   }
 }
 
-if (!fs.existsSync(PLANS_DIR)) {
-  console.log('[plans:list] No docs/plans directory — nothing to list.');
-  process.exit(0);
-}
-
 const files = fs
   .readdirSync(PLANS_DIR)
   .filter((file) => PLAN_FILE.test(file))
   .sort();
 
 const entries = files.map((file) => {
-  const relPath = `docs/plans/${file}`;
+  const relPath = `${PLANS_LABEL}/${file}`;
+  const gitPath = path.relative(plansRoot.gitRoot, path.join(PLANS_DIR, file)).split(path.sep).join('/');
   const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
   const slug = file.replace(/^(?:workorder|handoff)-/, '').replace(/^plan-/, '').replace(/\.yaml$/, '');
   const blocked = new Set([...text.matchAll(BLOCKED_STEP)].map((match) => match[1].trim()));
@@ -80,7 +83,7 @@ const entries = files.map((file) => {
     title: titleFor(scalar(text, 'goal'), slug),
     nextAction: scalar(text, 'next_action') ?? 'none recorded',
     blocker: scalar(text, 'blocker') ?? (blocked.size > 0 ? [...blocked].join(', ') : 'none'),
-    last: lastCommit(relPath),
+    last: lastCommit(gitPath),
   };
 });
 

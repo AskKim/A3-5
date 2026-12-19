@@ -50,9 +50,11 @@ import {
 } from '../src/domain/planClaims';
 import type { PlanClaim } from '../src/domain/planClaims';
 import { formatTouchedAge, planTouches } from './plan-activity';
+import { NO_PLANS_NOTE, findPlansRoot, plansClaimsDir } from './lib/plans-root';
 
-const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const REPO_ROOT = process.cwd();
+const plansRoot = findPlansRoot(REPO_ROOT);
+const CLAIMS_DIR = plansClaimsDir(REPO_ROOT);
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const CLAIMED_BY_LINE = /^claimed_by:[ \t]*[^\r\n]*$/m;
 const BASE_REF = 'origin/main';
@@ -93,9 +95,10 @@ function claimRef(): string {
 }
 
 function planFile(plan: string): string {
-  const file = path.join(PLANS_DIR, `${plan}.yaml`);
+  if (!plansRoot) fail(`no plan file named ${plan}.yaml — ${NO_PLANS_NOTE}`);
+  const file = path.join(plansRoot.root, `${plan}.yaml`);
   if (!PLAN_FILE.test(path.basename(file)) || !fs.existsSync(file)) {
-    fail(`no plan file named ${plan}.yaml in docs/plans — pass --plan with the file name minus .yaml`);
+    fail(`no plan file named ${plan}.yaml in ${plansRoot.relative} — pass --plan with the file name minus .yaml`);
   }
   return file;
 }
@@ -196,6 +199,9 @@ function newestClaim(plan: string): PlanClaim | null {
 }
 
 function setClaimedBy(plan: string, label: string | null): void {
+  // A3-5-side plan tools never write plan YAML outside A3-5 docs/plans. When the plans live in
+  // staging or another PLANS_ROOT, the claim file is the only claim record.
+  if (!plansRoot || plansRoot.source !== 'docs') return;
   const file = planFile(plan);
   const text = fs.readFileSync(file, 'utf8');
   let next: string;
@@ -219,9 +225,9 @@ function claimedByMarker(plan: string): string | undefined {
 }
 
 function allPlans(): string[] {
-  if (!fs.existsSync(PLANS_DIR)) return [];
+  if (!plansRoot) return [];
   return fs
-    .readdirSync(PLANS_DIR)
+    .readdirSync(plansRoot.root)
     .filter((file) => PLAN_FILE.test(file))
     .map((file) => file.replace(/\.yaml$/, ''))
     .sort();
@@ -377,7 +383,7 @@ function main(): void {
       }
       if (verdict.action === 'new') {
         const file = planFile(plan);
-        const touch = planTouches([file], Date.now()).get(file);
+        const touch = planTouches([file], Date.now(), plansRoot?.gitRoot ?? REPO_ROOT).get(file);
         if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
           console.log(
             `[plans:claim] Note: ${plan} was edited ${formatTouchedAge(touch?.hours ?? 0)} with no claim on it — if another chat is already on that plan, compare notes before landing.`
@@ -495,7 +501,7 @@ function main(): void {
       // exactly what its claimer has to be able to clear. Writing the marker needs the file, so a
       // missing one is reported instead of thrown: the claim is gone either way, and a failed exit
       // here told the claimer a working release had not happened.
-      if (fs.existsSync(path.join(PLANS_DIR, `${plan}.yaml`))) {
+      if (plansRoot && fs.existsSync(path.join(plansRoot.root, `${plan}.yaml`))) {
         setClaimedBy(plan, null);
       } else {
         console.log(`[plans:claim] ${plan}.yaml is already gone — the claim was all that was left.`);
@@ -514,24 +520,30 @@ function main(): void {
     case 'reconcile': {
       // Local files only: after a merge the working tree already holds the newest claim, and a
       // fetch here would let an older push on origin/main overwrite a marker this branch just fixed.
-      let repaired = 0;
-      for (const name of allPlans()) {
-        const claim = readClaim(name);
-        const repair = claimMarkerRepair(claimedByMarker(name), claim);
-        if (!repair || !claim) continue;
-        setClaimedBy(name, repair.label);
-        repaired += 1;
+      if (plansRoot?.source === 'docs') {
+        let repaired = 0;
+        for (const name of allPlans()) {
+          const claim = readClaim(name);
+          const repair = claimMarkerRepair(claimedByMarker(name), claim);
+          if (!repair || !claim) continue;
+          setClaimedBy(name, repair.label);
+          repaired += 1;
+          console.log(
+            repair.reason === 'stale'
+              ? `[plans:claim] ${name} claimed_by: ${repair.replaced} is stale — claims/${name}.json is ${repair.label} (newer heartbeat); marker rewritten.`
+              : `[plans:claim] ${name} lost its claimed_by marker — rewritten as ${repair.label} from claims/${name}.json.`
+          );
+        }
         console.log(
-          repair.reason === 'stale'
-            ? `[plans:claim] ${name} claimed_by: ${repair.replaced} is stale — claims/${name}.json is ${repair.label} (newer heartbeat); marker rewritten.`
-            : `[plans:claim] ${name} lost its claimed_by marker — rewritten as ${repair.label} from claims/${name}.json.`
+          repaired === 0
+            ? '[plans:claim] reconcile: every claim marker already matches its claim.'
+            : `[plans:claim] reconcile: ${repaired} stale claim marker(s) rebuilt from their claim. Commit the result.`
+        );
+      } else {
+        console.log(
+          '[plans:claim] reconcile: plan YAML is read-only outside A3-5 docs/plans; only claim heartbeats are reconciled.'
         );
       }
-      console.log(
-        repaired === 0
-          ? '[plans:claim] reconcile: every claim marker already matches its claim.'
-          : `[plans:claim] reconcile: ${repaired} stale claim marker(s) rebuilt from their claim. Commit the result.`
-      );
       // A quiet parent of a live child is repaired here, not left for a gate to fail an unrelated
       // landing on: the two are touched together, so the child's heartbeat is the missing evidence.
       const now = Date.now();
@@ -555,6 +567,10 @@ function main(): void {
     }
 
     case 'list': {
+      if (!plansRoot) {
+        console.log(`[plans:claim] SKIP — ${NO_PLANS_NOTE}.`);
+        return;
+      }
       // Every open plan is listed, not only the claims: a plan another chat is working without a
       // claim has no row at all in a claims-only list, which is how a busy plan read as free.
       const now = Date.now();
@@ -565,18 +581,21 @@ function main(): void {
         return;
       }
       const touches = planTouches(
-        plans.map((name) => path.join(PLANS_DIR, `${name}.yaml`)),
-        now
+        plans.map((name) => path.join(plansRoot.root, `${name}.yaml`)),
+        now,
+        plansRoot.gitRoot
       );
       console.log(`[plans:claim] ${plans.length} open plan(s), ${claims.size} claim(s):`);
       for (const name of plans) {
         const claim = claims.get(name) ?? null;
-        const verdict = planClaimState(claimedByMarker(name), claim, now);
+        const marker = claimedByMarker(name);
+        const holder = marker ?? (plansRoot.source !== 'docs' ? claim?.label : undefined);
+        const verdict = planClaimState(holder, claim, now);
         const parts = [name, claim?.label ?? '-', verdict.state];
         if (claim) {
           parts.push(`${planClaimAgeHours(claim, now).toFixed(1)}h`);
         } else {
-          const touch = touches.get(path.join(PLANS_DIR, `${name}.yaml`));
+          const touch = touches.get(path.join(plansRoot.root, `${name}.yaml`));
           if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
             parts.push(`edited ${formatTouchedAge(touch?.hours ?? 0)}, no claim`);
           }

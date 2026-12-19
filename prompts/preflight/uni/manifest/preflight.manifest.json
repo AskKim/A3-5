@@ -347,6 +347,8 @@
     "staleDays": 30,
     "excludedGates": {
       "plans:list": "Helper that prints plans and their blockers; no step runs it, and no gate depends on it.",
+      "verify:plans": "Removed from scripts/gates.json and ci.yml; plan validation moves to a separate scheduled job that clones AskKim/staging, so no A3-5 landing waits on a second repo.",
+      "verify:plan-freshness": "Removed from scripts/gates.json and ci.yml; plan freshness moves to a separate scheduled job that clones AskKim/staging, so no A3-5 landing waits on a second repo.",
       "indexnow": "Manual sitemap submission after a deploy; explicitly not a gate in scripts/README.md.",
       "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
       "sites:stage": "Build staging for the Sites upload, not a check.",
