@@ -246,13 +246,18 @@ afterEach(() => {
 });
 
 describe('PrintPreviewModal helper fallbacks', () => {
-  it('uses the generic detail for a non-Error and the pdf default name for a blank file name', () => {
+  it('uses a plain detail for a non-Error and the pdf default name for a blank file name', () => {
     const generic = formatPrintPreviewFileError('download', 'willow.htm', null);
-    expect(generic.detail).toContain('An unexpected file export error occurred.');
+    expect(generic.detail).toBe(
+      'Could not download "willow.htm". Free device storage or try Save PDF.'
+    );
+    expect(generic.detail).not.toContain('An unexpected file export error occurred.');
 
     const pdf = formatPrintPreviewFileError('pdf', '   ', new Error('Canvas failed'));
-    expect(pdf.detail).toContain('document.pdf');
-    expect(pdf.detail).toContain('Canvas failed');
+    expect(pdf.detail).toBe(
+      'Could not save "document.pdf" as a PDF. Try Print or Save Web Page.'
+    );
+    expect(pdf.detail).not.toContain('Canvas failed');
   });
 
   it('names a one-minute share wait in the singular', async () => {
@@ -680,7 +685,7 @@ describe('PrintPreviewModal file action arms', () => {
 
     expect(await screen.findByText('Could Not Load Farm Logo')).toBeTruthy();
     expect(screen.getByRole('alert').textContent).toContain(
-      'Please select a valid PNG, JPG, or WebP logo image.'
+      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
     );
   });
 

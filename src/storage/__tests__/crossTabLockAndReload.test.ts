@@ -653,7 +653,9 @@ describe('Cross-Tab Web Locks, Stale WASM Reload & Silent Commit Sync', () => {
     const recoveredSnap = await adapterWithRolling.initialize({ lightweightPhotos: true });
     expect(recoveredSnap.animals).toHaveLength(1);
     expect(recoveredSnap.animals[0].name).toBe('Recovered Doe');
-    expect(adapterWithRolling.getCorruptionRecoveryNotice()).toContain('recovered');
+    expect(adapterWithRolling.getCorruptionRecoveryNotice()).toBe(
+      'The main database could not be read, so the app used a saved copy. Review edits and download a backup.'
+    );
   });
 
   // Pins the recovery a failed migration must reach. Measured: this passes with and without a rescue

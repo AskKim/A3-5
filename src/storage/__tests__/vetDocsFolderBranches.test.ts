@@ -320,7 +320,9 @@ describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
     );
 
     const oversized = createMockPdfFileHandle('huge.pdf', 60 * 1024 * 1024);
-    await expect(readVetPdfFromHandle(oversized, 'huge.pdf')).rejects.toThrow(/exceed/i);
+    await expect(readVetPdfFromHandle(oversized, 'huge.pdf')).rejects.toThrow(
+      /over the 50 MB limit/i
+    );
 
     const unreadable: SyncFileHandleLike = { kind: 'file', name: 'ghost.pdf' };
     await expect(readVetPdfFromHandle(unreadable, 'ghost.pdf')).rejects.toThrow(

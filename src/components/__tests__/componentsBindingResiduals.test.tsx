@@ -1153,7 +1153,9 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
         target: { files: [new File(['x'], 'logo.png')], value: '' },
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
-    expect(result.current.logoError).toBe('bad image');
+    expect(result.current.logoError).toBe(
+      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+    );
 
     optimizerPorts.optimizeImageFile.mockResolvedValueOnce({
       thumbnailDataUrl: 'data:image/png;base64,AAAA',

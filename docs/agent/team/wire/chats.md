@@ -42,6 +42,12 @@ marker, newest first.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: home-banner-calm-1 fix round
 
+### 2026-12-18 21:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed the 17 red tests from full-suite run c743c9a1d: updated 15 stale plain-copy assertions across 11 test files, moved the clock-skew Date header in passphraseAndClockSkew to the accepted PUT 200 for NETWORK-GAIN-LOSS-1-N/X, and fixed the real defect in useHubImportActions that hid the exporter's plain 'Nothing to export' sentence; focused 12 files/235 tests and tsc pass.
+- Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
+- Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
