@@ -22,6 +22,27 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 5)
+
+- Did: landed plain sentences for rows 25-26 (print preview, iOS share/export); all 26 rows fixed with README rows updated
+- Ref: merge 9de75d811
+- Do not repeat: none
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 5
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 4)
+
+- Did: landed plain sentences for rows 20-24 (calendar import, cold store, Google Calendar, logo, factory reset) with tests and docs
+- Ref: merge cd4cbd498
+- Do not repeat: batch 5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 4
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 3)
+
+- Did: landed plain sentences for rows 13-19 (photos-only restore, missing photo warning, export failures, empty guard, vault, exporters, file checks) with tests and docs
+- Ref: merge 1e49733b8
+- Do not repeat: batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 3
+
 ### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
 
 - Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
