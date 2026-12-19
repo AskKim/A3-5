@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 13:05 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the verify:live-docs guard: docs/agent/LIVE_DOCS.txt lists the 125 A3-5 docs pages that must stay with reasons, scripts/verify-live-docs.ts fails an unlisted page with no reader, red-first tests cover fail/list/delete, and the gate is wired into gates.json, scripts/README.md, CI and package.json; the 485 pages still waiting on the running Tier 2 move are tolerated only while the 2026-12-19 audit page remains.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check are green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.

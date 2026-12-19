@@ -33,8 +33,37 @@ export interface LiveListEntry {
 export interface LiveDocsResult {
   docsPages: number;
   listed: number;
+  pending: number;
   failures: string[];
   listProblems: string[];
+}
+
+/** The running Tier 2 move still has to take these pages out; tolerate them while its audit stays. */
+const TIER2_AUDIT = 'docs/agent/findings/docs-no-reader-2026-12-19.md';
+const POST_AUDIT_TIER2_PAGES = new Set([
+  'docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md',
+  'docs/agent/findings/docs-no-reader-2026-12-19.md',
+  'docs/agent/state/lessons-enforced-2026-12-19.md',
+  'docs/agent/state/parent-labels-b5-2026-12-19.md',
+]);
+
+/**
+ * Pages named in the 2026-12-19 no-reader audit table, plus the state/findings pages added after it.
+ * All are still waiting on the running Tier 2 move. The allowance ends when the audit page leaves:
+ * a page that comes back after that fails instead of slipping through a permanent exception.
+ */
+export function pendingTier2Pages(root: string, pages: Set<string>): Set<string> {
+  const pending = new Set<string>();
+  const auditPath = path.join(root, ...TIER2_AUDIT.split('/'));
+  if (!fs.existsSync(auditPath)) return pending;
+  const auditText = fs.readFileSync(auditPath, 'utf8');
+  const audited = new Set<string>();
+  for (const match of auditText.matchAll(/^\| `(docs\/[^`]+\.md)` \|/gm)) audited.add(match[1]);
+  for (const page of pages) {
+    if (audited.has(page)) pending.add(page);
+    else if (POST_AUDIT_TIER2_PAGES.has(page)) pending.add(page);
+  }
+  return pending;
 }
 
 const toPosix = (value: string): string => value.split(path.sep).join('/');
@@ -261,15 +290,22 @@ export function checkLiveDocs(root: string): LiveDocsResult {
     return {
       docsPages: docsPages.length,
       listed: 0,
+      pending: 0,
       failures: [],
       listProblems: [`${LIST_FILE} is missing; the live list is the one place a docs page says why it stays.`],
     };
   }
   const { entries, problems } = parseLiveList(fs.readFileSync(listPath, 'utf8'));
   const readers = findReaders(root, pages);
+  const pendingPages = pendingTier2Pages(root, pages);
   const failures: string[] = [];
+  let pending = 0;
   for (const page of docsPages) {
     if (entries.has(page)) continue;
+    if (pendingPages.has(page)) {
+      pending += 1;
+      continue;
+    }
     const reader = readers.get(page);
     if (reader) {
       failures.push(
@@ -281,7 +317,7 @@ export function checkLiveDocs(root: string): LiveDocsResult {
       );
     }
   }
-  return { docsPages: docsPages.length, listed: entries.size, failures, listProblems: problems };
+  return { docsPages: docsPages.length, listed: entries.size, pending, failures, listProblems: problems };
 }
 
 function rootArgument(): string {
@@ -305,7 +341,11 @@ function main(): void {
   }
   console.log(
     `[verify:live-docs] PASS — ${result.docsPages} docs page(s) under docs/ are named on ` +
-      `${LIST_FILE} (${result.listed} line(s)); no Buffy-only page came back.`
+      `${LIST_FILE} (${result.listed} line(s))` +
+      (result.pending > 0
+        ? `, and ${result.pending} page(s) still waiting on the running Tier 2 move;`
+        : ';') +
+      ' no Buffy-only page came back.'
   );
 }
 
