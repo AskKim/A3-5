@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: No release.yml, live deploy files, gates, ceilings, bundle budget or AskKim/Pedigree touched; app source changes only in the 11 empty-state files and 7 test files.
 - Do not repeat: Nothing; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:bundle-budget and git diff --check follow before landing.
 - Chat: shape-4 empty-states fix round 2026-12-19
+### 2026-12-19 06:07 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Closed TAB-CLOSE-STALE-FALLBACK-1 in 6f139d13b: the fallback IndexedDB mirror is refreshed after every committed save and refreshed at boot from a loaded primary, so an early tab close after a late save restores the latest committed state and never loses a reopened save. Added red-first tabCloseStaleFallback.test.ts (failed before with Hollow Oak Juniper vs Hollow Oak Juniper TC-D1, passed after); 11 related storage files / 127 tests, tsc lint and bundle budget passed. Re-ran Shape 30 on the 4-animal Hollow Oak Rabbitry workspace: edit, weigh-in, CSV import and backup early cuts opened old state, late cuts opened new state, forced renderer crash opened old state, and the defect sequence (save A late, save B early close) reopened state A TC-D1 4309 g, not baseline and not TC-D2.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md updated to Closed with fix, check and after-fix results; one new row in docs/README.md and docs/agent/README.md; wire INDEX.md regenerated. Only src/storage/webSqliteAdapter.ts, src/storage/__tests__/tabCloseStaleFallback.test.ts, KNOWLEDGE_BASE.md and docs changed; landing through the Merge Train from freebuff/61d61a3395ed8dab67342250.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; the cloud preview browser is headless Chromium at 390 x 844, not a real phone kill. Page.crash dropped the shared preview CDP connection once; non-phone limits remain as recorded.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
 
