@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:53 CST — chats (chat: shape-29 data-dictionary-2026-12-19)
+
+- Did: Wrote docs/agent/state/data-dictionary-2026-12-19.md as an honest partial shape 29 dictionary from the real schema, models, writers, mappers and export column lists: 136 field rows for workspace_settings (13), animals (48 + 4 type-only fields), breedings (29 + 7 litter weight milestone fields), care_logs (22) and workspace_tasks (13), each with keeper label, internal name, table.column, type and units, schema-level required, writer owner file:line, mapper/snapshot/screen/export reader cites and JSON-backup vs CSV format; 17 remaining tables and modules are named as gaps with no invented rows; added a seam section tracing the weight field family (animals.weight_grams and care_logs.weight_grams plus workspace/species preferred_unit) against the 2026-12-19 screen-reader page and the 2026-12-16 one-thing-two-names B1 pair, and noted backup-vs-CSV breadth; added one row to docs/README.md and docs/agent/README.md.
+- Ref: Dictionary exists for the six covered tables with verified rows and explicit gaps for the other 17 tables; weight seam is visible against the rows; docs-only checks and merge-train landing follow.
+- Do not repeat: The 17 missing tables/modules (species profiles, photos, cages, shows, feed, economics/mileage, CRM, journal/calendar/judge, wool, browser sync/backup keys, extra_settings_json subkeys and nested JSON fields) need a later turn to add rows.
+- Chat: shape-29 data-dictionary-2026-12-19
+
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
