@@ -93,4 +93,20 @@ Red-first: 19 focused tests failed on the old words before the source change; af
 | 11 | `Could not migrate the selected records. Check your device storage, then try again.` |
 | 12 | `Not saved: another tab changed this record. Reload the page to retry.` and `Delete failed; some records may remain. Check the herd list.` |
 
-Code commit: `7e9daef1d` (carries batch 1 and batch 2). Merge sha recorded after landing.
+Code commit: `7e9daef1d` (carries batch 1 and batch 2). Landed through the Merge Train as merge `bdd627891`.
+
+### Batch 3 — rows 13–19 (photos-only restore, missing photo, export failures, empty guard, vault, exporters, file checks)
+
+Red-first: 19 focused tests failed on the old words before the source change (all 13 focused test files failed); after it, 394 focused tests and `tsc --noEmit` pass. Boot check passes: measured 1,241,995 B, 117 B under the 1213 KiB ceiling (unchanged).
+
+| Row | New keeper words |
+| --- | --- |
+| 13 | `"<file>" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.` The restore catch now passes the cause to `describeFailedRestore`; other restore failures keep `"<file>" could not be restored. Nothing in your records were changed.` |
+| 14 | Read warning on the restore summary: `<n> photo file(s) named in "<file>" were missing, so they were left out. Every other record was restored.` |
+| 15 | Full JSON: `Could not prepare the full JSON backup. Nothing was changed; try again.` Records-only: `Could not prepare the records-only JSON backup. Nothing was changed; try again.` Complete ZIP: `Could not build the complete archive (.ZIP). Try again, or use Timestamped Backup (.JSON).` Low-memory variants: `Could not build the complete archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.` and the same for `the photos-only archive (.ZIP)`. SQLite catch: `Could not export the database file. Try again, or use Timestamped Backup (.JSON).` SQLite fallback: `Could not export the database file here. Use Timestamped Backup (.JSON) instead.` |
+| 16 | `The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.` and the archive variant `The archive was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.` The same sentence is used by `saveBackupNowAction`. |
+| 17 | `Could not save this backup snapshot. Try again.` / `Could not restore this backup snapshot. Try again, or pick another backup.` / `Could not restore this local backup. Try again, or pick another backup.` |
+| 18 | `Could not export <exporter name>. Try again, or use a JSON backup instead.` |
+| 19 | Invalid size: `Could not read "<name>": file size is not valid. Pick the file again.` Over limit: `File "<name>" is <size>, which is over the <limit> limit for <kind>. Check that you selected the intended file.` Text table: `Text table is over the <n> MB limit and cannot be imported.` Advice for an empty file: `Pick a file that has data in it, then try again.` Advice for a text table over the limit: `Split it into smaller files, then try again.` Quoted-field and row-safety refusals keep `Open the file in a spreadsheet app and fix that row, then try again.` |
+
+Code commit: `986a01fa1`. Merge sha recorded after landing.

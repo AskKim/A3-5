@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
+
+- Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
+- Ref: merge bdd627891
+- Do not repeat: batch 3 landing, then batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2
+
 ### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
 
 - Did: Fixed CALENDAR-EMPTY-STATE-1 on fresh origin/main 5c3731238: the empty Settings calendar task row now reads No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.; disabled Export 0 Open Tasks (.ICS) button and label unchanged; other screens, error rows and layout unchanged. Red-first test failed then focused 3 tests and tsc passed; empty workspace walked at 390 x 844 and 1280 x 900.
