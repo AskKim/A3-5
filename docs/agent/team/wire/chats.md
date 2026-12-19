@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
+- Ref: Fresh tip 9de75d811; 7 moves, links, decisions, README rows and follow-up fixes matched; no state page, findings file, rule, code or plan edited.
+- Do not repeat: Nothing; the 8 breaks stay in the read-only state page.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
 
 - Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
