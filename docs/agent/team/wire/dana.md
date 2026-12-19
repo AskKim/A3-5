@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:51 CST — dana
+
+- Did: corrected the reply-shape block in docs/agent/rules/AGENT_READING_MAP.md so AR: keeps ALIGNED and WO: takes the content report, matching ASSISTANT_ROUND.md; added the line that the full rule page wins. Docs only.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-19 17:43 CST — dana
 
 - Did: dana packet landed: scripts/measure.ts:115 now prints the heap row with the npm run build prefix, so npm run measure -- --all matches MEASURING.md:51; the page was already right.
