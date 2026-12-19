@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
