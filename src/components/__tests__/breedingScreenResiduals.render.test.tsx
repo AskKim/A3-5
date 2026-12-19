@@ -571,4 +571,23 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(screen.getByText(/Row #1/)).toBeTruthy();
     expect(screen.getByText(new RegExp(`matches existing ${dam.name}`))).toBeTruthy();
   });
+
+  it('NARROW-LITTER-KIT-1 makes kit names wrap in a multi-line field and gives the outcome note a scrollable box', () => {
+    renderScreen();
+    const dialog = openOutcome();
+    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '2' } });
+
+    const kitName = within(dialog).getByLabelText(`${profile.offspringLabel} #1 name`);
+    expect(kitName.tagName).toBe('TEXTAREA');
+    expect(kitName.getAttribute('rows')).toBe('3');
+    const kitClasses = kitName.className.split(/\s+/);
+    expect(kitClasses).not.toContain('truncate');
+    expect(kitClasses).toContain('min-h-[44px]');
+
+    const notes = within(dialog).getByLabelText('Litter outcome notes');
+    expect(notes.tagName).toBe('TEXTAREA');
+    expect(notes.getAttribute('rows')).toBe('4');
+    const noteClasses = notes.className.split(/\s+/);
+    expect(noteClasses).toContain('overflow-y-auto');
+  });
 });
