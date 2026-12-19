@@ -60,6 +60,9 @@ function describeEmptyBackupStructureRefusal(fileName: string, cause: unknown): 
  */
 function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
+  if (/not a backup from this app: it has no app tables/i.test(cause.message)) {
+    return `"${fileName}" is a SQLite database from another program, not a backup from this app. Nothing in your records were changed.`;
+  }
   const notABackup =
     /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header|to be a valid SQLite database/i.test(
       cause.message

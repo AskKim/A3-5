@@ -149,6 +149,7 @@ import {
 import {
   SQLITE_SCHEMA_VERSION,
   applySchemaMigrations,
+  assertDatabaseIsAppBackup,
   assertDatabaseNotFromFuture,
   readSqliteUserVersion,
 } from './webSqliteSchema';
@@ -1300,6 +1301,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     const tempDb = new this.SQL.Database(bytes);
     try {
       assertDatabaseNotFromFuture(tempDb);
+      assertDatabaseIsAppBackup(tempDb);
       applySchemaMigrations(tempDb);
       const inspected = readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
       // The pre-import preview is a lightweight snapshot like any other: the restore screen must
@@ -1334,13 +1336,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       const importedDb = new this.SQL.Database(bytes);
       try {
         assertDatabaseNotFromFuture(importedDb);
-      } catch (futureErr) {
+        assertDatabaseIsAppBackup(importedDb);
+      } catch (guardErr) {
         try {
           importedDb.close();
         } catch {
           // Ignore close error on the rejected database
         }
-        throw futureErr;
+        throw guardErr;
       }
       applySchemaMigrations(importedDb);
       // The import's working copy is the instance until its write holds. A write that fails puts the

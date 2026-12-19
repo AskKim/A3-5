@@ -17,13 +17,16 @@
  */
 
 import path from 'node:path';
+import initSqlJs from 'sql.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
 
+import { describeUnreadableBackup } from '../../components/hub/backupSentences';
 import type { Animal } from '../../domain/models';
+import { PEDIGREE_SQLITE_SCHEMA } from '../sqliteSchema';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 function makeAnimal(id: string, name: string): Animal {
@@ -190,5 +193,142 @@ describe('ephemeral SQLite mode (no IndexedDB)', () => {
 
     const bSnapshot = await tabB.loadSnapshot({ lightweightPhotos: true });
     expect(bSnapshot.animals.some((animal) => animal.id === 'eph-only-a')).toBe(false);
+  });
+});
+
+describe('OLD-FILE-5 — a SQLite backup must be an app database', () => {
+  async function sqlJs() {
+    return initSqlJs({
+      locateFile: () => path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
+      useOldExtensionFunctions: false,
+    });
+  }
+
+  it('OLD-FILE-5: refuses a foreign SQLite file with a widgets table and leaves the keeper records untouched', async () => {
+    const SQL = await sqlJs();
+    const foreign = new SQL.Database();
+    let foreignBytes: Uint8Array;
+    try {
+      foreign.run(
+        "CREATE TABLE widgets (id INTEGER PRIMARY KEY, label TEXT); INSERT INTO widgets (label) VALUES ('from another program');"
+      );
+      foreignBytes = foreign.export();
+    } finally {
+      foreign.close();
+    }
+
+    const adapter = new WebSqliteAdapter('old-file-5-keeper');
+    await adapter.initialize({ lightweightPhotos: true });
+    await adapter.saveAnimal(makeAnimal('old-file-5-keep', 'Kept Doe'));
+
+    const cause = await adapter
+      .inspectRawSqliteBytes(foreignBytes, { lightweightPhotos: true })
+      .then(() => null, (err: unknown) => err);
+    expect(cause).toBeInstanceOf(Error);
+    expect((cause as Error).message).toMatch(/not a backup/i);
+    expect((cause as Error).message).toMatch(/no app tables|another program/i);
+
+    const sentence = describeUnreadableBackup('foreign-widgets.sqlite', null, cause);
+    expect(sentence).toContain('foreign-widgets.sqlite');
+    expect(sentence).toMatch(/SQLite database from another program/i);
+    expect(sentence).toMatch(/nothing in your records were changed/i);
+
+    await expect(
+      adapter.importRawSqliteBytes(foreignBytes, { lightweightPhotos: true })
+    ).rejects.toThrow(/not a backup/i);
+    const after = await adapter.loadSnapshot({ lightweightPhotos: true });
+    expect(after.animals.map((animal) => animal.id)).toEqual(['old-file-5-keep']);
+    expect(after.animals[0].name).toBe('Kept Doe');
+  });
+
+  it("OLD-FILE-5: refuses another app's SQLite animals table when it lacks the app's columns", async () => {
+    const SQL = await sqlJs();
+    const foreign = new SQL.Database();
+    let foreignBytes: Uint8Array;
+    try {
+      foreign.run("CREATE TABLE animals (id INTEGER PRIMARY KEY, label TEXT); INSERT INTO animals (label) VALUES ('Widget Farm');");
+      foreignBytes = foreign.export();
+    } finally {
+      foreign.close();
+    }
+
+    await expect(
+      new WebSqliteAdapter('old-file-5-animals-shape').inspectRawSqliteBytes(foreignBytes, {
+        lightweightPhotos: true,
+      })
+    ).rejects.toThrow(/not a backup/i);
+  });
+
+  it('OLD-FILE-5: still accepts an older A3-5 backup with legacy barn table names and keeps its records', async () => {
+    const SQL = await sqlJs();
+    const db = new SQL.Database();
+    let bytes: Uint8Array;
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      db.run('ALTER TABLE workspace_settings RENAME TO barn_settings;');
+      db.run('ALTER TABLE barn_settings RENAME COLUMN workspace_name TO barn_name;');
+      db.run('ALTER TABLE workspace_tasks RENAME TO barn_tasks;');
+      db.run('PRAGMA user_version = 9;');
+      db.run(
+        "INSERT INTO barn_settings (id, barn_name, breeder_name, preferred_unit, default_species, pinned_landing_species, default_generations, theme_mode, updated_at) VALUES ('barn_settings', 'Old Meadow', 'Old Breeder', 'lbs_oz', 'Rabbit', '', 3, 'light', '2025-01-01T00:00:00.000Z');"
+      );
+      const columnStmt = db.prepare('PRAGMA table_info(animals);');
+      const columns: Array<{ name: string; type: string }> = [];
+      try {
+        while (columnStmt.step()) {
+          const row = columnStmt.getAsObject() as { name?: unknown; type?: unknown };
+          columns.push({ name: String(row.name), type: String(row.type ?? '') });
+        }
+      } finally {
+        columnStmt.free();
+      }
+      const values = columns.map((column) => {
+        switch (column.name) {
+          case 'id':
+            return "'old-file-5-animal'";
+          case 'name':
+            return "'Old Backup Doe'";
+          case 'tattoo':
+            return "'OLD5'";
+          case 'species':
+            return "'Rabbit'";
+          case 'breed':
+            return "'Rex'";
+          case 'variety':
+            return "'Castor'";
+          case 'sex':
+            return "'Female'";
+          case 'status':
+            return "'Active'";
+          case 'birth_date_iso':
+            return "'2024-01-01'";
+          case 'created_at':
+          case 'updated_at':
+            return "'2025-01-01T00:00:00.000Z'";
+          default:
+            if (column.name.endsWith('_json')) return "'[]'";
+            if (/INT|REAL|FLOA|DOUB|NUM/i.test(column.type)) return '0';
+            return "''";
+        }
+      });
+      db.run(
+        `INSERT INTO animals (${columns.map((column) => column.name).join(', ')}) VALUES (${values.join(', ')});`
+      );
+      bytes = db.export();
+    } finally {
+      db.close();
+    }
+
+    const adapter = new WebSqliteAdapter('old-file-5-old-backup');
+    await adapter.initialize({ lightweightPhotos: true });
+    const inspected = await adapter.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(inspected.settings.workspaceName).toBe('Old Meadow');
+    expect(inspected.animals.map((animal) => animal.name)).toContain('Old Backup Doe');
+
+    const imported = await adapter.importRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(imported.settings.workspaceName).toBe('Old Meadow');
+    expect((await adapter.loadSnapshot({ lightweightPhotos: true })).animals.map((animal) => animal.name)).toContain(
+      'Old Backup Doe'
+    );
   });
 });
