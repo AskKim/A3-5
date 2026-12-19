@@ -504,7 +504,12 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     renderVault({ onSaveManualVaultBackup: failingSave });
     fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
     await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Disk full'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not save this backup snapshot. Try again.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('Disk full');
   });
 
   it('downloads, restores and deletes an OPFS snapshot through the confirm step', async () => {
@@ -545,7 +550,9 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
     await waitFor(() => expect(failingOpfsRestore).toHaveBeenCalledTimes(1));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('Could not restore backup snapshot.')
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not restore this backup snapshot. Try again, or pick another backup.'
+      )
     );
     fireEvent.click(screen.getAllByRole('button', { name: 'Restore' })[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Restore' }));
@@ -555,7 +562,8 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
         failingOpfsRestore.mock.calls.length + failingRollingRestore.mock.calls.length
       ).toBe(2)
     );
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Snapshot gone'));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Could not restore'));
+    expect(screen.getByRole('alert').textContent).not.toContain('Snapshot gone');
   });
 
   it('runs the sync buttons when the folder is configured', async () => {

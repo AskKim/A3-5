@@ -234,6 +234,30 @@ describe('a failed import step speaks in the app’s words', () => {
     expect(sentence).toContain('fix that row, then try again');
   });
 
+  it('tells the keeper to pick a file with data in it for an empty file, not to fix a row', () => {
+    const sentence = describeExternalImportFailure(
+      'parse',
+      'empty.csv',
+      new Error('File "empty.csv" is empty (0 bytes) and cannot be imported.')
+    );
+    expect(sentence).toBe(
+      'File "empty.csv" is empty (0 bytes) and cannot be imported. Pick a file that has data in it, then try again.'
+    );
+    expect(sentence).not.toContain('fix that row');
+  });
+
+  it('asks for a smaller file when a text table is over the size limit', () => {
+    const sentence = describeExternalImportFailure(
+      'parse',
+      'big.csv',
+      new Error('Text table is over the 12 MB limit and cannot be imported.')
+    );
+    expect(sentence).toBe(
+      'Text table is over the 12 MB limit and cannot be imported. Split it into smaller files, then try again.'
+    );
+    expect(sentence).not.toMatch(/rational|fix that row/);
+  });
+
   it('says what to try when the starter template cannot be saved', () => {
     expect(
       describeExternalImportFailure('template', '', new Error('NotAllowedError: write denied'))

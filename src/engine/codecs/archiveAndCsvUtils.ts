@@ -440,7 +440,7 @@ function detectDelimiter(sampleText: string): string {
 export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   if (rawText.length > MAX_CSV_TEXT_BYTES) {
     throw new Error(
-      `Text table exceeds the rational ${Math.round(MAX_CSV_TEXT_BYTES / (1024 * 1024))} MB limit and was rejected.`
+      `Text table is over the ${Math.round(MAX_CSV_TEXT_BYTES / (1024 * 1024))} MB limit and cannot be imported.`
     );
   }
   let text = stripBom(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();

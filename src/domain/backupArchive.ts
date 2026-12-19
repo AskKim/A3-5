@@ -1061,6 +1061,7 @@ export function parseBackupArchiveInput(
   const manifestBytes = findEntryCaseInsensitive(unzipped, 'photos/manifest.json');
   let manifestEntries: BackupPhotoManifestEntry[] = [];
   const reconstructedPhotos: AnimalPhoto[] = [];
+  let missingPhotoFiles = 0;
 
   if (manifestBytes) {
     if (manifestBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
@@ -1084,7 +1085,10 @@ export function parseBackupArchiveInput(
         const archivePath = sanitizeSingleLineText(entry?.archivePath || '', 400);
         if (!archivePath || !entry?.animalId) continue;
         const imgBytes = findEntryCaseInsensitive(unzipped, archivePath);
-        if (!imgBytes || imgBytes.byteLength === 0) continue;
+        if (!imgBytes || imgBytes.byteLength === 0) {
+          missingPhotoFiles += 1;
+          continue;
+        }
 
         const mimeType = sanitizeSingleLineText(entry.mimeType || 'image/webp', 80) || 'image/webp';
         if (isSvgImageInput(mimeType, archivePath, imgBytes)) {
@@ -1146,6 +1150,10 @@ export function parseBackupArchiveInput(
       parseWorkspaceBackupJsonWithStamp(strFromU8(mainBackupBytes), fallbackSettings);
     const mergedPhotos =
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
+    const missingPhotoWarning =
+      missingPhotoFiles > 0
+        ? `${missingPhotoFiles} photo file(s) named in "${fileName || 'backup.zip'}" were missing, so they were left out. Every other record was restored.`
+        : null;
     return {
       kind: 'full_snapshot',
       snapshot: {
@@ -1155,7 +1163,9 @@ export function parseBackupArchiveInput(
       photosReconstructed: mergedPhotos.length,
       sourceFormat: 'zip',
       declaredSchemaVersion,
-      readWarnings,
+      readWarnings: missingPhotoWarning
+        ? [...readWarnings, missingPhotoWarning]
+        : readWarnings,
     };
   }
 

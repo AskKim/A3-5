@@ -35,7 +35,7 @@ describe('backup archive size refusals', () => {
     const oversized = new OversizedBytes(300 * 1024 * 1024);
 
     expect(() => parseBackupArchiveInput(oversized, 'huge-backup.zip', makeSettings())).toThrow(
-      /which exceeds the rational 250 MB limit for a backup \.ZIP archive/
+      /which is over the 250 MB limit for a backup \.ZIP archive/
     );
   });
 
@@ -43,7 +43,7 @@ describe('backup archive size refusals', () => {
     const oversized = new OversizedBytes(300 * 1024 * 1024);
 
     expect(() => parseBackupArchiveInput(oversized, 'huge-backup.json', makeSettings())).toThrow(
-      /which exceeds the rational 150 MB limit for a JSON backup file/
+      /which is over the 150 MB limit for a JSON backup file/
     );
   });
 
