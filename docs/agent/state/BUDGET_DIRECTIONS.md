@@ -7,6 +7,8 @@ builds. The same thing happened to the biggest chunk: a local build said 372 KiB
 ceiling, the Merge Train said 372 KiB and passed its 372 KiB ceiling. Neither was lying. The local build
 is the **keeper** build; the train builds the **dev preview**, which carries the Admin cluster.
 
+**2026-12-19 — owner ruling:** Kim decided on 2026-12-19 to keep the keeper-direction build in the Merge Train and CI and to change no keeper ceiling; K2 in `workorder-keeper-budget-direction` is `[DONE]` and that finished plan file is deleted.
+
 **2026-12-14 — both entry ceilings were lowered.** The
 keeper `largestChunkKiB` went 374 → **372** and `devPreview.largestChunkKiB` 374 → **373**, paid for
 by moving the platform import path out of the entry chunk: the counting and the import receipt
