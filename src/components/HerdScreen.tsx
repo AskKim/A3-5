@@ -1512,7 +1512,7 @@ export function HerdScreen({
                         id="herd-breed-filter-listbox"
                         role="listbox"
                         aria-label="Breed filter"
-                        className="absolute left-0 z-30 mt-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed"
+                        className="absolute left-0 z-30 max-sm:bottom-full max-sm:mb-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed sm:mt-1"
                       >
                         <button
                           type="button"

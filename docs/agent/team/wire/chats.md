@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
+- Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
+- Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
 
 - Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
