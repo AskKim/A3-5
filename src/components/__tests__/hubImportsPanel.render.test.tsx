@@ -160,7 +160,7 @@ describe('HubImportsPanel', () => {
     expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
     expect(button(/Restore \/ Replace/)).toBeTruthy();
     expect(button(/Load \.SQLITE File/)).toBeTruthy();
-    expect(button(/Import Herd Roster \(\.CSV\)/)).toBeTruthy();
+    expect(button(/Import Herd Records \(\.CSV\)/)).toBeTruthy();
     expect(screen.getByText(/Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other/i)).toBeTruthy();
   });
 

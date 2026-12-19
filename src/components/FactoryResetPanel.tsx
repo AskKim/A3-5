@@ -228,7 +228,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
               autoComplete="off"
               spellCheck={false}
               disabled={busy}
-              className="w-full min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs uppercase"
+              className="w-full min-h-[40px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-danger)] font-mono text-xs"
             />
           </div>
 

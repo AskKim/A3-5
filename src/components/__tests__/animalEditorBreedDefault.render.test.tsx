@@ -87,7 +87,7 @@ describe('Add Rabbit breed default (F10-4)', () => {
     fireEvent.change(screen.getByLabelText('Breed'), {
       target: { value: 'new zealand red' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].breed).toBe('New Zealand Red');
@@ -126,7 +126,7 @@ describe('Add form breed variety warning (2026-12-14 ruling)', () => {
     });
     expect(screen.getByRole('note').textContent).toContain('Did you mean New Zealand?');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].breed).toBe('New Zealand Red');

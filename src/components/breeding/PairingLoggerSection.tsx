@@ -124,10 +124,10 @@ function buildChorePreviewHint(args: {
     parents = `pick a ${args.femaleLabel}`;
   }
   if (parents === '' && args.hasBredDate) {
-    return 'No Master Task List chores are set up for this species yet.';
+    return 'No Master Task List tasks are set up for this species yet.';
   }
   const parts = [parents, args.hasBredDate ? '' : 'set the breeding date'].filter(Boolean);
-  return `To preview the chores, ${parts.join(', then ')}.`;
+  return `To preview the tasks, ${parts.join(', then ')}.`;
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {
@@ -163,7 +163,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       } else {
         const cascade =
           autoCascade && previewTasks.length > 0
-            ? ` and cascaded ${previewTasks.length} chores`
+            ? ` and cascaded ${previewTasks.length} tasks`
             : '';
         actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
       }
@@ -197,7 +197,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 className="font-display text-xl font-semibold">
-              {speciesProfile.name} Pairing &amp; Breeding Notes
+              {speciesProfile.name} Breeding Record
             </h2>
             <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
               Select or quick-type a {speciesProfile.maleLabel} and {speciesProfile.femaleLabel} to{' '}
@@ -225,7 +225,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               <span>
                 <strong className="font-semibold">Editing this pairing.</strong>{' '}
                 {formatPairingLabel(editingPairing.damName, editingPairing.sireName)} · bred{' '}
-                {formatReadableDate(editingPairing.bredDateIso)}. Chores linked to it shift with
+                {formatReadableDate(editingPairing.bredDateIso)}. Tasks linked to it shift with
                 the date.
               </span>
               <button
@@ -509,7 +509,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
             <span>
               {previewTasks.length > 0 ? (
                 <>
-                  <strong>Auto-cascade {previewTasks.length} Master Task List chores</strong>
+                  <strong>Auto-cascade {previewTasks.length} Master Task List tasks</strong>
                   {bredDateIso !== '' && (
                     <>
                       {' '}
@@ -522,7 +522,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 </>
               ) : (
                 <>
-                  <strong>Auto-cascade Master Task List chores</strong>
+                  <strong>Auto-cascade Master Task List tasks</strong>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
                     {choreHint}
                   </span>

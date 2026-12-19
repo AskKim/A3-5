@@ -118,7 +118,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('tasks')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Open Chores</span>
+                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Open Tasks</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>

@@ -502,7 +502,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(alert.textContent).toContain('Changes since your last backup');
     expect(alert.textContent).toContain('0 local backup snapshots');
 
-    fireEvent.click(within(alert).getByRole('button', { name: /Open Backup Hub/ }));
+    fireEvent.click(within(alert).getByRole('button', { name: /Open Import\/Export/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
   });
 
@@ -532,7 +532,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
       onOpenAbout,
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Import / Export & Backup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import/Export' }));
     fireEvent.click(screen.getByRole('button', { name: 'Health Library' }));
     fireEvent.click(screen.getByRole('button', { name: 'Help Guides' }));
     fireEvent.click(screen.getByRole('button', { name: 'Developer' }));

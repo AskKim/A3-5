@@ -51,7 +51,7 @@ export const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[]
   },
   {
     key: 'tattoo',
-    label: 'Ear ID / Tattoo / Tag',
+    label: 'ID',
     aliases: [
       'tattoo',
       'eartattoo',
@@ -95,8 +95,8 @@ export const ANIMAL_CSV_FIELDS: readonly CsvFieldDefinition<AnimalCsvFieldKey>[]
   },
   {
     key: 'birthDateIso',
-    label: 'Birth Date (DOB)',
-    aliases: ['dob', 'birthdate', 'dateofbirth', 'born', 'kindled', 'whelped'],
+    label: 'Birth Date',
+    aliases: ['dob', 'birthdate', 'birthdatedob', 'dateofbirth', 'born', 'kindled', 'whelped'],
     normalize: (raw) => {
       const trimmed = raw.trim();
       return trimmed ? normalizeDateStringIso(trimmed) || '__invalid_date__' : '';
@@ -265,13 +265,13 @@ export function createAnimalCsvExportSchema(options: {
     lineEnding: '\r\n',
     columns: [
       { key: 'name', header: 'Animal Name', format: (a) => a.name },
-      { key: 'tattoo', header: 'Ear ID / Tattoo / Tag', format: (a) => a.tattoo },
+      { key: 'tattoo', header: 'ID', format: (a) => a.tattoo },
       { key: 'species', header: 'Species', format: (a) => a.species },
       { key: 'breed', header: 'Breed', format: (a) => a.breed },
       { key: 'variety', header: 'Variety / Color', format: (a) => a.variety },
       { key: 'sex', header: 'Sex', format: (a) => a.sex },
       { key: 'status', header: 'Status', format: (a) => a.status },
-      { key: 'birthDateIso', header: 'Birth Date (DOB)', format: (a) => a.birthDateIso },
+      { key: 'birthDateIso', header: 'Birth Date', format: (a) => a.birthDateIso },
       { key: 'weight', header: 'Weight', format: (a) => (a.weightGrams > 0 ? formatWeight(a.weightGrams, unit) : '') },
       { key: 'sireId', header: 'Sire', format: (a) => formatParent(a.sireId) },
       { key: 'damId', header: 'Dam', format: (a) => formatParent(a.damId) },

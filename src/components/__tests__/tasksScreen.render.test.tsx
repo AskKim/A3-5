@@ -152,11 +152,11 @@ describe('Tasks screen', () => {
   it('adds one chore when the save is fired twice in the same frame', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Double tap chore' },
     });
-    const form = screen.getByLabelText('Chore title').closest('form') as HTMLFormElement;
+    const form = screen.getByLabelText('Task title').closest('form') as HTMLFormElement;
     fireEvent.submit(form);
     fireEvent.submit(form);
 
@@ -166,18 +166,18 @@ describe('Tasks screen', () => {
   it('adds a chore through the shared form and sends the draft to the store', async () => {
     const { onSaveTask } = renderScreen({ tasks: [] });
 
-    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Weigh the litter' },
     });
-    fireEvent.submit(screen.getByLabelText('Chore title').closest('form') as HTMLFormElement);
+    fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
 
     expect(onSaveTask).toHaveBeenCalledTimes(1);
     const draft = (onSaveTask as unknown as { mock: { calls: [Record<string, unknown>][] } }).mock
       .calls[0][0];
     expect(draft).toMatchObject({ title: 'Weigh the litter', species: 'Rabbit', completed: false });
     // The form closes once the store accepts the draft.
-    await within(document.body).findByRole('button', { name: /Add a chore/i });
+    await within(document.body).findByRole('button', { name: /Add Task/i });
   });
 
   it('keeps a chore linked to a sold animal listed and marks the animal Sold', () => {
@@ -262,11 +262,11 @@ describe('Tasks screen', () => {
       tasks: [overdueA, overdueB, doneOld, dueToday, future, noDate],
     });
 
-    const clearButton = screen.getByRole('button', { name: 'Clear overdue tasks' });
+    const clearButton = screen.getByRole('button', { name: 'Clear outdated and overdue tasks' });
     expect(clearButton.hasAttribute('disabled')).toBe(false);
     fireEvent.click(clearButton);
 
-    const confirm = screen.getByRole('group', { name: 'Confirm clear overdue tasks' });
+    const confirm = screen.getByRole('group', { name: 'Confirm clear outdated and overdue tasks' });
     expect(within(confirm).getByText('Clear 2 overdue (outdated) tasks? They will be deleted.')).toBeTruthy();
     expect(within(confirm).getByText(/Order feed/)).toBeTruthy();
     expect(within(confirm).getByText(/Fix hutch/)).toBeTruthy();
@@ -276,9 +276,9 @@ describe('Tasks screen', () => {
 
     fireEvent.click(within(confirm).getByRole('button', { name: 'Keep tasks' }));
     expect(onDeleteTask).not.toHaveBeenCalled();
-    expect(screen.queryByRole('group', { name: 'Confirm clear overdue tasks' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Confirm clear outdated and overdue tasks' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await screen.findByText('Cleared 2 overdue tasks.');
     expect(onDeleteTask.mock.calls.map((call) => call[0]).sort()).toEqual([
@@ -302,7 +302,7 @@ describe('Tasks screen', () => {
       .mockRejectedValueOnce(new Error('delete failed'));
     renderScreen({ tasks: [overdueA, overdueB], onDeleteTask });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear overdue tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     expect(onDeleteTask).toHaveBeenCalledTimes(1);
     expect(screen.queryByText(/Cleared/)).toBeNull();
@@ -315,7 +315,7 @@ describe('Tasks screen', () => {
   it('disables the overdue clear when nothing is overdue', () => {
     renderScreen({ tasks: [task({ id: 'future', dueDateIso: '2099-01-01' })] });
     expect(
-      screen.getByRole('button', { name: 'Clear overdue tasks' }).hasAttribute('disabled')
+      screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }).hasAttribute('disabled')
     ).toBe(true);
   });
 
@@ -323,26 +323,26 @@ describe('Tasks screen', () => {
     const { onSaveTask, activeData } = renderScreen({ tasks: [] });
     const animal = activeData.activeAnimals[0]!;
 
-    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Trim Clover' },
     });
-    fireEvent.change(screen.getByLabelText('Chore due date'), {
+    fireEvent.change(screen.getByLabelText('Task due date'), {
       target: { value: '2099-01-02' },
     });
     fireEvent.change(screen.getByLabelText('Linked animal'), {
       target: { value: animal.id },
     });
-    fireEvent.submit(screen.getByLabelText('Chore title').closest('form') as HTMLFormElement);
+    fireEvent.submit(screen.getByLabelText('Task title').closest('form') as HTMLFormElement);
 
     expect(onSaveTask).toHaveBeenCalledWith(
       expect.objectContaining({ linkedAnimalId: animal.id, dueDateIso: '2099-01-02' })
     );
-    await within(document.body).findByRole('button', { name: /Add a chore/i });
-    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
+    await within(document.body).findByRole('button', { name: /Add Task/i });
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
 
     expect((screen.getByLabelText('Linked animal') as HTMLSelectElement).value).toBe('');
-    expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText('Task due date') as HTMLInputElement).value).toBe(
       todayDateIso()
     );
   });
@@ -399,8 +399,8 @@ describe('Tasks screen', () => {
     const onSaveTask = vi.fn(async () => false);
     renderScreen({ tasks: [], onSaveTask });
 
-    fireEvent.click(screen.getByRole('button', { name: /Add a chore/i }));
-    const title = screen.getByLabelText('Chore title');
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/i }));
+    const title = screen.getByLabelText('Task title');
     fireEvent.change(title, { target: { value: '   ' } });
     fireEvent.submit(title.closest('form') as HTMLFormElement);
     expect(onSaveTask).not.toHaveBeenCalled();
@@ -408,7 +408,7 @@ describe('Tasks screen', () => {
     fireEvent.change(title, { target: { value: 'Weigh the litter' } });
     fireEvent.submit(title.closest('form') as HTMLFormElement);
     await waitFor(() => expect(onSaveTask).toHaveBeenCalledTimes(1));
-    expect(screen.getByLabelText('Chore title')).toBeTruthy();
-    expect((screen.getByLabelText('Chore title') as HTMLInputElement).value).toBe('Weigh the litter');
+    expect(screen.getByLabelText('Task title')).toBeTruthy();
+    expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe('Weigh the litter');
   });
 });

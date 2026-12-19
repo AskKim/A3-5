@@ -92,7 +92,7 @@ describe('herd list card', () => {
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, ID, breed, variety'),
       {
       target: { value: 'zzz-no-such-animal' },
     });

@@ -43,7 +43,7 @@ function renderPanel() {
 
 function openConfirmAndType(phrase: string) {
   fireEvent.click(screen.getByRole('button', { name: /Erase everything in this browser/ }));
-  fireEvent.change(screen.getByPlaceholderText('ERASE EVERYTHING'), { target: { value: phrase } });
+  fireEvent.change(screen.getByPlaceholderText('erase everything'), { target: { value: phrase } });
 }
 
 beforeEach(() => {
@@ -84,8 +84,8 @@ describe('the factory reset panel', () => {
     expect(erase.disabled).toBe(true);
     expect(mocks.wipe).not.toHaveBeenCalled();
 
-    fireEvent.change(screen.getByPlaceholderText('ERASE EVERYTHING'), {
-      target: { value: 'ERASE EVERYTHING' },
+    fireEvent.change(screen.getByPlaceholderText('erase everything'), {
+      target: { value: 'erase everything' },
     });
     expect(
       (screen.getByRole('button', { name: /Erase everything, permanently/ }) as HTMLButtonElement)
@@ -104,7 +104,7 @@ describe('the factory reset panel', () => {
 
   it('wipes once, says the app is reset and then opens the first-run screen', async () => {
     renderPanel();
-    openConfirmAndType('ERASE EVERYTHING');
+    openConfirmAndType('erase everything');
     fireEvent.click(screen.getByRole('button', { name: /Erase everything, permanently/ }));
 
     await waitFor(() => expect(mocks.wipe).toHaveBeenCalledTimes(1));
@@ -126,7 +126,7 @@ describe('the factory reset panel', () => {
       failures: ['The IndexedDB database "pedigree_local_db" is still there after the wipe.'],
     });
     renderPanel();
-    openConfirmAndType('ERASE EVERYTHING');
+    openConfirmAndType('erase everything');
     fireEvent.click(screen.getByRole('button', { name: /Erase everything, permanently/ }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());

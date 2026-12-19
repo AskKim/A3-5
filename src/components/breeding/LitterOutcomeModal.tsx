@@ -194,7 +194,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
     {editingRecord && (
       <DialogShell
         dialogRef={outcomeDialogRef}
-        ariaLabel="Update Litter Outcome"
+        ariaLabel="Update Kindling"
         onBackdropDismiss={closeOutcomeModal}
         className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
       >
@@ -219,7 +219,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               type="button"
               disabled={outcomeSubmitLock.isSubmitting}
               onClick={closeOutcomeModal}
-              aria-label="Close Update Litter Outcome dialog"
+              aria-label="Close Update Kindling dialog"
               className="min-h-[40px] min-w-[40px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0 disabled:opacity-55"
             >
               <X className="w-5 h-5" aria-hidden="true" />
@@ -349,7 +349,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               />
               <span>
                 <strong>
-                  Shift {outcomeStalePostBirth.staleEntries.length} uncompleted post-birth chore
+                  Shift {outcomeStalePostBirth.staleEntries.length} uncompleted post-birth task
                   {outcomeStalePostBirth.staleEntries.length === 1 ? '' : 's'}
                 </strong>{' '}
                 (weaning, rebreed &amp; post-birth milestones) to{' '}
@@ -365,7 +365,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               Saving as <strong>Missed</strong> will automatically clear{' '}
               <strong className="font-mono">{outcomeMissedCleanupCount}</strong> pending
               nestbox, {speciesProfile.birthEventLabel.toLowerCase()}, weaning, and rebreed
-              chore{outcomeMissedCleanupCount === 1 ? '' : 's'} linked to this pairing.
+              task{outcomeMissedCleanupCount === 1 ? '' : 's'} linked to this pairing.
             </div>
           )}
 
@@ -718,7 +718,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                             }
                             className="underline hover:text-[var(--workspace-ink)]"
                           >
-                            Input: {row.entryMode === 'total' ? 'Total Litter' : 'Avg per Offspring'}
+                            Input: {row.entryMode === 'total' ? 'Total Litter' : `Avg per ${speciesProfile.offspringLabel}`}
                           </button>
                         </div>
                         {avgGrams > 0 && (

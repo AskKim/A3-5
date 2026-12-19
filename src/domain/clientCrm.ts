@@ -984,7 +984,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
         <div class="kv"><strong>Reserved Item:</strong> ${escapeSafeHtml(reservation.itemLabel || (animal ? animal.name : 'Litter Pick'))}</div>
         ${animal ? `<div class="kv"><strong>ID / Tattoo:</strong> ${escapeSafeHtml(animal.tattoo || 'Pending')} · <strong>Sex:</strong> ${escapeSafeHtml(animalSexLabel)}</div>` : ''}
         ${animal ? `<div class="kv"><strong>Breed / Variety:</strong> ${escapeSafeHtml([animal.breed, animal.variety].filter(Boolean).join(' · ') || 'Unspecified')}</div>` : ''}
-        ${animal?.birthDateIso ? `<div class="kv"><strong>Date of Birth:</strong> ${escapeSafeHtml(formatReadableDate(animal.birthDateIso))}</div>` : ''}
+        ${animal?.birthDateIso ? `<div class="kv"><strong>Birth Date:</strong> ${escapeSafeHtml(formatReadableDate(animal.birthDateIso))}</div>` : ''}
         ${animal?.registrationNumber ? `<div class="kv"><strong>Registration #:</strong> ${escapeSafeHtml(animal.registrationNumber)}</div>` : ''}
         ${reservation.pickOrder ? `<div class="kv"><strong>Litter Pick Order:</strong> Pick #${escapeSafeHtml(String(reservation.pickOrder))}</div>` : ''}
         <div class="kv"><strong>Sire × Dam:</strong> ${escapeSafeHtml(sireDisplay)} × ${escapeSafeHtml(damDisplay)}</div>

@@ -583,7 +583,7 @@ export function AnimalProfileView({
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
             : ''}
           {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
-          {isAnimalArchived(activeAnimal) ? ' · Archived (Pedigree Retained)' : ''}
+          {isAnimalArchived(activeAnimal) ? ' · Archived (records box)' : ''}
           {isAppRouteEnabled('cages') && activeAnimal.cageLocation
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
@@ -593,7 +593,7 @@ export function AnimalProfileView({
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
           {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
-          {activeAnimal.breed} {activeAnimal.variety} · DOB{' '}
+          {activeAnimal.breed} {activeAnimal.variety} · Birth Date{' '}
           {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
@@ -1386,7 +1386,7 @@ export function AnimalProfileView({
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
-        <strong className="text-[var(--workspace-ink)]">Notes:</strong> {activeAnimal.notes}
+        <strong className="text-[var(--workspace-ink)]">Memo Pad:</strong> {activeAnimal.notes}
       </div>
     )}
   </div>

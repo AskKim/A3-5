@@ -219,7 +219,7 @@ describe('HubImportsPanel states', () => {
     fireEvent.click(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Restore \/ Replace/ }));
     fireEvent.click(screen.getByRole('button', { name: /Load \.SQLITE File/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Import Herd Roster/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Import Herd Records/ }));
 
     const inputs = Array.from(document.querySelectorAll('input[type="file"]')) as HTMLInputElement[];
     expect(inputs).toHaveLength(4);
