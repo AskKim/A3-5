@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:20 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Wrote fresh-eyes findings page for crash-report-without-terminal state page on fresh origin/main 5a874a228: 151 lines checked, 15 breaks found in stale fix status, UI wording/defaults, test names/counts and report helper descriptions; added README rows.
+- Ref: Findings page docs/agent/findings/CRASH_REPORT_WITHOUT_TERMINAL_FRESH_EYES_2026-12-19.md plus docs/README.md and docs/agent/README.md rows; focused 11 files / 106 tests pass.
+- Do not repeat: Bea to land through Merge Train; owner to fix the state page.
+- Chat: bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
 - Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
