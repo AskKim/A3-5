@@ -45,6 +45,16 @@ function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | 
 }
 
 /**
+ * The file has a backup format tag but no workspace collections at all. Say what is missing instead
+ * of calling it a foreign file: a complete backup with zero animals still has its collections.
+ */
+function describeEmptyBackupStructureRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  if (!/has no workspace records/i.test(cause.message)) return null;
+  return `"${fileName}" contains no animals, settings or other workspace records, so it is not a usable backup. Nothing in your records were changed. Pick another backup.`;
+}
+
+/**
  * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
  * below is thrown by the reader itself, so the cause is proved, never guessed.
  */
@@ -93,6 +103,8 @@ export function describeUnreadableBackup(
   if (olderSchema) return olderSchema;
   const newerSchema = describeNewerSchemaRefusal(fileName, cause);
   if (newerSchema) return newerSchema;
+  const emptyStructure = describeEmptyBackupStructureRefusal(fileName, cause);
+  if (emptyStructure) return emptyStructure;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);

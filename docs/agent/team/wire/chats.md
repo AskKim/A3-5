@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:09 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-1 from the Shape 24 state page: a header-only backup with format pedigree-backup and no animals, settings, speciesProfiles, speciesConfigs or profile is now refused by workspaceBackupParsing.ts with a reason sentence in backupSentences.ts before the inspector opens, so no Confirm button renders and the herd stays untouched; complete zero-animal backups still open the inspector with Confirm enabled. Red-first tests in importExportHubBackupRestore.render.test.tsx use the real reader and inspector, failed old code with Confirm enabled on Replace and Merge, then passed; focused 6 files / 89 tests, lint and build pass; KNOWLEDGE_BASE.md refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in src/domain/workspaceBackupParsing.ts, src/components/hub/backupSentences.ts and their test; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
 
 - Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
