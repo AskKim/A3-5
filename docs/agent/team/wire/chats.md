@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 10:17 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Extended the shared WeightField to litter milestone weights, growth goal-curve weights, wool harvest prime/grade weights and processing log live/dressed weights; added unit state per row/modal, kept stored grams and existing validation, added a red-first wool unit conversion test and a source guard in weightUnitSingleSource.test.ts for raw weight boxes; README updated.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; no ceiling or budget changed.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
 ### 2026-12-19 10:13 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Follow-up to the B5 entry: moved getSpeciesParentLabels into src/domain/models.ts (the existing models barrel) and pointed src/storage/archiveAndImport.worker.ts at models/helpers and the workspace type modules directly, so the import worker no longer carries a second copy of the helper; dev preview (base `/A3-5/`) drops to 113 chunks, 661 static edges, 132 entries / 4954 KiB and keeper (base `/`) drops to 105 chunks, 615 edges, 125 entries / 4589 KiB, all unchanged ceilings; updated the B5 state page, README rows and generated docs; no gate, ceiling, budget, release or deploy file changed.
