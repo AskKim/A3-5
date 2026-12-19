@@ -30,6 +30,31 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
+const HUB_CLASS_1 =
+  'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5';
+const HUB_CLASS_2 =
+  'font-mono font-semibold tabular-nums text-[var(--workspace-ink)]';
+const HUB_CLASS_3 =
+  'text-[var(--workspace-muted)]';
+const HUB_CLASS_4 =
+  'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
+const HUB_CLASS_5 =
+  'text-[11px] text-[var(--workspace-muted)]';
+const HUB_CLASS_6 =
+  'font-semibold text-[var(--workspace-ink)]';
+const HUB_CLASS_7 =
+  'text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]';
+const HUB_CLASS_8 =
+  'text-[var(--workspace-ink)]';
+const HUB_CLASS_9 =
+  'flex flex-wrap items-center gap-2';
+const HUB_CLASS_10 =
+  'text-xs text-[var(--workspace-muted)] leading-relaxed';
+const HUB_CLASS_11 =
+  'font-display text-lg font-semibold';
+const HUB_CLASS_12 =
+  'w-4 h-4 shrink-0';
+
 const STAT_CARD_CLASS =
   'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
 
@@ -204,13 +229,13 @@ export function HubImportsPanel({
     <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--workspace-border)] pb-4">
         <div className="space-y-1">
-          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
+          <div className={HUB_CLASS_7}>
             Section 02 · Native First, Then External Formats
           </div>
           <h2 id={`${baseId}-imports-heading`} className="font-display text-xl sm:text-2xl font-semibold">
             Imports
           </h2>
-          <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+          <p className={HUB_CLASS_10}>
             Restore or merge native Pedigree backup files first, or import records
             from the external platforms below.
           </p>
@@ -244,7 +269,7 @@ export function HubImportsPanel({
       {/* Part 2A: Native System Imports */}
       <div className="space-y-4">
         <div className="space-y-0.5">
-          <h3 className="font-display text-lg font-semibold">
+          <h3 className={HUB_CLASS_11}>
             2A · Native Restore, Merge &amp; Herd CSV
           </h3>
           <p className="text-xs text-[var(--workspace-muted)]">
@@ -262,7 +287,7 @@ export function HubImportsPanel({
               Tier {activeDeviceTier} Low-Memory Restore Caution (Recommended ≤{' '}
               {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)})
             </div>
-            <p className="text-[var(--workspace-muted)]">
+            <p className={HUB_CLASS_3}>
               Large raw .ZIP, .JSON, or .SQLITE restores decode photos and database buffers
               simultaneously in browser RAM. Close other tabs before restoring files above{' '}
               {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)}.
@@ -275,16 +300,16 @@ export function HubImportsPanel({
             role="alert"
             className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] text-xs space-y-2"
           >
-            <div className="font-semibold text-[var(--workspace-ink)]">
+            <div className={HUB_CLASS_6}>
               Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={HUB_CLASS_5}>
               &ldquo;{pendingLargeRestore.file.name}&rdquo; exceeds this Tier{' '}
               {activeDeviceTier} device&rsquo;s{' '}
               {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)} comfort ceiling.
               Close other browser tabs first, or proceed anyway?
             </p>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={HUB_CLASS_9}>
               <button
                 type="button"
                 onClick={() => {
@@ -333,7 +358,7 @@ export function HubImportsPanel({
             onClick={() => mergeFileRef.current?.click()}
             className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
           >
-            <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Upload className={HUB_CLASS_12} aria-hidden="true" />
             <span>Merge (.JSON / .ZIP)</span>
           </button>
 
@@ -352,9 +377,9 @@ export function HubImportsPanel({
             type="button"
             disabled={restoreInspectBusy || restoreCommitLock.isSubmitting}
             onClick={() => replaceFileRef.current?.click()}
-            className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+            className={HUB_CLASS_1}
           >
-            <Upload className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+            <Upload className={HUB_CLASS_4} aria-hidden="true" />
             <span>Restore / Replace (.JSON / .ZIP)</span>
           </button>
 
@@ -381,7 +406,7 @@ export function HubImportsPanel({
                 : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
             }`}
           >
-            <Database className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <Database className={HUB_CLASS_12} aria-hidden="true" />
             <span>Load .SQLITE File</span>
           </button>
 
@@ -401,9 +426,9 @@ export function HubImportsPanel({
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
                 onClick={() => nativeCsvFileRef.current?.click()}
-                className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
+                className={HUB_CLASS_1}
               >
-                <Upload className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+                <Upload className={HUB_CLASS_4} aria-hidden="true" />
                 <span>Import Herd (.CSV)</span>
               </button>
             </>
@@ -411,7 +436,7 @@ export function HubImportsPanel({
         </div>
 
         {csvImportEnabled && (
-          <p className="text-[11px] text-[var(--workspace-muted)]">
+          <p className={HUB_CLASS_5}>
             <strong>Import Herd (.CSV)</strong> reads the Herd (.CSV) this app
             writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
             anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
@@ -420,14 +445,14 @@ export function HubImportsPanel({
         )}
 
         {isSqliteUnavailable && (
-          <p id={`${baseId}-import-sqlite-reason`} className="text-[11px] text-[var(--workspace-muted)]">
+          <p id={`${baseId}-import-sqlite-reason`} className={HUB_CLASS_5}>
             Loading raw <span className="font-mono">.SQLITE</span> binaries is disabled in
             IndexedDB JSON compatibility mode. Use <strong>Merge (.JSON / .ZIP)</strong> or{' '}
             <strong>Restore / Replace (.JSON / .ZIP)</strong> above.
           </p>
         )}
 
-        <p className="text-[11px] text-[var(--workspace-muted)]">
+        <p className={HUB_CLASS_5}>
           Photos-Only (<span className="font-mono">.ZIP</span>) archives hydrate cleanly onto
           matching animals in Merge mode without overwriting existing herd records. Full
           Replaces automatically create a local safety backup first.
@@ -450,12 +475,12 @@ export function HubImportsPanel({
             className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] text-xs space-y-2.5"
           >
             <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
-              <Lock className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+              <Lock className={HUB_CLASS_4} aria-hidden="true" />
               <span>
                 Unlock Encrypted Backup &ldquo;{pendingRestorePassphrasePrompt.fileName}&rdquo;
               </span>
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted)]">
+            <p className={HUB_CLASS_5}>
               This {pendingRestorePassphrasePrompt.sourceFormat.toUpperCase()} archive is
               encrypted ({pendingRestorePassphrasePrompt.envelope.cipher}). Enter its
               passphrase to inspect records before restoring.
@@ -468,7 +493,7 @@ export function HubImportsPanel({
                 {pendingRestorePassphrasePrompt.error}
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={HUB_CLASS_9}>
               <label htmlFor={`${baseId}-unlock-restore-pass`} className="sr-only">
                 Encrypted Backup Passphrase
               </label>
@@ -514,7 +539,7 @@ export function HubImportsPanel({
               <div>
                 <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
                   <CheckCircle2
-                    className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
+                    className={HUB_CLASS_4}
                     aria-hidden="true"
                   />
                   <span>
@@ -531,7 +556,7 @@ export function HubImportsPanel({
                 </div>
                 <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
                   {pendingRestoreInspection.inspection.workspaceName} · Mode:{' '}
-                  <strong className="text-[var(--workspace-ink)]">
+                  <strong className={HUB_CLASS_8}>
                     {pendingRestoreInspection.mode === 'replace'
                       ? 'Replace Current App Data'
                       : 'Merge Into Current App Data'}
@@ -543,7 +568,24 @@ export function HubImportsPanel({
               </div>
             </div>
 
-            <div ref={confirmRowRef} className="flex flex-wrap items-center gap-2">
+            {pendingRestoreInspection.inspection.preBirthDateWarnings.length > 0 && (
+              <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-1">
+                <div className={HUB_CLASS_6}>
+                  Dates before birth in this backup
+                </div>
+                <p className={HUB_CLASS_3}>
+                  These dates fall before an animal&apos;s birth date. The backup is not blocked.
+                  Check the dates; the rows stay as written.
+                </p>
+                <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
+                  {pendingRestoreInspection.inspection.preBirthDateWarnings.map((warning, idx) => (
+                    <li key={`${idx}-${warning}`}>{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div ref={confirmRowRef} className={HUB_CLASS_9}>
               <button
                 type="button"
                 disabled={restoreCommitLock.isSubmitting}
@@ -576,62 +618,44 @@ export function HubImportsPanel({
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
               <div className={STAT_CARD_CLASS}>
-                <div className="text-[var(--workspace-muted)]">Animals</div>
-                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                <div className={HUB_CLASS_3}>Animals</div>
+                <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.animalCount} (
                   {pendingRestoreInspection.inspection.activeAnimalCount} active /{' '}
                   {pendingRestoreInspection.inspection.archivedAnimalCount} arch)
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className="text-[var(--workspace-muted)]">Photos</div>
-                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                <div className={HUB_CLASS_3}>Photos</div>
+                <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.photoCount} ·{' '}
                   {formatByteSizePure(pendingRestoreInspection.inspection.photoBytes)}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className="text-[var(--workspace-muted)]">Breedings / Tasks</div>
-                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                <div className={HUB_CLASS_3}>Breedings / Tasks</div>
+                <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.breedingCount} /{' '}
                   {pendingRestoreInspection.inspection.taskCount}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className="text-[var(--workspace-muted)]">Shows</div>
-                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                <div className={HUB_CLASS_3}>Shows</div>
+                <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.showCount > 0
                     ? pendingRestoreInspection.inspection.showCount
                     : 'No shows'}
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className="text-[var(--workspace-muted)]">Integrity Checks</div>
-                <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
+                <div className={HUB_CLASS_3}>Integrity Checks</div>
+                <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
                   {pendingRestoreInspection.inspection.parentSexMismatchCount} sex ·{' '}
                   {pendingRestoreInspection.inspection.healthIssueCount} health
                 </div>
               </div>
             </div>
-
-            {(pendingRestoreInspection.inspection.preBirthDateWarnings ?? []).length > 0 && (
-              <div
-                role="alert"
-                className="rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 p-2.5 space-y-1 text-[11px]"
-              >
-                <div className="font-semibold text-[var(--workspace-ink)]">
-                  Dates before birth in this file — kept as written:
-                </div>
-                <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
-                  {(pendingRestoreInspection.inspection.preBirthDateWarnings ?? []).map(
-                    (warning, index) => (
-                      <li key={index}>{warning}</li>
-                    )
-                  )}
-                </ul>
-              </div>
-            )}
 
             {(pendingRestoreInspection.inspection.feedBatchCount > 0 ||
               pendingRestoreInspection.inspection.feedAllocationCount > 0 ||
@@ -667,10 +691,10 @@ export function HubImportsPanel({
             {pendingRestoreInspection.mode === 'replace' &&
               pendingRestoreInspection.inspection.replaceImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={HUB_CLASS_6}>
                     Replace Impact Summary
                   </div>
-                  <p className="text-[var(--workspace-muted)]">
+                  <p className={HUB_CLASS_3}>
                     Current workspace (
                     {countLabel(
                       pendingRestoreInspection.inspection.replaceImpact.currentAnimalCount,
@@ -687,7 +711,7 @@ export function HubImportsPanel({
                     ).{' '}
                     {pendingRestoreInspection.inspection.replaceImpact
                       .currentAnimalsNotInIncoming > 0 && (
-                      <strong className="text-[var(--workspace-ink)]">
+                      <strong className={HUB_CLASS_8}>
                         {
                           pendingRestoreInspection.inspection.replaceImpact
                             .currentAnimalsNotInIncoming
@@ -726,16 +750,16 @@ export function HubImportsPanel({
             {pendingRestoreInspection.mode === 'merge' &&
               pendingRestoreInspection.inspection.mergeImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
+                  <div className={HUB_CLASS_6}>
                     Merge Impact Summary
                   </div>
-                  <p className="text-[var(--workspace-muted)]">
+                  <p className={HUB_CLASS_3}>
                     Will add{' '}
-                    <strong className="text-[var(--workspace-ink)]">
+                    <strong className={HUB_CLASS_8}>
                       {pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd}
                     </strong>{' '}
                     new animal(s) &amp;{' '}
-                    <strong className="text-[var(--workspace-ink)]">
+                    <strong className={HUB_CLASS_8}>
                       {pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd}
                     </strong>{' '}
                     new photo(s), while matching{' '}
@@ -807,13 +831,13 @@ export function HubImportsPanel({
     {/* Part 2C: Calendar File Import */}
     <div className="space-y-3">
       <div className="px-1 space-y-0.5">
-        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-[var(--workspace-sage)]">
+        <div className={HUB_CLASS_7}>
           2C · Calendar File Import
         </div>
-        <h3 className="font-display text-lg font-semibold">
+        <h3 className={HUB_CLASS_11}>
           Match tasks from your breeding calendar
         </h3>
-        <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
+        <p className={HUB_CLASS_10}>
           Read an <span className="font-mono">.ICS</span> file, see which entries became pairings the
           app recognised, and fix the ones it could not place. The review writes nothing on its own.
         </p>
@@ -823,7 +847,7 @@ export function HubImportsPanel({
         onClick={onOpenCalendarImport}
         className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5"
       >
-        <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+        <CalendarDays className={HUB_CLASS_4} aria-hidden="true" />
         <span>Review a Calendar (.ICS) File</span>
       </button>
     </div>

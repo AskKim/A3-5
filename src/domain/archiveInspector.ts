@@ -15,7 +15,6 @@
 import { analyzeWorkspaceAnimalConflicts } from './animalConflicts';
 import { ParsedBackupArchive } from './backupArchive';
 import { analyzeWorkspaceDataHealth } from './dataHealthCheck';
-import { collectPreBirthDateWarnings } from './workspaceBackupParsing';
 import { estimateDataUrlByteLength } from './imageOptimizationSpec';
 import { partitionIdentifiableImportedAnimals } from './importedAnimalCompleteness';
 import {
@@ -170,7 +169,8 @@ export function inspectSnapshotBeforeRestorePure(
   }
 
   const healthReport = analyzeWorkspaceDataHealth(incoming);
-  const preBirthDateWarnings = collectPreBirthDateWarnings(incoming);
+  // Only the pre-birth date-order findings carry named examples.
+  const preBirthDateWarnings = healthReport.issues.flatMap((issue) => issue.examples ?? []);
 
   let replaceImpact: PreRestoreArchiveInspection['replaceImpact'] = null;
   let mergeImpact: PreRestoreArchiveInspection['mergeImpact'] = null;
