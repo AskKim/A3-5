@@ -18,6 +18,16 @@ state row was added.
 
 **Result: 2 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `67c63ec32`).** Both breaks are fixed in
+[`docs/agent/state/weight-units-entry-1-2026-12-18.md`](../state/weight-units-entry-1-2026-12-18.md):
+**Files touched** now says the findings page was retired in `ea885b4aa` and points to the list in
+git at `25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`; **Judgement
+calls** notes the retirement and keeps the list; **Chat and plan** now gives the chat label only
+and says no plan or claim file was recorded; and **Housekeeping** drops "plan file deleted, claim
+released" and says no plan or claim file was recorded. Both README rows for this findings page now
+note this fix round. The old wire entry is left as written history; a new wire entry notes this
+fix. The read below is kept as written and the break count stays 2.
+
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
 | ---: | --- | --- | --- | --- |
 | 1 | 43, 51 | **Files touched** says "see `docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`", and **Judgement calls** says "Recorded in `docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md`: ...". | That file is not in the tree. Commit `ea885b4aa` (`docs(findings): retire 151 confirmed findings files`, 2026-12-18 21:21:57Z) deleted it and removed its README rows. The retirement page names it, and the state page kept the pointer because it was plain code text, not a Markdown link. The old content is only in git history. | `git log --all --format='%h %ci %s' --name-status -- docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md` (`ea885b4aa` `D`); `ls docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md` -> No such file; `docs/agent/state/findings-retirement-landed-2026-12-18.md:96`; `git show 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md` holds the retired text. |
