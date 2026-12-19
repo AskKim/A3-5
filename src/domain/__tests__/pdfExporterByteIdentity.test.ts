@@ -173,6 +173,7 @@ describe('PDF exporter byte identity', () => {
     expect(digests).toEqual({
       // Moved on purpose with the B5 ruling: pedigree role labels are lowercase sire and dam.
       // Moved again with the B4 ruling: the printed identifier label is ID, not Tattoo / ID.
+      // The breed–variety label fix (dde8b9d4d) also prints `New Zealand — Red`, not `New Zealand Red`.
       pedigree: '82969e17209689e64483c89767071dc63dffc5e21280a6d40fe7e2aba47c73d7',
       certificate: 'c6c55b770d663a347b09e225484a48131c8fad3ab3b6d5858b9ac3e06a873e59',
       roster: 'e3fe88f7844e016933ea5cbdfc4628c607faa7b7f5471876a90ffd7f9db8128b',

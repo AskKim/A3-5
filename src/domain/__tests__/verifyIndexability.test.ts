@@ -38,7 +38,7 @@ describe('verify-indexability', () => {
         '<h1>The Free Pedigree Project</h1>',
         '<p>',
         '  A free, open-source livestock registry and pedigree generator that runs entirely on your',
-        '  own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits,',
+        '  own device. Keep herd records, breeding dates, tasks and printed pedigrees for rabbits,',
         '  goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.',
         '</p>',
         '<!-- PRERENDER_INTRO_END -->',
@@ -54,7 +54,7 @@ describe('verify-indexability', () => {
       [
         '<!-- PRERENDER_INTRO_START -->',
         '<h1>The Free Pedigree Project</h1>',
-        '<p>A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.</p>',
+        '<p>A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, tasks and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage &mdash; no account and no cloud.</p>',
         '<p>A second paragraph the build would overwrite.</p>',
         '<!-- PRERENDER_INTRO_END -->',
       ].join('\n')

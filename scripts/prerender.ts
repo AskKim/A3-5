@@ -59,7 +59,7 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
     dashboard: {
       title: 'Species Workspace Hub',
       description:
-        'Open one species workspace: its dashboard, herd, cages, chores and breeding dates, all read from the local database on this device.',
+        'Open one species workspace: its dashboard, herd, cages, tasks and breeding dates, all read from the local database on this device.',
       paragraphs: [
         'The Species Workspace Hub is where a barn day starts. Choose the species you keep — rabbits, goats, sheep, swine, cattle, cavies — and the hub shows that species’ active animals, open chores and upcoming breeding dates without mixing records across species.',
         'Every count is read from your local database, so a species with no records shows an empty workspace rather than another species’ data. No account is needed and nothing leaves the device.',
@@ -104,7 +104,7 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
     tasks: {
       title: 'Chores & Tasks',
       description:
-        'The chore list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
+        'The task list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
       paragraphs: [
         'The Tasks screen lists the chores a barn day runs on: what is open, what is due, and what was finished, each task tied to the animal it belongs to.',
         'Tasks save to the local database as you tick them off, so the list reads the same after a reload or with the network switched off.',
@@ -149,7 +149,7 @@ export const PRERENDERED_PAGE_COPY: Readonly<Record<DeepLinkableRouteName, Prere
     reports: {
       title: 'Reports',
       description:
-        'Print or save herd inventories, breeding schedules, chore sheets and pedigree certificates from the records on this device.',
+        'Print or save herd inventories, breeding schedules, task sheets and pedigree certificates from the records on this device.',
       paragraphs: [
         'The Reports screen assembles the documents a barn actually uses — inventory counts, breeding and weaning schedules, chore sheets and pedigree certificates — from the records already on the device.',
         'Reports render to a printable layout, so the same page goes to a printer, a PDF or the native Android print bridge without a server in between.',
@@ -198,9 +198,9 @@ export const LANDING_PAGE_COPY: PrerenderPageCopy = Object.freeze({
   title:
     'The Free Pedigree Project — Free Offline-First Livestock Registry & Pedigree Generator',
   description:
-    'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
+    'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
   paragraphs: [
-    'A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, chores and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage — no account and no cloud.',
+    'A free, open-source livestock registry and pedigree generator that runs entirely on your own device. Keep herd records, breeding dates, tasks and printed pedigrees for rabbits, goats, sheep, swine and cattle in local storage — no account and no cloud.',
   ] as const,
 });
 
