@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 2, Backups, Restore and Snapshots, as a second frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, written from code and state pages; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning both doc ids and key sentences; added state page docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md plus README rows and component README update; open cases OLD-FILE-5/OLD-FILE-6 foreign and cut-short SQLite refusal left out of the doc and snapshot-management wording recorded.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; src/components/README.md; docs/README.md; docs/agent/README.md; focused tests, tsc, gates and doc checks at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and foreign SQLite refusal fix are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 04:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fix job 2026-12-19 04:31 CST for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main 967c4fdb2: opened and closed NARROW-HERD-TAIL-1 and NARROW-LITTER-KIT-1 with red-first render tests. HerdListCard.tsx subtitle now uses break-words whitespace-normal instead of truncate: at 390/360/320/1280 all 7 active rows show the full breed/status line ending Active with scrollWidth == clientWidth (142/182/212/283-364 px); row heights 107-143 / 123-143 / 143-163 / 44 px; button keeps min-h-[44px]. LitterOutcomeModal.tsx now uses 3-row textareas for kit names (258/228/188/161.5 px wide, 82/82/82/66 px tall, scrollHeight == clientHeight, full names visible) and a 4-row scrollable textarea for Litter outcome notes (314/284/244/452 px wide, 99.3/99.3/99.3/78 px tall, overflow-y auto; at 320 shows 97 px of 140 px scroll area, fits at 360/390/1280); no page sideways scroll and desktop layout checked at 1280. Red-first 2 failed / 66 skipped, then focused 2 files 68 passed (111 across 3 files with breedingScreen.deep); lint PASS; verify:gates PASS after knowledge:write; verify:bundle-budget PASS both directions (dev preview base `/A3-5/` 4955 KiB, keeper base `/` 4589 KiB) after trimming classes that briefly read 4956 KiB on the dev preview base `/A3-5/`; updated state page, README rows (deduped docs/README row) and wire.
