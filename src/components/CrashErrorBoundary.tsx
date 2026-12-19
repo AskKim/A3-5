@@ -34,6 +34,7 @@ import {
 } from '../app/ports/storageProtection';
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
+import { runningShellBuildInfo } from '../utils/staleShell';
 import {
   downloadTextFile,
   shareBinaryFileOrDownload,
@@ -170,7 +171,8 @@ export class CrashErrorBoundary extends React.Component<
         entries,
         summary,
         snapshot,
-        omissionReason
+        omissionReason,
+        runningShellBuildInfo()
       );
       const filename = `pedigree-crash-logs-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(filename, report, 'text/plain');
@@ -207,6 +209,7 @@ export class CrashErrorBoundary extends React.Component<
         snapshotOmissionReason: includeData ? supportSnapshot.omissionReason : null,
         includeData,
         includePhotos,
+        buildInfo: runningShellBuildInfo(),
       });
 
       const recipient = this.state.recipientEmail.trim();
@@ -309,7 +312,7 @@ export class CrashErrorBoundary extends React.Component<
             </div>
             {memoryFault && (
               <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
-                Memory pressure detected — photos stay off by default.
+                Memory pressure detected — photos stay off.
               </p>
             )}
             <button
@@ -421,7 +424,7 @@ export class CrashErrorBoundary extends React.Component<
                   }}
                 />
                 <span>
-                  Include a copy of my offline herd data — optional, off by default
+                  Include a copy of my offline herd — optional, off by default
                 </span>
               </label>
               {includeData && (

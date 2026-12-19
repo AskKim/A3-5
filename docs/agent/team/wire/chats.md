@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
 - Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
 - Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
+- Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
+- Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
 
 - Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.

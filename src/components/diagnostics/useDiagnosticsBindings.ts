@@ -47,6 +47,7 @@ import {
   StorageProtectionStatus,
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
+import { runningShellBuildInfo } from '../../utils/staleShell';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import {
   copyTextWithFallback,
@@ -271,7 +272,14 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(
         filename,
-        formatSupportReportText(list, sum, snapshot, null, keeperAction),
+        formatSupportReportText(
+          list,
+          sum,
+          snapshot,
+          undefined,
+          runningShellBuildInfo(),
+          keeperAction
+        ),
         'text/plain'
       );
       setLastBuiltMailMeta(null);
@@ -286,7 +294,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.json`;
       await downloadTextFile(
         filename,
-        buildErrorLogsJson(list, sum, snapshot, keeperAction),
+        buildErrorLogsJson(list, sum, snapshot, runningShellBuildInfo(), keeperAction),
         'application/json'
       );
       setLastBuiltMailMeta(null);
@@ -356,6 +364,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           keeperAction,
           includeData: includeDataInBundle,
           includePhotos: includePhotosInBundle,
+          buildInfo: runningShellBuildInfo(),
         });
 
         const recipient = emailValidation.email;
@@ -429,7 +438,14 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const handleCopySupportText = async () => {
     const list = await getDiagnosticsPort().listDiagnosticLogs();
     const sum = await getDiagnosticsPort().getDiagnosticSummary(list);
-    const report = formatSupportReportText(list.slice(0, 60), sum, null, null, keeperAction);
+    const report = formatSupportReportText(
+      list.slice(0, 60),
+      sum,
+      undefined,
+      undefined,
+      runningShellBuildInfo(),
+      keeperAction
+    );
     const copyMode = await copyTextWithFallback(report);
     if (copyMode !== 'unsupported') {
       setManualCopyBox(null);

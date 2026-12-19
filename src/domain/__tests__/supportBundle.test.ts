@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
+import { describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../sampleData';
 import {
   buildErrorLogsJson,
@@ -184,11 +184,11 @@ describe('src/domain/ isolation & supportBundle', () => {
     ];
     const action = 'Adding a new rabbit and saving it';
 
-    const txt = formatSupportReportText(entries, summary, null, null, action);
+    const txt = formatSupportReportText(entries, summary, null, null, undefined, action);
     expect(txt).toContain('What you were doing:');
     expect(txt).toContain(action);
 
-    const json = JSON.parse(buildErrorLogsJson(entries, summary, null, action)) as {
+    const json = JSON.parse(buildErrorLogsJson(entries, summary, null, undefined, action)) as {
       whatYouWereDoing: string;
     };
     expect(json.whatYouWereDoing).toBe(action);
@@ -212,9 +212,9 @@ describe('src/domain/ isolation & supportBundle', () => {
       expect(zipJson.whatYouWereDoing).toBe(action);
     }
 
-    const blankTxt = formatSupportReportText(entries, summary, null, null, '   ');
+    const blankTxt = formatSupportReportText(entries, summary, null, null, undefined, '   ');
     expect(blankTxt).toContain('What you were doing: Not given');
-    const blankJson = JSON.parse(buildErrorLogsJson(entries, summary, null, '')) as {
+    const blankJson = JSON.parse(buildErrorLogsJson(entries, summary, null, undefined, '')) as {
       whatYouWereDoing: string;
     };
     expect(blankJson.whatYouWereDoing).toBe('Not given');
@@ -257,6 +257,85 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(logsJson.entries).toHaveLength(200);
     expect(logsJson.entries[0].message).toBe('entry 0');
     expect(logsJson.entries.some((e) => e.message === 'entry 249')).toBe(false);
+  });
+
+  it('stamps the app version and running build into every downloaded report', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 1,
+      errorCount: 1,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-12-18T12:00:00.000Z',
+      newestEntryIso: '2026-12-18T12:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-build',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = [
+      {
+        id: 'log-build',
+        timestampIso: '2026-12-18T12:00:00.000Z',
+        timestampMs: 1795003200000,
+        sessionId: 'sess-build',
+        level: 'error',
+        category: 'runtime',
+        route: 'settings',
+        message: 'Report build identity',
+      },
+    ];
+    const buildInfo = {
+      appVersion: '0.1.0-alpha.3',
+      commit: '57e7eb4e',
+      entry: 'index-DYPudGxk.js',
+    };
+
+    const reportText = formatSupportReportText(entries, summary, null, undefined, buildInfo);
+    expect(reportText).toContain('App Version:        0.1.0-alpha.3');
+    expect(reportText).toContain(
+      'Build Stamp:        commit=57e7eb4e · entry=index-DYPudGxk.js'
+    );
+
+    const logsJson = JSON.parse(buildErrorLogsJson(entries, summary, null, buildInfo)) as {
+      appVersion: string;
+      buildStamp: { commit: string; entry: string };
+    };
+    expect(logsJson.appVersion).toBe('0.1.0-alpha.3');
+    expect(logsJson.buildStamp).toEqual({ commit: '57e7eb4e', entry: 'index-DYPudGxk.js' });
+
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    for (const includeData of [false, true]) {
+      const archive = buildSupportBundleZipArchive({
+        entries,
+        summary,
+        snapshot: includeData ? snapshot : null,
+        includeData,
+        includePhotos: false,
+        buildInfo,
+      });
+      const members = unzipSync(archive.bytes);
+      const zippedText = strFromU8(members['diagnostics/support-report.txt']);
+      const zippedJson = JSON.parse(strFromU8(members['diagnostics/error-logs.json'])) as {
+        appVersion: string;
+        buildStamp: { commit: string; entry: string };
+      };
+      expect(zippedText).toContain('App Version:        0.1.0-alpha.3');
+      expect(zippedText).toContain(
+        'Build Stamp:        commit=57e7eb4e · entry=index-DYPudGxk.js'
+      );
+      expect(zippedJson.appVersion).toBe('0.1.0-alpha.3');
+      expect(zippedJson.buildStamp).toEqual({
+        commit: '57e7eb4e',
+        entry: 'index-DYPudGxk.js',
+      });
+    }
   });
 
   it('redacts contact details and paths before a log leaves the device', () => {

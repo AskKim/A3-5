@@ -80,6 +80,28 @@ export interface DiagnosticSummary {
   platformInfo: string;
 }
 
+// Kept literal on purpose: importing upgradeGate here splits it out of the boot chunk and adds
+// a boot chunk; releaseReadiness.test.ts pins this to package.json / CURRENT_APP_VERSION.
+const REPORT_APP_VERSION = '0.1.0-alpha.3';
+
+export interface DiagnosticBuildInfo {
+  /** App version the running bundle carries. */
+  appVersion: string;
+  /** Commit label compiled into this bundle, same stamp as /build.json. */
+  commit: string;
+  /** Entry module the document booted from, e.g. `index-DYPudGxk.js`. */
+  entry: string;
+}
+
+function resolveDiagnosticBuildInfo(
+  buildInfo?: Partial<DiagnosticBuildInfo>
+): DiagnosticBuildInfo {
+  const appVersion = buildInfo?.appVersion?.trim() || REPORT_APP_VERSION;
+  const commit = buildInfo?.commit?.trim() || 'unknown';
+  const entry = buildInfo?.entry?.trim() || 'unknown';
+  return { appVersion, commit, entry };
+}
+
 export interface SupportBundleBuildResult {
   bytes: Uint8Array;
   filename: string;
@@ -204,9 +226,7 @@ function redactTextForSupportExport(input: string, names: string[]): string {
 export function describeBrowserForSupport(userAgent: string): string {
   const raw = (userAgent || '').trim();
   if (!raw) return 'Unknown browser';
-  if (/^[\w .-]{1,32}$/.test(raw) && !/(Mozilla|AppleWebKit|Gecko)/i.test(raw)) {
-    return raw;
-  }
+  if (!/[\\/()]/.test(raw)) return raw.slice(0, 40);
   const edge = raw.match(/Edg\/(\d+)/);
   const opera = raw.match(/OPR\/(\d+)/);
   const chrome = raw.match(/(?:Chrome|CriOS)\/(\d+)/);
@@ -306,6 +326,7 @@ export function formatSupportReportText(
   rawSummary: DiagnosticSummary,
   snapshot?: WorkspaceSnapshot | null,
   omissionReason?: string | null,
+  buildInfo?: Partial<DiagnosticBuildInfo>,
   keeperAction?: string | null
 ): string {
   const { entries, summary, appState, keeperAction: keeperActionLine } = buildRedactedContext(
@@ -314,6 +335,7 @@ export function formatSupportReportText(
     snapshot,
     keeperAction
   );
+  const build = resolveDiagnosticBuildInfo(buildInfo);
   const mem = summary.currentMemory;
   const heapUsed =
     mem.usedHeapBytes !== null ? formatByteSizePure(mem.usedHeapBytes) : 'Unavailable';
@@ -332,11 +354,12 @@ export function formatSupportReportText(
     bar,
     'Pedigree — Crash & Diagnostic Support Report',
     bar,
-    'Privacy Note: Redacted logs and settings only; no workspace or breeder name,',
-    '              herd records or photos unless you tick the box.',
-    `Generated UTC: ${nowIsoUtc()}`,
+    'Privacy Note: Redacted logs/settings; no names, records or photos unless ticked.',
+    `Generated: ${nowIsoUtc()}`,
+    `App Version:        ${build.appVersion}`,
+    `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,
     `Session: ${summary.sessionId}`,
-    `Browser / OS: ${summary.browser}`,
+    `Browser: ${summary.browser}`,
     `Retention: ${summary.config.retentionDays} days (Verbose: ${
       summary.config.verboseEnabled ? 'ON' : 'OFF'
     })`,
@@ -344,7 +367,7 @@ export function formatSupportReportText(
       mem.heapPercent !== null ? ` (${mem.heapPercent}%)` : ''
     }`,
     `Storage: ${storageUsed} / ${storageQuota}`,
-    `Log Entries: ${summary.totalEntries} (Errors/Fatal: ${summary.errorCount}, Memory Warnings: ${summary.memoryWarningCount}, React Crashes: ${summary.crashCount})`,
+    `Logs: ${summary.totalEntries} (Errors/Fatal: ${summary.errorCount}, Memory Warnings: ${summary.memoryWarningCount}, Crashes: ${summary.crashCount})`,
     `Log Span: ${summary.oldestEntryIso || 'none'} -> ${summary.newestEntryIso || 'none'}`,
     `What you were doing: ${keeperActionLine}`,
     ...(appState
@@ -364,7 +387,7 @@ export function formatSupportReportText(
   ];
 
   if (entries.length === 0) {
-    headerLines.push('No diagnostic log entries in the retention window.');
+    headerLines.push('No diagnostic log entries in the log window.');
     return headerLines.join('\n');
   }
 
@@ -392,6 +415,7 @@ export function buildErrorLogsJson(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
   snapshot?: WorkspaceSnapshot | null,
+  buildInfo?: Partial<DiagnosticBuildInfo>,
   keeperAction?: string | null
 ): string {
   const { entries, summary, appState, keeperAction: action } = buildRedactedContext(
@@ -400,10 +424,13 @@ export function buildErrorLogsJson(
     snapshot,
     keeperAction
   );
+  const build = resolveDiagnosticBuildInfo(buildInfo);
   return JSON.stringify(
     {
       format: 'pedigree-diagnostics-v1',
       package: 'Pedigree',
+      appVersion: build.appVersion,
+      buildStamp: { commit: build.commit, entry: build.entry },
       exportedAtIsoUtc: nowIsoUtc(),
       summary,
       appState,
@@ -421,6 +448,8 @@ export interface SupportBundleBuildParams {
   snapshot?: WorkspaceSnapshot | null;
   /** Why the workspace copy is missing, so the report can say it was omitted on purpose. */
   snapshotOmissionReason?: string | null;
+  /** Running app version and build stamp, copied into both diagnostics members. */
+  buildInfo?: Partial<DiagnosticBuildInfo>;
   /** Optional keeper note about what they were doing. Blank becomes "Not given". */
   keeperAction?: string | null;
   includeData: boolean;
@@ -430,7 +459,16 @@ export interface SupportBundleBuildParams {
 export function buildSupportBundleZipArchive(
   params: SupportBundleBuildParams
 ): SupportBundleBuildResult {
-  const { entries, summary, snapshot, includeData, includePhotos, snapshotOmissionReason, keeperAction } = params;
+  const {
+    entries,
+    summary,
+    snapshot,
+    includeData,
+    includePhotos,
+    snapshotOmissionReason,
+    buildInfo,
+    keeperAction,
+  } = params;
   const stamp = formatTimestampedBackupSlug();
   let zipFiles: Zippable = {};
 
@@ -456,11 +494,20 @@ export function buildSupportBundleZipArchive(
   }
 
   zipFiles['diagnostics/support-report.txt'] = [
-    strToU8(formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason, keeperAction)),
+    strToU8(
+      formatSupportReportText(
+        entries,
+        summary,
+        snapshot,
+        snapshotOmissionReason,
+        buildInfo,
+        keeperAction
+      )
+    ),
     { level: 6 },
   ];
   zipFiles['diagnostics/error-logs.json'] = [
-    strToU8(buildErrorLogsJson(entries, summary, snapshot, keeperAction)),
+    strToU8(buildErrorLogsJson(entries, summary, snapshot, buildInfo, keeperAction)),
     { level: 6 },
   ];
 
@@ -498,23 +545,19 @@ export function buildSupportMailtoHref(params: {
   // No support address is configured (see `DEFAULT_SUPPORT_EMAIL`): an empty recipient is the
   // normal case, and `mailto:?subject=…` still opens a draft the user can address themselves.
   const email = (recipientEmail || '').trim();
-  const subject = `[Pedigree] Bug Report & Diagnostic Bundle (${
-    summary.errorCount
-  } errors, ${summary.memoryWarningCount} memory warnings)`;
+  const subject = `[Pedigree] Bug report (${summary.errorCount} errors, ${summary.memoryWarningCount} memory warnings)`;
 
   const mem = summary.currentMemory;
   const bodyLines = [
     'Hello,',
     '',
-    'I am sending a bug report & diagnostic export from Pedigree.',
-    `Attached / Downloaded File: ${filename}`,
+    'Bug report & diagnostic export from Pedigree.',
+    `File: ${filename}`,
     ...(email
       ? []
-      : [
-          'Recipient: (none configured — add the support address you were given here, or send this file yourself.)',
-        ]),
+      : ['Recipient: (none — add the support address you were given, or send this file yourself.)']),
     '',
-    '--- Device & Diagnostic Summary ---',
+    '--- Summary ---',
     `Browser / OS: ${describeBrowserForSupport(summary.userAgent)}`,
     `Errors / Fatal: ${summary.errorCount}`,
     `Memory Warnings: ${summary.memoryWarningCount}`,
@@ -523,15 +566,13 @@ export function buildSupportMailtoHref(params: {
     } / ${mem.heapLimitBytes !== null ? formatByteSizePure(mem.heapLimitBytes) : 'n/a'}${
       mem.heapPercent !== null ? ` (${mem.heapPercent}%)` : ''
     }`,
-    `Includes Copy of Workspace Data: ${
+    `Workspace Data: ${
       includedData ? (includedPhotos ? 'Yes (Database + Photos)' : 'Yes (Database Only)') : 'Logs Only'
     }`,
-    ...(snapshotOmissionReason
-      ? [`Workspace Data Omitted Because: ${snapshotOmissionReason}`]
-      : []),
+    ...(snapshotOmissionReason ? [`Omitted: ${snapshotOmissionReason}`] : []),
     '',
-    'What I was doing when the problem occurred:',
-    '(Describe what you tapped before the crash/error and attach the downloaded .ZIP file above.)',
+    'What I was doing:',
+    '(What did you tap? Attach the .ZIP above.)',
   ];
 
   return `mailto:${email ? encodeURIComponent(email) : ''}?subject=${encodeURIComponent(
