@@ -1,0 +1,89 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs once a day on the newest `main` and checks the plans that live in
+#   `AskKim/staging` `plans/`: `verify:plans` checks claims and open rows, and
+#   `verify:plan-freshness` checks that each plan still matches the measured tree. The scripts print
+#   the plan file and the one-line fix when something is wrong. This job only reads; it never edits
+#   a file, pushes a branch or opens a pull request.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled read-only caller for `verify:plans` and
+#   `verify:plan-freshness`. It uses only `contents: read` and the default `GITHUB_TOKEN`; it adds
+#   no secret and no wider permission. The second checkout goes under the workspace, so `PLANS_ROOT`
+#   points the shared plans resolver at `$GITHUB_WORKSPACE/staging/plans`; the sibling fallback
+#   `../staging/plans` cannot be used from an actions/checkout path.
+#   Why 07:37 UTC: after the 06:17 cleanup-failed-branches slot and before Report Failed Branches at
+#   08:47, off the hour, and clear of the daily 09:17, 09:27, 09:53 and 10:37 jobs and the Sunday
+#   02:00/02:23/02:41 jobs. Both checkouts fetch full history so plan-freshness can compare a DONE
+#   row with the plan's first commit. A failed check exits non-zero and prints the script's own
+#   plan file and one-line fix; there is no auto-commit, auto-fix or other write step.
+
+name: Plans Check
+
+on:
+  schedule:
+    - cron: "37 7 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: plans-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # The staging checkout sits under the workspace, not beside A3-5, so point the shared plans
+  # resolver at it explicitly instead of relying on the ../staging/plans fallback.
+  PLANS_ROOT: ${{ github.workspace }}/staging/plans
+
+jobs:
+  plans-check:
+    name: Check staging plans
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Checkout AskKim/staging plans
+        id: staging-checkout
+        continue-on-error: true
+        uses: actions/checkout@v7
+        with:
+          repository: AskKim/staging
+          ref: main
+          path: staging
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the staging plans checkout is readable
+        run: |
+          if [ ! -d "$PLANS_ROOT" ] || [ ! -f "$PLANS_ROOT/README.md" ]; then
+            echo "::error::Could not read AskKim/staging plans at $PLANS_ROOT with the default GITHUB_TOKEN. This job uses no secret and no wider permission, so it stops here until the owner makes AskKim/staging readable."
+            exit 1
+          fi
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Run plan checks
+        run: |
+          set +e
+          npm run verify:plans
+          plans_status=$?
+          npm run verify:plan-freshness
+          freshness_status=$?
+          if [ "$plans_status" -ne 0 ] || [ "$freshness_status" -ne 0 ]; then
+            exit 1
+          fi

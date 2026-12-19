@@ -5,3 +5,5 @@ Work orders, handoffs and plans live in `AskKim/staging` `plans/`. They are read
 Claims stay here in `docs/plans/claims/`.
 
 The app's suggestions backlog stays here in `docs/plans/suggestions-backlog.md`.
+
+A daily scheduled job, `.github/workflows/plans-check.yml`, checks the staging plans with `verify:plans` and `verify:plan-freshness`.
