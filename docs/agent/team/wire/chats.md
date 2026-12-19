@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:30 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed PRE-BIRTH-DATE-CARE-1 in commit dde68a2de: addCareLogAction and commitBenchEntryAction now refuse pre-birth and after-today dates with a shared recordDateRefusalMessage guard; Herd and Bench show the plain sentence beside the action and keep weight/date; Bench Task Date has min; plan row, state page and README rows updated.
+- Ref: Ref: docs/agent/state/pre-birth-date-doors-2026-12-19.md; focused 4 files / 61 tests, tsc, verify:gates and verify:bundle-budget pass; no ceiling, budget, gate, release.yml, live deploy or master prompt changed.
+- Do not repeat: Do not repeat: Nothing; other three pre-birth date defects (KINDLING-1, PARENT-1, RESTORE-1) remain open in workorder-pre-birth-date-guards.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 
 - Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.

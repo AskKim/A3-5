@@ -23,9 +23,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plan files in `docs/plans/`. */
   totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
-  claimedNow: 1,
+  claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 18,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
@@ -167,9 +167,9 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Close the four open pre-birth date defects found by the 2026-12-19 look job: the store, Bench, kindling and restore doors let a weigh-in, a kindlin…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 4,
-    claimedBy: "c61d61a",
-    claimState: "claimed",
+    openSteps: 3,
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-spaghetti-shape-residuals",
