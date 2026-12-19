@@ -32,6 +32,6 @@ gone.
     `scripts/gates.json`, `.github/workflows/ci.yml` and `scripts/README.md`.
   - `src/domain/__tests__/timingsPage.test.ts` — focused suite for the guard: real page passes;
     cron drift, missing scheduled workflow, land-queue trigger drift and a gone named path fail.
-- **Not changed:** master prompt, gates, ceilings and scorecard.
+- **Not changed:** master prompt, ceilings and scorecard. **Gates changed:** landing commit `1c3a2b517` added `verify:timings` to `scripts/gates.json` and `.github/workflows/ci.yml`.
 - **Checks:** `npm run verify:timings`, the focused vitest suite, `npm run verify:gates` and
   `npm run verify:agent-doc-links`.
