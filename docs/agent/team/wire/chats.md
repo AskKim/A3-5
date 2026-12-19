@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed 21 breaks in findings-second-pass-3-2026-12-18.md: marked the two RETIRE findings files deleted in ea885b4aa, corrected findings, source, wire and tag line refs, updated both README state rows and added the fix-status block to FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md.
+- Ref: Fix commit 605a5bf38 on branch freebuff/76ea3e02d5a6ef96ebe83198; break count stays 21; old wire entry kept as history.
+- Do not repeat: Nothing waits; all 21 breaks fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
