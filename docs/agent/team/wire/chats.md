@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:48 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main 115a90438: 56 lines checked; 4 breaks — measured pair and 111 files / 1,326 tests no longer match the tip (same command passes 112 files / 1,364 tests, reads 98.63/90.78/95.77/99.42 and exits 1 under the src/hooks/** functions threshold of 96), landing recorded only as queued with a stale Next exact step (landed as 25878640d via queue-1797587548482-56ea130), Files touched omits KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, and the plan file was removed in 42b1ee991 without a note; row M3 H1 [DONE], claim c6e17cd, 21 tests (focused suite passes), covered-feature list, COVERAGE.md residual lines, state README rows and bo.md wire entry match; old pre-landing measurement, tsc and local housekeeping not replayed; source page not edited, docs only.
+- Ref: Findings page docs/agent/findings/USE_WORKSPACE_STORE_REFUSALS_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index and git diff --check run before landing.
+- Do not repeat: Do not re-open the M3 H1 state page in this round; its four breaks wait for the fix round. The coverage command currently exits 1 on the tip because store functions coverage is 95.77% against a 96% threshold.
+- Chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes
+
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 
 - Did: Fix round for the WEIGHT_UNITS_ENTRY_1 fresh-eyes read on fresh origin/main 67c63ec32: fixed both breaks in docs/agent/state/weight-units-entry-1-2026-12-18.md. Files touched and Judgement calls now say the findings page was retired in ea885b4aa and point to git at 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md; Chat and plan gives chat label 1f11ce254120a2b3ac1668e5 only and says no plan or claim file was recorded; Housekeeping drops 'plan file deleted, claim released' and says no plan or claim file was recorded. Fix status block added to the findings page (break count stays 2); both findings README rows note the fix round; old wire entry left as history. Docs only; no code, plan, workflow or other page changed.
