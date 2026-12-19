@@ -731,7 +731,7 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
 
   const candidates = listOldestPages(a3Root, source);
   const protectedPages = detectProtectedPages(a3Root, candidates);
-  const livePages = detectLivePages(a3Root, candidates);
+  const livePages = source.endsWith('.md') ? new Map<string, string>() : detectLivePages(a3Root, candidates);
   const existingMovedMap = readMovedMap(buffyRoot);
   const lines: string[] = [];
   const selected: SelectedPage[] = [];

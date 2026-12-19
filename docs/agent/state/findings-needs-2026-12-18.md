@@ -71,7 +71,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   records Bea's 2026-12-16 17:02 CST Option 1 ruling for both selects and the viewport key;
   `:266-274` names what was left to recheck on a real device after the tag; `:387` records the two
   wording fixes landed. The readiness pointer is at
-  [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md):380, resting on the phone/Safari
+  [`TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md):380, resting on the phone/Safari
   coverage line at `:378-379`.
 - The desktop walk state page
   [`browser-engines-firefox-webkit-2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/browser-engines-firefox-webkit-2026-12-16.md):16-19
