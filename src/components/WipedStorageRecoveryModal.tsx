@@ -34,6 +34,18 @@ import { DialogShell } from './DialogShell';
 import { readBlobAsArrayBuffer, readBlobAsText } from '../utils/es2018Shims';
 import { describeUnreadableBackup } from './hub/backupSentences';
 
+const CN0 = 'hover:bg-[var(--workspace-subtle)]';
+const CN1 = 'text-[var(--workspace-on-sage)]';
+const CN2 = 'bg-[var(--workspace-surface)]';
+const CN3 = 'bg-[var(--workspace-canvas)]';
+const CN4 = 'disabled:opacity-50';
+const CN5 = 'justify-center';
+const CN6 = 'font-semibold';
+const CN7 = 'items-center';
+
+const CL0 = 'border-[var(--workspace-border)]';
+const CL1 = 'text-[var(--workspace-muted)]';
+const CL2 = 'text-[var(--workspace-ink)]';
 /** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
 const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
@@ -80,6 +92,7 @@ export function WipedStorageRecoveryModal({
   /** Shown while a rebuild runs, so the dialog reads as busy instead of frozen. */
   const [wipedNote, setWipedNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const reportAction = window.__PEDIGREE_RECOVERY_REPORT__;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const dialogRef = useAccessibleDialog({
@@ -244,23 +257,23 @@ export function WipedStorageRecoveryModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabelledBy="wiped-recovery-title"
-      className="fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex items-center justify-center"
+      className={`fixed inset-0 kb-overlay z-50 bg-black/70 backdrop-blur-xs flex ${CN7} ${CN5}`}
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none scrollbar-themed">
+      <div className={`${CN2} border ${CL0} rounded-2xl w-full max-w-lg kb-sheet-90vh overflow-y-auto p-6 space-y-5 focus:outline-none scrollbar-themed`}>
         <div className="flex items-start gap-3">
           <AlertTriangle
             className="w-5 h-5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <div className="space-y-1">
-            <h2 id="wiped-recovery-title" className="font-display text-lg font-semibold">
+            <h2 id="wiped-recovery-title" className={`font-display text-lg ${CN6}`}>
               {isCorruptedSqlite
                 ? 'Local Database Corrupted — Choose a Recovery Option'
                 : isMarkerOnly
                   ? 'Could Not Find Your Herd'
                   : 'Browser Storage Cleared — Restore Your Herd?'}
             </h2>
-            <p className="text-xs text-[var(--workspace-muted)]">
+            <p className={`text-xs ${CL1}`}>
               {isCorruptedSqlite ? (
                 <>
                   The primary local SQLite database failed integrity checks
@@ -276,7 +289,7 @@ export function WipedStorageRecoveryModal({
               ) : (
                 <>
                   The primary local database appears empty, but evidence of prior use was detected
-                  for <strong className="text-[var(--workspace-ink)]">{priorWorkspaceName}</strong>
+                  for <strong className={`${CL2}`}>{priorWorkspaceName}</strong>
                   {priorAnimalCount > 0 ? ` (${priorAnimalCount} prior records)` : ''}. Sample
                   herds were paused so nothing is overwritten.
                 </>
@@ -285,14 +298,14 @@ export function WipedStorageRecoveryModal({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs space-y-1.5">
+        <div className={`p-3.5 rounded-xl ${CN3} border ${CL0} text-xs space-y-1.5`}>
           {latest ? (
             <>
-              <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+              <div className={`${CN6} ${CL2} flex ${CN7} gap-1.5`}>
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>Latest Local Backup Available</span>
               </div>
-              <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
                 {VAULT_KIND_LABELS[latest.kind]} · {new Date(latest.createdAtIso).toLocaleString('en-US')} ·{' '}
                 {latest.animalCount} animals · {latest.photoCount} photos ·{' '}
                 {formatByteSizePure(latest.byteSize)}
@@ -300,21 +313,21 @@ export function WipedStorageRecoveryModal({
             </>
           ) : nonEmptyRollingBackups.length > 0 ? (
             <>
-              <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
+              <div className={`${CN6} ${CL2} flex ${CN7} gap-1.5`}>
                 <HardDrive className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                 <span>
                   {nonEmptyRollingBackups.length} Rolling IndexedDB Snapshot
                   {nonEmptyRollingBackups.length === 1 ? '' : 's'} Found
                 </span>
               </div>
-              <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
+              <div className={`text-[11px] font-mono tabular-nums ${CL1}`}>
                 Latest: {new Date(nonEmptyRollingBackups[0].savedAtIso).toLocaleString('en-US')} ·{' '}
                 {nonEmptyRollingBackups[0].animalCount} animals ·{' '}
                 {nonEmptyRollingBackups[0].photoCount} photos
               </div>
             </>
           ) : (
-            <div className="text-[11px] text-[var(--workspace-muted)]">
+            <div className={`text-[11px] ${CL1}`}>
               {context.opfsColdCount > 0
                 ? `Found offloaded animals in ${context.opfsColdCount} saved file${context.opfsColdCount === 1 ? '' : 's'}, or upload an exported backup file below.`
                 : 'No local backup or rolling snapshot was found in this browser. Upload an exported .JSON, .ZIP, or .SQLITE backup file below, or explicitly choose Start Fresh.'}
@@ -322,8 +335,25 @@ export function WipedStorageRecoveryModal({
           )}
         </div>
 
+        <div className={`p-3 rounded-xl border ${CL0} space-y-1 text-xs`}>
+          <button
+            type="button"
+            onClick={() =>
+              void reportAction?.('pedigree-storage-recovery')?.catch(() =>
+                setErrorMsg('Could not export the report. Try again.')
+              )
+            }
+            className="min-h-[40px] underline"
+          >
+            Download Error Logs (.TXT)
+          </button>
+          <p className={`${CL1}`}>
+            No workspace data or animal photos are included.
+          </p>
+        </div>
+
         {busyAction !== null && wipedNote && (
-          <p role="status" aria-live="polite" className="text-[11px] text-[var(--workspace-muted)]">
+          <p role="status" aria-live="polite" className={`text-[11px] ${CL1}`}>
             {wipedNote}
           </p>
         )}
@@ -331,7 +361,7 @@ export function WipedStorageRecoveryModal({
         {errorMsg && (
           <div
             role="alert"
-            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)]"
+            className={`p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs ${CL2}`}
           >
             {errorMsg}
           </div>
@@ -343,7 +373,7 @@ export function WipedStorageRecoveryModal({
               type="button"
               disabled={busyAction !== null}
               onClick={() => void handleRestoreOpfs()}
-              className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-2"
+              className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] ${CN1} text-xs ${CN6} hover:opacity-95 ${CN4} inline-flex ${CN7} ${CN5} gap-2`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               {busyAction === 'opfs'
@@ -353,7 +383,7 @@ export function WipedStorageRecoveryModal({
           )}
 
           {latest && (
-            <p className="text-[10px] leading-relaxed text-[var(--workspace-muted)]">
+            <p className={`text-[10px] leading-relaxed ${CL1}`}>
               This restores a local backup this build wrote. A backup from an earlier build is not
               imported by design — restore its JSON or ZIP export below, or pick a snapshot.
             </p>
@@ -367,10 +397,10 @@ export function WipedStorageRecoveryModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => void handleRestoreRolling(rb.key)}
-                className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-xs font-semibold disabled:opacity-50 inline-flex items-center justify-center gap-2 ${
+                className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl text-xs ${CN6} ${CN4} inline-flex ${CN7} ${CN5} gap-2 ${
                   !latest && idx === 0
-                    ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95'
-                    : 'border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
+                    ? 'bg-[var(--workspace-sage)] ${CN1} hover:opacity-95'
+                    : 'border border-[var(--workspace-border)] ${CN3} hover:bg-[var(--workspace-subtle)]'
                 }`}
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
@@ -389,7 +419,7 @@ export function WipedStorageRecoveryModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => void handleRestoreArchive(bundle.coldKey)}
-                className="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-2"
+                className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-[var(--workspace-sage)] ${CN1} text-xs ${CN6} hover:opacity-95 ${CN4} inline-flex ${CN7} ${CN5} gap-2`}
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 {busyAction === 'opfs'
@@ -413,7 +443,7 @@ export function WipedStorageRecoveryModal({
             type="button"
             disabled={busyAction !== null}
             onClick={() => fileInputRef.current?.click()}
-            className="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50 inline-flex items-center justify-center gap-2"
+            className={`w-full min-h-[44px] px-4 py-2.5 rounded-xl border ${CL0} ${CN3} text-xs ${CN6} ${CN0} ${CN4} inline-flex ${CN7} ${CN5} gap-2`}
           >
             <Upload className="w-4 h-4" aria-hidden="true" />
             {busyAction === 'upload'
@@ -422,18 +452,18 @@ export function WipedStorageRecoveryModal({
           </button>
 
           {confirmReset ? (
-            <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-terracotta)] space-y-2">
-              <div className="text-[11px] text-[var(--workspace-ink)]">
+            <div className={`p-3 rounded-xl ${CN3} border border-[var(--workspace-terracotta)] space-y-2`}>
+              <div className={`text-[11px] ${CL2}`}>
                 {confirmReset === 'sample'
                   ? 'This clears the corrupted/prior-use flag and reloads the sample starter herds. Existing local backups and offloaded animals stay untouched until overwritten.'
                   : 'This clears the corrupted/prior-use flag and starts again with an empty workspace: the preset species stay, no records are added. Existing local backups and offloaded animals stay untouched.'}
               </div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className={`flex flex-wrap ${CN7} gap-2`}>
                 <button
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => void handleReset(confirmReset)}
-                  className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold disabled:opacity-50"
+                  className={`min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-xs ${CN6} ${CN4}`}
                 >
                   {busyAction === 'fresh'
                     ? 'Initializing...'
@@ -446,7 +476,7 @@ export function WipedStorageRecoveryModal({
                   type="button"
                   disabled={busyAction !== null}
                   onClick={() => setConfirmReset(null)}
-                  className="min-h-[40px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs"
+                  className={`min-h-[40px] px-3 py-1.5 rounded-lg border ${CL0} ${CN2} text-xs`}
                 >
                   Cancel
                 </button>
@@ -458,7 +488,7 @@ export function WipedStorageRecoveryModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => setConfirmReset('empty')}
-                className="w-full min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className={`w-full min-h-[42px] px-4 py-2 rounded-xl border ${CL0} ${CN2} text-xs ${CN6} ${CN0} ${CN4}`}
               >
                 Start Over with an Empty App
               </button>
@@ -466,7 +496,7 @@ export function WipedStorageRecoveryModal({
                 type="button"
                 disabled={busyAction !== null}
                 onClick={() => setConfirmReset('sample')}
-                className="w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-50"
+                className={`w-full min-h-[42px] px-4 py-2 rounded-xl text-xs font-medium ${CL1} hover:text-[var(--workspace-ink)] ${CN0} ${CN4}`}
               >
                 Reload Sample Data
               </button>

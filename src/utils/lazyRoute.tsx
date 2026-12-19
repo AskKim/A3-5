@@ -25,6 +25,15 @@ import {
   stripFreshReloadMarker,
 } from './staleShell';
 
+const CN0 = 'text-[var(--ui-muted)]';
+const CN1 = 'animate-pulse';
+const CN2 = 'font-semibold';
+const CN3 = 'items-center';
+const CN4 = 'min-h-[40px]';
+
+const CL0 = 'border-[var(--ui-border)]';
+const CL1 = 'bg-[var(--ui-subtle)]';
+
 type NamedModule = Record<string, unknown>;
 
 const DEFAULT_CHUNK_RELOAD_SESSION_KEY = 'app_chunk_reload_ts';
@@ -417,18 +426,18 @@ export function RouteLoadingFallback({ label }: { label: string }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${label}`}
-      className="bg-[var(--ui-surface)] border border-[var(--ui-border)] rounded-2xl p-6 space-y-4"
+      className={`bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="h-5 w-48 rounded-lg bg-[var(--ui-subtle)] animate-pulse" />
-        <div className="h-4 w-24 rounded-lg bg-[var(--ui-subtle)] animate-pulse" />
+      <div className={`flex ${CN3} justify-between gap-3`}>
+        <div className={`h-5 w-48 rounded-lg ${CL1} ${CN1}`} />
+        <div className={`h-4 w-24 rounded-lg ${CL1} ${CN1}`} />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="h-20 rounded-xl bg-[var(--ui-subtle)] animate-pulse" />
-        <div className="h-20 rounded-xl bg-[var(--ui-subtle)] animate-pulse" />
-        <div className="h-20 rounded-xl bg-[var(--ui-subtle)] animate-pulse" />
+        <div className={`h-20 rounded-xl ${CL1} ${CN1}`} />
+        <div className={`h-20 rounded-xl ${CL1} ${CN1}`} />
+        <div className={`h-20 rounded-xl ${CL1} ${CN1}`} />
       </div>
-      <p className="text-xs text-[var(--ui-muted)]">Loading {label}…</p>
+      <p className={`text-xs ${CN0}`}>Loading {label}…</p>
     </section>
   );
 }
@@ -517,6 +526,22 @@ export class RouteErrorBoundary extends React.Component<
     return { routeKey: props.routeKey, hasError: false, error: null };
   }
 
+  private renderReportActions(): React.ReactNode {
+    return (
+      <div className={`border-t ${CL0} pt-3`}>
+        <button
+          type="button"
+          onClick={() =>
+            void window.__PEDIGREE_RECOVERY_REPORT__?.('pedigree-route-error')
+          }
+          className={`${CN4} text-xs underline`}
+        >
+          Download Error Logs (.TXT)
+        </button>
+      </div>
+    );
+  }
+
   componentDidCatch(error: Error, info: React.ErrorInfo): void {
     // A missing route chunk is a deploy fact, not a React render crash: recording it as a crash put
     // `FATAL [react]` in front of the keeper for a screen that only needed a reload (IMP-618).
@@ -543,17 +568,17 @@ export class RouteErrorBoundary extends React.Component<
         <section
           role="status"
           aria-live="polite"
-          className="bg-[var(--ui-surface)] border border-[var(--ui-border)] rounded-2xl p-6 space-y-4"
+          className={`bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`}
         >
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--ui-subtle)] border border-[var(--ui-border)] flex items-center justify-center shrink-0">
-              <RefreshCw className="w-5 h-5 text-[var(--ui-muted)]" aria-hidden="true" />
+            <div className={`w-10 h-10 rounded-xl ${CL1} border ${CL0} flex ${CN3} justify-center shrink-0`}>
+              <RefreshCw className={`w-5 h-5 ${CN0}`} aria-hidden="true" />
             </div>
             <div className="space-y-1 min-w-0">
-              <h2 className="font-display text-lg font-semibold">
+              <h2 className={`font-display text-lg ${CN2}`}>
                 {this.props.routeLabel} could not open
               </h2>
-              <p className="text-xs text-[var(--ui-muted)]">{chunkError.message}</p>
+              <p className={`text-xs ${CN0}`}>{chunkError.message}</p>
             </div>
           </div>
 
@@ -561,7 +586,7 @@ export class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={applyUpdateThenReload}
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className={`${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Reload to update
@@ -573,13 +598,14 @@ export class RouteErrorBoundary extends React.Component<
                   this.setState({ hasError: false, error: null });
                   this.props.onNavigateHome?.();
                 }}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--ui-border)] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[var(--ui-subtle)]"
+                className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
               >
                 <Home className="w-3.5 h-3.5" aria-hidden="true" />
                 {this.props.homeButtonLabel ?? 'Back to Home'}
               </button>
             )}
           </div>
+          {this.renderReportActions()}
         </section>
       );
     }
@@ -593,14 +619,14 @@ export class RouteErrorBoundary extends React.Component<
         className="bg-[var(--ui-surface)] border border-[var(--ui-accent)] rounded-2xl p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-[var(--ui-accent-tint)] border border-[var(--ui-accent)] flex items-center justify-center shrink-0">
+          <div className={`w-10 h-10 rounded-xl bg-[var(--ui-accent-tint)] border border-[var(--ui-accent)] flex ${CN3} justify-center shrink-0`}>
             <AlertTriangle className="w-5 h-5 text-[var(--ui-accent)]" aria-hidden="true" />
           </div>
           <div className="space-y-1 min-w-0">
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className={`font-display text-lg ${CN2}`}>
               Could not open {this.props.routeLabel}
             </h2>
-            <p className="text-xs text-[var(--ui-muted)]">
+            <p className={`text-xs ${CN0}`}>
               {looksLikeChunkFailure
                 ? 'This screen module did not finish loading (often due to an offline connection before caching or a fresh app update). Your saved offline database is intact.'
                 : 'An unexpected error interrupted this screen. Your saved offline database remains safe.'}
@@ -626,7 +652,7 @@ export class RouteErrorBoundary extends React.Component<
                 retryNonce: prev.retryNonce + 1,
               }));
             }}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className={`${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Retry Screen
@@ -638,7 +664,7 @@ export class RouteErrorBoundary extends React.Component<
                 this.setState({ hasError: false, error: null });
                 this.props.onNavigateHome?.();
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--ui-border)] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-[var(--ui-subtle)]"
+              className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
             >
               <Home className="w-3.5 h-3.5" aria-hidden="true" />
               {this.props.homeButtonLabel ?? 'Back to Home'}
@@ -650,12 +676,13 @@ export class RouteErrorBoundary extends React.Component<
               activeChunkReloadDefaults.onCleanSessionExit();
               reloadWindowFresh();
             }}
-            className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--ui-border)] text-xs font-medium inline-flex items-center gap-1.5 hover:bg-[var(--ui-subtle)]"
+            className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             Reload App
           </button>
         </div>
+        {this.renderReportActions()}
       </section>
     );
   }
