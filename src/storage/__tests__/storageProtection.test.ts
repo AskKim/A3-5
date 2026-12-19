@@ -770,6 +770,63 @@ describe('connectivity hooks', () => {
     expect(result.current.probeStatus).toBe('idle');
   });
 
+  it('follows a manual offline change made in another tab (NETWORK-GAIN-LOSS-1-V)', () => {
+    const postMessage = vi.fn();
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: { postMessage } },
+    });
+    try {
+      const { result } = renderHook(() => useConnectivityStatus());
+      expect(result.current.manualOffline).toBe(false);
+      expect(result.current.isEffectivelyOnline).toBe(true);
+
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'pedigree_manual_offline_v1',
+            oldValue: 'false',
+            newValue: 'true',
+          })
+        );
+      });
+      expect(result.current.manualOffline).toBe(true);
+      expect(result.current.isEffectivelyOnline).toBe(false);
+      expect(getConnectivitySnapshot().reason).toBe('manual_offline');
+      expect(postMessage).toHaveBeenCalledWith({ type: 'OFFLINE', on: true });
+
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'pedigree_manual_offline_v1',
+            oldValue: 'true',
+            newValue: 'false',
+          })
+        );
+      });
+      expect(result.current.manualOffline).toBe(false);
+      expect(result.current.isEffectivelyOnline).toBe(true);
+      expect(postMessage).toHaveBeenLastCalledWith({ type: 'OFFLINE', on: false });
+    } finally {
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    }
+  });
+
+  it('ignores a storage event for a different key (NETWORK-GAIN-LOSS-1-V)', () => {
+    const { result } = renderHook(() => useConnectivityStatus());
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'some_other_key',
+          oldValue: 'false',
+          newValue: 'true',
+        })
+      );
+    });
+    expect(result.current.manualOffline).toBe(false);
+    expect(result.current.isEffectivelyOnline).toBe(true);
+  });
+
   it('exposes the effective online flag on its own', () => {
     const { result } = renderHook(() => useOnlineStatus());
     expect(result.current).toBe(true);
