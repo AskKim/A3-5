@@ -93,16 +93,11 @@ export interface DiagnosticBuildInfo {
   entry: string;
 }
 
-function compiledBuildCommit(): string {
-  const stamped = import.meta.env?.VITE_BUILD_COMMIT;
-  return typeof stamped === 'string' && stamped.trim().length > 0 ? stamped.trim() : 'unknown';
-}
-
 function resolveDiagnosticBuildInfo(
   buildInfo?: Partial<DiagnosticBuildInfo>
 ): DiagnosticBuildInfo {
   const appVersion = buildInfo?.appVersion?.trim() || REPORT_APP_VERSION;
-  const commit = buildInfo?.commit?.trim() || compiledBuildCommit();
+  const commit = buildInfo?.commit?.trim() || 'unknown';
   const entry = buildInfo?.entry?.trim() || 'unknown';
   return { appVersion, commit, entry };
 }
