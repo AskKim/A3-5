@@ -15,13 +15,18 @@ fresh `origin/main` `36d610969` for a carrier: a row in `docs/plans/*.yaml`, a s
 `src/domain/humanAttentionRegister.ts`, a line in `docs/agent/TAG_READINESS_2026-12-14.md`,
 `docs/agent/team/LANDED.md`, the wire, or code and tests that have since moved past it.
 
-No findings file was edited, no source file was changed and no file was deleted. The 14 findings
-files stay where they are until the owner decides on each verdict.
+No findings file was edited and no source file was changed in this pass. At the pass basis
+`36d610969`, all 14 table files existed; later commit `ea885b4aa` (2026-12-18 21:21:57Z)
+deleted three cited findings files: `ABOUT_PANEL_PLAIN_WORDS_2026-12-15.md` (row 3),
+`IMPORT_RECEIPT_WORDS.md` (row 6) and `HERD_WALK_FRESH_EYES_2026-12-17.md` (cited in
+section 10). Only 12 of the 14 table files remain. The deleted files' rows and line refs below
+are checked against the basis `36d610969` copy. Plan rows added later by `cd9e6e019` now carry
+some items; the affected verdicts and sections note them. This page did not delete any file.
 
 | Verdict | Count | Meaning |
 | --- | --- | --- |
-| KEEP | 11 | At least one open item still has no carrier. |
-| CARRIED | 2 | Every open item has a named carrier. |
+| KEEP | 9 | At least one open item still has no carrier. |
+| CARRIED | 4 | Every open item has a named carrier. |
 | RETIRE | 1 | No open item remains. |
 | **Total** | **14** | |
 
@@ -30,26 +35,28 @@ files stay where they are until the owner decides on each verdict.
 | # | Findings file | Verdict | Why, in one line |
 | --- | --- | --- | --- |
 | 1 | `KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md` | KEEP | All six failed findings are fixed; one caveat is unrecorded: a tapped calendar row draws no focus ring. |
-| 2 | `KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md` | KEEP | Six fixes landed; five wording gaps still stand with no carrier (SQLite door, warning words, exporters, merge card, photo line). |
-| 3 | `ABOUT_PANEL_PLAIN_WORDS_2026-12-15.md` | RETIRE | Records the landed rewrite `1cd90fcc5`; no open item; current `AboutModal.tsx` matches. |
-| 4 | `EMPTY_STATES_2026-12-15.md` | KEEP | Rows 7, 18 and 26 fixed; rows 21, 23, 24, 27 and 32 still fail, and two unreached-branch notes have no carrier. |
-| 5 | `ERROR_MESSAGES_2026-12-15.md` | KEEP | 29 FAIL messages; row 05 is fixed, and 28 open FAIL messages have no carrier. |
-| 6 | `IMPORT_RECEIPT_WORDS.md` | CARRIED | Three counts fixed; both owner questions ruled in `decisions.json` (`:1422`, `:1440`). |
+| 2 | `KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md` | KEEP | Six fixes landed; plan row `IMPORT-EXPORT-HUB-WORDS-1` (`docs/plans/workorder-after-tag-tidy.yaml:31`) now carries the five wording gaps; the Formal Pedigree hint still has no carrier. |
+| 3 | `ABOUT_PANEL_PLAIN_WORDS_2026-12-15.md` | RETIRE | Records the landed rewrite `1cd90fcc5`; no open item; current `AboutModal.tsx` matches. File deleted at tip by `ea885b4aa`; checked in the basis copy. |
+| 4 | `EMPTY_STATES_2026-12-15.md` | CARRIED | Rows 7, 18 and 26 fixed; plan row `EMPTY-STATES-1` (`docs/plans/workorder-after-tag-tidy.yaml:33`) now carries rows 21, 23, 24, 27, 32 and the two unreached-branch notes. |
+| 5 | `ERROR_MESSAGES_2026-12-15.md` | CARRIED | 29 FAIL messages; row 05 is fixed; plan row `ERROR-WORDS-1` (`docs/plans/workorder-after-tag-tidy.yaml:35`) now carries the 28 open FAIL messages. |
+| 6 | `IMPORT_RECEIPT_WORDS.md` | CARRIED | Three counts fixed; both owner questions ruled in `decisions.json` (`:1422`, `:1440`). File deleted at tip by `ea885b4aa`; checked in the basis copy. |
 | 7 | `KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md` | KEEP | Four findings fixed or moved past; typed-weight wording, remaining editor jargon and the Owner default have no carrier. |
-| 8 | `KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md` | KEEP | Six findings and the old-format fixture closed; findings 3, 6 (rest), 8 and 9 have no carrier. |
+| 8 | `KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md` | KEEP | Six findings and the old-format fixture closed; findings 3 and 8 have no carrier; plan row `IMPORT-EXPORT-HUB-WORDS-1` (`docs/plans/workorder-after-tag-tidy.yaml:31`) now carries findings 6 (rest) and 9. |
 | 9 | `KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md` | KEEP | Findings 1–4 and 9–10 fixed; findings 5–8 have no carrier. |
 | 10 | `KEEPER_WALK_HERD_2026-12-15.md` | CARRIED | All seven open findings are held by their own `decision-herd-*` register rows (`humanAttentionRegister.ts:531–639`). |
 | 11 | `KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md` | KEEP | Findings 1, 2, 4 and 5–8 fixed; the desktop install hint and the Chrome/Edge wording have no carrier. |
 | 12 | `KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md` | KEEP | Findings 1–7 fixed; finding 8 is carried by `decision-herd-search-copy`; 20 unlabelled fields (findings 9–28) have no carrier. |
 | 13 | `LOW_END_ONBOARDING_2026-12-15.md` | KEEP | Kim's five-point low-end direction and the `3-Gen default` badge mismatch have no carrier. |
-| 14 | `NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md` | KEEP | Item 6 carried and item 10 fixed; the rest of the import-flow copy has no carrier. |
+| 14 | `NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md` | KEEP | Item 6 carried and item 10 fixed; plan row `FIRST-IMPORT-COPY-1` (`docs/plans/workorder-after-tag-tidy.yaml:37`) now carries items 1–4 and 7–9; the owner question on the starter CSV and one-tap Merge confirm, and item 5 receipt wording, have no carrier. |
 
 ### What is left open
 
-Eleven files stay as KEEP. Their open items have no plan row, state page, decision row, owner
-register row, tag-readiness line or code fix that holds them. PART 2 names each item with its
-line refs and gives the one-line row wording to add when the owner picks it up. Two files are
-CARRIED and one is RETIRE; no file is deleted in this pass.
+Nine files stay as KEEP, each with at least one open item that has no plan row, state page,
+decision row, owner register row, tag-readiness line or code fix that holds it. PART 2 names
+each remaining open item with its line refs and gives the one-line row wording to add when the
+owner picks it up. Four files are CARRIED and one is RETIRE; no file was deleted in this pass.
+Later, `ea885b4aa` deleted the row 3 and row 6 files and `HERD_WALK_FRESH_EYES_2026-12-17.md`,
+and `cd9e6e019` added the plan rows named above.
 
 State page fields:
 
@@ -81,8 +88,8 @@ by an ancestor commit and, where useful, current source or a state page.
 
 **Stale page wording, not an open item**
 
-- Lines 39–40 say "the first four are fixed, the rest are open", while findings 1–6 (lines 41–54)
-  and findings 8, 11, 12 (lines 72–81) are all marked fixed. Findings files are not edited in
+- Line 39 says "the first four are fixed, the rest are open", while findings 1–6 (lines 41–55)
+  and findings 8, 11, 12 (lines 72–82) are all marked fixed. Findings files are not edited in
   this pass.
 
 **Fixed with proof**
@@ -103,7 +110,15 @@ by an ancestor commit and, where useful, current source or a state page.
 
 ### 2. `KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md` — KEEP
 
-**Open items without a carrier**
+**Open item without a carrier**
+
+- The Formal Pedigree "print to PDF" hint is Kim's call (line 322;
+  `docs/agent/state/exporter-labels-match-files.md:75-81`) and has no decision or register row.
+
+**Carried by plan row `IMPORT-EXPORT-HUB-WORDS-1`**
+
+Plan row `docs/plans/workorder-after-tag-tidy.yaml:31`, added by `cd9e6e019`, covers items
+1–5 below and the wording shared with section 8 findings 6 (rest) and 9.
 
 1. Lines 56–58, 251–277: `Load .SQLITE File` hides that choosing a raw database replaces the
    whole workspace and cannot merge. Still true: `src/components/hub/HubImportsPanel.tsx:380`; no
@@ -121,8 +136,6 @@ by an ancestor commit and, where useful, current source or a state page.
      `src/domain/exporters/registry.ts:243-253`.
    - The developer footer `Extensible External Schema Registry` is still on the keeper screen:
      `ExportersSection.tsx:347-355`.
-   - The Formal Pedigree "print to PDF" hint is Kim's call (line 322;
-     `docs/agent/state/exporter-labels-match-files.md:75-84`) and has no decision or register row.
 4. Lines 69–70, 193–225: merge result card says `Skipped 3 duplicate ids` and does not name the
    matched photo; toast says `UUID/Timestamp sync complete`. Still true:
    `src/hooks/workspaceStore/collectionBackupImportActions.ts:106-108`;
@@ -151,9 +164,10 @@ by an ancestor commit and, where useful, current source or a state page.
 - Owner register (soft):
 
   > Decide whether the Formal Pedigree card carries a print-to-PDF hint
-  > (`docs/agent/state/exporter-labels-match-files.md:75-84`).
+  > (`docs/agent/state/exporter-labels-match-files.md:75-81`).
 
-- Plan row (keeper copy in the Import / Export hub):
+- Plan row (keeper copy in the Import / Export hub) — landed as `IMPORT-EXPORT-HUB-WORDS-1`
+  at `docs/plans/workorder-after-tag-tidy.yaml:31`:
 
   > Keeper copy in the Import / Export hub: rename `Load .SQLITE File` so it says it replaces the
   > workspace and add one line that it cannot merge; replace `arch`, `dup · sex · health`,
@@ -172,6 +186,9 @@ by an ancestor commit and, where useful, current source or a state page.
 
 **Open items:** none.
 
+This findings file is gone at the tip: `ea885b4aa` deleted it after this page landed. This
+section was checked against the 111-line basis `36d610969` copy.
+
 **Basis**
 
 - The page records a completed rewrite in `1cd90fcc5` (an ancestor of `origin/main` `36d610969`).
@@ -181,9 +198,12 @@ by an ancestor commit and, where useful, current source or a state page.
 - Lines 86–87 (the Pages deploy was red on unrelated tests) is an old deploy note, not an open
   choice or defect; the panel is on main.
 
-### 4. `EMPTY_STATES_2026-12-15.md` — KEEP
+### 4. `EMPTY_STATES_2026-12-15.md` — CARRIED
 
-**Open items without a carrier**
+**Open items now carried by plan row `EMPTY-STATES-1`**
+
+Plan row `docs/plans/workorder-after-tag-tidy.yaml:33`, added by `cd9e6e019`, names all five
+empty-state items, the dead sentence and the Shows picker below and cites this findings file.
 
 1. Row 21 (line 104): the ledger empty card says `No ledger entries match the current filter.`
    when no filter is set. Still true: `src/components/economics/LedgerTab.tsx:300`.
@@ -200,14 +220,14 @@ by an ancestor commit and, where useful, current source or a state page.
 6. Not reached (line 46): dead sentence
    `No Master Task List chores are set up for this species yet.`
    (`src/components/breeding/PairingLoggerSection.tsx:127`);
-   `docs/agent/state/empty-fails-2026-12-15.md:57-59` says it should be removed in a separate
-   dead-code cleanup, with no row.
+   `docs/agent/state/empty-fails-2026-12-15.md:50-52` says it should be removed in a separate
+   dead-code cleanup; plan row `EMPTY-STATES-1` now carries it.
 7. Not reached (line 66): Shows archived-only Show String picker is unreachable because
    `src/components/ShowsScreen.tsx:725` passes `activeAnimals={animals}`; Shows is hidden in the
    keeper build.
 
-Note: Economics, Reports and the youth-book modules are hidden in the keeper build (page lines
-93, 101); the observations still stand for the day the modules return.
+Note: Economics, Reports and the youth-book modules are hidden in the keeper build (page line
+100); the observations still stand for the day the modules return.
 
 **Fixed**
 
@@ -219,7 +239,7 @@ Note: Economics, Reports and the youth-book modules are hidden in the keeper bui
 - Reports zero-species branch (line 96) is unreachable by design; the last species cannot be
   removed.
 
-**Suggested rows (plan row)**
+**Plan row landed as `EMPTY-STATES-1`**
 
 - Economics, Mileage and Settings empty states:
 
@@ -235,13 +255,15 @@ Note: Economics, Reports and the youth-book modules are hidden in the keeper bui
   > (`src/components/breeding/PairingLoggerSection.tsx:127`) and stop passing the full herd as
   > `activeAnimals` in `src/components/ShowsScreen.tsx:725`.
 
-### 5. `ERROR_MESSAGES_2026-12-15.md` — KEEP
+### 5. `ERROR_MESSAGES_2026-12-15.md` — CARRIED
 
-**Open items without a carrier**
+**Open items now carried by plan row `ERROR-WORDS-1`**
 
 The page names 95 keeper-reachable error messages; 29 are FAIL (8 reached in a browser, 21 read
-from source). One FAIL is fixed (row 05). The other 28 have no plan, state, decision, register or
-tag-readiness row. `decision-reports-mileage-export-error-presentation`
+from source). One FAIL is fixed (row 05). Plan row `docs/plans/workorder-after-tag-tidy.yaml:35`
+(`ERROR-WORDS-1`, added by `cd9e6e019`) carries all 28 remaining messages with the plain-words
+conditions and the `src/App.tsx` boot lock for S15.
+`decision-reports-mileage-export-error-presentation`
 (`src/domain/humanAttentionRegister.ts:684-705`) covers one background-toast instance only, not
 S9 or the rest.
 
@@ -252,7 +274,7 @@ S9 or the rest.
 | #20 | 247 | Raw `SQLITE_IOERR` and device path reach the keeper | `src/hooks/useWorkspaceStore.ts:393-397` |
 | #21, S8 | 248, 270 | `Compact photos in Import & Settings` names no real control | `src/hooks/useWorkspaceStore.ts:391`; `src/storage/crashLogger.ts:388` |
 | #23–25 | 250–252 | Print-preview share/download/PDF failures show raw detail and `.HTM`/`.PDF` | `src/components/PrintPreviewModal.tsx:78-85` |
-| S1, S2 | 263–264 | Recovery banners print recovery source / raw error | `src/hooks/useStartupHydration.ts:488`; `src/storage/webSqliteAdapter.ts:688` |
+| S1, S2 | 263–264 | Recovery banners print recovery source / raw error | `src/hooks/workspaceStore/useStartupHydration.ts:488`; `src/storage/webSqliteAdapter.ts:688` |
 | S9 | 271 | Background task toast prints the raw message | `src/storage/crashLogger.ts:396-397` |
 | S12 | 274 | Update gate names `status.json` | `src/domain/upgradeGate.ts:161` |
 | S15 | 277 | Backup canary warning prints the raw reason | boot-locked `src/App.tsx:1110` |
@@ -265,18 +287,18 @@ S9 or the rest.
 | S47, S48 | 309–310 | Empty CSV and 12 MB limit use `rational` / `fix that row` | `src/engine/codecs/archiveAndCsvUtils.ts:443`; `src/components/external-importer/useExternalImporterBindings.tsx:115` |
 | S50 | 312 | Exporter failure prints `err.message` first | `src/components/hub/useHubImportActions.ts:396` |
 | S63 | 325 | iOS Home Screen refusals print the raw `msg` | `src/utils/webFileActions.ts:340,616` |
-| S66 | 328 | Google Calendar connect failure appends the raw `msg` | `src/hooks/useTaskCalendarActions.ts:166` |
+| S66 | 328 | Google Calendar connect failure appends the raw `msg` | `src/hooks/workspaceStore/useTaskCalendarActions.ts:166` |
 
 **Fixed**
 
 - Row 05 (line 232), `Record a show with a judge before adding a Grand Champion number.` with no
   way out in the keeper build: the field is gated on Shows in `c1aca85a4`
-  (`src/components/herd/AnimalEditorModal.tsx:1472,1593`), and `shows` is hidden in the keeper
+  (`src/components/AnimalEditorModal.tsx:1476,1596`), and `shows` is hidden in the keeper
   build (`src/app/moduleHiderIds.ts:98,194`); red-first proof in
   `src/components/__tests__/animalEditor.deep.render.test.tsx:262-280`. The row is reachable
   again only if Shows is switched on.
 
-**Suggested row (plan row)**
+**Plan row landed as `ERROR-WORDS-1`**
 
 > ERROR-WORDS-1: give the 28 remaining FAIL messages on
 > `docs/agent/findings/ERROR_MESSAGES_2026-12-15.md` one plain sentence and a way out (no raw
@@ -286,7 +308,9 @@ S9 or the rest.
 
 ### 6. `IMPORT_RECEIPT_WORDS.md` — CARRIED
 
-Every open item has a carrier.
+This findings file is gone at the tip: `ea885b4aa` deleted it after this page landed. Every
+open item matched the 194-line basis `36d610969` copy; lines 33, 36, 39, 52, 65 and 132–138 were
+correct in that copy.
 
 1. Line 33, `Weights & Care Logs` showed `0`: fixed; `src/components/external-importer/ImportPreviewSection.tsx:124-131`
    counts the weights the preview holds and gives care logs their own number; state page
@@ -329,8 +353,8 @@ Every open item has a carrier.
 - Findings 1 and 2: `89fe8a338`; state page `docs/agent/state/save-fix-2026-12-15.md`.
 - Finding 7 (blank Save message): `c2c73cac5`.
 - Finding 4 (weight label vs unit picker): moved past by `25118047a`; `getWeightInputMeta` in
-  `src/domain/models/weightInput.ts:33-38` gives `pounds and ounces`, printed at
-  `src/components/herd/AnimalEditorModal.tsx:1433`.
+  `src/domain/models/weightInput.ts:32-38` gives `pounds and ounces`, printed at
+  `src/components/AnimalEditorModal.tsx:1429`.
 - Finding 5, `Show Legs Won`: hidden with Shows in `c1aca85a4`.
 - The companion state page `docs/agent/state/animal-record-walk-2026-12-15.md` repeats the open
   list and says it waits on Kim; it is a pointer, not a row, and it is stale on findings 1, 2
@@ -350,20 +374,27 @@ Every open item has a carrier.
 1. Finding 3 (lines 311–316): offloading a sire named in a breeding keeps 0 Pedigree Reference
    stubs and leaves a dangling reference. Still true:
    `src/domain/backupVaultMerge.ts:333-360` walks only animal `sireId`/`damId` links, not
-   `snapshot.breedings`; stubs are made at `:487-488`. The only note is
-   `docs/agent/state/backup-destination-and-cold-store-2026-12-15.md:88-91` (pointer).
-2. Finding 6 residual (lines 336–339): `animal(s)` at
-   `src/components/hub/HubImportsPanel.tsx:641` and `net -1` at `:629-631`. The naming part was
-   fixed by `1c370fd04` (`docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md:48-62`).
-3. Finding 8 (lines 347–350): both recovery cards say `explicitly choose Start Fresh` while no
+   `snapshot.breedings`; stubs are made at `:487-488`. No state page, decision or register row
+   records finding 3; `docs/agent/state/backup-destination-and-cold-store-2026-12-15.md:88-91`
+   is offload wording for finding 4, not finding 3.
+2. Finding 8 (lines 347–350): both recovery cards say `explicitly choose Start Fresh` while no
    button says that; `src/components/WipedStorageRecoveryModal.tsx:320` and the button
    `Start Over with an Empty App` at `:463`.
-4. Finding 9 (lines 352–355): technical restore/merge words remain — `0 arch`,
-   `dup · sex · health`, `net +5`, `Skipped 5 duplicate ids`; current
-   `src/components/hub/HubImportsPanel.tsx:546-578,629-641` and
-   `src/domain/importedAnimalCompleteness.ts:154-155`.
 
-Findings 6 and 9 share the wording fix named under file 2.
+**Carried by plan row `IMPORT-EXPORT-HUB-WORDS-1`**
+
+Plan row `docs/plans/workorder-after-tag-tidy.yaml:31`, added by `cd9e6e019`, covers
+findings 6 (rest) and 9:
+
+- Finding 6 residual (lines 336–339): `animal(s)` at
+  `src/components/hub/HubImportsPanel.tsx:641` and `net -1` at `:629-631`. The naming part was
+  fixed by `1c370fd04` (`docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md:48-62`).
+- Finding 9 (lines 352–355): technical restore/merge words remain — `0 arch`,
+  `dup · sex · health`, `net +5`, `Skipped 5 duplicate ids`; current
+  `src/components/hub/HubImportsPanel.tsx:546-578,629-641` and
+  `src/domain/importedAnimalCompleteness.ts:154-155`.
+
+Findings 6 and 9 share the wording fix carried by `IMPORT-EXPORT-HUB-WORDS-1` under file 2.
 
 **Fixed or resolved**
 
@@ -383,17 +414,19 @@ Findings 6 and 9 share the wording fix named under file 2.
   `src/domain/__tests__/legacyV4FixtureRestore.test.ts` and state page
   `docs/agent/state/legacy-v4-backup-fixture-2026-12-15.md`.
 
+**Plan row carried (no separate owner decision needed)**
+
+- `IMPORT-EXPORT-HUB-WORDS-1`:
+
+  > Settle the Pre-Restore Inspector and merge card words: `arch`, `dup · sex · health`,
+  > `net ±N`, `animal(s)`, and `Skipped N duplicate ids`.
+
 **Suggested rows (owner register)**
 
 - `decision-cold-offload-breeding-sire-stub`:
 
   > Decide whether offloading a sire or dam named in a breeding keeps a Pedigree Reference stub or
   > shows a warning, so no breeding points at a missing animal.
-
-- `decision-backup-restore-words-plain`:
-
-  > Settle the Pre-Restore Inspector and merge card words: `arch`, `dup · sex · health`,
-  > `net ±N`, `animal(s)`, and `Skipped N duplicate ids`.
 
 - `decision-recovery-card-start-over-words`:
 
@@ -460,8 +493,9 @@ evidence names this findings file.
 | 9 | 108–117 | search hint, accessible name and matched fields disagree; `Clear Search` clears text only | `decision-herd-search-copy` (`:611`, evidence `:623`) |
 | 10 | 118–130 | backup alert pushes the Herd list below the fold at 390 | `decision-herd-backup-alert-above-list` (`:627`, evidence `:639`) |
 
-The findings still match current code, and `docs/agent/findings/HERD_WALK_FRESH_EYES_2026-12-17.md:55-57`
-confirmed the same seven rows on 2026-12-17. Findings 4–6 (lines 60–87) are fixed in `36f508d20`;
+The findings still match current code. The later walk file `HERD_WALK_FRESH_EYES_2026-12-17.md:55-57`
+(148 lines at basis `36d610969`; `ea885b4aa` later deleted it) confirmed the same seven rows on
+2026-12-17. Findings 4–6 (lines 60–87) are fixed in `36f508d20`;
 state page `docs/agent/state/herd-walk-2026-12-15.md:18-27`.
 
 Retirement note: each register row's `evidence` checks that this findings file contains the row
@@ -556,35 +590,46 @@ not a plan, and nothing on it is built.
 
 **Open items without a carrier**
 
-1. Item 1 (line 22): the app's own starter file writes three example animals into the real herd
-   and its only warning is cut off on screen. Still true:
-   `src/domain/importers/csvStarterTemplate.ts:126`;
-   `src/components/external-importer/useExternalImporterBindings.tsx:728`; preview truncation
+- Owner question (items 1, 2 and 7): decide whether the app's starter CSV keeps 3 example
+  animals, the sample herd card stays the default and the one-tap Merge asks first.
+  `src/domain/importers/csvStarterTemplate.ts:126`;
+  `src/components/external-importer/useExternalImporterBindings.tsx:728`;
+  `src/components/GettingStartedScreen.tsx:116,546-552,621-624`.
+- Item 5 receipt wording (line 46): no confirmation before the one-tap Merge, and the receipt has
+  only `Close Receipt`. Button now `Merge N Animals … Into This App`
+  (`src/components/external-importer/ImportCommitSection.tsx:144-152`); receipt
+  `Came in / Already in your herd / New animals added / Left out` at
+  `src/components/ExternalImporterPanel.tsx:63-88`.
+
+**Carried by plan row `FIRST-IMPORT-COPY-1`**
+
+Plan row `docs/plans/workorder-after-tag-tidy.yaml:37`, added by `cd9e6e019`, covers the
+starter-file visible line, Merge/Restore plain sentences, `Universal Pedigree / Spreadsheets`,
+the 11-of-15 notice, `HerdBoss`, the sticky download notice, the raw mapping list and lifecycle
+words:
+
+1. Item 1 (line 22): the starter file's visible line on download and preview that the 3 example
+   rows are real animals to delete; preview truncation
    `src/domain/importers/csvColumnMapper.ts:466`.
-2. Item 2 (line 28): `Merge (.JSON / .ZIP)` and `Restore / Replace (.JSON / .ZIP)` have no
-   default and no plain answer; `hydrate` and `Full Replaces` are unexplained.
+2. Item 2 (line 28): `Merge (.JSON / .ZIP)` and `Restore / Replace (.JSON / .ZIP)` get one plain
+   sentence each; `hydrate` and `Full Replaces` are unexplained.
    `src/components/hub/HubImportsPanel.tsx:243-252,426-428`; state page
    `docs/agent/state/fix-finding-5-first-screens-2026-12-15.md:19-20` only scrolls the imports
    section into view.
 3. Item 3 residual (line 34): the download notice still says
    `Universal Pedigree / Spreadsheets` (`useExternalImporterBindings.tsx:728`) and 2B jargon
-   remains. The one-button review was fixed by
+   remains; the one-button review was fixed by
    `docs/agent/state/csv-review-one-button-2026-12-16.md:16-25`.
 4. Item 4 (line 40): the download notice names 11 of 15 columns and gives no location
    (`useExternalImporterBindings.tsx:728`).
-5. Item 5 residual (line 46): no confirmation before the one-tap Merge, and the receipt has only
-   `Close Receipt`. Button now `Merge N Animals … Into This App`
-   (`src/components/external-importer/ImportCommitSection.tsx:144-152`); receipt
-   `Came in / Already in your herd / New animals added / Left out` at
-   `src/components/ExternalImporterPanel.tsx:63-88`.
-6. Item 7 (line 58): Getting Started `Import my records` still says `HerdBoss`, and the sample
-   herd card is the default; `src/components/GettingStartedScreen.tsx:116,546-552,621-624`.
-7. Item 8 residual (line 64): raw mapping headers and `Matched` badges remain; mapping copy now
+5. Item 7 (line 58): Getting Started `Import my records` still says `HerdBoss`;
+   `src/components/GettingStartedScreen.tsx:116,546-552,621-624`.
+6. Item 8 residual (line 64): raw mapping headers and `Matched` badges remain; mapping copy now
    says "You can change any column mapping before merging."
-   (`src/components/external-importer/ImportMappingSection.tsx:111-113`, commit `7fc07a4e6`).
-8. Item 9 (line 70): the download notice stays above the receipt until another download;
+   (`src/components/external-importer/ImportMappingSection.tsx:114`, commit `7fc07a4e6`).
+7. Item 9 (line 70): the download notice stays above the receipt until another download;
    `useExternalImporterBindings.tsx:721,727`.
-9. Item 11 (line 82): `Isolated Species Detected: Rabbit` and
+8. Item 11 (line 82): `Isolated Species Detected: Rabbit` and
    `Herd Lifecycle Classification: …` wording remain;
    `src/components/external-importer/ImportPreviewSection.tsx:152`,
    `src/components/external-importer/ImportReviewSection.tsx:82`.
@@ -600,14 +645,14 @@ not a plan, and nothing on it is built.
 - Item 10 (line 76, `Inspect ZIP Manifest…` on a CSV): fixed; the button now reads
   `Inspect {fileTypeLabel} …` (`src/components/external-importer/ImportCommitSection.tsx:66`).
 
-**Suggested row (plan row; plus one owner decision)**
+**Suggested row (owner register; plan row landed as `FIRST-IMPORT-COPY-1`)**
 
 - Owner register (soft):
 
   > Decide whether the app's starter CSV keeps 3 example animals and whether the one-tap Merge
   > asks first.
 
-- Plan row:
+- Plan row — landed as `FIRST-IMPORT-COPY-1` at `docs/plans/workorder-after-tag-tidy.yaml:37`:
 
   > First-import copy: put one visible line on the starter file download and preview that the 3
   > example rows are real animals to delete before import; give Merge and Restore one plain
