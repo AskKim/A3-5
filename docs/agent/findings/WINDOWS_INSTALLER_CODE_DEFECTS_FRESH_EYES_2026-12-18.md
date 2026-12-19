@@ -15,6 +15,8 @@ on fresh `origin/main` `d3d11bf7f` (`d3d11bf7f226560f59f46481940a00514f21c93a`),
 and README rows were not edited; only this findings page, one row in each README and one wire
 entry are added.
 
+**Fix status (2026-12-18, fix round on fresh `origin/main` `b517e2b49`, commit `9db9d239f`).** All 2 breaks are fixed in [`docs/agent/state/windows-installer-code-defects-2026-12-18.md`](../state/windows-installer-code-defects-2026-12-18.md): line 62 now cites `(shell check; docs/plans/workorder-windows-installer.yaml:13)` and line 69 now cites `(shell check and fix; docs/plans/workorder-windows-installer.yaml:13)`. No README state row repeated the wrong citation; both README findings rows note this fix round. Old wire entries are left as written history; a new wire entry notes this fix. The read below is kept as written and the break count stays 2.
+
 **Result: 2 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
