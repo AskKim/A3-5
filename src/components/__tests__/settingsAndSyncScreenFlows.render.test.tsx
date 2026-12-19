@@ -719,7 +719,12 @@ describe('SettingsAndSyncScreen logo handling', () => {
 
     // The optimizer is the write that fails; the sentence is read after its promise settles.
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls, 'rejected');
-    expect(screen.getByText('That image is 40 MB.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('That image is 40 MB.')).toBeNull();
     expect(onUpdateSettings).not.toHaveBeenCalled();
   });
 
@@ -737,7 +742,11 @@ describe('SettingsAndSyncScreen logo handling', () => {
     });
 
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls);
-    expect(screen.getByText('Could not process the selected logo image.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      )
+    ).toBeTruthy();
   });
 
   it('removes a saved logo and clears it in the settings patch', () => {

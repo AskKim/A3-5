@@ -106,9 +106,9 @@ export function ColdStoreModal({
         restoreToActiveStatus,
         deleteColdBundleAfterRestore: true,
       });
-    } catch (err: unknown) {
+    } catch {
       // Surfaced to user via setActionError.
-      setActionError(err instanceof Error ? err.message : 'Could not restore archived herd.');
+      setActionError('Could not restore the archived herd. Check device storage, then try again.');
     } finally {
       setBusyKey(null);
     }

@@ -407,7 +407,10 @@ describe('connectGoogleCalendar — every connection answer', () => {
 
     expect(connected).toBe(false);
     expect(harness.setErrorMessage).toHaveBeenCalledWith(
-      'Could not connect Google Calendar: quota exceeded'
+      'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
+    );
+    expect(harness.setErrorMessage).not.toHaveBeenCalledWith(
+      expect.stringContaining('quota exceeded')
     );
     expect(harness.setGoogleSyncBusy).toHaveBeenLastCalledWith(false);
   });
