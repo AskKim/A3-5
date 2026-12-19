@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:58 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Merged fresh origin/main afb2dfabf into the help-doc-2 branch; fresh main now carries the OLD-FILE-5 (adef66204) and OLD-FILE-6 (74a76bfb2) fixes, so updated the Backups, Restore and Snapshots doc and its test to include the foreign SQLite and cut-short/too-small SQLite refusal sentences, and updated the state page and README rows; snapshot-management wording stays recorded as open.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; docs/README.md; docs/agent/README.md; merge 3a70396c8; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and snapshot-management wording are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 05:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Drafted help doc 2, Backups, Restore and Snapshots, as a second frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, written from code and state pages; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning both doc ids and key sentences; added state page docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md plus README rows and component README update; open cases OLD-FILE-5/OLD-FILE-6 foreign and cut-short SQLite refusal left out of the doc and snapshot-management wording recorded.

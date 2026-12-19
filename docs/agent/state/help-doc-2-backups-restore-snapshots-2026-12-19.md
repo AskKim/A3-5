@@ -32,8 +32,9 @@ state pages. It covers:
   settings/bookkeeping and cold-store behaviour.
 - **Files the app refuses** — the proved refusal sentences for an older backup, a newer backup, a
   file that is not an app backup, a foreign `.CSV` or Evans `.XPEDX` at a backup door, a foreign
-  `.ZIP`, and an empty, half-written or empty-structure JSON backup; each refuses before anything
-  changes and leaves records untouched.
+  `.ZIP`, a SQLite database from another program, a cut-short or too-small `.SQLITE` backup, and an
+  empty, half-written or empty-structure JSON backup; each refuses before anything changes and
+  leaves records untouched.
 - **A backup is a copy, not a promise** — Kim's rule, with the plain next step: keep your own copy
   outside this browser, more than one copy in more than one place.
 - **Before a restore or an erase** — download a fresh `.ZIP`/`.JSON` first; check the Pre-Restore
@@ -52,18 +53,22 @@ state pages. It covers:
 | Restore doors and Pre-Restore Inspector | `src/components/hub/HubImportsPanel.tsx:315-380` (Merge / Restore-Replace / Load `.SQLITE File`), `:501-660` (inspector tiles, Replace Impact Summary, dropped animals, safety-backup line, Merge Impact Summary, confirm/cancel buttons). |
 | Replace effect, safety backup, read-back check and rollback | `src/hooks/workspaceStore/restoreOrchestrator.ts:142-226` (safety rolling/OPFS/native copy first, replace, checksum/row-count read-back, rollback with `Restore verification failed`); `src/hooks/workspaceStore/useBackupExports.ts:191-207` (pre-reset safety copy); `docs/agent/state/restore-preview-shows-and-named-drops-2026-12-15.md` (named drops). |
 | Settings and backup history after restore; cold-store animals land in the herd | `docs/agent/state/two-device-handoff-2026-12-19.md` (backup-history keys cleared/replaced; workspace name from backup); `src/domain/backupStatus.ts` (`stripRestoredBackupBookkeeping`, `releaseRestoredColdStoreFlags`); `restoreOrchestrator.ts`. |
-| Refusal sentences | `src/components/hub/backupSentences.ts` (`describeOlderSchemaRefusal`, `describeNewerSchemaRefusal`, `describeEmptyBackupStructureRefusal`, `describeWrongFileRefusal`, CSV and `.XPEDX` branches, half-backup sentence); `src/domain/workspaceBackupParsing.ts`; `docs/agent/state/old-backup-and-other-product-files-2026-12-18.md`; `docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md`. |
+| Refusal sentences | `src/components/hub/backupSentences.ts` (`describeOlderSchemaRefusal`, `describeNewerSchemaRefusal`, `describeEmptyBackupStructureRefusal`, `describeWrongFileRefusal` including the `OLD-FILE-5` foreign SQLite branch, `describeCutShortSqliteRefusal` for `OLD-FILE-6`, CSV and `.XPEDX` branches, half-backup sentence); `src/storage/webSqliteSchema.ts` (`assertDatabaseIsAppBackup`); `src/domain/workspaceBackupParsing.ts`; `docs/agent/state/old-backup-and-other-product-files-2026-12-18.md`; `docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md`. |
 | A backup is a copy, not a promise | `docs/agent/team/DECISIONS.md:19` (Kim's rule, folded); brief. |
 | Before restore or erase | `src/components/hub/HubImportsPanel.tsx:640-644` (safety backup line), `:628-631` (Merge rule); `src/components/FactoryResetPanel.tsx:121-128,185-190,197-243` (`Download a backup first`, typed `erase everything`, erase list, cannot be undone); `docs/agent/state/settings-erase-all-position-1-2026-12-18.md` (panel is last on Settings). |
 
-### Open cases left out or noted
+### Fresh main merge and SQLite refusal fixes
 
-- **Foreign or cut-short `.SQLITE` — left out of the refusal list.** Defects `OLD-FILE-5` (High: a
-  valid SQLite file from another program is accepted as an empty app backup) and `OLD-FILE-6`
-  (Low: a cut-short `.SQLITE` gets the generic not-a-backup sentence) are open on this tree
-  (`docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md`). The doc names `.SQLITE` as a
-  format the app writes and reads back, and does not say a foreign or cut-short `.SQLITE` is
-  refused. Write that sentence only after the fix lands.
+This branch started on fresh main `076a7576f`. While the doc was written, `origin/main` moved to
+`afb2dfabf` and the two SQLite refusal fix jobs landed: `OLD-FILE-5` in `adef66204` (foreign SQLite
+refused before the Pre-Restore Inspector) and `OLD-FILE-6` in `74a76bfb2` (cut-short or too-small
+SQLite gets a cut-short sentence). The branch merged `afb2dfabf` in `3a70396c8`, and the doc now
+includes both refusal sentences: `"file.sqlite" is a SQLite database from another program, not a
+backup from this app. Nothing in your records were changed.` and the two cut-short/too-small
+sentences. `docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md` records both fixes closed.
+
+### Open cases noted
+
 - **Snapshot management wording — open.** The brief says "Keepers do not manage it" and the doc
   uses that sentence. The current Import / Export hub still shows a `Local Backups` list with
   `Save Snapshot Now`, `Restore` and `Delete` for local and rolling snapshots
@@ -99,7 +104,10 @@ gated doors) and `hiddenOmissionPlan.test.ts` (the keeper-build stub).
   rows in `docs/README.md` and `docs/agent/README.md`.
 - **Wire:** one `chats` entry via `npm run wire:append` with `docs/agent/team/wire/INDEX.md`
   regenerated.
+- **Fresh main merge:** `3a70396c8` merges `origin/main` `afb2dfabf` (includes `OLD-FILE-5`
+  `adef66204`, `OLD-FILE-6` `74a76bfb2` and the docs state updates); the doc and its test now pin
+  the foreign/cut-short SQLite refusal sentences.
 - **Not changed:** app screens, modal copy, module hider switches, gates, ceilings, bundle budget,
   `release.yml`, live deploy, master prompt, boot-locked files (`src/main.tsx`, `src/App.tsx`,
-  `index.html`) and `AskKim/Pedigree`. `KNOWLEDGE_BASE.md` refreshed only if the repo hook requires
-  it.
+  `index.html`) and `AskKim/Pedigree`. `KNOWLEDGE_BASE.md` refreshed by the repo hook and
+  `knowledge:write`.

@@ -85,6 +85,9 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Erase everything, permanently');
     expect(doc.markdown).toContain('"old.json" was written by an older version of the app');
     expect(doc.markdown).toContain('"not-a-backup.json" is not a backup file from this app.');
+    expect(doc.markdown).toContain('"file.sqlite" is a SQLite database from another program, not a backup from this app.');
+    expect(doc.markdown).toContain('"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup.');
+    expect(doc.markdown).toContain('"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100.');
   });
 
   it('closes from the close button', () => {
