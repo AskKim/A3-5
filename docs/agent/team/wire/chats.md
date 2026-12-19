@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
+- Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
+- Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
 
 - Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
