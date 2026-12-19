@@ -43,7 +43,7 @@ sizes. Nothing waits on Kim.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Base:** fresh `origin/main` `47a52e1f6` for the walk and measurements; rebased onto `3176d9195`
+- **Base:** fresh `origin/main` `47a52e1f6` for the walk and measurements; rebased onto `4a2ef90e7`
   for landing after a wire-file conflict in the queue attempts, and `verify:bundle-budget`
   passed again on the rebased tree (keeper entry `assets/index-Bn3kZlD1.js`, 378,918 B, `dev: false`).
 - **Code:** `src/components/GettingStartedScreen.tsx` (compact header on steps 2–3, `data-g`,
@@ -67,10 +67,10 @@ sizes. Nothing waits on Kim.
   edges, largest code chunk 371 KiB (walked build `assets/index-B2whkTGK.js`, rebased `assets/index-Bn3kZlD1.js`;
   both 378,918 B), keeper precache 129
   entries / 4,574 KiB, data prompts-prose 0 KiB, boot 25 chunks / 1,213 KiB (ceilings unchanged).
-  Dev preview precache 4,939 KiB against the unchanged 4,939 KiB ceiling (5,057,509 B of
-  5,057,536 B, 27 B spare). The first draft was 341 B over; `:is()` was dropped for
-  `body:has([data-g])`, copy tightened and step 1/2 labels shortened to `Keep ...`. No budget
-  raised. `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`,
+  Dev preview precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling
+  (5,067,776 B), 10,267 B spare; the tip ceiling is 4,955 KiB. The first draft was 341 B over;
+  `:is()` was dropped for `body:has([data-g])`, copy tightened and step 1/2 labels shortened to
+  `Keep ...`. This job raised no budget. `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`,
   `npm run verify:wire-index` and `git diff --check` pass; `npm run check:doc-claims` still reports
   two pre-existing `COVERAGE_DARK_LINES.md` path claims in `docs/agent/rules/COVERAGE.md`, untouched
   by this job.
@@ -93,8 +93,10 @@ Three queue attempts hit wire-file conflicts (`chats.md`/`INDEX.md`) because oth
 wire entries after this branch's base: `queue-1797567297442-47a52e1f6`, `queue-1797568160677-3176d9195`
 and `queue-1797568716539-66dc58078`, quarantined as the matching `failed-*` branches. Each time this
 branch was rebased onto the newest main with main's wire files, a fresh `chats` wire entry was added
-on top, and the tree was pushed again. The landing queue branch and merge sha are recorded in the
-wire entry once merged.
+on top, and the tree was pushed again. The onboarding branch landed as queue branch
+`queue-1797569333055-4a2ef90e7`, merged as `24f5a30fa` on 2026-12-18. The fresh-eyes read that
+checked this page landed as queue branch `queue-1797645378329-5dfb7774d`, merged as `9284aa5fc` on
+2026-12-19.
 
 ## Housekeeping
 
@@ -113,7 +115,7 @@ wire entry once merged.
 
 ## Next exact step
 
-Wait for the Merge Train to land the queue branch, then verify the landing merge contains the fix
-(`git merge-base --is-ancestor` / merge commit), record the landing sha in the wire entry and state
-page, delete the local branch and the `/tmp` scratch files, and report to Kim. Nothing is waiting
-on Kim.
+No landing step waits. The onboarding branch landed as queue branch
+`queue-1797569333055-4a2ef90e7`, merged as `24f5a30fa`; the fresh-eyes read that checked this page
+landed as queue branch `queue-1797645378329-5dfb7774d`, merged as `9284aa5fc`. Local branch and
+`/tmp` cleanup cannot be checked from this clone. Nothing is waiting on Kim.
