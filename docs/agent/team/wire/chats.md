@@ -36,6 +36,12 @@ marker, newest first.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: stress marked-count fix round
 
+### 2026-12-19 01:53 CST — chats (chat: SPECIES-AGE-BOUNDS-1)
+
+- Did: Fixed SPECIES-AGE-BOUNDS-1: one domain table of generous per-species maximum plausible ages with sourced numbers in docs/agent/state/species-age-bounds-1-2026-12-19.md; Add/Edit animal editor footer beside Save and animal record under Birth Date show a plain non-blocking warning when the birth date implies an age over the species bound or a negative age, mentioning Active status; future birth dates now warn and save still goes through; red-first tests failed on 47b1bf3a1, then focused tests/tsc/build/chunks/budget/gates passed; 390 x 844 and 1280 x 900 looks recorded.
+- Ref: The species age table, warning on both editor and record, non-blocking save, red-first tests, state page, wire entry and bundle budget pass; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1
 ### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.

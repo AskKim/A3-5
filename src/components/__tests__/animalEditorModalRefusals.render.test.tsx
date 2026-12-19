@@ -166,7 +166,7 @@ describe('AnimalEditorModal refusals', () => {
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('');
   });
 
-  it('edits the birth date parts, chooses a date and refuses a future birth date', async () => {
+  it('edits the birth date parts, chooses a date and warns on a future birth date without blocking save', async () => {
     const onSave = vi.fn(async (_draft: AnimalSaveDraft) => 'a-new');
     renderEditor({ speciesAnimals: [], onSave });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Kit' } });
@@ -193,15 +193,16 @@ describe('AnimalEditorModal refusals', () => {
     expect(document.activeElement).toBe(pickerInput);
 
     fireEvent.change(hiddenPicker, { target: { value: '2999-12-31' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    expect(screen.getByRole('alert').textContent).toContain('Birth date cannot be in the future.');
-    expect(onSave).not.toHaveBeenCalled();
-
-    fireEvent.change(hiddenPicker, { target: { value: '2024-01-15' } });
+    expect(screen.getByText(/negative age/i).textContent).toContain(
+      'Check the birth date or the species.'
+    );
     fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2024-01-15');
+    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2999-12-31');
+
+    fireEvent.change(hiddenPicker, { target: { value: '2024-01-15' } });
+    expect(screen.queryByText(/negative age/i)).toBeNull();
   });
 
   it('prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1)', () => {
