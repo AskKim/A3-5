@@ -287,7 +287,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
       name: `Edit pairing ${formatPairingLabel(dam.name, sire.name)}`,
     });
     expect(editControl.textContent).toContain('Edit');
-    expect(screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Shift 1 Post-Birth Task/ })).toBeTruthy();
     fireEvent.click(editControl);
     expect(window.sessionStorage.getItem('pedigree:edit-pairing')).toBe(born.id);
     expect(navigate).toHaveBeenCalledWith('breeding');

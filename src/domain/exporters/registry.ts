@@ -206,7 +206,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per chore, including calendar-imported cascade chores, with due date, status and linked animal or breeding.',
+    description: 'One row per task, including calendar-imported cascade tasks, with due date, status and linked animal or breeding.',
     compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster; a spreadsheet is not a backup.',
     schemaFields: ['Species', 'Title & Category', 'Priority & Due Date', 'Status', 'Linked Animal & Breeding'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
@@ -566,7 +566,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'calendar-ics',
-    name: 'Chores & Breeding Calendar',
+    name: 'Tasks & Breeding Calendar',
     formatExtension: '.ICS',
     category: 'calendar',
     targetPlatform: 'Apple Calendar / Outlook / Thunderbird / Google Import',
@@ -574,7 +574,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     supportsSpeciesFilter: true,
     status: 'ready',
     description:
-      'Standard RFC-5545 .ics calendar feed exporting all open dated chores, palpations, kindling/birth due dates, and weaning reminders.',
+      'Standard RFC-5545 .ics calendar feed exporting all open dated tasks, palpations, kindling/birth due dates, and weaning reminders.',
     compatibilityNote:
       'Works 100% offline with VALARM reminders and stable UIDs so re-importing into external calendars updates cleanly.',
     schemaFields: ['VCALENDAR 2.0', 'VEVENT DTSTART/DTEND', 'VALARM Trigger', 'App Deep Links'],
@@ -613,7 +613,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         mimeType: 'text/calendar;charset=utf-8',
         content: generated.icsContent,
         recordCount: generated.eventCount,
-        summary: `Exported ${generated.eventCount} open scheduled chore(s) to ${generated.filename}.`,
+        summary: `Exported ${generated.eventCount} open scheduled task(s) to ${generated.filename}.`,
         warnings: [],
       };
     },

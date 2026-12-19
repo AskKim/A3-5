@@ -555,7 +555,7 @@ export function HubImportsPanel({
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
-                <div className="text-[var(--workspace-muted)]">Breedings / Chores</div>
+                <div className="text-[var(--workspace-muted)]">Breedings / Tasks</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.breedingCount} /{' '}
                   {pendingRestoreInspection.inspection.taskCount}
@@ -766,7 +766,7 @@ export function HubImportsPanel({
           2C · Calendar File Import
         </div>
         <h3 className="font-display text-lg font-semibold">
-          Match chores from your breeding calendar
+          Match tasks from your breeding calendar
         </h3>
         <p className="text-xs text-[var(--workspace-muted)] leading-relaxed">
           Read an <span className="font-mono">.ICS</span> file, see which entries became pairings the

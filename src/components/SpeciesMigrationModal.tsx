@@ -387,7 +387,7 @@ export function SpeciesMigrationModal({
                       ? `, ${previewResult.careLogsMigrated} logs`
                       : ''}
                     {previewResult.tasksMigrated > 0
-                      ? `, ${previewResult.tasksMigrated} chores`
+                      ? `, ${previewResult.tasksMigrated} tasks`
                       : ''}
                     {previewResult.breedingsMigrated > 0
                       ? `, ${previewResult.breedingsMigrated} breedings`
@@ -468,7 +468,7 @@ export function SpeciesMigrationModal({
                     <li>
                       <strong className="text-[var(--workspace-ink)]">Linked records moving:</strong>{' '}
                       {previewResult.photosMigrated} photos, {previewResult.careLogsMigrated} care/weight logs,{' '}
-                      {previewResult.tasksMigrated} chores, {previewResult.breedingsMigrated} breeding
+                      {previewResult.tasksMigrated} tasks, {previewResult.breedingsMigrated} breeding
                       records,{' '}
                       {isAppRouteEnabled('cages')
                         ? `${previewResult.cagesMigratedOrAdded} cage/pen locations, `

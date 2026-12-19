@@ -128,7 +128,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                 {preview.animals.filter((animal) => animal.weightGrams > 0).length}
               </div>
               <div className="text-[11px] text-[var(--workspace-muted)]">
-                {preview.careLogs.length} care logs · {preview.tasks.length} scheduled chores
+                {preview.careLogs.length} care logs · {preview.tasks.length} scheduled tasks
               </div>
             </div>
 

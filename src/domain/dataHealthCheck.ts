@@ -207,7 +207,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: missingSpecies.length,
       title: `Records found for unconfigured species: ${missingSpecies.join(', ')}`,
-      detail: 'Creating missing species hubs makes those hidden animals, breedings, and chores visible again.',
+      detail: 'Creating missing species hubs makes those hidden animals, breedings, and tasks visible again.',
     });
   }
 
