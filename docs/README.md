@@ -281,7 +281,6 @@ one deletes a rule's explanation.
 - [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the two importers backed off, the two things that must work with her own files moved to the next tag, the device bar with its untested patches, the testing to the end, and what is already proved and what is not.
 
 
-- [`decision-rows-close-open-2026-12-16.md`](./agent/state/decision-rows-close-open-2026-12-16.md) — The state page of the 2026-12-16 pointer cleanup: `TAG_READINESS_2026-12-14.md` and `docs/agent/team/DECISIONS.md` now point at the live wool-module and herd-compact-selects rows; the four dated records (`SITE_FIELD_GUIDE.md`, `AskKim/buffy` `audits/REGRESSION_WALK_2026-12-14.md`, `tag-readiness-truth-2026-12-15.md`, `row-fix-c-2026-12-14.md`) are left untouched with reasons and sources recorded.
 - [`home-content-order-1-2026-12-18.md`](./agent/state/home-content-order-1-2026-12-18.md) — `HOME-CONTENT-ORDER-1`: Home content order on desktop browser; cause (a) DOM/CSS order ruled out by measurements at `scrollY = 0`, cause (b) browser history scroll restoration in `useRouteChrome` reproduced and fixed with `history.scrollRestoration = 'manual'` while keeping first-paint focus and native hash-target behaviour; red-first check then 3 focused files / 147 tests, `tsc`, gates, build, chunks and both bundle budgets, `1280 × 900` / `1440 × 800` browser probes and after-Back screenshot; real Windows build remains unproved.
 
 #### `rules/` — the detail behind a one-line rule
