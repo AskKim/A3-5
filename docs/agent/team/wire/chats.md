@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
 - Do not repeat: Nothing waits.
 - Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
+### 2026-12-19 02:21 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/new-guidance-pages-wired-2026-12-18.md on fresh origin/main d4e362948: 35 lines (29 non-blank) checked; 4 breaks — START_FAST.md and START_AS_A_NEW_ASSISTANT.md paths gone from A3-5 after Batch 4 a1dc8c987 moved them to AskKim/buffy, both READMEs lost the fourteen-page START_AS description, Changed omits docs/agent/team/LANDED.md and wire INDEX.md/chats.md from 970a5b23a, and wire entry has no check result; findings page docs/agent/findings/NEW_GUIDANCE_PAGES_WIRED_FRESH_EYES_2026-12-18.md; pointer content in buffy, AGENT_READING_MAP, README state rows, sources, untouched list match; target state page not edited.
+- Ref: Nothing; read-only findings page only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
 
