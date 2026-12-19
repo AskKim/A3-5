@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land the TAG_READINESS move as its own small landing through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:gates and git diff --check are green.
 - Do not repeat: Nothing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 14:20 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 50 state pages from A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 13) with scripts/move-no-reader-docs.ts. Skipped 63: 44 pages whose buffy target already exists, 9 changed in the last hour (commit 2531829b5, looks live), 2 LIVE_DOCS pages anchored in src/domain/humanAttentionRegister.ts, 1 humanAttentionRegister anchor, 1 handoff page (job-13-qr-handoff-2026-12-16), 2 rule-read pages, 3 LIVE_DOCS check-read pages, 1 LIVE_DOCS rule-read page. Updated 9 docs/decisions/decisions.json where fields for DATA_DICTIONARY_2026-12-16.md.
+- Ref: Land freebuff/5aef3b0d2bf27b75b94672dd through the merge train; buffy holds the 50 pages and Batch 13 rows in agent/MOVED_FROM_A3_5.md; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:live-docs, verify:human-register, verify:decisions and git diff --check are green.
+- Do not repeat: No follow-up for the three unique pages from the stopped local Batch 11; DATA_DICTIONARY_2026-12-16.md moved here and its 9 decisions.json where fields now point at AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 13:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
