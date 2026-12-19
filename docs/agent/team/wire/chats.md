@@ -53,6 +53,12 @@ marker, newest first.
 - Ref: docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md, docs/README.md, docs/agent/README.md, docs/agent/team/wire/chats.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, git diff --check
 - Do not repeat: Q2 Kim prose page and Q3 scratch-todo answers wait on Bea and Casey; Q4 work-order staging folder and Q5 chat-box pruning rule wait on a later fix; FIX-1..FIX-3 are entry-page links left for a later fix; Q1 state page needs the Bea/Casey move confirmations; ask lines remain open.
 - Chat: shape-17 repeat-questions fresh-eyes 2026-12-19
+### 2026-12-19 05:05 CST — chats (chat: red-main-share-and-growth fix round)
+
+- Did: Fix round for docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main e3ab73a14, commit 294aeedf3: all 4 breaks fixed in the state page and its docs/README.md state row — gating-test setup commit 56b6e153e replaced by 3a68d7bd5 in both Test 2 statements and the README row; no-count-moved replaced with generated KNOWLEDGE_BASE.md test-line counts (205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d, and 205,578 to 205,591 in landing merge 16b14adab), and README row fixed; LANDED cites now point to AskKim/buffy agent/team/LANDED.md after Batch 4 a1dc8c987; lands-through-npm-run-land replaced with landing merge 16b14adab via queue queue-1797349852197-5990e3e (branch head 5990e3e40, merging bafa7ada0). Findings fix-status added with hash 294aeedf3, break count stays 4; Last-Edited Timestamp updated to 2026-12-19. Old wire entries left as written history. Docs only.
+- Ref: docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md status block; docs/agent/state/red-main-share-and-growth-2026-12-15.md; docs/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed; focused 5 files / 284 tests pass.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fix round
 
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
