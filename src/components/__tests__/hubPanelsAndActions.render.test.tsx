@@ -303,7 +303,7 @@ describe('useHubImportActions handler group', () => {
       await result.current.handleDeltaFilesUpload(fileList([oversizedDelta()]));
     });
 
-    expect(setSyncError).toHaveBeenCalledWith(expect.stringMatching(/exceeds the rational/));
+    expect(setSyncError).toHaveBeenCalledWith(expect.stringMatching(/which is over the/));
     expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
   });
 
@@ -496,6 +496,9 @@ describe('useHubImportActions handler group', () => {
       await result.current.handleRunExporter({ ...descriptor!, id: 'missing-exporter', name: 'Missing Export' });
     });
 
-    expect(setExporterError).toHaveBeenCalledWith(expect.stringMatching(/missing-exporter|unknown/i));
+    expect(setExporterError).toHaveBeenCalledWith(
+      'Could not export Missing Export. Try again, or use a JSON backup instead.'
+    );
+    expect(setExporterError).not.toHaveBeenCalledWith(expect.stringMatching(/missing-exporter|unknown/i));
   });
 });

@@ -196,7 +196,7 @@ export function useHubBackupActions({
           await includeColdStoreForExport(hydratedSnapshot);
         if (snapshot.animals.length > 0 && coldSnapshot.animals.length === 0) {
           setBackupError(
-            `Blocked empty backup export: serialized snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory. Please wait for pending saves or reload the page.`
+            'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
           );
           return;
         }
@@ -232,7 +232,7 @@ export function useHubBackupActions({
         }
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
-        setBackupError(err instanceof Error ? err.message : 'Could not prepare full JSON backup.');
+        setBackupError('Could not prepare the full JSON backup. Nothing was changed; try again.');
       } finally {
         setZipExportBusy(null);
       }
@@ -258,7 +258,7 @@ export function useHubBackupActions({
         const lightRecords = stripPhotoDataUrlsFromSnapshot(recordSnapshot);
         if (snapshot.animals.length > 0 && lightRecords.animals.length === 0) {
           setBackupError(
-            `Blocked empty backup export: records-only snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
+            'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
           );
           return;
         }
@@ -294,9 +294,7 @@ export function useHubBackupActions({
         }
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
-        setBackupError(
-          err instanceof Error ? err.message : 'Could not prepare records-only JSON backup.'
-        );
+        setBackupError('Could not prepare the records-only JSON backup. Nothing was changed; try again.');
       } finally {
         setZipExportBusy(null);
       }
@@ -327,7 +325,7 @@ export function useHubBackupActions({
           await includeColdStoreForExport(hydratedSnapshot);
         if (snapshot.animals.length > 0 && coldSnapshot.animals.length === 0) {
           setBackupError(
-            `Blocked empty archive export: snapshot contained 0 animals while ${snapshot.animals.length} animal(s) are loaded in memory.`
+            'The archive was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
           );
           return;
         }
@@ -384,12 +382,10 @@ export function useHubBackupActions({
         }
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
-        const baseMsg =
-          err instanceof Error ? err.message : 'Could not build Complete Archive (.ZIP).';
         setBackupError(
           heavyZipGate.requiresConfirmation
-            ? `${baseMsg} Because this device or browser is older or low-memory, please use Timestamped Backup (.JSON) instead.`
-            : baseMsg
+            ? 'Could not build the complete archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
+            : 'Could not build the complete archive (.ZIP). Try again, or use Timestamped Backup (.JSON).'
         );
       } finally {
         setZipExportBusy(null);
@@ -447,12 +443,10 @@ export function useHubBackupActions({
         }
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
-        const baseMsg =
-          err instanceof Error ? err.message : 'Could not build Photos-Only (.ZIP) archive.';
         setBackupError(
           heavyZipGate.requiresConfirmation
-            ? `${baseMsg} Because this device or browser is older or low-memory, please use Timestamped Backup (.JSON) instead.`
-            : baseMsg
+            ? 'Could not build the photos-only archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
+            : 'Could not build the photos-only archive (.ZIP). Try again, or use Timestamped Backup (.JSON).'
         );
       } finally {
         setZipExportBusy(null);
@@ -466,7 +460,7 @@ export function useHubBackupActions({
       try {
         const bytes = await onExportSqliteBytes();
         if (!bytes) {
-          setBackupError('Raw SQLite binary export is unavailable in fallback mode.');
+          setBackupError('Could not export the database file here. Use Timestamped Backup (.JSON) instead.');
           return;
         }
         const stampSlug = formatTimestampedBackupSlug();
@@ -476,7 +470,7 @@ export function useHubBackupActions({
         setBackupFeedback(`Saved raw SQLite database to your browser's Downloads folder (${filename}).`);
       } catch (err: unknown) {
         // Surfaced to user via setBackupError.
-        setBackupError(err instanceof Error ? err.message : 'Could not export SQLite database.');
+        setBackupError('Could not export the database file. Try again, or use Timestamped Backup (.JSON).');
       }
     });
   };
@@ -680,9 +674,9 @@ export function useHubBackupActions({
           );
         }
         setPendingRestoreInspection(null);
-      } catch {
+      } catch (err) {
         // Surfaced to user via setImportError. The sentence is ours, so no parser text reaches a keeper.
-        setImportError(describeFailedRestore(pending.inspection.fileName));
+        setImportError(describeFailedRestore(pending.inspection.fileName, err));
       }
     });
   };

@@ -91,7 +91,7 @@ const READER_OWNED_REFUSALS: readonly RegExp[] = [
   /^CSV ends inside a quoted field opened on row \d+/,
   /^Spreadsheet table ends inside a quoted field opened on row \d+/,
   /^File ".+" is empty \(\d+ bytes\) and cannot be imported\.$/,
-  /^Text table exceeds the rational \d+ MB limit and was rejected\.$/,
+  /^Text table is over the \d+ MB limit and cannot be imported\.$/,
   /^Spreadsheet table exceeds the [\d,]+-row safety limit\.$/,
 ];
 
@@ -112,6 +112,12 @@ export function describeExternalImportFailure(
 ): string {
   const raw = err instanceof Error ? err.message : '';
   if (stage === 'parse' && READER_OWNED_REFUSALS.some((pattern) => pattern.test(raw))) {
+    if (/is empty \(\d+ bytes\)/.test(raw)) {
+      return `${raw} Pick a file that has data in it, then try again.`;
+    }
+    if (/^Text table is over /.test(raw)) {
+      return `${raw} Split it into smaller files, then try again.`;
+    }
     return `${raw} Open the file in a spreadsheet app and fix that row, then try again.`;
   }
   const named = fileName ? `"${fileName}"` : 'That file';

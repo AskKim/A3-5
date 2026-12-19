@@ -817,7 +817,9 @@ describe('empty-hydration export blocks', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/Blocked empty backup export/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     const recordsButton = screen.getByRole('button', {
@@ -826,7 +828,9 @@ describe('empty-hydration export blocks', () => {
     await waitFor(() => expect(recordsButton.disabled).toBe(false));
     fireEvent.click(recordsButton);
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/records-only snapshot contained 0 animals/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     const zipButton = screen.getByRole('button', {
@@ -841,7 +845,9 @@ describe('empty-hydration export blocks', () => {
     if (caution) fireEvent.click(caution);
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/Blocked empty archive export/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The archive was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     expect(downloads.text).toHaveLength(0);
@@ -857,8 +863,11 @@ describe('download failures', () => {
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/blocked the download/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not prepare the full JSON backup. Nothing was changed; try again.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/blocked the download/i);
   });
 });
 

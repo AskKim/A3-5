@@ -23,7 +23,7 @@ import { assertSchemaNotFromFuture } from '../../domain/models/helpers';
 import { parseWorkspaceBackupHeader } from '../../domain/workspaceBackupParsing';
 import { safeUnzipArchive } from '../../engine/primitives/sanitization';
 import { WipedStorageRecoveryModal } from '../WipedStorageRecoveryModal';
-import { describeUnreadableBackup } from '../hub/useHubBackupActions';
+import { describeFailedRestore, describeUnreadableBackup } from '../hub/useHubBackupActions';
 
 afterEach(() => {
   cleanup();
@@ -201,5 +201,19 @@ describe('every refused backup file names its own reason', () => {
 
     expect(text).toContain('could not be read as a backup');
     expect(text).toContain('Nothing in your records was changed');
+  });
+
+  it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', () => {
+    const text = describeFailedRestore(
+      'photos-only.zip',
+      new Error(
+        'This ZIP contains only animal photos (photos/manifest.json without herd tables). Use "Merge (.JSON / .ZIP)" to restore photos without wiping your records.'
+      )
+    );
+
+    expect(text).toBe(
+      '"photos-only.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.'
+    );
+    expect(text).not.toContain('Try that file again');
   });
 });

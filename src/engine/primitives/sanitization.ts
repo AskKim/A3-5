@@ -78,7 +78,7 @@ export function validateUploadFileSize(
   if (!Number.isFinite(byteSize) || byteSize < 0) {
     return {
       ok: false,
-      error: `Could not read "${safeName}": invalid file size reported.`,
+      error: `Could not read "${safeName}": file size is not valid. Pick the file again.`,
     };
   }
   if (byteSize === 0) {
@@ -90,7 +90,7 @@ export function validateUploadFileSize(
   if (byteSize > maxBytes) {
     return {
       ok: false,
-      error: `File "${safeName}" is ${formatReadableByteLimit(byteSize)}, which exceeds the rational ${formatReadableByteLimit(maxBytes)} limit for ${kindLabel}. Check that you selected the intended file.`,
+      error: `File "${safeName}" is ${formatReadableByteLimit(byteSize)}, which is over the ${formatReadableByteLimit(maxBytes)} limit for ${kindLabel}. Check that you selected the intended file.`,
     };
   }
   return { ok: true };

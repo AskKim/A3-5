@@ -99,7 +99,7 @@ export function UnifiedBackupVaultPanel({
       setNoteInput('');
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(err instanceof Error ? err.message : 'Could not save backup snapshot.');
+      setVaultError('Could not save this backup snapshot. Try again.');
     } finally {
       setSavingVault(false);
     }
@@ -113,7 +113,7 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(err instanceof Error ? err.message : 'Could not restore backup snapshot.');
+      setVaultError('Could not restore this backup snapshot. Try again, or pick another backup.');
     } finally {
       setBusyKey(null);
     }
@@ -127,7 +127,7 @@ export function UnifiedBackupVaultPanel({
       setConfirmRestoreKey(null);
     } catch (err: unknown) {
       // Surfaced to user via setVaultError.
-      setVaultError(err instanceof Error ? err.message : 'Could not restore IndexedDB snapshot.');
+      setVaultError('Could not restore this local backup. Try again, or pick another backup.');
     } finally {
       setBusyKey(null);
     }

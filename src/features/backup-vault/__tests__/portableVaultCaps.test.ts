@@ -80,7 +80,7 @@ describe('portable vault archive bounds', () => {
     const oversized = new Uint8Array(MAX_JSON_BACKUP_BYTES + 1);
 
     expect(() => parseAndVerifyPortableVault(oversized)).toThrow(
-      /exceeds the rational .* limit for a portable vault JSON payload/i
+      /is over the .* limit for a portable vault JSON payload/i
     );
   });
 

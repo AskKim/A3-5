@@ -394,8 +394,8 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /Raw SQLite binary export is unavailable/i
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
     );
     expect(downloaded.binary).toHaveLength(0);
   });
@@ -1012,7 +1012,9 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Blocked empty backup export/);
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+    );
     expect(downloaded.text).toHaveLength(0);
     expect(downloaded.textChunks).toHaveLength(0);
   });
