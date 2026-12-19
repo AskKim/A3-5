@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 12:03 CST — bo
+
+- Did: Recorded the two later AskKim/buffy starter-page passes: (1) the team section and who is warm on what, the plain no, pushback and the second round, and the claim holds (buffy commit e199cfc); (2) the prompt-file rule and the sharpened claim wording (buffy commit c887460)
+- Ref: AskKim/buffy commits e199cfc and c887460 updated agent/START_AS_A_NEW_ASSISTANT.md and agent/START_FAST.md; the buffy-side commits could not run the pre-commit hook, so this bo entry records both later passes on A3-5
+- Do not repeat: Nothing waits on anyone.
+
 ### 2026-12-19 11:26 CST — bo
 
 - Did: Added the 2026-12-19 decision that only files an AI platform loading the code needs, plus what the build, a check or a poll reads, stay in A3-5, and updated AskKim/buffy starter pages START_AS_A_NEW_ASSISTANT.md and START_FAST.md to that rule plus the TIMINGS.md line on tokens or hours (buffy commit 9194930)
