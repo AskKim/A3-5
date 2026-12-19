@@ -557,11 +557,10 @@ export function ImportExportHubScreen({
       isOwnRoster = isHerdRosterCsvText(await readBlobAsText(file));
     } catch {
       // A file that cannot be read as text is not the app's own roster CSV.
-      isOwnRoster = false;
     }
     if (!isOwnRoster) {
       setImportError(
-        `"${file.name}" is not the app's own Herd Records Spreadsheet, so it was not opened for import. Other programs' spreadsheets go in section 2B below under Select CSV / JSON / .ZIP File(s); the app's own Herd Records Spreadsheet (.CSV) is exported from 01 · System Backup. Nothing in your records were changed.`
+        `"${file.name}" is not the app's own Herd Records Spreadsheet; other programs' spreadsheets go in section 2B below. Nothing in your records were changed.`
       );
       return;
     }

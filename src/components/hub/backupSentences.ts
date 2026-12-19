@@ -77,21 +77,6 @@ function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string
   return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup. Nothing in your records was changed.`;
 }
 
-/**
- * A CSV spreadsheet or an Evans .XPEDX pedigree file is not an app backup. Say what the file is
- * and where it belongs instead of sending the keeper back to the same file.
- */
-function describeForeignProductRefusal(fileName: string): string | null {
-  const lower = fileName.toLowerCase();
-  if (lower.endsWith('.csv')) {
-    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below (Select CSV / JSON / .ZIP File(s)), or pick the app's own JSON, ZIP or SQLITE backup. Nothing in your records were changed.`;
-  }
-  if (lower.endsWith('.xpedx')) {
-    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet. Nothing in your records were changed.`;
-  }
-  return null;
-}
-
 /** A vault envelope is a backup, but the vault restores it, not this file picker. */
 function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
@@ -126,8 +111,14 @@ export function describeUnreadableBackup(
   if (damagedArchive) return damagedArchive;
   const vaultEnvelope = describeVaultEnvelopeRefusal(fileName, cause);
   if (vaultEnvelope) return vaultEnvelope;
-  const foreignProduct = describeForeignProductRefusal(fileName);
-  if (foreignProduct) return foreignProduct;
+  // A CSV spreadsheet or an Evans .XPEDX pedigree file is not an app backup: say what it is and
+  // where it belongs instead of sending the keeper back to the same file.
+  if (/\.csv$/i.test(fileName)) {
+    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup. Nothing in your records were changed.`;
+  }
+  if (/\.xpedx$/i.test(fileName)) {
+    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet. Nothing in your records were changed.`;
+  }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);
