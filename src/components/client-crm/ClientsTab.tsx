@@ -22,6 +22,7 @@ export function ClientsTab({ bindings }: { bindings: Pick<
     | 'activeTab'
     | 'animalReservations'
     | 'filteredClients'
+    | 'clientKindFilterActive'
     | 'handleDeleteWithConfirm'
     | 'onDeleteClient'
     | 'openEditClientModal'
@@ -31,14 +32,18 @@ export function ClientsTab({ bindings }: { bindings: Pick<
     | 'pendingDeleteKey'
     | 'waitlistEntries'
   > }) {
-  const { activeTab, animalReservations, filteredClients, handleDeleteWithConfirm, onDeleteClient, openEditClientModal, openNewClientModal, openNewReservationModal, openNewWaitlistModal, pendingDeleteKey, waitlistEntries } = bindings;
+  const { activeTab, animalReservations, filteredClients, clientKindFilterActive, handleDeleteWithConfirm, onDeleteClient, openEditClientModal, openNewClientModal, openNewReservationModal, openNewWaitlistModal, pendingDeleteKey, waitlistEntries } = bindings;
   return (
     <>
           {activeTab === 'clients' && (
             <div className="space-y-3">
               {filteredClients.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
-                  <p className="text-sm font-medium">No buyer contacts match the current filter.</p>
+                  <p className="text-sm font-medium">
+                    {clientKindFilterActive
+                      ? 'No buyer contacts match the current filter.'
+                      : 'No buyer contacts yet.'}
+                  </p>
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Save repeat show homes, 4-H/FFA families, homestead buyers, and preferred contact details here.
                   </p>

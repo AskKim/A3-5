@@ -167,4 +167,23 @@ describe('FounderAndHeritabilityPanel', () => {
     expect(screen.getAllByRole('button', { pressed: true }).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Founder-Loss Ledger/).length).toBeGreaterThan(0);
   });
+
+  it('says how to record parent-offspring trait pairs when none exist', () => {
+    render(
+      <FounderAndHeritabilityPanel
+        mode="pedigree"
+        speciesProfile={activeData.speciesProfile}
+        animals={[]}
+        herdById={new Map()}
+        breedings={[]}
+        careLogs={[]}
+      />
+    );
+
+    expect(
+      screen.getAllByText(
+        'No parent-offspring trait pairs recorded yet. Log weights or litter outcomes for parents and offspring in Herd and Breeding Record to see heritability.'
+      ).length
+    ).toBeGreaterThan(0);
+  });
 });

@@ -28,6 +28,7 @@ export function WaitlistTab({ bindings }: { bindings: Pick<
     | 'currencyCode'
     | 'expandedMatchWaitlistId'
     | 'filteredWaitlist'
+    | 'waitlistFilterActive'
     | 'handleDeleteWithConfirm'
     | 'onDeleteWaitlistEntry'
     | 'openEditWaitlistModal'
@@ -36,14 +37,18 @@ export function WaitlistTab({ bindings }: { bindings: Pick<
     | 'pendingDeleteKey'
     | 'setExpandedMatchWaitlistId'
   > }) {
-  const { activeTab, animalReservations, animals, breedings, clientById, currencyCode, expandedMatchWaitlistId, filteredWaitlist, handleDeleteWithConfirm, onDeleteWaitlistEntry, openEditWaitlistModal, openNewReservationModal, openNewWaitlistModal, pendingDeleteKey, setExpandedMatchWaitlistId } = bindings;
+  const { activeTab, animalReservations, animals, breedings, clientById, currencyCode, expandedMatchWaitlistId, filteredWaitlist, waitlistFilterActive, handleDeleteWithConfirm, onDeleteWaitlistEntry, openEditWaitlistModal, openNewReservationModal, openNewWaitlistModal, pendingDeleteKey, setExpandedMatchWaitlistId } = bindings;
   return (
     <>
           {activeTab === 'waitlist' && (
             <div className="space-y-3">
               {filteredWaitlist.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
-                  <p className="text-sm font-medium">No waitlist inquiries match the current filter.</p>
+                  <p className="text-sm font-medium">
+                    {waitlistFilterActive
+                      ? 'No waitlist inquiries match the current filter.'
+                      : 'No waitlist inquiries yet.'}
+                  </p>
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Track ranked buyer requests by breed, variety, sex, and target pairing — then match available stock in one click.
                   </p>
