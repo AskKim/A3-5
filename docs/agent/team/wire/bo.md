@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:26 CST — bo
+
+- Did: W2 of workorder-spaghetti-shape-residuals: removed only the export keyword from 27 exported symbols that nothing outside their own file reads, across ModuleBadgeInspector.tsx (7), arbaBreeds.ts (5), pedigreeAppWiring.ts (3), vetDocsFolder.ts (6) and themeColor.ts (6); kept 86 exports because a reader needs them — 43 are read only by tests and 43 are read by other files — and deleting or un-exporting those would break a test or a reader. No symbol was deleted, renamed or changed in behaviour.
+- Ref: commit 3ef813998; no boot-locked file, prompts file, scorecard, deploy file, workflow file or AskKim/staging file was touched.
+- Do not repeat: W2 plan row edit goes to the owner for AskKim/staging (read-only to chats); the stale App.tsx boot-lock pin (relock:boot) is outside this row and still needs its owner.
+
 ### 2026-12-19 15:26 CST — bo
 
 - Did: Moved 50 state pages from AskKim/A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 16) with scripts/move-no-reader-docs.ts. Skipped 72 protected: 50 already in AskKim/buffy map, 4 anchored in src/domain/humanAttentionRegister.ts, 8 rule-read, 4 check-read, 1 LIVE_DOCS, 1 handoff page, 3 changed in the last hour (looks live); 0 unknown skips.
