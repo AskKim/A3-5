@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:02 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Request WINDOWS-INSTALLER-ICON-1: set NSIS bundle.windows.nsis.installerIcon and uninstallerIcon to icons/icon.ico in desktop-wrapper/src-tauri/tauri.conf.json; app icon.ico is multi-size 48/32/16 and byte-identical to public/favicon.ico; Tauri v2 WiX has no icon key, MSI and installed app already use bundle.icon's icons/icon.ico; admin-test config inherits base; added red-first test src/domain/__tests__/windowsInstallerIcon.test.ts (2 failed / 1 passed on old main, 3 files / 42 tests pass after), tsc, build, verify:chunks, bundle budget, gates and docs audits pass; installer wizard not seen on real Windows.
+- Ref: Nothing; request work only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
