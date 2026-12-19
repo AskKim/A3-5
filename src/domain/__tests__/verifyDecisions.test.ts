@@ -89,6 +89,16 @@ describe('decision ledger gate', () => {
     expect(problems.some((line) => line.includes('must begin with its decidedOn date'))).toBe(true);
   });
 
+  it('accepts a repo-qualified where that names another repository', () => {
+    const root = fixtureRoot({ 'AGENTS.md': 'canonical rules' });
+    const problems = validateDecisions(
+      ledger([{ ...RULE_ROW, id: '2026-12-04-other-repo', where: 'AskKim/buffy agent/WORKING_TOGETHER.md' }]),
+      root,
+      SCRIPTS
+    );
+    expect(problems).toEqual([]);
+  });
+
   it('rejects a rule row with no where, a missing path, an unknown gate and invariants off a gated row', () => {
     const root = fixtureRoot({ 'AGENTS.md': 'canonical rules' });
     const problems = validateDecisions(

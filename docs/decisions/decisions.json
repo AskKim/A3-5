@@ -1398,7 +1398,7 @@
       "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/team/STATE_OF_PLAY.md"
+      "where": "AskKim/buffy agent/team/STATE_OF_PLAY.md"
     },
     {
       "id": "2026-12-14-five-hidden-modules-are-not-a-bundle",
@@ -1602,11 +1602,11 @@
     {
       "id": "2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads",
       "decidedOn": "2026-12-16",
-      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`.",
+      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`.",
       "why": "Kim's decision of 2026-12-16: dev keeps only what the app, a check or a poll reads, so team material lives in the docs repo instead of being synced onto dev for no reader.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/rules/WORKING_TOGETHER.md"
+      "where": "AskKim/buffy agent/WORKING_TOGETHER.md"
     },
     {
       "id": "2026-12-16-team-prose-in-buffy-wire-and-ask-move-later",

@@ -131,7 +131,10 @@ export function validateDecisions(
     }
     const where = row.where;
     if (typeof where === 'string' && where.trim().length > 0) {
-      if (readText(repoRoot, where) === null) problems.push(`${label}: where does not exist: ${where}`);
+      // A repo-qualified path (`AskKim/buffy ...`) names a file in another repository,
+      // so it cannot be checked against this checkout's tree.
+      const otherRepo = /^AskKim\/[A-Za-z0-9._-]+\s+\S/.test(where);
+      if (!otherRepo && readText(repoRoot, where) === null) problems.push(`${label}: where does not exist: ${where}`);
     } else if (row.level === 'rule' || row.level === 'gated') {
       problems.push(`${label}: ${row.level} rows require where`);
     }
