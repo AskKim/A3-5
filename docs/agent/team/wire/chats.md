@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network S/T fresh-eyes
 
+### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
+
+- Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; the earlier fold landed on main as 2237c9823 and 368e393eb from another chat; landing through the Merge Train.
+- Do not repeat: Wait: a later awake two-platform session for B2, C4, C6, C8, C10 and C9 if Kim revisits it; Kim's confirmation on whether Chore stays at A3; the wording fix chat applies the rulings after the red tests land.
+- Chat: shape 23 rulings correction
+
+### 2026-12-18 21:56 CST — chats (chat: buffy team pages move batch 4 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md on fresh origin/main 8896a585f (tip moved to 8a644844e): 3 breaks — scope says docs only though a1dc8c987 changes scripts/verify-decisions.ts and one decision-check test case; live buffy pages agent/START_FAST.md:73-74 and agent/START_AS_A_NEW_ASSISTANT.md:107,120 still name AskKim/A3-5 paths for moved pages; AGENTS.md:181 still links deleted docs/agent/rules/HOUSEKEEPING.md (both state README rows and bo.md:23 repeat all live pointers rewired); 14 paths and count, buffy commit 4aa2e49, Batch 4 rows, README pointers, decision rows, verify-decisions script/test, gate scan and stay-in-A3-5 files match; target page, workflows and code not edited.
+- Ref: Findings docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page not edited.
+- Do not repeat: Nothing; the 3 breaks stay in the read-only state page.
+- Chat: buffy team pages move batch 4 fresh-eyes
 ### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
 
 - Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
@@ -61,6 +74,19 @@ marker, newest first.
 - Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
 - Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-18 22:04 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 11 one-record end-to-end look on fresh origin/main 8a644844e and keeper build assets/index-BOtNzbAy.js at 390 x 844: followed sample rabbit Copper Creek Firestorm (NZR-201) from Herd through animal record, Edit Animal, weight form, Bench, Breeding, Tasks, Memo, Pedigree and print previews; 5 seams — 3 kits on the animal/Pedigree vs 2 in the breeding ledger (Ember Cross NZR-405 has no Firestorm x Tansy pairing), show 3 legs/GC vs 1 recorded show leg and 100% toward a GC already held, Breeding Certificate owner The Free Pedigree Project vs stored ownerName My Workspace, Pedigree card shows only Red (breed omitted), and Breeding Cert Record ID says Sample record vs seed-rabbit-breeding-active; the nine requested fields otherwise agree; no app code changed.
+- Ref: Ref: State page docs/agent/state/one-record-end-to-end-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; no plan row, gate, ceiling, budget, workflow, live repo or app code touched.
+- Do not repeat: Do not repeat: No blocker; sample-data seams in breeding ledger/Ember Cross parentage and shows legs/GC plus the certificate owner fallback need Kim's decision if any fix is wanted.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:08 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 22 fresh-eyes walk on fresh origin/main 375059b8f at 390 x 844 on the keeper build with a seeded 3,000-animal Rabbit workspace: target Bulk Rabbit 1500 found by name, ear tattoo/ID, registration, sex/age filters, all 7 sort orders, Bench Quick Jump and task link, with tap counts and exact Herd/Bench no-result words; breed filter New Zealand option blocked by fixed bottom nav, memo pad has no animal link, default Adults filter hides active Juniors/Kits; no app code changed.
+- Ref: State page docs/agent/state/one-record-among-thousands-2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; docs only, no src, gate, ceiling, budget, release.yml, live deploy, prompt or AskKim/Pedigree changed.
+- Do not repeat: Breed filter New Zealand (1500) option is under the bottom nav at 390 x 844; memo pad is text only with no animal link; Herd defaults to Adults (2460) while Active (3000) includes Juniors and Kits; leave these open for a follow-up, no code changed by this look job.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.

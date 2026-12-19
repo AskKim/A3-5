@@ -10,8 +10,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Idle shape 23 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: one thing, two names. This page
 lists keeper-facing pairs where the same idea has two different names, with the screen of each.
 
-**Tier A, look-and-record. No app copy or code changed.** Every wording choice stays open for Kim.
-The earlier 2026-12-16 walk is in
+**Tier A, look-and-record. No app copy or code changed.** Kim's rulings are folded into the table in
+PART 2; the wording fix chat applies them after the red tests land. The earlier 2026-12-16 walk is in
 [`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md).
 This page records what the current build shows now.
 
@@ -31,7 +31,7 @@ not opened in the browser.
 and Bench (the old `Weight (decimal lbs)` vs `Weight Check (lbs)` conflict is gone), the Herd filter
 now lists `Active (11)`, `Archived (282)`, `All`, `Bucks`, `Does`, `Adults`, `Juniors`, `Kits`, and
 the Settings erase box moved to the page bottom with the same two wordings. The main conflicts below
-remain.
+remain in the build; Kim's rulings on them are in PART 2.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -85,7 +85,7 @@ and ledger areas (`src/components/breeding/PairingLoggerSection.tsx:452`,
 | --- | --- | --- |
 | A1 | Ruled | Simple `Add Rabbit` (Kim: "does not really matter"). |
 | A2 | Ruled | Simple `Save Rabbit` ("Does not really matter"). |
-| A3 | Ruled | Simple form, so `Add Task` under C3; Kim said "add chore" loosely and C3 already set Task as the word. "Confirm if Chore should stay here." |
+| A3 | Ruled — read as `Add Task` under C3; not confirmed by Kim | Simple form, so `Add Task` under C3; Kim said "add chore" loosely and C3 already set Task as the word. Bea's message asks "Confirm if Chore should stay here" and does not confirm the read, so A3 stays noted as read as `Add Task` under C3. |
 | A4 | Ruled | The outlier. Short wording must still make clear it clears both outdated and overdue tasks, for example `Clear outdated and overdue tasks`. A doe can run late after her due date and a keeper may keep that record a little longer to be sure. That is the keeper's call, so "the label must warn that a bulk clear removes all of them together." |
 | A5 | Ruled | None of the existing options. Use `Breeding Record`. |
 | A6 | Ruled | "The nuclear button", so its text must be ample and clear. Keep the typed confirmation phrase as `erase everything`. The surrounding heading and button text may be reworded for clarity, but the typed phrase stays `erase everything`. |
@@ -105,7 +105,7 @@ and ledger areas (`src/components/breeding/PairingLoggerSection.tsx:452`,
 | C6 | Set aside tonight (ignored) — still open, no ruling | No ruling yet. |
 | C7 | Ruled | `Memo Pad` is the word, unless the term is trademarked. Bea checked: Memo Pad is a common generic name for a notes app (Palm's Memo Pad, many app store note apps). No blocker seen. |
 | C8 | Set aside tonight (ignored) — still open, no ruling | No ruling yet. |
-| C9 | Ruled — follows C1 | Ignored; it is another version of the archived/flags question, so it follows C1: Active is fed and cared for, Retired and pending culls stay Active, Archived is the records box. |
+| C9 | SET ASIDE — follows C1; no separate ruling | Ignored; it is another version of the archived/flags question, so it follows C1: Active is fed and cared for, Retired and pending culls stay Active, Archived is the records box. No separate ruling; set aside only if Kim revisits it in a later awake two-platform session. |
 | C10 | Set aside tonight (skipped) — still open, no ruling | No ruling yet. |
 
 Kim's note on the set-aside pairs: "she does not hate them. They need her awake and looking at the app on
@@ -122,4 +122,4 @@ at least two platforms at once. The others were easy; these are more challenging
 - Hidden modules omitted from the keeper build.
 - The Delete Animal dialog, duplicate ear-number dialog, offload prompt or exporter subject-list
   text in a browser.
-- Any wording decision; every choice is left open for Kim.
+- Any wording decision; Kim's rulings are recorded in the table in PART 2.
