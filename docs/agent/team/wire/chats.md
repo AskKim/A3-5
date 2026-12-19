@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
+
+- Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
+- Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-shell-updater-1 fix round
+
 ### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.

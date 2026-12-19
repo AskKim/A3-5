@@ -16,6 +16,8 @@ read. The page was added in `89e3574d2` (parent `df9088489`, 2026-12-18T21:20:28
 tests, workflows and old README rows were not edited; only this findings page, one row in each
 README and one wire entry are added.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `67ad3392e`, commit `9f3ec2073`).** All 3 breaks are fixed. Break 1: [`docs/agent/README.md`](../README.md) now has a state row for [`windows-shell-updater-1-2026-12-18.md`](../state/windows-shell-updater-1-2026-12-18.md) beside the sibling Windows state rows, and the state page Docs bullet names both README rows. Break 2: the state page no longer calls the fallback text honest or quotes "new installer"; Part 1 and the Visible line now give the checked-on-launch sentence `Windows app updates are checked on launch. A signed update shows an update line in the app.` set in `b160b10e8` and note that the earlier `In-app update is not available yet.` sentence was replaced. Break 3: the Chat and Basis lines now give the chat label `cc63608` without `--mine`, say no plan claim was made (no `claimed_by`, no claim file), and note that the earlier claim `c01fb0a` was released in `c21934578` on 2026-12-18 before this basis. The `docs/README.md` state row did not repeat any of the wrong claims and is unchanged. A new `chats` wire entry records the fix. The read below is kept as written and the break count stays 3.
+
 **Result: 3 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
