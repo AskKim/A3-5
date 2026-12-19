@@ -10,7 +10,7 @@
  *
  * The ask line's shape (`docs/agent/team/ask/`).
  *
- * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md` — plus
+ * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md` — plus
  * `INDEX.md`, which this module generates and no hand may edit. One shared `docs/agent/team/ASK.md`
  * collided the way `WIRE.md` did, so the file is now split the same way.
  *
@@ -51,7 +51,7 @@ import {
 export const ASK_DIR = 'docs/agent/team/ask';
 /** The generated index page, repo-relative and posix. */
 export const ASK_INDEX_PATH = `${ASK_DIR}/INDEX.md`;
-/** The roster is the six people: the wire's shared `chats` file has no ask file of its own. */
+/** The roster is the seven people: the wire's shared `chats` file has no ask file of its own. */
 export const ASK_AUTHORS = PERSON_AUTHORS;
 /** The clock and plain-text helpers are the wire's, reused so both channels read a stamp the same way. */
 export { centralStamp, isCentralClock, isWireAuthor, oneLine, resolveAuthor, WireRefusal } from './teamWire';
