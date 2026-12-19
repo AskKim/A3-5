@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
+
+- Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.
+- Ref: The dictionary now covers all 23 tables, 465 columns, the model JSON shapes and browser stores with owner and reader cites; docs-only checks and merge-train landing follow.
+- Do not repeat: Nothing waits on Kim; future field additions should update their row by the how-to-use note.
+- Chat: shape-29 data-dictionary-pass-2
 ### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.
