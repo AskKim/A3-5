@@ -23,10 +23,13 @@ without a reload.
 - **Fix commit:** `218732366` — `src/components/BreedingCalendarPanel.tsx`: `handleSelectLocation`
   and `handleSaveManualCoordinates` now only persist the weather settings and clear stale messages;
   the settings-change effect is the one forecast fetch, so it sets `weatherFailed` and applies the
-  cache and offline rules. `src/storage/storageProtection.ts`: a `storage` listener for
-  `pedigree_manual_offline_v1` calls the shared `applyManualOfflineState`, which updates the
-  snapshot and `probeDetail`, posts `{ type: 'OFFLINE', on }` to the service worker and notifies
-  listeners; `setManualOfflineMode` uses the same helper.
+  cache and offline rules. `src/storage/storageProtection.ts`: the connectivity hook's existing
+  browser-listener attach block sets `window.onstorage`; a `storage` event for
+  `pedigree_manual_offline_v1` calls `setManualOfflineMode(event.newValue === 'true')`, which
+  updates the snapshot and `probeDetail`, posts `{ type: 'OFFLINE', on }` to the service worker and
+  notifies listeners. Follow-up commit `b3b144e0c` moved the listener into that block and dropped
+  the shared helper to fit the unchanged keeper boot budget: boot closure 1,242,072 B, 40 B under
+  1,213 KiB.
 - **Red-first failing checks:** before the fix, on `95816bdf9`:
   - `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx` →
     `saves manual coordinates with exactly one forecast request (NETWORK-GAIN-LOSS-1-U)` and
