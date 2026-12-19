@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:26 CST — bo
+
+- Did: Landed Dana's packet for docs/DEPLOY_WHAT_PUBLISHES_WHAT.md: fixed the guard job's step order, named the shared Pages availability check, named the two files (.github/workflows/deploy-pages.yml and the publish steps in .github/workflows/release.yml), and added base b3ce3c899 with a recheck command; three wording breaks stay open for Bea
+- Ref: Fresh origin/main ba77b514e; docs only; audit:docs -- --check, verify:agent-doc-links, verify:pages-publication and verify:gates PASS; check:doc-claims reports 97 pre-existing findings on other pages and none on this page
+- Do not repeat: Nothing waits; Breaks 4, 5 and 6 stay open for Bea
+
 ### 2026-12-19 14:07 CST — bo
 
 - Did: Closed the plans move: plans now live and are checked in AskKim/staging, and A3-5 keeps only the pointer page docs/plans/README.md, docs/plans/claims/ and docs/plans/suggestions-backlog.md. Added one sentence to docs/plans/README.md and docs/agent/rules/WORK_ORDER_PROTOCOL.md: the Plans Check first run found four stale rows in the staging plan copies, they are being cleared in staging, and a red Plans Check means the staging plans drifted, never that A3-5 broke.

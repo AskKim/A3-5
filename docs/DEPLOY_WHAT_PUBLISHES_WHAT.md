@@ -1,6 +1,7 @@
 # What publishes what
 
-Verified 2026-12-14 by reading every line of all three copies.
+Verified 2026-12-14 by reading every line of all three copies. Part 2 was re-read against this repo's
+file at `b3ce3c899` on 2026-12-19; the two live-repo copies were not re-read.
 
 ## PART 1 — FOR HUMANS
 
@@ -47,18 +48,23 @@ another. Say which copy a rule is about.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-What each file contains, read on 2026-12-14:
+What each file contains, read on 2026-12-14 and re-read here on 2026-12-19. Recheck this repo's copy
+with `git show origin/main:.github/workflows/deploy-pages.yml`; the other two copies sit in the live
+repo, which is read-only for us.
 
 - **This repo, `main`:** `on: workflow_dispatch` plus `workflow_call`, never `push`. The `guard` job
-  runs `bun scripts/assert-dev-pages-repo.ts` as its first step, which fails the run when
+  checks out the repo and sets up Bun first, then runs `bun scripts/assert-dev-pages-repo.ts` as its
+  third step, which fails the run when
   `github.repository` is `AskKim/Pedigree` or when `vars.DEV_PAGES_REPO` does not name the current
   repo. The build passes `DEV_PAGES_REPO` through, so `scripts/siteIdentity.ts` emits
   `noindex, nofollow` and `Disallow: /`. `scripts/merge-train.ts` dispatches this file once per drain
   on the tip that landed.
 - **`AskKim/Pedigree`, `main`:** `on: workflow_dispatch` only — no `push`, no `workflow_call`. Its
   `guard` job asks the Pages API whether the repo can deploy through Actions and skips cleanly when it
-  cannot. It has no dev-repo guard and no `DEV_PAGES_REPO` build variable, so its build stays
-  indexable.
+  cannot. This repo's copy runs the same Pages availability check
+  (`.github/workflows/deploy-pages.yml:97-125`), so that check is not what tells the copies apart:
+  the dev-repo refusal step is. It has no dev-repo refusal step and no `DEV_PAGES_REPO` build
+  variable, so its build stays indexable.
 - **`AskKim/Pedigree`, `release`:** `on: push` for branches `main` and `release`, plus
   `workflow_dispatch`. There is no `guard` job and no `assert-dev-pages-repo.ts` step, so nothing
   refuses it, and no `DEV_PAGES_REPO`, so the build is indexable. A push there publishes the public
@@ -67,7 +73,9 @@ What each file contains, read on 2026-12-14:
 Rules that follow:
 
 - No agent edits any of the three. The live repo is off limits for writes; the two files here are
-  production plumbing — [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md).
+  production plumbing: `.github/workflows/deploy-pages.yml` and the publish steps in
+  `.github/workflows/release.yml` —
+  [`LIVE_HOSTING_AND_TOPOLOGY.md`](./agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md).
 - `npm run verify:pages-publication` reads this repo's copy only: it fails on a `push` trigger, a
   second publish path, or a toolchain other than Bun. It cannot see the other two copies, which is
   why this page exists.
