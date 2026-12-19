@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:16 CST — chats (chat: shape-4 empty-states look 2026-12-19)
+
+- Did: Shape 4 look job on fresh origin/main afb2dfabf: built the all-modules audit build, walked a fresh empty Rabbit workspace at 1280 x 900 and 390 x 844 with every hidden module switched on, and wrote docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md; 49 empty states checked, 36 pass and 13 fail on 7 screens (Bench heading blames a filter, Growth picker / cohort benchmark / heritability trait cards lack a next action, all three Client CRM tabs blame a filter, Calendar day and Agenda lack why and next, Economics ledger / margins and Mileage blame a filter or lack next); added one row to docs/README.md and docs/agent/README.md; each failure has current words, file:line and the sentence it should carry.
+- Ref: Look job only: no app source, tests, fixtures, gates, ceilings or budgets changed; findings page, two README rows and the chats wire entry/index are the only edits; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check follow.
+- Do not repeat: Nothing; a later fix job, if asked, should take the 13 failing rows in EMPTY_STATES_FRESH_EYES_2026-12-19.md.
+- Chat: shape-4 empty-states look 2026-12-19
+
 ### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
