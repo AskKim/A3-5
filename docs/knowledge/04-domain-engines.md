@@ -52,7 +52,7 @@ ancestor path contributions down to depth 8 rather than using a relationship heu
 `buildPedigreeSlots` builds the 3–8 generation slot tree, `getPedigreeCompletenessSummary` reports how
 much of it is known, and `buildPedigreeBranchViewport` / `getGen3BranchIndex` provide the lazy Gen-4+
 branch view so a deep tree does not have to materialise every ancestor at once (the mobile memory rule
-in `docs/ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
+in `AskKim/buffy` `ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
 `describeCoiRisk` turns a percentage into the plain-language risk band shown in the UI.
 
 **Genetics — `geneticsEngine.ts`.** `SpeciesGeneticsSpec` declares loci, alleles, inheritance and

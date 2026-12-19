@@ -4,7 +4,7 @@ In this repository:
 - **`main`** is where new features, fixes, and workflows live. A push to it never publishes anything: AI Studio can only write code there, so it is always mid-change.
 - **`release`** is the stable production branch. In the copy of `deploy-pages.yml` that sits on this branch, a push publishes nothing — that copy has no `push` trigger at all. The copy on the live repo's `release` branch is a different file, and it starts on a push to `main` or `release`. Promoting to `release` is step one; step two is pressing **Run workflow**, and that press is what publishes. All three copies: [what publishes what](./DEPLOY_WHAT_PUBLISHES_WHAT.md).
 
-> **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow [How to Create a GitHub Release](./HOW_TO_CREATE_A_RELEASE.md) (**Path 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
+> **Do This First If Needed:** If your current `release` branch holds an older milestone you want to preserve (like Alpha.1), follow `AskKim/buffy` `HOW_TO_CREATE_A_RELEASE.md` (**Path 1**) *before* updating `release` from `main`. That saves a permanent snapshot first.
 
 ## PART 1 — FOR HUMANS
 

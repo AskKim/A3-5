@@ -28,7 +28,7 @@ existing answer on the ask log.
 | 7 | Pedigree chart button still reads bare `ARBA Reg (15)` — fix or retire the decision row? | `docs/agent/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed* | Pointer only: job 19 state and findings pages |
 | 8 | If a module is hidden, where do its fields and buttons go? | `docs/agent/rules/MODULE_FIELD_HOMES.md` (three homes); `docs/agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it* | Link only: `AGENTS.md` |
 | 9 | A hidden module came back on again — what keeps it off, and how does one come off the list? | `docs/agent/state/MODULE_KEEP_OFF.md` § *The list* / § *Defect KOFF-1* | Link only: `AGENTS.md` |
-| 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `docs/agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
+| 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
 
 A new paragraph in `AGENTS.md` §1 links this page and the standing answer files: `wake/README.md`,
 `WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
@@ -153,7 +153,7 @@ Question, from `docs/agent/rules/MEASURING.md` PART 1: "Two chats quoted \"boot\
 1,214 KiB on the same night and both were right." The question is which build, base and direction
 produced a number; it recurs in wire entries that quote sizes.
 Answered in `docs/agent/rules/MEASURING.md` § PART 1 — FOR HUMANS (the five rules and the table)
-and § *The table*; `docs/agent/team/WIRE.md` § *Entry shape* ("A number names its base and its
+and § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* ("A number names its base and its
 direction").
 Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.md`.
 

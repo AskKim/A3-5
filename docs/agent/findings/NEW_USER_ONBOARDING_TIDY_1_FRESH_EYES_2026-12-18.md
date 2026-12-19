@@ -56,7 +56,7 @@ history. The source page was not edited; no code, README or copy changed.
   re-run.
 - **Commits and scope:** `1f921f318` changes the four source files and three focused test files;
   `c31ed7cba` adds the findings/state pages and 14 screenshots and updates `KNOWLEDGE_BASE.md`,
-  `docs/agent/PHONE_TEST_LIST.md`, both READMEs and the wire entry. The old findings page was
+  `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, both READMEs and the wire entry. The old findings page was
   deleted and its README rows removed by `ea885b4aa` on 2026-12-18, matching the retirement line.
 - **README rows and wire history:** both state-page rows exist at `docs/README.md:102` and
   `docs/agent/README.md:103`; except for the repeated `27 B spare` figure, their summaries match

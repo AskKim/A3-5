@@ -27,7 +27,7 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
   159.0.4402.55 x64 URL and verify its SHA-256 before extracting; no bundling change. (A parallel
   pin with a mirror URL landed on `main` during this run; the final tree keeps the official URL.)
 
-`SCANNER-POSTTAG-1` was staged to `docs/plans/workorder-scanner-posttag.md` and not started.
+`SCANNER-POSTTAG-1` was staged to `AskKim/buffy` `plans/workorder-scanner-posttag.md` and not started.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -63,7 +63,7 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 
 - Kept: the chat branch and its landing commits.
 - Cleared: `docs/plans/workorder-scanner-pretag.md` after its rows finished (Plan Lifecycle).
-- Kept: `docs/plans/workorder-scanner-posttag.md` (staged by manifest; post-tag order is not
+- Kept: `AskKim/buffy` `plans/workorder-scanner-posttag.md` (staged by manifest; post-tag order is not
   started); the state page with its README rows and wire entry. The findings page and its
   README rows were retired 2026-12-18.
 - Removed: the staging clone under `/tmp`, `/tmp` scratch logs, and any queue branch after its

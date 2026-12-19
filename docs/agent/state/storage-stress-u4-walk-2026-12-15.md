@@ -37,7 +37,7 @@ and the page reads cleanly. There was no sideways scroll at either width (`scrol
   1.1 s at 1280).
 
 The `0 B` reading after Medium and Large is the browser-estimate reading already recorded in
-`docs/agent/PHONE_TEST_LIST.md` step 6; it is not a new defect. After the third Clear,
+`AskKim/buffy` `agent/PHONE_TEST_LIST.md` step 6; it is not a new defect. After the third Clear,
 `Rows Clear will remove now: 0` and the Clear button was disabled.
 
 **The refusal.** Before pressing Detonate, `navigator.storage.estimate` was set in the test page to
