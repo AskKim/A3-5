@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
+
+- Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
+- Ref: 34 entries checked: 29 closed FRIEND_READY_FLOOR rows plus 5 linked-page fixes; M5 is the only entry with no check for its fixed symptom (404 viewport meta; base links checked by verify:site-identity); no swept defect can be hit by a keeper today; 32 test files / 650 tests, verify:hidden-omission and verify:site-identity pass.
+- Do not repeat: Nothing for Kim; M5's viewport meta has no test or gate and waits for a later fix or gate if wanted.
+- Chat: shape 19 fresh-eyes sweep
 ### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
