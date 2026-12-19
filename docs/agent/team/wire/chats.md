@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:13 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Recorded the owner ruling on K2 in workorder-keeper-budget-direction on fresh origin/main 28b35280e: commit 92bab78ef marked K2 [DONE] with Kim's 2026-12-19 ruling to keep the keeper-direction build in the Merge Train and CI and change no keeper ceiling; then deleted the finished plan file under the plan lifecycle and added the 2026-12-19 owner-ruling line to docs/agent/state/BUDGET_DIRECTIONS.md; regenerated docs/agent/state/REMAINING_WORK.md. No app code, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Ref: K2 is [DONE] and the finished plan is deleted; no claim was added; the owner ruling is recorded in the state page.
+- Do not repeat: Landing through the Merge Train follows; no owner input needed.
+- Chat: freebuff/a598081882abded4577ebf76
+
 ### 2026-12-19 08:30 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Fixed PRE-BIRTH-DATE-CARE-1 in commit dde68a2de: addCareLogAction and commitBenchEntryAction now refuse pre-birth and after-today dates with a shared recordDateRefusalMessage guard; Herd and Bench show the plain sentence beside the action and keep weight/date; Bench Task Date has min; plan row, state page and README rows updated.
