@@ -109,7 +109,7 @@ Red-first: 19 focused tests failed on the old words before the source change (al
 | 18 | `Could not export <exporter name>. Try again, or use a JSON backup instead.` |
 | 19 | Invalid size: `Could not read "<name>": file size is not valid. Pick the file again.` Over limit: `File "<name>" is <size>, which is over the <limit> limit for <kind>. Check that you selected the intended file.` Text table: `Text table is over the <n> MB limit and cannot be imported.` Advice for an empty file: `Pick a file that has data in it, then try again.` Advice for a text table over the limit: `Split it into smaller files, then try again.` Quoted-field and row-safety refusals keep `Open the file in a spreadsheet app and fix that row, then try again.` |
 
-Code commit: `986a01fa1`. Merge sha recorded after landing.
+Code commit: `986a01fa1`. Landed through the Merge Train as merge `1e49733b8`.
 
 ### Batch 4 — rows 20–24 (calendar import, cold store, Google Calendar, logo, factory reset)
 
@@ -124,3 +124,18 @@ Red-first: 9 focused tests failed on the old words before the source change; aft
 | 24 | Backup download: `The backup could not be downloaded, so nothing was deleted. Check that your browser allows downloads, then try again.` Wipe failure: `The app was not reset because this browser would not clear all its data. Reload this page and try again.` Other failure: `The app was not reset, and nothing else was changed. Reload this page and try again.` The alert keeps its existing `Nothing was erased by this press.` lead-in. |
 
 Code commit: `9e2884d3c`. Merge sha recorded after landing.
+
+### Batch 5 — rows 25–26 (print preview, iOS share and export)
+
+Red-first: 12 focused tests failed on the old words before the source change; after it, 246 focused tests and `tsc --noEmit` pass. Boot check passes with the ceiling unchanged (boot 1213 KiB).
+
+| Row | New keeper words |
+| --- | --- |
+| 25 | Titles: `Could Not Share This Page`, `Could Not Save the PDF`, `Could Not Download This Page`. Details: `"<file>" was not shared. Try Save Web Page or Print.` / `Could not save "<file>" as a PDF. Try Print or Save Web Page.` / `Could not download "<file>". Free device storage or try Save PDF.` Diagnostics keep the raw internal detail for logs only. |
+| 26 | Export: `Could not export "<file>" from the iOS Home Screen app. Open this page in Safari, or free device storage and try again.` Share: `Could not share "<file>" from the iOS Home Screen app. Open this page in Safari and try again.` Diagnostics keep the raw internal detail for logs only. |
+
+Code commit: `39cf425b6`. Merge sha recorded after landing.
+
+### All 26 rows fixed
+
+All 26 failing error-message rows are fixed, with the wrong control names corrected to `Settings -> Device Storage, Photos & Memory -> Compact View · 960px`. No layout or behaviour change, and the boot ceilings stay unchanged.
