@@ -28,6 +28,20 @@ marker, newest first.
 - Ref: src/components/hub/backupSentences.ts; src/components/__tests__/importRestorePlainSentences.test.tsx; docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/agent/rules/COVERAGE.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 left open for another chat
 - Do not repeat: OLD-FILE-5 fix in the other chat; 4 unrelated missing state-page README rows remain in check:doc-index for a later docs pass
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md on fresh origin/main 2e0f7feba: added FIX-1..FIX-3 real GitHub links on docs/README.md, docs/agent/README.md and the AGENT_READING_MAP.md rule table; updated per-assistant-memory-tasks-2026-12-17.md to record Bea and Casey's move replies (box 2026-12-17 10:02 and 10:05 CST); appended Casey's Q3 answer in docs/agent/team/ask/casey.md, recorded it in scratch-todo-and-idle-pages-2026-12-16.md, rebuilt the ask index (bo open 10 to 8), and noted Q2 waits on Bea while Q5 waits on Bo.
+- Ref: docs/README.md, docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, docs/agent/state/per-assistant-memory-tasks-2026-12-17.md, docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md, docs/agent/team/ask/casey.md, docs/agent/team/ask/INDEX.md, docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:ask-index, verify:gates and git diff --check
+- Do not repeat: Do not redo FIX-1..FIX-3, Q1 or Q3; Q2 waits on Bea and Q5 waits on Bo; Q4 work-order staging folder remains open.
+- Chat: shape-17 repeat-questions fix round 2026-12-19
+
+### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; duplicate removed; docs only.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
 ### 2026-12-19 04:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fix job 2026-12-19 04:31 CST for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main 967c4fdb2: opened and closed NARROW-HERD-TAIL-1 and NARROW-LITTER-KIT-1 with red-first render tests. HerdListCard.tsx subtitle now uses break-words whitespace-normal instead of truncate: at 390/360/320/1280 all 7 active rows show the full breed/status line ending Active with scrollWidth == clientWidth (142/182/212/283-364 px); row heights 107-143 / 123-143 / 143-163 / 44 px; button keeps min-h-[44px]. LitterOutcomeModal.tsx now uses 3-row textareas for kit names (258/228/188/161.5 px wide, 82/82/82/66 px tall, scrollHeight == clientHeight, full names visible) and a 4-row scrollable textarea for Litter outcome notes (314/284/244/452 px wide, 99.3/99.3/99.3/78 px tall, overflow-y auto; at 320 shows 97 px of 140 px scroll area, fits at 360/390/1280); no page sideways scroll and desktop layout checked at 1280. Red-first 2 failed / 66 skipped, then focused 2 files 68 passed (111 across 3 files with breedingScreen.deep); lint PASS; verify:gates PASS after knowledge:write; verify:bundle-budget PASS both directions (dev preview base `/A3-5/` 4955 KiB, keeper base `/` 4589 KiB) after trimming classes that briefly read 4956 KiB on the dev preview base `/A3-5/`; updated state page, README rows (deduped docs/README row) and wire.
@@ -46,6 +60,18 @@ marker, newest first.
 - Ref: State page docs/agent/state/recurring-job-offload-design-2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; no workflow, script, prompt, deploy file or ceiling changed; waiting on Merge Train landing.
 - Do not repeat: Nothing in this page builds a job; Kim must decide the write permission and app-token route before any scheduled job is added.
 - Chat: freebuff-faf796259a8e5bc0aab80be4
+### 2026-12-19 05:05 CST — chats (chat: shape-17 repeat-questions fresh-eyes 2026-12-19)
+
+- Did: Shape 17 look job on fresh origin/main 883a4de99: wrote docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md from the ask files (all 10 open bo entries are 5 repeated pairs) and Dev chat box artifact 01a270b8 (revision 459); added one row to docs/README.md and docs/agent/README.md; 5 findings: 3 plain gaps (Kim upcoming-modules prose page, answers to What would you change about scratch todo, Dev chat box pruning owner/rule), 1 partial gap (work-order staging folder; moved pages answered by buffy MOVED_FROM_A3_5.md), 1 stale state page plus missing direct buffy per-assistant README link; 3 missing entry-page links listed as FIX-1..FIX-3 for a later fix; timings, recap, daily cap and chat-box durability left out as already answered by linked pages.
+- Ref: docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md, docs/README.md, docs/agent/README.md, docs/agent/team/wire/chats.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, git diff --check
+- Do not repeat: Q2 Kim prose page and Q3 scratch-todo answers wait on Bea and Casey; Q4 work-order staging folder and Q5 chat-box pruning rule wait on a later fix; FIX-1..FIX-3 are entry-page links left for a later fix; Q1 state page needs the Bea/Casey move confirmations; ask lines remain open.
+- Chat: shape-17 repeat-questions fresh-eyes 2026-12-19
+### 2026-12-19 05:05 CST — chats (chat: red-main-share-and-growth fix round)
+
+- Did: Fix round for docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main e3ab73a14, commit 294aeedf3: all 4 breaks fixed in the state page and its docs/README.md state row — gating-test setup commit 56b6e153e replaced by 3a68d7bd5 in both Test 2 statements and the README row; no-count-moved replaced with generated KNOWLEDGE_BASE.md test-line counts (205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d, and 205,578 to 205,591 in landing merge 16b14adab), and README row fixed; LANDED cites now point to AskKim/buffy agent/team/LANDED.md after Batch 4 a1dc8c987; lands-through-npm-run-land replaced with landing merge 16b14adab via queue queue-1797349852197-5990e3e (branch head 5990e3e40, merging bafa7ada0). Findings fix-status added with hash 294aeedf3, break count stays 4; Last-Edited Timestamp updated to 2026-12-19. Old wire entries left as written history. Docs only.
+- Ref: docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md status block; docs/agent/state/red-main-share-and-growth-2026-12-15.md; docs/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed; focused 5 files / 284 tests pass.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fix round
 
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
