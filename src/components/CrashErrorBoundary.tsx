@@ -35,10 +35,15 @@ import {
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '../utils/staleShell';
-import {
-  downloadTextFile,
-  shareBinaryFileOrDownload,
-} from '../utils/webFileActions';
+import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileActions';
+
+const CN0 = 'bg-[var(--workspace-canvas,#f2e9da)]';
+const CN1 = 'disabled:opacity-50';
+const CN2 = 'font-semibold';
+const CN3 = 'items-center';
+
+const CL0 = 'border-[var(--workspace-border,#cfc0a8)]';
+const CL1 = 'text-[var(--workspace-muted,#63584a)]';
 
 interface CrashErrorBoundaryProps {
   children: React.ReactNode;
@@ -66,6 +71,39 @@ interface CrashErrorBoundaryState {
 interface SupportSnapshotResult {
   snapshot: WorkspaceSnapshot | null;
   omissionReason: string | null;
+}
+
+/** Recovery-screen report: shared builder, running build stamp and logs only unless a snapshot is passed. */
+export async function runRecoveryReportAction(
+  filenamePrefix = 'pedigree-route-error',
+  snapshot: WorkspaceSnapshot | null = null,
+  omissionReason?: string | null
+): Promise<{ entryCount: number; filename: string }> {
+  const [support, sync] = await Promise.all([
+    import('../domain/supportBundle'),
+    import('../domain/syncAndExports'),
+  ]);
+  const entries = await getDiagnosticsPort().listDiagnosticLogs();
+  const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
+  const text = support.formatSupportReportText(
+    entries,
+    summary,
+    snapshot,
+    omissionReason,
+    runningShellBuildInfo()
+  );
+  const filename = `${filenamePrefix}-${sync.formatTimestampedBackupSlug()}.txt`;
+  await downloadTextFile(filename, text, 'text/plain');
+  return { entryCount: entries.length, filename };
+}
+
+declare global {
+  interface Window {
+    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
+  }
+}
+if (typeof window !== 'undefined') {
+  window.__RECOVERY_REPORT__ = runRecoveryReportAction;
 }
 
 /**
@@ -160,25 +198,15 @@ export class CrashErrorBoundary extends React.Component<
   private handleDownloadLogsTxt = async () => {
     this.setState({ busy: true, feedback: null });
     try {
-      const [entries, supportMod, { formatTimestampedBackupSlug }] = await Promise.all([
-        getDiagnosticsPort().listDiagnosticLogs(),
-        import('../domain/supportBundle'),
-        import('../domain/syncAndExports'),
-      ]);
-      const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
       const { snapshot, omissionReason } = await loadBestAvailableSnapshotForSupport(false);
-      const report = supportMod.formatSupportReportText(
-        entries,
-        summary,
+      const { filename, entryCount } = await runRecoveryReportAction(
+        'pedigree-crash-logs',
         snapshot,
-        omissionReason,
-        runningShellBuildInfo()
+        omissionReason
       );
-      const filename = `pedigree-crash-logs-${formatTimestampedBackupSlug()}.txt`;
-      await downloadTextFile(filename, report, 'text/plain');
       this.setState({
         busy: false,
-        feedback: `Downloaded ${filename} (${entries.length} log entries + current app state).`,
+        feedback: `Downloaded ${filename} (${entryCount} log entries + current app state).`,
       });
     } catch (err) {
       // Surfaced to user via CrashErrorBoundary state.
@@ -285,40 +313,38 @@ export class CrashErrorBoundary extends React.Component<
     const memoryFault = error ? getDiagnosticsPort().isMemoryLikeError(error) : false;
 
     return (
-      <main className="min-h-screen bg-[var(--workspace-canvas,#f2e9da)] text-[var(--workspace-ink,#241e18)] flex items-center justify-center p-4 sm:p-6">
-        <div className="max-w-xl w-full bg-[var(--workspace-surface,#faf5eb)] border border-[var(--workspace-border,#cfc0a8)] rounded-2xl p-6 space-y-5 shadow-sm">
+      <main className={`min-h-screen ${CN0} text-[var(--workspace-ink,#241e18)] flex ${CN3} justify-center p-4 sm:p-6`}>
+        <div className={`max-w-xl w-full bg-[var(--workspace-surface,#faf5eb)] border ${CL0} rounded-2xl p-6 space-y-5 shadow-sm`}>
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a64826)] flex items-center justify-center shrink-0">
+            <div className={`w-10 h-10 rounded-xl bg-[var(--workspace-terracotta-tint,#f5e1d5)] border border-[var(--workspace-terracotta,#a64826)] flex ${CN3} justify-center shrink-0`}>
               <AlertTriangle
                 className="w-5 h-5 text-[var(--workspace-terracotta,#a64826)]"
                 aria-hidden="true"
               />
             </div>
             <div className="space-y-1 min-w-0">
-              <h1 className="font-display text-xl font-semibold">
+              <h1 className={`font-display text-xl ${CN2}`}>
                 Something interrupted this screen
               </h1>
-              <p className="text-xs text-[var(--workspace-muted,#63584a)]">
-                Your saved offline herd and photos stay safe in browser storage.
-              </p>
+              <p className={`text-xs ${CL1}`}>
+                Your saved offline herd and photos stay safe in browser storage.              </p>
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] space-y-2 text-xs">
-            <div className="font-mono font-semibold text-[var(--workspace-danger,#b5382b)] break-words">
+          <div className={`p-3.5 rounded-xl ${CN0} border ${CL0} space-y-2 text-xs`}>
+            <div className={`font-mono ${CN2} text-[var(--workspace-danger,#b5382b)] break-words`}>
               {error ? `${error.name}: ${error.message}` : 'Unexpected application error'}
             </div>
             {memoryFault && (
-              <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
-                Memory pressure detected — photos stay off.
-              </p>
+              <p className={`text-[11px] ${CL1}`}>
+                Memory pressure detected — photos stay off.              </p>
             )}
             <button
               type="button"
               aria-expanded={showDetails}
               aria-controls="crash-technical-details"
               onClick={() => this.setState((s) => ({ showDetails: !s.showDetails }))}
-              className="min-h-[44px] sm:min-h-[28px] py-1 underline text-[11px] text-[var(--workspace-muted,#63584a)] inline-flex items-center"
+              className={`min-h-[44px] sm:min-h-[28px] py-1 underline text-[11px] ${CL1} inline-flex ${CN3}`}
             >
               {showDetails ? 'Hide technical details' : 'Show stack trace & component details'}
             </button>
@@ -346,7 +372,7 @@ export class CrashErrorBoundary extends React.Component<
                   feedback: null,
                 })
               }
-              className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className={`min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RotateCcw className="w-4 h-4" aria-hidden="true" />
               Try Recovering Screen
@@ -357,7 +383,7 @@ export class CrashErrorBoundary extends React.Component<
                 getDiagnosticsPort().markCleanSessionExit();
                 window.location.reload();
               }}
-              className="min-h-[42px] px-4 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-semibold inline-flex items-center gap-1.5"
+              className={`min-h-[42px] px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Reload App
@@ -374,24 +400,22 @@ export class CrashErrorBoundary extends React.Component<
                   window.location.href = `${window.location.pathname}?emergency_reset=true`;
                 }
               }}
-              className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+              className={`min-h-[42px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
             >
               Purge Caches &amp; Safe Reset
             </button>
           </div>
 
-          <div className="border-t border-[var(--workspace-border,#cfc0a8)] pt-4 space-y-3">
-            <div className="text-xs font-semibold">
-              Crash Logs
-            </div>
+          <div className={`border-t ${CL0} pt-4 space-y-3`}>
+            <div className={`text-xs ${CN2}`}>
+              Crash Logs            </div>
             <p className="text-[11px] opacity-80">
               Workspace data and photos are attached only if you tick below.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-              <label htmlFor="crash-recipient-email" className="text-[var(--workspace-muted,#63584a)] shrink-0">
-                Recipient Email:
-              </label>
+              <label htmlFor="crash-recipient-email" className={`${CL1} shrink-0`}>
+                Recipient Email:              </label>
               <input
                 id="crash-recipient-email"
                 name="crash-recipient-manual"
@@ -404,12 +428,11 @@ export class CrashErrorBoundary extends React.Component<
                   this.setState({ recipientEmail: e.target.value });
                 }}
                 placeholder="Optional"
-                className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
-              />
+                className={`flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}              />
             </div>
 
             <div className="space-y-1.5 text-xs">
-              <label className="flex items-center gap-2 cursor-pointer">
+              <label className={`flex ${CN3} gap-2 cursor-pointer`}>
                 <input
                   type="checkbox"
                   checked={includeData}
@@ -426,7 +449,7 @@ export class CrashErrorBoundary extends React.Component<
                 </span>
               </label>
               {includeData && (
-                <label className="flex items-center gap-2 cursor-pointer pl-5 text-[var(--workspace-muted,#63584a)]">
+                <label className={`flex ${CN3} gap-2 cursor-pointer pl-5 ${CL1}`}>
                   <input
                     type="checkbox"
                     checked={includePhotos}
@@ -444,7 +467,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(true)}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-50"
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage,#2d5e3f)] text-[var(--workspace-on-sage,#fff8f0)] text-xs ${CN2} inline-flex ${CN3} gap-1.5 ${CN1}`}
               >
                 <Share2 className="w-3.5 h-3.5" aria-hidden="true" />
                 {includeData ? 'Send Bug Report + Data (.ZIP)' : 'Send Bug Report (.ZIP)'}
@@ -454,7 +477,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(false)}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
               >
                 <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                 Download .ZIP
@@ -464,7 +487,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleDownloadLogsTxt()}
-                className="min-h-[40px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border,#cfc0a8)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+                className={`min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Logs Only (.TXT)
@@ -481,7 +504,7 @@ export class CrashErrorBoundary extends React.Component<
                 {mailtoHref && (
                   <a
                     href={mailtoHref}
-                    className="inline-flex items-center gap-1.5 font-semibold underline text-[var(--workspace-sage,#2d5e3f)]"
+                    className={`inline-flex ${CN3} gap-1.5 ${CN2} underline text-[var(--workspace-sage,#2d5e3f)]`}
                   >
                     <Mail className="w-3.5 h-3.5" aria-hidden="true" />
                     {recipientEmail.trim()

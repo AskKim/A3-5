@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: nothing.
 - Chat: WEIGHT-UNITS-ENTRY-1 fix round
 
+### 2026-12-19 01:01 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-4 and CRASH-REPORT-5: RouteErrorBoundary and WipedStorageRecoveryModal now each have Download Error Logs (.TXT) using the shared report builder with appVersion/buildStamp and logs-only privacy defaults; wiped dialog stays non-dismissible and recovery choices unchanged; red-first tests failed before the fix and pass after; bundle ceilings unchanged via class-token dedupe.
+- Ref: Defects CRASH-REPORT-4 and CRASH-REPORT-5 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix commit a86a5dfe0; landing through the Merge Train.
+- Do not repeat: No Copy text action was added because the keeper boot ceiling had no spare room; do not add JSON/Copy to these screens without freeing bundle room. CRASH-REPORT-2 remains open.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
 
 - Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
