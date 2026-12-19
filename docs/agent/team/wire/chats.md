@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
+- Ref: Fresh-eyes read of findings-second-pass-3 on fresh origin/main 9de75d811: 21 breaks; target page, findings files, other README rows and code untouched.
+- Do not repeat: Nothing waits; Kim or the owner picks fixes for the 21 breaks.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 ### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
 
 - Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
