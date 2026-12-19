@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:35 CST — bo
+
+- Did: F1 of workorder-test-signals-and-fixtures on branch freebuff/8cf9b5ede951a48b50443728 from fresh origin/main bf6382ed4: already satisfied on main by commit 2986b7a8b, so no test-file edit was needed; src/app/__tests__/utilsFeaturesAppResiduals.test.tsx has no app wiring, store or saved record, and its three useAccessibleDialog focus tests already wait on the hook's recorded focus write through trackFocusWrites and waitForFocusWrite before reading document.activeElement, with no text wait and no timeout option over the default 1 s. Re-verified on origin/main: removing the initial focus writes in src/utils/useAccessibleDialog.ts failed 4 of 38 tests (3 at the focus-write wait with AssertionError expected false to be true after about 1 s, plus the disabled-controls activeElement assertion) and 34 passed; restored passed 38 of 38 in 484 ms with the default 1 s timeout.
+- Ref: Claim c8cf9b5 released (finished); no code change lands for this row because the accepted signal is already in main at 2986b7a8b.
+- Do not repeat: Staging row F1 is still TODO and needs the rewritten row text from the closing message; nothing else waits.
+
 ### 2026-12-19 17:09 CST — bo
 
 - Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state (Batch 21, date 2026-12-19): 0 moved, 24 skipped (all protected, 0 unknown: 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 changed in the last hour by f07d1cd88, 2 handoffs, 1 already in the buffy map, 1 test-read, 1 in LIVE_DOCS); the direct state tree is nearly picked over.
