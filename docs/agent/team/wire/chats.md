@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:06 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 047965419: 7 breaks (3 cited findings files deleted after landing; stale verdicts/carriers after plan rows added by cd9e6e019; out-of-range exporter-labels ref; wrong hook/editor paths and stale editor lines; wrong or partial findings/state refs). Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md written; README rows added; four checks run before landing.
+- Ref: Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with break table and PART 2 proof; README rows at docs/README.md and docs/agent/README.md; no target page, findings, plan or README edited by hand; pre-commit hook refreshed src/app/adminPlanRunSummary.ts finishedToday 4 to 0.
+- Do not repeat: Nothing waits on this read; the second-pass page and its verdicts remain for Kim or the owner; files 15-40 of the CHECK list remain for later batches.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
 ### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
