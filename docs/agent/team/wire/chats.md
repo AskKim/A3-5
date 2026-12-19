@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Removed 19 of the 20 Batch 18 duplicate state pages from A3-5 after comparing each with its AskKim/buffy agent/archive/state copy: 16 identical and 3 differing only in link form (reading-cycle-built-2026-12-19, reading-cycle-walkthrough-2026-12-19, recurring-job-offload-design-2026-12-19); guards found 0 readers; removed 20 rows for those 19 pages from docs/README.md and docs/agent/README.md. Skipped readiness-base-audit-2026-12-15 (differs only in link form) because it changed in the last hour (commit f07d1cd88).
+- Ref: Land through the merge train; buffy MOVED map rows updated in place as duplicate notes (19 rows, no new rows).
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 16:32 CST — chats (chat: freebuff-offline-full-storage-walk)
 
 - Did: Drove IDLE_WORK_SHAPES shape 8 offline and near-full-storage core walks at 390x844 and 1280x900 in local Playwright Chrome on production keeper build base / (assets/index-D5aTNURz.js); offline passed cleanly after one online load through onboarding, add Biscuit, weight edit to 5 lb, search, pedigree, JSON and ZIP downloads and offline reload; near-full CDP quota (usage + 1000 B) opened clean, refused add/edit with the full-storage banner and kept typed entries (nothing failed survived reload), JSON backup and Save Snapshot Now worked, ZIP backup failed with fallback wording; wrote findings page docs/agent/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
