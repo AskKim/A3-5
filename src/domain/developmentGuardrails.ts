@@ -289,7 +289,7 @@ export const DESTRUCTIVE_CONFIRM_PHRASES: Record<DestructiveDeveloperActionId, s
   rebuild_local_db: 'REBUILD DB',
   wipe_all_animals: 'WIPE RECORDS',
   factory_restore: 'FACTORY RESET',
-  erase_everything: 'ERASE EVERYTHING',
+  erase_everything: 'erase everything',
 };
 
 /**
@@ -300,8 +300,10 @@ export function isDestructiveActionConfirmationValid(
   typedValue: string
 ): boolean {
   const expected = DESTRUCTIVE_CONFIRM_PHRASES[action];
-  const cleaned = sanitizeSingleLineText(typedValue, 60).toUpperCase();
-  return cleaned === expected;
+  const cleaned = sanitizeSingleLineText(typedValue, 60);
+  return action === 'erase_everything'
+    ? cleaned.toLowerCase() === expected
+    : cleaned.toUpperCase() === expected;
 }
 
 export type DeveloperConsoleTabId =
