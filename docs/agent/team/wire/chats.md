@@ -54,6 +54,12 @@ marker, newest first.
 - Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows installer code defects recheck fix round
+### 2026-12-19 03:43 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/simulate-errors-1-2026-12-19.md on fresh origin/main 4deac5333: wrote docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md with 3 breaks — SimulateErrorsPage.tsx has a runtime import from ../app/simulatedFaults despite 'no runtime imports', boot-panic and render-error recovery labels omit the (.TXT) suffix (Logs Only (.TXT), Download Crash Logs (.TXT)), and the Files list repeats simulatedFaults.ts while omitting changed vite.config.ts; eight tiles, seam throws and recovery routes, marker and Stop all, SIMULATED log, reload clearing, Admin-only and keeper omission, tests, keeper build and budget counts match. Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/state/simulate-errors-1-2026-12-19.md unchanged; focused tests, keeper build, hidden-omission and verify:bundle-budget both directions PASS; historical red-first, tsc and gates not replayed.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
