@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: s7c-cloud-app-folder-sync-refusals fresh-eyes
+### 2026-12-19 01:37 CST — chats (chat: stress marked-count fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md on fresh origin/main 6fb237e5e: 33 lines checked; 1 break — line 25 says the defect row and failing check are in STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md, which ea885b4aa retired and removed (listed at docs/agent/state/findings-retirement-landed-2026-12-18.md:96), and line 10's see target is the state page itself; 27,231 rows in 10 batches, refused batch 11 profile/11,543 animals/1,154 breedings and 39,919 distinct rows arithmetic match source, pre-fix countClearableRows max, whole-batch edge storage and Small run label match ce5299ab7^, stressRowSetWritten, marked-count memo, partial storage and Clear failure label/time match, 3 markedCount tests, edge 6 distinct expectation, focused 11 files / 80 tests pass at tip, ce5299ab7/ea885b4aa dates, both state README rows and wire entry match; state row already present in docs/agent/README.md:125; missing commit hash/base and phone-recheck limit noted; red-first, tsc and gates not replayed; page not edited, docs only.
+- Ref: Findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; no code, workflow or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: stress marked-count fresh-eyes
 
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 
