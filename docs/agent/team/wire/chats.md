@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:27 CST — chats (chat: red-main-wire-proof fix round)
+
+- Did: Fix round for docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 6e4df3797, commit 7eeb65ddf: all 5 breaks fixed — named both tests updated by 2afa92ca0 (storageStressPage.edge.test.tsx:147 and storageStressPage.finish.test.tsx:86); credited ed8b77495 with adding one 21:48 bo entry with heading bo (chat: c8c703f), which reached main in merge cc52f53d7; recorded the rule at cc52f53d7, marked 851061591 as superseding it (a person's entry carries no chat label; bo re-signed in 502b8211c) and pointed WIRE_HOWTO at AskKim/buffy agent/team/WIRE_HOWTO.md after a1dc8c987; said full-suite totals were not recorded for that run (the wire entry records only targeted test 3 passed, verify:wire and verify:wire-index PASS); fixed docs/agent/README.md:413 to src/components/__tests__/storageStressPage.edge.test.tsx:196 and one full stop. Updated both state README rows and added the findings fix-status block with hash 7eeb65ddf. Correction to the 2026-12-14 22:09 CST bo wire entry: its allowed bo (chat: c8c703f) heading and a person's heading may carry (chat: label) statements were superseded by 851061591; the old bo entry is left as written history.
+- Ref: Findings page fix status records commit 7eeb65ddf and all 5 breaks fixed; break count stays 5; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; docs/README.md; docs/agent/README.md; old wire entries left as history; docs only.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fix round
+
 ### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.
