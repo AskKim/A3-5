@@ -166,7 +166,7 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
 - **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and the Everbreed/Hutch work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
-- **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
+- **Canonical `/grill-me` specs:** `AskKim/buffy` `PRODUCT_CHARTER.md`, `AskKim/buffy` `specs/BARN_UX_SPEC.md`, `AskKim/buffy` `specs/LOSSLESS_IMPORTS_SPEC.md`, `AskKim/buffy` `specs/BACKUP_RECOVERY_SPEC.md`, `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`, `AskKim/buffy` `specs/SPECIES_AND_SHARING_SPEC.md`, `AskKim/buffy` `CONTRIBUTING_VISION.md`.
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -608,7 +608,7 @@ ancestor path contributions down to depth 8 rather than using a relationship heu
 `buildPedigreeSlots` builds the 3–8 generation slot tree, `getPedigreeCompletenessSummary` reports how
 much of it is known, and `buildPedigreeBranchViewport` / `getGen3BranchIndex` provide the lazy Gen-4+
 branch view so a deep tree does not have to materialise every ancestor at once (the mobile memory rule
-in `docs/ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
+in `AskKim/buffy` `ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
 `describeCoiRisk` turns a percentage into the plain-language risk band shown in the UI.
 
 **Genetics — `geneticsEngine.ts`.** `SpeciesGeneticsSpec` declares loci, alleles, inheritance and
@@ -1584,10 +1584,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 111 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 112 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-19 | `AskKim/A3-5` holds only what the app needs and what Kim's other platform AIs (Gemini via AI Studio, Antigravity, Claude and any other she uses) load or require. Everything else — assistant memory, ledgers, per-assistant notes, team coordination pages and any other Buffy-only file — belongs in `AskKim/buffy` or `AskKim/staging`. Kim's ruling of 2026-12-19: "any file, and I do mean any, hard line, that is not required by one of my other platform ais, so for example if Gemini is loaded via AI studio, if they don't require those files, an anti-gravity doesn't, and Claude doesn't, Etc etc, then they do not belong in a 3-5". This retires the 2026-12-16 keep decision (`2026-12-16-team-prose-in-buffy-wire-and-ask-move-later`). |
 | 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
 | 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
 | 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
@@ -1599,7 +1600,6 @@ usually a scar.
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.autoPromote` (`species_profiles.crossbreed_json.autoPromote`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

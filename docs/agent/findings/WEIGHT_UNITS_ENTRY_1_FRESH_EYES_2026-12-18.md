@@ -85,7 +85,7 @@ Smallest fixes:
   `verify:landing-tree` are npm scripts in `package.json`. `gen-preflight` is the script label
   for `node prompts/preflight/uni/scripts/gen-preflight.mjs` (npm script `preflight:gen`), as
   earlier fresh-eyes pages note; not a break.
-- **Phone check.** `docs/agent/PHONE_TEST_LIST.md:669` has
+- **Phone check.** `AskKim/buffy agent/PHONE_TEST_LIST.md:669` has
   `### Step 11 — Weight units, the dot form and the \`#\` box` and uses the same unit labels and
   `Use main setting`.
 - **README rows and wire.** `docs/README.md:573` and `docs/agent/README.md:111` describe the page
@@ -111,7 +111,7 @@ and `2d9b30e4e` (last change 2026-12-18 06:25:16Z), unchanged since. Method: `gi
 `git rev-list --all --objects`, `git ls-tree`, `git merge-base --is-ancestor`, `git show`, grep,
 `nl -ba`, source read of `weightInput.ts`, `helpers.ts`, `primitives.ts`,
 `SpeciesStandardsSection.tsx`, `SpeciesEditorModal.tsx`, the weight-input components,
-`vite.config.ts`, `scripts/chunk-budget.json`, `docs/agent/PHONE_TEST_LIST.md` and the findings
+`vite.config.ts`, `scripts/chunk-budget.json`, `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and the findings
 retirement page. The page has no line-number refs.
 
 **Counts.** 2 breaks.

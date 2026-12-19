@@ -801,11 +801,11 @@
     {
       "id": "2026-12-05-product-charter-and-data-ownership",
       "decidedOn": "2026-12-05",
-      "decision": "docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta.",
+      "decision": "`AskKim/buffy` `PRODUCT_CHARTER.md` is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta.",
       "why": "Settled during the /grill-me product identity review so future UI, importer, pedigree, and public-facing copy decisions stay aligned with founder intent without trapping breeder records or gatekeeping 4-H/homestead users.",
       "level": "rule",
       "status": "active",
-      "where": "docs/PRODUCT_CHARTER.md",
+      "where": "AskKim/buffy PRODUCT_CHARTER.md",
       "gate": "verify:decisions"
     },
     {
@@ -815,7 +815,7 @@
       "why": "Keeps CI/automation safe, token-lean, and directly reusable across rotating dev repos and future @engine/* apps while preventing credential leaks, checkout extraheader conflicts, and silent live-branch overwrites.",
       "level": "gated",
       "status": "active",
-      "where": "docs/WORKFLOW_DEPLOYMENT.md",
+      "where": "AskKim/buffy WORKFLOW_DEPLOYMENT.md",
       "gate": "verify:decisions",
       "invariants": [
         {
@@ -1126,7 +1126,7 @@
       "why": "A dev repo is replaced whenever a chat starts a fresh copy, so hardening it costs owner clicks on every rotation while parallel agent chats must still land on it directly; only the home repo ships.",
       "level": "rule",
       "status": "active",
-      "where": "docs/WORKFLOW_DEPLOYMENT.md"
+      "where": "AskKim/buffy WORKFLOW_DEPLOYMENT.md"
     },
     {
       "id": "2026-12-09-action-pinning-third-party-only",
@@ -1614,8 +1614,9 @@
       "decision": "Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16.",
       "why": "Kim's agreed consequences of the 2026-12-16 dev-versus-docs split: checks and polls still read the A3-5 files where they live, writing team prose in the docs repo costs no agent tokens, and the wire and ask move waits until the current rebuild settles.",
       "level": "rule",
-      "status": "active",
-      "where": "docs/agent/team/DECISIONS.md"
+      "status": "superseded",
+      "where": "docs/agent/team/DECISIONS.md",
+      "supersededBy": "2026-12-19-a3-5-holds-only-what-app-checks-and-platform-ais-need"
     },
     {
       "id": "2026-12-16-live-repo-fetches-recent-assistant-files",
@@ -1652,6 +1653,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-19-a3-5-holds-only-what-app-checks-and-platform-ais-need",
+      "decidedOn": "2026-12-19",
+      "decision": "`AskKim/A3-5` holds only what the app needs and what Kim's other platform AIs (Gemini via AI Studio, Antigravity, Claude and any other she uses) load or require. Everything else — assistant memory, ledgers, per-assistant notes, team coordination pages and any other Buffy-only file — belongs in `AskKim/buffy` or `AskKim/staging`. Kim's ruling of 2026-12-19: \"any file, and I do mean any, hard line, that is not required by one of my other platform ais, so for example if Gemini is loaded via AI studio, if they don't require those files, an anti-gravity doesn't, and Claude doesn't, Etc etc, then they do not belong in a 3-5\". This retires the 2026-12-16 keep decision (`2026-12-16-team-prose-in-buffy-wire-and-ask-move-later`).",
+      "why": "Kim's ruling of 2026-12-19, recorded in `AskKim/buffy` `agent/team/RULINGS_2026-12-19.md`: every extra file in A3-5 is read, tracked, merged and paid for on every platform and on every landing. Kim confirmed on 2026-12-19 10:22 that it overrides the 2026-12-16 decision that kept state and findings pages in A3-5.",
+      "level": "rule",
+      "status": "active",
+      "where": "AskKim/buffy agent/team/RULINGS_2026-12-19.md"
     }
   ]
 }

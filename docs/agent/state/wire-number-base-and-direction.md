@@ -64,4 +64,4 @@ legacy list can only shrink.
 - Do not add a baseline file for this rule. The cutoff date is the baseline, and it cannot grow.
 - A new entry that quotes a size and fails this gate is not a gate bug: add the base and the direction,
   or drop the number and cite the command instead (`npm run measure -- <name>`).
-- The plain-words rule is in `docs/agent/team/WIRE.md`; the gate's own header lists it as item 6.
+- The plain-words rule is in `AskKim/buffy` `agent/team/WIRE.md`; the gate's own header lists it as item 6.

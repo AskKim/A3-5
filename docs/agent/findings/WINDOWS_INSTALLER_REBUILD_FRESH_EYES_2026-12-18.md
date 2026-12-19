@@ -58,7 +58,7 @@ page, one row in each README and one wire entry are added.
   the shared workflow (18 tests at `b51016212`, 26 at the tip). The two suites ran here at the
   tip: 37/37 pass. The page's "focused Vitest suites (27 tests)" matches 9 + 18 in the
   `b51016212` tree.
-- **Plan and history.** `docs/plans/windows-installer-rebuild-2026-12-18.md` exists and its steps
+- **Plan and history.** `AskKim/buffy` `plans/windows-installer-rebuild-2026-12-18.md` exists and its steps
   2 and 3 are `DONE`; it is a Markdown plan and `scripts/plan-claim.ts` accepts only `.yaml` plan
   files, and no Windows claim file exists in `docs/plans/claims/`. `b51016212` is one commit whose
   parent is `688608035`; it is an ancestor of `b77a8f118`, which is an ancestor of the merge

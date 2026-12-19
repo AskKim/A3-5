@@ -57,7 +57,7 @@ Each line names the readiness place it waits on.
 
 - **The four Storage Stress pass boxes are unticked.** The short chain on the Galaxy A16 did not run
   them. Waits on: readiness page section 3 "What is not proven", first bullet;
-  [PHONE_TEST_LIST.md](../PHONE_TEST_LIST.md); [V3_TAG](../V3_TAG.md) "The device bar".
+  `AskKim/buffy` `agent/PHONE_TEST_LIST.md`; [V3_TAG](../V3_TAG.md) "The device bar".
 - **The iPhone 15 checks are not in the repo.** Bea holds the detail. One fixed crash is not a
   proven data-loss pass. Waits on: readiness page section 3, first bullet; V3_TAG "The device bar".
 - **A real Chrome-on-Android clear is still not reproduced.** Seen on a Cricket Icon 5 screenshot.

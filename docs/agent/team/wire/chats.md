@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.
+- Ref: buffy 0fb50a257178b5159c65b426dd504e3ede0337fe; A3-5 cdf94f04c; docs/agent/findings/docs-no-reader-2026-12-19.md.
+- Do not repeat: Nothing; Dana seat files kept.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
 
 - Did: Finished PRE-BIRTH-DATE-KINDLING-1 and PRE-BIRTH-DATE-RESTORE-1 readWarnings on fresh origin/main b7c60bc86 in commits 5395bfa45, f63707760 and bda1e8c68 (merged as f1a219cc1): shared kindlingBeforeParentBirthMessage in helpers.ts refuses a kindling before the dam's or sire's birth in updateBreedingOutcomeAction, completeBreedingTaskWithOutcomeAction and planKindlingImport while keeping the existing blank, before-bred, future, due and weaning refusals; collectPreBirthDateWarnings in helpers.ts names care-log, kindling and child birth dates before a birth in readWarnings while keeping every restored row and the 08:55 Inspector list; both plan rows DONE and the finished plan removed. Red-first 8 checks failed on b7c60bc86; after the fix focused 13 files / 292 tests PASS, npx tsc --noEmit PASS, npm run lint PASS, lint:code 0 errors, docs checks PASS, bundle budget PASS both directions with no ceiling raised (shared helpers, AnimalEditorSections repeated class strings and PALPATION_RECORDED folded with no behavior change), knowledge base regenerated; verify:gates rerun after the knowledge write before landing.

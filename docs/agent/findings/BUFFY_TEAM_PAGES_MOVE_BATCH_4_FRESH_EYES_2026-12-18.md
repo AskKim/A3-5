@@ -70,9 +70,9 @@ or copy changed.
   `a1dc8c987` and now name buffy paths: the README indexes, `docs/agent/MEMORY_JOGGER.md`,
   `docs/agent/rules/AGENT_READING_MAP.md`, `docs/agent/rules/START_HERE.md`,
   `docs/agent/rules/MEASURING.md`, `docs/agent/team/README.md`,
-  `docs/agent/team/DECISIONS.md`, `docs/agent/team/WIRE.md`,
-  `docs/agent/team/wake/README.md`, `ROADMAP.md`, `docs/V3_SHIPPABLE_SURFACE.md`,
-  `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/fixtures/import-samples/README.md`,
+  `docs/agent/team/DECISIONS.md`, `AskKim/buffy` `agent/team/WIRE.md`,
+  `docs/agent/team/wake/README.md`, `ROADMAP.md`, `AskKim/buffy` `V3_SHIPPABLE_SURFACE.md`,
+  `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`, `docs/fixtures/import-samples/README.md`,
   `docs/agent/state/FRIEND_READY_FLOOR.md`, `docs/agent/state/misc-bridge-2026-12-16.md` and
   `docs/agent/state/misc-bridge-doc-2026-12-15.md`. Only `AGENTS.md` is partial (break 3).
 - **Not moved:** `docs/agent/team/wire/`, `docs/agent/team/ask/`, `docs/agent/team/wake/`,

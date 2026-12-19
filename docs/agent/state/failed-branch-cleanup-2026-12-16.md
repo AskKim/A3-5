@@ -51,7 +51,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `docs/agent/team/LANDED.md`, `docs/agent/findings/QUARANTINE_BRANCH_PILE_2026-12-16.md`,
   `docs/agent/state/quarantine-branch-pile-2026-12-16.md`,
   `docs/agent/state/landing-idle-docs.md`, this page, `docs/README.md`, `docs/agent/README.md`,
-  `docs/WORKFLOW_DEPLOYMENT.md`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`,
+  `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`,
   `KNOWLEDGE_BASE.md` and `src/app/adminWorkflows.ts` (both regenerated), and the `bo` wire entry
   with the rebuilt `docs/agent/team/wire/INDEX.md`. No prompt, scorecard, deploy file, budget,
   ceiling, keep-off list, `AskKim/Pedigree` path or four working folder was touched.

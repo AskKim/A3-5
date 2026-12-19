@@ -90,18 +90,18 @@ Shelf work goes on when someone picks it up. Nothing here is a commitment.
 - **V4 candidates (`v0.1.0-alpha.4`):** device-to-device QR exchange (Alpha 3 only prints QR deep
   links on certificates and cage cards; nothing scans one or receives a herd), structural chunk debt
   (the allowlisted circular chunk edges and the dead store-facade layer), the standalone `engine`
-  extraction, and the four **V4 personal-barn must-haves** in [`docs/specs/ALPHA_TO_BETA_SPEC.md`](docs/specs/ALPHA_TO_BETA_SPEC.md)
+  extraction, and the four **V4 personal-barn must-haves** in `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`
   (Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons,
   and reliable CSV/backup export), and the **Evans and Everbreed (Hutch) imports**, which Kim placed after
   V3 and before V4 on 2026-12-14, in a gap to be kept short (`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`).
-- **V5–V6 / Open Public Alpha (`docs/specs/ALPHA_TO_BETA_SPEC.md`):** build-time `MODULE_STATUS` hiding keeps
+- **V5–V6 / Open Public Alpha (`AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`):** build-time `MODULE_STATUS` hiding keeps
   unfinished modules/tables out of the public build; the **Alpha Preview Import** notice (core fields only,
   and unmapped fields wait for Beta) applies to the Evans and Everbreed imports when they land, which is
   after V3 and before V4 (`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`); optional Android splash-screen polish and
   opt-in native app lock (biometric with a device-credential fallback) remain unpromised possibilities.
-- **Beta (`docs/PRODUCT_CHARTER.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`):** forward-compatible schema lock,
-  full lossless import preservation (`docs/specs/LOSSLESS_IMPORTS_SPEC.md`), and post-V4 bolt-on extensibility
-  (`docs/CONTRIBUTING_VISION.md`).
+- **Beta (`AskKim/buffy` `PRODUCT_CHARTER.md`, `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`):** forward-compatible schema lock,
+  full lossless import preservation (`AskKim/buffy` `specs/LOSSLESS_IMPORTS_SPEC.md`), and post-V4 bolt-on extensibility
+  (`AskKim/buffy` `CONTRIBUTING_VISION.md`).
 
 ## 3. Branching Strategy & Repository Boundaries
 

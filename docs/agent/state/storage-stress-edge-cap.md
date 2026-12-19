@@ -70,10 +70,10 @@ written before and during the run, so a killed tab still shows `Last run` on the
 | `src/domain/__tests__/storageStress.test.ts` | Pins the first ten batches exactly, the 13-batch / 93,031-row total, the next batch crossing 100,000 rows, the cap reason helper, the growth space estimate, and Clear at the new largest batch with keeper rows kept. |
 | `src/app/__tests__/storageStressRun.test.ts` | Store test: `removeStressRun` removes all 31,168 rows of the new largest batch and leaves keeper rows in every table. |
 | `src/components/__tests__/storageStressPage.edge.test.tsx` | New cap test: with written bytes at 2 GiB the run stops after the first batch, shows the cap sentence, does not show a refusal or `This phone held every batch`, and reports `1 of 3 batches written`. Existing refusal and held-every-batch tests still pass. |
-| `docs/agent/PHONE_TEST_LIST.md` | Human part step 2 names the new 13-batch expected range, the A16 result, the cap and the cap sentence; step 6 asks for the Clear time at the new size; PART 2 labels kept honest. The two-state structure is unchanged. |
+| `AskKim/buffy` `agent/PHONE_TEST_LIST.md` | Human part step 2 names the new 13-batch expected range, the A16 result, the cap and the cap sentence; step 6 asks for the Clear time at the new size; PART 2 labels kept honest. The two-state structure is unchanged. |
 | `src/domain/README.md`, `src/components/README.md` | Row descriptions updated for the 13-batch plan and cap. |
 
-No new module and no new dependency. `docs/agent/PHONE_TEST_LIST.md` keeps its two-state structure.
+No new module and no new dependency. `AskKim/buffy` `agent/PHONE_TEST_LIST.md` keeps its two-state structure.
 
 ### Failing-first tests
 

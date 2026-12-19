@@ -71,5 +71,5 @@ Rules that follow:
 - `npm run verify:pages-publication` reads this repo's copy only: it fails on a `push` trigger, a
   second publish path, or a toolchain other than Bun. It cannot see the other two copies, which is
   why this page exists.
-- The per-workflow record is [`WORKFLOW_DEPLOYMENT.md`](./WORKFLOW_DEPLOYMENT.md); the promotion
+- The per-workflow record is `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md`; the promotion
   steps are [`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](./HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).

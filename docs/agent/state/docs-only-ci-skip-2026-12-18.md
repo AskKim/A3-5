@@ -49,7 +49,7 @@ No branch protection, live deploy or release change is needed for this job.
 - **Required checks read, not edited:** `AskKim/Pedigree` ruleset `Main` (`28501737`) requires
   `Test, Typecheck & Build` with `integration_id: 15368` (GitHub Actions) and `strict_required_status_checks_policy: false`;
   `AskKim/A3-5` ruleset `Main` (`28299945`) has deletion and non-fast-forward rules only, no
-  required status checks. `docs/THREAT_MODEL.md` line 154 and `docs/WORKFLOW_DEPLOYMENT.md` lines
+  required status checks. `docs/THREAT_MODEL.md` line 154 and `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md` lines
   199–213 record the same split.
 - **Existing docs-only skips before this job:** `scripts/merge-train.ts` `isNonBundlePath` already
   skipped `verify:audit-budget`/`verify:bundle-budget` on strictly non-bundled diffs;

@@ -44,7 +44,7 @@ status:
 
   - [TODO] PHASE B — CSV import click and conflict wording (CSV-IMPORT-CLICKS-1) | Finish CSV_IMPORT_CLICKS wording in src/components/hub/HubImportsPanel.tsx and src/components/external-importer/ImportCommitSection.tsx: all-matched hub line says Nothing imported; 2A names backup restores as the replace path and says CSV matches/adds; conflict button names the current-value default (or record the owner decision on current vs incoming), per docs/agent/findings/CSV_IMPORT_CLICKS_2026-12-16.md.
 
-  - [TODO] PHASE B — Orphan doc links (DOC-REACHABILITY-1) | Link the five docs/plans/v4-engine-prep-set-*-of-5-*.md plans from the REMAINING_WORK caveat and name any other orphan in docs/README.md so npx tsx scripts/orphan-docs-retired-cards.ts --dry-run reports 0 orphan docs, per docs/agent/findings/DOC_REACHABILITY_2026-12-16.md (docs/agent/state/REMAINING_WORK.md, docs/README.md).
+  - [TODO] PHASE B — Orphan doc links (DOC-REACHABILITY-1) | Link the five `AskKim/buffy` `plans/v4-engine-prep-set-*-of-5-*.md` plans from the REMAINING_WORK caveat and name any other orphan in docs/README.md so npx tsx scripts/orphan-docs-retired-cards.ts --dry-run reports 0 orphan docs, per docs/agent/findings/DOC_REACHABILITY_2026-12-16.md (docs/agent/state/REMAINING_WORK.md, docs/README.md).
 
   - [TODO] PHASE B — Offline recovery guard copy (OFFLINE-2-GUARD-WORDS-1) | When the Startup Recovery Guard card renders while the device is offline, say that clean files need the network and tell the keeper to reconnect before pressing Reload Clean App, keeping the online copy; add a test for the offline sentence and re-check at 390 and 1280 (public/boot/guard.js), per docs/agent/findings/OFFLINE_INVENTORY_2026-12-16.md.
 
@@ -65,7 +65,7 @@ constraints:
   - "AskKim/staging is public and unprotected. Finished proof pages and old screenshots may move there. Nothing private, nothing from a keeper, no real herd data, and no page a gate or a rule trusts goes there."
   - "What stays in A3-5: docs/agent/rules/, docs/agent/team/ (including the wake cards and the wire), docs/agent/memory-map/, docs/agent/platforms/, docs/agent/MEMORY_JOGGER.md, every state page a rule, gate or the tag-readiness page cites, and every open defect page."
   - "Never touch the live repo, release.yml or deploy-pages.yml. No change to the keeper entry ceiling, bundle budget, audit ceiling or any decision row unless Kim or Bea rules it."
-  - "Every row is its own landing with its own state page under docs/agent/state/, written first, per docs/agent/STATE_PAGES.md. A row is done when it is on main and proved, not when it is written."
+  - "Every row is its own landing with its own state page under docs/agent/state/, written first, per `AskKim/buffy` `agent/STATE_PAGES.md`. A row is done when it is on main and proved, not when it is written."
   - "A deletion row prints its list before it deletes, and the state page records the count before and after. If a link check goes red because a page still cites a moved or deleted file, fix the citing page in the same commit."
   - "Each row that changes keeper-visible words or layout gets Bea's read on the words or Kim's call if it is taste. Each row that touches stored data gets Bo's read."
 

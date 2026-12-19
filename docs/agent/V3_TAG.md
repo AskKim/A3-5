@@ -86,7 +86,7 @@ Where the bar stands: the Galaxy A16 short chain proves the app opened and that 
 survived a close and reopen on that phone. Kim's 2026-12-16 report records that data written on the
 installed iPhone copy survives time, an update and a tab close. That does not prove the database
 failures seen on 2026-12-13 are gone on either phone, because the short chain did not run the
-Storage Stress steps in [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md), and it does not prove the rest
+Storage Stress steps in `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, and it does not prove the rest
 of the iPhone 15 checks, which are detailed only in Bea's record, not in the repo. The bar is not met
 on this record, a desktop run is not a phone, and the tag call stays Kim's.
 
