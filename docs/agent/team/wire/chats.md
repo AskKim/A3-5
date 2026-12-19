@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy holds the 50 pages and their map rows.
 - Do not repeat: Duplicate control checked before real move and before queue; 43 already-gone Batch 11 pages were skipped, not moved.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 14:54 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Removed 19 duplicate state pages from A3-5 after blob-hash comparison with AskKim/buffy agent/archive/state copies: same hashes, deleted A3-5 copies, removed 20 docs/README.md rows and 19 docs/agent/README.md rows, rewrote 5 remaining A3 links to buffy, and updated the 19 existing buffy Batch 11 map rows to note duplicate, already in buffy with buffy commit 2111e6d. Kept 25 different-hash pages; guards found 0 protected pages, and dd-restore-1-2026-12-16 was also changed in the last hour by e8ade8730.
+- Ref: Land freebuff/5aef3b0d2bf27b75b94672dd through the merge train; buffy MOVED map holds the duplicate notes; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:live-docs, verify:human-register, verify:decisions and git diff --check are green.
+- Do not repeat: Do not delete the 25 kept pages until their link-only differences from buffy are decided; their buffy targets already existed from Batch 11.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 14:12 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
