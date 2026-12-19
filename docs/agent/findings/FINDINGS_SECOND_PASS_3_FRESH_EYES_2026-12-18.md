@@ -35,7 +35,7 @@ and 56–96, `SLOW_SAVE` 85–91, `TWO_TABS` 133–135, `CALENDAR` 70–75 and 7
 wire and tag refs are corrected to `HerdScreen.tsx:1354-1358`, `SettingsOverviewPanel.tsx:396`,
 `AnimalEditorModal.tsx:1433,1441`, `bo.md:511-515` and `:608-612`, `V3_TAG.md:110` and
 `TAG_READINESS_2026-12-14.md:51`; `CalendarImportModal.tsx` spelling fixed. Both README state rows
-(`docs/README.md:64`, `docs/agent/README.md:64`) now record the later deletion. The old wire entry
+(`docs/README.md:65`, `docs/agent/README.md:64`) now record the later deletion. The old wire entry
 is left as written history; a new wire entry notes this fix. The read below is kept as written
 and the break count stays 21.
 
