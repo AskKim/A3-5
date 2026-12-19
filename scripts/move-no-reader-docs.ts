@@ -354,6 +354,39 @@ export function detectProtectedPages(a3Root: string, candidatePaths: string[]): 
     for (const page of paths) add(page, reason);
   }
 
+  const decisionsAbs = absoluteOf(a3Root, 'docs/decisions/decisions.json');
+  if (fs.existsSync(decisionsAbs)) {
+    try {
+      const ledger = JSON.parse(fs.readFileSync(decisionsAbs, 'utf8')) as {
+        decisions?: Array<{ where?: unknown }>;
+      };
+      const rows = Array.isArray(ledger.decisions) ? ledger.decisions : [];
+      for (const row of rows) {
+        if (typeof row.where !== 'string' || row.where.trim() === '') continue;
+        const where = row.where.split('#')[0].trim();
+        add(where, 'read by check docs/decisions/decisions.json (verify:decisions)');
+      }
+    } catch {
+      // A malformed ledger fails verify:decisions; keep scanning the other protections.
+    }
+  }
+
+  for (const page of candidatePaths) {
+    if (/(^|[-_.])handoff([-_.]|$)/i.test(path.posix.basename(page))) {
+      add(page, 'handoff page — Bo is moving handoffs to AskKim/staging');
+    }
+  }
+
+  const liveListAbs = absoluteOf(a3Root, 'docs/agent/LIVE_DOCS.txt');
+  if (fs.existsSync(liveListAbs)) {
+    for (const line of fs.readFileSync(liveListAbs, 'utf8').split(/\r?\n/)) {
+      const trimmed = line.trim();
+      if (trimmed === '' || trimmed.startsWith('#')) continue;
+      const match = /^(docs\/\S+\.md)/.exec(trimmed);
+      if (match !== null) add(match[1], 'listed in docs/agent/LIVE_DOCS.txt');
+    }
+  }
+
   return reasons;
 }
 
@@ -715,8 +748,11 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
     }
     const to = `${target}/${path.posix.basename(from)}`;
     if (fs.existsSync(absoluteOf(buffyRoot, to))) {
-      const reason = 'target already exists in AskKim/buffy';
-      skipped.push({ path: from, reason, known: false });
+      const mapped = existingMovedMap.get(from) === to;
+      const reason = mapped
+        ? 'already in AskKim/buffy map'
+        : 'target already exists in AskKim/buffy';
+      skipped.push({ path: from, reason, known: mapped });
       lines.push(`skip ${from}: ${reason}`);
       continue;
     }
