@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:56 CST — chats (chat: stress marked-count fix round)
+
+- Did: Fix round for the stress marked-count fresh-eyes break: line 25 now names the defect row in git at ea885b4aa^:docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md:40-42 and the live failing-check file, and line 10 names the removed findings file, ea885b4aa, the retirement list line 96 and the old git path instead of pointing to itself; added the fix commit ce5299ab7 and base e41316a4c, the other test paths, the PHONE_TEST_LIST.md update and the phone-recheck limit; findings fix-status added, break count stays 1; both state README rows did not repeat the wrong claim and are unchanged.
+- Ref: docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md; docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md; docs only; no code, plans, workflows or other pages changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: stress marked-count fix round
+
 ### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
