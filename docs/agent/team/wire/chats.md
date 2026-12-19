@@ -150,6 +150,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md updated, README rows in docs/README.md, docs/agent/README.md, src/storage/README.md and src/components/README.md, wire INDEX rebuilt; app code changed only in webSqliteSchema.ts, webSqliteAdapter.ts, backupSentences.ts and their tests; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
 - Do not repeat: Merge Train landing follows; Kim can recheck choosing a foreign .sqlite and an old app .sqlite backup on device.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 07:24 CST — chats (chat: freebuff-reading-cycle)
+
+- Did: Built the reading cycle: new docs/agent/rules/READING_CYCLE.md with eight groups and current paths, MEMORY_JOGGER line, buffy starter groups (9a6ea19a8) and TIMINGS slots (1543c4da6), verify:reading-cycle in gates and CI, deleted register row decision-reading-cycle-shape.
+- Ref: Land freebuff/0799b218eb2a163df9d10a8b through the Merge Train; verify:reading-cycle and verify:human-register green.
+- Do not repeat: Nothing after landing.
+- Chat: freebuff-reading-cycle
+
 ### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.

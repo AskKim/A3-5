@@ -15,6 +15,8 @@ The shared working rules every assistant reads on every poll: `AskKim/buffy` `ag
 
 The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 
+- The reading cycle is eight warm-read groups over four days, with two blocks a day: the morning slot right after the 07:00 start-page recheck and the afternoon slot right after the 13:00 poll (Central time). `docs/agent/rules/READING_CYCLE.md`
+
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `AskKim/buffy` `agent/WORKING_TOGETHER.md`
 
 - The chat-box artifact is a channel, not a document: a chat costs hours, an artifact does not; when the hours are gone, reads and local checks cost nothing, and a commit to an unprotected repo through the connected GitHub tools needs no chat. `AskKim/buffy` `agent/TOKEN_FREE_WORK.md`

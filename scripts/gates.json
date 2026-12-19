@@ -37,6 +37,7 @@
   "verify:agent-config",
   "verify:rule-duplication",
   "verify:agent-doc-links",
+  "verify:reading-cycle",
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",
