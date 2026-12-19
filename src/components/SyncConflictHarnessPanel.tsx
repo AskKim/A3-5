@@ -9,7 +9,7 @@
  *
  * Development-only panel for the sync conflict harness. It renders only when the URL carries
  * `?devHarness=1`; no screen links to it, so a normal Production visit never mounts it. See
- * `src/dev/syncConflictHarness.ts` for what the harness does and does not exercise.
+ * `src/components/dev/syncConflictHarness.ts` for what the harness does and does not exercise.
  */
 import { useState } from 'react';
 import type { WorkspaceSnapshot } from '../domain/models';

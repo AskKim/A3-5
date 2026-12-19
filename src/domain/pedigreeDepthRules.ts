@@ -8,7 +8,8 @@
  * Ruled pedigree depth for documents (`src/domain/pedigreeDepthRules.ts`).
  *
  * Kim's rule, written out so a document cannot drift from it:
- * - The screen never goes below five. Its floor lives in `usePedigreeScreenBindings.tsx`, not here.
+ * - The screen never goes below three. Its floor lives in `usePedigreeScreenBindings.tsx`
+ *   (`MIN_DRAWN_PEDIGREE_GENERATIONS = 3`), not here.
  * - A QR code stops at three, because the full import file follows later.
  * - A printed or exported document has its own floor of four while the app is in development, because
  *   a printed page costs the phone nothing.

@@ -973,7 +973,8 @@ export function buildEmptyFallbackSettings(): WorkspaceSettings {
     currencyCode: 'USD',
     defaultSpecies: 'Rabbit',
     pinnedLandingSpecies: '',
-    // Five is the floor for every device in the app; a drawing is never shallower.
+    // Five is the default depth for a new workspace; the screen floor is three
+    // (`MIN_DRAWN_PEDIGREE_GENERATIONS` in `usePedigreeScreenBindings.tsx`).
     defaultGenerations: 5,
     themeMode: 'dark',
     imageOptimizationPreset: 'balanced',
