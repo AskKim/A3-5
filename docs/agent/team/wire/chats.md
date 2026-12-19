@@ -61,6 +61,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
 - Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-18 22:04 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 11 one-record end-to-end look on fresh origin/main 8a644844e and keeper build assets/index-BOtNzbAy.js at 390 x 844: followed sample rabbit Copper Creek Firestorm (NZR-201) from Herd through animal record, Edit Animal, weight form, Bench, Breeding, Tasks, Memo, Pedigree and print previews; 5 seams — 3 kits on the animal/Pedigree vs 2 in the breeding ledger (Ember Cross NZR-405 has no Firestorm x Tansy pairing), show 3 legs/GC vs 1 recorded show leg and 100% toward a GC already held, Breeding Certificate owner The Free Pedigree Project vs stored ownerName My Workspace, Pedigree card shows only Red (breed omitted), and Breeding Cert Record ID says Sample record vs seed-rabbit-breeding-active; the nine requested fields otherwise agree; no app code changed.
+- Ref: Ref: State page docs/agent/state/one-record-end-to-end-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; no plan row, gate, ceiling, budget, workflow, live repo or app code touched.
+- Do not repeat: Do not repeat: No blocker; sample-data seams in breeding ledger/Ember Cross parentage and shows legs/GC plus the certificate owner fallback need Kim's decision if any fix is wanted.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
