@@ -40,6 +40,7 @@ const BUFFY_BLOB = 'https://github.com/AskKim/buffy/blob/main/';
 const AGENT_STATE_FINDINGS_PATH = /docs\/agent\/(?:state|findings)\/[A-Za-z0-9._-]+\.md/g;
 const PAGE_DATE = /(20\d{2}-\d{2}-\d{2})/;
 const MOVED_MAP = 'agent/MOVED_FROM_A3_5.md';
+const LIVE_LIST = 'docs/agent/LIVE_DOCS.txt';
 const INDEX_FILES = ['docs/README.md', 'docs/agent/README.md'] as const;
 const SKIP_WALK_DIRS = new Set([
   '.git',
@@ -71,6 +72,7 @@ export interface MoveOptions {
   limit?: number;
   dryRun?: boolean;
   date?: string;
+  note?: string;
 }
 
 export interface MovedPage {
@@ -372,12 +374,12 @@ export function detectProtectedPages(a3Root: string, candidatePaths: string[]): 
   }
 
   for (const page of candidatePaths) {
-    if (/(^|[-_.])handoff([-_.]|$)/i.test(path.posix.basename(page))) {
+    if (/handoff/i.test(path.posix.basename(page))) {
       add(page, 'handoff page — Bo is moving handoffs to AskKim/staging');
     }
   }
 
-  const liveListAbs = absoluteOf(a3Root, 'docs/agent/LIVE_DOCS.txt');
+  const liveListAbs = absoluteOf(a3Root, LIVE_LIST);
   if (fs.existsSync(liveListAbs)) {
     for (const line of fs.readFileSync(liveListAbs, 'utf8').split(/\r?\n/)) {
       const trimmed = line.trim();
@@ -419,6 +421,9 @@ function gitAddedDates(a3Root: string, source: string): Map<string, string> {
 
 function listOldestPages(a3Root: string, source: string): string[] {
   const sourceAbs = absoluteOf(a3Root, source);
+  if (fs.existsSync(sourceAbs) && fs.statSync(sourceAbs).isFile() && source.endsWith('.md')) {
+    return [source];
+  }
   if (!fs.existsSync(sourceAbs) || !fs.statSync(sourceAbs).isDirectory()) {
     throw new Error(`source folder not found in A3-5: ${source}`);
   }
@@ -633,7 +638,8 @@ function removeIndexRows(
 function appendMovedRows(
   existingText: string | null,
   moved: MovedPage[],
-  date: string
+  date: string,
+  note = 'Moved as-is; relative links adjusted for buffy.'
 ): string {
   const header = [
     'SPDX-FileCopyrightText: 2024-2026 AskKim',
@@ -656,8 +662,7 @@ function appendMovedRows(
   }
   const batch = maxBatch + 1;
   const rows = moved.map(
-    (page) =>
-      `| \`${page.from}\` | \`${page.to}\` | Batch ${batch}, ${date} | Moved as-is; relative links adjusted for buffy. |`
+    (page) => `| \`${page.from}\` | \`${page.to}\` | Batch ${batch}, ${date} | ${note} |`
   );
   const lines = text.split('\n');
   let lastRow = -1;
@@ -819,7 +824,7 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
 
     const movedMapAbs = absoluteOf(buffyRoot, MOVED_MAP);
     const existingMap = fs.existsSync(movedMapAbs) ? fs.readFileSync(movedMapAbs, 'utf8') : null;
-    fs.writeFileSync(movedMapAbs, appendMovedRows(existingMap, moved, date));
+    fs.writeFileSync(movedMapAbs, appendMovedRows(existingMap, moved, date, options.note));
     ensureArchiveReadme(buffyRoot, target);
     updateBuffyReadme(buffyRoot);
   }
@@ -851,6 +856,7 @@ function parseArguments(argv: string[]): CliOptions {
   let buffyRoot = process.env.BUFFY_ROOT ?? path.resolve(process.cwd(), '../buffy');
   let a3Root = process.cwd();
   let date: string | undefined;
+  let note: string | undefined;
   let help = false;
   const positionals: string[] = [];
   for (let index = 0; index < argv.length; index += 1) {
@@ -871,13 +877,15 @@ function parseArguments(argv: string[]): CliOptions {
     else if (argument.startsWith('--a3-root=')) a3Root = argument.slice('--a3-root='.length);
     else if (argument === '--date') date = valueOf('--date');
     else if (argument.startsWith('--date=')) date = argument.slice('--date='.length);
+    else if (argument === '--note') note = valueOf('--note');
+    else if (argument.startsWith('--note=')) note = argument.slice('--note='.length);
     else if (argument.startsWith('-')) throw new Error(`unknown option: ${argument}`);
     else positionals.push(argument);
   }
   if (positionals.length > 2) throw new Error(`too many positional arguments: ${positionals.join(' ')}`);
   source = positionals[0] ?? '';
   target = positionals[1] ?? '';
-  return { a3Root, buffyRoot, source, target, limit, dryRun, date, help };
+  return { a3Root, buffyRoot, source, target, limit, dryRun, date, note, help };
 }
 
 function usage(): string {
@@ -892,6 +900,7 @@ function usage(): string {
     '  --buffy-root PATH  local AskKim/buffy checkout (default: $BUFFY_ROOT or ../buffy)',
     '  --a3-root PATH     local AskKim/A3-5 checkout (default: current directory)',
     '  --date YYYY-MM-DD  batch date for buffy MOVED_FROM_A3_5.md (default: today UTC)',
+    '  --note TEXT       notes cell for the buffy MOVED_FROM_A3_5.md rows',
     '  --help             show this help',
     '',
     'Example:',
