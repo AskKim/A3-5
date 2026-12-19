@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
+- Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; src/components/hub/backupSentences.ts; src/components/hub/useHubBackupActions.ts; src/domain/backupArchive.ts; tests in webSqliteAdapterEphemeral.test.ts, importRestorePlainSentences.test.tsx, backupArchiveGuards.test.ts, importExportHubBackupRestore.render.test.tsx; src/storage/README.md; src/components/README.md; src/domain/README.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 refusal unchanged.
+- Do not repeat: Nothing; landing through the Merge Train follows. OLD-FILE-5 and OLD-FILE-6 fixes stay as landed.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
 ### 2026-12-19 06:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Could not run the Windows Tauri/WebView2 tab-close check from this Linux cloud sandbox: no Windows, Rust/Cargo, Wine, WebView2 or Chromium is installed; the latest Windows Installer run 50469298422 succeeded on main cb8253e9b before the fallback-mirror fix landed, and no shell build or run on current main exists. Static inspection only: desktop-wrapper uses Option A SQLite WASM + OPFS in WebView2 and the landed mirror refresh sits in that shared WebSqliteAdapter path, but this is not a Windows runtime proof. No defect opened and no pass claimed; no Windows result exists.
