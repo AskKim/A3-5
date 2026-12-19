@@ -48,6 +48,12 @@ marker, newest first.
 - Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
 - Do not repeat: Land through Merge Train; Kim recheck the field on a device.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 04:45 CST — chats (chat: red-main-wire-proof fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 967c4fdb2: wrote docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md with 5 breaks (line 12 one test vs two in 2afa92ca0; line 16 cc52 added entry vs ed8b77495 one entry; line 35 valid WIRE_HOWTO rule superseded by 851061591 and WIRE_HOWTO moved in a1dc8c987; line 45 full-suite totals not in wire entry; docs/agent/README.md:413 wrong test path) and added one findings row to each README.
+- Ref: Findings docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; README rows docs/README.md and docs/agent/README.md; runs 49458602019, 49456987216, 49459519459; focused replays at 5976, cc52, 17e004765 and tip; no code, plan, workflow or old wire entry changed.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fresh-eyes read
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
