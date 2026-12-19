@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 10:17 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Extended the shared WeightField to litter milestone weights, growth goal-curve weights, wool harvest prime/grade weights and processing log live/dressed weights; added unit state per row/modal, kept stored grams and existing validation, added a red-first wool unit conversion test and a source guard in weightUnitSingleSource.test.ts for raw weight boxes; README updated.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; no ceiling or budget changed.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 09:26 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Added the shared weight field with unit drop-down (44px targets, 16px gap, group announcement) to Bench, Bench Quick Add, Care Journal and the animal editor; unit changes convert the shown number and keep grams; Quick Add remembers the session unit; red-green tests for conversion and remembered unit; README row, MODULES and KNOWLEDGE_BASE refreshed.

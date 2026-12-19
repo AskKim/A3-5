@@ -20,6 +20,7 @@ import {
   ProcessingStatus,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  WeightUnit,
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
@@ -57,6 +58,8 @@ export interface ProcessingFormDraft {
   animalCount: string;
   liveWeightInput: string;
   dressedWeightInput: string;
+  liveWeightUnit?: WeightUnit;
+  dressedWeightUnit?: WeightUnit;
   peltCount: string;
   peltGrade: PeltGrade;
   peltColorNotes: string;
@@ -173,6 +176,8 @@ export function processingToDraft(
     animalCount: String(log.animalCount || 1),
     liveWeightInput: formatWeightInputValue(log.liveWeightGrams, weightUnit),
     dressedWeightInput: formatWeightInputValue(log.dressedWeightGrams, weightUnit),
+    liveWeightUnit: weightUnit,
+    dressedWeightUnit: weightUnit,
     peltCount: String(log.peltCount || 0),
     peltGrade: log.peltGrade || '',
     peltColorNotes: log.peltColorNotes || '',

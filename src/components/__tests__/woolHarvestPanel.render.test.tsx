@@ -100,6 +100,33 @@ describe('WoolHarvestPanel form', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Save Harvest' })).toBeNull());
   });
 
+  it('keeps the saved grams when the shown wool weight unit changes', async () => {
+    const onSave = vi.fn();
+    render(
+      <WoolHarvestPanel
+        speciesProfile={activeData.speciesProfile}
+        animalId={animal.id}
+        animalWoolHarvests={[]}
+        onSaveWoolHarvest={onSave}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Log Wool Harvest/ }));
+    const prime = screen.getByLabelText('Prime Weight (g)') as HTMLInputElement;
+    fireEvent.change(prime, { target: { value: '4500' } });
+    const unitSelect = screen.getAllByLabelText('Weight unit')[0] as HTMLSelectElement;
+    fireEvent.change(unitSelect, { target: { value: 'kg' } });
+
+    expect(prime.value).toBe('4.50');
+    expect(screen.getByText(/Total Clip:/).textContent).toContain('4500 g');
+    fireEvent.click(screen.getByRole('button', { name: 'Save Harvest' }));
+
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledWith(
+      expect.objectContaining({ primeWeightGrams: 4500, gradeWeightGrams: 0 })
+    );
+  });
+
   it('sends zero weights for a blank entry and shows the eligibility gap', async () => {
     const onSave = vi.fn();
     render(

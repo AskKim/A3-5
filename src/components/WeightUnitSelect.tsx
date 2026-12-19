@@ -3,8 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
  * PART 1 — FOR HUMANS: The shared weight field: a number box with a unit drop-down beside it,
- * thumb-sized targets and a gloved-thumb gap, used by Bench, Quick Add, the Care Journal and the
- * animal editor.
+ * thumb-sized targets and a gloved-thumb gap, used everywhere a keeper types a weight.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * One weight field reads the single unit list from `@domain/models` (`WEIGHT_UNIT_OPTIONS`) and
@@ -34,6 +33,7 @@ export interface WeightFieldProps {
   inputRef?: Ref<HTMLInputElement> | undefined;
   ariaInvalid?: boolean | undefined;
   ariaDescribedBy?: string | undefined;
+  ariaLabel?: string | undefined;
 }
 
 export function WeightField({
@@ -46,6 +46,7 @@ export function WeightField({
   inputRef,
   ariaInvalid,
   ariaDescribedBy,
+  ariaLabel = 'Weight',
 }: WeightFieldProps) {
   return (
     <div
@@ -58,7 +59,7 @@ export function WeightField({
         id={id}
         type="text"
         inputMode="text"
-        aria-label="Weight"
+        aria-label={ariaLabel}
         aria-invalid={ariaInvalid ? true : undefined}
         aria-describedby={ariaDescribedBy}
         placeholder={placeholder}
