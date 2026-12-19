@@ -17,3 +17,9 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 `npm run verify:wire-index` fails when it is stale. Entries go under the marker, newest first.
 
 <!-- wire:entries -->
+
+### 2026-12-19 17:43 CST — dana
+
+- Did: dana packet landed: scripts/measure.ts:115 now prints the heap row with the npm run build prefix, so npm run measure -- --all matches MEASURING.md:51; the page was already right.
+- Ref: Nothing.
+- Do not repeat: Nothing.
