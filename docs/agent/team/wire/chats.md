@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: All 8 breaks fixed in place; break count stays 8 in docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md with a fix-status block; both README findings rows note the fix; old wire entry left as written history; source page fixed in 72527439b; no other file edited.
 - Do not repeat: Nothing.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 19:31 CST — chats (chat: timings page 1 fresh-eyes)
+
+- Did: Read docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main df21e70d9 and wrote docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md (1 break) with rows in both READMEs.
+- Ref: Fresh-eyes read only; found target line 35 and wire bo.md:42 claim gates untouched although landing commit 1c3a2b517 added verify:timings to scripts/gates.json and ci.yml; target page, rules, code and README rows not edited.
+- Do not repeat: Nothing; optional fix of the gates-untouched wording is left to a fix round.
+- Chat: timings page 1 fresh-eyes
 
 ### 2026-12-18 19:17 CST — chats (chat: windows installer code defects fix round)
 
