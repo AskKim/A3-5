@@ -337,7 +337,7 @@ async function dispatchBlobDownloadAndCleanup(
             error: shareResult.error,
           });
           throw new Error(
-            `Could not export "${filename}" from the iOS Home Screen app (${msg}). Try opening in Safari or freeing device storage.`
+            `Could not export "${filename}" from the iOS Home Screen app. Open this page in Safari, or free device storage and try again.`
           );
         }
         throw new Error(
@@ -613,7 +613,7 @@ async function sharePayloadOrDownload(params: {
     });
     if (iosPwa) {
       throw new Error(
-        `Could not share "${filename}" from the iOS Home Screen app (${msg}). Open in Safari or try again.`
+        `Could not share "${filename}" from the iOS Home Screen app. Open this page in Safari and try again.`
       );
     }
   } else if (iosPwa) {

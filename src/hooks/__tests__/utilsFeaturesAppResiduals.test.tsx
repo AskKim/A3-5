@@ -1293,7 +1293,9 @@ describe('webFileActions', () => {
     Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
     await expect(
       shareTextFileOrDownload({ filename: 'a.txt', content: 'x', mimeType: 'text/plain', title: 't' })
-    ).rejects.toThrow('Could not share "a.txt" from the iOS Home Screen app');
+    ).rejects.toThrow(
+      'Could not share "a.txt" from the iOS Home Screen app. Open this page in Safari and try again.'
+    );
   });
 
   it('shares and saves through the native bridge', async () => {

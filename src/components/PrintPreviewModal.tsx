@@ -63,29 +63,21 @@ import type {
 export function formatPrintPreviewFileError(
   action: PrintPreviewFileActionKind,
   filename: string,
-  err: unknown
+  _err: unknown
 ): PrintPreviewFileError {
-  const rawDetail =
-    err instanceof Error && err.message.trim()
-      ? err.message.trim()
-      : typeof err === 'string' && err.trim()
-      ? err.trim()
-      : 'An unexpected file export error occurred.';
-
   const safeName = filename.trim() || (action === 'pdf' ? 'document.pdf' : 'document.htm');
   const title =
     action === 'share'
-      ? 'Could Not Share .HTM File'
+      ? 'Could Not Share This Page'
       : action === 'pdf'
-      ? 'Could Not Export .PDF File'
-      : 'Could Not Download .HTM File';
-  const cleanDetail = rawDetail.replace(/[.!?]+$/, '');
+      ? 'Could Not Save the PDF'
+      : 'Could Not Download This Page';
   const detail =
     action === 'share'
-      ? `"${safeName}" was not shared: ${cleanDetail}. Try Save Web Page or Print.`
+      ? `"${safeName}" was not shared. Try Save Web Page or Print.`
       : action === 'pdf'
-      ? `Exporting "${safeName}" as PDF failed (${rawDetail}). Try Print or Save Web Page.`
-      : `Downloading "${safeName}" failed (${rawDetail}). Free device storage or try Save PDF.`;
+      ? `Could not save "${safeName}" as a PDF. Try Print or Save Web Page.`
+      : `Could not download "${safeName}". Free device storage or try Save PDF.`;
 
   return { action, title, detail };
 }

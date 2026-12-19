@@ -498,7 +498,9 @@ describe('sharing a file', () => {
 
     await expect(
       shareTextFileOrDownload({ filename: 'herd.pdf', content: 'x', mimeType: 'application/pdf', title: 'Herd' })
-    ).rejects.toThrow('Could not share "herd.pdf" from the iOS Home Screen app (denied by OS).');
+    ).rejects.toThrow(
+      'Could not share "herd.pdf" from the iOS Home Screen app. Open this page in Safari and try again.'
+    );
   });
 
   it('shares through the native bridge, then saves when sharing is refused', async () => {
@@ -844,7 +846,7 @@ describe('native and iOS export edge paths', () => {
       },
     });
     await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).rejects.toThrow(
-      'Could not export "herd.pdf" from the iOS Home Screen app (denied by OS).'
+      'Could not export "herd.pdf" from the iOS Home Screen app. Open this page in Safari, or free device storage and try again.'
     );
 
     installShareApi({
@@ -853,7 +855,7 @@ describe('native and iOS export edge paths', () => {
       },
     });
     await expect(downloadTextFile('herd.pdf', 'x', 'application/pdf')).rejects.toThrow(
-      '(Share sheet failed.)'
+      'Could not export "herd.pdf" from the iOS Home Screen app. Open this page in Safari, or free device storage and try again.'
     );
 
     removeShareApi();

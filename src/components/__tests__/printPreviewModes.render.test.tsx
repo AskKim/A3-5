@@ -378,10 +378,10 @@ describe('PrintPreviewModal share sheet', () => {
     ).toBe(false);
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('Could Not Share .HTM File');
+    expect(alert.textContent).toContain('Could Not Share This Page');
     expect(alert.textContent).toContain('willow.htm');
-    expect(alert.textContent).toContain('did not answer');
-    expect(alert.textContent).toContain('Save Web Page');
+    expect(alert.textContent).toContain('Try Save Web Page or Print');
+    expect(alert.textContent).not.toContain('did not answer');
   });
 
   it('SHARE-TIMEOUT-1 keeps a share that answers after more than 20 seconds as a success', async () => {
@@ -425,10 +425,10 @@ describe('PrintPreviewModal share sheet', () => {
     });
 
     const alert = screen.getByRole('alert');
-    expect(alert.textContent).toContain('Could Not Share .HTM File');
+    expect(alert.textContent).toContain('Could Not Share This Page');
     expect(alert.textContent).toContain('willow.htm');
     expect(alert.textContent).toMatch(/was not shared/i);
-    expect(alert.textContent).toContain('did not answer');
+    expect(alert.textContent).not.toContain('did not answer');
     expect(alert.textContent).toContain('Try Save Web Page or Print');
     expect(alert.textContent).not.toMatch(/was shared successfully|sharing succeeded/i);
     expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
@@ -442,9 +442,9 @@ describe('PrintPreviewModal share sheet', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
 
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Could Not Share .HTM File');
+    expect(alert.textContent).toContain('Could Not Share This Page');
     expect(alert.textContent).toContain('"willow.htm" was not shared');
-    expect(alert.textContent).toContain('share sheet unavailable');
+    expect(alert.textContent).not.toContain('share sheet unavailable');
     expect(alert.textContent).toContain('Try Save Web Page or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', details: { action: 'share', filename: 'willow.htm' } })
