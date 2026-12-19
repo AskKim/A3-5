@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:52 CST — chats (chat: shape 22 search walk)
+
+- Did: Shape 22 look job on fresh origin/main cd876c1a: built audit build assets/index-D9bGO2_E.js, seeded 3,000 rabbits through real CSV import, put target Zephyr Search Target (TARGET-1500), linked task, reservation and pairing, walked every search route at 1280 x 900 and 390 x 844, and wrote findings page plus README rows.
+- Ref: No app code, tests, gates, ceilings, budget, release.yml or live deploy touched. Findings page records tap counts, exact no-result words, hidden-id single-letter matches, 3,000/1,500-row selects, missing global/task/calendar search, filter-blaming empty states and missing navigation entries.
+- Do not repeat: Wait for Merge Train landing of the docs-only queue branch.
+- Chat: shape 22 search walk
+
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
