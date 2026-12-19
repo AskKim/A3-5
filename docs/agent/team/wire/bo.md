@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 11:26 CST — bo
+
+- Did: Added the 2026-12-19 decision that only files an AI platform loading the code needs, plus what the build, a check or a poll reads, stay in A3-5, and updated AskKim/buffy starter pages START_AS_A_NEW_ASSISTANT.md and START_FAST.md to that rule plus the TIMINGS.md line on tokens or hours (buffy commit 9194930)
+- Ref: verify:decisions, verify:reading-cycle and verify:poll-list PASS
+- Do not repeat: Nothing waits; lands through the Merge Train if green
+
 ### 2026-12-19 09:18 CST — bo
 
 - Did: Audited every tracked Markdown page under docs/ on fresh origin/main f8ad84cae: 698 checked, 116 have a real reader and 582 have none. Wrote docs/agent/findings/docs-no-reader-2026-12-19.md with all 582 rows grouped by folder (434 state pages kept, 96 findings pages kept, 45 proposed moves to AskKim/buffy, 7 other keeps), added the README rows, and moved, deleted or rewired nothing.
