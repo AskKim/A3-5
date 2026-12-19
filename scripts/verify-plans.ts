@@ -20,6 +20,11 @@
  * scored free instead of counted as claimed — so `claimed=` means someone is on it now, not that a line was
  * left behind. The gate keeps the label machine-readable and refuses a claim on a finished file.
  *
+ * Plans that live in AskKim/staging are outside A3-5 and read-only: the claim file in
+ * `docs/plans/claims/` is the claim, a `claimed_by:` marker there is reported once as a leftover
+ * instead of failing the daily job, the retired-prefix rule and the legacy list cover A3-5's own
+ * `docs/plans/` only, and every message names the plans folder the run actually read.
+ *
  * It also owns the `[OWNER]` row: work only the owner can do must not be written as a `[TODO]`, because
  * the next agent reads a `[TODO]` as its own work and either starts it or re-describes it. An
  * `[OWNER]` row has to name the `humanAttentionRegister` row that owns it (`owner: <id>`), so the
@@ -53,9 +58,11 @@ const plansRoot = findPlansRoot(REPO_ROOT);
 const CLAIMS_DIR = plansClaimsDir(REPO_ROOT);
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 /**
- * The `handoff-`/`plan-` files that predate the `workorder-` rename. Only these may keep the old
- * prefix: a new file with it fails this gate, so the retired name cannot come back one file at a
- * time. A finished file is deleted and its entry is removed with it.
+ * The `handoff-`/`plan-` files that predate the `workorder-` rename and still sit inside A3-5's
+ * `docs/plans/`. Only these may keep the old prefix: a new file with it fails this gate, so the
+ * retired name cannot come back one file at a time. A finished file is deleted and its entry is
+ * removed with it. The list is empty now that the plans moved to AskKim/staging: plans outside
+ * A3-5 are read-only and are not tracked here.
  */
 const LEGACY_LIST = path.join(process.cwd(), 'scripts', 'legacy-plan-files.json');
 
@@ -78,7 +85,7 @@ const LEGACY_PLAN_FILES = readLegacyPlanFiles();
  * lowers both in the same change, and adding a name fails until the ceiling is deliberately raised
  * here. Without it, one change could add its own `handoff-` name to the list and pass.
  */
-const LEGACY_PLAN_FILE_LIMIT = 6;
+const LEGACY_PLAN_FILE_LIMIT = 0;
 const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/m;
 const CLAIMED_BY = /^claimed_by:[ \t]*([^\r\n]*?)[ \t]*$/m;
 const CLAIM_FILE = /^[^/]+\.json$/;
@@ -107,6 +114,12 @@ if (!plansRoot) {
 const PLANS_DIR = plansRoot.root;
 const PLANS_LABEL = plansRoot.relative;
 const PLANS_SOURCE = plansRoot.source;
+/**
+ * True only when this run reads A3-5's own `docs/plans/`. Plans in staging are read-only copies:
+ * a retired `handoff-`/`plan-` name there is history from before the rename and cannot be renamed
+ * by this repo, so the retired-prefix rule and the legacy list are enforced for A3-5 alone.
+ */
+const IS_A3_5_PLANS = path.resolve(PLANS_DIR) === path.resolve(REPO_ROOT, 'docs', 'plans');
 
 const NOW = Date.now();
 const problems: string[] = [];
@@ -115,6 +128,7 @@ const claimed: { file: string; label: string }[] = [];
 const expiring: { file: string; label: string; hoursLeft: number }[] = [];
 const quiet: { file: string; label: string; ageHours: number }[] = [];
 const workedUnclaimed: { file: string; touchedHoursAgo: number }[] = [];
+const stagingMarkers: { file: string; label: string }[] = [];
 const legacyLabels: { file: string; label: string }[] = [];
 const quietParents: { child: string; parent: string; label: string; ageHours: number }[] = [];
 const claims = new Map<string, PlanClaim>();
@@ -138,13 +152,15 @@ if (fs.existsSync(CLAIMS_DIR)) {
     }
     claims.set(plan, parsed);
     if (!fs.existsSync(path.join(PLANS_DIR, `${plan}.yaml`))) {
-      problems.push(`claims/${file} names no plan file — a finished plan takes its claim with it`);
+      problems.push(`claims/${file} names no plan file in ${PLANS_LABEL} — a finished plan takes its claim with it`);
     }
   }
 }
 
 if (!fs.existsSync(PLANS_DIR)) {
-  problems.push(`missing directory: ${PLANS_LABEL}`);
+  problems.push(
+    `missing directory: ${PLANS_LABEL} (plans source: ${PLANS_SOURCE}) — this run resolves its plans to that folder and it does not exist`
+  );
 } else {
   const files = fs
     .readdirSync(PLANS_DIR)
@@ -173,16 +189,26 @@ if (!fs.existsSync(PLANS_DIR)) {
       `${PLANS_LABEL}/${file} ends in .yml — the plan tools read .yaml only, so no gate, claim or list sees it; save plans as ${PLANS_LABEL}/workorder-<topic>.yaml`
     );
   }
-  for (const name of LEGACY_PLAN_FILES.names) {
-    if (!fs.existsSync(path.join(PLANS_DIR, name))) {
-      problems.push(
-        `scripts/legacy-plan-files.json lists ${name}, but ${PLANS_LABEL}/${name} is gone — remove the line, because a listed name may keep the retired prefix`
-      );
+  // The legacy list tracks names still inside A3-5's docs/plans only. Plans in staging are
+  // read-only copies, so a listed name missing from staging says nothing about A3-5.
+  if (IS_A3_5_PLANS) {
+    for (const name of LEGACY_PLAN_FILES.names) {
+      if (!fs.existsSync(path.join(PLANS_DIR, name))) {
+        problems.push(
+          `scripts/legacy-plan-files.json lists ${name}, but ${PLANS_LABEL}/${name} is gone — remove the line, because a listed name may keep the retired prefix`
+        );
+      }
     }
   }
 
   for (const file of files) {
-    if (/^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) && !LEGACY_PLAN_FILES.names.has(file)) {
+    // Plans outside A3-5 are read-only: the old `handoff-`/`plan-` names in staging predate the
+    // rename and cannot be renamed from this repo, so only A3-5's own docs/plans fails this rule.
+    if (
+      IS_A3_5_PLANS &&
+      /^(?:handoff|plan)(?:-|$)/.test(file.replace(/\.yaml$/, '')) &&
+      !LEGACY_PLAN_FILES.names.has(file)
+    ) {
       problems.push(
         `${PLANS_LABEL}/${file} uses the retired \`handoff-\`/\`plan-\` prefix — save new plans as docs/plans/workorder-<topic>.yaml (the active folder is ${PLANS_LABEL}); only the names in scripts/legacy-plan-files.json may keep the old prefix`
       );
@@ -242,17 +268,29 @@ if (!fs.existsSync(PLANS_DIR)) {
         `${file} has a [WIP] step but no claim — a [WIP] row marks work in progress: run npm run plans:claim -- claim --plan ${planName} --mine <label>, or return the row to [TODO]`
       );
     }
-    let holder = claimedBy?.[1];
-    if (!claimedBy) {
-      if (claim && PLANS_SOURCE !== 'docs') {
-        // Plans outside A3-5 are read-only: the A3-5 claim file is the claim, with no YAML marker.
-        holder = claim.label;
-      } else if (claim) {
-        problems.push(
-          `claims/${planName}.json claims the plan but ${file} has no claimed_by: — run npm run plans:claim -- reconcile, or release the claim`
-        );
+    let holder: string | undefined;
+    if (!IS_A3_5_PLANS) {
+      // Plans outside A3-5 are read-only: the claim file in docs/plans/claims/ is the claim, and a
+      // claimed_by: marker there is a leftover reported below, never trusted as the claim.
+      if (claimedBy) stagingMarkers.push({ file, label: claimedBy[1] });
+      holder = claim?.label;
+      if (!holder) {
+        // Free of a claim, but edited inside the claim window: report it instead of calling it free.
+        const touch = touches.get(path.join(PLANS_DIR, file));
+        if (planWorkedByAnother(touch?.hours ?? null, touch?.local ?? false)) {
+          workedUnclaimed.push({ file, touchedHoursAgo: touch?.hours ?? 0 });
+        }
         continue;
-      } else {
+      }
+    } else {
+      holder = claimedBy?.[1];
+      if (!claimedBy) {
+        if (claim) {
+          problems.push(
+            `claims/${planName}.json claims ${PLANS_LABEL}/${file} but it has no claimed_by: — run npm run plans:claim -- reconcile, or release the claim`
+          );
+          continue;
+        }
         // Free of a claim, but edited inside the claim window: report it instead of calling it free.
         // This worktree's own dirty edit or own commit is skipped: it is not a collision.
         const touch = touches.get(path.join(PLANS_DIR, file));
@@ -278,13 +316,13 @@ if (!fs.existsSync(PLANS_DIR)) {
     const verdict = planClaimState(holder, claim, NOW);
     if (verdict.state === 'unclaimed') {
       problems.push(
-        `${file} is claimed_by: ${holder} with no claim file — run npm run plans:claim -- claim --plan ${planName} --mine ${holder}`
+        `${PLANS_LABEL}/${file} is claimed_by: ${holder} with no claim file in docs/plans/claims/ — run npm run plans:claim -- claim --plan ${planName} --mine ${holder}`
       );
       continue;
     }
     if (verdict.state === 'mismatch') {
       problems.push(
-        `${file} claimed_by: ${holder} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
+        `${PLANS_LABEL}/${file} claimed_by: ${holder} but claims/${planName}.json names ${claim?.label ?? 'nobody'} — one of the two is stale; run npm run plans:claim -- reconcile (the claim's heartbeat wins)`
       );
       continue;
     }
@@ -331,6 +369,16 @@ for (const [plan, claim] of claims) {
     seen.add(cursor);
     cursor = claims.get(cursor)?.parent;
   }
+}
+
+// A claimed_by: marker in a staging plan is not the claim and must not stay: report it once per
+// plan with the exact command that removes the line, and do not fail the daily read-only job for it.
+const quotePath = (value: string) =>
+  /^[A-Za-z0-9_./@:+-]+$/.test(value) ? value : `'${value.replace(/'/g, `'\\''`)}'`;
+for (const entry of stagingMarkers) {
+  console.log(
+    `[verify:plans] STAGING-MARKER ${PLANS_LABEL}/${entry.file} carries claimed_by: ${entry.label} — the claim is the claim file in docs/plans/claims/, not a YAML marker; remove the line from the staging plan with: sed -i '/^claimed_by:/d' ${quotePath(path.join(PLANS_DIR, entry.file))}`
+  );
 }
 
 if (problems.length > 0) {

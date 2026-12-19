@@ -72,7 +72,13 @@ if (!plansRoot) {
 }
 const PLANS_DIR = plansRoot.root;
 const PLANS_LABEL = plansRoot.relative;
-const GIT_ROOT = plansRoot.gitRoot;
+/**
+ * The A3-5 repo that owns the app tree the DONE rows name. A plan that lives in AskKim/staging
+ * keeps its own history here: the staging repo holds only the copied plans folder, so its tree at
+ * the copy commit has no `src/` or `docs/` path and every DONE row would falsely fail. The first
+ * commit of `docs/plans/<file>` in A3-5 is the plan's real first commit, for staging plans too.
+ */
+const APP_ROOT = process.cwd();
 const BUDGET_FILE = 'scripts/chunk-budget.json';
 const ALLOWLIST_FILE = 'scripts/chunk-cycle-allowlist.json';
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
@@ -94,7 +100,7 @@ const knownCommit = (() => {
     const cached = cache.get(sha);
     if (cached !== undefined) return cached;
     let ok = false;
-    for (const cwd of new Set([GIT_ROOT, process.cwd()])) {
+    for (const cwd of new Set([plansRoot.gitRoot, APP_ROOT])) {
       try {
         execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' });
         ok = true;
@@ -227,7 +233,7 @@ function tokensIn(row: string): Token[] {
 const firstCommit = (file: string): string | null => {
   try {
     const log = execFileSync('git', ['log', '--diff-filter=A', '--format=%H', '--', file], {
-      cwd: GIT_ROOT,
+      cwd: APP_ROOT,
       encoding: 'utf8',
     }).trim();
     return log ? log.split('\n').pop() ?? null : null;
@@ -243,7 +249,10 @@ const firstCommit = (file: string): string | null => {
  */
 const SHALLOW = (() => {
   try {
-    return execFileSync('git', ['rev-parse', '--is-shallow-repository'], { encoding: 'utf8' }).trim() === 'true';
+    return (
+      execFileSync('git', ['rev-parse', '--is-shallow-repository'], { cwd: APP_ROOT, encoding: 'utf8' }).trim() ===
+      'true'
+    );
   } catch {
     // A git that cannot answer is treated as full: the check below reports the tree it cannot read.
     return false;
@@ -253,7 +262,7 @@ const SHALLOW = (() => {
 const treeFiles = (sha: string): Set<string> | null => {
   try {
     const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], {
-      cwd: GIT_ROOT,
+      cwd: APP_ROOT,
       encoding: 'utf8',
     });
     return new Set(listing.split('\n').filter(Boolean));
@@ -287,10 +296,9 @@ const newestTotal =
 
 for (const file of plans) {
   const relative = path.posix.join(PLANS_LABEL, file);
-  const planGitPath = path
-    .relative(GIT_ROOT, path.join(PLANS_DIR, file))
-    .split(path.sep)
-    .join('/');
+  // Plans in staging were copied from A3-5's docs/plans, so their first commit is found under
+  // that A3-5 path; a staging-only plan with no such commit gets the advice line below instead.
+  const planGitPath = path.posix.join('docs', 'plans', file);
   const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
   const lines = text.split(/\r?\n/);
   const createdAt = SHALLOW ? null : lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(planGitPath) : null;
@@ -364,7 +372,9 @@ for (const file of plans) {
       if (existsNow) continue;
       // Layer 2 is the one check that needs history; the ADVICE line above already said so.
       if (SHALLOW) continue;
-      if (createdTree?.has(candidate)) continue;
+      // A staging-only plan has no A3-5 first commit to compare against; advice reports the skip.
+      if (createdTree === null) continue;
+      if (createdTree.has(candidate)) continue;
       if (recordsDeletion(body)) {
         advice.push(
           `${where} is DONE and names ${candidate}, which is gone — the row records the deletion, so this is history; drop the path from the label if a later reader should not look for it`

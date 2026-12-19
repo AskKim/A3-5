@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:47 CST — bo
+
+- Did: Fixed the two plan checks for plans that live in AskKim/staging: emptied scripts/legacy-plan-files.json and set LEGACY_PLAN_FILE_LIMIT to 0 while keeping the shrink-only rule; limited the retired handoff-/plan- prefix rule and legacy-list existence check to A3-5 docs/plans; made a claimed_by: marker in a staging plan report once as one STAGING-MARKER line with the exact sed removal command instead of failing the daily job, while A3-5 docs/plans still fails a marker with no claim file; named the plans folder in the missing-directory and claim-file messages; made verify:plan-freshness read DONE-row history from A3-5 docs/plans instead of the staging repo tree and skip a staging-only plan with advice; added staging tests
+- Ref: Branch freebuff/a09a638b4f9b57e267c5df57; tests for the touched scripts 22 passed, tsc exit 0, verify:gates PASS, preflight:lint PASS, npm run build PASS; staging verify:plans PASS, staging verify:plan-freshness still names 1 pre-existing DONE row (handoff-v4-engine-extraction.yaml:22 docs/PRODUCT_CHARTER.md) that also failed on A3-5 before the move, docs/plans both PASS
+- Do not repeat: Do not weaken the marker rule or the DONE-row check; the one remaining freshness finding is in read-only staging and needs the owner or plan holder to fix it; no workflow, prompt, scorecard, deploy file, budget, keep-off list, AskKim/staging or AskKim/Pedigree file changed
+
 ### 2026-12-19 13:47 CST — bo
 
 - Did: Added .github/workflows/plans-check.yml: daily at 07:37 UTC and workflow_dispatch, contents read only, checks out main and AskKim/staging, sets PLANS_ROOT to the staging plans, and runs npm run verify:plans and npm run verify:plan-freshness so the scripts print the plan file and one-line fix on failure. No auto-commit, auto-fix or write step. Added the workflow to .github/README.md, .github/WORKFLOWS_GUIDE.md, .github/structure.txt and the docs/plans/README.md pointer.
