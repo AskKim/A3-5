@@ -136,7 +136,7 @@ the command and the line to read for each of the three directions:
 **Who may re-record.** A red ceiling may be re-recorded without Bea's word, in the commit that justifies
 the growth, and that commit carries the measured number, the base it was measured on, the direction it
 moved and the reason. It is never re-recorded quietly. Raising a ceiling is Kim's decision alone.
-Ruling: `docs/agent/team/RULINGS_2026-12-13.md` § Ceilings.
+Ruling: `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § Ceilings.
 
 **Hidden modules and the derived all-modules ceiling.** A hidden-module cut is not a way to buy
 audit room: the derived all-modules ceiling (`AUDIT_ALLOWANCE_KIB` over the release total) ends

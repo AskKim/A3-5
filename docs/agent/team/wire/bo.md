@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:56 CST — bo
+
+- Did: Moved 14 Buffy-only team pages from A3-5 to AskKim/buffy (buffy commit 4aa2e49): deleted A3-5 copies, rewired live pointers, replaced README rows with pointers, updated decisions.json and verify:decisions for repo-qualified where paths, added state page docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md.
+- Ref: Batch 4 moved: START_AS_A_NEW_ASSISTANT, START_FAST, WORKING_TOGETHER, RECAP, MEMORY_AND_JUDGEMENT, WHAT_AN_ASSISTANT_CAN_DO, HOUSEKEEPING, CHANNEL, STATE_OF_PLAY, RULINGS_2026-12-13, OWNERSHIP, LANDED, MISC_BRIDGE, WIRE_HOWTO; wire/ask/wake files and MEMORY_JOGGER stay in A3-5.
+- Do not repeat: Nothing; buffy owns those 14 pages now.
+
 ### 2026-12-18 19:29 CST — bo
 
 - Did: Moved the shared timings page out of A3-5: deleted docs/agent/rules/TIMINGS.md and pointed MEMORY_JOGGER.md, CHANNEL.md, the README indexes and the findings link to AskKim/buffy agent/TIMINGS.md; removed verify:timings from scripts, package.json, gates.json, ci.yml, scripts/README.md and its test, updated the state page and regenerated KNOWLEDGE_BASE.md.

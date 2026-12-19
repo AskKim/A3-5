@@ -40,7 +40,7 @@ CSV path fully working and gains those imports after V3, with the gap between V3
 Evans or Everbreed import is claimed to work until a real export file from that service has been run
 through a reader. The sample files under [`fixtures/import-samples/`](./fixtures/import-samples/) are
 ours, not a keeper's real export, so they cannot carry that claim. The needs list, with who can supply
-each export, is in [`agent/team/STATE_OF_PLAY.md`](./agent/team/STATE_OF_PLAY.md).
+each export, is in `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`.
 
 ### The hidden list, in practice
 
