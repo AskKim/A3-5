@@ -62,7 +62,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 ### The ladder
 
-Today's team has six people: Bea and Bo are the assistants; Casey, Terry, Jamie and Frank work the queue with Kim. Bea, Bo and Casey are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey is junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+Today's team has seven people: Bea and Bo are the assistants; Casey, Terry, Jamie, Frank and Dana work the queue with Kim. Bea, Bo, Casey and Dana are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey and Dana are junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
 ### How a taste call ends (2026-12-14)
 

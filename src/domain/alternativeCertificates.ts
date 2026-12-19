@@ -27,6 +27,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
+  getSpeciesParentLabels,
   cleanWorkspacePersonName,
   isDeletedAnimalStub,
   normalizeCurrencyCode,
@@ -117,6 +118,7 @@ export function generatePetBirthCertificateHtml(
   options?: PetBirthCertificateOptions
 ): string {
   const sp = resolveSpeciesProfile(animal.species, speciesProfiles);
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
@@ -220,11 +222,11 @@ export function generatePetBirthCertificateHtml(
 
       <div class="parents-row">
         <div class="parent-box sire">
-          <div class="field-label">Father (${escapeSafeHtml(sp.maleLabel)})</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.father)}</div>
           <div class="field-value">${escapeSafeHtml(sire ? `${sire.name}${sire.variety ? ` (${sire.variety})` : ''}` : 'Not Listed')}</div>
         </div>
         <div class="parent-box dam">
-          <div class="field-label">Mother (${escapeSafeHtml(sp.femaleLabel)})</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.mother)}</div>
           <div class="field-value">${escapeSafeHtml(dam ? `${dam.name}${dam.variety ? ` (${dam.variety})` : ''}` : 'Not Listed')}</div>
         </div>
       </div>
@@ -299,6 +301,7 @@ export function generateBreedingCertificateHtml(
     cleanCertificateName(dam?.ownerName) ||
     workspaceDisplayName;
   const statusDisplay = formatBreedingStatusForSpecies(breeding.status, speciesProfile);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
   const serviceFeeDisplay =
     breeding.serviceFeeCents && breeding.serviceFeeCents > 0
@@ -426,14 +429,14 @@ export function generateBreedingCertificateHtml(
 
     <div class="animals-grid">
       ${renderAnimalCard(
-        `Sire (${speciesProfile.maleLabel})`,
+        parentLabels.sire,
         'sire',
         sire,
         breeding.sireName,
         studOwner
       )}
       ${renderAnimalCard(
-        `Dam (${speciesProfile.femaleLabel})`,
+        parentLabels.dam,
         'dam',
         dam,
         breeding.damName,

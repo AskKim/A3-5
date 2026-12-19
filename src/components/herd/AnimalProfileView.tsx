@@ -38,6 +38,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   getCullKind,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
@@ -107,6 +108,7 @@ export interface AnimalProfileViewProps {
   logUltrasoundFetalCount: string;
   logUltrasoundResult: UltrasoundResult;
   logWeightInput: string;
+  logWeightUnit?: WeightUnit;
   logWithdrawalDays: string;
   offspring: Animal[];
   onDeleteCareLog: (id: string) => void;
@@ -136,6 +138,7 @@ export interface AnimalProfileViewProps {
   setLogUltrasoundFetalCount: Dispatch<SetStateAction<string>>;
   setLogUltrasoundResult: Dispatch<SetStateAction<UltrasoundResult>>;
   setLogWeightInput: Dispatch<SetStateAction<string>>;
+  setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
   setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
@@ -197,6 +200,7 @@ export function AnimalProfileView({
   logUltrasoundFetalCount,
   logUltrasoundResult,
   logWeightInput,
+  logWeightUnit,
   logWithdrawalDays,
   offspring,
   onDeleteCareLog,
@@ -226,6 +230,7 @@ export function AnimalProfileView({
   setLogUltrasoundFetalCount,
   setLogUltrasoundResult,
   setLogWeightInput,
+  setLogWeightUnit,
   setLogWithdrawalDays,
   setMigrationModalState,
   setPreviewDoc,
@@ -246,6 +251,7 @@ export function AnimalProfileView({
 }: AnimalProfileViewProps) {
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const cullKind = getCullKind(activeAnimal);
   const ageWarning = speciesAgeWarning(
     activeAnimal.birthDateIso,
@@ -900,9 +906,7 @@ export function AnimalProfileView({
             >
               <div className="min-w-0 flex-1">
                 <div className="text-[var(--workspace-muted)]">
-                  {isSire
-                    ? `Sire (${speciesProfile.maleLabel})`
-                    : `Dam (${speciesProfile.femaleLabel})`}
+                  {isSire ? parentLabels.sire : parentLabels.dam}
                 </div>
                 {parent ? (
                   <>
@@ -1354,6 +1358,8 @@ export function AnimalProfileView({
       setLogDateIso={setLogDateIso}
       logWeightInput={logWeightInput}
       setLogWeightInput={setLogWeightInput}
+      logWeightUnit={logWeightUnit}
+      setLogWeightUnit={setLogWeightUnit}
       logTitle={logTitle}
       setLogTitle={setLogTitle}
       currentLegCount={activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}

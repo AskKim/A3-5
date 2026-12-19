@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 10:13 CST — casey
+
+- Did: Added Dana (Buffy D) as a full team seat: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists seven people; added new wire/dana.md and ask/dana.md; rebuilt the wire and ask indexes; updated the team README, WIRE.md, ASK.md and wake README counts; updated the roster assertions in teamWirePerAuthor and teamAskPerAuthor tests.
+- Ref: This landing; docs/agent/team/README.md, WIRE.md, ASK.md, wake/README.md, wire/dana.md, ask/dana.md; focused roster tests 12/12 pass.
+- Do not repeat: Wake cards stay per chat, so no Dana wake card was added; AGENT_READING_MAP regeneration wrote 0 files; no rule, gate, ceiling, workflow or deploy file changed.
+
 ### 2026-12-16 16:50 CST — casey
 
 - Did: docs and checks after 15:11 on 2026-12-16: tag gates re-checked green at 1909ebfbe (56 gates, 764 test files / 8,306 tests); TAG_READINESS header refreshed to 4ee477841 (137 shas, 44 state pages, 9 findings pages, no verdict changed); plain-English V3 tag-at-a-glance page for Kim landed, an independent check against its two sources found wording gaps, and two rounds of fixes closed it; proof-screenshot audit of 17 dated folders and 370 PNGs found 0 missing, 0 broken and 0 unmentioned, and the follow-up named screenshot folders in six README rows; desktop Firefox 159.0 and Playwright WebKit 27.2 first look at 1280x900 on build edfd16a3 ran the same three-step path (own CSV out and back, calendar review, delete and restore).

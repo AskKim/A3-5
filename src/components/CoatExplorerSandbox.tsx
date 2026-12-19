@@ -38,7 +38,7 @@ import {
   simulatePairingGenetics,
   SingleGenotypeEvaluation,
 } from '../domain/genetics/pairingSimulation';
-import { Animal, BiologicalSex, SpeciesProfile } from '../domain/models';
+import { Animal, BiologicalSex, getSpeciesParentLabels, SpeciesProfile } from '../domain/models';
 import { ColorGeneticsNotice } from './ColorGeneticsNotice';
 
 type SandboxMode = 'single' | 'cross';
@@ -741,7 +741,7 @@ export function CoatExplorerSandbox({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
             <SandboxGenotypeEditor
               idPrefix={`${baseId}-sire`}
-              title={`Hypothetical Sire (${speciesProfile.maleLabel})`}
+              title={`Hypothetical ${getSpeciesParentLabels(speciesProfile).sire}`}
               accentTone="sire"
               speciesProfile={speciesProfile}
               spec={spec}
@@ -755,7 +755,7 @@ export function CoatExplorerSandbox({
             />
             <SandboxGenotypeEditor
               idPrefix={`${baseId}-dam`}
-              title={`Hypothetical Dam (${speciesProfile.femaleLabel})`}
+              title={`Hypothetical ${getSpeciesParentLabels(speciesProfile).dam}`}
               accentTone="dam"
               speciesProfile={speciesProfile}
               spec={spec}

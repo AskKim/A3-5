@@ -137,7 +137,7 @@ the visible rows are drawn. That is the part of the app that already holds its w
   backup and the inspector are already dropped on the success path. What stays is the hub's rendered
   state after the write. Clearing it means changing what a keeper sees right after a restore (the
   conflict list and the completion message), so it needs a decision. What actually holds it, by heap
-  snapshot: [`memory-map/RESTORE_RETAINERS.md`](../memory-map/RESTORE_RETAINERS.md).
+  snapshot: [`memory-map/RESTORE_RETAINERS.md`](https://github.com/AskKim/buffy/blob/main/agent/memory-map/RESTORE_RETAINERS.md).
 - **`done` — the profile gallery decodes at most three photos at once.** Kim ruled one full-size
   photo on screen, at most three decoded, everything else a thumbnail, released when the profile is
   left. One constant owns it: `MAX_DECODED_GALLERY_PHOTOS = 3` in `src/components/AnimalPhotoGallery.tsx`.

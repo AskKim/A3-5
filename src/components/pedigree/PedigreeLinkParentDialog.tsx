@@ -24,6 +24,7 @@ import {
   Animal,
   doesAnimalNeedAttention,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
@@ -100,6 +101,7 @@ export type PedigreeLinkParentDialogProps = Pick<
 
 export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
   const { allAnimals, animals, archivedLinkCount, cages, careLogs, creatingParentSlot, familyPortraitPhotosByAnimalId, generations, herdById, hydratedSubjectPhoto, includeArchivedInLink, lazyAncestorsById, linkSearchQuery, linkingDialogRef, linkingSlot, onSaveAnimal, onUpdateBreederLogo, pedigreeDocMode, pedigreePrintOptions, printIncludePhoto, setCreatingParentSlot, setFamilyPortraitPhotosByAnimalId, setHydratedSubjectPhoto, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setPedigreeDocMode, setPedigreePrintOptions, setPrintIncludePhoto, setShowPrintModal, settings, showPrintModal, shows, speciesProfile, speciesProfiles, subject, subjectPrimaryPhoto, visibleLinkCandidates, woolHarvests } = props;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   return (
     <>
       {/* Link Existing or Create New Parent Modal */}
@@ -112,9 +114,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold">
               Assign{' '}
-              {linkingSlot.expectedSex === 'Male'
-                ? `Sire (${speciesProfile.maleLabel})`
-                : `Dam (${speciesProfile.femaleLabel})`}
+              {linkingSlot.expectedSex === 'Male' ? parentLabels.sire : parentLabels.dam}
             </h3>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span>Showing {speciesProfile.name} candidates (active by default)</span>

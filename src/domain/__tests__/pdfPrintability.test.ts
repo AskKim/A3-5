@@ -129,7 +129,7 @@ describe('collectCertificatePrintIssues', () => {
     });
 
     expect(issues).toHaveLength(1);
-    expect(issues[0].field).toBe('Sire (buck) name');
+    expect(issues[0].field).toBe('Sire name');
     expect(issues[0].value).toBe('Иван Петров');
   });
 

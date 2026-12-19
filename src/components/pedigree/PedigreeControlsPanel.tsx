@@ -32,6 +32,7 @@ import { formatLegCount } from '../../domain/showResults';
 import {
   Animal,
   formatSexForSpecies,
+  getSpeciesParentLabels,
   isAnimalArchived,
   normalizePedigreeGenerationDepth,
   type PedigreeGenerationDepth,
@@ -96,6 +97,7 @@ export type PedigreeControlsPanelProps = Pick<
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   const { animals, coi, compact, conflictsByAnimalId, generations, handleJumpToHistoryIndex, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, historyAnimals, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   const generationOptions: PedigreeGenerationDepth[] = Array.from(
     { length: MAX_DRAWN_PEDIGREE_GENERATIONS - MIN_DRAWN_PEDIGREE_GENERATIONS + 1 },
@@ -402,7 +404,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         })()}
 
         <p className="text-[11px] text-[var(--workspace-muted)] sm:text-xs">
-          Set an animal's own parents in Herd → the animal → Edit → Parents → Sire ({speciesProfile.maleLabel}) / Dam ({speciesProfile.femaleLabel}) → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
+          Set an animal's own parents in Herd → the animal → Edit → Parents → {parentLabels.sire} / {parentLabels.dam} → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
         </p>
 
         {/*
@@ -432,7 +434,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 </div>
                 {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
-                  Type Sire ({speciesProfile.maleLabel}), Dam ({speciesProfile.femaleLabel}) and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
+                  Type {parentLabels.sire}, {parentLabels.dam} and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
                   <div className="text-[11px] text-[var(--workspace-ink)] font-medium">

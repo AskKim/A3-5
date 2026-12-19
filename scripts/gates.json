@@ -38,6 +38,7 @@
   "verify:rule-duplication",
   "verify:agent-doc-links",
   "verify:reading-cycle",
+  "verify:poll-list",
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",

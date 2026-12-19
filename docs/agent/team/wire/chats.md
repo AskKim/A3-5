@@ -28,6 +28,31 @@ marker, newest first.
 - Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the Merge Train; PRE-BIRTH-DATE-RESTORE-1 keeps the 08:55 main fix and adds readWarnings naming; no ceiling raised.
 - Do not repeat: No owner input needed; no gate, ceiling, bundle budget, release.yml or live deploy changed; the finished plan and claim are removed; the look job's June 5 date typo is noted in the state page and red-first tests use May 5 and June 1 before June 2.
 - Chat: pre-birth-date-guards-final
+### 2026-12-19 10:17 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Extended the shared WeightField to litter milestone weights, growth goal-curve weights, wool harvest prime/grade weights and processing log live/dressed weights; added unit state per row/modal, kept stored grams and existing validation, added a red-first wool unit conversion test and a source guard in weightUnitSingleSource.test.ts for raw weight boxes; README updated.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; no ceiling or budget changed.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 10:13 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Follow-up to the B5 entry: moved getSpeciesParentLabels into src/domain/models.ts (the existing models barrel) and pointed src/storage/archiveAndImport.worker.ts at models/helpers and the workspace type modules directly, so the import worker no longer carries a second copy of the helper; dev preview (base `/A3-5/`) drops to 113 chunks, 661 static edges, 132 entries / 4954 KiB and keeper (base `/`) drops to 105 chunks, 615 edges, 125 entries / 4589 KiB, all unchanged ceilings; updated the B5 state page, README rows and generated docs; no gate, ceiling, budget, release or deploy file changed.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS both directions, verify:gates and merge-train landing follow.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 09:26 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the shared weight field with unit drop-down (44px targets, 16px gap, group announcement) to Bench, Bench Quick Add, Care Journal and the animal editor; unit changes convert the shown number and keep grams; Quick Add remembers the session unit; red-green tests for conversion and remembered unit; README row, MODULES and KNOWLEDGE_BASE refreshed.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc, audit:docs, doc links, wire, gates and bundle budget green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 09:59 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Follow-up to the B5 entry: moved getSpeciesParentLabels into src/domain/models/helpers.ts (still exported from models.ts) and removed src/domain/models/parentLabels.ts so the helper rides the existing boot module instead of adding a Rolldown chunk; trimmed unused alias bytes so the dev preview precache stays under its unchanged ceiling; PDF warning fields stay plain Sire and Dam; docs page, README rows and generated docs updated; no budget, gate, ceiling, release or deploy file changed.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS in both directions, verify:wire/index and merge-train landing follow.
+- Do not repeat: Do not repeat the move or helper edits; landing follows.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
@@ -66,6 +91,12 @@ marker, newest first.
 - Ref: Land the fix, red-first checks, state page, plan row and wire entry through the Merge Train.
 - Do not repeat: Nothing.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 09:27 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: B5 parent-label wording round: added getSpeciesParentLabels in src/domain/models/parentLabels.ts (exported from models.ts) and switched the animal editor, direct lineage, pedigree dialog, pedigree controls, pedigree slots, printed certificates, PDFs, binder report and Rabbit help docs to it; built-in presets with keeper words keep the parenthetical, Dog uses plain labels, and custom or unknown species default to plain; kept Linked Sire and Linked Dam; added exact per-species tests, state page parent-labels-b5-2026-12-19.md, B5 row and status update, README rows and domain README row; no release, deploy, gate, ceiling or budget change.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS, git diff --check PASS; verify:wire/index and merge-train landing follow.
+- Do not repeat: Do not repeat the wording change or the helper; no browser walk, text and tests only. Merge-train landing follows.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 08:14 CST — chats (chat: freebuff-5aef3b0d2bf27b75b94672dd)
 

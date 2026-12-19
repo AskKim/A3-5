@@ -32,6 +32,7 @@ import {
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
+  getSpeciesParentLabels,
   normalizeCurrencyCode,
   nowIsoUtc,
   SpeciesProfile,
@@ -80,6 +81,7 @@ export function buildBreedingCertificatePdfBytes(
   params: BreedingCertificatePdfParams
 ): Uint8Array {
   const { breeding, sire, dam, speciesProfile: sp, settings, options } = params;
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
@@ -223,8 +225,8 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
     });
   };
-  renderCard(left, `Sire (${sp.maleLabel})`, sire, breeding.sireName, studOwner, sireRgb);
-  renderCard(left + cardW + cardGap, `Dam (${sp.femaleLabel})`, dam, breeding.damName, damOwner, damRgb);
+  renderCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
+  renderCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
 
   // --- Nine facts, three across, in the preview's order ---
   const factsTop = cardTop + cardH + 14;

@@ -88,6 +88,7 @@ import {
   doesAnimalNeedAttention,
   formatReadableDate,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -97,7 +98,6 @@ import {
   normalizeRufusLevel,
   SpeciesProfile,
   speciesAgeWarning,
-  WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
 import {
@@ -106,6 +106,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
+import { WeightField } from './WeightUnitSelect';
 import {
   buildSpeciesHerdMap,
   calculatePairingCoi,
@@ -371,7 +372,6 @@ export function AnimalEditorModal({
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
   const weightError = getWeightInputError(weightInput, weightUnit);
-  const weightFieldLabel = 'Weight';
   const [birthDateParts, setBirthDateParts] = useState(() => splitIsoDateParts(birthDateIso));
   const lastEmittedBirthDateIsoRef = useRef(birthDateIso);
   const birthPickerInputRef = useRef<HTMLInputElement | null>(null);
@@ -734,6 +734,7 @@ export function AnimalEditorModal({
   );
 
   const sexChangeMismatchError = useMemo(() => {
+    const parentLabels = getSpeciesParentLabels(speciesProfile);
     if (offspringParentConstraints.asSireOf.length > 0 && sex !== 'Male') {
       const sample = offspringParentConstraints.asSireOf
         .slice(0, 3)
@@ -741,7 +742,7 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asSireOf.length} offspring (${sample}${
         offspringParentConstraints.asSireOf.length > 3 ? ', ...' : ''
-      }) link this animal as Sire (${speciesProfile.maleLabel}). Unlink them first or keep Male.`;
+      }) link this animal as ${parentLabels.sire}. Unlink them first or keep Male.`;
     }
     if (offspringParentConstraints.asDamOf.length > 0 && sex !== 'Female') {
       const sample = offspringParentConstraints.asDamOf
@@ -750,10 +751,10 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asDamOf.length} offspring (${sample}${
         offspringParentConstraints.asDamOf.length > 3 ? ', ...' : ''
-      }) link this animal as Dam (${speciesProfile.femaleLabel}). Unlink them first or keep Female.`;
+      }) link this animal as ${parentLabels.dam}. Unlink them first or keep Female.`;
     }
     return null;
-  }, [offspringParentConstraints, sex, speciesProfile.maleLabel, speciesProfile.femaleLabel]);
+  }, [offspringParentConstraints, sex, speciesProfile]);
 
   const excludeSelfIds = useMemo(
     () => (initialAnimal?.id ? [initialAnimal.id] : []),
@@ -1486,38 +1487,14 @@ export function AnimalEditorModal({
               >
                 Weight
               </label>
-              <div className="flex items-stretch gap-1.5">
-                <input
-                  id={`${baseId}-weight`}
-                  type="text"
-                  inputMode="text"
-                  aria-label={weightFieldLabel}
-                  placeholder={weightMeta.placeholder}
-                  value={weightInput}
-                  onChange={(e) => setWeightInput(e.target.value)}
-                  className="w-full min-w-0 min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono tabular-nums"
-                />
-                <select
-                  id={`${baseId}-weight-unit`}
-                  aria-label="Weight unit"
-                  value={weightUnit}
-                  onChange={(e) => {
-                    // Keep the weight the keeper typed: read it in the old unit, then write the same
-                    // weight in the new one, so changing the unit never changes the animal.
-                    const grams = parseWeightInputToGrams(weightInput, weightUnit);
-                    const nextUnit = e.target.value as WeightUnit;
-                    setWeightUnit(nextUnit);
-                    setWeightInput(formatWeightInputValue(grams, nextUnit));
-                  }}
-                  className="min-h-[42px] px-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs shrink-0"
-                >
-                  {WEIGHT_UNIT_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value} aria-label={option.label}>
-                      {option.shortLabel}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <WeightField
+                id={`${baseId}-weight`}
+                value={weightInput}
+                unit={weightUnit}
+                onValueChange={setWeightInput}
+                onUnitChange={setWeightUnit}
+                placeholder={weightMeta.placeholder}
+              />
               {weightError && (
                 <p>
                   {weightError}
@@ -1980,7 +1957,7 @@ export function AnimalEditorModal({
                 type="button"
                 disabled={submitLock.isSubmitting}
                 onClick={requestClose}
-                className="min-h-[42px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                className="min-h-[48px] px-4 py-2 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
               >
                 Cancel
               </button>
@@ -1989,7 +1966,7 @@ export function AnimalEditorModal({
                 disabled={submitLock.isSubmitting}
                 aria-busy={submitLock.isSubmitting}
                 aria-label={`Save ${speciesProfile.name}`}
-                className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
+                className="min-h-[48px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {submitLock.isSubmitting && (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />

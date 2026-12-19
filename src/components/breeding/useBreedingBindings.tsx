@@ -56,6 +56,7 @@ import {
   todayDateIso,
   UltrasoundResult,
   createEmptyAnimal,
+  WeightUnit,
 } from '../../domain/models';
 import {
   formatWeightInputValue,
@@ -471,6 +472,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       label: string;
       liveCountInput: string;
       weightInput: string;
+      weightUnit: WeightUnit;
       entryMode: 'total' | 'avg';
     }>
   >([]);
@@ -853,6 +855,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
         liveCountInput:
           m.liveCount !== undefined ? String(m.liveCount) : String(rec.liveCount || ''),
         weightInput: formatWeightInputValue(m.totalWeightGrams, effectiveWeightUnit),
+        weightUnit: effectiveWeightUnit,
         entryMode: 'total',
       }))
     );
@@ -965,7 +968,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
           const ageDays = Number(row.ageDaysInput);
-          const grams = parseWeightInputToGrams(row.weightInput, effectiveWeightUnit);
+          const grams = parseWeightInputToGrams(row.weightInput, row.weightUnit);
           if (!Number.isFinite(ageDays) || ageDays < 0 || grams <= 0) return null;
           const liveNum = Number(row.liveCountInput);
           const liveCount =

@@ -235,7 +235,7 @@ describe('buildAndDownloadCertificatePdf refusals', () => {
 
       expect(getPendingPdfPrintWarning()?.issues).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({ field: 'Sire (buck) name', value: 'Иван', kind: 'unsupported' }),
+          expect.objectContaining({ field: 'Sire name', value: 'Иван', kind: 'unsupported' }),
         ])
       );
 
