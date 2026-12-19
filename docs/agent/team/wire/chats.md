@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 13 two-device handoff on keeper build assets/index-B-C7Xrgp.js (cb8253e9b): loaded the Rabbit + Goat sample workspace, exported the full JSON backup and Herd, Litter Records, Task List and Registry CSVs, then restored the backup into a fresh second browser context with the real Restore / Replace route and Pre-Restore Inspector. All 586 animals, 6 breedings/litters, 13 tasks, 2 photos, 16 weight-check care logs, 26 cages, 4 shows, 2 species profiles and all 586 sample flags arrived deep-equal; only device-local backup-history settings changed (old backup stamp and snooze absent, new restore stamp added). Wrote the state page with exact steps, counts, warnings, choices, limits and no defects.
+- Ref: State page docs/agent/state/two-device-handoff-2026-12-19.md; README rows; landing through the Merge Train; docs checks green.
+- Do not repeat: Kim should recheck the same export/import on two real devices (phone Files / Downloads and Windows shell); this walk could not test two real phones, Windows, encrypted backups, ZIP/SQLite restore, merge into a non-empty workspace, CSV re-import or large real photos.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
