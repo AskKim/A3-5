@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-service-worker-growth-2026-12-15.md on fresh origin/main 3ca77ef6f: wrote docs/agent/findings/RED_MAIN_SERVICE_WORKER_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: stale current tip 1f7e23b5e (main was already d1533fa3a at page commit; docs/agent/README.md row repeats it), false no-count-moved claim and omitted generated KNOWLEDGE_BASE.md (test lines 206,943 to 206,944 in 615f5a4a0; docs/README.md row repeats it), shortened quoted test name lacking 'even when the landing shell is cached', and stale Lands-through-Merge-Train/Run domain unit tests CI step (landed in merge cc361305a via queue queue-1797356091415-cd52025; step later replaced by CI gate). Replayed focused serviceWorker test at 1f7e23b5e (1 failed / 38 passed, line 733) and at tip (48 passed), full-suite replay at 615f5a4a0 gave 2 failed / 8065 passed / 3 skipped of 8070; added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Cause, hashes, test file/line 733, /herd/ repoint, sw.ts SHELL_ROUTES, 749-file/8070-test totals, 3 skipped and both README links match; runs 49600031376/49601127548 and historical merged-tree gates not replayed; docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-service-worker-growth fresh-eyes read
+
 ### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 13 two-device handoff on keeper build assets/index-B-C7Xrgp.js (cb8253e9b): loaded the Rabbit + Goat sample workspace, exported the full JSON backup and Herd, Litter Records, Task List and Registry CSVs, then restored the backup into a fresh second browser context with the real Restore / Replace route and Pre-Restore Inspector. All 586 animals, 6 breedings/litters, 13 tasks, 2 photos, 16 weight-check care logs, 26 cages, 4 shows, 2 species profiles and all 586 sample flags arrived deep-equal; only device-local backup-history settings changed (old backup stamp and snooze absent, new restore stamp added). Wrote the state page with exact steps, counts, warnings, choices, limits and no defects.
