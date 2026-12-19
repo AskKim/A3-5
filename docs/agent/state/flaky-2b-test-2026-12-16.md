@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `fix/flaky-2b-test-2026-12-16`
 **Base:** fresh `origin/main` `efcc0965006b312d18c3241fc896cf562b3490ad` (`efcc09650`)
-**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md)
+**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md)
 
 ## PART 1 — FOR HUMANS
 

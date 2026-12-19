@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `a7e9620e5172bd5423483816ebc165d02d082ba0` (`a7e9620e5`)
 **Ruling checked:** Bea's 13:02 ruling, Option 1, one commit button
 **Fix commit on main:** `daaadbb15d7b391744a15fa26e86f142c8a4ffc1` (`daaadbb15`)
-**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md)
+**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md)
 
 ## PART 1 — FOR HUMANS
 

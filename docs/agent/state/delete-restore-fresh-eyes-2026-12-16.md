@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff (this chat)
 **Branch:** `check/delete-restore-fresh-eyes-2026-12-16`
 **Base:** fresh `origin/main` `5c70bc12629eced313ebd8a91f42b9bb03317124` (`5c70bc126`)
-**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md), row 6
+**Verdict page checked (not edited):** [`../TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md), row 6
 
 ## PART 1 — FOR HUMANS
 

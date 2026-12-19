@@ -240,7 +240,7 @@ $ npm run verify:gates
 
 This page changes docs only: `docs/agent/state/v3-bar-reproof-2026-12-15.md`, 24 PNGs in
 `docs/agent/state/v3-bar-reproof-2026-12-15/`, the two proof cells in
-[`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md), and the index rows in
+[`TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md), and the index rows in
 `docs/README.md` and `docs/agent/README.md`.
 
 ### Files untouched
