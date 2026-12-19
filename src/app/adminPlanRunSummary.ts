@@ -140,7 +140,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red one.",
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
-    openSteps: 1,
+    openSteps: 0,
     claimedBy: null,
     claimState: "free",
   },
