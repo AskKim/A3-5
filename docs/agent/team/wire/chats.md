@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:11 CST — chats (chat: landing timing fresh-eyes)
+
+- Did: Did landing timing state page fresh-eyes read on fresh origin/main 34d731369 (tip moved to bbc4a59bf): checked 114 lines against git, the named test, README rows, wire and GitHub Actions runs 50358321464, 50358992868, 50357535437, 50357367994 plus drain logs; found 6 breaks (enqueue timestamp/duration, fix landing 18:06:54.3 not 18:07:07, reflow step 47 s not 60 s, install 2 s not 3-5 s, missing KNOWLEDGE_BASE.md in files touched, c288e51b2 is on main).
+- Ref: Ref: docs/agent/findings/LANDING_TIMING_FRESH_EYES_2026-12-18.md; page, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: landing timing fresh-eyes
+
 ### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
 
 - Did: Fixed docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main 3763d0f42, commit 68d2fd4bf: line 35 now says gates changed (verify:timings added to scripts/gates.json and .github/workflows/ci.yml by 1c3a2b517) and keeps master prompt, ceilings and scorecard unchanged; break count stays 1.
