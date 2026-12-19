@@ -400,8 +400,8 @@ export function HubBackupPanel({
           <FileSpreadsheet className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
           <span>
             {zipExportBusy === 'csv'
-              ? 'Preparing Records (.CSV)...'
-              : 'Herd Records Spreadsheet (.CSV)'}
+              ? 'Preparing Herd (.CSV)...'
+              : 'Herd (.CSV)'}
           </span>
         </button>
 

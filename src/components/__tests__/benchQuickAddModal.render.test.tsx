@@ -107,8 +107,8 @@ describe('BenchQuickAddModal', () => {
     fireEvent.change(screen.getByLabelText('ID'), { target: { value: ' M-1 ' } });
     fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
-    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
-    fireEvent.change(screen.getByLabelText('Sire (Father)'), { target: { value: 's1' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
+    fireEvent.change(screen.getByLabelText('Sire (Buck)'), { target: { value: 's1' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.change(screen.getByLabelText('Cage / Pen (optional)'), {
       target: { value: 'R-2' },
@@ -181,7 +181,7 @@ describe('BenchQuickAddModal', () => {
 
   it('lists only the dam litters and fills sire and birth date from one tap', () => {
     renderModal();
-    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
 
     expect(screen.getByText(/Recent Litters for Dam/)).toBeTruthy();
     const litters = screen.getAllByText(/Sire: Bramble · 7 born/);
@@ -189,15 +189,15 @@ describe('BenchQuickAddModal', () => {
     expect(screen.getByText(/^Bred/)).toBeTruthy();
 
     fireEvent.click(litters[0]);
-    expect((screen.getByLabelText('Sire (Father)') as HTMLSelectElement).value).toBe('s1');
+    expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe('s1');
     expect((screen.getByLabelText('Birth Date') as HTMLInputElement).value).toBe('2026-02-02');
     expect(screen.getByText('Matches date')).toBeTruthy();
   });
 
   it('keeps archived and other-species animals out of the parent lists', () => {
     renderModal();
-    const dam = screen.getByLabelText('Dam (Mother)');
-    const sire = screen.getByLabelText('Sire (Father)');
+    const dam = screen.getByLabelText('Dam (Doe)');
+    const sire = screen.getByLabelText('Sire (Buck)');
     const damOptions = Array.from((dam as HTMLSelectElement).options).map((o) => o.textContent);
     const sireOptions = Array.from((sire as HTMLSelectElement).options).map((o) => o.textContent);
 

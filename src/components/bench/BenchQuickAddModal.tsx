@@ -307,7 +307,7 @@ export function BenchQuickAddModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${baseId}-dam`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Dam (Mother)
+                Dam ({speciesProfile.femaleLabel})
               </label>
               <select
                 id={`${baseId}-dam`}
@@ -329,7 +329,7 @@ export function BenchQuickAddModal({
 
             <div>
               <label htmlFor={`${baseId}-sire`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Sire (Father)
+                Sire ({speciesProfile.maleLabel})
               </label>
               <select
                 id={`${baseId}-sire`}

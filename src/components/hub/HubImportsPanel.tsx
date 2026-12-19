@@ -240,13 +240,13 @@ export function HubImportsPanel({
       <div className="space-y-4">
         <div className="space-y-0.5">
           <h3 className="font-display text-lg font-semibold">
-            2A · Native Restore, Merge &amp; Herd Records CSV
+            2A · Native Restore, Merge &amp; Herd CSV
           </h3>
           <p className="text-xs text-[var(--workspace-muted)]">
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
             <span className="font-mono">.ZIP</span> (Complete or Photos-Only), or raw{' '}
-            <span className="font-mono">.SQLITE</span> backups. Import the app’s own Herd Records
-            Spreadsheet (<span className="font-mono">.CSV</span>) here; other programs’ spreadsheets
+            <span className="font-mono">.SQLITE</span> backups. Import the app’s own Herd
+            (<span className="font-mono">.CSV</span>) here; other programs’ spreadsheets
             go in 2B below.
           </p>
         </div>
@@ -399,7 +399,7 @@ export function HubImportsPanel({
                 className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
               >
                 <Upload className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                <span>Import Herd Records (.CSV)</span>
+                <span>Import Herd (.CSV)</span>
               </button>
             </>
           )}
@@ -407,7 +407,7 @@ export function HubImportsPanel({
 
         {csvImportEnabled && (
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            <strong>Import Herd Records (.CSV)</strong> reads the Herd Records Spreadsheet this app
+            <strong>Import Herd (.CSV)</strong> reads the Herd (.CSV) this app
             writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
             anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
             programs’ spreadsheets stay in <strong>2B</strong> below.
@@ -719,7 +719,7 @@ export function HubImportsPanel({
               : '2B · Other Platform Spreadsheets & JSON'}
           </div>
           <p className="text-xs text-[var(--workspace-muted)] mt-1">
-            Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd Records Spreadsheet
+            Other programs’ spreadsheets and JSON pedigrees. The app’s own Herd
             (<span className="font-mono">.CSV</span>) is imported in <strong>2A</strong> above.
           </p>
         </div>

@@ -146,7 +146,7 @@ describe('buildAnimalContradictions — every field', () => {
     expect(list.map((item) => item.field)).toEqual(['sex', 'status', 'archived']);
     expect(list.find((item) => item.field === 'archived')).toMatchObject({
       defaultChoice: 'existing',
-      existingDisplay: 'Archived (Non-Active)',
+      existingDisplay: 'Archived',
       incomingDisplay: 'Active Herd',
     });
 
