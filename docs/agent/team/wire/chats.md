@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: src/components/hub/backupSentences.ts; src/components/__tests__/importRestorePlainSentences.test.tsx; docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/agent/rules/COVERAGE.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 left open for another chat
 - Do not repeat: OLD-FILE-5 fix in the other chat; 4 unrelated missing state-page README rows remain in check:doc-index for a later docs pass
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 04:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fix job 2026-12-19 04:31 CST for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main 967c4fdb2: opened and closed NARROW-HERD-TAIL-1 and NARROW-LITTER-KIT-1 with red-first render tests. HerdListCard.tsx subtitle now uses break-words whitespace-normal instead of truncate: at 390/360/320/1280 all 7 active rows show the full breed/status line ending Active with scrollWidth == clientWidth (142/182/212/283-364 px); row heights 107-143 / 123-143 / 143-163 / 44 px; button keeps min-h-[44px]. LitterOutcomeModal.tsx now uses 3-row textareas for kit names (258/228/188/161.5 px wide, 82/82/82/66 px tall, scrollHeight == clientHeight, full names visible) and a 4-row scrollable textarea for Litter outcome notes (314/284/244/452 px wide, 99.3/99.3/99.3/78 px tall, overflow-y auto; at 320 shows 97 px of 140 px scroll area, fits at 360/390/1280); no page sideways scroll and desktop layout checked at 1280. Red-first 2 failed / 66 skipped, then focused 2 files 68 passed (111 across 3 files with breedingScreen.deep); lint PASS; verify:gates PASS after knowledge:write; verify:bundle-budget PASS both directions (dev preview base `/A3-5/` 4955 KiB, keeper base `/` 4589 KiB) after trimming classes that briefly read 4956 KiB on the dev preview base `/A3-5/`; updated state page, README rows (deduped docs/README row) and wire.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/herd/HerdListCard.tsx; src/components/breeding/LitterOutcomeModal.tsx; src/components/__tests__/herdRegistry.render.test.tsx; src/components/__tests__/breedingScreenResiduals.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck Herd rows and Update Kindling at 320/360/390 on her A16.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 05:04 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+### 2026-12-19 05:09 CST — chats (chat: freebuff-faf796259a8e5bc0aab80be4)
+
+- Did: Wrote design-only page docs/agent/state/recurring-job-offload-design-2026-12-19.md on fresh origin/main 7055c9420: confirmed every generator is a no-op on an unchanged tree, listed the generated files, three offload options, shared-wire/index and same-minute races, queue-* collisions, quarantine and permission facts, recommended a queue-branch job first limited to the two team indexes with a workflow_dispatch smoke step; docs only.
+- Ref: State page docs/agent/state/recurring-job-offload-design-2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; no workflow, script, prompt, deploy file or ceiling changed; waiting on Merge Train landing.
+- Do not repeat: Nothing in this page builds a job; Kim must decide the write permission and app-token route before any scheduled job is added.
+- Chat: freebuff-faf796259a8e5bc0aab80be4
 
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
