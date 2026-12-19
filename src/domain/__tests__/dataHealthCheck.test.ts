@@ -725,3 +725,61 @@ describe('workspace data health — what repair changes and what it refuses to t
     ).not.toContain('CARE_LOG_BEFORE_BIRTH');
   });
 });
+
+describe('PRE-BIRTH-DATE-RESTORE-1 — data health names the bad dates', () => {
+  it('PRE-BIRTH-DATE-RESTORE-1: reports a kindling before the dam birth and names both dates', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [
+        makeAnimal('sire', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        makeAnimal('dam', { name: 'Daisy', sex: 'Female', birthDateIso: '2026-06-01' }),
+      ],
+      breedings: [
+        breeding({
+          sireId: 'sire',
+          damId: 'dam',
+          actualBirthDateIso: '2026-05-01',
+          status: 'Born',
+        }),
+      ],
+    });
+
+    const issue = analyzeWorkspaceDataHealth(snapshot).issues.find(
+      (i) => i.code === 'KINDLING_BEFORE_DAM_BIRTH'
+    );
+
+    expect(issue?.count).toBe(1);
+    expect(issue?.autoRepairable).toBe(false);
+    expect(issue?.examples).toEqual([
+      'Kindling 2026-05-01 for dam Daisy (born 2026-06-01).',
+    ]);
+    expect(repairWorkspaceDataHealth(snapshot).nextSnapshot.breedings).toHaveLength(1);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names a care log and a kit date that fall before birth', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [
+        makeAnimal('sire', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        makeAnimal('dam', { name: 'Daisy', sex: 'Female', birthDateIso: '2026-07-01' }),
+        makeAnimal('kit', {
+          name: 'Early Kit',
+          sex: 'Male',
+          birthDateIso: '2026-06-01',
+          sireId: 'sire',
+          damId: 'dam',
+        }),
+      ],
+      careLogs: [careLog({ animalId: 'kit', dateIso: '2026-05-01' })],
+    });
+
+    const report = analyzeWorkspaceDataHealth(snapshot);
+    const care = report.issues.find((i) => i.code === 'CARE_LOG_BEFORE_BIRTH');
+    const parent = report.issues.find((i) => i.code === 'PARENT_BORN_AFTER_CHILD');
+
+    expect(care?.examples).toEqual([
+      'Weigh-in 2026-05-01 for Early Kit (Rabbit born 2026-06-01).',
+    ]);
+    expect(parent?.examples).toEqual([
+      'Kit Early Kit born 2026-06-01 before its Dam Daisy born 2026-07-01.',
+    ]);
+  });
+});
