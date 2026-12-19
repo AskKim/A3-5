@@ -153,7 +153,7 @@ function openOutcomeFor(index = 0) {
     name: new RegExp(`Log ${profile.birthEventLabel} / Counts`),
   });
   fireEvent.click(buttons[index]);
-  return screen.getByRole('dialog', { name: 'Update Litter Outcome' });
+  return screen.getByRole('dialog', { name: 'Update Kindling' });
 }
 
 function submitOutcome() {
@@ -481,17 +481,17 @@ describe('BreedingScreen pairing logger', () => {
     });
     expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
     // Both selects start blank, so the first sentence names both parents, not just the missing one.
-    expect(screen.getByText('To preview the chores, pick a Buck and a Doe.')).toBeTruthy();
+    expect(screen.getByText('To preview the tasks, pick a Buck and a Doe.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
       target: { value: dam.id },
     });
-    expect(screen.getByText('To preview the chores, pick a Buck.')).toBeTruthy();
+    expect(screen.getByText('To preview the tasks, pick a Buck.')).toBeTruthy();
     const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText('Breeding Date'), { target: { value: '' } });
     expect(
-      screen.getByText('To preview the chores, pick a Buck, then set the breeding date.')
+      screen.getByText('To preview the tasks, pick a Buck, then set the breeding date.')
     ).toBeTruthy();
   });
 
@@ -592,7 +592,7 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeleteBreeding).toHaveBeenCalledWith(bredRecord.id);
 
-    const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Task/ });
     fireEvent.click(shift);
     await waitFor(() =>
       expect(onRecalculatePostBirthTasks).toHaveBeenCalledWith(bornRecord.id)
@@ -939,7 +939,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
     outcomeAnswer.resolve(false);
     await expect(outcomePortAnswer).resolves.toBe(false);
-    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Update Kindling' })).toBeTruthy();
   });
 
   it('shifts stale post-birth chores only while the checkbox is checked', async () => {
@@ -955,7 +955,7 @@ describe('BreedingScreen litter outcome modal', () => {
     });
     openOutcomeFor(0);
     const shift = screen.getByRole('checkbox', {
-      name: new RegExp(`Shift 1 uncompleted post-birth chore`),
+      name: new RegExp(`Shift 1 uncompleted post-birth task`),
     });
     expect((shift as HTMLInputElement).checked).toBe(true);
     fireEvent.click(shift);
@@ -980,7 +980,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
 
     openOutcomeFor(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Close Update Litter Outcome dialog' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Update Kindling dialog' }));
     expect(screen.queryByRole('dialog')).toBeNull();
 
     const dialog = openOutcomeFor(0);
@@ -1000,7 +1000,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(within(dialog).getAllByText('Kindling cannot come after today.')).toHaveLength(1);
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
-    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Update Kindling' })).toBeTruthy();
   });
 
   it('prints the empty-date refusal once beside the field, with aria-invalid', async () => {

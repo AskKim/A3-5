@@ -19,7 +19,7 @@ const PRIMARY_NAV_ITEMS = [
   [ROUTES.dashboard, 'Dashboard', 'd'],
   [ROUTES.herd, 'Herd', 'r'],
   [ROUTES.bench, 'Bench', 'k'],
-  [ROUTES.breeding, 'Breeding', 'b'],
+  [ROUTES.breeding, 'Breeding Record', 'b'],
   [ROUTES.growth, 'Growth', null],
   [ROUTES.pedigree, 'Pedigree', 'p'],
   [ROUTES.memo, 'Memo', null],
