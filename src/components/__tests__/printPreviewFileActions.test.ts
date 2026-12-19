@@ -39,23 +39,27 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
       new Error('QuotaExceededError')
     );
     expect(dl.action).toBe('download');
-    expect(dl.title).toBe('Could Not Download .HTM File');
-    expect(dl.detail).toContain('clover-pedigree.htm');
-    expect(dl.detail).toContain('QuotaExceededError');
+    expect(dl.title).toBe('Could Not Download This Page');
+    expect(dl.detail).toBe(
+      'Could not download "clover-pedigree.htm". Free device storage or try Save PDF.'
+    );
+    expect(dl.detail).not.toContain('QuotaExceededError');
     expect(dl.detail).toContain('Save PDF');
 
     const sh = formatPrintPreviewFileError('share', '   ', 'Share target rejected file');
     expect(sh.action).toBe('share');
-    expect(sh.title).toBe('Could Not Share .HTM File');
-    expect(sh.detail).toContain('document.htm');
-    expect(sh.detail).toContain('Share target rejected file');
+    expect(sh.title).toBe('Could Not Share This Page');
+    expect(sh.detail).toBe('"document.htm" was not shared. Try Save Web Page or Print.');
+    expect(sh.detail).not.toContain('Share target rejected file');
     expect(sh.detail).toContain('Save Web Page');
 
     const pdfErr = formatPrintPreviewFileError('pdf', 'clover.pdf', new Error('Canvas failed'));
     expect(pdfErr.action).toBe('pdf');
-    expect(pdfErr.title).toBe('Could Not Export .PDF File');
-    expect(pdfErr.detail).toContain('clover.pdf');
-    expect(pdfErr.detail).toContain('Canvas failed');
+    expect(pdfErr.title).toBe('Could Not Save the PDF');
+    expect(pdfErr.detail).toBe(
+      'Could not save "clover.pdf" as a PDF. Try Print or Save Web Page.'
+    );
+    expect(pdfErr.detail).not.toContain('Canvas failed');
   });
 
   it('surfaces download failure via inline callback and global toast while cleaning up busy state', async () => {
@@ -82,8 +86,8 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
 
     const [errPayload, toastId] = onError.mock.calls[0];
     expect(errPayload.action).toBe('download');
-    expect(errPayload.title).toBe('Could Not Download .HTM File');
-    expect(errPayload.detail).toContain('Native export failed');
+    expect(errPayload.title).toBe('Could Not Download This Page');
+    expect(errPayload.detail).not.toContain('Native export failed');
     expect(typeof toastId).toBe('string');
 
     const toasts = getActiveAsyncErrorToasts();
@@ -117,7 +121,7 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
 
     const toasts = getActiveAsyncErrorToasts();
     expect(toasts).toHaveLength(1);
-    expect(toasts[0].title).toBe('Could Not Share .HTM File');
+    expect(toasts[0].title).toBe('Could Not Share This Page');
     expect(toasts[0].category).toBe('memory');
   });
 
