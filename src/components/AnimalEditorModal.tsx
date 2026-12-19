@@ -31,7 +31,6 @@ import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
   duplicateTattooMessage,
-  futureBirthDateMessage,
   grandChampionEntryMessage,
   missingIdentityMessage,
   showLegsEntryMessage,
@@ -96,6 +95,7 @@ import {
   normalizeEarNumberUniqueness,
   normalizeRufusLevel,
   SpeciesProfile,
+  speciesAgeWarning,
   WEIGHT_UNIT_OPTIONS,
   WeightUnit,
 } from '../domain/models';
@@ -390,7 +390,6 @@ export function AnimalEditorModal({
     const iso = joinIsoDateParts(next);
     lastEmittedBirthDateIsoRef.current = iso;
     setBirthDateIso(iso);
-    setBirthFieldError(null);
     const partLimit = part === 'year' ? 4 : 2;
     if (next[part].length === partLimit && birthDateParts[part].length < partLimit) {
       if (part === 'month') birthDayInputRef.current?.focus();
@@ -423,11 +422,11 @@ export function AnimalEditorModal({
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
   const [nameFieldError, setNameFieldError] = useState<string | null>(null);
-  const [birthFieldError, setBirthFieldError] = useState<string | null>(null);
   const [grandChampionFieldError, setGrandChampionFieldError] = useState<string | null>(null);
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
   const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
+  const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -1078,13 +1077,6 @@ export function AnimalEditorModal({
       nameInputRef.current?.focus();
       return;
     }
-    const futureError = futureBirthDateMessage(birthDateIso, todayDateIso());
-    setBirthFieldError(futureError);
-    if (futureError) {
-      setSubmitGuardError(null);
-      document.getElementById(`${baseId}-birth-date`)?.focus();
-      return;
-    }
     if (weightError) {
       document.getElementById(`${baseId}-weight`)?.focus();
       return;
@@ -1420,8 +1412,6 @@ export function AnimalEditorModal({
                     value={birthDateParts.month}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
-                    aria-invalid={birthFieldError ? true : undefined}
-                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
                     className="w-[2.5ch] bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
@@ -1437,8 +1427,6 @@ export function AnimalEditorModal({
                     value={birthDateParts.day}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
-                    aria-invalid={birthFieldError ? true : undefined}
-                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
                     className="w-[2.5ch] bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
@@ -1454,8 +1442,6 @@ export function AnimalEditorModal({
                     value={birthDateParts.year}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
-                    aria-invalid={birthFieldError ? true : undefined}
-                    aria-describedby={birthFieldError ? `${baseId}-birth-date-error` : undefined}
                     className="w-[4.5ch] bg-transparent outline-none"
                   />
                   <button
@@ -1477,19 +1463,9 @@ export function AnimalEditorModal({
                     lastEmittedBirthDateIsoRef.current = e.target.value;
                     setBirthDateIso(e.target.value);
                     setBirthDateParts(splitIsoDateParts(e.target.value));
-                    setBirthFieldError(null);
                   }}
                   className="sr-only"
                 />
-                {birthFieldError && (
-                  <p
-                    id={`${baseId}-birth-date-error`}
-                    role="alert"
-                    className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
-                  >
-                    {birthFieldError}
-                  </p>
-                )}
               </div>
             </div>
 
@@ -1884,6 +1860,11 @@ export function AnimalEditorModal({
             data-dialog-footer=""
             className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
           >
+            {ageWarning && (
+              <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
+                {ageWarning}
+              </p>
+            )}
             {pendingBlankBreedWarning && (
               <EditorWarning
                 icon={AlertTriangle}

@@ -19,6 +19,8 @@ and one new `chats` wire entry are added. Both state rows already exist (`docs/R
 **Result: 1 break — a cold reader is sent to a retired findings page for the defect row and failing
 check.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `7d317bd02`).** Break 1 is fixed in [`docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md`](../state/stress-marked-count-mixup-1-2026-12-18.md): line 25 now names the defect row in git at `ea885b4aa^:docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md:40-42` and the live failing-check file, and line 10 names the removed findings file, `ea885b4aa`, the retirement list line 96 and the old git path instead of pointing to itself. The page also now records the fix commit `ce5299ab7` and base `e41316a4c`, the other test paths (`storageStressPage.edge.test.tsx`, `storageStressRun.test.ts`, `storageStressWriteCost.test.ts`), the `PHONE_TEST_LIST.md` update, and the phone-recheck limit. Both state README rows did not repeat the wrong claim and are unchanged. The old wire entry is left as written history and a new `chats` wire entry records this fix. The break count stays 1 and the read below is kept as written.
+
 **Breaks.**
 
 1. **Line 25 sends the reader to a retired findings page for the defect row and failing check.**
