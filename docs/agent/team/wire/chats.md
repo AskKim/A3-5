@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 00:00 CST — chats (chat: network U/V fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md on fresh origin/main 809600553: 58 lines checked; 2 breaks — line 22 cites retired/absent docs/agent/findings/NETWORK_FRESH_EYES_2026-12-18.md removed by ea885b4aa, and line 54 Scope only names the two code files and focused tests while 218732366/b3b144e0c also changed KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts (record commits changed both READMEs, plan rows, claim file, state page and wire INDEX.md); U one-fetch handlers/effect, V window.onstorage sync, red-first test names, 83 fix-tree tests (focused 84 pass at tip), tsc 0, landing c9d1894b1, both README rows and wire entry match; plan row V has a garbled sentence; walk and red-first run not replayed; page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network U/V fresh-eyes
+
 ### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
 
 - Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
