@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
+
+- Did: Fixed docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main 3763d0f42, commit 68d2fd4bf: line 35 now says gates changed (verify:timings added to scripts/gates.json and .github/workflows/ci.yml by 1c3a2b517) and keeps master prompt, ceilings and scorecard unchanged; break count stays 1.
+- Ref: Fix-status block added to docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md; neither README state row repeated the wrong gates-untouched claim, so no README row changed; old bo.md wire entry left as written history; no other file edited.
+- Do not repeat: Nothing.
+- Chat: timings page 1 fix round
+
 ### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
