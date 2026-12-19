@@ -20,6 +20,16 @@ are added. The target state page already has rows in `docs/README.md:446` and
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `7410aa499`, commit `93bcf52c9`).** All 4
+breaks are fixed in [`docs/agent/state/red-main-seven-tests.md`](../state/red-main-seven-tests.md)
+in `93bcf52c9` (break count stays 4): break 1 records the landing merge `10ef1185f` and queue branch
+`queue-1797286728813-8579059`; break 2 changes "four test files" to "three test files"; break 3
+names the two extra test files and adds the state page, its `docs/README.md` row and the generated
+`KNOWLEDGE_BASE.md` refresh; break 4 replaces the rule-duplication counts with fresh tip output (54
+sources, 1,376 blocks, 78 in the pinned carriers). Both state README rows were already present and
+accurate, so no state row moved. The read below is kept as written; a new `chats` wire entry records
+this fix.
+
 **Breaks.**
 
 1. **Lines 17, 18 and 22 say the fix is in flight and the next step is still to land, but it
@@ -131,3 +141,11 @@ prints 54 sources, 1,376 blocks, 78 pinned).
 
 **Checks on this docs commit.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
 `npm run verify:wire`, `npm run verify:wire-index`, `git diff --check`.
+
+**Fix round (2026-12-19).** State page fix `93bcf52c9` on top of `origin/main` `7410aa499` fixes
+breaks 1-4 as recorded in PART 1. Both state README rows were already present and accurate, so no
+state row changed. This fix-status block, this note and one new `chats` wire entry are added in the
+follow-up docs commit. Checks re-run on the fix tree: `npm run audit:docs -- --check`,
+`npm run verify:agent-doc-links`, `npm run verify:wire`, `npm run verify:wire-index`,
+`npm run verify:gates`, `git diff --check`; focused seven test files 186 passed; rule-duplication
+PASS (54 sources, 1,376 blocks, 78 pinned).

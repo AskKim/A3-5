@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:22 CST — chats (chat: red-main-seven-tests fix round)
+
+- Did: Fix round for the RED_MAIN_SEVEN_TESTS fresh-eyes read on fresh origin/main 7410aa499: fixed all 4 breaks in docs/agent/state/red-main-seven-tests.md in commit 93bcf52c9 (recorded landing merge 10ef1185f and queue branch queue-1797286728813-8579059; changed Files touched to three test files and named the two extra test files, the new state page, docs/README.md row and generated KNOWLEDGE_BASE.md; replaced rule-duplication counts with fresh tip output 54 sources, 1,376 blocks, 78 pinned). Marked each break fixed with hash and added a fix-round note in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; no state README row needed moving (both already present and accurate); focused 7 files / 186 tests pass; rule-duplication PASS. Docs only.
+- Ref: Findings status block in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; docs/agent/state/red-main-seven-tests.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fix round
+
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
