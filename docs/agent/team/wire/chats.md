@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:01 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-4 and CRASH-REPORT-5: RouteErrorBoundary and WipedStorageRecoveryModal now each have Download Error Logs (.TXT) using the shared report builder with appVersion/buildStamp and logs-only privacy defaults; wiped dialog stays non-dismissible and recovery choices unchanged; red-first tests failed before the fix and pass after; bundle ceilings unchanged via class-token dedupe.
+- Ref: Defects CRASH-REPORT-4 and CRASH-REPORT-5 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix commit a86a5dfe0; landing through the Merge Train.
+- Do not repeat: No Copy text action was added because the keeper boot ceiling had no spare room; do not add JSON/Copy to these screens without freeing bundle room. CRASH-REPORT-2 remains open.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
