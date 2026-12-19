@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only fresh-eyes check of
-[`docs/agent/state/red-main-share-and-growth-2026-12-15.md`](../state/red-main-share-and-growth-2026-12-15.md)
+[`docs/agent/state/red-main-share-and-growth-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-share-and-growth-2026-12-15.md)
 on fresh `origin/main` `967c4fdb2400c9e29dc3a256eed2fcc22778b66c`, fetched on 2026-12-19 (the
 read started at `052781baf`; the target page did not change between the two). All 77 lines (66
 non-blank, 5,395 bytes) were read. The page was added in `17a28ae1a` (2026-12-15 15:42:10 UTC,
@@ -21,7 +21,7 @@ and old wire entries were not edited; only this findings page, one row in each R
 **Result: 4 breaks.**
 
 **Fix status (2026-12-19, fix round on fresh `origin/main` `e3ab73a14`, commit `294aeedf3`).** All 4
-breaks are fixed in [`docs/agent/state/red-main-share-and-growth-2026-12-15.md`](../state/red-main-share-and-growth-2026-12-15.md)
+breaks are fixed in [`docs/agent/state/red-main-share-and-growth-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-share-and-growth-2026-12-15.md)
 and its `docs/README.md` row in `294aeedf3` (break count stays 4): break 1 replaces `56b6e153e`
 with `3a68d7bd5` in both Test 2 statements and in the README row; break 2 replaces the no-count
 claim with the generated `KNOWLEDGE_BASE.md` test-line counts (205,436 to 205,442 in `54d473ffb`,

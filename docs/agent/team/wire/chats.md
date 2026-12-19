@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 13:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 10) with scripts/move-no-reader-docs.ts; skipped 5 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), readiness-base-audit-2026-12-15 (changed in the last hour, looks live), spaghetti-w6-coat-explorer-allele-options (anchored in src/domain/humanAttentionRegister.ts). No page on docs/agent/LIVE_DOCS.txt was in the candidate list.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy holds the 50 pages and Batch 10 rows in agent/MOVED_FROM_A3_5.md.
+- Do not repeat: Nothing; verify:live-docs must stay green with the moved pages gone.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 13:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 9) with scripts/move-no-reader-docs.ts; skipped 7 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), and idle-a6, TWO_TABS_FIX, backup-binder-kinship-lookups, docs-start-fast-2026-12-15 (each changed in the last hour, looks live). No handoff, rule, test-read or humanAttentionRegister page was in the batch.

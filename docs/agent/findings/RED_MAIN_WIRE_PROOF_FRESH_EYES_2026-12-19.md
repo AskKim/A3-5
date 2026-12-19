@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only fresh-eyes check of
-[`docs/agent/state/red-main-wire-proof-2026-12-15.md`](../state/red-main-wire-proof-2026-12-15.md)
+[`docs/agent/state/red-main-wire-proof-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-wire-proof-2026-12-15.md)
 on fresh `origin/main` `967c4fdb2400c9e29dc3a256eed2fcc22778b66c`, fetched on 2026-12-19. All 52
 lines (32 non-blank, 3,751 bytes) were read. The page was added and last changed in `17e004765`
 (2026-12-15 04:17:29 UTC, parent `cc52f53d7`); blob
@@ -21,7 +21,7 @@ rows in `docs/README.md:464` and `docs/agent/README.md:413`, so no state row was
 **Result: 5 breaks.**
 
 **Fix status (2026-12-19, fix round on fresh `origin/main` `6e4df3797`, commit `7eeb65ddf`).** All 5
-breaks are fixed in [`docs/agent/state/red-main-wire-proof-2026-12-15.md`](../state/red-main-wire-proof-2026-12-15.md)
+breaks are fixed in [`docs/agent/state/red-main-wire-proof-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-wire-proof-2026-12-15.md)
 in `7eeb65ddf` (break count stays 5): break 1 names the two tests (`storageStressPage.edge.test.tsx:147`
 and `storageStressPage.finish.test.tsx:86`); break 2 credits `ed8b77495` with adding one 21:48 `bo`
 entry that reached `main` in merge `cc52f53d7`; break 3 records the rule at `cc52f53d7`, marks
