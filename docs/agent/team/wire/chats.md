@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:01 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 2c9f8c383, commit 414c2788d: noted the 3 cited findings files later deleted by ea885b4aa (12 of 14 table files remain), updated verdicts and counts to KEEP 9 / CARRIED 4 / RETIRE 1 after plan rows IMPORT-EXPORT-HUB-WORDS-1, EMPTY-STATES-1, ERROR-WORDS-1 and FIRST-IMPORT-COPY-1 now carry items for rows 2, 4, 5, 8 and 14, corrected the exporter labels, hook/editor paths and AnimalEditorModal lines, and fixed the CAL, empty-fails, EMPTY_STATES, backup-destination and ImportMappingSection refs; both README state rows updated.
+- Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 ### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
