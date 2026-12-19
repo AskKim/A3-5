@@ -38,6 +38,7 @@ import {
   formatSexForSpecies,
   formatWeight,
   getCullKind,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
@@ -250,6 +251,7 @@ export function AnimalProfileView({
 }: AnimalProfileViewProps) {
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const cullKind = getCullKind(activeAnimal);
   const ageWarning = speciesAgeWarning(
     activeAnimal.birthDateIso,
@@ -904,9 +906,7 @@ export function AnimalProfileView({
             >
               <div className="min-w-0 flex-1">
                 <div className="text-[var(--workspace-muted)]">
-                  {isSire
-                    ? `Sire (${speciesProfile.maleLabel})`
-                    : `Dam (${speciesProfile.femaleLabel})`}
+                  {isSire ? parentLabels.sire : parentLabels.dam}
                 </div>
                 {parent ? (
                   <>

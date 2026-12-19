@@ -51,6 +51,7 @@ import {
   TargetWeightPoint,
   todayDateIso,
   WeightUnit,
+  getSpeciesParentLabels,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -1400,7 +1401,7 @@ export function GrowthAndSurvivalLab({
                     : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
-                Sire ({speciesProfile.maleLabel}) Performance
+                {getSpeciesParentLabels(speciesProfile).sire} Performance
               </button>
             </div>
 

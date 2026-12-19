@@ -100,8 +100,8 @@ export function collectCertificatePrintIssues(params: {
     collect(issues, `${role} breeder`, animal?.breederName);
     collect(issues, `${role} owner`, animal?.ownerName);
   };
-  card('Sire (buck)', sire, breeding.sireName);
-  card('Dam (doe)', dam, breeding.damName);
+  card('Sire', sire, breeding.sireName);
+  card('Dam', dam, breeding.damName);
   collect(issues, 'Workspace name', params.workspaceName);
   collect(issues, 'Breeder name', params.breederName);
   collect(issues, 'Service notes', params.serviceNotes);
