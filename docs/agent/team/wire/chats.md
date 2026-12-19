@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:37 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md on fresh origin/main 47b1bf3a1: all 71 lines (58 non-blank) checked; wrote docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md with 6 breaks: wrong 20-test commit 56376e501 (actual 2a86cd1f9), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing-on-main claim (passes 82 tests at tip), stale dark line refs 614/650/740/763 and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:297), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S8b statuses, and stale NOT-landed/CI-red status (landed in merge 1602b1016); target state rows already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
+- Ref: docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fresh-eyes
+
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 
 - Did: Fix round for the WEIGHT_UNITS_ENTRY_1 fresh-eyes read on fresh origin/main 67c63ec32: fixed both breaks in docs/agent/state/weight-units-entry-1-2026-12-18.md. Files touched and Judgement calls now say the findings page was retired in ea885b4aa and point to git at 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md; Chat and plan gives chat label 1f11ce254120a2b3ac1668e5 only and says no plan or claim file was recorded; Housekeeping drops 'plan file deleted, claim released' and says no plan or claim file was recorded. Fix status block added to the findings page (break count stays 2); both findings README rows note the fix round; old wire entry left as history. Docs only; no code, plan, workflow or other page changed.
