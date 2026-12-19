@@ -156,7 +156,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   versus 463 px before the header fix; controls fit with no overflow but the form is pushed below
   the fold). The finding says after tag is fine for both.
 - The feature state page
-  [`admin-quick-add-1-2026-12-18.md`](./admin-quick-add-1-2026-12-18.md):81-84 still says the
+  [`admin-quick-add-1-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/admin-quick-add-1-2026-12-18.md):81-84 still says the
   real browser/phone walk is left and records no nit row; it was not edited here. No plan,
   `decisions.json` or owner-register row carried the nits; the wire entries only record the walk.
   **Home:** third `[TODO] PHASE B — Admin Quick Add open nits (QADD-NIT-1, QADD-NIT-2)` row added
