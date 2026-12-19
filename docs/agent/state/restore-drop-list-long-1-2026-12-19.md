@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # RESTORE-DROP-LIST-LONG-1 — cap the dropped-animal list in the Pre-Restore Inspector
 
 **Last-Edited Timestamp:** 2026-12-19
-**Job:** Fix job from Bea, 2026-12-19 07:31 CST: open and fix defect `RESTORE-DROP-LIST-LONG-1` found in the 07:09 browser walk ([`backup-restore-browser-walk-2026-12-19.md`](./backup-restore-browser-walk-2026-12-19.md)).
+**Job:** Fix job from Bea, 2026-12-19 07:31 CST: open and fix defect `RESTORE-DROP-LIST-LONG-1` found in the 07:09 browser walk ([`backup-restore-browser-walk-2026-12-19.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/backup-restore-browser-walk-2026-12-19.md)).
 **Base:** fresh `origin/main` tip `766fc1625`, local branch fast-forwarded to it, clean tree before the fix; fresh main merged again during landing (`86918e8e3`, then `58f149d2b`). Work only in `AskKim/A3-5`. No `AskKim/Pedigree`, `release.yml`, live deploy, gate, ceiling, bundle budget or master prompt touched.
 
 ## Defect and fix
@@ -62,4 +62,4 @@ Built the keeper direction from this tree (`npm run verify:bundle-budget` leaves
 
 - Source anchors: `src/components/hub/HubImportsPanel.tsx` `STAT_CARD_CLASS`, `droppedAnimals`, `droppedAnimalNames`, `droppedPreview`, `droppedRestCount`, `showAllDroppedAnimals`, the top `confirmRowRef` action row, and the Replace Impact Summary. The old full `droppedAnimalList` join was removed.
 - Test: `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` → `RESTORE-DROP-LIST-LONG-1: caps a large dropped-animal list and keeps every name one tap away`.
-- The earlier check page [`backup-restore-browser-walk-2026-12-19.md`](./backup-restore-browser-walk-2026-12-19.md) keeps its original observation as history; this page records the fix and after-fix measurements.
+- The earlier check page [`backup-restore-browser-walk-2026-12-19.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/backup-restore-browser-walk-2026-12-19.md) keeps its original observation as history; this page records the fix and after-fix measurements.
