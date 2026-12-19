@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: verify:gates and merge-train landing follow.
 - Chat: keeper-wording-rulings-2026-12-19
 
+### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
+
+- Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Monitor workflow, script, tests and clean dry run pass; no file write or auto-fix built; no existing workflow, prompt, deploy file, budget or AskKim/Pedigree changed
+- Do not repeat: Landing through the Merge Train follows; dispatch Generated Files Check once by hand after landing to confirm the rolling issue.
+- Chat: freebuff/428ccc20a08209cd302fc9bc
 ### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
 
 - Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.
@@ -41,6 +47,12 @@ marker, newest first.
 - Ref: Focused tests 3 files / 53 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Merge Train landing follows; the guides screen, doc display and the open wording cases are separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:44 CST — chats (chat: pre-birth date doors 2026-12-19)
+
+- Did: Looked at every pre-birth date door on fresh origin/main 766fc1625 with a temporary 10-check probe suite; all 10 checks failed because bad dates save. Opened PRE-BIRTH-DATE-CARE-1 (Herd care-log form bypass and Bench weight check), PRE-BIRTH-DATE-KINDLING-1 (litter outcome, task quick birth and kindling CSV import), PRE-BIRTH-DATE-PARENT-1 (Bench Quick Add, animal save and CSV/spreadsheet import) and PRE-BIRTH-DATE-RESTORE-1 (restored JSON fixture/backup keeps the bad dates with no warning). State page docs/agent/state/pre-birth-date-doors-2026-12-19.md; four [TODO] rows in new docs/plans/workorder-pre-birth-date-guards.yaml; README rows added; no app code or committed test changed.
+- Ref: Four open Medium defects with failing checks recorded; no door refused all three bad dates.
+- Do not repeat: Next fix job should claim PRE-BIRTH-DATE-CARE-1 first; app fix, red-first tests, gates, ceilings, budget, release.yml, live deploy, master prompt and AskKim/Pedigree untouched.
+- Chat: pre-birth date doors 2026-12-19
 
 ### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
@@ -97,6 +109,12 @@ marker, newest first.
 - Ref: Dictionary exists for the six covered tables with verified rows and explicit gaps for the other 17 tables; weight seam is visible against the rows; docs-only checks and merge-train landing follow.
 - Do not repeat: The 17 missing tables/modules (species profiles, photos, cages, shows, feed, economics/mileage, CRM, journal/calendar/judge, wool, browser sync/backup keys, extra_settings_json subkeys and nested JSON fields) need a later turn to add rows.
 - Chat: shape-29 data-dictionary-2026-12-19
+### 2026-12-19 07:52 CST — chats (chat: shape 22 search walk)
+
+- Did: Shape 22 look job on fresh origin/main cd876c1a: built audit build assets/index-D9bGO2_E.js, seeded 3,000 rabbits through real CSV import, put target Zephyr Search Target (TARGET-1500), linked task, reservation and pairing, walked every search route at 1280 x 900 and 390 x 844, and wrote findings page plus README rows.
+- Ref: No app code, tests, gates, ceilings, budget, release.yml or live deploy touched. Findings page records tap counts, exact no-result words, hidden-id single-letter matches, 3,000/1,500-row selects, missing global/task/calendar search, filter-blaming empty states and missing navigation entries.
+- Do not repeat: Wait for Merge Train landing of the docs-only queue branch.
+- Chat: shape 22 search walk
 
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 

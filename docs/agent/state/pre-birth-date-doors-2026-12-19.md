@@ -1,0 +1,74 @@
+SPDX-FileCopyrightText: 2024-2026 AskKim
+SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Pre-birth date doors — look job — 2026-12-19
+
+**Last-Edited Timestamp:** 2026-12-19
+**Job:** look job from Bea, 2026-12-19 07:31 CST: look at every door for a pre-birth date limit that lives only in the browser date box, prove what is found with a test or a browser run, and open a defect id with a failing check for each bad date that saves.
+**Chat / branch:** Freebuff chat, branch `freebuff/61d61a3395ed8dab67342250`.
+**Base:** fresh `origin/main` `766fc1625` (`766fc1625`); working tree clean before this page.
+**Scope:** app code and tests unchanged. This look job added this state page, one plan file with four `[TODO]` defect rows, both README rows and one wire entry.
+
+## PART 1 — FOR HUMANS
+
+**The short answer:** the store does not hold the pre-birth date rule. Of the named doors, every one that writes a record lets a bad pre-birth date in. Four open defects are recorded below:
+
+| Defect ID | Severity | Door(s) that save the bad date | Failing check on fresh `766fc1625` |
+| --- | --- | --- | --- |
+| `PRE-BIRTH-DATE-CARE-1` | Medium | Herd care journal with its date box bypassed; Bench weight check (`Task Date`) | 2 tests failed: a Weight Check dated `2026-05-01` saved for an animal born `2026-06-01`, from `addCareLogAction` (`ok: true`, `savedWeight: 1200`) and from `commitBenchEntryAction` (`ok: true`, title `Bench Weight Check`). |
+| `PRE-BIRTH-DATE-KINDLING-1` | Medium | Litter outcome / task quick birth checkoff; kindling CSV import | 3 tests failed: a kindling dated `2026-06-05` for a dam born `2026-06-01` saved in `updateBreedingOutcomeAction` (`ok: true`, saved breeding birth `2026-06-05`, kit birth `2026-06-05`), in `completeBreedingTaskWithOutcomeAction` (`ok: true`, saved birth `2026-06-05`), and in `planKindlingImport` (imported birth `2026-06-05`, `skipped: []`). |
+| `PRE-BIRTH-DATE-PARENT-1` | Medium | Bench Quick Add; animal save action / animal editor; CSV or spreadsheet pedigree import | 3 tests failed: Bench Quick Add called `onSaveAnimal` with birth `2026-05-01` for a dam born `2026-06-01`; `saveAnimalAction` returned a saved id with birth `2026-05-01` and `damId: d1`; the CSV importer accepted `D-1:2026-06-01` and `K-1:2026-05-01` as a dam and her earlier-born kit with `warnings: []`. |
+| `PRE-BIRTH-DATE-RESTORE-1` | Medium | Restore / Replace from a JSON backup (same parser used by ZIP and SQLite restore paths) | 2 tests failed: fixture `15-weigh-in-before-birth.json` restored the care log at `2026-05-01` with `warnings: []`; an exported JSON backup restored a breeding birth `2026-05-01` and a kit birth `2026-05-01` before the dam born `2026-06-01` with `warnings: []`. |
+
+No door refused all three bad dates. What already holds is named under **What holds today** below.
+
+### Door-by-door result
+
+| Door | Real code path looked at | What holds today | Result and failing check |
+| --- | --- | --- | --- |
+| Herd care journal, date box bypassed | `HerdCareJournal.tsx:230-269`: `Entry date` input has `min={activeAnimal.birthDateIso}` and `max={todayDateIso()}`. The form `onSubmit` checks only the weight for `Weight Check` and calls `submitCareLog`; `HerdScreen.tsx:1029-1068` sends `logDateIso` straight to `store.addCareLog`; `useCareLogActions.ts:71-145` saves the draft with no date check. | The browser date picker offers no date before birth or after today. | **FAIL** — `addCareLogAction` saved a `Weight Check` dated `2026-05-01` for an animal born `2026-06-01` with weight `1200` (`ok: true`, `savedDates: ['2026-05-01']`). A bypassed browser limit has no submit or store check behind it. |
+| Bench weight check | `BenchScreen.tsx:545-557`: `Task Date` input has no `min` or `max`. `BenchScreen.tsx:422-445`: `handleCommit` sends `dateIso: entryDateIso` to `commitBenchEntry`. `domain/bench.ts:294-297`: `buildBenchCommitPlan` accepts any `YYYY-MM-DD` shape, otherwise today. `useCareLogActions.ts:151-244`: `commitBenchEntryAction` writes the plan with no date comparison. | Nothing for this door. | **FAIL** — `commitBenchEntryAction` saved `title: Bench Weight Check` at `2026-05-01` for an animal born `2026-06-01` (`ok: true`). |
+| Litter outcome and task quick birth form | `LitterOutcomeModal.tsx:262-273`: actual birth date input has no `min`/`max`. `useBreedingBindings.tsx:923-956`: form refuses blank birth date, kindling before bred date, kindling after today, due before bred, and weaning before kindling; it does not compare the kindling date with the dam or sire birth date. `useBreeding.ts:169-430` `updateBreedingOutcomeAction` and `useBreeding.ts:498-760` `completeBreedingTaskWithOutcomeAction` save `actualBirthDateIso` and create kits with that date without a date check. `SpeciesHubBlocks.tsx:920-947` sends the quick birth date straight to `completeBreedingTaskWithOutcome`. | The Litter outcome form refuses blank, before-bred and future kindling dates. | **FAIL** — `updateBreedingOutcomeAction` saved `actualBirthDateIso: '2026-06-05'` and created a kit with `birthDateIso: '2026-06-05'` for a dam born `2026-06-01`; `completeBreedingTaskWithOutcomeAction` also saved `savedBirth: '2026-06-05'` with `ok: true`. |
+| Kindling CSV import | `domain/importers/kindlingCsvImport.ts:117-174`: the reader matches sire and dam in the herd and refuses a missing parent; it copies `Kindled_Date` into `actualBirthDateIso` with no date check. `planKindlingImport` (`:190-240`) returns those records; `KindlingCsvImportCard.tsx:49-60` calls `onSave(plan.records)` and `useBreeding.ts:891` saves each breeding record. | Rows whose sire or dam is not in the herd are skipped. | **FAIL** — `planKindlingImport` imported a row kindled `2026-06-05` for a dam born `2026-06-01`: `importedBirths: ['2026-06-05']`, `skipped: []`. |
+| Bench Quick Add | `BenchQuickAddModal.tsx:154-191`: `handleSubmit` checks only a name/tattoo and the weight, then calls `onSaveAnimal(draft)`. The `Birth Date` input (`:291-301`) has no `min`/`max`; a chosen dam/sire or recent litter can fill the date or parent. `routes/bench.tsx:37` wires it to `store.saveAnimal`; `useAnimalsCrud.ts:83-200` `saveAnimalAction` has no parent-birth-order check. | Name/tattoo required; weight format checked. | **FAIL** — the modal called `onSaveAnimal` with `birthDateIso: '2026-05-01'`, `damId: 'd1'` (`calls: 1`) for a dam born `2026-06-01`; `saveAnimalAction` returned a saved id with `savedBirth: '2026-05-01'`, `savedDamId: 'd1'`. |
+| Animal editor form / animal save | `AnimalEditorModal.tsx` uses a future-birth guard only (`animalEditorGuards.ts:25-27` `futureBirthDateMessage`) and `speciesAgeWarning`; no parent-birth-order check was found. `saveAnimalAction` (`useAnimalsCrud.ts:83-200`) has none. | Future birth date is refused by the editor guard. | **FAIL** — `saveAnimalAction` saved the earlier-born child as shown in the Bench Quick Add store check. |
+| CSV or spreadsheet pedigree import | `UniversalPedigreeImporter.parse` → `csvPedigreeImporter.ts` reads birth dates (`:361-383`) and resolves parent links; `herdBossTables.ts:416-448` dates inline Herd Boss birth and weaning weights from the animal's own birth date. | Impossible or unreadable calendar dates are blanked and counted; parent links resolve. | **FAIL** — exporting a dam born `2026-06-01` and her kit born `2026-05-01` through `exportAnimalsCsv` and parsing it back through `UniversalPedigreeImporter.parse` accepted both (`['D-1:2026-06-01', 'K-1:2026-05-01']`) with `warnings: []`. The Herd Boss inline weight path has no pre-birth date because it uses the animal's own birth date; the universal CSV/TSV/pipe spreadsheet path fails. |
+| Restored backup | `workspaceBackupParsing.ts`: animal `birthDateIso` (`:557-563`), breeding `actualBirthDateIso` (`:722-724`), and care-log `dateIso` (`:800-803`) are read without a cross-record date check. `syncAndExports.ts:877-939` returns `readWarnings` only for unreadable values; `archiveInspector.ts:169,250` puts data-health issues into `healthIssueCount`; `HubImportsPanel.tsx:573-578` shows that count, not a refusal. | Data health reports `CARE_LOG_BEFORE_BIRTH` (`dataHealthCheck.ts:395-428`) and `PARENT_BORN_AFTER_CHILD` (`:483-506`) as warnings only; it has no kindling-before-dam-birth check. | **FAIL** — fixture `docs/fixtures/edge-cases/15-weigh-in-before-birth.json` restored `careLogs` dated `2026-05-01` for an animal born `2026-06-01` with `warnings: []`; an exported JSON backup restored `actualBirthDateIso: '2026-05-01'` and kit birth `2026-05-01` before the dam born `2026-06-01` with `warnings: []`. Restore does not block; the Pre-Restore Inspector only counts health issues. |
+
+### What holds today
+
+- The Herd care journal `Entry date` date box sets `min` to the animal birth date and `max` to today (`HerdCareJournal.tsx:264-265`). This is a browser picker limit; no submit check or store check backs it.
+- The Litter outcome form refuses a blank kindling date, a kindling before the breeding date, a kindling after today, a due date before breeding, and weaning before kindling (`useBreedingBindings.tsx:923-956`). It does not refuse a kindling before the dam birth.
+- Data health warns about `CARE_LOG_BEFORE_BIRTH` and `PARENT_BORN_AFTER_CHILD`, and leaves the rows in place. It does not warn about a kindling before the dam birth.
+- The Pre-Restore Inspector computes `healthIssueCount` with `analyzeWorkspaceDataHealth` and shows one count. It does not list the dates, refuse the backup, or stop a restore.
+- Herd Boss spreadsheet inline birth and weaning weights are dated from the animal's own birth date or weaning day, so that path does not create an earlier-than-birth care log.
+
+### Proof: failing checks
+
+The temporary probe file `src/domain/__tests__/preBirthDateLook.probe.test.tsx` was run on fresh `766fc1625` and then removed; no failing test is committed (the baseline list is empty and may not gain rows). Command:
+
+```text
+npx vitest run src/domain/__tests__/preBirthDateLook.probe.test.tsx --reporter=verbose
+```
+
+Result: **1 test file failed, 10 tests failed (10), exit 1**. Observed values:
+
+| Check name | Expected refusal | Received on `766fc1625` |
+| --- | --- | --- |
+| `PRE-BIRTH-DATE-CARE-1` Herd care-log action saves a Weight Check dated before the animal birth | `ok: false`, `savedDates: []` | `ok: true`, `savedDates: ['2026-05-01']`, `savedWeight: 1200` |
+| `PRE-BIRTH-DATE-CARE-1` Bench weight check saves a Task Date before the animal birth | `ok: false`, `savedDates: []` | `ok: true`, `savedDates: ['2026-05-01']`, `title: 'Bench Weight Check'` |
+| `PRE-BIRTH-DATE-KINDLING-1` Litter outcome action saves a kindling date before the dam birth and dates kits with it | `ok: false`, no saved birth or kit birth | `ok: true`, `savedBirth: '2026-06-05'`, `kitBirth: '2026-06-05'` |
+| `PRE-BIRTH-DATE-KINDLING-1` Task checkoff birth outcome saves a kindling date before the dam birth | `ok: false`, `savedBirth: undefined` | `ok: true`, `savedBirth: '2026-06-05'` |
+| `PRE-BIRTH-DATE-KINDLING-1` Kindling CSV import accepts a row kindled before the dam birth | `importedBirths: []`, line 2 skipped | `importedBirths: ['2026-06-05']`, `skipped: []` |
+| `PRE-BIRTH-DATE-PARENT-1` Bench Quick Add submits a birth date before the chosen dam birth | `calls: 0` | `calls: 1`, `birthDateIso: '2026-05-01'`, `damId: 'd1'` |
+| `PRE-BIRTH-DATE-PARENT-1` Animal save action accepts a birth date before the dam birth | `savedId: null` | `savedId: '<uuid>'`, `savedBirth: '2026-05-01'`, `savedDamId: 'd1'` |
+| `PRE-BIRTH-DATE-PARENT-1` CSV/spreadsheet pedigree import accepts a child born before its dam | `accepted: []`, parent warning | `accepted: ['D-1:2026-06-01', 'K-1:2026-05-01']`, `warnings: []` |
+| `PRE-BIRTH-DATE-RESTORE-1` Restored JSON backup keeps a weigh-in before birth and says nothing | `restoredLogs: []`, warning | `restoredLogs: ['2026-05-01']`, `warnings: []` |
+| `PRE-BIRTH-DATE-RESTORE-1` Restored JSON backup keeps kindling and child birth before the dam birth | no restored breeding or child birth, warning | `restoredBreeding: '2026-05-01'`, `restoredChild: '2026-05-01'`, `warnings: []` |
+
+## PART 2 — FOR AI / DEVELOPERS
+
+- **Defect IDs and owner rows:** `PRE-BIRTH-DATE-CARE-1`, `PRE-BIRTH-DATE-KINDLING-1`, `PRE-BIRTH-DATE-PARENT-1`, `PRE-BIRTH-DATE-RESTORE-1`. All four are `[TODO]` rows in `docs/plans/workorder-pre-birth-date-guards.yaml`; all are open on `766fc1625`.
+- **Suggested fix seams (not implemented):** compare care-log `dateIso` with the target animal `birthDateIso` in one shared guard called from `addCareLogAction` and `commitBenchEntryAction`/`buildBenchCommitPlan`; compare kindling `actualBirthDateIso` with each parent `birthDateIso` in `updateBreedingOutcomeAction`, `completeBreedingTaskWithOutcomeAction`, and `planKindlingImport`; compare animal `birthDateIso` with chosen sire/dam `birthDateIso` in `saveAnimalAction` and check the same rule in CSV importer; decide restore policy (refuse, drop bad rows, or show a named warning) in shared backup parsing/inspection instead of relying on `readWarnings` only. Add red-first tests that fail on the check names above, then fix.
+- **Files touched (this job):** `docs/agent/state/pre-birth-date-doors-2026-12-19.md`, `docs/plans/workorder-pre-birth-date-guards.yaml`, `docs/agent/state/REMAINING_WORK.md` (regenerated with `npm run plans:index -- --write`), `docs/README.md`, `docs/agent/README.md`, `docs/agent/team/wire/chats.md`, `docs/agent/team/wire/INDEX.md`. No app source or test file changed; the temporary probe test was removed. No gate, ceiling, bundle budget, `release.yml`, live deploy or master prompt changed.
+- **Checks:** probe run above red (10/10 failed, expected for open defects). Docs checks run after writing this page and plan: `npm run audit:docs -- --check` PASS (0 findings), `verify:agent-doc-links` PASS, `verify:readmes` PASS, `verify:wire` PASS, `verify:wire-index` PASS, `verify:plans` PASS (19 open plans), `plans:sync` PASS (0 unlanded, 0 new, 0 live claims), `verify:landing-tree` PASS, `verify:remaining-work` PASS after `plans:index -- --write`, `git diff --check` PASS.
