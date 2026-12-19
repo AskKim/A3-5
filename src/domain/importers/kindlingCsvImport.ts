@@ -12,6 +12,7 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
+import { kindlingBeforeParentBirthMessage } from '../models/helpers';
 
 export interface KindlingImportRow {
   line: number;
@@ -198,6 +199,15 @@ export function planKindlingImport(
   const records: BreedingRecord[] = [];
   let existing = 0;
   for (const row of rows) {
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+      row.actualBirthDateIso,
+      animals,
+      row
+    );
+    if (parentBirthRefusal) {
+      skipped.push({ line: row.line, reason: parentBirthRefusal });
+      continue;
+    }
     if (known.some((b) => isSameLitter(row, b))) {
       existing++;
       continue;
