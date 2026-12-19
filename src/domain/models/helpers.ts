@@ -179,6 +179,28 @@ export function todayDateIso(): string {
 }
 
 /**
+ * A care log or Bench entry cannot predate the animal or happen after today. Returns the plain
+ * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
+ * fall back to today, matching the Bench plan's own date fallback.
+ */
+const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function recordDateRefusalMessage(
+  recordDateIso: string | undefined,
+  birthDateIso: string,
+  todayIso: string = todayDateIso()
+): string | null {
+  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : todayIso;
+  if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
+    return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
+  }
+  if (record > todayIso) {
+    return 'That date is after today.';
+  }
+  return null;
+}
+
+/**
  * Adds a signed integer number of calendar days to an ISO `YYYY-MM-DD` date string.
  *
  * Returns `''` for a base date it cannot read and for an offset that is not a finite number: a
@@ -207,7 +229,7 @@ export function addDaysIso(baseDateIso: string, daysOffset: number): string {
 export function parseIsoUtcMs(iso: string | undefined): number | null {
   if (!iso) return null;
   const trimmed = iso.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  if (!YMD_DATE.test(trimmed)) return null;
   const [yStr, mStr, dStr] = trimmed.split('-');
   const year = Number(yStr);
   const month = Number(mStr);
@@ -336,8 +358,7 @@ export function isAnimalArchived(
   if (
     animal.status === 'Archived' ||
     animal.status === 'Deceased' ||
-    animal.status === 'Sold' ||
-    animal.status === 'Retired'
+    animal.status === 'Sold'
   ) {
     return true;
   }
@@ -411,8 +432,8 @@ export function isAnimalCullPending(
 }
 
 /**
- * The one rule for "in the herd": the record has not been archived, sold, marked deceased or
- * retired. A cull flag alone never removes an animal, because a soft cull is still breeding stock
+ * The one rule for "in the herd": the record has not been archived, sold or marked deceased.
+ * A retired animal is still in the herd until its owner archives it. A cull flag alone never removes an animal, because a soft cull is still breeding stock
  * until it is sold and a hard cull is still there until it is finished. Every count and every
  * breeding list reads this; `isAnimalActive` is narrower on purpose and is only the Herd screen's
  * Active tab, which must not overlap the Cull tab beside it.
@@ -425,7 +446,7 @@ export function isAnimalInHerd(
 
 /**
  * Returns true when an animal is considered active: in the working herd, not archived, sold,
- * deceased, retired, or waiting on a cull.
+ * deceased, or waiting on a cull. A retired animal is active until it is archived.
  */
 export function isAnimalActive(
   animal:
@@ -763,7 +784,7 @@ export function formatIsoDateForDisplay(
   if (!trimmed) return '';
   // A date-shaped value that failed the calendar check (e.g. `2026-02-30`) must not fall through
   // to `Date.parse`, which would roll it forward into March.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+  if (YMD_DATE.test(trimmed)) return '';
   const instantMs = Date.parse(trimmed);
   return Number.isFinite(instantMs)
     ? new Date(instantMs).toLocaleDateString('en-US', timeZone ? { timeZone } : undefined)
@@ -1500,7 +1521,7 @@ export function reconcileCarrierTraitLists(
 
 /** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
 export function isValidYmdIso(iso: string | undefined): iso is string {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
+  if (!iso || !YMD_DATE.test(iso.trim())) return false;
   const [y, m, d] = iso.trim().split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
