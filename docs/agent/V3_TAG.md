@@ -100,7 +100,7 @@ plus the destructive tests and the database tests. *Kim's word.*
 - **Proved, desktop only.** Bo's measurement on the rebuilt one-owner store: 23,501 rows written in
   9.0 s, heap 392 MB, where the earlier build froze the read after the same payload. *Bo's measurement.
   It is a desktop measurement, not a phone.* The build, the base and the browser are recorded in
-  [`ONE_OWNER_STORE.md`](./state/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
+  [`ONE_OWNER_STORE.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
   that row is still owed.
 
 - **Closed in the animal editor, open for a one-click save.** Two tabs editing the same animal in the
@@ -155,7 +155,7 @@ A run works from this page and stops where it says unconfirmed.
   Test the grid there. The Calendar screen is not this line and stays hidden and off.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
   and 9.0 s figures now carry their build, base and browser in
-  [`ONE_OWNER_STORE.md`](./state/ONE_OWNER_STORE.md) — the preview build, base `/A3-5/`, one desktop
+  [`ONE_OWNER_STORE.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/ONE_OWNER_STORE.md) — the preview build, base `/A3-5/`, one desktop
   browser — but no `npm run` prints them. Quote them as that desktop measurement, and do not use them as
   a target or compare them with another run until a command exists.
 - **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.

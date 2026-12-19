@@ -20,7 +20,7 @@ The Evans and Everbreed importers are not in this tag. (Readiness page, top of P
 Each line is a claim on the readiness page. The row and date are its proof.
 
 - **CSV import lands the animals, parent links, weights and pens.** Row 1, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md); CSV review live proof
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md); CSV review live proof
   [state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/csv-review-one-button-live-2026-12-16.md)).
 - **A messy keeper spreadsheet no longer breaks the import.** All six messy-data fixes, MESSY-1 to
   MESSY-6, are on main (readiness header and row 2 pointer). Row 2, 2026-12-16
@@ -28,9 +28,9 @@ Each line is a claim on the readiness page. The row and date are its proof.
 - **The receipt after an import tells the truth, and says nothing new on a second import.** Row 3,
   2026-12-16 ([live proof state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/csv-review-one-button-live-2026-12-16.md)).
 - **CSV out writes a real file.** Row 4, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md)).
 - **A breeding reads back out of the month grid on the Breeding page.** Row 5, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md)).
 - **A deleted animal comes back Active with its identity and links: name, ear tag, sex, breed, date
   of birth, registration number (if one was entered), breeding history, open chores, and kit and
   parent links. Weight, weight entries, care logs, notes, cage, owner and breeder stay cleared.**
@@ -38,14 +38,14 @@ Each line is a claim on the readiness page. The row and date are its proof.
   ([delete and restore state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/delete-restore-fresh-eyes-2026-12-16.md); that page notes the
   keeper build hides the cage field, so cage clearing was not exercised).
 - **A backup goes out and comes back into an empty workspace.** Row 7, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md)).
 - **A keeper is not silently overwritten when the main database is gone.** Row 8, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md)).
 - **Two tabs no longer lose the same animal in silence.** Row 9, 2026-12-15
   ([two-tab state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/two-tab-real-windows-2026-12-15.md)).
 - **The whole release walk passes: seven keeper paths at 390×844 and 1280×900, 0 console or page
   errors.** Row 10, 2026-12-16
-  ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
+  ([release walk state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-16.md)).
 - **The keeper build is inside every size ceiling at the measured tip.** Entry 378,394 B, 2,534 B
   left under 372 KiB. Row 11, 2026-12-16
   ([size reading state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/messy-1-4-6-fresh-eyes-2026-12-16.md); that page did not record new

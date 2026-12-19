@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 15:26 CST — bo
+
+- Did: Moved 50 state pages from AskKim/A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 16) with scripts/move-no-reader-docs.ts. Skipped 72 protected: 50 already in AskKim/buffy map, 4 anchored in src/domain/humanAttentionRegister.ts, 8 rule-read, 4 check-read, 1 LIVE_DOCS, 1 handoff page, 3 changed in the last hour (looks live); 0 unknown skips.
+- Ref: Base e27cce1a5; tool exit 0; buffy holds the 50 pages and Batch 16 rows in agent/MOVED_FROM_A3_5.md, plus state page agent/archive/state/docs-move-batch-16-2026-12-19.md
+- Do not repeat: Nothing waits; lands through the Merge Train if green
+
 ### 2026-12-19 14:53 CST — bo
 
 - Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 2: added --gate to scripts/check-doc-index.ts and npm script verify:agent-index (tsx scripts/check-doc-index.ts --gate) in scripts/gates.json beside verify:wire-index and verify:ask-index, so any missing state/findings row, stale row or missing rule-named page fails a landing. Plain check:doc-index exited 0 on findings by design, so the gate mode now exits 1 and writes no issue; the scheduled workflow stays report-only and untouched. Added the 4 pre-existing missing state rows to docs/agent/README.md; added MERGE_TRAIN_ONLY exemption for verify:agent-index in scripts/verify-sweep-parity.ts because ci.yml skips docs-only diffs while the Merge Train verify:gates runs every landing; no workflow file changed. Regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
