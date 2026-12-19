@@ -98,8 +98,8 @@ until these steps are recorded in `docs/agent/state/windows-shell-updater-1-2026
    `0.1.0-alpha.3`) and a newer one with the version raised in `package.json` and `Cargo.toml`
    (for example `0.1.0-alpha.4`, WiX `0.1.0.4` if the MSI is used). Keep the older NSIS installer.
 2. **Install the older build** on Windows 11 with the bundled WebView2. Open the app and confirm
-   that with no update published it shows no update line and the Admin build stamp still shows the
-   honest "Windows app updates arrive with a new installer..." text.
+   that with no update published it shows no update line and the Admin build stamp shows
+   "Windows app updates are checked on launch. A signed update shows an update line in the app."
 3. **Reject tampering first:** publish `latest.json` with a missing signature, then with a
    signature copied from a different file. Confirm the app shows no update line (or logs a failed
    check) and never installs.
@@ -116,5 +116,5 @@ until these steps are recorded in `docs/agent/state/windows-shell-updater-1-2026
    restarts on `0.1.0-alpha.4`, and the build stamp shows the new version. Confirm the keeper's
    records (sandbox) survived.
 8. **Offline:** disconnect the network, reopen the app, and confirm there is no error and the Admin
-   build stamp keeps the existing honest text.
+   build stamp keeps the no-waiting-update text.
 9. Record each result and the installer/`latest.json` checksums in the state page.

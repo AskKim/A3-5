@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — `SCANNER-PRETAG-1` fixed (2026-12-18)
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -20,8 +20,9 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 - `TAURI-STORAGE-KEY-COLON-1`: adapter and Rust validator share one safe scoped-key encoding
   (`kv__<namespace>__<key>`, escaped code units, only ASCII letters, digits and underscores);
   colon keys round-trip.
-- `INSTALLER-REPO-SLUG-1`: installer builds query the active repo identity (`AskKim/A3-5` for the
-  dev preview build, `AskKim/Pedigree` for the keeper/live build).
+- `INSTALLER-REPO-SLUG-1`: installer builds query the repo from Vite `BASE_URL`: the dev
+  preview (`/A3-5/`) and the root keeper build (`/`) use `AskKim/A3-5`; the live site
+  (`/Pedigree/`) uses `AskKim/Pedigree`.
 - `WEBVIEW2-DOWNLOAD-PIN-1`: both Windows workflows use the official pinned Microsoft WebView2
   159.0.4402.55 x64 URL and verify its SHA-256 before extracting; no bundling change. (A parallel
   pin with a mirror URL landed on `main` during this run; the final tree keeps the official URL.)
@@ -31,7 +32,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Defects:** five rows of the staged `workorder-scanner-pretag.md` (cleared after completion);
-  details and failing checks in the findings page.
+  details and failing checks were in `SCANNER_PRETAG_1_2026-12-18.md`, retired 2026-12-18
+  (see lines 10–11).
 - **Base:** fresh `origin/main` `66dc58078`; staging order landed as merge `90737fd95` before rows
   started; branch `freebuff/a598081882abded4577ebf76`.
 - **Code:** `src/storage/cloudAppFolderSync.ts`, `src/utils/googleCalendarClient.ts`,
@@ -62,7 +64,8 @@ All five pre-tag rows are fixed on fresh `origin/main`, with red-first tests and
 - Kept: the chat branch and its landing commits.
 - Cleared: `docs/plans/workorder-scanner-pretag.md` after its rows finished (Plan Lifecycle).
 - Kept: `docs/plans/workorder-scanner-posttag.md` (staged by manifest; post-tag order is not
-  started); findings and state pages with their README rows and wire entries.
+  started); the state page with its README rows and wire entry. The findings page and its
+  README rows were retired 2026-12-18.
 - Removed: the staging clone under `/tmp`, `/tmp` scratch logs, and any queue branch after its
   commit is on `origin/main`.
 - No claim file was created: these orders are Markdown and `plans:claim` accepts `.yaml` plan files.

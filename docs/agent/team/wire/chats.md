@@ -22,6 +22,25 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
+
+- Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
+- Ref: Ref: docs/agent/state/scanner-pretag-1-2026-12-18.md; docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: scanner-pretag-1 fix round
+### 2026-12-18 21:23 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-rebuild-2026-12-18.md on fresh origin/main 01cc1dfb0: 1 break — the Files touched list names 26 files but b51016212 changed 30, omitting .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md.
+- Ref: Windows workflows, the WebView2 pin block, SHA-256 before extraction, runtime version and Microsoft signature checks, the Tauri CLI pin, action SHA pins, verify:windows-installer in gates.json and ci.yml, plan steps 2-3 DONE, landing commits and merges, README rows and the wire entry match; historical gate and actionlint runs and a real Windows run not re-run.
+- Do not repeat: none; the real Windows run still waits for a Windows machine.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 21:25 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Rechecked the LOW Windows shell checks row on current main: built dist/index.html has no service-worker registration script; fixed the shell AdminBuildStamp stale 'In-app update is not available yet.' sentence red-first (1 failed/16 passed -> 17 passed) to name the shell update line now that WIN-SHELL-UPDATER-1 landed; measured dormant bridge_storage_op write harmless (vaultSnapshot only lists files, write key-checked under sandbox). Plan row marked DONE; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Ref: workorder-windows-installer LOW row completed; no workflow, release.yml, live deploy, gate, ceiling, budget or prompt changed.
+- Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 20:51 CST — chats (chat: NETWORK-GAIN-LOSS-1-U and V fix)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-U and NETWORK-GAIN-LOSS-1-V in 218732366 on fresh origin/main 95816bdf9: weather location/manual-coordinate handlers only persist settings so the settings-change effect sends one forecast request and sets weatherFailed; a storage event for pedigree_manual_offline_v1 updates the snapshot, notifies listeners and the service worker. Red-first tests failed with 2 forecast calls and manualOffline false, then passed; focused 4 files / 83 tests, tsc 0, 390 x 844 headless Chromium walk 0 page errors.

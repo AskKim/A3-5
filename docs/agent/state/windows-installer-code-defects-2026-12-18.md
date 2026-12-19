@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Windows installer code defects — state page
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -14,6 +14,15 @@ are fixed with red-first checks. The built `dist/index.html` has no service-work
 script, so no change was needed there. The Admin build stamp now tells the truth in the Windows
 shell and offers no in-app update. Nothing was run on a Windows machine; the Rust unit tests could
 not run here because `rustc` is not installed in this workspace.
+
+**Recheck on 2026-12-19 (current main after the shell updater landed).** The built `dist/index.html`
+still has no service-worker registration script. The shell updater path (`WIN-SHELL-UPDATER-1`) now
+lands signed updates inside the app, so the stamp's old sentence "In-app update is not available
+yet." was wrong; it now names the update line in the app, and no Check for update or Reload button
+is shown in the shell. The dormant `bridge_storage_op` write is harmless: on Windows only the
+`vaultSnapshot` action is called, and the shell answers it with a file list and writes nothing; the
+text write validates the key and writes inside the active sandbox. The LOW row is done; the real
+Windows run remains open.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -90,10 +99,52 @@ The new checks failed before the fixes on fresh main: 8 failed, 38 passed across
   single-instance, the print-window close fallback, the backup skip and the chooser inline rename
   still need the Phase 1 Windows run row.
 
+### Recheck on current main — 2026-12-19 (LOW shell checks)
+
+Basis: `origin/main` on branch `freebuff/61d61a3395ed8dab67342250` at `01cc1dfb0` (the fetched
+`origin/main` `ac322c547` is its ancestor), node_modules from `npm ci`. Plan
+`workorder-windows-installer` claimed as `c61d61a`. No gate, ceiling, budget, prompt, workflow,
+`release.yml` or live deploy was changed.
+
+1. **Service-worker registration in the built shell `dist/index.html` — clean.**
+   Command: `npm run build -- --base=/` (keeper build, base `/`, exit 0) then
+   `grep -nEi 'serviceWorker|registerSW|register-sw|sw\.js|virtual:pwa' dist/index.html` -> no
+   matches; `dist/sw.js` is emitted by the shared PWA build and is never registered in the shell
+   (`initPwaUpdater` returns before `registerSW` in `desktop-tauri`). The existing guard in
+   `src/__tests__/builtServiceWorker.test.ts` passed (4 tests). No worker was added and no build
+   change was needed.
+2. **Shell Check for update button and update notice — stale text fixed red-first.**
+   On current main `AdminBuildStamp` in the shell still guessed no network request and showed no
+   Check for update or Reload button, but its text still said "Windows app updates arrive with a
+   new installer. In-app update is not available yet." That is false after `WIN-SHELL-UPDATER-1`
+   landed (`desktop_update.js` is embedded in the shell init script and installs signed updates from
+   the update line). `adminBuildStamp.render.test.tsx` was changed first and failed (1 failed, 16
+   passed): the stamp had no "update line in the app" text. `AdminBuildStamp.tsx` now shows
+   "Windows app updates are checked on launch. A signed update shows an update line in the app."
+   when no update is waiting, and keeps "Windows update v<version> is ready. Use the update line in
+   the app to install it." when the updater publishes a waiting version. No Check for update or
+   Reload button appears in the shell and no `/build.json` fetch runs. A second case checks the
+   waiting-version line. Focused rerun: `adminBuildStamp.render.test.tsx` 17 passed,
+   `windowsShellPhase1.test.ts` 26, `windowsShellUpdater.test.ts` 20, `builtServiceWorker.test.ts`
+   4 — 67 passed. `desktop-wrapper/UPDATER_RELEASE.md` checklist text updated to match.
+3. **Dormant `bridge_storage_op` text write for base64 data — harmless.**
+   Measured on current main source: `bridge_storage_op` (`desktop-wrapper/src-tauri/src/lib.rs:361`)
+   writes `data` as literal UTF-8 text with `write_atomic` under
+   `<sandboxes_root>/<active_id>/bridge-storage`, after `safe_storage_key` accepts only plain
+   `[A-Za-z0-9._-]` keys (no separators, `..` or reserved device names). The only Windows caller is
+   the backup mirror (`mirrorSnapshotToNativeVaultIfWrappedAction` in `src/hooks/workspaceStore/useBackupExports.ts`),
+   which sends `action: 'vaultSnapshot'`; the shell matches `"list" | "vaultSnapshot"` and returns a
+   file list without reading `key` or `data` or writing anything. `NativeBridgeStorageAdapter`
+   (the only caller of `action: 'write'`) is not selected on Windows: `requiresIosStorageBridge` is
+   only true for `ios-wkwebview` and OPFS/IndexedDB candidates run first in
+   `resilientStorageAdapter.ts`, while `createPedigreeDomainStorageAdapter` gates it on the iOS
+   flag. Even if a storage path later calls `write`, a base64 string is stored as inert text and
+   read back unchanged (`decodeBridgeValue` decodes its JSON/base64 wrapper), and the key/path
+   checks stay in front of it. No change was needed.
+
 ### Plan note
 
-`docs/plans/workorder-windows-installer.yaml` row `[TODO] LOW — print window label and other shell
-checks` should stay `[TODO]`: the two checks it names are now done (service-worker check and shell
-update control), but the row also carries the dormant `bridge_storage_op` base64 text-write check,
-which this job did not touch. The Phase 1 real Windows run row stays open too. No plan file or
-claim was changed here.
+`docs/plans/workorder-windows-installer.yaml` row `[DONE] LOW — print window label and other shell
+checks` is updated with these three results. The Phase 1 real Windows run row and the Phase 2 and
+Phase 3 rows stay open as written; the real-Windows updater proof remains open in
+`docs/agent/state/windows-shell-updater-1-2026-12-18.md`.
