@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
 - Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows W/Y; old wire open-row list is dated history; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fresh-eyes
 
 ### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
