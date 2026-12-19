@@ -17,6 +17,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isSameSpecies,
   collectSampleManagedAnimalIds,
   type Animal,
@@ -93,6 +94,7 @@ export function BenchQuickAddModal({
 }: BenchQuickAddModalProps) {
   const baseId = useId();
   const submitLock = useAsyncSubmitLock();
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
 
   const [name, setName] = useState('');
   const [tattoo, setTattoo] = useState('');
@@ -347,7 +349,7 @@ export function BenchQuickAddModal({
           <div className={FIELD_GRID_CLASS}>
             <div>
               <label htmlFor={`${baseId}-dam`} className={FIELD_LABEL_CLASS}>
-                Dam ({speciesProfile.femaleLabel})
+                {parentLabels.dam}
               </label>
               <select
                 id={`${baseId}-dam`}
@@ -369,7 +371,7 @@ export function BenchQuickAddModal({
 
             <div>
               <label htmlFor={`${baseId}-sire`} className={FIELD_LABEL_CLASS}>
-                Sire ({speciesProfile.maleLabel})
+                {parentLabels.sire}
               </label>
               <select
                 id={`${baseId}-sire`}

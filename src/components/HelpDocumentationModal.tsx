@@ -20,7 +20,7 @@
 
 import { BookOpen, X } from 'lucide-react';
 
-import type { SpeciesProfile } from '../domain/models';
+import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
 
@@ -29,6 +29,8 @@ interface HelpDocumentationModalProps {
   activeSpeciesName?: string;
   onClose: () => void;
 }
+
+const rabbitParentLabels = getSpeciesParentLabels('Rabbit');
 
 /** The one sentence the screen shows while the guides are unwritten. */
 export const DOCS_SECTION_NOTICE =
@@ -256,7 +258,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'Open `Breeding Record` from the menu. You can also open the doe in Herd and press `Start a breeding`. That opens the screen with her picked as Dam.',
       '',
-      'The pairing form is called `<species> Breeding Record`. Pick the `Sire (Buck)` and the `Dam (Doe)`. The lists hold male and female animals of this species. They leave out retired animals and young animals. To pick an archived parent, tick `Include Archived (<n>)`.',
+      `The pairing form is called \`<species> Breeding Record\`. Pick the \`${rabbitParentLabels.sire}\` and the \`${rabbitParentLabels.dam}\`. The lists hold male and female animals of this species. They leave out retired animals and young animals. To pick an archived parent, tick \`Include Archived (<n>)\`.`,
       '',
       'Press `Or type new` to type a parent that is not in the herd yet. The helper line says `Auto-adds to Rabbit Herd as Buck (Needs Attention)`. When you save, that animal joins the herd with the `Needs Attention` flag.',
       '',
@@ -363,7 +365,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       'A kit row shows its sex, breed and variety if set, and `Kit`. For example: `Doe · New Zealand Red · Kit`.',
       '',
-      'Tap the kit row to open its record. The top shows the name, sex, breed and variety if set, the `Birth Date`, and `Kit` in the ID line. `Direct Lineage` shows `Sire (Buck)` and `Dam (Doe)` with a link to each parent. The `Memo Pad` at the bottom shows `Auto-registered from Atlas × Briar litter.`',
+      `Tap the kit row to open its record. The top shows the name, sex, breed and variety if set, the \`Birth Date\`, and \`Kit\` in the ID line. \`Direct Lineage\` shows \`${rabbitParentLabels.sire}\` and \`${rabbitParentLabels.dam}\` with a link to each parent. The \`Memo Pad\` at the bottom shows \`Auto-registered from Atlas × Briar litter.\``,
       '',
       'The dam\'s record and the sire\'s record list `Recorded Kits (<n>):` with a link to each kit they parent.',
       '',
