@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: The dictionary now covers all 23 tables, 465 columns, the model JSON shapes and browser stores with owner and reader cites; docs-only checks and merge-train landing follow.
 - Do not repeat: Nothing waits on Kim; future field additions should update their row by the how-to-use note.
 - Chat: shape-29 data-dictionary-pass-2
+### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.
+- Ref: Land the docs-only state page and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 07:13 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 4, Breeding and Kindling, as a fourth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after states, backups and weighing a new keeper with a bred doe needs to record the mating, read the due date and log the kindling; covers starting a pairing from Breeding Record or the doe record, parent lists, quick-typed parents as Needs Attention, initial status, the six default Rabbit auto-cascade chores, due date from species gestation days and breed override, editing a pairing and shifting linked chores, the kindling dialog fields, date refusals and due-date warning, kit rows and duplicate-ID override, zero-kit confirmation, kits joining as Kit and Junior age, reopen updating existing kits instead of duplicating, lower counts keeping kits, Add weaned kits to the herd, Missed cleanup and delete pairing; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the four doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-4-breeding-and-kindling-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, pairing name order, kindled litters staying on the hub, sticky logger form, lowered counts, quick-typed parent toast and stillborn records.
+- Ref: Focused tests 3 files / 52 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; Litters and Kits, the guides screen and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:22 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Ran the web half of the Windows tab-close proof on fresh origin/main 0fdb973d4 keeper build at 390x844 then 1280x800 with the shipped Reflow Seed Rabbit fixture restored before each case; all three cases passed at both widths (6 runs, 0 failures) — save A stayed after early close during save B, post-commit close kept counts (careLogs 1 to 2) and the new weigh-in record, and network-off late save survived an offline reopen then an online reopen; wrote docs/agent/state/tab-close-windows-web-half-2026-12-19.md and README rows; no defect opened and no app code changed.
+- Ref: Nothing; the existing workorder-windows-installer TODO for a real Windows run stays open for the shell half.
+- Do not repeat: The Windows Tauri/WebView2 shell is still not run; this proves the web build only.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
@@ -144,6 +162,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md updated, README rows in docs/README.md, docs/agent/README.md, src/storage/README.md and src/components/README.md, wire INDEX rebuilt; app code changed only in webSqliteSchema.ts, webSqliteAdapter.ts, backupSentences.ts and their tests; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
 - Do not repeat: Merge Train landing follows; Kim can recheck choosing a foreign .sqlite and an old app .sqlite backup on device.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 07:24 CST — chats (chat: freebuff-reading-cycle)
+
+- Did: Built the reading cycle: new docs/agent/rules/READING_CYCLE.md with eight groups and current paths, MEMORY_JOGGER line, buffy starter groups (9a6ea19a8) and TIMINGS slots (1543c4da6), verify:reading-cycle in gates and CI, deleted register row decision-reading-cycle-shape.
+- Ref: Land freebuff/0799b218eb2a163df9d10a8b through the Merge Train; verify:reading-cycle and verify:human-register green.
+- Do not repeat: Nothing after landing.
+- Chat: freebuff-reading-cycle
+
 ### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.
