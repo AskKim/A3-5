@@ -124,5 +124,7 @@ vitest_exit=0
 `npm run verify:gates`, `npm run wire:index` and `npm run verify:wire-index` are run before the
 branch is committed; the results are quoted in the `bo` wire entry.
 
-**Landing state.** Landed through the Merge Train if green; otherwise the branch stays committed and
-this page is updated with the state.
+**Landing state.** Not queued to the Merge Train: `origin/main` was red on 2026-12-19 at `83d64df86`
+(CI run `50505763149` completed with failure), so the work is left committed and pushed on branch
+`freebuff/a3e6711558b8a776e1735568` on top of merged `origin/main` `83d64df86`. When `main` is green,
+merge fresh `origin/main` and queue it with `npm run land`.
