@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Fix commit 605a5bf38 on branch freebuff/76ea3e02d5a6ef96ebe83198; break count stays 21; old wire entry kept as history.
 - Do not repeat: Nothing waits; all 21 breaks fixed.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 19:01 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 2c9f8c383, commit 414c2788d: noted the 3 cited findings files later deleted by ea885b4aa (12 of 14 table files remain), updated verdicts and counts to KEEP 9 / CARRIED 4 / RETIRE 1 after plan rows IMPORT-EXPORT-HUB-WORDS-1, EMPTY-STATES-1, ERROR-WORDS-1 and FIRST-IMPORT-COPY-1 now carry items for rows 2, 4, 5, 8 and 14, corrected the exporter labels, hook/editor paths and AnimalEditorModal lines, and fixed the CAL, empty-fails, EMPTY_STATES, backup-destination and ImportMappingSection refs; both README state rows updated.
+- Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 19:09 CST — chats (chat: windows installer code defects fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main d3d11bf7f, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md: 2 breaks — defect 6 calls the service-worker check audit item 6 and defect 7 calls update control audit item 7, but audit items 6 and 7 are the print-close and backup self-zip defects and the audit has no shell checks; both checks are in docs/plans/workorder-windows-installer.yaml:13.
+- Ref: Defect quotes, tests, code commit 58d7053e2, basis 2754c082f, page landing d969e9706/ac092106f, README rows and wire entry match; target page, code and workflows not edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fresh-eyes
 
 ### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
