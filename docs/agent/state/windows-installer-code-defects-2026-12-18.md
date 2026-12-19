@@ -59,14 +59,14 @@ The new checks failed before the fixes on fresh main: 8 failed, 38 passed across
    `bridge_sandbox_rename` on Save. Test: `src/components/__tests__/desktopSandboxChooser.test.ts`
    (`WIN-CHOOSER-RENAME-1`) drives Rename, checks `window.prompt` is never called, types a new
    name and saves; the source guard is in `windowsShellPhase1.test.ts`.
-6. **Built shell `dist/index.html` service-worker check (audit item 6, check).** `npm run build --
+6. **Built shell `dist/index.html` service-worker check (shell check; docs/plans/workorder-windows-installer.yaml:13).** `npm run build --
    --base=/` was run on the fixed tree. `dist/index.html` has no `serviceWorker`, `registerSW`,
    `register-sw`, `sw.js` or `virtual:pwa` text (`grep -nEi` -> none). `dist/sw.js` is still emitted
    by the shared PWA build, but the shell never registers it: `initPwaUpdater` returns before
    `registerSW` in `desktop-tauri` (`pwaUpdateRemainder.test.ts`). Guard added to
    `src/__tests__/builtServiceWorker.test.ts`: the built `index.html` must not carry a registration
    script or worker reference. No worker was added to the shell and no build change was needed.
-7. **Check for update / update notice in the shell (audit item 7, check and fix).** The App update
+7. **Check for update / update notice in the shell (shell check and fix; docs/plans/workorder-windows-installer.yaml:13).** The App update
    notice cannot show in the shell because `initPwaUpdater` returns early and leaves
    `updateAvailable` false (`pwaUpdateRemainder.test.ts`). `AdminBuildStamp` (visible in the
    admin-test build) still rendered a "Check for update" button and, if a manifest differed, a

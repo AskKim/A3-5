@@ -28,6 +28,77 @@ marker, newest first.
 - Ref: docs/agent/rules/HOUSEKEEPING.md
 - Do not repeat: nothing
 - Chat: failed-branch rule
+### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
+- Ref: All 8 breaks fixed in place; break count stays 8 in docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md with a fix-status block; both README findings rows note the fix; old wire entry left as written history; source page fixed in 72527439b; no other file edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 19:31 CST — chats (chat: timings page 1 fresh-eyes)
+
+- Did: Read docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main df21e70d9 and wrote docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md (1 break) with rows in both READMEs.
+- Ref: Fresh-eyes read only; found target line 35 and wire bo.md:42 claim gates untouched although landing commit 1c3a2b517 added verify:timings to scripts/gates.json and ci.yml; target page, rules, code and README rows not edited.
+- Do not repeat: Nothing; optional fix of the gates-untouched wording is left to a fix round.
+- Chat: timings page 1 fresh-eyes
+
+### 2026-12-18 19:17 CST — chats (chat: windows installer code defects fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main b517e2b49, commit 9db9d239f: replaced the two wrong audit-item citations in the defect 6 and defect 7 headings with shell check references to docs/plans/workorder-windows-installer.yaml:13; break count stays 2.
+- Ref: Both README findings rows note the fix round; fix-status block added to docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md; old wire entries left as written history; README state rows did not repeat the wrong citations; no workflow or code edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fix round
+
+### 2026-12-18 19:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed 21 breaks in findings-second-pass-3-2026-12-18.md: marked the two RETIRE findings files deleted in ea885b4aa, corrected findings, source, wire and tag line refs, updated both README state rows and added the fix-status block to FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md.
+- Ref: Fix commit 605a5bf38 on branch freebuff/76ea3e02d5a6ef96ebe83198; break count stays 21; old wire entry kept as history.
+- Do not repeat: Nothing waits; all 21 breaks fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 19:01 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 2c9f8c383, commit 414c2788d: noted the 3 cited findings files later deleted by ea885b4aa (12 of 14 table files remain), updated verdicts and counts to KEEP 9 / CARRIED 4 / RETIRE 1 after plan rows IMPORT-EXPORT-HUB-WORDS-1, EMPTY-STATES-1, ERROR-WORDS-1 and FIRST-IMPORT-COPY-1 now carry items for rows 2, 4, 5, 8 and 14, corrected the exporter labels, hook/editor paths and AnimalEditorModal lines, and fixed the CAL, empty-fails, EMPTY_STATES, backup-destination and ImportMappingSection refs; both README state rows updated.
+- Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 19:09 CST — chats (chat: windows installer code defects fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main d3d11bf7f, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md: 2 breaks — defect 6 calls the service-worker check audit item 6 and defect 7 calls update control audit item 7, but audit items 6 and 7 are the print-close and backup self-zip defects and the audit has no shell checks; both checks are in docs/plans/workorder-windows-installer.yaml:13.
+- Ref: Defect quotes, tests, code commit 58d7053e2, basis 2754c082f, page landing d969e9706/ac092106f, README rows and wire entry match; target page, code and workflows not edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fresh-eyes
+
+### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
+- Ref: Fresh tip 9de75d811; 7 moves, links, decisions, README rows and follow-up fixes matched; no state page, findings file, rule, code or plan edited.
+- Do not repeat: Nothing; the 8 breaks stay in the read-only state page.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 18:55 CST — chats (chat: empty states and errors fix round)
+
+- Did: Fix round for docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 79530bf22, commit 744a593e1: fixed all 9 fresh-eyes breaks — Calendar empty state marked fixed by 2af6b88de, counts and next job updated, seven source-anchor entries corrected, and fix-log row 13 quote completed; break count stays 9.
+- Ref: Wrote fix-status block in docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entries left as history.
+- Do not repeat: Nothing waits on another chat.
+- Chat: empty states and errors fix round
+
+### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
+- Ref: Fresh-eyes read of findings-second-pass-3 on fresh origin/main 9de75d811: 21 breaks; target page, findings files, other README rows and code untouched.
+- Do not repeat: Nothing waits; Kim or the owner picks fixes for the 21 breaks.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 18:41 CST — chats (chat: empty states and errors fresh-eyes correction)
+
+- Did: Correction: fresh origin/main 338cea853 includes ed6f66e2b, which recorded batch 4/5 merge shas cd4cbd498 and 9de75d811; the empty states and errors fresh-eyes break count is 9, not 11.
+- Ref: Updated docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and both README rows to the fresh tip; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 9 breaks.
+- Chat: empty states and errors fresh-eyes correction
+
+### 2026-12-18 18:36 CST — chats (chat: empty states and errors fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 38be51165: 11 breaks — Calendar empty state still marked failing and next job though fixed by 2af6b88de, wrong source anchors in AnimalPhotoGallery, useAnimalsCrud, useHubBackupActions, backupSentences, backupArchive, useHubImportActions and useExternalImporterBindings, batch 4/5 merge shas not recorded, and fix-log row 13 partial quote; 26 error rows fixed and strings match source, counts/commits/README/wire checked; walk claims not re-run.
+- Ref: Wrote docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added both README rows; no state page, code, README content or wire history edited.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 11 breaks.
+- Chat: empty states and errors fresh-eyes
 
 ### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
 
