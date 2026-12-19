@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:46 CST — bo
+
+- Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.
+- Ref: Commit 07c5bc17f on branch freebuff/4e111c73885c7eb75a6d60ac; landed through the Merge Train.
+- Do not repeat: Nothing; the other keeper first-hour findings are untouched.
+
 ### 2026-12-19 16:16 CST — bo
 
 - Did: Landed docs/agent/findings/KEEPER_FIRST_HOUR_2026-12-19.md on main 850aaf6bb (commit 5677dfcba, merged as d68de2b0a): one keeper first hour walked on the public preview https://askkim.github.io/A3-5/ build ebf7d64e in the Cloud browser at 1024 x 659 with the app's own starter data (farm Oakfield Rabbitry, Maple OAK-1, offline Clover OAK-2, starter CSV read in review only, one ZIP backup); 8-step click and screen log, 18 screenshots under docs/agent/findings/keeper-first-hour-2026-12-19/, unknown-word list, 10 findings by severity, README rows; no source, test, prompt, scorecard, deploy, workflow, staging or Pedigree change.
