@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:24 CST — bo
+
+- Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
+- Ref: Wrote docs/agent/findings/SETTINGS_KEEPER_WALK_2026-12-19.md with 12 findings worst first and 26 screenshots under settings-keeper-walk-2026-12-19/: on this base /A3-5/ dev preview the storage numbers disagree across three screens (9.71 MB quota line, 12.18 MB in Developer, 26.0 KB actual records) and the Protected badge reads as safe; the plain where-my-data-lives answer sits only in the bottom Privacy and data map link and About; the device panel prints memory and browser numbers; Developer and Admin sit one tap from Settings with no warning; the calendar TWO-WAY badge contradicts the chosen Offline mode; no backup reminder setting and Snooze 24h is silent; units and theme changes work well; one additive row in docs/agent/README.md and docs/README.md; docs only, no source, test, rule, prompt, gate or workflow changed
+- Do not repeat: main is red at e7fb0f59c (CodeQL Analyze java-kotlin fails; a5fcd82a1 had CI and Deploy to GitHub Pages failing), so the page and this entry stay unlanded on branch freebuff/7f84c965707e555a6d2da42d; land it through the Merge Train when main is green
+
 ### 2026-12-19 16:30 CST — bo
 
 - Did: Moved the next docs/agent/state batch out of A3-5 to AskKim/buffy agent/archive/state/ with scripts/move-no-reader-docs.ts (Batch 19, date 2026-12-19): 2 moved (refuse-old-and-foreign-backups-2026-12-19.md, restore-drop-list-long-1-2026-12-19.md), 67 skipped (all protected, 0 unknown: 27 changed in the last hour by 79e8c0150, 19 already in the buffy map, 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 handoffs, 1 test-read, 1 in LIVE_DOCS); A3-5 README rows removed, no relative Markdown pointer left.
