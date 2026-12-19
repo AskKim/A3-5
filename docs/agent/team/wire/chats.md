@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 5, Litters and Kits, as a fifth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after Breeding and Kindling the code has kit animal records, the Herd Age list and a species-hub weaning tray; covers where a litter lives on the pairing and ledger/hub/doe displays, finding kits in Herd where Age opens on Adults and Kits must be picked, kit lineage and litter note, editing kit records and auto-Junior at species age, delete warning, the two weaning doors (Log Kindling / Counts and species hub Tasks Wean Kits Record Weaning tray), Add weaned kits to the herd and lower counts keeping kits; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the five doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-5-litters-and-kits-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, Herd Age default Adults, weaning not creating or promoting kits, birth-date edit breaking litter match, pairing name order and stillborn records.
+- Ref: Focused tests 3 files / 53 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.
