@@ -14,10 +14,11 @@
  */
 
 import { assertSchemaNotFromBefore } from './models';
+import { kindlingBeforeParentBirthMessage } from './models/breedingDateRules';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSnapshot, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -175,6 +176,71 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   }
 
   return { raw, declaredSchemaVersion };
+}
+
+/**
+ * Names every saved date that lands before the birth date it depends on. Restore keeps the data —
+ * nothing a keeper saved is dropped — and lists each bad date in `readWarnings` and in the
+ * Pre-Restore Inspector so the keeper knows what to fix.
+ */
+export function collectPreBirthDateWarnings(
+  snapshot: Pick<WorkspaceSnapshot, 'animals' | 'breedings' | 'careLogs'>
+): string[] {
+  const warnings: string[] = [];
+  const animalById = new Map(snapshot.animals.map((animal) => [animal.id, animal]));
+  const labelFor = (animal: Animal | undefined, id: string): string =>
+    (animal?.name || animal?.tattoo || id || 'Unnamed animal').trim();
+  const isBefore = (dateIso: string, birthDateIso: string | undefined): boolean =>
+    Boolean(
+      birthDateIso &&
+        /^\d{4}-\d{2}-\d{2}$/.test(dateIso || '') &&
+        /^\d{4}-\d{2}-\d{2}$/.test(birthDateIso) &&
+        dateIso < birthDateIso
+    );
+
+  for (const log of snapshot.careLogs ?? []) {
+    const animal = animalById.get(log.animalId);
+    if (animal && isBefore(log.dateIso, animal.birthDateIso)) {
+      const what = log.title?.trim() || log.type || 'Care log';
+      warnings.push(
+        `Care log "${what}" dated ${log.dateIso} is before the birth date ${animal.birthDateIso} of "${labelFor(animal, log.animalId)}".`
+      );
+    }
+  }
+
+  for (const breeding of snapshot.breedings ?? []) {
+    const dam = animalById.get(breeding.damId);
+    const sire = animalById.get(breeding.sireId);
+    const refusal = kindlingBeforeParentBirthMessage(breeding.actualBirthDateIso, [
+      { role: 'Dam', name: breeding.damName || dam?.name, birthDateIso: dam?.birthDateIso },
+      { role: 'Sire', name: breeding.sireName || sire?.name, birthDateIso: sire?.birthDateIso },
+    ]);
+    if (refusal) {
+      warnings.push(
+        `Breeding "${breeding.damName || 'Dam'} × ${breeding.sireName || 'Sire'}": ${refusal}`
+      );
+    }
+  }
+
+  for (const animal of snapshot.animals ?? []) {
+    const dam = animal.damId ? animalById.get(animal.damId) : undefined;
+    const sire = animal.sireId ? animalById.get(animal.sireId) : undefined;
+    const late = [
+      dam && isBefore(animal.birthDateIso, dam.birthDateIso)
+        ? `Dam ${labelFor(dam, animal.damId)} (born ${dam.birthDateIso})`
+        : '',
+      sire && isBefore(animal.birthDateIso, sire.birthDateIso)
+        ? `Sire ${labelFor(sire, animal.sireId)} (born ${sire.birthDateIso})`
+        : '',
+    ].filter(Boolean);
+    if (late.length > 0) {
+      warnings.push(
+        `"${labelFor(animal, animal.id)}" (born ${animal.birthDateIso}) is born before its ${late.join(' and ')}. One of the two birth dates is wrong.`
+      );
+    }
+  }
+
+  return warnings;
 }
 
 /** Normalizes the workspace settings, falling back to the current settings field by field. */

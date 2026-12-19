@@ -854,6 +854,7 @@ export function* generateWorkspaceBackupJsonChunks(
  * and `Buck`/`Doe` -> canonical biological sex + strict `species` scoping.
  */
 import {
+  collectPreBirthDateWarnings,
   parseWorkspaceBackupAnimals,
   parseWorkspaceBackupClientRegisters,
   parseWorkspaceBackupHeader,
@@ -936,6 +937,7 @@ export function parseWorkspaceBackupJsonWithStamp(
     judgeAssignments,
     judgeExpenses,
   };
+  readWarnings.push(...collectPreBirthDateWarnings(snapshot));
   return { snapshot, declaredSchemaVersion, readWarnings };
 }
 

@@ -42,6 +42,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: { currentAnimalCount: 12, currentActiveAnimalCount: 10, currentArchivedAnimalCount: 2, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0, droppedAnimals: [] },
   mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
 };
@@ -207,6 +208,26 @@ describe('HubImportsPanel', () => {
       (el) => el.textContent?.trim() === 'Shows'
     )?.parentElement;
     expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Pre-Restore Inspector', async () => {
+    inspectMock.fn.mockResolvedValueOnce({
+      inspection: {
+        ...inspection,
+        preBirthDateWarnings: [
+          'Care log "Weigh-in before the animal was born" dated 2026-05-01 is before the birth date 2026-06-01 of "Edge Early Kit".',
+        ],
+      },
+    });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'early-birth.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toContain('2026-05-01');
+    expect(region.textContent).toContain('2026-06-01');
+    expect(region.textContent).toMatch(/before the birth date/i);
+    expect(region.textContent).toMatch(/Edge Early Kit/);
   });
 
   it('opens the calendar review beside the native imports, writing nothing', () => {

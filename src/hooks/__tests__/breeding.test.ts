@@ -1149,3 +1149,96 @@ describe('kindling CSV import', () => {
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
   });
 });
+
+describe('PRE-BIRTH-DATE-KINDLING-1 — kindling before a parent birth', () => {
+  const sireBorn = { ...sire, birthDateIso: '2026-01-01' } as Animal;
+  const damBorn = { ...dam, birthDateIso: '2026-06-01' } as Animal;
+  const badOutcome = {
+    status: 'Born' as const,
+    actualBirthDateIso: '2026-05-05',
+    liveCount: 1,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    notes: '',
+    registerJuniorCount: 1,
+  };
+  const HEADER =
+    'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => 'rec-1' };
+
+  it('refuses a litter outcome kindling before the dam birth and creates no kits', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), badOutcome);
+
+    expect(ok).toBe(false);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.adapter.saveAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/)
+    );
+  });
+
+  it('refuses a task checkoff birth outcome before the dam birth and leaves the task open', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-05-05',
+      liveCount: 1,
+      stillbornCount: 0,
+    });
+
+    expect(ok).toBe(false);
+    expect(deps.adapter.saveTask).not.toHaveBeenCalled();
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/)
+    );
+  });
+
+  it('skips a kindling CSV row dated before the dam birth and names both dates', () => {
+    const animals = [
+      { ...sireBorn, name: 'Buck', tattoo: 'B1' } as Animal,
+      { ...damBorn, name: 'Doe', tattoo: 'D1' } as Animal,
+    ];
+    const file = [
+      HEADER,
+      'Rabbit,Buck,Doe,2026-04-01,2026-05-02,2026-05-05,Born,1,0,0,0,',
+    ].join('\r\n');
+
+    const plan = planKindlingImport(file, animals, [], stamp);
+
+    expect(plan.records).toHaveLength(0);
+    expect(plan.skipped).toHaveLength(1);
+    expect(plan.skipped[0].line).toBe(2);
+    expect(plan.skipped[0].reason).toMatch(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/);
+  });
+
+  it('keeps a kindling on or after the dam birth date and a kindling before the sire birth refused', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      ...badOutcome,
+      actualBirthDateIso: '2026-06-01',
+      registerJuniorCount: 0,
+    });
+
+    expect(ok).toBe(true);
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(1);
+
+    const lateSire = { ...sire, birthDateIso: '2026-06-02' } as Animal;
+    const sireDeps = makeDeps({ animals: [lateSire, damBorn] });
+    const refused = await updateBreedingOutcomeAction(sireDeps, breeding(), {
+      ...badOutcome,
+      actualBirthDateIso: '2026-06-01',
+      registerJuniorCount: 0,
+    });
+    expect(refused).toBe(false);
+    expect(sireDeps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(sireDeps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-06-01.*before its Sire Buck \(born 2026-06-02\)/)
+    );
+  });
+});

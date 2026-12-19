@@ -52,3 +52,24 @@ export function kindlingAfterTodayError(birthIso: string, todayIso: string): str
 export function weaningBeforeKindlingError(birthIso: string, weanedIso: string): string | null {
   return isIsoDateBefore(weanedIso, birthIso) ? WEANING_BEFORE_KINDLING_MESSAGE : null;
 }
+
+/** One parent whose birth date the kindling date must not come before. */
+export interface KindlingParentBirth {
+  role: 'Dam' | 'Sire';
+  name?: string;
+  birthDateIso?: string;
+}
+
+/** The refusal sentence for a kindling dated before its dam or sire was born, or `null` when possible. */
+export function kindlingBeforeParentBirthMessage(
+  kindlingDateIso: string,
+  parents: readonly KindlingParentBirth[]
+): string | null {
+  const late = parents.flatMap((parent) => {
+    if (!isIsoDateBefore(kindlingDateIso, parent.birthDateIso || '')) return [];
+    const name = parent.name?.trim() ? ` ${parent.name.trim()}` : '';
+    return [`${parent.role}${name} (born ${parent.birthDateIso})`];
+  });
+  if (late.length === 0) return null;
+  return `Kindling date ${kindlingDateIso} is before its ${late.join(' and ')}. Pick a later kindling date.`;
+}

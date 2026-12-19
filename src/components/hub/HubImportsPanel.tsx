@@ -615,6 +615,24 @@ export function HubImportsPanel({
               </div>
             </div>
 
+            {(pendingRestoreInspection.inspection.preBirthDateWarnings ?? []).length > 0 && (
+              <div
+                role="alert"
+                className="rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/70 p-2.5 space-y-1 text-[11px]"
+              >
+                <div className="font-semibold text-[var(--workspace-ink)]">
+                  Dates before birth in this file — kept as written:
+                </div>
+                <ul className="list-disc pl-4 space-y-0.5 text-[var(--workspace-ink)]">
+                  {(pendingRestoreInspection.inspection.preBirthDateWarnings ?? []).map(
+                    (warning, index) => (
+                      <li key={index}>{warning}</li>
+                    )
+                  )}
+                </ul>
+              </div>
+            )}
+
             {(pendingRestoreInspection.inspection.feedBatchCount > 0 ||
               pendingRestoreInspection.inspection.feedAllocationCount > 0 ||
               pendingRestoreInspection.inspection.ledgerEntryCount > 0 ||

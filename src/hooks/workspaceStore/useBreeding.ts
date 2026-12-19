@@ -41,6 +41,7 @@ import {
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
 } from '../../domain/models';
+import { kindlingBeforeParentBirthMessage } from '../../domain/models/breedingDateRules';
 import {
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -179,6 +180,14 @@ export async function updateBreedingOutcomeAction(
     const sire = currentSnapshot.animals.find((a) => a.id === existing.sireId);
     const dam = currentSnapshot.animals.find((a) => a.id === existing.damId);
     const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(patch.actualBirthDateIso, [
+      { role: 'Dam', name: dam?.name || existing.damName, birthDateIso: dam?.birthDateIso },
+      { role: 'Sire', name: sire?.name || existing.sireName, birthDateIso: sire?.birthDateIso },
+    ]);
+    if (parentBirthRefusal) {
+      deps.notify(parentBirthRefusal);
+      return false;
+    }
     const ops: SyncOperation[] = [];
 
     try {
@@ -513,6 +522,33 @@ export async function completeBreedingTaskWithOutcomeAction(
     };
 
     try {
+      const breeding = task.linkedBreedingId
+        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
+        : undefined;
+
+      if (outcome.kind === 'birth_recorded' && breeding) {
+        const birthDateIso =
+          outcome.actualBirthDateIso ||
+          breeding.actualBirthDateIso ||
+          breeding.expectedDueDateIso;
+        const parentBirthRefusal = kindlingBeforeParentBirthMessage(birthDateIso, [
+          {
+            role: 'Dam',
+            name: breeding.damName || currentSnapshot.animals.find((a) => a.id === breeding.damId)?.name,
+            birthDateIso: currentSnapshot.animals.find((a) => a.id === breeding.damId)?.birthDateIso,
+          },
+          {
+            role: 'Sire',
+            name: breeding.sireName || currentSnapshot.animals.find((a) => a.id === breeding.sireId)?.name,
+            birthDateIso: currentSnapshot.animals.find((a) => a.id === breeding.sireId)?.birthDateIso,
+          },
+        ]);
+        if (parentBirthRefusal) {
+          notify(parentBirthRefusal);
+          return false;
+        }
+      }
+
       const taskRev = deps.nextEntityRev(task.id, task._rev);
       const completedTask: WorkspaceTask = {
         ...task,
@@ -532,10 +568,6 @@ export async function completeBreedingTaskWithOutcomeAction(
           recordRev: taskRev,
         })
       );
-
-      const breeding = task.linkedBreedingId
-        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
-        : undefined;
 
       if (!breeding) {
         await deps.recordOutboxOps(ops);

@@ -15,6 +15,7 @@
 import { analyzeWorkspaceAnimalConflicts } from './animalConflicts';
 import { ParsedBackupArchive } from './backupArchive';
 import { analyzeWorkspaceDataHealth } from './dataHealthCheck';
+import { collectPreBirthDateWarnings } from './workspaceBackupParsing';
 import { estimateDataUrlByteLength } from './imageOptimizationSpec';
 import { partitionIdentifiableImportedAnimals } from './importedAnimalCompleteness';
 import {
@@ -65,6 +66,8 @@ export interface PreRestoreArchiveInspection {
   duplicateTattooCount: number;
   parentSexMismatchCount: number;
   healthIssueCount: number;
+  /** Dates saved before the animal or parent birth date, named for the keeper; the data stays. */
+  preBirthDateWarnings: string[];
   replaceImpact: {
     currentAnimalCount: number;
     currentActiveAnimalCount: number;
@@ -167,6 +170,7 @@ export function inspectSnapshotBeforeRestorePure(
   }
 
   const healthReport = analyzeWorkspaceDataHealth(incoming);
+  const preBirthDateWarnings = collectPreBirthDateWarnings(incoming);
 
   let replaceImpact: PreRestoreArchiveInspection['replaceImpact'] = null;
   let mergeImpact: PreRestoreArchiveInspection['mergeImpact'] = null;
@@ -248,6 +252,7 @@ export function inspectSnapshotBeforeRestorePure(
     duplicateTattooCount,
     parentSexMismatchCount,
     healthIssueCount: healthReport.totalIssueCount,
+    preBirthDateWarnings,
     replaceImpact,
     mergeImpact,
   };
@@ -343,6 +348,7 @@ export function inspectParsedArchiveBeforeRestorePure(
     duplicateTattooCount: 0,
     parentSexMismatchCount: 0,
     healthIssueCount: 0,
+    preBirthDateWarnings: [],
     replaceImpact: null,
     mergeImpact: current
       ? {
