@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:07 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Closed TAB-CLOSE-STALE-FALLBACK-1 in 6f139d13b: the fallback IndexedDB mirror is refreshed after every committed save and refreshed at boot from a loaded primary, so an early tab close after a late save restores the latest committed state and never loses a reopened save. Added red-first tabCloseStaleFallback.test.ts (failed before with Hollow Oak Juniper vs Hollow Oak Juniper TC-D1, passed after); 11 related storage files / 127 tests, tsc lint and bundle budget passed. Re-ran Shape 30 on the 4-animal Hollow Oak Rabbitry workspace: edit, weigh-in, CSV import and backup early cuts opened old state, late cuts opened new state, forced renderer crash opened old state, and the defect sequence (save A late, save B early close) reopened state A TC-D1 4309 g, not baseline and not TC-D2.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md updated to Closed with fix, check and after-fix results; one new row in docs/README.md and docs/agent/README.md; wire INDEX.md regenerated. Only src/storage/webSqliteAdapter.ts, src/storage/__tests__/tabCloseStaleFallback.test.ts, KNOWLEDGE_BASE.md and docs changed; landing through the Merge Train from freebuff/61d61a3395ed8dab67342250.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; the cloud preview browser is headless Chromium at 390 x 844, not a real phone kill. Page.crash dropped the shared preview CDP connection once; non-phone limits remain as recorded.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
