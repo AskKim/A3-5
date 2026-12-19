@@ -1525,7 +1525,7 @@
       "why": "Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, E-Legs, the record, Edit, Pedigree and CSV because three stored fields competed as totals. Kim accepted the data dictionary and ruled on 2026-12-16 that `herd` owns both seams and legs stay a field on the animal, as `docs/agent/rules/MODULE_FIELD_HOMES.md` already says.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-seam-11-2-grand-champion-owner-herd",
@@ -1534,7 +1534,7 @@
       "why": "Job 11 found the same value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` on one record. The dictionary shows one stored field behind all of them, `src/domain/grandChampionLabel.ts` is the existing formatter, and Kim accepted `herd` as the one owner and one shared display format on 2026-12-16.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-owned-by-shell",
@@ -1543,7 +1543,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader stays in place as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-naming-owned-by-shell",
@@ -1552,7 +1552,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-mutt-breed-owned-by-shell",
@@ -1561,7 +1561,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-auto-promote-owned-by-shell",
@@ -1570,7 +1570,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-pedigree-depth-owned-by-shell",
@@ -1579,7 +1579,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-animal-weaned-date-owned-by-herd",
@@ -1588,7 +1588,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-litter-milestone-notes-owned-by-breeding",
@@ -1597,7 +1597,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/state/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads",
