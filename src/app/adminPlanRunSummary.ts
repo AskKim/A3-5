@@ -31,7 +31,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Plans whose `target_release` is this milestone or absent. */
   notBlocked: 12,
   /** Plan files deleted since local midnight when this file was generated. */
-  finishedToday: 0,
+  finishedToday: 1,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
@@ -158,7 +158,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Close the four open pre-birth date defects found by the 2026-12-19 look job: the store, Bench, kindling and restore doors let a weigh-in, a kindlin…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 1,
     claimedBy: null,
     claimState: "free",
   },
