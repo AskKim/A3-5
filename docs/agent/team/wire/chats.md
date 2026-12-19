@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ran npx vitest run src/storage/__tests__/tabCloseStaleFallback.test.ts src/domain/__tests__/windowsShellPhase1.test.ts src/engine/storage/__tests__/nativeBridgeStorageKeys.test.ts (3 files / 30 tests PASS) and npm run verify:windows-installer PASS. No app, gate, ceiling, budget, release, workflow or live repo file changed; wire entry only. Existing workorder-windows-installer TODO row for the real Windows run stays open.
 - Do not repeat: Need a real Windows 11 run of the desktop shell built from main after 6f139d13b (installer or portable exe): save A late close, save B early close, reopen must keep A; close right after commit, reopen counts and last record; network off during a late save, restart with network off, then back on. Kim or Bea must run it or provide a Windows machine.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 06:48 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 3, Weights and Weigh-ins, as a third frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because weighing is the next daily keeper task and the unit entry rules changed on 2026-12-18; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning all three doc ids and key weight sentences; added state page docs/agent/state/help-doc-3-weights-and-weigh-ins-2026-12-19.md plus README rows and component README update; open cases recorded for hidden growth/reports, no unit picker in Log Weight / Care, browser-only pre-birth date limit and the guides screen.
+- Ref: Focused tests 3 files / 51 tests, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Landing through the Merge Train follows; guides screen and the doc 2 snapshot wording remain separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
