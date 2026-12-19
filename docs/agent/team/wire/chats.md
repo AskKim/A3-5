@@ -40,6 +40,12 @@ marker, newest first.
 - Ref: Findings page and README rows record the 2 breaks for a later fix round; base 9a98/165096, landing 27082c5c3 and all matched claims documented.
 - Do not repeat: Nothing waits.
 - Chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes
+### 2026-12-19 02:57 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/tap-and-contrast-phone-2026-12-18.md on fresh origin/main 3c04debb3: all 102 lines checked against git, source, tests and the later fix page; 3 breaks — Settings chore labels are now task labels after 184ffd89a, check:doc-index now reports 4 missing docs/agent/README state rows not 5, and Next job is stale because fix job 61e4b7425 already landed with 0 controls under 44 px and 0 contrast failures; wrote docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md.
+- Ref: Findings page docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md; source state page not edited; docs only.
+- Do not repeat: Do not edit the source state page from the old build findings; its old-build measurements remain valid for 629ddbf3; old wire entry left as history.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
 
