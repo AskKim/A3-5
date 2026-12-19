@@ -973,7 +973,7 @@ export function BenchScreen({
             >
               {/* 1. Weight Check */}
               {showWeightBlock && (
-                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-4 space-y-2.5">
+                <div className="bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl p-1 sm:p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor={`${baseId}-weight`}

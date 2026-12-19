@@ -227,7 +227,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             </button>
           </div>
 
-          <DialogScrollBody className="p-6" contentClassName="space-y-4">
+          <DialogScrollBody className="p-2 sm:p-6" contentClassName="space-y-4">
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
@@ -621,7 +621,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   return (
                     <div
                       key={row.id}
-                      className="p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5"
+                      className="p-1 sm:p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-1.5"
                     >
                       <div className="grid grid-cols-12 gap-1.5 items-center">
                         <input

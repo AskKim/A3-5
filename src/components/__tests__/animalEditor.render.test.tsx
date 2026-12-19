@@ -120,6 +120,8 @@ describe('AnimalEditorModal', () => {
     fireEvent.scroll(body);
     expect(screen.getByText('More below')).toBeTruthy();
     expect(screen.queryByText('More above')).toBeNull();
+    // The cue sits in flow, never over the form controls it announces.
+    expect(document.querySelector('[data-dialog-scroll-cue="bottom"]')?.className).not.toContain('absolute');
 
     scrollTop = 680;
     fireEvent.scroll(body);

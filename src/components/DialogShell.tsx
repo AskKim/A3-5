@@ -161,6 +161,18 @@ export function DialogScrollBody({
 
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
+      {cue.above && (
+        <div
+          data-dialog-scroll-cue="top"
+          aria-hidden="true"
+          className="flex shrink-0 justify-center py-0.5"
+        >
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)]">
+            <ChevronUp className="h-3 w-3" />
+            More above
+          </span>
+        </div>
+      )}
       <div
         ref={scrollRef}
         onScroll={measure}
@@ -172,25 +184,13 @@ export function DialogScrollBody({
           {children}
         </div>
       </div>
-      {cue.above && (
-        <div
-          data-dialog-scroll-cue="top"
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 flex justify-center pt-1.5"
-        >
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/95 px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)] shadow-sm">
-            <ChevronUp className="h-3 w-3" />
-            More above
-          </span>
-        </div>
-      )}
       {cue.below && (
         <div
           data-dialog-scroll-cue="bottom"
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center pb-1.5"
+          className="flex shrink-0 justify-center py-0.5"
         >
-          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/95 px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)] shadow-sm">
+          <span className="inline-flex items-center gap-1 rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-2.5 py-1 text-[10px] font-medium leading-none text-[var(--workspace-muted)]">
             More below
             <ChevronDown className="h-3 w-3" />
           </span>
