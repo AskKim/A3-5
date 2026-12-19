@@ -224,6 +224,9 @@ jobs:
       - name: Verify the poll list names every per-poll page, and lesson 11 keeps the list
         run: npm run verify:poll-list
 
+      - name: Verify every A3-5 docs page has a reader or a line on the live list
+        run: npm run verify:live-docs
+
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
 

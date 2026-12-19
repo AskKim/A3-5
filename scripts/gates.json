@@ -39,6 +39,7 @@
   "verify:agent-doc-links",
   "verify:reading-cycle",
   "verify:poll-list",
+  "verify:live-docs",
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",
