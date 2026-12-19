@@ -18,6 +18,15 @@ import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import type { Dispatch, KeyboardEvent, SetStateAction } from 'react';
+
+const HUB_CLASS_1 =
+  'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]';
+const HUB_CLASS_2 =
+  'text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words';
+const HUB_CLASS_3 =
+  'text-[11px] text-[var(--workspace-muted)]';
+const HUB_CLASS_4 =
+  'font-mono font-semibold tabular-nums mt-0.5 break-words';
 type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';
 
 export interface HubHeaderProps {
@@ -137,9 +146,9 @@ export function HubHeader({
 
   {/* Live Telemetry Summary Strip */}
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-    <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">All Records</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+    <div className={HUB_CLASS_1}>
+      <div className={HUB_CLASS_3}>All Records</div>
+      <div className={HUB_CLASS_4}>
         {countLabel(totalAnimalCount, 'animal')} ·{' '}
         {countLabel(snapshot.breedings.length, 'breeding')}
       </div>
@@ -151,33 +160,33 @@ export function HubHeader({
           : ''}
       </div>
     </div>
-    <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Stored Photos</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+    <div className={HUB_CLASS_1}>
+      <div className={HUB_CLASS_3}>Stored Photos</div>
+      <div className={HUB_CLASS_4}>
         {countLabel(totalPhotoCount, 'photo')}
         {coldStorePhotoCount > 0 ? '' : ` · ${formatByteSizePure(totalStoredPhotoBytes)}`}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
+      <div className={HUB_CLASS_2}>
         {coldStorePhotoCount > 0
           ? `${countLabel(coldStorePhotoCount, 'cold-store photo')} · preserved in .ZIP & full .JSON`
           : 'Preserved in .ZIP & full .JSON'}
       </div>
     </div>
     {backupVaultEnabled && (
-    <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Local Backups</div>
-      <div className="font-mono font-semibold tabular-nums mt-0.5 break-words">
+    <div className={HUB_CLASS_1}>
+      <div className={HUB_CLASS_3}>Local Backups</div>
+      <div className={HUB_CLASS_4}>
         {countLabel(totalVaultEntries, 'snapshot')}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
+      <div className={HUB_CLASS_2}>
         {opfsSupported
           ? `${opfsVaultBackups.length} saved locally · ${rollingBackups.length} rolling`
           : 'IndexedDB rolling mode'}
       </div>
     </div>
     )}
-    <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-      <div className="text-[11px] text-[var(--workspace-muted)]">Backup Status</div>
+    <div className={HUB_CLASS_1}>
+      <div className={HUB_CLASS_3}>Backup Status</div>
       <div
         className={`font-semibold mt-0.5 break-words ${
           backupStatus?.level === 'up_to_date'
@@ -191,7 +200,7 @@ export function HubHeader({
             : 'Backup Recommended'
           : 'Ready'}
       </div>
-      <div className="text-[10px] font-mono text-[var(--workspace-muted)] mt-0.5 break-words">
+      <div className={HUB_CLASS_2}>
         {backupStatus ? `Last: ${backupStatus.lastExportLabel}` : 'No external export yet'}
       </div>
     </div>

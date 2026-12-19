@@ -102,6 +102,7 @@ import {
   SpeciesHerdViewMode,
   todayDateIso,
   UltrasoundResult,
+  type WeightUnit,
 } from '../domain/models';
 import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
 import {
@@ -676,6 +677,7 @@ export function HerdScreen({
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
   const [logWeightInput, setLogWeightInput] = useState('');
+  const [logWeightUnit, setLogWeightUnit] = useState<WeightUnit>(effectiveWeightUnit);
   const [logNotes, setLogNotes] = useState('');
   const [logMedicationName, setLogMedicationName] = useState('');
   const [logDosage, setLogDosage] = useState('');
@@ -1002,6 +1004,7 @@ export function HerdScreen({
     setLogDateIso(todayDateIso());
     setLogTitle('');
     setLogWeightInput('');
+    setLogWeightUnit(effectiveWeightUnit);
     setLogNotes('');
     setLogMedicationName('');
     setLogDosage('');
@@ -1037,7 +1040,7 @@ export function HerdScreen({
         withdrawalDays > 0 ? addDaysIso(effectiveDate, withdrawalDays) : '';
       const isHealthScore = logType === 'Health Score / BCS';
       const isScan = logType === 'Ultrasound' || logType === 'Palpation';
-      const parsedWeight = parseWeightInputToGrams(logWeightInput, effectiveWeightUnit);
+      const parsedWeight = parseWeightInputToGrams(logWeightInput, logWeightUnit);
 
       const saved = await store.addCareLog({
         species: speciesProfile.name,
@@ -1259,6 +1262,7 @@ export function HerdScreen({
             logUltrasoundFetalCount,
             logUltrasoundResult,
             logWeightInput,
+            logWeightUnit,
             logWithdrawalDays,
             offspring,
             onDeleteCareLog,
@@ -1288,6 +1292,7 @@ export function HerdScreen({
             setLogUltrasoundFetalCount,
             setLogUltrasoundResult,
             setLogWeightInput,
+            setLogWeightUnit,
             setLogWithdrawalDays,
             setMigrationModalState,
             setPreviewDoc,

@@ -171,6 +171,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
 | `bench/BenchQuickAddModal.tsx` | Compact barn-side Quick Add Animal modal with Dam recent-litter lookup. |
+| `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by Bench, Quick Add, Care Journal and the animal editor. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |

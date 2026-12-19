@@ -90,6 +90,7 @@ function renderModal(
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -288,5 +289,31 @@ describe('BenchQuickAddModal', () => {
     rerender(<BenchQuickAddModal open={false} {...props} />);
     rerender(<BenchQuickAddModal open {...props} />);
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+  });
+});
+
+describe('BenchQuickAddModal weight unit', () => {
+  it('shows a unit control beside the weight and saves the same grams after a unit change', async () => {
+    const { onSaveAnimal, onCreated } = renderModal();
+    const unit = screen.getByLabelText('Weight unit') as HTMLSelectElement;
+    expect(unit.value).toBe('kg');
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.04' } });
+    fireEvent.change(unit, { target: { value: 'grams' } });
+
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2040');
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
+    expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ weightGrams: 2040 });
+  });
+
+  it('remembers the last unit used in the session when reopened', () => {
+    const first = renderModal();
+    fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'lbs' } });
+    first.unmount();
+
+    renderModal({ weightUnit: 'kg' });
+    expect((screen.getByLabelText('Weight unit') as HTMLSelectElement).value).toBe('lbs');
   });
 });
