@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/LANDING_TIMING_FRESH_EYES_2026-12-18.md; page, code and README not edited; docs only.
 - Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
 - Chat: landing timing fresh-eyes
+### 2026-12-18 20:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/durable-backup-now-1-2026-12-18.md on fresh origin/main 6bf64d43bbcf (tip moved to 2d1d63fd4e07 before landing): 3 breaks — the dev preview boot ceiling is misquoted (the measured boot was taken for the ceiling), the dev preview precache ceiling is stale at the tip, and the generated REMAINING_WORK/adminPlanRunSummary refresh is attributed to the wrong landing; rescue path, tests (focused 7 files / 55 tests re-run pass), paths, plan D1/D2, README rows and wire match; phone walk and broader 45/452 not re-run.
+- Ref: Findings docs/agent/findings/DURABLE_BACKUP_NOW_1_FRESH_EYES_2026-12-18.md; rows added in docs/README.md and docs/agent/README.md; target page, code, plans and old README rows not edited.
+- Do not repeat: Old wire entry and wrong ceiling text left as history; no code, plan or target page change from this read.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
 
