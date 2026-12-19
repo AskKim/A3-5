@@ -35,6 +35,12 @@ marker, newest first.
 - Do not repeat: Do not repeat this read; source state page still needs a fix round for the 4 breaks; walk, red-first and old-tree build checks were not re-run; 27 B spare is repeated in both state README rows and the old wire entry.
 - Chat: NEW-USER-ONBOARDING-TIDY-1-FRESH-EYES (chat cd9a7581a83ee2a49e1c2399)
 
+### 2026-12-18 19:52 CST — chats (chat: failed-branch rule)
+
+- Did: aligned AGENTS.md, RULE_DETAILS.md and LANDING.md: own failed-* branch may be deleted after comparing with main
+- Ref: docs/agent/rules/HOUSEKEEPING.md
+- Do not repeat: nothing
+- Chat: failed-branch rule
 ### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
