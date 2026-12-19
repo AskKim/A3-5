@@ -14,7 +14,7 @@ page alone.
   `freebuff/8ba98f9bc7f28e7f75061f15`. There is no `docs/plans/` file: the job came as a direct
   request, so the request is the plan. The finding is the "Old-format backup fixture" section
   after finding 6, in
-  [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](../findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md).
+  [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md).
 - **What was wrong.** Every checked-in fixture on `main` was current `exportWorkspaceBackupJson()`
   shape, so nothing proved the app could still open a backup made by an earlier build.
 - **What changed.** Added the small fixture `docs/fixtures/edge-cases/22-legacy-v4-herd.json` in the

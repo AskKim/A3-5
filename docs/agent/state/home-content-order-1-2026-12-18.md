@@ -38,7 +38,7 @@ header bottom 56 (`scrollY = 30` in the dev build with its 30 px dev banner). Af
 
 Top nav, banner wording, Home card contents, gates, ceilings, budgets and prompts are unchanged.
 Details and the full measurements are in
-[`HOME_CONTENT_ORDER_1_2026-12-18.md`](../findings/HOME_CONTENT_ORDER_1_2026-12-18.md).
+[`HOME_CONTENT_ORDER_1_2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/HOME_CONTENT_ORDER_1_2026-12-18.md).
 
 ### What remains unproved
 

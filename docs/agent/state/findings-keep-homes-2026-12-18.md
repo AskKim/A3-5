@@ -23,59 +23,59 @@ edited; `src/app/adminPlanRunSummary.ts:98` was updated from `openSteps` 13 to 2
 
 | KEEP file | Verdict | Plan and row, or the question |
 | --- | --- | --- |
-| [`KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md`](../findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md) | LEFT | Pointer-state ring on Calendar Destination Mode rows; owner register (`decisions` group) |
-| [`KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`](../findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Keeper copy in Import / Export hub (IMPORT-EXPORT-HUB-WORDS-1)`; plus Formal Pedigree print-to-PDF hint for owner |
-| [`EMPTY_STATES_2026-12-15.md`](../findings/EMPTY_STATES_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Empty states and dead copy (EMPTY-STATES-1)` |
-| [`ERROR_MESSAGES_2026-12-15.md`](../findings/ERROR_MESSAGES_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Error message words (ERROR-WORDS-1)` |
-| [`KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](../findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md) | LEFT | Add Rabbit form plain words and defaults; owner register (soft) |
-| [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](../findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md) | LEFT | Three owner-register rows: cold offload sire stub, backup/restore words, recovery card Start Over words |
-| [`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](../findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md) | LEFT | Four owner-register rows: kindling count row, zero counts, pairing logger clear, kindled litter under Upcoming |
-| [`KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md`](../findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md) | LEFT | Desktop install hint, one install-prompt instance, Chrome/Edge wording; owner register |
-| [`KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md`](../findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md) | LEFT | Visible labels for 20 fields and fit at 390 px; owner register |
-| [`LOW_END_ONBOARDING_2026-12-15.md`](../findings/LOW_END_ONBOARDING_2026-12-15.md) | LEFT | Very low-end phone onboarding direction and `3-Gen default` badge; owner register |
-| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — First-import copy (FIRST-IMPORT-COPY-1)`; plus starter CSV 3 example animals and one-tap Merge asks first (owner, soft) |
-| [`ONE_THING_TWO_NAMES_2026-12-15.md`](../findings/ONE_THING_TWO_NAMES_2026-12-15.md) | LEFT | `decision-one-thing-two-names-words` — settle the 17 naming pairs for Kim |
-| [`PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md`](../findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Phone-width Pedigree and certificate defects (PHONE-WIDTH-PEDIGREE-1)` |
-| [`TAP_TARGETS_AND_CONTRAST_2026-12-15.md`](../findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Tap targets under 44 px (TAP-TARGETS-44-1)` |
-| [`ZOOM_REFLOW_2026-12-15.md`](../findings/ZOOM_REFLOW_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Pedigree 200% reflow and remaining zoom rows (ZOOM-REFLOW-390-1)` |
-| [`CSV_IMPORT_CLICKS_2026-12-16.md`](../findings/CSV_IMPORT_CLICKS_2026-12-16.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — CSV import click and conflict wording (CSV-IMPORT-CLICKS-1)`; plus owner question on current vs incoming default |
+| [`KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md) | LEFT | Pointer-state ring on Calendar Destination Mode rows; owner register (`decisions` group) |
+| [`KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Keeper copy in Import / Export hub (IMPORT-EXPORT-HUB-WORDS-1)`; plus Formal Pedigree print-to-PDF hint for owner |
+| [`EMPTY_STATES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/EMPTY_STATES_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Empty states and dead copy (EMPTY-STATES-1)` |
+| [`ERROR_MESSAGES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ERROR_MESSAGES_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Error message words (ERROR-WORDS-1)` |
+| [`KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md) | LEFT | Add Rabbit form plain words and defaults; owner register (soft) |
+| [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md) | LEFT | Three owner-register rows: cold offload sire stub, backup/restore words, recovery card Start Over words |
+| [`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md) | LEFT | Four owner-register rows: kindling count row, zero counts, pairing logger clear, kindled litter under Upcoming |
+| [`KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md) | LEFT | Desktop install hint, one install-prompt instance, Chrome/Edge wording; owner register |
+| [`KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md) | LEFT | Visible labels for 20 fields and fit at 390 px; owner register |
+| [`LOW_END_ONBOARDING_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/LOW_END_ONBOARDING_2026-12-15.md) | LEFT | Very low-end phone onboarding direction and `3-Gen default` badge; owner register |
+| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — First-import copy (FIRST-IMPORT-COPY-1)`; plus starter CSV 3 example animals and one-tap Merge asks first (owner, soft) |
+| [`ONE_THING_TWO_NAMES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-15.md) | LEFT | `decision-one-thing-two-names-words` — settle the 17 naming pairs for Kim |
+| [`PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Phone-width Pedigree and certificate defects (PHONE-WIDTH-PEDIGREE-1)` |
+| [`TAP_TARGETS_AND_CONTRAST_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TAP_TARGETS_AND_CONTRAST_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Tap targets under 44 px (TAP-TARGETS-44-1)` |
+| [`ZOOM_REFLOW_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ZOOM_REFLOW_2026-12-15.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Pedigree 200% reflow and remaining zoom rows (ZOOM-REFLOW-390-1)` |
+| [`CSV_IMPORT_CLICKS_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/CSV_IMPORT_CLICKS_2026-12-16.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — CSV import click and conflict wording (CSV-IMPORT-CLICKS-1)`; plus owner question on current vs incoming default |
 | [`DOC_REACHABILITY_2026-12-16.md`](../findings/DOC_REACHABILITY_2026-12-16.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Orphan doc links (DOC-REACHABILITY-1)` |
-| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md) | LEFT | `decision-new-keeper-walk-words` — settle the open new-keeper walk items for Kim |
-| [`OFFLINE_INVENTORY_2026-12-16.md`](../findings/OFFLINE_INVENTORY_2026-12-16.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Offline recovery guard copy (OFFLINE-2-GUARD-WORDS-1)` |
-| [`ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md) | LEFT | One keeper-facing word for each of the 23 pairs; owner register (soft) |
-| [`SCREEN_READER_FLOW_2026-12-16.md`](../findings/SCREEN_READER_FLOW_2026-12-16.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Breed combobox one field (BREED-PICKER-SR-1)` |
-| [`SLOW_SAVE_LOADED_STORE_2026-12-16.md`](../findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md) | LEFT | Single-image SQLite write/verify design choice; owner register (soft) |
-| [`STANDING_CHECK_COSTS_2026-12-16.md`](../findings/STANDING_CHECK_COSTS_2026-12-16.md) | LEFT | Cheapen three standing checks; owner register (soft), Bo or Kim |
-| [`TWO_TABS.md`](../findings/TWO_TABS.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Asleep-tab catch-up test (TWO-TABS-ASLEEP-1)` |
-| [`EVERY_SCREEN_390_1280_2026-12-17.md`](../findings/EVERY_SCREEN_390_1280_2026-12-17.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Pedigree and clipped-line fixes (EVERY-SCREEN-CLIPS-1)` |
-| [`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md`](../findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Calendar-import fixes (ICS-IMPORT-FIXES-1)`; plus Kim's five calendar-import choices (owner, soft) |
-| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — New-keeper copy and layout fixes 2026-12-17 (NEW-KEEPER-WALK-12-17-1)`; plus keeper defaults and wording calls (owner, soft) |
-| [`ZOOM_REFLOW_200_400_2026-12-17.md`](../findings/ZOOM_REFLOW_200_400_2026-12-17.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Zoom 200% and 400% clipped controls (ZOOM-REFLOW-200-400-1)` |
+| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md) | LEFT | `decision-new-keeper-walk-words` — settle the open new-keeper walk items for Kim |
+| [`OFFLINE_INVENTORY_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/OFFLINE_INVENTORY_2026-12-16.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Offline recovery guard copy (OFFLINE-2-GUARD-WORDS-1)` |
+| [`ONE_THING_TWO_NAMES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-16.md) | LEFT | One keeper-facing word for each of the 23 pairs; owner register (soft) |
+| [`SCREEN_READER_FLOW_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/SCREEN_READER_FLOW_2026-12-16.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Breed combobox one field (BREED-PICKER-SR-1)` |
+| [`SLOW_SAVE_LOADED_STORE_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md) | LEFT | Single-image SQLite write/verify design choice; owner register (soft) |
+| [`STANDING_CHECK_COSTS_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/STANDING_CHECK_COSTS_2026-12-16.md) | LEFT | Cheapen three standing checks; owner register (soft), Bo or Kim |
+| [`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Asleep-tab catch-up test (TWO-TABS-ASLEEP-1)` |
+| [`EVERY_SCREEN_390_1280_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/EVERY_SCREEN_390_1280_2026-12-17.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Pedigree and clipped-line fixes (EVERY-SCREEN-CLIPS-1)` |
+| [`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Calendar-import fixes (ICS-IMPORT-FIXES-1)`; plus Kim's five calendar-import choices (owner, soft) |
+| [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md) | PLAN ROW + LEFT | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — New-keeper copy and layout fixes 2026-12-17 (NEW-KEEPER-WALK-12-17-1)`; plus keeper defaults and wording calls (owner, soft) |
+| [`ZOOM_REFLOW_200_400_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ZOOM_REFLOW_200_400_2026-12-17.md) | PLAN ROW | [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) — `PHASE B — Zoom 200% and 400% clipped controls (ZOOM-REFLOW-200-400-1)` |
 
 ### Left for Kim or Bea (owner register)
 
 No register row was added or edited. The wording below is copied from each second-pass page's
 PART 2 suggestion.
 
-- [`KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md`](../findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md) — owner register (`decisions` group), pointer-state ring:
+- [`KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md) — owner register (`decisions` group), pointer-state ring:
 
   > Decide whether the Calendar Destination Mode rows get a pointer-state ring so a tapped choice
   > shows a ring, not only the selected border and tint
   > (`src/components/settings-sync/CalendarSection.tsx:199-221`).
 
-- [`KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`](../findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md) — owner register (soft), Formal Pedigree hint:
+- [`KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md) — owner register (soft), Formal Pedigree hint:
 
   > Decide whether the Formal Pedigree card carries a print-to-PDF hint
   > (`docs/agent/state/exporter-labels-match-files.md:75-81`).
 
-- [`KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](../findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md) — owner register (soft):
+- [`KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md) — owner register (soft):
 
   > Decide the Add Rabbit form's plain words and defaults: give Herd Status and Ownership
   > Classification a one-line meaning, say what `Unknown / Foundation` means, decide whether Owner
   > keeps the workspace-name default, and whether the empty care-journal line names the stored
   > weight instead of `No care or weight entries yet.`
 
-- [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](../findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md) — three owner-register rows (findings 6 and 9 share the wording fix in the file 2 plan row above):
+- [`KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15.md) — three owner-register rows (findings 6 and 9 share the wording fix in the file 2 plan row above):
 
   - `decision-cold-offload-breeding-sire-stub`:
 
@@ -92,7 +92,7 @@ PART 2 suggestion.
     > Match the recovery card sentence to its button: say `Start Over with an Empty App`, or rename
     > the button to `Start Fresh`.
 
-- [`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](../findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md) — four owner-register rows:
+- [`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md) — four owner-register rows:
 
   - `decision-kindling-count-row-390`:
 
@@ -113,18 +113,18 @@ PART 2 suggestion.
     > Decide whether a kindled litter with unweaned kits stays under `Upcoming Kindlings & Active
     > Pairings`, and what the heading says.
 
-- [`KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md`](../findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md) — owner register:
+- [`KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15.md) — owner register:
 
   > Decide what the install hint says on a desktop browser and whether the shell banner and the
   > Settings card use one install-prompt instance, and reword `Open the app in Chrome or Edge.`
   > (`src/engine/primitives/browserRuntimeSurfaces.ts:440`).
 
-- [`KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md`](../findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md) — owner register:
+- [`KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEYBOARD_AND_CONTROL_NAMES_2026-12-15.md) — owner register:
 
   > Decide whether the 20 fields on the Tasks add form, the care journal and the photo caption get
   > visible labels, and how the added height fits a 390 px phone.
 
-- [`LOW_END_ONBOARDING_2026-12-15.md`](../findings/LOW_END_ONBOARDING_2026-12-15.md) — owner register:
+- [`LOW_END_ONBOARDING_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/LOW_END_ONBOARDING_2026-12-15.md) — owner register:
 
   > Say how a very low-end phone is onboarded: explain the device check in plain words, recommend
   > the low settings and ask agreement, never flip them silently, say what the low settings keep
@@ -132,12 +132,12 @@ PART 2 suggestion.
   > the 5-generation default (`src/components/DeviceCapabilityCard.tsx:594`;
   > `src/domain/deviceCapability.ts:299-300`).
 
-- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md) — owner register (soft):
+- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md) — owner register (soft):
 
   > Decide whether the app's starter CSV keeps 3 example animals and whether the one-tap Merge
   > asks first.
 
-- [`ONE_THING_TWO_NAMES_2026-12-15.md`](../findings/ONE_THING_TWO_NAMES_2026-12-15.md) — suggested owner-register row `decision-one-thing-two-names-words`:
+- [`ONE_THING_TWO_NAMES_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-15.md) — suggested owner-register row `decision-one-thing-two-names-words`:
 
   > Settle the 17 naming pairs in docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-15.md — pick the
   > keeper word for each pair (Archived/Retired, weight labels, Workspace/Herd/Hub, Buck/Sire,
@@ -145,34 +145,34 @@ PART 2 suggestion.
   > Backup/Export/Archive, Active/Kit/Junior, Due/Expected Kindling, Palpated, Workspace/Owner, Memo
   > Pad/Notes, Birth Date/DOB) — then fix the copy or record the choice as accepted.
 
-- [`CSV_IMPORT_CLICKS_2026-12-16.md`](../findings/CSV_IMPORT_CLICKS_2026-12-16.md) — owner question on keeping current values as the default vs incoming (findings lines 88–91 and 384–387); page plan-row wording includes the alternative:
+- [`CSV_IMPORT_CLICKS_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/CSV_IMPORT_CLICKS_2026-12-16.md) — owner question on keeping current values as the default vs incoming (findings lines 88–91 and 384–387); page plan-row wording includes the alternative:
 
   > conflict button names the current-value default (or record the owner decision on current vs incoming)
 
-- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md) — suggested owner-register row `decision-new-keeper-walk-words`:
+- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md) — suggested owner-register row `decision-new-keeper-walk-words`:
 
   > Settle the open new-keeper walk items in NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16.md — sample/Recommended setup order, first-animal door names and Doe default, More below overlap, Cull/Needs Attention, record/breeding/weigh/certificate/Home/Hub/exporter terms, Your Livestock count, and the hub pending-edit sentence — then fix the chosen wording or record it as accepted.
 
-- [`ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md) — owner register (soft):
+- [`ONE_THING_TWO_NAMES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-16.md) — owner register (soft):
 
   > Decide one keeper-facing word for each of the 23 pairs in `ONE_THING_TWO_NAMES_2026-12-16.md`,
   > starting with Archived/Retired/Cull, pounds vs pounds-and-ounces, and Kindling/Litter/Kits/
   > Offspring, or record why a pair stays; then one copy pass uses the chosen word for each concept.
 
-- [`SLOW_SAVE_LOADED_STORE_2026-12-16.md`](../findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md) — owner register (soft):
+- [`SLOW_SAVE_LOADED_STORE_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md) — owner register (soft):
 
   > Decide whether to change the single-image SQLite write/verify design to cut the remaining
   > ~1.5 s full-image write and ~1.4 s main-thread tail on a 240 MiB loaded store, or accept about
   > 3.2–3.4 s saves with the current design (`SLOW_SAVE_LOADED_STORE_2026-12-16.md:79-89`).
 
-- [`STANDING_CHECK_COSTS_2026-12-16.md`](../findings/STANDING_CHECK_COSTS_2026-12-16.md) — owner register (soft), Bo or Kim:
+- [`STANDING_CHECK_COSTS_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/STANDING_CHECK_COSTS_2026-12-16.md) — owner register (soft), Bo or Kim:
 
   > Decide whether to cheapen the three standing checks as proposed in
   > `STANDING_CHECK_COSTS_2026-12-16.md:171-205`: drop coverage collection from standing
   > `verify:coverage` (keep tests and JSON report), audit `verify:merge-integrity` merges
   > incrementally, and move `verify:reflow-browser`'s in-app half to the scheduled/audit run.
 
-- [`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md`](../findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md) — owner register (soft):
+- [`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md) — owner register (soft):
 
   > Decide the calendar-import choices from `ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md`: whether to
   > add Auto add animals and Auto add tasks, whether non-pairing entries become tasks, what the
@@ -180,7 +180,7 @@ PART 2 suggestion.
   > repeats, and whether repeated ICS imports and own-CSV re-imports skip existing records
   > (`ICS-RT-01` to `04`, `06`, `11`, `12`).
 
-- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`](../findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md) — owner register (soft):
+- [`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md) — owner register (soft):
 
   > Decide the keeper defaults and wording calls in `NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md`:
   > keep 3 starter rows, whether Merge asks first, whether `Doe`/`Active` stay the Add defaults,

@@ -80,7 +80,7 @@ real browser tabs on the same workspace and animal, with the console open throug
 tab shows what the first tab saved, the app names the cross-tab change in its own words, and the
 keeper's record is whole. The older `TWO_TABS.md` paragraph that said care-log, Bench, archive and
 cage writes were not compared is stale; it was corrected in
-[`findings/TWO_TABS.md`](../findings/TWO_TABS.md), and those paths were closed by `ac21514e9` (four
+[`findings/TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md), and those paths were closed by `ac21514e9` (four
 tests in `twoTabsLeftovers.test.tsx`).
 
 It does **not** prove a real phone, Safari or Firefox, a simultaneous forced race between the two

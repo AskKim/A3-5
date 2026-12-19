@@ -106,7 +106,7 @@ plus the destructive tests and the database tests. *Kim's word.*
 - **Closed in the animal editor, open for a one-click save.** Two tabs editing the same animal in the
   editor no longer keep the later save in silence: the second save stops on a field typed in both,
   the keeper is told in one sentence, and a **Reload This Animal** button brings in the newer record
-  with the typed entries still on screen. *Code, checks and [`TWO_TABS.md`](./findings/TWO_TABS.md).*
+  with the typed entries still on screen. *Code, checks and [`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md).*
   A one-click animal save from a stale tab is still unguarded; the page gives the measured bundle
   ceiling that blocks it and the next step. The proof is two tabs in a Node test, not two real
   browser windows.

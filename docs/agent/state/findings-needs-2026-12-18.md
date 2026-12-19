@@ -17,11 +17,11 @@ the commit hook regenerated it.
 
 | Findings file | Verdict | Where it lives now / what is needed |
 | --- | --- | --- |
-| [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](../findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md) | **HOME** | Rulings are recorded in §4 and the readiness pointer. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the two post-tag real-device rechecks (real Safari/iPhone selects; focused field with keyboard open on Android Chrome/iPhone Safari). |
-| [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](../findings/APP_UPDATE_DURING_SAVE_2026-12-17.md) | **CARRIED** | Fixed after the finding as `UPDATE-RELOAD-MID-WRITE-1` in `b6e4f36cf`; automatic updates wait for pending database writes and open dialogs, with tests and a job 39 re-run recorded in the wire. |
-| [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md`](../findings/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md) | **APPROVED AND FIXED** | Three breaks fixed in `6c1315373`. Bea approved correcting the stale `02:17 every six hours` cleanup-time comment, and commit `17a68d333` (merge `797696415`) fixed the two workflow headers and the orphan state page line. The original question is kept below as history. |
-| [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](../findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md) | **HOME** | Done condition met; `PHOTO-GALLERY-DIM-1` is still open. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the record-gallery pixel-limit message fix after the tag. |
-| [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](../findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) | **HOME** | Both defects fixed in `68a48a74c` and the walk passes 5/5. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the remaining nits `QADD-NIT-1` (internal-sounding reset-toast wording) and `QADD-NIT-2` (open-panel header height 475 vs 463 px at 390). |
+| [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md) | **HOME** | Rulings are recorded in §4 and the readiness pointer. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the two post-tag real-device rechecks (real Safari/iPhone selects; focused field with keyboard open on Android Chrome/iPhone Safari). |
+| [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/APP_UPDATE_DURING_SAVE_2026-12-17.md) | **CARRIED** | Fixed after the finding as `UPDATE-RELOAD-MID-WRITE-1` in `b6e4f36cf`; automatic updates wait for pending database writes and open dialogs, with tests and a job 39 re-run recorded in the wire. |
+| [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md) | **APPROVED AND FIXED** | Three breaks fixed in `6c1315373`. Bea approved correcting the stale `02:17 every six hours` cleanup-time comment, and commit `17a68d333` (merge `797696415`) fixed the two workflow headers and the orphan state page line. The original question is kept below as history. |
+| [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md) | **HOME** | Done condition met; `PHOTO-GALLERY-DIM-1` is still open. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the record-gallery pixel-limit message fix after the tag. |
+| [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) | **HOME** | Both defects fixed in `68a48a74c` and the walk passes 5/5. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the remaining nits `QADD-NIT-1` (internal-sounding reset-toast wording) and `QADD-NIT-2` (open-panel header height 475 vs 463 px at 390). |
 
 ### DECISION — approved and fixed (history)
 
@@ -67,7 +67,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 
 ### 1. `WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md` — HOME
 
-- Rulings: [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](../findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md):242
+- Rulings: [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md):242
   records Bea's 2026-12-16 17:02 CST Option 1 ruling for both selects and the viewport key;
   `:266-274` names what was left to recheck on a real device after the tag; `:387` records the two
   wording fixes landed. The readiness pointer is at
@@ -87,7 +87,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 ### 2. `APP_UPDATE_DURING_SAVE_2026-12-17.md` — CARRIED
 
 - The finding itself
-  [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](../findings/APP_UPDATE_DURING_SAVE_2026-12-17.md):12
+  [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/APP_UPDATE_DURING_SAVE_2026-12-17.md):12
   records the done condition NOT met on `3c91f9423`; `:32` names the missing automatic-path write
   and dialog guard; `:40,45,49` record `doneConditionMet: false` and no defect id.
 - A fix landed the same day: `b6e4f36cf` (2026-12-17T11:26:40Z) `Fix automatic PWA update during
@@ -131,7 +131,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 ### 4. `PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md` — HOME
 
 - The done condition is met; `PHOTO-GALLERY-DIM-1` is recorded as a minor wording/feedback defect
-  at [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](../findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md):18,
+  at [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md):18,
   `:50` and `:57`, with the code path at `:68`. The record, photos and database stay intact.
 - Current code still has the cause: `src/components/AnimalPhotoGallery.tsx:356` declares
   `failedNames`; `:365-367` catches the optimizer error and pushes only `files[i].name`; `:387-389`
@@ -149,7 +149,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
 
 - Both pre-tag defects, `QADD-HEADER-1` and `QADD-CUSTOM-1`, are fixed in `68a48a74c`; the re-walk
   passes all five checks
-  ([`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](../findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md):39,
+  ([`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md):39,
   `:78-81`, `:113`). Two open nits remain: `QADD-NIT-1` (singular fixed, but the reset toast still
   says `Local database connection reset (N animals & P photos intact).`, which is internal-sounding)
   and `QADD-NIT-2` (at 390 × 844 the open panel makes the modal header 475 px tall, panel 330 px,

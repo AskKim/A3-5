@@ -12,7 +12,7 @@ locally from the merged branch tree (`fd03e5b16`, based on `origin/main` `a87e57
 fix). Both workspaces started empty with Rabbit only (`Animal Record Walk 390` and
 `Animal Record Walk 1280`): add Juniper (`ARW-001`), save, open her record, edit the cage from
 `Hutch H-01` to `Hutch H-02`, save again. Findings are in
-[`docs/agent/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](../findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md).
+[`docs/agent/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_ANIMAL_RECORD_2026-12-15.md).
 
 **One copy-truth fix landed on the branch, commit `c2c73cac5`.** The blank Save refusal said
 `Name and tattoo are required` although only the name is required and the tattoo field is marked
