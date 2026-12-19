@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
+
+- Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.
+- Ref: The dictionary now covers all 23 tables, 465 columns, the model JSON shapes and browser stores with owner and reader cites; docs-only checks and merge-train landing follow.
+- Do not repeat: Nothing waits on Kim; future field additions should update their row by the how-to-use note.
+- Chat: shape-29 data-dictionary-pass-2
+
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
