@@ -16,6 +16,8 @@ between the two tips. All 173 lines were read. The page was added in `e252820c4`
 README rows were not edited; only this findings page, one row in each README and one wire entry
 are added.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `f7fc48036`, commit `b600fd3b1`).** All 3 breaks are fixed in [`docs/agent/state/durable-backup-now-1-2026-12-18.md`](../state/durable-backup-now-1-2026-12-18.md): the dev preview boot cap is now 1,217 KiB (1,213 KiB keeper cap plus the 4 KiB allowance), with the measured 25 chunks / 1,216 KiB stated as measured and the boot chunk cap 29; the dev preview `precacheKiB` ceiling is 4,939 at this landing and 4,955 at the current tip (`f4b4ea5e6` to 4,949, `567455ab2` to 4,955); and `REMAINING_WORK.md` / `adminPlanRunSummary.ts` are attributed to the parallel landing `60d897728`, not this commit. The three state README rows that repeated 4,939 or called the measured boot a ceiling now state the 1,217 KiB cap and the 4,955 KiB tip value. Repeated stale ceiling prose in the plan constraint, `V3_TAG.md`, the budget reason tails and old wire entries is left alone. A new `chats` wire entry records the fix. The read below is kept as written and the break count stays 3.
+
 **Result: 3 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |
