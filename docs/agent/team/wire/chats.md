@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
+
+- Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
+- Ref: 34 entries checked: 29 closed FRIEND_READY_FLOOR rows plus 5 linked-page fixes; M5 is the only entry with no check for its fixed symptom (404 viewport meta; base links checked by verify:site-identity); no swept defect can be hit by a keeper today; 32 test files / 650 tests, verify:hidden-omission and verify:site-identity pass.
+- Do not repeat: Nothing for Kim; M5's viewport meta has no test or gate and waits for a later fix or gate if wanted.
+- Chat: shape 19 fresh-eyes sweep
+
 ### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
 
 - Did: Fix round for docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md on fresh origin/main 2e0f7feba: added FIX-1..FIX-3 real GitHub links on docs/README.md, docs/agent/README.md and the AGENT_READING_MAP.md rule table; updated per-assistant-memory-tasks-2026-12-17.md to record Bea and Casey's move replies (box 2026-12-17 10:02 and 10:05 CST); appended Casey's Q3 answer in docs/agent/team/ask/casey.md, recorded it in scratch-todo-and-idle-pages-2026-12-16.md, rebuilt the ask index (bo open 10 to 8), and noted Q2 waits on Bea while Q5 waits on Bo.
