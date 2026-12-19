@@ -61,6 +61,13 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network U/V fresh-eyes
+### 2026-12-19 01:08 CST — chats (chat: settings-erase-all-position-1 fix round)
+
+- Did: Fix round for the 2 SETTINGS-ERASE-ALL-POSITION-1 fresh-eyes breaks: state page now says the move changed only placement and records later 9e2884d3c plain error wording and 64efe9964 lowercase typed phrase erase everything (matched without regard to case), with current heading and buttons; recheck line asks for current copy and lowercase phrase; both README state rows corrected; added docs/agent/state/factory-reset-everywhere.md and KNOWLEDGE_BASE.md to What changed; findings fix-status added, break count stays 2.
+- Ref: docs/agent/state/settings-erase-all-position-1-2026-12-18.md; docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs only; no code, workflow, plan or other page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: settings-erase-all-position-1 fix round
+
 ### 2026-12-19 00:50 CST — chats (chat: settings-erase-all-position-1 fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/settings-erase-all-position-1-2026-12-18.md on fresh origin/main 5c82707f2: all 30 lines (23 non-blank) checked; wrote docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md with 2 breaks: stale FactoryResetPanel wording and typed-phrase unchanged claims after later commits 9e2884d3c and 64efe9964 (typed phrase now lowercase erase everything), and What changed omits docs/agent/state/factory-reset-everywhere.md and KNOWLEDGE_BASE.md; target state row already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
