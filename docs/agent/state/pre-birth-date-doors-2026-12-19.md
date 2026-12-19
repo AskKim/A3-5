@@ -22,6 +22,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 No door refused all three bad dates. What already holds is named under **What holds today** below.
 
+### Fix job 2026-12-19 08:25 CST — `PRE-BIRTH-DATE-PARENT-1` fixed
+
+**Status: FIXED** on fresh `origin/main` `c51f61b96`, landed through the Merge Train. No new defect id opened.
+
+- **Shared rule:** `parentBirthOrderMessage` in `src/domain/models/animalEditorGuards.ts` refuses a birth date before a chosen sire or dam with one plain sentence: `Birth date 2026-05-01 is before its Dam Daisy (born 2026-06-01). Fix the birth date or choose another parent.`
+- **Store:** `saveAnimalAction` checks the chosen sire and dam before any write, calls `deps.notify` with that sentence and returns `null`; nothing is saved.
+- **Bench Quick Add and animal editor:** both run the same rule before `onSaveAnimal`/`onSave`, show the sentence in the form alert and keep every typed value.
+- **CSV / spreadsheet import:** chose to **accept the rows and add a warning** (not skip the row), because a warning lets the keeper keep the imported record and fix the exact wrong date. One warning per bad pair names the animal, the parent and both dates: `"Early Kit" (born 2026-05-01) is born before its Dam "Daisy" (born 2026-06-01). One of the two birth dates is wrong.`
+- **Red first:** 5 checks named `PRE-BIRTH-DATE-PARENT-1` failed on `c51f61b96` — store dam and sire saves returned ids and wrote, Bench Quick Add called `onSaveAnimal`, the editor called `onSave`, and the CSV import kept rows with `warnings: []`. After the fix the 5 focused files (`animalsCrud.test.ts`, `benchQuickAddModal.render.test.tsx`, `animalEditorModalRefusals.render.test.tsx`, `csvSelfExportRoundTrip.test.ts`, `editorValidation.test.ts`) passed **87 tests**.
+- **Budget:** PASS both directions with no ceiling raised — dev preview 4955 KiB, keeper 4589 KiB. Repeated field-label/input classes in the touched screens were folded into constants with no visual change, and the store check is inline so no new chunk joined.
+- **Files:** `src/domain/models/animalEditorGuards.ts`, `src/hooks/workspaceStore/useAnimalsCrud.ts`, `src/components/AnimalEditorModal.tsx`, `src/components/herd/AnimalEditorSections.tsx`, `src/components/bench/BenchQuickAddModal.tsx`, `src/domain/importers/csvPedigreeImporter.ts`, `src/domain/importers/pedigreeImportEngine.ts`, the four new checks and this page/plan/wire entry.
+
 ### Door-by-door result
 
 | Door | Real code path looked at | What holds today | Result and failing check |

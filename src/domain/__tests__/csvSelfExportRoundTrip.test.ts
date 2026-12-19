@@ -89,6 +89,32 @@ describe('the herd CSV the app writes can be read back', () => {
     expect(importedChild!.updatedAt).toBe('2026-11-04T12:34:56.789Z');
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: keeps the rows and warns when a child birth date is before its dam', () => {
+    const dam = makeAnimal('dam-1', {
+      name: 'Daisy',
+      tattoo: 'D-1',
+      sex: 'Female',
+      birthDateIso: '2026-06-01',
+    });
+    const child = makeAnimal('kid-1', {
+      name: 'Early Kit',
+      tattoo: 'K-1',
+      sex: 'Female',
+      damId: 'dam-1',
+      birthDateIso: '2026-05-01',
+    });
+
+    const preview = importExportedCsv(
+      exportAnimalsCsv([dam, child], [], makeSettings(), undefined, [])
+    );
+
+    expect(preview.animals.find((a) => a.tattoo === 'D-1')).toBeTruthy();
+    expect(preview.animals.find((a) => a.tattoo === 'K-1')).toBeTruthy();
+    expect(preview.warnings).toContain(
+      '"Early Kit" (born 2026-05-01) is born before its Dam "Daisy" (born 2026-06-01). One of the two birth dates is wrong.'
+    );
+  });
+
   it('keeps the carrier flags a herd left with when it comes back', () => {
     const animal = makeAnimal('a-1', {
       name: 'Ember',

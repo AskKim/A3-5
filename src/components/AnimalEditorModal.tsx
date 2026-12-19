@@ -31,6 +31,7 @@ import { ModuleOwned } from './ModuleOwned';
 import { AdminQuickAddPanel } from './AdminQuickAddPanel';
 import {
   duplicateTattooMessage,
+  parentBirthOrderMessage,
   grandChampionEntryMessage,
   missingIdentityMessage,
   showLegsEntryMessage,
@@ -279,6 +280,8 @@ interface AnimalEditorModalProps {
   onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
   onClose: () => void;
 }
+
+const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
 
 export function AnimalEditorModal({
   initialAnimal,
@@ -1081,6 +1084,13 @@ export function AnimalEditorModal({
       document.getElementById(`${baseId}-weight`)?.focus();
       return;
     }
+    const parentOrderError = parentBirthOrderMessage(birthDateIso, speciesAnimals, sireId, damId);
+    if (parentOrderError) {
+      setSubmitGuardError(parentOrderError);
+      setPendingBlankBreedWarning(false);
+      setPendingDuplicateTattoo(null);
+      return;
+    }
     const baseAnimal = openedAnimalBaseRef.current;
     const hasJudgeShow = hasShowWithJudgeResult(baseAnimal?.id ?? '', animalShows);
     const gcChanged =
@@ -1396,7 +1406,7 @@ export function AnimalEditorModal({
               <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
                 <span
                   id={`${baseId}-birth-date-label`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  className={FIELD_LABEL_CLASS}
                 >
                   Birth Date
                 </span>
@@ -1472,7 +1482,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-weight`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Weight
               </label>
@@ -1519,7 +1529,7 @@ export function AnimalEditorModal({
               <div>
                 <label
                   htmlFor={`${baseId}-legs`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  className={FIELD_LABEL_CLASS}
                 >
                   Show Legs Won
                 </label>
@@ -1623,7 +1633,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-reg`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Registration #
               </label>
@@ -1639,7 +1649,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-gc`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Grand Champion #
               </label>
@@ -1669,7 +1679,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-breeder`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Breeder
               </label>
@@ -1684,7 +1694,7 @@ export function AnimalEditorModal({
             <div>
               <label
                 htmlFor={`${baseId}-owner`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Owner
               </label>
@@ -1701,7 +1711,7 @@ export function AnimalEditorModal({
           <div>
             <label
               htmlFor={`${baseId}-notes`}
-              className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+              className={FIELD_LABEL_CLASS}
             >
               Memo Pad
             </label>
