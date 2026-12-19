@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only check of
-[`docs/audits/windows-installer-build-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/audits/windows-installer-build-2026-12-18.md)
+[`AskKim/buffy` `audits/windows-installer-build-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/audits/windows-installer-build-2026-12-18.md)
 on fresh `origin/main` `a65e86f77` (`a65e86f77fd15e9ed6362225560303c7f4544ac4`), fetched on
 2026-12-18. All 229 lines (202 non-blank, 16,821 bytes) were read in one pass. The audit was made
 against `f250d58f8`; every cited source, workflow, plan and test file is unchanged between
@@ -47,7 +47,7 @@ below is kept as written.
   present, with no `/releases/latest/` or `http://`; artifact names, `workflow_dispatch` only,
   `permissions: contents: read`, separate concurrency, `if-no-files-found: error`, and no release,
   tag or push step all match.
-- **Plan and guard:** the real plan is `docs/plans/windows-installer-rebuild-2026-12-18.md`, its
+- **Plan and guard:** the real plan is `AskKim/buffy` `plans/windows-installer-rebuild-2026-12-18.md`, its
   only commit is `b179702c5`, step 1 is DONE (`38092ef66`, `c71eb2497`) and steps 2-5 are open;
   step 2's shared-workflow and step 3's verify check are not done; `scripts/gates.json` has no
   WebView2, Windows, vitest or admin-test guard. The admin-test header finding (line 4, lines
@@ -70,8 +70,8 @@ audit page itself was added at `742d48992`. Changed files for this job: this fin
 in each of `docs/README.md` and `docs/agent/README.md`, and one wire entry. No audit page, source,
 workflow, plan, claim or gate was edited.
 
-**Evidence read.** `docs/audits/windows-installer-build-2026-12-18.md`;
-`docs/plans/windows-installer-rebuild-2026-12-18.md`; `docs/plans/workorder-windows-installer.yaml`;
+**Evidence read.** `AskKim/buffy` `audits/windows-installer-build-2026-12-18.md`;
+`AskKim/buffy` `plans/windows-installer-rebuild-2026-12-18.md`; `docs/plans/workorder-windows-installer.yaml`;
 `.github/workflows/build-windows-installer.yml`; `.github/workflows/build-windows-admin-test.yml`;
 `scripts/gates.json`; `scripts/verify-dev-preview-admin.ts`;
 `src/domain/__tests__/windowsShellPhase1.test.ts`; `desktop-wrapper/src-tauri/src/lib.rs`,
@@ -82,7 +82,7 @@ workflow, plan, claim or gate was edited.
 `docs/agent/state/admin-installer-builds-2026-12-17.md`.
 
 **Commands and probes.** `git fetch origin main` -> `a65e86f77fd15e9ed6362225560303c7f4544ac4`;
-`git merge-base --is-ancestor` checks for the named commits; `git log --oneline -- docs/plans/windows-installer-rebuild-2026-12-18.md`
+`git merge-base --is-ancestor` checks for the named commits; `git log --oneline -- AskKim/buffy plans/windows-installer-rebuild-2026-12-18.md`
 -> only `b179702c5`; `git log` for both workflows includes `e53ad62f5`, `325bbc2e8`, `0921dff43`,
 `3a6e9a189`; `diff -u` on the workflows; `rg` for WebView2 URL/SHA/version, action tags, Tauri CLI,
 `/releases/latest/`, `http://`, `app.restart()`, `desktop-sandbox-chooser`, and Rust `#[test]`;

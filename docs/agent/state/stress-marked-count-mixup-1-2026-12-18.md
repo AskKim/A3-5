@@ -37,7 +37,7 @@ time and rows removed.
   `src/storage/__tests__/storageStressWriteCost.test.ts`.
 - **Checks:** focused 11 files / 80 tests passed; `npx tsc --noEmit` exit 0; `npm run verify:gates`
   passed; wire entry in `docs/agent/team/wire/chats.md`.
-- **Docs:** `docs/agent/PHONE_TEST_LIST.md` updated with the refused-batch note and the Clear row;
+- **Docs:** `AskKim/buffy` `agent/PHONE_TEST_LIST.md` updated with the refused-batch note and the Clear row;
   `KNOWLEDGE_BASE.md` and both README rows refreshed.
 - **Limits:** proven by jsdom page tests and domain/store tests; the changed page was not reopened
   on a physical phone in this run, and Kim's Cricket Icon 5 build still needs a Clear-count recheck

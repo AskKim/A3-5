@@ -28,7 +28,7 @@ from this page alone.
 - **What waits on whom.** Waits on nobody.
 - **The files touched.** `src/hooks/workspaceStore/useAnimalsCrud.ts`,
   `src/hooks/__tests__/twoTabsSameAnimal.test.ts`, `docs/agent/findings/TWO_TABS.md`,
-  `docs/agent/PHONE_TEST_LIST.md`, this page.
+  `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, this page.
 - **The next exact step.** `npm run land`, then confirm the commit is on `origin/main` and update
   the phone list's build line with the landed tip.
 

@@ -24,7 +24,7 @@ constraints:
   - Preserve the @engine / @features / @domain / @app boundaries. Shell detection stays in src/engine/bridge/desktopBridgeAdapter.ts, and data paths stay behind the app-layer ports.
   - Keep desktop-wrapper/ compact and gitignore the Rust target/ so the AI Studio copy stays under its 1,000-file cap and A3-5 main to Pedigree main sync stays safe. Never touch release.yml or deploy-pages.yml, and never touch the live repo AskKim/Pedigree.
   - Option A storage on Windows: SQLite WASM + OPFS in WebView2. exportPortableStorageBundle in src/engine/storage/resilientStorageAdapter.ts already exists for a later switch to NativeBridgeStorageAdapter.
-  - Every chat that takes a row writes or updates a state page first, per docs/agent/STATE_PAGES.md, and names it in its report.
+  - Every chat that takes a row writes or updates a state page first, per `AskKim/buffy` `agent/STATE_PAGES.md`, and names it in its report.
   - Do not start Phase 2 or Phase 3 until Kim says so, and not before the sign-in, print window, Save cancel and file names rows pass on a real Windows run.
   - A cloud chat shell has no GitHub credentials, so npm run land cannot push from it. Push the branch through the connected GitHub push and the merge train lands it; judge the landing by ancestry.
   - Never change prompts/master_system_prompt.md, the scorecard or the deploy file pair without Kim's sign-off.

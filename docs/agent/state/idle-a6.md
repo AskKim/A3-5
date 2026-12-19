@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-The rule is in [`../STATE_PAGES.md`](../STATE_PAGES.md): no agent takes a job without a page another agent could pick up cold. This is that page for Tier A job 6.
+The rule is in `AskKim/buffy` `agent/STATE_PAGES.md`: no agent takes a job without a page another agent could pick up cold. This is that page for Tier A job 6.
 
 In plain words: one chat measured the Tab order of the add-animal form, found one stop that shows no focus ring and three findings that cost extra presses, and wrote them into one page. It changed no app code. Its branch is pushed and waits for Kim, who holds the merge train; this chat did not land it.
 
@@ -23,7 +23,7 @@ Six things are below, in Part 2, because they carry paths and line numbers: the 
 
 ### 2. What is done
 
-- All reading the brief asked for: `AGENTS.md`, `prompts/master_system_prompt.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`, `IDLE_WORK.md`, [`../STATE_PAGES.md`](../STATE_PAGES.md).
+- All reading the brief asked for: `AGENTS.md`, `prompts/master_system_prompt.md`, `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`, `IDLE_WORK.md`, `AskKim/buffy` `agent/STATE_PAGES.md`.
 - The measurement. Built the app (`npm run build`, base `/`), served `dist/` on `127.0.0.1:3008`, drove headless Chromium 159 with Playwright, opened Getting Started → `Finish setup` → `Add Rabbit` on `/herd/`. Tab-walked the form three times: 390 x 844 closed, 1280 x 800 closed, 390 x 844 with both optional boxes open; plus one Shift+Tab run, four screenshots of the Birth Date field, and one Save-with-empty-name probe.
 - The written page: [`audits/TAB_ORDER_ADD_ANIMAL_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/audits/TAB_ORDER_ADD_ANIMAL_2026-12-14.md), both halves, every claim with its number and the command behind it.
 - The index rows: [`docs/README.md`](../../README.md) and the state table in [`../README.md`](../README.md).

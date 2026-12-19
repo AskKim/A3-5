@@ -50,7 +50,7 @@ check.**
   breedings and `1,154` photos (`src/domain/storageStress.ts:514-517`), so batch 11 is 13,852 rows
   (`docs/agent/state/storage-stress-edge-cap.md:28`). The ten completed batches are 27,231 write
   counts, or 27,222 distinct rows after the shared profile is counted once (`Cleared removing 27,222
-  rows`, `docs/agent/PHONE_TEST_LIST.md:898`). The refused batch wrote its profile (shared), 11,543
+  rows`, `AskKim/buffy agent/PHONE_TEST_LIST.md:898`). The refused batch wrote its profile (shared), 11,543
   animals and 1,154 breedings, which is 12,697 new distinct rows; 27,222 + 12,697 = 39,919 distinct
   rows on disk. Each stated number matches the source and the page.
 - **Pre-fix behavior.** At `ce5299ab7^`, the card count was
@@ -103,7 +103,7 @@ check.**
   expectation is in `storageStressPage.edge.test.tsx`, the `stressRowSetWritten` tests are in
   `src/app/__tests__/storageStressRun.test.ts`, and the focused 11-file set also includes
   `src/storage/__tests__/storageStressWriteCost.test.ts`. `ce5299ab7` also changed
-  `docs/agent/PHONE_TEST_LIST.md`, `KNOWLEDGE_BASE.md` and both READMEs; the page does not name
+  `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, `KNOWLEDGE_BASE.md` and both READMEs; the page does not name
   them.
 - **Singular photo.** The refused batch had 1,154 unwritten photos; "the photo that was never
   written" is the row/table shorthand the old findings page also used (line 35), not a count error.
@@ -142,6 +142,6 @@ the git path of the defect row in **Defect**, and add the retirement record line
 `git show ce5299ab7 -- src/components/StorageStressPage.tsx`; `git show ce5299ab7^:<files>`;
 `git merge-base --is-ancestor`; `nl -ba`; `wc -l -c`; source reads of `StorageStressPage.tsx`,
 `src/app/storageStressRun.ts`, `src/domain/storageStress.ts`, the three test files and
-`docs/agent/PHONE_TEST_LIST.md`; focused Vitest run of the 11 stress files (11 files / 80 tests
+`AskKim/buffy` `agent/PHONE_TEST_LIST.md`; focused Vitest run of the 11 stress files (11 files / 80 tests
 pass); `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`,
 `npm run verify:wire-index` and `git diff --check` after this docs-only change.

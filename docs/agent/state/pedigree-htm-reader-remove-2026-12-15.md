@@ -190,7 +190,7 @@ Screenshot: `docs/agent/state/pedigree-htm-reader-remove-2026-12-15/390x844-impo
 `package.json`, `out/import-audit-repro.ts`, `out/import-audit-evidence.txt`.
 
 **Docs modified:** `CHANGELOG.md`, `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, `MODULES.md`,
-`docs/README.md`, `docs/agent/README.md`, `docs/V3_SHIPPABLE_SURFACE.md`, `docs/agent/V3_TAG.md`,
+`docs/README.md`, `docs/agent/README.md`, `AskKim/buffy` `V3_SHIPPABLE_SURFACE.md`, `docs/agent/V3_TAG.md`,
 `docs/agent/findings/EVANS_NAMING_2026-12-15.md`,
 `docs/agent/findings/EVANS_XPEDX_FORMAT.md`,
 `docs/agent/findings/HIDDEN_MODULE_SURFACE_SWEEP_2026-12-15.md`,

@@ -81,7 +81,7 @@ sizes. Nothing waits on Kim.
   workspace; empty finish heading only `Start your herd` with one `Register your first animal`
   button opening `/herd/` with one dialog; import finish URL `/import-export/`; CDP
   `Storage.clearDataForOrigin` + reload shows wizard again; zero console/page errors.
-- **Docs:** `docs/agent/PHONE_TEST_LIST.md` new first-run row and walk section plus refreshed step
+- **Docs:** `AskKim/buffy` `agent/PHONE_TEST_LIST.md` new first-run row and walk section plus refreshed step
   1A wording; findings and state pages above; screenshots folder above; README rows in
   `docs/README.md` and `docs/agent/README.md`; one `chats` wire entry; `KNOWLEDGE_BASE.md`.
 - **Not touched:** live repo, gates, ceilings, budget, master prompt, boot-locked files

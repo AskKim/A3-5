@@ -182,7 +182,7 @@ What it deliberately leaves out, and why:
 
 - **Data-loss recovery.** Step 7 restores into the same browser profile that made the file. Proving
   recovery after a wipe or a new phone needs a second clean profile and an off-device copy, which is
-  `docs/specs/BACKUP_RECOVERY_SPEC.md` territory and not a friend's fifteen minutes.
+  `AskKim/buffy` `specs/BACKUP_RECOVERY_SPEC.md` territory and not a friend's fifteen minutes.
 - **Printing.** `window.print()` is a no-op in the headless browser the gates use, so a printed page
   is unproven even for us; asking a friend to judge it would be a claim we cannot check
   (`AskKim/buffy` `archive/agent/TEAMMATE_DAY_REPORT.md`, "What was not verified").

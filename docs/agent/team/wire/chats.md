@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.
+- Ref: buffy 0fb50a257178b5159c65b426dd504e3ede0337fe; A3-5 Batch 5 landing; docs/agent/findings/docs-no-reader-2026-12-19.md.
+- Do not repeat: Nothing; Dana seat files kept.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-19 11:34 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
 
 - Did: Closed all 13 break groups from the data dictionary fresh-eyes findings page (docs/agent/state/data-dictionary-2026-12-19.md) against fresh origin/main be5d8e643 in commit 4245d52ab: fixed mapSqliteAnimalRow name and every animal CSV cite, Animal type-only cites, breeding sireId/damId CSV claim, judge-expense ranges, backup restore/export and model ranges, CSV writer ranges and grouped cites (clientCrm.ts:579-712, judgeNotebook.ts:637-745), defaultGenerations mapper cite, Growth and IdentitySection cites, 11 Animal Notes and 4 Herd Status labels plus 2 species labels, 32 top-level settings keys and the Herd CSV 41-column statement; added 5 reverse-direction rows for LitterWeightMilestone.id (herdRecords.ts:156, generated :194-195), BreedingRecord._rev (:253), CareLog._rev (:303), WorkspaceSettings._rev (settingsAndSpecies.ts:351) and WorkspaceTask._rev (:273), now 663 rows = 465 + 28 type-only + 139 JSON + 31 browser; findings page marks each group fixed in 4245d52ab, README rows updated.

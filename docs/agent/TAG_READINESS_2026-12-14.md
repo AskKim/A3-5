@@ -311,7 +311,7 @@ with the economics module (`e72752fe8`), like the other money fields.
   automatic backup, and that is now fixed. The rest of those checks were handed to Bea, so their
   detail is Bea's record and is not in the repo yet. One fixed crash alone was not a proven data-loss
   pass on the iPhone 15; the data survival report below is the proof the page said was missing. The
-  four Storage Stress pass boxes in [`PHONE_TEST_LIST.md`](./PHONE_TEST_LIST.md) stay unticked, because
+  four Storage Stress pass boxes in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` stay unticked, because
   the short chain did not run that list; build, state and time were not recorded. **The device bar in
   `V3_TAG.md` is therefore partly met at most: the A16 short chain shows the chain's records survived
   close and reopen on that phone, and Kim's word records that data written on the installed iPhone
