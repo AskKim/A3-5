@@ -540,6 +540,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; break count stays 6; old wire entries left as written history.
 - Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
 - Chat: landing timing fresh-eyes fix
+### 2026-12-19 04:06 CST — chats (chat: reading cycle decision row)
+
+- Did: Added open decision row decision-reading-cycle-shape to src/domain/humanAttentionRegister.ts after owner:queue showed 66 rows and none covered the reading cycle design in AskKim/buffy ideas/reading-cycle-design-2026-12-18.md (commit 9280d3b19, paths fixed in 27e5230c2); bumped reviewed-on stamp to 2026-12-19; added state page docs/agent/state/reading-cycle-decision-row-2026-12-19.md and README rows; no existing register row changed.
+- Ref: Row decision-reading-cycle-shape in the decisions section, soft; evidence anchors on the new state page; docs and register only.
+- Do not repeat: Kim on the go-ahead and three calls: heaviest blocks (day 2 afternoon and day 3 morning), one shared cycle or one per seat, and block times; Merge Train landing follows.
+- Chat: reading cycle decision row
 
 ### 2026-12-18 20:11 CST — chats (chat: landing timing fresh-eyes)
 

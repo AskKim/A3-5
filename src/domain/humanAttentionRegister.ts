@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-17';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-19';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -894,6 +894,29 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
+          },
+        ],
+      },
+      {
+        id: 'decision-reading-cycle-shape',
+        title: 'Decide the shape of the reading cycle design',
+        summary:
+          'The reading cycle design in `AskKim/buffy` `ideas/reading-cycle-design-2026-12-18.md` is a draft waiting on Kim. Three calls are open: which reading blocks are the heaviest (day 2 afternoon and day 3 morning look heaviest), whether the whole team shares one cycle and one order or each seat has its own cycle, and the exact block times. Kim also owns whether the reading cycle goes ahead at all.',
+        action:
+          'Read the design draft in `AskKim/buffy` `ideas/reading-cycle-design-2026-12-18.md` and say whether the reading cycle goes ahead. If it goes ahead, say which blocks stay heaviest, whether there is one shared cycle or one per seat, and the block times.',
+        doneWhen:
+          'Kim has said whether the reading cycle goes ahead, and the draft records her answers on the heaviest blocks, the shared or per-seat cycle and the block times.',
+        tier: 'soft',
+        note:
+          'Design doc: `AskKim/buffy` `ideas/reading-cycle-design-2026-12-18.md` (commit `9280d3b19`, paths fixed in `27e5230c2`). The draft is not in this repo, so the evidence anchors sit on the state page that records it.',
+        evidence: [
+          {
+            path: 'docs/agent/state/reading-cycle-decision-row-2026-12-19.md',
+            contains: 'ideas/reading-cycle-design-2026-12-18.md',
+          },
+          {
+            path: 'docs/agent/state/reading-cycle-decision-row-2026-12-19.md',
+            contains: 'whether the reading cycle goes ahead',
           },
         ],
       },
