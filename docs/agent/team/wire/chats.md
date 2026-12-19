@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
+- Ref: All 8 breaks fixed in place; break count stays 8 in docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md with a fix-status block; both README findings rows note the fix; old wire entry left as written history; source page fixed in 72527439b; no other file edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-18 19:17 CST — chats (chat: windows installer code defects fix round)
 
 - Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main b517e2b49, commit 9db9d239f: replaced the two wrong audit-item citations in the defect 6 and defect 7 headings with shell check references to docs/plans/workorder-windows-installer.yaml:13; break count stays 2.
