@@ -90,6 +90,7 @@ function renderEditor(options: {
   careLogs?: CareLog[];
   save?: SaveBehaviour;
   onRememberWeightUnit?: (unit: string) => void | Promise<void>;
+  onOpenRecoveryBackups?: () => void;
   preferredUnit?: 'lbs_oz' | 'lbs_oz_hash' | 'lbs' | 'grams' | 'kg';
 } = {}) {
   const onSave = vi.fn(async (_draft: AnimalSaveDraft, _pendingPhotos?: OptimizedImagePayload[]) => {
@@ -112,6 +113,7 @@ function renderEditor(options: {
       defaultOwnerName="Owner"
       onSave={onSave}
       onRememberWeightUnit={options.onRememberWeightUnit}
+      onOpenRecoveryBackups={options.onOpenRecoveryBackups}
       onDelete={vi.fn(async () => undefined)}
       onClose={onClose}
     />
@@ -533,6 +535,35 @@ describe('AnimalEditorModal save failures', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not save record to browser storage');
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('brings the save-failure alert into view and offers the recovery door inside the editor', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof HTMLElement.prototype.scrollIntoView;
+    try {
+      const onOpenRecoveryBackups = vi.fn();
+      const { onSave } = renderEditor({
+        save: { kind: 'null' },
+        onOpenRecoveryBackups,
+      });
+
+      fireEvent.change(screen.getByLabelText('Animal Name *'), {
+        target: { value: 'Willow IV' },
+      });
+      await saveWithBlankBreedWarning(onSave);
+
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toContain('Could not save record to browser storage');
+      await waitFor(() => expect(scrolled).toContain(alert.parentElement));
+
+      fireEvent.click(screen.getByRole('button', { name: 'Open Recovery & Backups' }));
+      expect(onOpenRecoveryBackups).toHaveBeenCalledTimes(1);
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 });
 

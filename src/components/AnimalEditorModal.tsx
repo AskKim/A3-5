@@ -285,6 +285,8 @@ interface AnimalEditorModalProps {
    * Called once, after a save that used a different unit from the species default.
    */
   onRememberWeightUnit?: (unit: WeightUnit) => void | Promise<void>;
+  /** Opens Recovery & Backups from the save-failure alert while this editor is open. */
+  onOpenRecoveryBackups?: () => void;
   onClose: () => void;
 }
 
@@ -315,6 +317,7 @@ export function AnimalEditorModal({
   onArchive,
   onOpenSpeciesSettings,
   onRememberWeightUnit,
+  onOpenRecoveryBackups,
   onClose,
 }: AnimalEditorModalProps) {
   const isEditing = Boolean(initialAnimal?.id);
@@ -423,6 +426,13 @@ export function AnimalEditorModal({
     null
   );
   const [submitGuardError, setSubmitGuardError] = useState<string | null>(null);
+  const saveFailureAlertRef = useRef<HTMLDivElement | null>(null);
+  // A failed save shows its message at the end of the long form; bring it into view when it appears
+  // so a phone keeper sees the kept-entries sentence without hunting for it.
+  useEffect(() => {
+    if (!submitGuardError) return;
+    saveFailureAlertRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  }, [submitGuardError]);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
     remoteAnimal: Animal;
@@ -1833,11 +1843,23 @@ export function AnimalEditorModal({
           )}
 
           {submitGuardError && (
-            <div
-              role="alert"
-              className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
-            >
-              {submitGuardError}
+            <div ref={saveFailureAlertRef} className="space-y-2">
+              <div
+                role="alert"
+                className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
+              >
+                {submitGuardError}
+              </div>
+              {onOpenRecoveryBackups &&
+                submitGuardError.includes('Open Recovery & Backups') && (
+                  <button
+                    type="button"
+                    onClick={onOpenRecoveryBackups}
+                    className="min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95"
+                  >
+                    Open Recovery &amp; Backups
+                  </button>
+                )}
             </div>
           )}
 
