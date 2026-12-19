@@ -29,6 +29,8 @@
  * from this browser and never guesses that the internet connection is down.
  */
 
+import { getEffectiveOnlineStatus } from './ports/storageProtection';
+
 const INSTALLER_REPO_OWNER = 'AskKim';
 const INSTALLER_DEV_REPO = 'AskKim/A3-5';
 
@@ -409,6 +411,20 @@ function offlineFailure(): InstallerBuildsFailure {
   };
 }
 
+/** NETWORK-GAIN-LOSS-1-S: bound a stalled GitHub check so the page never spins forever. */
+export const INSTALLER_FETCH_TIMEOUT_MS = 10_000;
+
+function timeoutFailure(timeoutMs: number): InstallerBuildsFailure {
+  return {
+    ok: false,
+    kind: 'network',
+    message: 'The build list could not be reached from this browser. Check again in a moment.',
+    detail: `Timeout: no answer after ${Math.round(timeoutMs / 1000)} seconds.`,
+    status: null,
+    rateLimitResetMs: null,
+  };
+}
+
 /** The thrown error's own name and text, for the detail line under the plain message. */
 function errorDetail(error: unknown): string | null {
   if (error instanceof Error) {
@@ -528,10 +544,12 @@ export interface FetchInstallerBuildsOptions {
   readonly repo?: string;
   readonly apiBase?: string;
   readonly isOffline?: () => boolean;
+  readonly timeoutMs?: number;
 }
 
 function defaultIsOffline(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
+  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
+  return !getEffectiveOnlineStatus();
 }
 
 const badResponseFailure = (): InstallerBuildsFailure => ({
@@ -554,7 +572,7 @@ export async function fetchInstallerBuilds(
   const apiBase = (options.apiBase ?? INSTALLER_API_BASE).replace(/\/$/, '');
   const fetchImpl = options.fetchImpl ?? (typeof fetch === 'function' ? fetch : undefined);
   const isOffline = options.isOffline ?? defaultIsOffline;
-  const signal = options.signal;
+  const parentSignal = options.signal;
 
   if (isOffline()) return offlineFailure();
   if (!fetchImpl) {
@@ -568,81 +586,108 @@ export async function fetchInstallerBuilds(
     };
   }
 
-  const mainResult = await getPublicJson(
-    fetchImpl,
-    `${apiBase}/repos/${repo}/commits/main`,
-    signal,
-    isOffline
-  );
-  if (!mainResult.ok) return mainResult.failure;
-  const mainHead = parseMainHead(mainResult.body);
-  if (!mainHead) return badResponseFailure();
-
-  const runsByWorkflow = await Promise.all(
-    INSTALLER_WORKFLOWS.map(async (workflow) => {
-      const result = await getPublicJson(
-        fetchImpl,
-        `${apiBase}/repos/${repo}/actions/workflows/${workflow.workflowFile}/runs?branch=main&per_page=10`,
-        signal,
-        isOffline
-      );
-      if (!result.ok) return { ok: false as const, failure: result.failure };
-      const runs = parseGitHubRuns(result.body);
-      if (!runs) return { ok: false as const, failure: badResponseFailure() };
-      return { ok: true as const, workflow, runs };
-    })
-  );
-  for (const entry of runsByWorkflow) {
-    if (!entry.ok) return entry.failure;
+  const timeoutMs = options.timeoutMs ?? INSTALLER_FETCH_TIMEOUT_MS;
+  const timeoutController = typeof AbortController === 'function' ? new AbortController() : null;
+  const signal = timeoutController ? timeoutController.signal : parentSignal;
+  const abortOnParent = () => timeoutController?.abort();
+  if (parentSignal && timeoutController) {
+    if (parentSignal.aborted) timeoutController.abort();
+    else parentSignal.addEventListener('abort', abortOnParent);
   }
+  let timer: ReturnType<typeof setTimeout> | undefined;
 
-  const nowMs = options.nowMs ?? Date.now();
-  const builds = await Promise.all(
-    runsByWorkflow.map(async (entry) => {
-      if (!entry.ok) return null;
-      const sorted = newestFirst(entry.runs);
-      const latestSuccess =
-        sorted.find((run) => run.status === 'completed' && run.conclusion === 'success') ?? null;
-      let artifacts: InstallerArtifact[] = [];
-      if (latestSuccess) {
+  const readSnapshot = async (): Promise<InstallerBuildsSnapshot> => {
+    const mainResult = await getPublicJson(
+      fetchImpl,
+      `${apiBase}/repos/${repo}/commits/main`,
+      signal,
+      isOffline
+    );
+    if (!mainResult.ok) return mainResult.failure;
+    const mainHead = parseMainHead(mainResult.body);
+    if (!mainHead) return badResponseFailure();
+
+    const runsByWorkflow = await Promise.all(
+      INSTALLER_WORKFLOWS.map(async (workflow) => {
         const result = await getPublicJson(
           fetchImpl,
-          `${apiBase}/repos/${repo}/actions/runs/${latestSuccess.id}/artifacts?per_page=100`,
+          `${apiBase}/repos/${repo}/actions/workflows/${workflow.workflowFile}/runs?branch=main&per_page=10`,
           signal,
           isOffline
         );
-        if (!result.ok) return result;
-        const parsed = parseGitHubArtifacts(result.body);
-        if (!parsed) return { ok: false as const, failure: badResponseFailure() };
-        artifacts = parsed;
-      }
-      return {
-        ok: true as const,
-        report: evaluateInstallerBuild({
-          workflow: entry.workflow,
-          runs: entry.runs,
-          artifacts,
-          mainHeadSha: mainHead.sha,
-          nowMs,
-          repo,
-        }),
-      };
-    })
-  );
+        if (!result.ok) return { ok: false as const, failure: result.failure };
+        const runs = parseGitHubRuns(result.body);
+        if (!runs) return { ok: false as const, failure: badResponseFailure() };
+        return { ok: true as const, workflow, runs };
+      })
+    );
+    for (const entry of runsByWorkflow) {
+      if (!entry.ok) return entry.failure;
+    }
 
-  const reports: InstallerBuildReport[] = [];
-  for (const build of builds) {
-    if (build === null) continue;
-    if (!build.ok) return build.failure;
-    reports.push(build.report);
-  }
+    const nowMs = options.nowMs ?? Date.now();
+    const builds = await Promise.all(
+      runsByWorkflow.map(async (entry) => {
+        if (!entry.ok) return null;
+        const sorted = newestFirst(entry.runs);
+        const latestSuccess =
+          sorted.find((run) => run.status === 'completed' && run.conclusion === 'success') ?? null;
+        let artifacts: InstallerArtifact[] = [];
+        if (latestSuccess) {
+          const result = await getPublicJson(
+            fetchImpl,
+            `${apiBase}/repos/${repo}/actions/runs/${latestSuccess.id}/artifacts?per_page=100`,
+            signal,
+            isOffline
+          );
+          if (!result.ok) return result;
+          const parsed = parseGitHubArtifacts(result.body);
+          if (!parsed) return { ok: false as const, failure: badResponseFailure() };
+          artifacts = parsed;
+        }
+        return {
+          ok: true as const,
+          report: evaluateInstallerBuild({
+            workflow: entry.workflow,
+            runs: entry.runs,
+            artifacts,
+            mainHeadSha: mainHead.sha,
+            nowMs,
+            repo,
+          }),
+        };
+      })
+    );
 
-  return {
-    ok: true,
-    repo,
-    fetchedAtMs: nowMs,
-    mainHeadSha: mainHead.sha,
-    mainHeadDate: mainHead.date,
-    builds: reports,
+    const reports: InstallerBuildReport[] = [];
+    for (const build of builds) {
+      if (build === null) continue;
+      if (!build.ok) return build.failure;
+      reports.push(build.report);
+    }
+
+    return {
+      ok: true,
+      repo,
+      fetchedAtMs: nowMs,
+      mainHeadSha: mainHead.sha,
+      mainHeadDate: mainHead.date,
+      builds: reports,
+    };
   };
+
+  try {
+    return await Promise.race([
+      readSnapshot(),
+      new Promise<InstallerBuildsSnapshot>((resolve) => {
+        timer = setTimeout(() => {
+          timeoutController?.abort();
+          resolve(isOffline() ? offlineFailure() : timeoutFailure(timeoutMs));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+    parentSignal?.removeEventListener('abort', abortOnParent);
+  }
 }

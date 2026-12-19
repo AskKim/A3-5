@@ -14,9 +14,13 @@
  * exact run/workflow links and the Back to Admin button.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminInstallerBuildsPage } from '../AdminInstallerBuildsPage';
+import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 const MAIN_SHA = '9b3cdfb6ff6c787f7bb9324f16a0d5050708c65c';
 const OLD_SHA = 'c280b0bcc2fa654d1ad06468976a2848a018f58b';
@@ -24,6 +28,7 @@ const NOW_ISO = '2026-12-17T12:00:00Z';
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
@@ -264,6 +269,38 @@ describe('AdminInstallerBuildsPage', () => {
     await screen.findByRole('article', { name: 'Android APK' });
     fireEvent.click(screen.getByRole('button', { name: 'Back to Admin' }));
     expect(onBackToAdmin).toHaveBeenCalledTimes(1);
+  });
+
+  it('settles with a plain failure and Check again when the GitHub request stalls (NETWORK-GAIN-LOSS-1-S)', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(() => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+    expect(screen.getByText('Checking the newest builds on GitHub…')).toBeTruthy();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60_000);
+    });
+
+    expect(screen.queryByText('Checking the newest builds on GitHub…')).toBeNull();
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('Could not check the installer builds');
+    expect(alert.textContent).toContain('could not be reached from this browser');
+    expect(within(alert).getByRole('button', { name: 'Check again' })).toBeTruthy();
+  });
+
+  it('honors Manual Offline Mode without calling GitHub and shows the offline message (NETWORK-GAIN-LOSS-1-T)', async () => {
+    setManualOfflineMode(true);
+    const fetchMock = vi.fn(async () => jsonResponse({}));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminInstallerBuildsPage onBackToAdmin={vi.fn()} />);
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain('Could not check while offline.');
+    expect(alert.textContent).not.toContain('from this browser');
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('uses the live repo identity on the live site base', async () => {

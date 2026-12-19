@@ -48,7 +48,11 @@ import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
-import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
+import {
+  CLOCK_DRIFT_WARNING_THRESHOLD_MS,
+  getEffectiveOnlineStatus,
+  recordServerDateHeaderSkew,
+} from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
 type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
@@ -220,7 +224,8 @@ const OFFLINE_SENTENCE =
 const BUILD_CHECK_TIMEOUT_MS = 8_000;
 
 function isOfflineNow(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
+  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
+  return !getEffectiveOnlineStatus();
 }
 
 export function AdminBuildStamp() {

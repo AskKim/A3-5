@@ -26,6 +26,7 @@ import {
   getRecordedClockSkewMs,
   recordServerDateHeaderSkew,
   resetConnectivityStateForTests,
+  setManualOfflineMode,
 } from '../../storage/storageProtection';
 
 const adminEnabled = vi.fn((): boolean => true);
@@ -246,6 +247,22 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
       expect(screen.getByRole('button', { name: /check for update/i })).toBeTruthy();
     });
     expect(stamp.textContent).not.toMatch(/up to date|checked just now/i);
+  });
+
+  it('says it could not check while Manual Offline Mode is on without calling build.json (NETWORK-GAIN-LOSS-1-T)', async () => {
+    setManualOfflineMode(true);
+    const fetchMock = vi.fn(async () => jsonResponse(matchingManifest()));
+    vi.stubGlobal('fetch', fetchMock);
+
+    render(<AdminBuildStamp />);
+
+    const stamp = await screen.findByRole('status', { name: 'Build version' });
+    await waitFor(() => {
+      expect(stamp.textContent).toContain('Could not check while offline.');
+    });
+    expect(stamp.textContent).toContain('The app is using the copy already installed.');
+    expect(stamp.textContent).not.toMatch(/up to date/i);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it('says Could not check, never up to date, when the manifest has no comparable build', async () => {
