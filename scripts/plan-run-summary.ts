@@ -28,10 +28,12 @@ import {
   type PlanSummaryClaimInput,
   type PlanSummaryInput,
 } from '../src/domain/planSummary';
+import { NO_PLANS_NOTE, findPlansRoot, plansClaimsDir } from './lib/plans-root';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PLANS_DIR = path.join(ROOT, 'docs', 'plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const plansRoot = findPlansRoot(ROOT);
+const PLANS_DIR = plansRoot?.root ?? '';
+const CLAIMS_DIR = plansClaimsDir(ROOT);
 const TARGET = path.join(ROOT, 'src', 'app', 'adminPlanRunSummary.ts');
 
 /** Every plan file and claim file, read as text, in name order. */
@@ -39,10 +41,12 @@ export function readPlanInputs(): {
   plans: PlanSummaryInput[];
   claims: PlanSummaryClaimInput[];
 } {
-  const plans = readdirSync(PLANS_DIR)
-    .filter((file) => /\.yaml$/.test(file))
-    .sort()
-    .map((file) => ({ fileName: file, text: readFileSync(path.join(PLANS_DIR, file), 'utf8') }));
+  const plans = plansRoot
+    ? readdirSync(PLANS_DIR)
+        .filter((file) => /\.yaml$/.test(file))
+        .sort()
+        .map((file) => ({ fileName: file, text: readFileSync(path.join(PLANS_DIR, file), 'utf8') }))
+    : [];
 
   let claimFiles: string[] = [];
   try {
@@ -69,12 +73,14 @@ export function readPlanInputs(): {
  * guess, and the page says the number is a floor rather than pretending it measured.
  */
 export function countPlansFinishedToday(root = ROOT): number {
+  if (!plansRoot) return 0;
   const midnight = new Date();
   midnight.setHours(0, 0, 0, 0);
+  const relDir = path.relative(plansRoot.gitRoot, plansRoot.root).split(path.sep).join('/') || '.';
   try {
     const out = execSync(
-      `git log --since="${midnight.toISOString()}" --diff-filter=D --name-only --pretty=format: -- docs/plans`,
-      { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+      `git log --since="${midnight.toISOString()}" --diff-filter=D --name-only --pretty=format: -- ${relDir}`,
+      { cwd: plansRoot.gitRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
     );
     return out
       .split('\n')
@@ -168,6 +174,11 @@ ${rows}
 `;
 }
 
+if (!plansRoot) {
+  console.log(`[plan-run-summary] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
+}
+
 const wantsWrite = process.argv.includes('--write');
 const summary = buildPlanRunSummary();
 const source = renderPlanRunSummaryModule(summary);
@@ -202,5 +213,5 @@ if (wantsWrite) {
   console.error('[plan-run-summary] STALE — run `npm run plan-run-summary -- --write` and commit the result.');
   process.exit(1);
 } else {
-  console.log('[plan-run-summary] PASS — the committed summary matches docs/plans/.');
+  console.log(`[plan-run-summary] PASS — the committed summary matches ${plansRoot.relative}.`);
 }

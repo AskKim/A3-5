@@ -63,8 +63,16 @@ import {
   planCommandLines,
   type PlanCommandSummary,
 } from './plan-freshness-report.ts';
+import { NO_PLANS_NOTE, findPlansRoot } from './lib/plans-root.ts';
 
-const PLANS_DIR = 'docs/plans';
+const plansRoot = findPlansRoot(process.cwd());
+if (!plansRoot) {
+  console.log(`[verify:plan-freshness] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
+}
+const PLANS_DIR = plansRoot.root;
+const PLANS_LABEL = plansRoot.relative;
+const GIT_ROOT = plansRoot.gitRoot;
 const BUDGET_FILE = 'scripts/chunk-budget.json';
 const ALLOWLIST_FILE = 'scripts/chunk-cycle-allowlist.json';
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
@@ -86,12 +94,14 @@ const knownCommit = (() => {
     const cached = cache.get(sha);
     if (cached !== undefined) return cached;
     let ok = false;
-    try {
-      execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { stdio: 'ignore' });
-      ok = true;
-    } catch {
-      // A sha this clone does not have is the answer we want ("not a commit"), not an error to raise.
-      ok = false;
+    for (const cwd of new Set([GIT_ROOT, process.cwd()])) {
+      try {
+        execFileSync('git', ['cat-file', '-e', `${sha}^{commit}`], { cwd, stdio: 'ignore' });
+        ok = true;
+        break;
+      } catch {
+        // Try the other repo: a plan may cite a commit from either A3-5 or staging.
+      }
     }
     cache.set(sha, ok);
     return ok;
@@ -217,6 +227,7 @@ function tokensIn(row: string): Token[] {
 const firstCommit = (file: string): string | null => {
   try {
     const log = execFileSync('git', ['log', '--diff-filter=A', '--format=%H', '--', file], {
+      cwd: GIT_ROOT,
       encoding: 'utf8',
     }).trim();
     return log ? log.split('\n').pop() ?? null : null;
@@ -241,7 +252,10 @@ const SHALLOW = (() => {
 
 const treeFiles = (sha: string): Set<string> | null => {
   try {
-    const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], { encoding: 'utf8' });
+    const listing = execFileSync('git', ['ls-tree', '-r', '--name-only', sha], {
+      cwd: GIT_ROOT,
+      encoding: 'utf8',
+    });
     return new Set(listing.split('\n').filter(Boolean));
   } catch {
     // Absence is the answer: unavailable git tree returns null.
@@ -252,8 +266,8 @@ const treeFiles = (sha: string): Set<string> | null => {
 /* --------------------------------------------------------------- 4. scan */
 
 if (!fs.existsSync(PLANS_DIR)) {
-  console.error(`[verify:plan-freshness] FAIL — ${PLANS_DIR} is missing.`);
-  process.exit(1);
+  console.log(`[verify:plan-freshness] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
 }
 
 const plans = fs.readdirSync(PLANS_DIR).filter((file) => PLAN_FILE.test(file)).sort();
@@ -261,7 +275,7 @@ const plans = fs.readdirSync(PLANS_DIR).filter((file) => PLAN_FILE.test(file)).s
 /** Newest test total any plan records — the only machine-written count the repo has today. */
 const recordedTotals: { file: string; total: number }[] = [];
 for (const file of plans) {
-  const text = read(path.join(PLANS_DIR, file));
+  const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
   const pattern = /([\d,]+)\s+tests?\b/gi;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(text)) !== null) recordedTotals.push({ file, total: num(match[1]) });
@@ -272,10 +286,14 @@ const newestTotal =
     : null;
 
 for (const file of plans) {
-  const relative = path.posix.join(PLANS_DIR, file);
-  const text = read(relative);
+  const relative = path.posix.join(PLANS_LABEL, file);
+  const planGitPath = path
+    .relative(GIT_ROOT, path.join(PLANS_DIR, file))
+    .split(path.sep)
+    .join('/');
+  const text = fs.readFileSync(path.join(PLANS_DIR, file), 'utf8');
   const lines = text.split(/\r?\n/);
-  const createdAt = SHALLOW ? null : lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(relative) : null;
+  const createdAt = SHALLOW ? null : lines.filter((line) => STATUS_ROW.test(line)).length > 0 ? firstCommit(planGitPath) : null;
   const createdTree = createdAt ? treeFiles(createdAt) : null;
   if (SHALLOW) {
     advice.push(

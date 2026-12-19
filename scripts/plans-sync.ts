@@ -38,8 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parsePlanClaim } from '../src/domain/planClaims';
 
-const PLANS_DIR = path.join(process.cwd(), 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const CLAIMS_DIR = path.join(process.cwd(), 'docs/plans', 'claims');
 const BASE_REF = 'origin/main';
 
 const args = process.argv.slice(2);

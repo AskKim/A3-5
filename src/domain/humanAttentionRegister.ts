@@ -237,7 +237,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
         doneWhen: 'The extraction milestone starts with the licence already chosen.',
         tier: 'soft',
-        evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
+        evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
         plan: 'docs/plans/handoff-v4-engine-extraction.yaml',
       },
       {
@@ -248,7 +248,12 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Say when V4 starts, or leave the plans parked until you do.',
         doneWhen: 'The V4 plans say whether they are active, or the answer is recorded.',
         tier: 'soft',
-        evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
+        evidence: [
+          {
+            path: 'docs/agent/state/V4_ENGINE_SHAPE_SURVEY.md',
+            contains: 'tag still gates any extraction work',
+          },
+        ],
       },
       {
         id: 'decision-v5-extras',
@@ -367,7 +372,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
         evidence: [
-          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W1' },
+          {
+            path: 'docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md',
+            contains: "W1: waits on Buffy's",
+          },
           { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
         ],
         plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
@@ -383,7 +391,10 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
         evidence: [
-          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W7' },
+          {
+            path: 'docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md',
+            contains: "W7: wait on the owner's choice",
+          },
           { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
         ],
         plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
@@ -1058,8 +1069,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',
         evidence: [
           {
-            path: 'docs/plans/handoff-v4-boot-lock-shims-and-cutover.yaml',
-            contains: 'owner: settings-owner-created-repos',
+            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
+            contains: 'Create both empty repositories now',
           },
         ],
       },

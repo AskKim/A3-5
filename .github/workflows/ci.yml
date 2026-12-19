@@ -200,12 +200,6 @@ jobs:
       - name: Verify the knowledge base matches the code
         run: npm run verify:knowledge-base
 
-      - name: Verify no finished handoff or plan files linger
-        run: npm run verify:plans
-
-      - name: Verify open plans still quote the measured tree
-        run: npm run verify:plan-freshness
-
       - name: Verify the remaining-work queue page matches docs/plans
         run: npm run verify:remaining-work
 

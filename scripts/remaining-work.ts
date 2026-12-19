@@ -30,10 +30,13 @@ import {
   type PlanClaim,
   type PlanClaimState,
 } from '../src/domain/planClaims';
+import { NO_PLANS_NOTE, findPlansRoot, plansClaimsDir } from './lib/plans-root';
 
 const ROOT = process.cwd();
-const PLANS_DIR = path.join(ROOT, 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const plansRoot = findPlansRoot(ROOT);
+const PLANS_DIR = plansRoot?.root ?? '';
+const PLANS_LABEL = plansRoot?.relative ?? 'docs/plans';
+const CLAIMS_DIR = plansClaimsDir(ROOT);
 const PAGE = path.join(ROOT, 'docs/agent/state/REMAINING_WORK.md');
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 const ROW = /^\s*-\s*\[(TODO|WIP|DONE|OWNER)\]/gm;
@@ -200,7 +203,7 @@ function buildCountsBlock(entries: PlanEntry[]): string {
     { open: 0, done: 0, owner: 0, claimed: 0, quiet: 0 }
   );
   const summary =
-    `**Provenance.** This block and sections 1-3 are generated from \`docs/plans/*.yaml\` and ` +
+    `**Provenance.** This block and sections 1-3 are generated from \`${PLANS_LABEL}/*.yaml\` and ` +
     '\`docs/plans/claims/*.json\` by `npm run plans:index -- --write`; `npm run verify:remaining-work` ' +
     'fails when the page and the folder disagree, so they are not hand-built. On this tip: ' +
     `**${open.length} open plan files, ${totals.open} open rows (${totals.done} \`[DONE]\`, ` +
@@ -259,7 +262,7 @@ function buildQueueBlock(entries: PlanEntry[]): string {
     'Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is',
     '`[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the',
     'work itself lives in `src/domain/humanAttentionRegister.ts` (`verify:plans` checks the id exists).',
-    '`docs/plans/*.md` files are outside that gate: `verify:plans` reads top-level `docs/plans/*.yaml` only',
+    `\`${PLANS_LABEL}/*.md\` files are outside that gate: \`verify:plans\` reads top-level \`${PLANS_LABEL}/*.yaml\` only`,
     '(`workorder-*`, `handoff-*` and legacy `plan-*`), so the five `v4-engine-prep-set-*-of-5-*.md` files,',
     '`ai-studio-secrets-setup-guide.md` and `suggestions-backlog.md` are not counted above and are not listed',
     'in the table.',
@@ -297,6 +300,11 @@ function expectedPage(text: string, entries: PlanEntry[]): string | null {
 }
 
 const args = process.argv.slice(2);
+if (!plansRoot) {
+  console.log(`[remaining-work] SKIP — ${NO_PLANS_NOTE}.`);
+  process.exit(0);
+}
+
 const WRITE = args.includes('--write');
 const now = Date.now();
 const page = fs.readFileSync(PAGE, 'utf8');
@@ -314,7 +322,7 @@ const open = entries.filter((entry) => entry.open > 0).length;
 const summary = `${open} open plan file(s) of ${entries.length}, ${PLAN_CLAIM_QUIET_HOURS}h claim window`;
 
 if (expected === page) {
-  console.log(`[remaining-work] PASS — docs/agent/state/REMAINING_WORK.md matches docs/plans (${summary}).`);
+  console.log(`[remaining-work] PASS — docs/agent/state/REMAINING_WORK.md matches ${PLANS_LABEL} (${summary}).`);
   process.exit(0);
 }
 
@@ -329,7 +337,7 @@ const expectedLines = expected.split('\n');
 const firstDiff = pageLines.findIndex((line, index) => line !== expectedLines[index]);
 const lineNumber = firstDiff === -1 ? Math.min(pageLines.length, expectedLines.length) : firstDiff + 1;
 console.error(
-  `[remaining-work] FAIL — docs/agent/state/REMAINING_WORK.md no longer matches docs/plans (${summary}).`
+  `[remaining-work] FAIL — docs/agent/state/REMAINING_WORK.md no longer matches ${PLANS_LABEL} (${summary}).`
 );
 console.error(`  - first difference at line ${lineNumber}:`);
 console.error(`    page:     ${JSON.stringify(pageLines[firstDiff] ?? '(missing line)')}`);
