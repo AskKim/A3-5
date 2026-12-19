@@ -95,7 +95,7 @@ import {
   shareTextFileOrDownload,
 } from '../utils/webFileActions';
 
-export { PEDIGREE_APP_CONFIG, shareTextFileOrDownload };
+export { shareTextFileOrDownload };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
