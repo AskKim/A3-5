@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Docs-only fix round; every touched cite re-checked against tree be5d8e643; field inventory 23 tables / 465 columns unchanged; mileage restore block tight bounds 1142-1146 noted; no app code, release.yml, live deploy, gates, ceilings or bundle budget changed.
 - Do not repeat: Land commit 4245d52ab plus its docs bookkeeping through the Merge Train.
 - Chat: data-dictionary-fresh-eyes-2026-12-19
+### 2026-12-19 11:28 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Browser-walked every WeightField screen at 200% zoom (phone 195x422 CSS and desktop 640x450 CSS) on the audit build: Bench weigh-in, Bench Quick Add, Care Journal weight, animal add/edit, Litter outcome milestones, Growth and Survival goal checkpoints, Wool Harvest Prime Weight and Grade/Seconds, and Processing Live Weight and Dressed Carcass Weight. Fixed the phone 200% clipping: compact visible unit labels (lb/oz, lb#oz, lb, kg, g; full aria labels kept), no 48% select cap, custom chevron, tighter select/input padding, responsive card padding, Wool grid 2 columns at sm and 4 at lg, and DialogShell scroll cues moved in flow so they no longer cover fields. Red-first tests weightFieldLayout.test.tsx and the cue assertion in animalEditor.render.test.tsx failed before the fixes and pass after; geometry checker passed all 26 fields with 16px gap, 44x48 minimum targets, one line, inside viewport and no clipping; browser conversions and saves passed on all screens (Quick Add exact 4990 g stored; Add Rabbit reached but stopped at optional blank-breed confirmation).
+- Ref: src/components/__tests__/weightFieldLayout.test.tsx; src/components/__tests__/animalEditor.render.test.tsx; WeightUnitSelect.tsx, DialogShell.tsx and src/components/README.md; focused 7 files/119 tests pass, npx tsc --noEmit exit 0, npm run verify:bundle-budget PASS, audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index and git diff --check pass; landing through the Merge Train; temporary screenshots deleted before landing and findings stay in landing text.
+- Do not repeat: Nothing blocks; no gate, ceiling, bundle budget, release.yml, deploy file or prompt touched; hidden screens walked with audit build and browser-local module overrides only, not the keeper release build.
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
 
