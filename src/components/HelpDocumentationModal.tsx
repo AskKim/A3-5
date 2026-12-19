@@ -34,6 +34,56 @@ interface HelpDocumentationModalProps {
 export const DOCS_SECTION_NOTICE =
   'The documentation and species guides are still being written, so this screen shows no guide content yet.';
 
+/** One keeper-facing help doc, written into the documentation module's own data for later display. */
+export interface KeeperHelpDoc {
+  readonly id: string;
+  /** The page title, also the first heading in `markdown`. */
+  readonly title: string;
+  /** Plain-language Markdown body. */
+  readonly markdown: string;
+}
+
+/**
+ * The drafted keeper help docs.
+ *
+ * These are kept here, inside the `documentation` module, so they are found when the guides are
+ * built. The modal does not render them yet and keeps its honest notice. The module ships hidden
+ * and its modal file is stubbed out of the keeper build, so no keeper sees this content yet.
+ */
+export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
+  Object.freeze({
+    id: 'active-archived-retired',
+    title: 'Active, Archived, and Retired',
+    markdown: [
+      '# Active, Archived, and Retired',
+      '',
+      'Active and Archived are places. Retired and the cull types are flags. Archived never competes with Retired as a status.',
+      '',
+      '## Active',
+      '',
+      'Active is an animal we are actively feeding or routinely editing. Active can include:',
+      '',
+      '- a retired animal;',
+      '- an animal going to a soft cull, usually for sale;',
+      '- an animal going to a hard cull (a terminal cull: butchered, put down or euthanized), but not yet done.',
+      '',
+      '## Archived',
+      '',
+      'Archived is a storage box of notebooks. It is a place for records of animals we are no longer feeding or routinely editing. Their entries are kept.',
+      '',
+      'After an animal is sold, soft culled, hard culled or otherwise done, it moves to Archived. Archive is a storage unit, a box of records.',
+      '',
+      '## Retired',
+      '',
+      'Retired is a flag. A retired animal is still fed and cared for, so it is still active. It does not surface in the breeding dropdown for new breeding pairs. A keeper can still find it with a filter if an accident needs it. How Retired displays is not fully decided yet.',
+      '',
+      '## Example',
+      '',
+      'A show steer is active, retired (flag) and future terminal cull (flag).',
+    ].join('\n'),
+  }),
+]);
+
 export function HelpDocumentationModal({ onClose }: HelpDocumentationModalProps) {
   const modalRef = useAccessibleDialog({
     isOpen: true,

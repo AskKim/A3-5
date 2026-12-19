@@ -17,6 +17,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { contentSecurityPolicy } from '../../../scripts/vite-plugin-csp';
 import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
+import {
   INSTALLER_API_BASE,
   INSTALLER_REPO,
   INSTALLER_WORKFLOWS,
@@ -347,6 +351,23 @@ describe('fetchInstallerBuilds', () => {
     expect(snapshot.kind).toBe('offline');
     expect(snapshot.message).toContain('offline');
     expect(fetchImpl).not.toHaveBeenCalled();
+  });
+
+  it('reports offline without calling fetch while Manual Offline Mode is on (NETWORK-GAIN-LOSS-1-T)', async () => {
+    setManualOfflineMode(true);
+    try {
+      const fetchImpl = vi.fn(async () => jsonResponse({}));
+      const snapshot = await fetchInstallerBuilds({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+
+      expect(snapshot.ok).toBe(false);
+      if (snapshot.ok) return;
+      expect(snapshot.kind).toBe('offline');
+      expect(fetchImpl).not.toHaveBeenCalled();
+    } finally {
+      resetConnectivityStateForTests();
+    }
   });
 
   it('reports an online fetch failure plainly without blaming the internet connection', async () => {

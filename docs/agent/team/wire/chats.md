@@ -28,6 +28,37 @@ marker, newest first.
 - Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
 - Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
+
+- Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
+- Ref: Ref: docs/agent/state/scanner-pretag-1-2026-12-18.md; docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: scanner-pretag-1 fix round
+### 2026-12-18 21:23 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-rebuild-2026-12-18.md on fresh origin/main 01cc1dfb0: 1 break — the Files touched list names 26 files but b51016212 changed 30, omitting .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md.
+- Ref: Windows workflows, the WebView2 pin block, SHA-256 before extraction, runtime version and Microsoft signature checks, the Tauri CLI pin, action SHA pins, verify:windows-installer in gates.json and ci.yml, plan steps 2-3 DONE, landing commits and merges, README rows and the wire entry match; historical gate and actionlint runs and a real Windows run not re-run.
+- Do not repeat: none; the real Windows run still waits for a Windows machine.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 21:25 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Rechecked the LOW Windows shell checks row on current main: built dist/index.html has no service-worker registration script; fixed the shell AdminBuildStamp stale 'In-app update is not available yet.' sentence red-first (1 failed/16 passed -> 17 passed) to name the shell update line now that WIN-SHELL-UPDATER-1 landed; measured dormant bridge_storage_op write harmless (vaultSnapshot only lists files, write key-checked under sandbox). Plan row marked DONE; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Ref: workorder-windows-installer LOW row completed; no workflow, release.yml, live deploy, gate, ceiling, budget or prompt changed.
+- Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
+- Ref: Land through the Merge Train.
+- Do not repeat: Nothing from Bea/Kim for S/T; plan rows N, U, V, W, X, Y remain open.
+- Chat: freebuff/f52b5edb69d4b1702b9d3556
+### 2026-12-18 21:06 CST — chats (chat: scanner-pretag-1 fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/scanner-pretag-1-2026-12-18.md on fresh origin/main 8896a585f: checked 68 lines against git, code, workflows, tests, README rows and wire; found 3 breaks (row 4 keeper/root installer repo resolves AskKim/A3-5 not Pedigree; details/failing-checks findings-page pointer stale after ea885b4aa retirement; housekeeping kept findings page/README rows stale); focused 11 files/188 tests pass.
+- Ref: Ref: docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; page, workflows, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: scanner-pretag-1 fresh-eyes
 
 ### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
 

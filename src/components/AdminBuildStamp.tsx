@@ -50,6 +50,7 @@ import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
 import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
+  getEffectiveOnlineStatus,
   recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
@@ -229,7 +230,8 @@ const OFFLINE_SENTENCE =
 const BUILD_CHECK_TIMEOUT_MS = 8_000;
 
 function isOfflineNow(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
+  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
+  return !getEffectiveOnlineStatus();
 }
 
 export function AdminBuildStamp() {
@@ -430,7 +432,7 @@ export function AdminBuildStamp() {
         <span className="opacity-70">
           {shellUpdateVersion
             ? ` · Windows update v${shellUpdateVersion} is ready. Use the update line in the app to install it.`
-            : ' · Windows app updates arrive with a new installer. In-app update is not available yet.'}
+            : ' · Windows app updates are checked on launch. A signed update shows an update line in the app.'}
         </span>
       </section>
     );
