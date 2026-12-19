@@ -83,8 +83,8 @@ The domain suite covers the bound edge (19-year-old rabbit passes, 19 years + 1 
 - `npm run knowledge:write`: PASS, regenerated `KNOWLEDGE_BASE.md`.
 - `npm run build`: PASS (on merged tip; keeper precache 127 entries / 4586.23 KiB); `npm run verify:chunks`: PASS (107 chunks, 628 static edges, 0 cycles).
 - `npm run verify:bundle-budget`: PASS in both directions on merged tip. Dev preview 114 chunks, 674 static edges (at the 674 edge budget), largest code chunk 372 KiB, precache 134 entries / 4955 KiB (measured 5,073,881 B, 39 B under the unchanged ceiling), boot 25 chunks / 1216 KiB; keeper 107 chunks, 628 static edges, largest code chunk 371 KiB, precache 127 entries / 4589 KiB, boot 25 chunks / 1213 KiB. No budget, ceiling or gate file changed.
-- Docs checks: rerun after the final page edit and recorded in the final status line below.
-- Gates and docs final status: recorded below after the final run.
+- Docs: `npm run audit:docs -- --check` PASS (4,964 files scanned, 72 READMEs, 0 findings); `npm run verify:readmes` PASS; `npm run verify:wire` PASS (7 author files, 643 entries); `npm run verify:wire-index` PASS.
+- `npm run verify:gates`: PASS — every gate in this half is green (the coverage floor is not run by that command; the Merge Train / `npm run verify` runs it next).
 
 ### Files changed
 
@@ -103,4 +103,5 @@ The domain suite covers the bound edge (19-year-old rabbit passes, 19 years + 1 
 - **Editor:** `const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status)` is computed each render in `AnimalEditorModal.tsx` and rendered only in the footer as `<p role="status" className="mb-3 text-xs font-medium text-[var(--workspace-terracotta)]">`. The old `futureBirthDateMessage` call, birth-field error state/markup and early return were removed from the editor, so Save proceeds for both over-bound and future dates. `futureBirthDateMessage` stays in `animalEditorGuards.ts` for its unit test.
 - **Record:** `AnimalProfileView.tsx` computes `ageWarning` once with `isAnimalArchived(activeAnimal) ? undefined : activeAnimal.status` and renders the same sentence under the birth-date line.
 - **Budget:** the dev-preview precache had 953 B slack and 673 of 674 static edges used on base `47b1bf3a1`; removing the old future-date error state/markup offset most of the size, and not importing `helpers.ts` from `speciesAgeBounds.ts` avoids a second module edge (the barrel export adds one edge, landing on the 674 budget). After merging `origin/main` `7d317bd02` the tree was 128 B over the 4,955 KiB precache ceiling, so the warning copy was kept short (no species name in the sentence; `It is Active.`; compact local-day fallback plus `todayDateIso()` passed from both views). Final measured precache is 5,073,881 B (39 B under the unchanged ceiling); no budget, ceiling or gate file changed.
-- **Red-first evidence:** old `47b1bf3a1` run on the new/edited tests produced the three failing test names above; fixed run 4 files / 87 tests passed.
+- **Red-first evidence:** old `47b1bf3a1` run on the new/edited tests produced the three failing test names above; fixed run on the merged tree 4 files / 87 tests passed and `npx tsc --noEmit` exited 0.
+- **Landing:** through the Merge Train; the merge commit and main tip are reported in the chat reply.
