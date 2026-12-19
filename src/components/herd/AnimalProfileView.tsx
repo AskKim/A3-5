@@ -30,6 +30,7 @@ import type {
 } from '../../domain/models';
 import {
   doesAnimalNeedAttention,
+  formatBreedVariety,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatIsoDateForDisplay,
@@ -592,8 +593,11 @@ export function AnimalProfileView({
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
-          {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
-          {activeAnimal.breed} {activeAnimal.variety} · Birth Date{' '}
+          {formatSexForSpecies(activeAnimal.sex, speciesProfile)}
+          {formatBreedVariety(activeAnimal.breed, activeAnimal.variety)
+            ? ` · ${formatBreedVariety(activeAnimal.breed, activeAnimal.variety)}`
+            : ''}
+          {' · Birth Date '}
           {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">

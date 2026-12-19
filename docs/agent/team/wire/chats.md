@@ -47,6 +47,12 @@ marker, newest first.
 - Ref: docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md; docs/plans/workorder-network-gain-loss-1.yaml row V; docs only; no code, workflow or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network U/V fix round
+### 2026-12-19 01:09 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed BREED-VARIETY-DASH-1, SAMPLE-BREED-VARIETY-1 and BLANK-BREED-SAVE-GUIDE-1 in one pass: shared formatBreedVariety with one em dash and no separator when empty; sample Rabbit/Guinea Pig varieties now real ARBA lists with counts and ids stable; Add/Edit Rabbit blank breed+variety warning in the existing style with Go Back and Save Anyway, imports/Quick Add still save blanks. Red-first 3 files / 8 failed on c1ce79cce; focused tests, tsc, gates, budget, build, verify:chunks and 390 x 844 look recorded.
+- Ref: State page docs/agent/state/breed-variety-dash-blank-guide-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck on phone/Windows portable.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
