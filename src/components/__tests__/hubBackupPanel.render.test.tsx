@@ -7,8 +7,8 @@
  * the timestamped JSON, the records-only JSON, the photos-only ZIP and the raw SQLite dump — plus the
  * optional passphrase and the vault card.
  */
-import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetSandboxModuleOverridesCache, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { button, renderHub } from './support/hubFixture';
 
@@ -80,6 +80,26 @@ describe('HubBackupPanel', () => {
     const { container } = renderHub({ section: 'exporters' });
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
+  });
+
+  it('brings a backup failure alert fully into view when it appears', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof HTMLElement.prototype.scrollIntoView;
+    try {
+      renderHub({ section: 'backup', props: { onExportSqliteBytes: vi.fn(async () => null) } });
+
+      fireEvent.click(button(/Download Raw \.SQLITE DB/));
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toBe(
+        'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
+      );
+      await waitFor(() => expect(scrolled).toContain(alert));
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 
   it('keeps every Memo Pad backup fact in System Backup', () => {
