@@ -125,6 +125,17 @@ afterEach(() => {
   optimizer.optimizeImageFile.mockReset();
 });
 
+/** A blank-breed Add/Edit asks first; Save Anyway then saves the blanks unchanged. */
+async function saveWithBlankBreedWarning(onSave: ReturnType<typeof renderEditor>['onSave']) {
+  fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+  expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Go Back' })).toBeTruthy();
+  expect(onSave).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
+  await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+  expect(onSave.mock.calls[0]?.[0]).toMatchObject({ breed: '', variety: '' });
+}
+
 function photoInput(view: ReturnType<typeof render>): HTMLInputElement {
   const input = view.container.querySelector<HTMLInputElement>('input[type="file"]');
   if (!input) throw new Error('the photo input did not render');
@@ -272,8 +283,7 @@ describe('AnimalEditorModal weight unit', () => {
 
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Doe' } });
     fireEvent.change(input, { target: { value: '10#8' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4763);
   });
 
@@ -284,8 +294,7 @@ describe('AnimalEditorModal weight unit', () => {
     fireEvent.change(screen.getByLabelText('Weight'), {
       target: { value: '10.5' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(4678);
     cleanup();
 
@@ -295,8 +304,7 @@ describe('AnimalEditorModal weight unit', () => {
     expect(hashInput.placeholder).not.toContain('/');
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Hash Dot Doe' } });
     fireEvent.change(hashInput, { target: { value: '10.5' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(second.onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(second.onSave);
     expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
   });
 
@@ -307,8 +315,7 @@ describe('AnimalEditorModal weight unit', () => {
     expect(input.placeholder).toMatch(/450/);
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Gram Doe' } });
     fireEvent.change(input, { target: { value: '450' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(450);
   });
 
@@ -329,8 +336,7 @@ describe('AnimalEditorModal weight unit', () => {
     // The unit is chosen before the number, so the typed 2 is two kilograms, not two pounds.
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
     fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onSave.mock.calls[0][0].weightGrams).toBe(2000);
   });
 
@@ -341,8 +347,7 @@ describe('AnimalEditorModal weight unit', () => {
       target: { value: '2' },
     });
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     // Two pounds is about 907 g, and the field now reads it in kilograms.
     expect(onSave.mock.calls[0][0].weightGrams).toBeGreaterThan(900);
     expect(onSave.mock.calls[0][0].weightGrams).toBeLessThan(915);
@@ -353,8 +358,7 @@ describe('AnimalEditorModal weight unit', () => {
     const { onSave } = renderEditor({ onRememberWeightUnit });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
     fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'kg' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     await waitFor(() => expect(onRememberWeightUnit).toHaveBeenCalledWith('kg'));
   });
 
@@ -362,8 +366,7 @@ describe('AnimalEditorModal weight unit', () => {
     const onRememberWeightUnit = vi.fn();
     const { onSave } = renderEditor({ onRememberWeightUnit });
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onRememberWeightUnit).not.toHaveBeenCalled();
   });
 });
@@ -409,8 +412,7 @@ describe('AnimalEditorModal photos', () => {
     chooseLiveFiles(photoInput(view), [fileOf('sparse-a.jpg', 400_000), fileOf('sparse-b.jpg', 400_000)]);
 
     await screen.findByText(/Staged 2 photos/, {}, { timeout: 5_000 });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    await saveWithBlankBreedWarning(onSave);
     expect(onSave.mock.calls[0][0].species).toBe('Rabbit');
     expect(onSave.mock.calls[0][1] as OptimizedImagePayload[]).toHaveLength(2);
   });
@@ -485,9 +487,8 @@ describe('AnimalEditorModal save failures', () => {
     });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow II' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await saveWithBlankBreedWarning(onSave);
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toBe(
       'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
@@ -527,9 +528,8 @@ describe('AnimalEditorModal save failures', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'Willow III' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await saveWithBlankBreedWarning(onSave);
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could not save record to browser storage');
     expect(onClose).not.toHaveBeenCalled();
