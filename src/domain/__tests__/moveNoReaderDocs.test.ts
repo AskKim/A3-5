@@ -68,7 +68,7 @@ describe('move no-reader docs tool', () => {
         '| Page | Notes |',
         '| --- | --- |',
         '| [`old`](./agent/state/old-2026-12-14.md) | old |',
-        '| [`keep`](./agent/findings/keep-2026-12-14.md) | keep |',
+        '| [`keep`](./agent/findings/keep-2026-12-14.md) | keep; read of `docs/agent/state/old-2026-12-14.md` |',
         '',
       ].join('\n'),
     });
@@ -124,8 +124,10 @@ describe('move no-reader docs tool', () => {
     );
 
     const docsReadme = read(a3, 'docs/README.md');
-    expect(docsReadme).not.toContain('old-2026-12-14.md');
-    expect(docsReadme).toContain('keep-2026-12-14.md');
+    expect(docsReadme).not.toContain('| [`old`](./agent/state/old-2026-12-14.md) |');
+    expect(docsReadme).toContain(
+      '| [`keep`](./agent/findings/keep-2026-12-14.md) | keep; read of `docs/agent/state/old-2026-12-14.md` |'
+    );
     const agentReadme = read(a3, 'docs/agent/README.md');
     expect(agentReadme).not.toContain('old-2026-12-14.md');
     expect(agentReadme).toContain('new-2026-12-15.md');

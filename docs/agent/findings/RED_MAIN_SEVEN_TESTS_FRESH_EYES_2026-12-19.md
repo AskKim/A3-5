@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only fresh-eyes check of
-[`docs/agent/state/red-main-seven-tests.md`](../state/red-main-seven-tests.md)
+[`docs/agent/state/red-main-seven-tests.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-seven-tests.md)
 on fresh `origin/main` `1f146f031a6bac3a36983634e7695b24da2beb94`, fetched on 2026-12-19. All 65
 lines (55 non-blank, 4,084 bytes) were read. The page was added in `d9b3fd983` (2026-12-14
 22:13:46 UTC, parent `ce2468e05`) and last changed in `e82fe258d` (2026-12-17 09:55:11 UTC, which
@@ -21,7 +21,7 @@ are added. The target state page already has rows in `docs/README.md:446` and
 **Result: 4 breaks.**
 
 **Fix status (2026-12-19, fix round on fresh `origin/main` `7410aa499`, commit `93bcf52c9`).** All 4
-breaks are fixed in [`docs/agent/state/red-main-seven-tests.md`](../state/red-main-seven-tests.md)
+breaks are fixed in [`docs/agent/state/red-main-seven-tests.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-seven-tests.md)
 in `93bcf52c9` (break count stays 4): break 1 records the landing merge `10ef1185f` and queue branch
 `queue-1797286728813-8579059`; break 2 changes "four test files" to "three test files"; break 3
 names the two extra test files and adds the state page, its `docs/README.md` row and the generated

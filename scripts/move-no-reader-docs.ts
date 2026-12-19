@@ -252,6 +252,35 @@ function markdownPaths(text: string, relFile: string, candidates: Set<string>): 
   return [...found];
 }
 
+function detectLivePages(
+  a3Root: string,
+  candidatePaths: string[],
+  nowMs: number = Date.now()
+): Map<string, string> {
+  const reasons = new Map<string, string>();
+  const cutoffMs = nowMs - 60 * 60 * 1000;
+  for (const relative of candidatePaths) {
+    let output = '';
+    try {
+      output = execFileSync(
+        'git',
+        ['-C', a3Root, 'log', '--all', '-1', '--format=%ct %h', '--', relative],
+        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+      ).trim();
+    } catch {
+      // A non-git fixture has no live history; keep the static protection checks.
+      continue;
+    }
+    if (output === '') continue;
+    const [seconds, short] = output.split(' ');
+    const commitMs = Number(seconds) * 1000;
+    if (Number.isFinite(commitMs) && commitMs >= cutoffMs) {
+      reasons.set(relative, `changed in the last hour (commit ${short}) — looks live`);
+    }
+  }
+  return reasons;
+}
+
 export function detectProtectedPages(a3Root: string, candidatePaths: string[]): Map<string, string> {
   const candidates = new Set(candidatePaths);
   const reasons = new Map<string, string>();
@@ -562,14 +591,6 @@ function removeIndexRows(
         break;
       }
     }
-    if (!remove) {
-      for (const moved of movedPaths) {
-        if (line.includes(`\`${moved}\``) || line.includes(`(${moved})`)) {
-          remove = true;
-          break;
-        }
-      }
-    }
     if (remove) removed += 1;
     else kept.push(line);
   }
@@ -672,6 +693,7 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
 
   const candidates = listOldestPages(a3Root, source);
   const protectedPages = detectProtectedPages(a3Root, candidates);
+  const livePages = detectLivePages(a3Root, candidates);
   const existingMovedMap = readMovedMap(buffyRoot);
   const lines: string[] = [];
   const selected: SelectedPage[] = [];
@@ -683,6 +705,12 @@ export function runMoveBatch(options: MoveOptions): MoveResult {
     if (protectedReason !== undefined) {
       skipped.push({ path: from, reason: protectedReason, known: true });
       lines.push(`skip ${from}: ${protectedReason}`);
+      continue;
+    }
+    const liveReason = livePages.get(from);
+    if (liveReason !== undefined) {
+      skipped.push({ path: from, reason: liveReason, known: true });
+      lines.push(`skip ${from}: ${liveReason}`);
       continue;
     }
     const to = `${target}/${path.posix.basename(from)}`;

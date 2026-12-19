@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-This is a read-only check of [`docs/agent/state/landing-next-three-2026-12-14.md`](../state/landing-next-three-2026-12-14.md)
+This is a read-only check of [`docs/agent/state/landing-next-three-2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/landing-next-three-2026-12-14.md)
 on fresh `origin/main` `028d87e66` (`028d87e664a5d3c94b23abef8ffc3cdb5ec5f119`). The read started at
 `80e0e4409`; the target page and the four proof files used for the breaks did not change between
 those two tips. All 90 lines (72 non-blank, 5,530 bytes) were read word for word. Each path, file
@@ -119,7 +119,7 @@ only; no code, copy, gate or test changed.
 | --- | --- |
 | `npm run rules:load` | PASS; receipt `/tmp/pf-rules-receipt.4ccd4d6d4a38.json` |
 | `git fetch origin main`; `git rev-parse`; `git diff --name-only 80e0e4409..HEAD -- <target and 4 proof files>` | read start `80e0e4409`, fresh `028d87e66`; no target/proof file changed; target blob `a87fd4ee32bb...` |
-| `wc -l`, `grep -cv '^$'`, `wc -c`; `git log -1 --format=... -- <target>` | 90 lines, 72 non-blank, 5,530 bytes; `2b3f6a04d` 2026-12-14T22:42:53+00:00 |
+| `wc -l`, `grep -cv '^, `wc -c`; `git log -1 --format=... -- <target>` | 90 lines, 72 non-blank, 5,530 bytes; `2b3f6a04d` 2026-12-14T22:42:53+00:00 |`,  CODE2 ;  CODE3  | 90 lines, 72 non-blank, 5,530 bytes;  CODE4  2026-12-14T22:42:53+00:00 |
 | `git show -s`, `git merge-base --is-ancestor` for tips, queue commits, landed commits, merges, `2b3f6a04d`, `e427e6403`, `2b2e87c78`, `29566336e` | all named commits exist; all tested ancestors return 0; merge subjects carry the three queue names |
 | GitHub commit statuses API `commits/<sha>/statuses` for `abe14c0a6`, `575baf6dc`, `332b61779` | `merge-train` success: `Landed on main as aee256f`, `ae455c3`, `ce6dfd4`; `076e52262` is ancestor of `aee256f02` |
 | Worktree audit at `b797a17ca`, `ae455c3b2`, `ce6dfd4fc`: `./node_modules/.bin/tsx scripts/audit-docs.ts --check` | exit 0; `2328 files scanned, 67 README(s), 0 finding(s)`; `2333 files scanned, 67 README(s), 0 finding(s)`; `2334 files scanned, 67 README(s), 0 finding(s)` (breaks 1-3) |
