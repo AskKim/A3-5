@@ -10,7 +10,7 @@ The wire moved. Each person now has their own file under [`wire/`](./wire/), so 
 the same moment never touch the same file and never collide.
 
 - **Your file:** `wire/bea.md` (Buffy A), `wire/bo.md` (Buffy B), `wire/terry.md`, `wire/jamie.md`,
-  `wire/frank.md`, `wire/casey.md` (Buffy C). You write in yours and nobody else's.
+  `wire/frank.md`, `wire/casey.md` (Buffy C), `wire/dana.md` (Buffy D). You write in yours and nobody else's.
 - **The one command:** `npm run wire:append -- --author bea "what I did" "what I claim" "what waits on whom"`.
   It adds your entry and rebuilds the index in one step. Do not edit a file by hand.
 - **The index:** [`wire/INDEX.md`](./wire/INDEX.md) lists every author file, the date of its newest
@@ -26,7 +26,7 @@ The plain-words page is `AskKim/buffy` `agent/team/WIRE_HOWTO.md`.
 two files, newest first, exactly as written.
 
 - **Append with the helper, never by hand:**
-  `npm run wire:append -- --author <bea|bo|terry|jamie|frank|casey> "what I did" "what I claim" "what waits on whom"`.
+  `npm run wire:append -- --author <bea|bo|terry|jamie|frank|casey|dana> "what I did" "what I claim" "what waits on whom"`.
   It stamps the Central time, signs the short name, refuses another author's file and any name off the
   roster, and rebuilds `wire/INDEX.md` in the same command.
 - **Entry shape:** `### YYYY-MM-DD HH:MM CST|CDT — <author>`, then the wire's own three fields —
