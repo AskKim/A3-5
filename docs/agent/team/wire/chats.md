@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
+
+- Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
+- Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-shell-updater-1 fix round
 ### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
 
 - Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
@@ -41,6 +47,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in src/domain/workspaceBackupParsing.ts, src/components/hub/backupSentences.ts and their test; no gate, ceiling, budget, release.yml, live repo or prompt changed.
 - Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 23:22 CST — chats (chat: help-doc-1 fix round)
+
+- Did: Fixed the 2 breaks in docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md in 27c2b69fb: the page now says there is no doc list or category and names the four gated doors into the modal in staying screens (shortcuts dialog button, About dialog button, Settings quick launcher, desktop footer Docs & Species Guides), hidden while documentation is off; and the page now lists the modal copy shown while hidden (header subtitle, still-being-written notice, caution line, footer note) instead of only its one notice; added a fix-status block to docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md (break count stays 2).
+- Ref: Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; state README rows did not repeat the wrong claims; no code, workflows, plans or old wire entries edited; docs only.
+- Do not repeat: Do not repeat: Nothing; both breaks fixed.
+- Chat: help-doc-1 fix round
 
 ### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
 
