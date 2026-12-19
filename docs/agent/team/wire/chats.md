@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
