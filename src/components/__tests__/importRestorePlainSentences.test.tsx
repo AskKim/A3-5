@@ -190,6 +190,20 @@ describe('every refused backup file names its own reason', () => {
     expect(text).not.toContain('Try that file again');
   });
 
+  it('OLD-FILE-8: names a truncated SQLite file whose header still passes as cut short or damaged', () => {
+    const text = describeUnreadableBackup(
+      'cut.sqlite',
+      null,
+      new Error('database disk image is malformed')
+    );
+
+    expect(text).toContain('cut.sqlite');
+    expect(text).toMatch(/cut short or damaged/i);
+    expect(text).toContain('Pick the complete backup file');
+    expect(text).toMatch(/Nothing in your records were changed/);
+    expect(text).not.toContain('Try that file again');
+  });
+
   it('names an archive that could not be opened', () => {
     const cause = caught(() =>
       safeUnzipArchive(new Uint8Array([1, 2, 3, 4, 5]), { archiveName: 'broken.zip' })

@@ -1027,7 +1027,10 @@ export function parseBackupArchiveInput(
   fallbackSettings: WorkspaceSettings
 ): ParsedBackupArchive {
   const lowerName = (fileName || '').toLowerCase();
-  const isZip = isZipMagicBytes(bytes) || lowerName.endsWith('.zip');
+  // Read the contents, not the name: a JSON backup renamed `.zip` stays JSON, and a ZIP renamed
+  // `.json` stays a ZIP. The extension only breaks the tie when the bytes match neither shape.
+  const head = strFromU8(bytes.subarray(0, 64)).replace(/^\uFEFF/, '').trimStart();
+  const isZip = isZipMagicBytes(bytes) || (!head.startsWith('{') && lowerName.endsWith('.zip'));
 
   const sizeCheck = validateUploadFileSize(
     fileName || 'backup',

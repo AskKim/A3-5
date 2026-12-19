@@ -109,6 +109,25 @@ function skippedPhotoNote(count: number | undefined): string {
   return ` · ${skipped} photo${skipped === 1 ? '' : 's'} skipped (image data unreadable)`;
 }
 
+/** Contents decide the backup kind: SQLite magic, ZIP magic, or a JSON object start. */
+function sniffBackupBytes(bytes: Uint8Array): 'sqlite' | 'zip' | 'json' | '' {
+  const decoder = new TextDecoder('utf-8');
+  if (bytes.length >= 16 && decoder.decode(bytes.subarray(0, 16)) === 'SQLite format 3\0') {
+    return 'sqlite';
+  }
+  if (bytes[0] === 0x50 && bytes[1] === 0x4b && (bytes[2] === 3 || bytes[2] === 5 || bytes[2] === 7) && (bytes[3] === 4 || bytes[3] === 6 || bytes[3] === 8)) {
+    return 'zip';
+  }
+  try {
+    return decoder.decode(bytes.subarray(0, 64)).replace(/^\uFEFF/, '').trimStart().startsWith('{')
+      ? 'json'
+      : '';
+  } catch {
+    // Absence is the answer: bytes that do not decode as UTF-8 are not a JSON backup.
+    return '';
+  }
+}
+
 /**
  * Names a cold-store bundle that could not be read during an export, so a file never silently
  * misses an offloaded animal while its sentence still reads complete.
@@ -492,7 +511,18 @@ export function useHubBackupActions({
     let jsonText: string | null = null;
     try {
       const lower = file.name.toLowerCase();
-      const isJson = lower.endsWith('.json') && !lower.endsWith('.zip');
+      let kind = '';
+      try {
+        kind = sniffBackupBytes(new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64))));
+      } catch {
+        // Fall back to the extension when the browser cannot peek the first bytes.
+      }
+      if (kind === 'sqlite') {
+        await handleSqliteUpload(file, skipTierCheck);
+        return;
+      }
+      const isJson =
+        kind === 'zip' ? false : kind === 'json' ? true : lower.endsWith('.json') && !lower.endsWith('.zip');
       const sizeCheck = validateUploadFileSize(
         file.name,
         file.size,
@@ -709,6 +739,16 @@ export function useHubBackupActions({
       setPendingLargeRestore(null);
       const buf = await readBlobAsArrayBuffer(file);
       const sqliteBytes = new Uint8Array(buf);
+      const kind = sniffBackupBytes(sqliteBytes);
+      if (kind === 'zip' || kind === 'json') {
+        // A JSON or ZIP backup renamed to `.sqlite` is still a JSON or ZIP backup.
+        await handleBackupArchiveUpload(
+          new File([sqliteBytes], file.name, { type: file.type || 'application/octet-stream' }),
+          'replace',
+          skipTierCheck
+        );
+        return;
+      }
       if (onInspectSqliteRestoreBytes) {
         setRestoreInspectBusy(true);
         const inspection = await onInspectSqliteRestoreBytes(sqliteBytes, file.name);
