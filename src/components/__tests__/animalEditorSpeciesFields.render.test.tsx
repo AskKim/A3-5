@@ -99,6 +99,20 @@ describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
     expect(values).toContain('Mutt - Wool Type');
   });
 
+  it('MUTT-BREEDS-TOP-1 pins the four Mutt breeds above the named breeds in Add/Edit Rabbit', () => {
+    renderFields({ breed: '' });
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    const values = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+
+    expect(values.slice(0, 4)).toEqual([
+      'Mutt - Meat Type',
+      'Mutt - Pet Type',
+      'Mutt - Giant Type',
+      'Mutt - Wool Type',
+    ]);
+    expect(values[4]).toBe('American');
+  });
+
   it('offers the chosen breed varieties and Broken bases in the variety picker', () => {
     renderFields({ variety: '' });
     fireEvent.focus(screen.getByLabelText('Variety / Color'));

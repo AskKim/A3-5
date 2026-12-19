@@ -46,6 +46,12 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; no code, workflow or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: stress marked-count fresh-eyes
+### 2026-12-19 01:42 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed MUTT-BREEDS-TOP-1: the four Mutt breed suggestions now come first in breedSuggestionsForSpecies for every shared breed picker (Add/Edit Rabbit and Bench Quick Add); red-first 3 tests failed on 47b1bf3a1 with American before Mutt, then focused 6 files / 57 tests, tsc, gates, budget, build, verify:chunks, docs audits and 390 x 844 / 1280 x 900 looks passed; counts, ids and breed data unchanged.
+- Ref: State page docs/agent/state/mutt-breeds-top-1-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck the breed picker order.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 

@@ -20,7 +20,7 @@
 /** "Broken" is a prefix, never a fixed combination. */
 export const ARBA_BROKEN_PREFIX = 'Broken';
 
-/** Breed suggestions offered for every species, beside the ARBA lists. */
+/** Breed suggestions offered first for every species, above the species list. */
 export const MUTT_BREED_SUGGESTIONS = [
   'Mutt - Meat Type',
   'Mutt - Pet Type',
@@ -821,7 +821,7 @@ export function arbaBreedsForSpecies(speciesName: string): Readonly<Record<strin
   return {};
 }
 
-/** Breed-list keys for a species, with the mutt types appended and no duplicates. */
+/** Breed-list keys for a species, with the mutt types first and no duplicates. */
 export function breedSuggestionsForSpecies(
   speciesName: string,
   fallbackBreeds: readonly string[] = []
@@ -831,7 +831,7 @@ export function breedSuggestionsForSpecies(
   const base = named.length > 0 ? named : fallbackBreeds;
   const out: string[] = [];
   const seen = new Set<string>();
-  for (const breed of [...base, ...MUTT_BREED_SUGGESTIONS]) {
+  for (const breed of [...MUTT_BREED_SUGGESTIONS, ...base]) {
     const key = breed.trim().toLowerCase();
     if (!key || seen.has(key)) continue;
     seen.add(key);
