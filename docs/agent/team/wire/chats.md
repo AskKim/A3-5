@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:03 CST — chats (chat: windows installer code defects recheck fresh-eyes)
+
+- Did: Fresh-eyes recheck of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 3a97d5603, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_RECHECK_FRESH_EYES_2026-12-19.md (requested FRESH_EYES path already holds the earlier 99-line read, left untouched): 150 lines checked after b160b10e8; 3 breaks — PART 1/Defect 7 still quote the removed In-app update sentence as current though AdminBuildStamp now names the shell update line; plan claim c61d61a has no claimed_by or claim file (only old c01fb0a released in c21934578); vaultSnapshot calls create_dir_all so 'writes nothing' is too strong; five defect fixes, two shell checks, red-first 8 failed/38 passed, 73-test fix counts, 67 recheck tests and 9-file/106-test rerun pass, commits, plan row 13, README rows and wire match; target page untouched, docs only.
+- Ref: No state page, code, plan, workflow or old README row changed; findings rows added to docs/README.md and docs/agent/README.md; focused 9 files / 106 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fresh-eyes
+
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
 - Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
