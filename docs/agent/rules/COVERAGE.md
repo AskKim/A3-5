@@ -1211,7 +1211,7 @@ of statement headroom, so no ratchet was part of this child.
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list
 moved. The eight new suites ran 139 tests in total. Dark arms that stay are recorded in
-`docs/agent/COVERAGE_DARK_LINES.md` under the second store-hooks child. The rest of `src/hooks` was
+`docs/agent/rules/COVERAGE.md` under the second store-hooks child. The rest of `src/hooks` was
 framed as the successor `workorder-coverage-store-hooks-3`, not scope here. Re-measured on
 2026-12-11 at `3fb45bc9` before that child was written: 51 files still hold a dark statement, 308
 dark in total (not the eleven files guessed here), so the child groups them into eight rows.
@@ -1294,7 +1294,7 @@ headroom, so no ratchet was part of this child.
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 82 statements still dark are ordinary backlog, concentrated in the row S8 files (startup hydration,
 idle maintenance, task/calendar and shell effects), whose suite took the cheap and honest arms first;
-the arms that no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
+the arms that no honest caller can take are recorded in `docs/agent/rules/COVERAGE.md` under the
 third store-hooks child.
 
 #### The second repo-wide sweep child, closed 2026-12-11
@@ -1447,7 +1447,7 @@ tests). Across the child and the five extensions the repo went from 3,720 dark s
 | `components/settings-sync/CalendarSection.tsx` | 76.19 / 55.56 / 74.19 | 76.19 / 55.56 / 74.19 | 10 -> 10 |
 | `components/settings-sync/useSettingsSyncBindings.tsx` | 98.28 / 85.33 / 95.35 | 98.28 / 85.33 / 95.35 | 4 -> 4 |
 
-The arms still dark in these two rows are all recorded in `docs/agent/COVERAGE_DARK_LINES.md`: the jsdom
+The arms still dark in these two rows are all recorded in `docs/agent/rules/COVERAGE.md`: the jsdom
 `TouchList` handlers, the unreferenced lazy founder-panel thunk, the centered-zoom branch whose callers
 all need a live viewport, the pinch-frame cancel that needs a touch event, the unreachable photo-slot
 lookup, and the UI-disabled guards in the development and species screens. The importer parse effect that
@@ -1615,7 +1615,7 @@ statements fell from 4,574 to 3,720. Every area floor still holds with more head
 
 No existing assertion was weakened, skipped or deleted, and no threshold, exclude or include list moved.
 The 3,521 dark statements still left outside the boot-locked `src/App.tsx`, `src/main.tsx` and
-`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/COVERAGE_DARK_LINES.md` under the
+`src/sw.ts` are ordinary backlog; the arms no honest caller can take are recorded in `docs/agent/rules/COVERAGE.md` under the
 repo-wide sweep child.
 
 #### The storage child, closed 2026-12-10
@@ -1714,7 +1714,7 @@ constructed; the chunk reload's `beforeunload` arms in `lazyRoute.tsx` need a pa
 rest of `src/app`, `src/native` and `src/utils` (moduleHiderIds, moduleSharedCode, the reminders port,
 webPdfActions, useLastRouteMemory and useRouteChrome) is the backlog of the successor child
 `handoff-coverage-app-shell-2`. `src/App.tsx` and `src/main.tsx` are boot-locked and recorded in
-`docs/agent/COVERAGE_DARK_LINES.md` as unreachable by design.
+`docs/agent/rules/COVERAGE.md` as unreachable by design.
 
 #### The scripts child, closed 2026-12-10
 
@@ -1739,7 +1739,7 @@ remaining dark lines in `module-cycles.ts` are the Windows path-separator replac
 runner cannot take. The CLI entry points under `scripts/*.ts` are not measured on purpose: each is a
 gate runner, a verifier or a generator that writes a tracked file, so importing one from a suite
 would run its side effects during the test. Each one is written down in
-`docs/agent/COVERAGE_DARK_LINES.md`.
+`docs/agent/rules/COVERAGE.md`.
 
 #### The third components child, closed 2026-12-10
 
@@ -1770,7 +1770,7 @@ Eight new suites ran 106 tests, all green: `herdOverlays`, `animalProfileView`, 
 assertion was weakened or deleted, and no threshold, exclude or include list moved. The components
 floors (84/75/77/84) already hold the gain, so no ratchet is part of this child.
 
-Dark paths that stay, with their reasons in `docs/agent/COVERAGE_DARK_LINES.md`, are the arms no
+Dark paths that stay, with their reasons in `docs/agent/rules/COVERAGE.md`, are the arms no
 honest caller can take. The remaining dark arms in these eight files are ordinary backlog for the
 next components child, not recorded as unreachable.
 
@@ -1913,7 +1913,7 @@ Nine suites ran 106 tests, all green: the new `routeTable`, `animalEditorGenetic
 threshold, exclude or include list moved. The components floor (84/75/77/84) already holds the gain,
 so no ratchet was part of this child.
 
-Dark paths that stay, each with its reason in `docs/agent/COVERAGE_DARK_LINES.md`: the 22 route
+Dark paths that stay, each with its reason in `docs/agent/rules/COVERAGE.md`: the 22 route
 descriptors the table suite does not mount, because mounting one loads its screen chunk, and every
 loader whose body is only `import()`; the four `Suspense` fallbacks in `ShellModals`, because a
 stubbed import resolves before the fallback paints; and the negative-weight arm in

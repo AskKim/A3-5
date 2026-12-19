@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: 34 entries checked: 29 closed FRIEND_READY_FLOOR rows plus 5 linked-page fixes; M5 is the only entry with no check for its fixed symptom (404 viewport meta; base links checked by verify:site-identity); no swept defect can be hit by a keeper today; 32 test files / 650 tests, verify:hidden-omission and verify:site-identity pass.
 - Do not repeat: Nothing for Kim; M5's viewport meta has no test or gate and waits for a later fix or gate if wanted.
 - Chat: shape 19 fresh-eyes sweep
+### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
+- Ref: src/components/hub/backupSentences.ts; src/components/__tests__/importRestorePlainSentences.test.tsx; docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/agent/rules/COVERAGE.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 left open for another chat
+- Do not repeat: OLD-FILE-5 fix in the other chat; 4 unrelated missing state-page README rows remain in check:doc-index for a later docs pass
+- Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 05:27 CST — chats (chat: red-main-wire-proof fix round)
+
+- Did: Fix round for docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 6e4df3797, commit 7eeb65ddf: all 5 breaks fixed — named both tests updated by 2afa92ca0 (storageStressPage.edge.test.tsx:147 and storageStressPage.finish.test.tsx:86); credited ed8b77495 with adding one 21:48 bo entry with heading bo (chat: c8c703f), which reached main in merge cc52f53d7; recorded the rule at cc52f53d7, marked 851061591 as superseding it (a person's entry carries no chat label; bo re-signed in 502b8211c) and pointed WIRE_HOWTO at AskKim/buffy agent/team/WIRE_HOWTO.md after a1dc8c987; said full-suite totals were not recorded for that run (the wire entry records only targeted test 3 passed, verify:wire and verify:wire-index PASS); fixed docs/agent/README.md:413 to src/components/__tests__/storageStressPage.edge.test.tsx:196 and one full stop. Updated both state README rows and added the findings fix-status block with hash 7eeb65ddf. Correction to the 2026-12-14 22:09 CST bo wire entry: its allowed bo (chat: c8c703f) heading and a person's heading may carry (chat: label) statements were superseded by 851061591; the old bo entry is left as written history.
+- Ref: Findings page fix status records commit 7eeb65ddf and all 5 breaks fixed; break count stays 5; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; docs/README.md; docs/agent/README.md; old wire entries left as history; docs only.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fix round
 
 ### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
 
