@@ -646,9 +646,18 @@ function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
   }
 }
 
+/** Vite's deployment base with one leading and trailing slash: `/`, `/Pedigree/` or `/A3-5/`. */
+function webOAuthRedirectPath(): string {
+  const raw = import.meta.env?.BASE_URL;
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
+  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
+  return stripped ? `/${stripped}/` : '/';
+}
+
 /**
  * Resolves the cloud OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
- * injects one, otherwise this page's own origin and path. A browser build is unchanged.
+ * injects one, otherwise this build's origin and deployment base. A browser build is unchanged.
  *
  * The host probe below matches detectDesktopShellType in @engine/bridge/desktopBridgeAdapter; it is
  * written inline here so storage-sync does not gain a static edge into the entry chunk.
@@ -668,7 +677,9 @@ export function resolveCloudOAuthRedirectUri(): string {
         : '';
     if (configured && isLoopbackCloudOAuthRedirectUri(configured)) return configured;
   }
-  return `${window.location.origin}${window.location.pathname}`;
+  // Sign-in can start from `/Pedigree/settings/` or `/Pedigree/import-export/`; every browser
+  // route returns to the registered deployment URL for this build.
+  return `${window.location.origin}${webOAuthRedirectPath()}`;
 }
 
 /**

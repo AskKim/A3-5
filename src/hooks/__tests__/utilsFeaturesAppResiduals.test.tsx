@@ -604,6 +604,7 @@ describe('googleCalendarClient', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
     resetGoogleCalendarClientConfiguration();
     Object.defineProperty(window, 'location', {
       value: realLocation,
@@ -914,6 +915,7 @@ describe('googleCalendarClient', () => {
     expect(hasShippedGoogleCalendarClientId()).toBe(false);
     expect(resolveGoogleCalendarClientId(' typed ')).toBe('typed');
     expect(resolveGoogleCalendarClientId(null)).toBe('');
+    vi.stubEnv('BASE_URL', '/Pedigree/');
     stubLocation('https://app.test/Pedigree/');
     expect(getGoogleCalendarRedirectUri()).toBe('https://app.test/Pedigree/');
   });

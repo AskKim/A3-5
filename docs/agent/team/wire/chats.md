@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:20 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Google OAuth redirect look/fix job on fresh main f8ad84cae: proved every redirect builder (Calendar/Tasks and cloud app-folder browser paths, desktop loopback, Android custom scheme), VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID read and workflow passthrough, and no hardcoded production origin or client ID; opened OAUTH-REDIRECT-BASE-1 after 3 red tests and fixed both browser builders to use import.meta.env.BASE_URL; wrote docs/agent/state/google-oauth-redirect-setup-2026-12-19.md with copy-ready Google console values and proof.
+- Ref: Six focused files / 227 tests and npx tsc --noEmit pass; /Pedigree/ build with a test client ID exits 0 and inlines it; npm run verify:gates timed out locally at 295 s (exit 124), so Merge Train runs gates for the code change.
+- Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live so old nested-path redirects are replaced. Merge Train must land the code change.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
 
 - Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
