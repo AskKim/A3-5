@@ -196,17 +196,17 @@ export class CrashErrorBoundary extends React.Component<
       ]);
       this.buildMailtoHrefFn = supportMod.buildSupportMailtoHref;
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const supportSnapshot = await loadBestAvailableSnapshotForSupport(
-        this.state.includeData && this.state.includePhotos
-      );
+      const includeData = this.state.includeData;
+      const includePhotos = includeData && this.state.includePhotos;
+      const supportSnapshot = await loadBestAvailableSnapshotForSupport(includePhotos);
 
       const built = await getDiagnosticsPort().buildSupportBundleZipOffThread({
         entries,
         summary,
         snapshot: supportSnapshot.snapshot,
-        snapshotOmissionReason: this.state.includeData ? supportSnapshot.omissionReason : null,
-        includeData: this.state.includeData,
-        includePhotos: this.state.includeData && this.state.includePhotos,
+        snapshotOmissionReason: includeData ? supportSnapshot.omissionReason : null,
+        includeData,
+        includePhotos,
       });
 
       const recipient = this.state.recipientEmail.trim();
@@ -219,7 +219,7 @@ export class CrashErrorBoundary extends React.Component<
       };
 
       if (sendViaShare) {
-        const payloadLabel = built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs bundle';
+        const payloadLabel = built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs';
         const mode = await shareBinaryFileOrDownload({
           filename: built.filename,
           bytes: built.bytes,
@@ -309,8 +309,7 @@ export class CrashErrorBoundary extends React.Component<
             </div>
             {memoryFault && (
               <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
-                Memory pressure detected — photos stay off by default so the diagnostic export
-                stays lightweight.
+                Memory pressure detected — photos stay off by default.
               </p>
             )}
             <button
@@ -385,8 +384,7 @@ export class CrashErrorBoundary extends React.Component<
               Export Crash Logs &amp; Send Bug Report
             </div>
             <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
-              Bug reports contain redacted logs and app settings only by default. Workspace data
-              and photos are attached only if you tick the boxes below.
+              Workspace data and photos are attached only if you tick the boxes below.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
@@ -418,13 +416,12 @@ export class CrashErrorBoundary extends React.Component<
                     const checked = e.target.checked;
                     this.setState((prev) => ({
                       includeData: checked,
-                      includePhotos: checked ? prev.includePhotos : false,
+                      includePhotos: checked && prev.includePhotos,
                     }));
                   }}
                 />
                 <span>
-                  Include a copy of my offline herd &amp; breeding data — optional, off by default;
-                  attached only if you tick this box
+                  Include a copy of my offline herd &amp; breeding data — optional, off by default
                 </span>
               </label>
               {includeData && (
@@ -434,10 +431,7 @@ export class CrashErrorBoundary extends React.Component<
                     checked={includePhotos}
                     onChange={(e) => this.setState({ includePhotos: e.target.checked })}
                   />
-                  <span>
-                    Include animal photos — optional, off by default; attached only if you tick this
-                    box
-                  </span>
+                  <span>Include animal photos — optional, off by default</span>
                 </label>
               )}
             </div>
