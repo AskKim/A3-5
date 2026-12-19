@@ -29,6 +29,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Closed the plans move: plans now live and are checked in AskKim/staging, and A3-5 keeps only the pointer page docs/plans/README.md, docs/plans/claims/ and docs/plans/suggestions-backlog.md. Added one sentence to docs/plans/README.md and docs/agent/rules/WORK_ORDER_PROTOCOL.md: the Plans Check first run found four stale rows in the staging plan copies, they are being cleared in staging, and a red Plans Check means the staging plans drifted, never that A3-5 broke.
 - Ref: Fresh origin/main b9a929fd6; docs only. No workflow, gate list, script, staging repo, master prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or release branch changed.
 - Do not repeat: The four stale rows are being cleared in AskKim/staging; no staging plan was edited from A3-5. Nothing waits on the owner.
+### 2026-12-19 14:47 CST — bo
+
+- Did: Fixed the two plan checks for plans that live in AskKim/staging: emptied scripts/legacy-plan-files.json and set LEGACY_PLAN_FILE_LIMIT to 0 while keeping the shrink-only rule; limited the retired handoff-/plan- prefix rule and legacy-list existence check to A3-5 docs/plans; made a claimed_by: marker in a staging plan report once as one STAGING-MARKER line with the exact sed removal command instead of failing the daily job, while A3-5 docs/plans still fails a marker with no claim file; named the plans folder in the missing-directory and claim-file messages; made verify:plan-freshness read DONE-row history from A3-5 docs/plans instead of the staging repo tree and skip a staging-only plan with advice; added staging tests
+- Ref: Branch freebuff/a09a638b4f9b57e267c5df57; tests for the touched scripts 22 passed, tsc exit 0, verify:gates PASS, preflight:lint PASS, npm run build PASS; staging verify:plans PASS, staging verify:plan-freshness still names 1 pre-existing DONE row (handoff-v4-engine-extraction.yaml:22 docs/PRODUCT_CHARTER.md) that also failed on A3-5 before the move, docs/plans both PASS
+- Do not repeat: Do not weaken the marker rule or the DONE-row check; the one remaining freshness finding is in read-only staging and needs the owner or plan holder to fix it; no workflow, prompt, scorecard, deploy file, budget, keep-off list, AskKim/staging or AskKim/Pedigree file changed
 
 ### 2026-12-19 13:47 CST — bo
 
