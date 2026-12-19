@@ -1,0 +1,132 @@
+# A3-5 docs pages that must stay
+# One line each: docs/<path>.md — <why it stays>.
+# Keep this list short. A page with no reader and no line here fails verify:live-docs.
+# Reasons: rule (a rule page tells an assistant to read it), check (a script/gate/workflow reads it),
+# test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
+# another platform AI or a live reader uses it).
+
+docs/AGENT_RULES_GENERATED_FILES.md — rule: AGENTS.md §6 names it
+docs/DEPLOY_WHAT_PUBLISHES_WHAT.md — rule: AGENTS.md §8 names it
+docs/FULL_SWEEP_SKILL.md — rule: AGENTS.md Full sweep names it
+docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md — live reader: src/domain/humanAttentionRegister.ts reads it
+docs/MISSION_GOALS.md — rule: prompts/master_system_prompt.md §1 names it
+docs/README.md — check: audit:docs reads it as the docs index
+docs/RECEIPTS_SKILL.md — rule: AGENTS.md Receipts names it
+docs/THREAT_MODEL.md — live reader: src/domain/humanAttentionRegister.ts reads it
+docs/WIRING_GUIDE.md — check: audit:docs reads its section headings
+docs/agent/MEMORY_JOGGER.md — poll: every poll reads it first; verify:poll-list checks it
+docs/agent/README.md — check: audit:docs reads it as the agent docs index
+docs/agent/V3_TAG.md — rule: docs/agent/rules/ALPHA_3_RELEASE_READINESS.md points to it
+docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/findings/QR_HANDOFF_2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/platforms/claude.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/cline.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/copilot.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/cursor.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/freebuff.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/gemini.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/roo.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/platforms/windsurf.md — check: verify:agent-config reads it as a platform delta through scripts/regen-agent-config.ts
+docs/agent/reports/FRONT_END_CRAWL.md — live reader: src/domain/humanAttentionRegister.ts reads it
+docs/agent/reports/WALK_FINDINGS.md — live reader: src/domain/humanAttentionRegister.ts reads it
+docs/agent/rules/AGENT_READING_MAP.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
+docs/agent/rules/AI_STUDIO_FAST_BOOT.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ALPHA_3_RELEASE_READINESS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ARCHITECTURE_PASS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ASSISTANT_ROUND.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/BROWSER_EVIDENCE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/COVERAGE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/DOC_CLAIMS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ENGINE_DIGEST.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
+docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/LANDING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/MEASURING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/MODULES_AND_OVERLAPS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/MODULE_FIELD_HOMES.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/NIGHTLY_UPKEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/OFFLINE_DEEP_LINKS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/OWNER_REGISTER_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md and verify:reading-cycle read it
+docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/WEEKLY_DOC_SWEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/WORKER_UPDATE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/state/ARCHIVE.md — live reader: archive signpost named by the no-reader-docs plan Tier 2; tells readers where moved pages went
+docs/agent/state/FRIEND_READY_FLOOR.md — poll: docs/agent/MEMORY_JOGGER.md and docs/agent/rules/READING_CYCLE.md name it
+docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/app/moduleHiderIds.ts read it
+docs/agent/state/REMAINING_WORK.md — check: verify:remaining-work and scripts/remaining-work.ts read it
+docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
+docs/agent/state/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
+docs/agent/state/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
+docs/agent/state/windows-shell-updater-1-2026-12-18.md — test: src/domain/__tests__/windowsShellUpdater.test.ts reads it
+docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/team/DECISIONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/team/HANDS_OFF.md — check: verify:hands-off reads it; docs/agent/rules/READING_CYCLE.md names it
+docs/agent/team/README.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/team/ask/INDEX.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bea.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/bo.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/casey.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/dana.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/frank.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/jamie.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
+docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
+docs/agent/team/wake/c4912ab.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
+docs/agent/team/wire/INDEX.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/bea.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/bo.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/casey.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/chats.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/dana.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/frank.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/jamie.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/terry.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md — poll: docs/agent/MEMORY_JOGGER.md, docs/agent/rules/READING_CYCLE.md and verify:poll-list read it
+docs/archive/agent/PR_REVIEW_27_AND_31.md — live reader: src/domain/humanAttentionRegister.ts reads it
+docs/archive/ai-studio-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
+docs/archive/antigravity-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
+docs/contracts/store-contract.md — check: verify:contract-changelog reads it
+docs/decisions/0001-destructive-restore.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2
+docs/decisions/0002-platform-depth-gates.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2
+docs/decisions/0003-retire-pre-rename-storage-names.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2
+docs/decisions/0004-defer-history-rewrite.md — live reader: decision record kept in A3-5 by the no-reader-docs plan Tier 2
+docs/fixtures/import-samples/README.md — check: verify:fixtures reads its origin sentence and table rows
+docs/knowledge/01-system-overview.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/02-frontend.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/03-data-and-storage.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/04-domain-engines.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/05-engine-features-app.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/06-platform-build-release.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/07-engineering-system.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/08-history-and-hard-lessons.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/09-evaluation-and-review.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/knowledge/10-live-and-dev-repositories.md — check: verify:knowledge-base reads it through scripts/knowledge-base.ts CHAPTERS
+docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it

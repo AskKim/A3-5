@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy main holds the 50 pages and their Batch 9 rows in agent/MOVED_FROM_A3_5.md.
 - Do not repeat: No published state-page guard list was on main at run or land time; if one lands naming a moved page, restore that page and drop its buffy row.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 13:05 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the verify:live-docs guard: docs/agent/LIVE_DOCS.txt lists the 125 A3-5 docs pages that must stay with reasons, scripts/verify-live-docs.ts fails an unlisted page with no reader, red-first tests cover fail/list/delete, and the gate is wired into gates.json, scripts/README.md, CI and package.json; the 485 pages still waiting on the running Tier 2 move are tolerated only while the 2026-12-19 audit page remains.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check are green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-19 12:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
