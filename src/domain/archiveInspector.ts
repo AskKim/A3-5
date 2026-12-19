@@ -65,6 +65,7 @@ export interface PreRestoreArchiveInspection {
   duplicateTattooCount: number;
   parentSexMismatchCount: number;
   healthIssueCount: number;
+  /** Dates saved before the animal or parent birth date, named for the keeper; the data stays. */
   preBirthDateWarnings: string[];
   replaceImpact: {
     currentAnimalCount: number;

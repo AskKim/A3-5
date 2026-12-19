@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing blocks; no gate, ceiling, bundle budget, release.yml, deploy file or prompt touched; hidden screens walked with audit build and browser-local module overrides only, not the keeper release build.
 - Chat: freebuff/4bad12444441a81329a86e9e
 
+### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
+
+- Did: Finished PRE-BIRTH-DATE-KINDLING-1 and PRE-BIRTH-DATE-RESTORE-1 readWarnings on fresh origin/main b7c60bc86 in commits 5395bfa45, f63707760 and bda1e8c68 (merged as f1a219cc1): shared kindlingBeforeParentBirthMessage in helpers.ts refuses a kindling before the dam's or sire's birth in updateBreedingOutcomeAction, completeBreedingTaskWithOutcomeAction and planKindlingImport while keeping the existing blank, before-bred, future, due and weaning refusals; collectPreBirthDateWarnings in helpers.ts names care-log, kindling and child birth dates before a birth in readWarnings while keeping every restored row and the 08:55 Inspector list; both plan rows DONE and the finished plan removed. Red-first 8 checks failed on b7c60bc86; after the fix focused 13 files / 292 tests PASS, npx tsc --noEmit PASS, npm run lint PASS, lint:code 0 errors, docs checks PASS, bundle budget PASS both directions with no ceiling raised (shared helpers, AnimalEditorSections repeated class strings and PALPATION_RECORDED folded with no behavior change), knowledge base regenerated; verify:gates rerun after the knowledge write before landing.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the Merge Train; PRE-BIRTH-DATE-RESTORE-1 keeps the 08:55 main fix and adds readWarnings naming; no ceiling raised.
+- Do not repeat: No owner input needed; no gate, ceiling, bundle budget, release.yml or live deploy changed; the finished plan and claim are removed; the look job's June 5 date typo is noted in the state page and red-first tests use May 5 and June 1 before June 2.
+- Chat: pre-birth-date-guards-final
 ### 2026-12-19 10:17 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Extended the shared WeightField to litter milestone weights, growth goal-curve weights, wool harvest prime/grade weights and processing log live/dressed weights; added unit state per row/modal, kept stored grams and existing validation, added a red-first wool unit conversion test and a source guard in weightUnitSingleSource.test.ts for raw weight boxes; README updated.

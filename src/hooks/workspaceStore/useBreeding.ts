@@ -41,6 +41,7 @@ import {
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
 } from '../../domain/models';
+import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -53,6 +54,8 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { runMutation } from './slicePorts';
+
+const PALPATION_RECORDED = 'palpation_recorded';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -179,6 +182,15 @@ export async function updateBreedingOutcomeAction(
     const sire = currentSnapshot.animals.find((a) => a.id === existing.sireId);
     const dam = currentSnapshot.animals.find((a) => a.id === existing.damId);
     const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+      patch.actualBirthDateIso,
+      currentSnapshot.animals,
+      existing
+    );
+    if (parentBirthRefusal) {
+      deps.notify(parentBirthRefusal);
+      return false;
+    }
     const ops: SyncOperation[] = [];
 
     try {
@@ -503,7 +515,7 @@ export async function completeBreedingTaskWithOutcomeAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
-    if (outcome.kind === 'palpation_recorded' && !normalizePalpationResult(outcome.result)) {
+    if (outcome.kind === PALPATION_RECORDED && !normalizePalpationResult(outcome.result)) {
       return false;
     }
     const ts = deps.nowIsoUtc();
@@ -513,6 +525,26 @@ export async function completeBreedingTaskWithOutcomeAction(
     };
 
     try {
+      const breeding = task.linkedBreedingId
+        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
+        : undefined;
+
+      if (outcome.kind === 'birth_recorded' && breeding) {
+        const birthDateIso =
+          outcome.actualBirthDateIso ||
+          breeding.actualBirthDateIso ||
+          breeding.expectedDueDateIso;
+        const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+          birthDateIso,
+          currentSnapshot.animals,
+          breeding
+        );
+        if (parentBirthRefusal) {
+          notify(parentBirthRefusal);
+          return false;
+        }
+      }
+
       const taskRev = deps.nextEntityRev(task.id, task._rev);
       const completedTask: WorkspaceTask = {
         ...task,
@@ -533,10 +565,6 @@ export async function completeBreedingTaskWithOutcomeAction(
         })
       );
 
-      const breeding = task.linkedBreedingId
-        ? currentSnapshot.breedings.find((b) => b.id === task.linkedBreedingId)
-        : undefined;
-
       if (!breeding) {
         await deps.recordOutboxOps(ops);
         await deps.reloadFromAdapter();
@@ -549,13 +577,13 @@ export async function completeBreedingTaskWithOutcomeAction(
       const dam = currentSnapshot.animals.find((a) => a.id === breeding.damId);
       const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
 
-      if (outcome.kind === 'palpated_positive' || outcome.kind === 'palpation_recorded') {
+      if (outcome.kind === 'palpated_positive' || outcome.kind === PALPATION_RECORDED) {
         const palpationResult: PalpationResult =
-          outcome.kind === 'palpation_recorded'
+          outcome.kind === PALPATION_RECORDED
             ? normalizePalpationResult(outcome.result)
             : 'Probably pregnant';
         const palpationDateIso =
-          (outcome.kind === 'palpation_recorded' ? outcome.dateIso : undefined) ||
+          (outcome.kind === PALPATION_RECORDED ? outcome.dateIso : undefined) ||
           ts.slice(0, 10);
         const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =
