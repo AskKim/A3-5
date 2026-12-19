@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 15:20 CST — bo
+
+- Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 1: added --gate to scripts/workflow-catalog.ts and npm script verify:workflows-catalog (tsx scripts/workflow-catalog.ts --gate) in scripts/gates.json beside the other index checks. It compares the committed Admin Workflows page src/app/adminWorkflows.ts against what the generator would write from .github/workflows/*.yml using the shared compareWorkflowCatalog moved to scripts/lib/workflowCatalog.ts, which the drift test adminWorkflowsCatalog.test.ts now also uses, so there is one definition of fresh. No vitest, no build; measured 0.26s on a clean tree. Exits 1 naming npm run workflows:write on stale rows or text drift; proved green on clean tree and red on a scratch edit, then restored. Added MERGE_TRAIN_ONLY exemption for verify:workflows-catalog in scripts/verify-sweep-parity.ts because ci.yml runs the drift test in verify:coverage only on non-docs diffs; no workflow file, merge-train, post-merge or generator output changed. The page is checked on every landing, not rebuilt; scripts/post-git-merge.sh stays untouched.
+- Ref: The Admin Workflows page is now checked on every landing by verify:gates without vitest.
+- Do not repeat: none
+
 ### 2026-12-19 14:53 CST — bo
 
 - Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 2: added --gate to scripts/check-doc-index.ts and npm script verify:agent-index (tsx scripts/check-doc-index.ts --gate) in scripts/gates.json beside verify:wire-index and verify:ask-index, so any missing state/findings row, stale row or missing rule-named page fails a landing. Plain check:doc-index exited 0 on findings by design, so the gate mode now exits 1 and writes no issue; the scheduled workflow stays report-only and untouched. Added the 4 pre-existing missing state rows to docs/agent/README.md; added MERGE_TRAIN_ONLY exemption for verify:agent-index in scripts/verify-sweep-parity.ts because ci.yml skips docs-only diffs while the Merge Train verify:gates runs every landing; no workflow file changed. Regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
