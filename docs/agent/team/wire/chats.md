@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; known-red list empty so failing checks are recorded with reproduction
 - Do not repeat: OLD-FILE-5 follow-up fix job to add app-database identity check before accepting a SQLite backup and a red-first test; OLD-FILE-6 follow-up to give cut-short SQLite a reason sentence; wire and docs audits at landing
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md, its row in docs/README.md and docs/agent/README.md, and the open defect row TAB-CLOSE-STALE-FALLBACK-1 in that page; no app code or tests changed; landing through the Merge Train.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; this walk used CDP Page.crash instead of closing the shared browser context and could not kill a real phone app. A follow-up job is needed to fix TAB-CLOSE-STALE-FALLBACK-1.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 04:35 CST — chats (chat: red-main-share-and-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main 967c4fdb2 (read started at 052781baf, target unchanged): wrote docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: wrong commit 56b6e153e for the animal-page gating test setup (actual 3a68d7bd5 added the HIDDEN_MODULE_ID delete/restore; 56b6e153e only removed leg-entry; docs/README.md row repeats it), false no-count-moved claim because generated KNOWLEDGE_BASE.md moved test lines 205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d and 205,578 to 205,591 in landing merge 16b14adab (docs/README.md row repeats it), stale docs/agent/team/LANDED.md path after Batch 4 a1dc8c987 moved it to AskKim/buffy, and stale lands-through-npm-run-land status (landed in merge 16b14adab via queue queue-1797349852197-5990e3e). Replayed ad351e1b two files (2 failed / 56 passed), a7a5843b1 two files (1 failed / 57 passed; moduleGating 39/39), 54d473ffb five files (253 passed), tip five files (284 passed, moduleGating also forces growth on after 246bd3f0f). Added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Share code/tests, line cites ad351e1b:1033 and :407, d6f6a2c5d shows pin, bo wire entry and old LANDED line match; run 49569063235 and historical full suite/tsc/build/chunks/gates not replayed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fresh-eyes read
 
 ### 2026-12-19 04:18 CST — chats (chat: red-main-rule-duplication sweep-parity fix round)
 
