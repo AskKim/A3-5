@@ -65,6 +65,7 @@ import {
   resolveSpeciesHerdView,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  type WeightUnit,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -72,6 +73,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../domain/models/weightInput';
+import { WeightField } from './WeightUnitSelect';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
@@ -134,10 +136,11 @@ export function BenchScreen({
   const submitLock = useAsyncSubmitLock({ postSettleCooldownMs: 200 });
   const actionNotice = useActionNotice({ paused: submitLock.isSubmitting });
 
-  const weightUnit = useMemo(
+  const defaultWeightUnit = useMemo(
     () => resolveSpeciesWeightUnit(speciesProfile, settings),
     [speciesProfile, settings]
   );
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(defaultWeightUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
   const idLabels = useMemo(
     () => getSpeciesIdentifierLabels(speciesProfile.name),
@@ -299,6 +302,7 @@ export function BenchScreen({
 
   // Reset per-row draft whenever the active animal switches
   useEffect(() => {
+    setWeightUnit(defaultWeightUnit);
     if (!activeRow) {
       setWeightInput('');
       setSelectedBcs(null);
@@ -322,7 +326,7 @@ export function BenchScreen({
     setCustomCageMode(!isKnownCage);
     setNotesInput('');
     setConfirmOverCapacity(false);
-  }, [activeRow?.animal.id]);
+  }, [activeRow?.animal.id, defaultWeightUnit]);
 
   // Reset over-capacity confirmation whenever target cage changes
   useEffect(() => {
@@ -981,29 +985,26 @@ export function BenchScreen({
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={weightInputRef}
-                      id={`${baseId}-weight`}
-                      type="text"
-                      inputMode="text"
-                      value={weightInput}
-                      onChange={(e) => setWeightInput(e.target.value)}
-                      placeholder={weightMeta.placeholder}
-                      className="flex-1 min-w-0 min-h-[46px] px-3.5 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-base font-mono font-semibold"
-                    />
-                    {activeAnimal.weightGrams > 0 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setWeightInput(formatWeightInputValue(activeAnimal.weightGrams, weightUnit))
-                        }
-                        className="min-h-[46px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
-                      >
-                        Same Wt
-                      </button>
-                    )}
-                  </div>
+                  <WeightField
+                    id={`${baseId}-weight`}
+                    inputRef={weightInputRef}
+                    value={weightInput}
+                    unit={weightUnit}
+                    onValueChange={setWeightInput}
+                    onUnitChange={setWeightUnit}
+                    placeholder={weightMeta.placeholder}
+                  />
+                  {activeAnimal.weightGrams > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setWeightInput(formatWeightInputValue(activeAnimal.weightGrams, weightUnit))
+                      }
+                      className="min-h-[48px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium whitespace-nowrap"
+                    >
+                      Same Wt
+                    </button>
+                  )}
                   {weightError && (
                     <div role="alert" className="text-xs text-[var(--workspace-danger)]">
                       {weightError}

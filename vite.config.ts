@@ -1028,8 +1028,11 @@ export default defineConfig(() => {
                 // `offThreadWorkerClient` is paid back by `utils/useVirtualWindow.ts` riding here:
                 // Herd and Breeding already import this chunk, and Reports swaps its one edge to
                 // this chunk, so the dev preview stays under its unchanged static-edge ceiling.
+                // `components/WeightUnitSelect.tsx` rides here too: Bench, Quick Add, Care Journal
+                // and AnimalEditor already load this chunk through `weightInput`, so the shared
+                // unit drop-down adds no chunk, no precache entry and no new static edge.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

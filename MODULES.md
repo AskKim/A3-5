@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 752
+- **Total Non-Test Source Modules:** 753
 - **Reusable Framework (non-content-specific):** 83 (11.0%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 669 (89.0%)
+- **Content-Specific Modules:** 670 (89.0%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 311
+  - UI Screens & Modals (`src/components/`): 312
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -134,7 +134,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (669)
+## 2. Content-Specific Modules (670)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -514,7 +514,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (311)
+### Content-Specific UI Screens & Modals (`src/components/`) (312)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -826,6 +826,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/WeightUnitSelect.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WelcomeBackPanel.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WipedStorageRecoveryModal.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/WoolHarvestPanel.tsx` | Content-specific React screen, panel, or modal component. |
