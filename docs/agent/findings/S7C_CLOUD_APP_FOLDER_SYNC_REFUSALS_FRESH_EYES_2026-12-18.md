@@ -18,6 +18,22 @@ are added. The target state page already has rows in `docs/README.md:153` and
 
 **Result: 6 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `7d317bd02`).** All 6 breaks are fixed
+in [`docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md`](../state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md)
+and the cited `docs/agent/rules/COVERAGE.md:297` row in `5e8ab5a7e` (break count stays 6): break 1
+names `2a86cd1f9` as the 20-test commit; break 2 adds the generated bookkeeping files
+(`KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md`, `src/app/adminPlanRunSummary.ts`) and
+qualifies the Changed/No-other-changes lines as no hand-authored source change; break 3 says the
+`storageBacklogResiduals.test.ts` failure came from the branch base before `ca4598242` and passes
+82 tests at the tip; break 4 uses the current lines (621 inside the function at 620, caller
+656-658, entry guard 753-758, duplicate guard 768-771), cites
+`docs/agent/rules/COVERAGE.md:297`, and that row is updated to the same lines; break 5 rewrites the
+Row bullet as history (S7b/S8b `[TODO]` at `4ad6cc117`, closed in `8ce2b5d09`/`9b3fb3294`, plan
+removed in `42b1ee991`); break 6 records the landing in merge `1602b1016` (queue branch
+`queue-1797588228632-a262787`) and keeps the CI failure as dated history. Both README state rows
+(`docs/README.md`, `docs/agent/README.md`) are moved with the page. The old wire entry is left as
+written history; a new chats wire entry records this fix. The read below is kept as written.
+
 **Breaks.**
 
 1. **Lines 14-15 credit the 20-test proof file to the wrong commit.** The page says
@@ -148,3 +164,10 @@ omitted from Changed/no-source-changes; stale `storageBacklogResiduals.test.ts` 
 claim; stale dark line refs 614/650/740/763 and bare `COVERAGE.md` path (with stale COVERAGE row);
 removed plan file and stale S7b/S8b statuses; stale NOT-landed/CI-red status (now landed in
 `1602b1016`).
+
+**Fix round (2026-12-19).** State page fix `5e8ab5a7e` on top of `origin/main` `7d317bd02` fixes
+breaks 1-6 as recorded in PART 1, moves both README state rows and updates
+`docs/agent/rules/COVERAGE.md:297`. This fix-status block, this note and one new `chats` wire
+entry are added in the follow-up docs commit. Checks re-run on the fix tree:
+`npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`,
+`npm run verify:wire-index`, `npm run verify:gates`, `git diff --check`.
