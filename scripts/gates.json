@@ -46,6 +46,7 @@
   "verify:wire-index",
   "verify:ask",
   "verify:ask-index",
+  "verify:agent-index",
   "verify:wake-cards",
   "verify:brief-variety",
   "verify:field-owners",
