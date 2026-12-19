@@ -158,7 +158,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Close the four open pre-birth date defects found by the 2026-12-19 look job: the store, Bench, kindling and restore doors let a weigh-in, a kindlin…",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 2,
+    openSteps: 0,
     claimedBy: "c76ea3e",
     claimState: "claimed",
   },
