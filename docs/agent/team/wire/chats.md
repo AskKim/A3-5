@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 11:34 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Closed all 13 break groups from the data dictionary fresh-eyes findings page (docs/agent/state/data-dictionary-2026-12-19.md) against fresh origin/main be5d8e643 in commit 4245d52ab: fixed mapSqliteAnimalRow name and every animal CSV cite, Animal type-only cites, breeding sireId/damId CSV claim, judge-expense ranges, backup restore/export and model ranges, CSV writer ranges and grouped cites (clientCrm.ts:579-712, judgeNotebook.ts:637-745), defaultGenerations mapper cite, Growth and IdentitySection cites, 11 Animal Notes and 4 Herd Status labels plus 2 species labels, 32 top-level settings keys and the Herd CSV 41-column statement; added 5 reverse-direction rows for LitterWeightMilestone.id (herdRecords.ts:156, generated :194-195), BreedingRecord._rev (:253), CareLog._rev (:303), WorkspaceSettings._rev (settingsAndSpecies.ts:351) and WorkspaceTask._rev (:273), now 663 rows = 465 + 28 type-only + 139 JSON + 31 browser; findings page marks each group fixed in 4245d52ab, README rows updated.
+- Ref: Docs-only fix round; every touched cite re-checked against tree be5d8e643; field inventory 23 tables / 465 columns unchanged; mileage restore block tight bounds 1142-1146 noted; no app code, release.yml, live deploy, gates, ceilings or bundle budget changed.
+- Do not repeat: Land commit 4245d52ab plus its docs bookkeeping through the Merge Train.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
+
 ### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
 
 - Did: Finished PRE-BIRTH-DATE-KINDLING-1 and PRE-BIRTH-DATE-RESTORE-1 readWarnings on fresh origin/main b7c60bc86 in commits 5395bfa45, f63707760 and bda1e8c68 (merged as f1a219cc1): shared kindlingBeforeParentBirthMessage in helpers.ts refuses a kindling before the dam's or sire's birth in updateBreedingOutcomeAction, completeBreedingTaskWithOutcomeAction and planKindlingImport while keeping the existing blank, before-bred, future, due and weaning refusals; collectPreBirthDateWarnings in helpers.ts names care-log, kindling and child birth dates before a birth in readWarnings while keeping every restored row and the 08:55 Inspector list; both plan rows DONE and the finished plan removed. Red-first 8 checks failed on b7c60bc86; after the fix focused 13 files / 292 tests PASS, npx tsc --noEmit PASS, npm run lint PASS, lint:code 0 errors, docs checks PASS, bundle budget PASS both directions with no ceiling raised (shared helpers, AnimalEditorSections repeated class strings and PALPATION_RECORDED folded with no behavior change), knowledge base regenerated; verify:gates rerun after the knowledge write before landing.

@@ -17,6 +17,10 @@ row names a field the schema does not hold. The breaks are in citations, CSV cla
 two reverse-direction gaps, keeper-facing labels and one count. A new agent cannot yet trust the
 page cold.
 
+**Fix round (2026-12-19):** all 13 break groups are fixed in commit `4245d52ab`
+(`4245d52ab575d3bf6e7c20179cfc3e35c5fd58b9`) against fresh `origin/main` `be5d8e6431d2da6454baa8655b0ddd187215f47b`; see the fix status table at the start
+of PART 2. The field inventory (23 tables / 465 columns) is unchanged.
+
 ## PART 1 — FOR HUMANS
 
 ### What was checked and how
@@ -184,13 +188,37 @@ label. The mix-up is copied labels, not swapped columns.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-### A. Reader name / cite
+### Fix status (2026-12-19) — all 13 groups fixed in `4245d52ab`
+
+Fixed in commit `4245d52ab` (`4245d52ab575d3bf6e7c20179cfc3e35c5fd58b9`) on fresh `origin/main` `be5d8e6431d2da6454baa8655b0ddd187215f47b`.
+Every cite touched was re-checked against that tree; the dictionary page notes the fix round.
+The field inventory stays as it was (23 tables / 465 columns); the five reverse-direction rows
+document fields that already exist in the models.
+
+| Group | Status | Fixed in | Checked against the tree |
+| --- | --- | --- | --- |
+| A. Reader name / cite (A1) | Fixed | `4245d52ab` | `mapSqliteAnimalRow` `sqliteRowMappers.ts:458-565`; snapshot wrapper `mapAnimalRow` `sqliteSnapshotReaders.ts:124-131`, called `:171` |
+| B. Animal type-only cites (B1–B5) | Fixed | `4245d52ab` | `herdRecords.ts:44,90-91,94` |
+| C. Animal CSV cites (C1–C8) | Fixed | `4245d52ab` | `formatParentReferenceForCsv` `csvExport.ts:59-73`; cells `:243-246,249-253,266,271-273` |
+| D. Breeding CSV mismatch (D1–D2) | Fixed | `4245d52ab` | `exportBreedingsCsv` `csvExport.ts:325-354`; `sireName` `:339`, `damName` `:340`; never reads `sireId` / `damId` |
+| E. Judge expenses off-by-one (E1–E2) | Fixed | `4245d52ab` | `upsertJudgeExpenseRow` `sqliteRowWriters.ts:987-1011`; `mapJudgeExpenseRow` `sqliteRowMappers.ts:1228-1249` (file has 1,250 lines) |
+| F. Backup restore ranges (F1–F8) | Fixed | `4245d52ab` | `workspaceBackupParsing.ts`: client registers `1188-1314`, blocks `1196-1221`, `1223-1261`, `1263-1311`; animal photos `858-892`; operations reader `895-1185` and blocks `912-973`, `975-1002`, `1004-1046`, `1048-1097`, `1099-1134`, `1136-1140`, `1142-1146`, `1148-1152`, `1154-1158`, `1160-1164`, `1166-1170`; settings `181-378`, species profiles `381-478`. Note: the mileage block ends at `:1146` (line 1147 is blank), one line tighter than this page's earlier `1142-1147`. |
+| G. Backup export ranges (G1–G2) | Fixed | `4245d52ab` | `syncAndExports.ts`: `exportWorkspaceBackupJson` `725-765`; `generateWorkspaceBackupJsonChunks` `771-850` |
+| H. Model interface ranges | Fixed | `4245d52ab` | All 30 model ranges in PART 2 checked against `herdRecords.ts`, `settingsAndSpecies.ts`, `clientRecords.ts`, `ledgerAndModules.ts`; `normalizeLitterWeightMilestones` `167-218`; `CareLog.weightGrams` `herdRecords.ts:288` |
+| I. Other cite corrections (I1–I6) | Fixed | `4245d52ab` | `mapSettingsRow` `238-240,260`; Growth cite `GrowthAndSurvivalLab.tsx:412-432,546-549` (and `:788`→`:793`); breeder name `IdentitySection.tsx:153,155-158`; headers `csvExport.ts:100-142,321-322,285-286` |
+| J. CSV writer ranges + grouped cites | Fixed | `4245d52ab` | All 13 writer ranges in lines 79–89 and PART 2 plus row cites; `clientCrm.ts:579-712`, `judgeNotebook.ts:637-745`; `exportTasksCsv` `289-318` and `exportJudgeAssignmentsCsv` `637-701` unchanged |
+| K. Reverse-direction fields | Fixed | `4245d52ab` | Added 5 rows: `LitterWeightMilestone.id` (`herdRecords.ts:156`, generated `:194-195`), `_rev` on `BreedingRecord` (`:253`), `CareLog` (`:303`), `WorkspaceSettings` (`settingsAndSpecies.ts:351`), `WorkspaceTask` (`herdRecords.ts:273`); counts now 663 rows = 465 + 28 type-only + 139 JSON + 31 browser |
+| L. Keeper label corrections | Fixed | `4245d52ab` | 11 `Animal Notes` → `Notes`; 4 `Herd Status` → `Status`; milestone `label` → `Milestone label`; target curve `label` → `Target weight point label` |
+| M. Count and prose | Fixed | `4245d52ab` | 32 top-level settings keys; Herd CSV statement corrected to 41 columns total, 38 data columns covering 36 animal columns + 3 computed columns and the 12 columns without CSV |
+
+
+### A. Reader name / cite — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current text / cite | Correction |
 | --- | --- | --- | --- |
 | A1 | 124 (heading), 134–181 (48 rows) | `mapAnimalRow` `sqliteRowMappers.ts:458-565` | `mapSqliteAnimalRow` `sqliteRowMappers.ts:458-565`, or keep `mapAnimalRow` and cite `sqliteSnapshotReaders.ts:124-130` |
 
-### B. Animal type-only cites
+### B. Animal type-only cites — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current cite | Correction |
 | --- | --- | --- | --- |
@@ -200,7 +228,7 @@ label. The mix-up is copied labels, not swapped columns.
 | B4 | 189 | `importShowName` `herdRecords.ts:83-84` | `herdRecords.ts:90` |
 | B5 | 190 | `importShowAward` `herdRecords.ts:84` | `herdRecords.ts:91` |
 
-### C. Animal CSV cites
+### C. Animal CSV cites — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Row | Current cite | Correction |
 | --- | --- | --- | --- | --- |
@@ -213,7 +241,7 @@ label. The mix-up is copied labels, not swapped columns.
 | C7 | 161 | ownershipType | `csvExport.ts:253` | `:266` |
 | C8 | 169 | salePriceCents | `csvExport.ts:253-262` | `:271-273` |
 
-### D. Breeding CSV mismatch
+### D. Breeding CSV mismatch — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current text | Correction |
 | --- | --- | --- | --- |
@@ -222,14 +250,14 @@ label. The mix-up is copied labels, not swapped columns.
 
 `exportBreedingsCsv` is `csvExport.ts:325-354`; it never reads `sireId` / `damId`.
 
-### E. Judge expenses off-by-one
+### E. Judge expenses off-by-one — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current cite | Correction |
 | --- | --- | --- | --- |
 | E1 | 797, 859–873 | `upsertJudgeExpenseRow` `sqliteRowWriters.ts:987-1010` | `:987-1011` |
 | E2 | 797, 859–873 | `mapJudgeExpenseRow` `sqliteRowMappers.ts:1228-1250` | `:1228-1249` (file is 1,249 lines) |
 
-### F. Backup restore ranges (`workspaceBackupParsing.ts`)
+### F. Backup restore ranges (`workspaceBackupParsing.ts`) — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current cite | Correction |
 | --- | --- | --- | --- |
@@ -242,14 +270,14 @@ label. The mix-up is copied labels, not swapped columns.
 | F7 | 797 | restore range `1155-1171` | judge-expense block `1166-1170`; whole operations reader `895-1187` |
 | F8 | 76 | "covers breedings, tasks and care logs" | also covers cages, shows and animal photos |
 
-### G. Backup export ranges
+### G. Backup export ranges — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current cite | Correction |
 | --- | --- | --- | --- |
 | G1 | 71, 1118, 1161 | `exportWorkspaceBackupJson` `syncAndExports.ts:724-767` | `724-764` |
 | G2 | 74, 1162 | `generateWorkspaceBackupJsonChunks` `:772-830` | `770-849` |
 
-### H. Model interface ranges
+### H. Model interface ranges — fixed in `4245d52ab`
 
 | Dictionary lines | Model | Current range | Actual range |
 | --- | --- | --- | --- |
@@ -291,7 +319,7 @@ label. The mix-up is copied labels, not swapped columns.
 `normalizeLitterWeightMilestones` is wrong at lines 235 and 239–245 (`herdRecords.ts:168-220`
 should be `167-218`); `weightGrams` model cite at line 1099 should be `herdRecords.ts:288`.
 
-### I. Other cite corrections
+### I. Other cite corrections — fixed in `4245d52ab`
 
 | ID | Dictionary lines | Current cite | Correction |
 | --- | --- | --- | --- |
@@ -302,7 +330,7 @@ should be `167-218`); `weightGrams` model cite at line 1099 should be `herdRecor
 | I5 | 81 | Breeding headers `:320-321` | `321-322` |
 | I6 | 81 | Task headers `:286-287` | `285-286` |
 
-### J. CSV writer ranges (lines 79–89 and 1164–1170)
+### J. CSV writer ranges (lines 79–89 and 1164–1170) — fixed in `4245d52ab`
 
 | Function | Current range | Actual range |
 | --- | --- | --- |
@@ -325,7 +353,7 @@ Grouped cites also need fixing: `clientCrm.ts:579-710` (line 1168) → `579-712`
 `formatFeedLedgerCsv` header `:641-698` is cited only as export range; recommended full range is
 `641-705`.
 
-### K. Reverse-direction fields
+### K. Reverse-direction fields — fixed in `4245d52ab`
 
 | Missing field | Source | Store / correction |
 | --- | --- | --- |
@@ -335,7 +363,7 @@ Grouped cites also need fixing: `clientCrm.ts:579-710` (line 1168) → `579-712`
 | `WorkspaceSettings._rev` | `settingsAndSpecies.ts:351` | add type-only `_rev` row in section 1 |
 | `WorkspaceTask._rev` | `herdRecords.ts:274` | promote prose at line 306 to a row (optional consistency fix) |
 
-### L. Keeper label corrections
+### L. Keeper label corrections — fixed in `4245d52ab`
 
 | Dictionary lines | Current label | Field | Correction |
 | --- | --- | --- | --- |
@@ -344,7 +372,7 @@ Grouped cites also need fixing: `clientCrm.ts:579-710` (line 1168) → `579-712`
 | 348 | Cage / Pen label | `milestones_json[].label` | Milestone label |
 | 373 | Cage / Pen label | `target_weight_curve_json[].label` | Target weight point label |
 
-### M. Count and prose
+### M. Count and prose — fixed in `4245d52ab`
 
 | Dictionary line | Current | Correction |
 | --- | --- | --- |
