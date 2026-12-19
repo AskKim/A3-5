@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.
+- Ref: Land the docs-only state page and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
