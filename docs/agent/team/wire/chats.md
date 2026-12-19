@@ -41,6 +41,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in backupSentences.ts, csvExport.ts, ImportExportHubScreen.tsx, pedigreeImportEngine.ts, archiveAndCsvUtils.ts and the related tests; no gate, ceiling, budget, release.yml, live repo or prompt changed.
 - Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 01:20 CST — chats (chat: shape 23 wording fix)
+
+- Did: Applied Kim's shape 23 ruled wording to keeper copy: A1-A9, B1, B3, B4, B5, C1 (copy only), C2, C3, C5 (partly), C7, and C9 following C1; updated the one-thing-two-names state page with applied and open items.
+- Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; code landings f14a27109 and 184ffd89a on main
+- Do not repeat: Do not redo applied wording. Kim/Bea to confirm the A3 Add Task read, C5 Archive replacement wording, B1 weight unit drop-downs on Bench, Care Journal and Bench Quick Add, and the C1 stored status model change later.
+- Chat: shape 23 wording fix
+
 ### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
 
 - Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
