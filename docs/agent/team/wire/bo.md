@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:07 CST — bo
+
+- Did: Closed the plans move: plans now live and are checked in AskKim/staging, and A3-5 keeps only the pointer page docs/plans/README.md, docs/plans/claims/ and docs/plans/suggestions-backlog.md. Added one sentence to docs/plans/README.md and docs/agent/rules/WORK_ORDER_PROTOCOL.md: the Plans Check first run found four stale rows in the staging plan copies, they are being cleared in staging, and a red Plans Check means the staging plans drifted, never that A3-5 broke.
+- Ref: Fresh origin/main b9a929fd6; docs only. No workflow, gate list, script, staging repo, master prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or release branch changed.
+- Do not repeat: The four stale rows are being cleared in AskKim/staging; no staging plan was edited from A3-5. Nothing waits on the owner.
+
 ### 2026-12-19 13:47 CST — bo
 
 - Did: Added .github/workflows/plans-check.yml: daily at 07:37 UTC and workflow_dispatch, contents read only, checks out main and AskKim/staging, sets PLANS_ROOT to the staging plans, and runs npm run verify:plans and npm run verify:plan-freshness so the scripts print the plan file and one-line fix on failure. No auto-commit, auto-fix or write step. Added the workflow to .github/README.md, .github/WORKFLOWS_GUIDE.md, .github/structure.txt and the docs/plans/README.md pointer.
