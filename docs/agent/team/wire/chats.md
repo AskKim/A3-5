@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:43 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/simulate-errors-1-2026-12-19.md on fresh origin/main 4deac5333: wrote docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md with 3 breaks — SimulateErrorsPage.tsx has a runtime import from ../app/simulatedFaults despite 'no runtime imports', boot-panic and render-error recovery labels omit the (.TXT) suffix (Logs Only (.TXT), Download Crash Logs (.TXT)), and the Files list repeats simulatedFaults.ts while omitting changed vite.config.ts; eight tiles, seam throws and recovery routes, marker and Stop all, SIMULATED log, reload clearing, Admin-only and keeper omission, tests, keeper build and budget counts match. Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/state/simulate-errors-1-2026-12-19.md unchanged; focused tests, keeper build, hidden-omission and verify:bundle-budget both directions PASS; historical red-first, tsc and gates not replayed.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
