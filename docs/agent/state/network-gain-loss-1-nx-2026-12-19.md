@@ -17,8 +17,9 @@ accepted. A rejected response leaves the recorded skew unchanged.
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Defects:** `NETWORK-GAIN-LOSS-1-N` and `NETWORK-GAIN-LOSS-1-X`, rows in
-  `docs/plans/workorder-network-gain-loss-1.yaml`, recorded from
-  `docs/agent/findings/NETWORK_FRESH_EYES_2026-12-18.md`.
+  `docs/plans/workorder-network-gain-loss-1.yaml`; the earlier findings page
+  `NETWORK_FRESH_EYES_2026-12-18.md` is retired and removed in `ea885b4aa` and is listed in
+  `docs/agent/state/findings-retirement-landed-2026-12-18.md:96`.
 - **Fix commit:** `6951816db` on fresh `origin/main` `95816bdf9`.
   - `src/storage/storageProtection.ts` adds `recordAcceptedResponseDateSkew(response)`: it returns
     null when `response.ok` is false, otherwise it calls `recordServerDateHeaderSkew` with the
@@ -60,5 +61,8 @@ accepted. A rejected response leaves the recorded skew unchanged.
   `npx tsc --noEmit` passes. No gate, ceiling, budget, master prompt, `release.yml` or boot-locked
   file was changed.
 - **Limits:** the proof is jsdom/node unit tests with stubbed `fetch`; no live 390 x 844 browser
-  walk was run for these rows. The other open rows (E, S, T, U, V, W, Y and the physical Android
-  recheck) were not touched.
+  walk was run for these rows. The other open rows at `051590785` (S, T, U, V, W, Y and the
+  physical Android recheck) were not touched; row E was already `[DONE]` (ruling and handoff
+  recorded).
+- **Docs:** This page has a state row in `docs/README.md` and in `docs/agent/README.md`; plan
+  rows N and X are in `docs/plans/workorder-network-gain-loss-1.yaml`.

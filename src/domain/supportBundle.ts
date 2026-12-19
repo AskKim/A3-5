@@ -143,19 +143,15 @@ interface ExportedDiagnosticSummary {
 }
 
 function buildCompactAppStateSummary(
-  snapshot: WorkspaceSnapshot | null | undefined,
-  privateNames: string[]
+  snapshot?: WorkspaceSnapshot | null
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;
   const s = snapshot.settings;
   return {
     themeMode: s.themeMode,
     preferredUnit: s.preferredUnit,
-    defaultSpecies: redactTextForSupportExport(s.defaultSpecies, privateNames),
-    pinnedLandingSpecies: redactTextForSupportExport(
-      s.pinnedLandingSpecies || '(Home Screen)',
-      privateNames
-    ),
+    defaultSpecies: s.defaultSpecies,
+    pinnedLandingSpecies: s.pinnedLandingSpecies || '(Home Screen)',
     defaultGenerations: s.defaultGenerations,
     imageOptimizationPreset: s.imageOptimizationPreset || 'balanced',
   };
@@ -202,14 +198,14 @@ export function redactSensitiveText(input: string): string {
     .replace(WINDOWS_PATH_PATTERN, '[path redacted]')
     .replace(PHONE_PARENS_PATTERN, '[phone redacted]')
     .replace(PHONE_PATTERN, '[phone redacted]')
-    .replace(SECRET_PATTERN, '$1$2[secret redacted]');
+    .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
 }
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Redacts sensitive text and removes a keeper's own workspace and breeder names. */
+/** Redacts device data and any workspace/breeder names quoted by an exported log. */
 function redactTextForSupportExport(input: string, names: string[]): string {
   let out = redactSensitiveText(input);
   for (const raw of names) {
@@ -227,25 +223,16 @@ export function describeBrowserForSupport(userAgent: string): string {
   const raw = (userAgent || '').trim();
   if (!raw) return 'Unknown browser';
   if (!/[\\/()]/.test(raw)) return raw.slice(0, 40);
-  const edge = raw.match(/Edg\/(\d+)/);
-  const opera = raw.match(/OPR\/(\d+)/);
-  const chrome = raw.match(/(?:Chrome|CriOS)\/(\d+)/);
-  const firefox = raw.match(/Firefox\/(\d+)/);
-  const safari = raw.match(/Version\/(\d+)[^\n]*Safari/);
-  const browser = edge
-    ? `Edge ${edge[1]}`
-    : opera
-      ? `Opera ${opera[1]}`
-      : chrome
-        ? `Chrome ${chrome[1]}`
-        : firefox
-          ? `Firefox ${firefox[1]}`
-          : safari
-            ? `Safari ${safari[1]}`
-            : 'Unknown browser';
+  const b = raw.match(/\b(Edg|OPR|Chrome|CriOS|Firefox)\/(\d+)/);
+  const safari = raw.match(/\bVersion\/(\d+)[^\n]*Safari/);
+  const browser = b
+    ? `${({ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome' } as Record<string, string>)[b[1]] || b[1]} ${b[2]}`
+    : safari
+      ? `Safari ${safari[1]}`
+      : 'Unknown browser';
   const os = /Android/.test(raw)
     ? 'Android'
-    : /iP(?:hone|ad|od)/.test(raw)
+    : /iPhone|iPad|iPod/.test(raw)
       ? 'iOS'
       : /Windows/.test(raw)
         ? 'Windows'
@@ -264,34 +251,24 @@ export function redactDiagnosticEntry(
   entry: DiagnosticLogEntry,
   privateNames: string[] = []
 ): DiagnosticLogEntry {
-  const r = (text: string) => redactTextForSupportExport(text, privateNames);
-  const out: DiagnosticLogEntry = { ...entry, route: r(entry.route), message: r(entry.message) };
-  if (entry.stack) out.stack = r(entry.stack);
-  if (entry.componentStack) out.componentStack = r(entry.componentStack);
-  if (entry.details) out.details = r(entry.details);
-  return out;
+  const out = { ...entry } as Record<string, unknown>;
+  for (const key of ['route', 'message', 'stack', 'componentStack', 'details']) {
+    const value = out[key];
+    if (typeof value === 'string') out[key] = redactTextForSupportExport(value, privateNames);
+  }
+  return out as unknown as DiagnosticLogEntry;
 }
 
 function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSummary {
-  const m = summary.currentMemory;
-  return {
-    totalEntries: summary.totalEntries,
-    errorCount: summary.errorCount,
-    memoryWarningCount: summary.memoryWarningCount,
-    crashCount: summary.crashCount,
-    oldestEntryIso: summary.oldestEntryIso,
-    newestEntryIso: summary.newestEntryIso,
-    currentMemory: {
-      usedHeapBytes: m.usedHeapBytes,
-      heapLimitBytes: m.heapLimitBytes,
-      heapPercent: m.heapPercent,
-      ...(m.storageUsageBytes !== undefined ? { storageUsageBytes: m.storageUsageBytes } : {}),
-      ...(m.storageQuotaBytes !== undefined ? { storageQuotaBytes: m.storageQuotaBytes } : {}),
-    },
-    config: summary.config,
-    sessionId: summary.sessionId,
-    browser: describeBrowserForSupport(summary.userAgent),
+  const { userAgent, platformInfo: _platformInfo, currentMemory: m, ...rest } = summary;
+  const currentMemory: ExportedMemorySample = {
+    usedHeapBytes: m.usedHeapBytes,
+    heapLimitBytes: m.heapLimitBytes,
+    heapPercent: m.heapPercent,
+    ...(m.storageUsageBytes !== undefined && { storageUsageBytes: m.storageUsageBytes }),
+    ...(m.storageQuotaBytes !== undefined && { storageQuotaBytes: m.storageQuotaBytes }),
   };
+  return { ...rest, currentMemory, browser: describeBrowserForSupport(userAgent) };
 }
 
 /**
@@ -306,17 +283,29 @@ function buildRedactedContext(
   summary: DiagnosticSummary,
   snapshot?: WorkspaceSnapshot | null,
   keeperAction?: string | null
-) {
+): {
+  entries: DiagnosticLogEntry[];
+  summary: ExportedDiagnosticSummary;
+  appState: CompactAppStateSummary | null;
+  keeperAction: string;
+} {
   const privateNames = snapshot
     ? [snapshot.settings.workspaceName, snapshot.settings.breederName]
     : [];
+  const state = buildCompactAppStateSummary(snapshot);
   const action = (keeperAction ?? '').trim();
   return {
     entries: entries
       .slice(0, MAX_BUNDLE_LOG_ENTRIES)
       .map((entry) => redactDiagnosticEntry(entry, privateNames)),
     summary: buildExportedSummary(summary),
-    appState: buildCompactAppStateSummary(snapshot, privateNames),
+    appState: state
+      ? {
+          ...state,
+          defaultSpecies: redactTextForSupportExport(state.defaultSpecies, privateNames),
+          pinnedLandingSpecies: redactTextForSupportExport(state.pinnedLandingSpecies, privateNames),
+        }
+      : null,
     keeperAction: action ? redactTextForSupportExport(action, privateNames) : 'Not given',
   };
 }
@@ -499,7 +488,7 @@ export function buildSupportBundleZipArchive(
         entries,
         summary,
         snapshot,
-        snapshotOmissionReason,
+        includeData ? snapshotOmissionReason : null,
         buildInfo,
         keeperAction
       )
@@ -558,7 +547,7 @@ export function buildSupportMailtoHref(params: {
       : ['Recipient: (none — add the support address you were given, or send this file yourself.)']),
     '',
     '--- Summary ---',
-    `Browser / OS: ${describeBrowserForSupport(summary.userAgent)}`,
+    `Browser: ${describeBrowserForSupport(summary.userAgent)}`,
     `Errors / Fatal: ${summary.errorCount}`,
     `Memory Warnings: ${summary.memoryWarningCount}`,
     `JS Heap: ${

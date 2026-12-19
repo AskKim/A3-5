@@ -184,7 +184,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not export text logs.',
+        feedback: err instanceof Error ? err.message : 'Export failed.',
       });
     }
   };
@@ -198,17 +198,17 @@ export class CrashErrorBoundary extends React.Component<
       ]);
       this.buildMailtoHrefFn = supportMod.buildSupportMailtoHref;
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const includeData = this.state.includeData;
-      const includePhotos = includeData && this.state.includePhotos;
-      const supportSnapshot = await loadBestAvailableSnapshotForSupport(includePhotos);
+      const supportSnapshot = await loadBestAvailableSnapshotForSupport(
+        this.state.includePhotos
+      );
 
       const built = await getDiagnosticsPort().buildSupportBundleZipOffThread({
         entries,
         summary,
         snapshot: supportSnapshot.snapshot,
-        snapshotOmissionReason: includeData ? supportSnapshot.omissionReason : null,
-        includeData,
-        includePhotos,
+        snapshotOmissionReason: supportSnapshot.omissionReason,
+        includeData: this.state.includeData,
+        includePhotos: this.state.includePhotos,
         buildInfo: runningShellBuildInfo(),
       });
 
@@ -222,15 +222,14 @@ export class CrashErrorBoundary extends React.Component<
       };
 
       if (sendViaShare) {
-        const payloadLabel = built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs';
         const mode = await shareBinaryFileOrDownload({
           filename: built.filename,
           bytes: built.bytes,
           mimeType: 'application/zip',
-          title: 'Pedigree Bug Report Bundle',
+          title: 'Bug Report',
           text: `${
-            recipient ? `${payloadLabel} for ${recipient}` : payloadLabel
-          }`,
+            built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs'
+          }${recipient ? ` for ${recipient}` : ''}`,
         });
         this.setState({
           busy: false,
@@ -247,7 +246,7 @@ export class CrashErrorBoundary extends React.Component<
           filename: built.filename,
           bytes: built.bytes,
           mimeType: 'application/zip',
-          title: 'Pedigree Bug Report Bundle',
+          title: 'Bug Report',
         });
         this.setState({
           busy: false,
@@ -264,7 +263,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not package bug report bundle.',
+        feedback: err instanceof Error ? err.message : 'Bundle export failed.',
       });
     }
   };
@@ -300,8 +299,7 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className="text-xs text-[var(--workspace-muted,#63584a)]">
-                The error was logged locally with device &amp; memory diagnostics. Your saved offline
-                herd database and photos remain safe in browser storage.
+                Your saved offline herd and photos stay safe in browser storage.
               </p>
             </div>
           </div>
@@ -384,15 +382,15 @@ export class CrashErrorBoundary extends React.Component<
 
           <div className="border-t border-[var(--workspace-border,#cfc0a8)] pt-4 space-y-3">
             <div className="text-xs font-semibold">
-              Export Crash Logs &amp; Send Bug Report
+              Crash Logs
             </div>
-            <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
+            <p className="text-[11px] opacity-80">
               Workspace data and photos are attached only if you tick below.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label htmlFor="crash-recipient-email" className="text-[var(--workspace-muted,#63584a)] shrink-0">
-                Recipient Email (optional):
+                Recipient Email:
               </label>
               <input
                 id="crash-recipient-email"
@@ -405,7 +403,7 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="Leave blank to add it in your mail app"
+                placeholder="Optional"
                 className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
               />
             </div>
@@ -434,7 +432,9 @@ export class CrashErrorBoundary extends React.Component<
                     checked={includePhotos}
                     onChange={(e) => this.setState({ includePhotos: e.target.checked })}
                   />
-                  <span>Include animal photos</span>
+                  <span>
+                    Include animal photos
+                  </span>
                 </label>
               )}
             </div>
