@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:36 CST — chats (chat: empty states and errors fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 38be51165: 11 breaks — Calendar empty state still marked failing and next job though fixed by 2af6b88de, wrong source anchors in AnimalPhotoGallery, useAnimalsCrud, useHubBackupActions, backupSentences, backupArchive, useHubImportActions and useExternalImporterBindings, batch 4/5 merge shas not recorded, and fix-log row 13 partial quote; 26 error rows fixed and strings match source, counts/commits/README/wire checked; walk claims not re-run.
+- Ref: Wrote docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added both README rows; no state page, code, README content or wire history edited.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 11 breaks.
+- Chat: empty states and errors fresh-eyes
+
 ### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
 
 - Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
