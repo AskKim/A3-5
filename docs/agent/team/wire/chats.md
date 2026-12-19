@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
+- Ref: Shape 10 look job done; every shown count matched true SQLite counts, no defect opened, docs only, no app code, gate, ceiling, budget, release or deploy file changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
 ### 2026-12-19 16:32 CST — chats (chat: freebuff-offline-full-storage-walk)
 
 - Did: Drove IDLE_WORK_SHAPES shape 8 offline and near-full-storage core walks at 390x844 and 1280x900 in local Playwright Chrome on production keeper build base / (assets/index-D5aTNURz.js); offline passed cleanly after one online load through onboarding, add Biscuit, weight edit to 5 lb, search, pedigree, JSON and ZIP downloads and offline reload; near-full CDP quota (usage + 1000 B) opened clean, refused add/edit with the full-storage banner and kept typed entries (nothing failed survived reload), JSON backup and Save Snapshot Now worked, ZIP backup failed with fallback wording; wrote findings page docs/agent/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
