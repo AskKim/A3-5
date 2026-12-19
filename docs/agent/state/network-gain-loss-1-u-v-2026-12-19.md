@@ -17,9 +17,10 @@ without a reload.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Defects:** `NETWORK-GAIN-LOSS-1-U` and `NETWORK-GAIN-LOSS-1-V`, rows in
-  `docs/plans/workorder-network-gain-loss-1.yaml`, recorded from
-  `docs/agent/findings/NETWORK_FRESH_EYES_2026-12-18.md`.
+- **Defects:** `NETWORK-GAIN-LOSS-1-U` and `NETWORK-GAIN-LOSS-1-V`, rows U and V in
+  `docs/plans/workorder-network-gain-loss-1.yaml`; the findings page `NETWORK_FRESH_EYES_2026-12-18.md`
+  that recorded them was retired and removed in `ea885b4aa` (2026-12-18; listed in
+  `docs/agent/state/findings-retirement-landed-2026-12-18.md:96`).
 - **Fix commit:** `218732366` — `src/components/BreedingCalendarPanel.tsx`: `handleSelectLocation`
   and `handleSaveManualCoordinates` now only persist the weather settings and clear stale messages;
   the settings-change effect is the one forecast fetch, so it sets `weatherFailed` and applies the
@@ -51,8 +52,13 @@ without a reload.
     `pedigree_manual_offline_v1` was set to `true` in the first tab, and cleared after it was set
     to `false`;
   - page errors: 0.
-- **Scope:** `BreedingCalendarPanel.tsx`, `storageProtection.ts` and their focused tests only; no
-  gate, ceiling, budget, master prompt, `release.yml` or boot-locked file was changed.
+- **Scope:** `src/components/BreedingCalendarPanel.tsx`, `src/storage/storageProtection.ts`, their
+  focused tests, `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md`,
+  `src/app/adminPlanRunSummary.ts`, this page, `docs/plans/workorder-network-gain-loss-1.yaml` rows
+  U and V, `docs/plans/claims/workorder-network-gain-loss-1.json`, both README rows, the
+  `docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md` findings page, the chats
+  wire entry and `docs/agent/team/wire/INDEX.md`; no gate, ceiling, budget, master prompt,
+  `release.yml` or boot-locked file was changed.
 - **Limits:** the walk used the dev server and routed forecast requests, not a production build or a
   physical phone; the second tab change was made by setting the storage key in the first tab, not
   by pressing the Settings switch.
