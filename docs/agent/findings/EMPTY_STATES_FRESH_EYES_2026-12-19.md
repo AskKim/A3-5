@@ -26,8 +26,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   pedigree print preview). The words below are copied from the screen.
 - **Count:** 49 empty states checked across 23 screens and panels — **36 pass, 13 fail**. The 13
   failures are on 7 screens: Bench, Growth & Survival Lab, Breeding Record, Client CRM, Calendar,
-  Economics and Mileage & Tax Log. The app was not changed; only this page, one row in each README
-  and one `chats` wire entry were added.
+  Economics and Mileage & Tax Log. The look pass changed no app code (this page, one row in each
+  README and one `chats` wire entry); the later 2026-12-19 fix round fixed all 13 rows in commit
+  `1a49a5c5e` (see Fix status below).
 
 ### Empty states that fail (13)
 
@@ -54,6 +55,30 @@ Rows 10–13 are outside the shape's named screen list but are keeper-reachable 
 Economics modules are switched on. Rows 10, 11, 12 and 13 repeat the four Economics fails recorded
 on the 2026-12-15 walk (`EMPTY_STATES_2026-12-15.md` rows 21, 23, 24 and 27); they were not reached
 by the 2026-12-18 keeper-build walk because those modules were hidden there.
+
+### Fix status (2026-12-19)
+
+All 13 failing rows are **fixed in commit `1a49a5c5e`**. Each screen now carries the proposed
+sentence, and a filter is named only when a filter is active (the active-filter case keeps the
+filter wording, verified by the existing filter tests). Each row has a red-first check in the
+existing suite for its screen: 11 checks failed on the old words, then all 145 focused tests passed
+on the new words.
+
+| Row | Screen | Fixed | Closes 2026-12-15 row | Test file |
+| ---: | --- | --- | --- | --- |
+| 1 | Bench | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/benchScreenFlows.render.test.tsx` |
+| 2 | Growth & Survival Lab picker | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/growthAndSurvivalLabResiduals.render.test.tsx` |
+| 3 | Growth & Survival Lab cohort benchmark | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/growthAndSurvivalLabResiduals.render.test.tsx` |
+| 4 | Breeding Record heritability trait cards | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/speciesPanels.render.test.tsx` |
+| 5 | Client CRM Reservations | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/clientCrmWorkflows.render.test.tsx` |
+| 6 | Client CRM Waitlist | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/clientCrmWorkflows.render.test.tsx` |
+| 7 | Client CRM Client Directory | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/clientCrmWorkflows.render.test.tsx` |
+| 8 | Calendar selected day | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/calendarScreen.render.test.tsx` |
+| 9 | Calendar agenda | `1a49a5c5e` | — (new on this walk) | `src/components/__tests__/calendarScreen.render.test.tsx` |
+| 10 | Economics ledger | `1a49a5c5e` | row 21, Ledger empty | `src/components/__tests__/economicsLedger.render.test.tsx` |
+| 11 | Economics Per Litter margins | `1a49a5c5e` | row 23, Per Litter margins empty | `src/components/__tests__/economicsLedger.render.test.tsx` |
+| 12 | Economics Per Animal margins | `1a49a5c5e` | row 24, Per Animal margins empty | `src/components/__tests__/economicsLedger.render.test.tsx` |
+| 13 | Mileage & Tax Log | `1a49a5c5e` | row 27, Mileage tab empty | `src/components/__tests__/mileageTaxPanelWorkflows.render.test.tsx` |
 
 ### Empty states that pass, by screen
 
@@ -158,9 +183,21 @@ by the 2026-12-18 keeper-build walk because those modules were hidden there.
   `reportGenerators.ts:188-194`; `economics/ProcessingTab.tsx:212-221`;
   `economics/ProjectsTab.tsx:124-150`; `FeedLedgerInventoryTab.tsx:160-175`;
   `JournalScreen.tsx:637-655`; `GeneticsScreen.tsx:99-106`.
-- **Not touched:** app source, tests, fixtures, gates, ceilings, budgets, `package.json`, prompts,
-  `release.yml`, the live site, and `AskKim/Pedigree`. `docs/README.md`, `docs/agent/README.md`, this
-  page, and `docs/agent/team/wire/chats.md` + rebuilt `INDEX.md` are the only changes.
+- **Fix round (2026-12-19), commit `1a49a5c5e`:** changed the rendered words in `BenchScreen.tsx`,
+  `GrowthAndSurvivalLab.tsx`, `pedigreeAnalytics.ts`, `ReservationsTab.tsx`, `WaitlistTab.tsx`,
+  `ClientsTab.tsx`, `crmTypes.ts`, `ClientCrmScreen.tsx`, `CalendarScreen.tsx`, `LedgerTab.tsx` and
+  `MileageTaxPanel.tsx`. Filter mention is gated by active filters (`benchFiltersActive`,
+  `growthPickerFilterActive`, `reservationFilterActive`, `waitlistFilterActive`,
+  `clientKindFilterActive`, `ledgerFilterActive`, and `mileageLogs.length === 0` vs filtered).
+  Red-first: 11 new/updated checks failed on the old words across 7 suites; after the fix, the 9
+  focused suites passed (145 tests). Rows 10–13 close `EMPTY_STATES_2026-12-15.md` rows 21, 23, 24
+  and 27. Also in this round: the repeat-questions page Q2 row was corrected and Casey's Q2 answer
+  was appended to the ask line.
+- **Not touched by the look pass or the fix round:** fixtures, gates, ceilings, budgets,
+  `package.json`, prompts, `release.yml`, the live site, and `AskKim/Pedigree`. The look pass changed
+  only `docs/README.md`, `docs/agent/README.md`, this page and the wire files; the fix round changed
+  the 11 source files above, 7 existing test files, the repeat-questions findings page, the ask
+  line (`casey.md` + `INDEX.md`), this page, and the wire files.
 - **Checks for this pass:** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
   `npm run verify:wire`, `npm run verify:wire-index`, `npm run verify:gates`, `git diff --check`.
   The findings page is linked from the Read this first table in `docs/README.md` and the findings

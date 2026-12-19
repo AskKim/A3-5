@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:33 CST — chats (chat: shape-4 empty-states fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md on fresh origin/main ee2b553b0, commit 1a49a5c5e: all 13 failing rows fixed with the proposed sentences, filters named only when active (Bench, Growth picker, CRM tabs, Economics ledger, Mileage); red-first checks added in the existing suites for each row (11 checks failed on old words across 7 suites; 9 focused suites / 145 tests pass; lint and lint:code pass); rows 10-13 marked fixed and each closes a 2026-12-15 row (21, 23, 24, 27); corrected Q2 on docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md to name the four AskKim/buffy ideas/ prose pages and appended Casey's Q2 answer to docs/agent/team/ask/casey.md with index rebuilt (casey 0 open, bo 6 open).
+- Ref: No release.yml, live deploy files, gates, ceilings, bundle budget or AskKim/Pedigree touched; app source changes only in the 11 empty-state files and 7 test files.
+- Do not repeat: Nothing; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:bundle-budget and git diff --check follow before landing.
+- Chat: shape-4 empty-states fix round 2026-12-19
+
 ### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
 
 - Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
