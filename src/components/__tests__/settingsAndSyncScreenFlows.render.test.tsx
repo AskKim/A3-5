@@ -844,6 +844,28 @@ describe('SettingsAndSyncScreen calendar connection', () => {
     ).toBe(true);
   });
 
+  it('CALENDAR-EMPTY-STATE-1 explains why no dated chores are available and what to do next', () => {
+    const onExportTasksToCalendar = vi.fn(() => 0);
+    const snapshot = snapshotWith();
+    const undated: WorkspaceSnapshot = {
+      ...snapshot,
+      tasks: snapshot.tasks.map((task) => ({ ...task, dueDateIso: '', completed: false })),
+    };
+    renderScreen({ snapshot: undated, onExportTasksToCalendar });
+    openSection('Calendar & Alarms');
+
+    expect(
+      screen.getByText(
+        'No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('0 open dated tasks available')).toBeNull();
+    expect(
+      (screen.getByRole('button', { name: 'Export 0 Open Tasks (.ICS)' }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+  });
+
   it('keeps calendar import but hides the task-only controls when tasks is hidden', () => {
     setSandboxModuleOverride('tasks', 'hidden');
     resetSandboxModuleOverridesCache();
