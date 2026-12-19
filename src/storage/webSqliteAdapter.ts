@@ -870,7 +870,8 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
       const snap =
         preloadedSnapshot ?? this.loadSnapshotUnlocked({ lightweightPhotos: true });
-      if (this.db) {
+      // Skip empty snapshots so a 0-animal shell never shadows a valid rolling recovery point.
+      if (this.db && snap.animals.length > 0) {
         await this.writeFallbackMirror(snap, policy);
       }
       if (snap.animals.length > 0 && nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {

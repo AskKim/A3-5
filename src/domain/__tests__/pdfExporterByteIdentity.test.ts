@@ -133,8 +133,10 @@ describe('PDF exporter byte identity', () => {
     // portrait page that longer line would have run into the generated-date line, so the header
     // gives the date line its own baseline; this landscape fixture still fits on one line.
     expect(digests).toEqual({
-      // Moved on purpose with the B5 ruling: pedigree role labels are lowercase sire and dam.
-      pedigree: '90a3111386478767c001946d2db2047524e3a7cdba973a4ddaf5175cb630dcdc',
+      // Moved on purpose with the B5 ruling (pedigree role labels are lowercase sire and dam) and the
+      // breed–variety label fix (dde8b9d4d): the subject line now prints `New Zealand — Red` instead
+      // of `New Zealand Red`.
+      pedigree: '79038b79c231a7642b0653473f95904169925be2cffeef11c84c25228537aa3f',
       certificate: '23a3659d3233bed1216709e59c70c2ffe315604e3747e5fad92f1b6bceadc22e',
       roster: 'e3fe88f7844e016933ea5cbdfc4628c607faa7b7f5471876a90ffd7f9db8128b',
     });
