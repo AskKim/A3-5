@@ -110,3 +110,17 @@ Red-first: 19 focused tests failed on the old words before the source change (al
 | 19 | Invalid size: `Could not read "<name>": file size is not valid. Pick the file again.` Over limit: `File "<name>" is <size>, which is over the <limit> limit for <kind>. Check that you selected the intended file.` Text table: `Text table is over the <n> MB limit and cannot be imported.` Advice for an empty file: `Pick a file that has data in it, then try again.` Advice for a text table over the limit: `Split it into smaller files, then try again.` Quoted-field and row-safety refusals keep `Open the file in a spreadsheet app and fix that row, then try again.` |
 
 Code commit: `986a01fa1`. Merge sha recorded after landing.
+
+### Batch 4 — rows 20–24 (calendar import, cold store, Google Calendar, logo, factory reset)
+
+Red-first: 9 focused tests failed on the old words before the source change; after it, 209 focused tests and `tsc --noEmit` pass. Boot check passes with the ceiling unchanged (boot 1213 KiB).
+
+| Row | New keeper words |
+| --- | --- |
+| 20 | `Nothing was written because the pairings could not be created. Try again.` |
+| 21 | `Could not restore the archived herd. Check device storage, then try again.` |
+| 22 | Offline keeps `No connection. Reconnect, then press Connect to try again.` Other failures: `Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.` |
+| 23 | `Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.` The print preview logo upload uses the same sentence instead of raw detail. |
+| 24 | Backup download: `The backup could not be downloaded, so nothing was deleted. Check that your browser allows downloads, then try again.` Wipe failure: `The app was not reset because this browser would not clear all its data. Reload this page and try again.` Other failure: `The app was not reset, and nothing else was changed. Reload this page and try again.` The alert keeps its existing `Nothing was erased by this press.` lead-in. |
+
+Code commit: `9e2884d3c`. Merge sha recorded after landing.
