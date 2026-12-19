@@ -22,6 +22,24 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-service-worker-growth-2026-12-15.md on fresh origin/main 3ca77ef6f: wrote docs/agent/findings/RED_MAIN_SERVICE_WORKER_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: stale current tip 1f7e23b5e (main was already d1533fa3a at page commit; docs/agent/README.md row repeats it), false no-count-moved claim and omitted generated KNOWLEDGE_BASE.md (test lines 206,943 to 206,944 in 615f5a4a0; docs/README.md row repeats it), shortened quoted test name lacking 'even when the landing shell is cached', and stale Lands-through-Merge-Train/Run domain unit tests CI step (landed in merge cc361305a via queue queue-1797356091415-cd52025; step later replaced by CI gate). Replayed focused serviceWorker test at 1f7e23b5e (1 failed / 38 passed, line 733) and at tip (48 passed), full-suite replay at 615f5a4a0 gave 2 failed / 8065 passed / 3 skipped of 8070; added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Cause, hashes, test file/line 733, /herd/ repoint, sw.ts SHELL_ROUTES, 749-file/8070-test totals, 3 skipped and both README links match; runs 49600031376/49601127548 and historical merged-tree gates not replayed; docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-service-worker-growth fresh-eyes read
+### 2026-12-19 03:56 CST — chats (chat: red-main-unit-suite fix round)
+
+- Did: Fix round for docs/agent/state/red-main-unit-suite-2026-12-18.md on fresh origin/main 2b4a66046, commit 31ad15795: fixed all 4 breaks — replaced getByText(/./) with queryByText(/./); dated Proof and Checks at c9a75c6d4, added the current-tip what-is-still-open line naming the stale index.html lock after 184ffd89a (focused five 185/186; relock:boot exit 1), and marked the 824b7d36 App pin historical beside the current 145a044b value after 9eeb5ad8e; confirmed the quoted old Reports regex has one backslash; corrected the crash fixture timestamp to 2026-12-11T00:00:00.000Z. Moved both state README rows. Added the findings fix-status block with hash 31ad15795 and fix-round note; old wire entries left as written history. Docs only.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md; docs/agent/state/red-main-unit-suite-2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; queue landing follows for this fix round.
+- Chat: red-main-unit-suite fix round
+### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
 - Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
@@ -54,6 +72,12 @@ marker, newest first.
 - Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows installer code defects recheck fix round
+### 2026-12-19 03:43 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/simulate-errors-1-2026-12-19.md on fresh origin/main 4deac5333: wrote docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md with 3 breaks — SimulateErrorsPage.tsx has a runtime import from ../app/simulatedFaults despite 'no runtime imports', boot-panic and render-error recovery labels omit the (.TXT) suffix (Logs Only (.TXT), Download Crash Logs (.TXT)), and the Files list repeats simulatedFaults.ts while omitting changed vite.config.ts; eight tiles, seam throws and recovery routes, marker and Stop all, SIMULATED log, reload clearing, Admin-only and keeper omission, tests, keeper build and budget counts match. Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/state/simulate-errors-1-2026-12-19.md unchanged; focused tests, keeper build, hidden-omission and verify:bundle-budget both directions PASS; historical red-first, tsc and gates not replayed.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
@@ -67,6 +91,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md
 - Do not repeat: Do not repeat: Nothing; queue landing follows.
 - Chat: red-main-unit-suite fresh-eyes
+### 2026-12-19 03:31 CST — chats (chat: red-main-rule-duplication sweep-parity fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main cb8253e9b: wrote docs/agent/findings/RED_MAIN_RULE_DUPLICATION_PARITY_FRESH_EYES_2026-12-19.md with 7 breaks: the ce6dfd4f Pages deploy run 49410923902 failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), not on ruleDuplication.test.ts and sweepParity.test.ts which pass 22/22 at ce6dfd4f because d9b3fd983 landed in 10ef1185f; 49d19c81b is the branch base nine first-parent steps before ce6dfd4f, not a tip after it; d9b3fd983 landed at 22:19 UTC before 656fba085 was committed at 23:07 UTC, not while the branch waited; the landing is stale (landed 86c04cec3 via queue queue-1797290445157-0e65b62); ad82a13d3 moved 35 rule pages not 37 (37 in the folder at 49d after 53e9b2193 and 9c19cb57f); gate counts are the 656fba085 reading (tip prints 54 sources/1,376 blocks and 60 chain gates/68 CI commands); docs/agent/team/LANDED.md moved to AskKim/buffy in a1dc8c987. Added rows to docs/README.md and docs/agent/README.md.
+- Ref: Failure replay at 49d (1 failed / 8 passed and 13 failed / 0 passed), fix diff 656fba085, both test files 22 passed, ad82a13d3 rewiring, README state rows and not-touched footprint match; replayed rule-duplication and sweep-parity at 656fba085 and tip; old tsc, gates and audit:docs not replayed; target state page, code, tests, plans and old wire entries not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fresh-eyes read
 
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
@@ -510,6 +540,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; break count stays 6; old wire entries left as written history.
 - Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
 - Chat: landing timing fresh-eyes fix
+### 2026-12-19 04:06 CST — chats (chat: reading cycle decision row)
+
+- Did: Added open decision row decision-reading-cycle-shape to src/domain/humanAttentionRegister.ts after owner:queue showed 66 rows and none covered the reading cycle design in AskKim/buffy ideas/reading-cycle-design-2026-12-18.md (commit 9280d3b19, paths fixed in 27e5230c2); bumped reviewed-on stamp to 2026-12-19; added state page docs/agent/state/reading-cycle-decision-row-2026-12-19.md and README rows; no existing register row changed.
+- Ref: Row decision-reading-cycle-shape in the decisions section, soft; evidence anchors on the new state page; docs and register only.
+- Do not repeat: Kim on the go-ahead and three calls: heaviest blocks (day 2 afternoon and day 3 morning), one shared cycle or one per seat, and block times; Merge Train landing follows.
+- Chat: reading cycle decision row
 
 ### 2026-12-18 20:11 CST — chats (chat: landing timing fresh-eyes)
 
