@@ -28,6 +28,57 @@ marker, newest first.
 - Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; src/components/hub/backupSentences.ts; src/components/hub/useHubBackupActions.ts; src/domain/backupArchive.ts; tests in webSqliteAdapterEphemeral.test.ts, importRestorePlainSentences.test.tsx, backupArchiveGuards.test.ts, importExportHubBackupRestore.render.test.tsx; src/storage/README.md; src/components/README.md; src/domain/README.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 refusal unchanged.
 - Do not repeat: Nothing; landing through the Merge Train follows. OLD-FILE-5 and OLD-FILE-6 fixes stay as landed.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml; docs/plans/workorder-windows-installer.yaml; docs/agent/state/windows-installer-phase-1-2026-12-15.md; docs/agent/state/plan-reconcile-network-windows-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no app code, tests, fixture, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: No claim row is needed; both plans are free and unclaimed. Real Windows run and physical Chrome-on-Android recheck remain open for the owners; landing through the Merge Train follows.
+- Chat: freebuff/a598081882abded4577ebf76
+
+### 2026-12-19 06:33 CST — chats (chat: shape-4 empty-states fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md on fresh origin/main ee2b553b0, commit 1a49a5c5e: all 13 failing rows fixed with the proposed sentences, filters named only when active (Bench, Growth picker, CRM tabs, Economics ledger, Mileage); red-first checks added in the existing suites for each row (11 checks failed on old words across 7 suites; 9 focused suites / 145 tests pass; lint and lint:code pass); rows 10-13 marked fixed and each closes a 2026-12-15 row (21, 23, 24, 27); corrected Q2 on docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md to name the four AskKim/buffy ideas/ prose pages and appended Casey's Q2 answer to docs/agent/team/ask/casey.md with index rebuilt (casey 0 open, bo 6 open).
+- Ref: No release.yml, live deploy files, gates, ceilings, bundle budget or AskKim/Pedigree touched; app source changes only in the 11 empty-state files and 7 test files.
+- Do not repeat: Nothing; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:bundle-budget and git diff --check follow before landing.
+- Chat: shape-4 empty-states fix round 2026-12-19
+### 2026-12-19 06:24 CST — chats (chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19)
+
+- Did: Shape 20 look job on fresh origin/main afb2dfabf (audit build assets/index-D5_FL47-.js, auditBuild true, built 2026-12-19T11:58:03.601Z): walked one Rabbit keeper flow end to end in the full cloud browser at 1024x693 with a fresh empty workspace and Chromium CDP Accessibility.getFullAXTree: Getting Started setup, All Species dashboard, empty Herd, Add Rabbit with both optional panels and Breed options open, Save Anyway on blank breed, Herd after save, search SR20-001, open Screen Reader One Flow, Edit dialog, rename Screen Reader One Flow Edited, Save Anyway; 13 captured states, 484 control occurrences; 0 breaks: 0 bare-number, 0 single-letter, 0 icon/punctuation-only and 0 empty spoken names; verified weight unit options speak Kilograms (Metric) and Grams (Metric), Birth Date fields speak Birth month/Birth day/Birth year and Choose a birth date, Herd row reads Open Screen Reader One Flow with avatar S aria-hidden, Clear herd search, Dismiss save notice, dialog names Add Rabbit/Edit Screen Reader One Flow, Save Rabbit, Go Back and Save Anyway; docs only, no app code, copy, plans or workflows changed.
+- Ref: Findings page docs/agent/findings/SCREEN_READER_ONE_FLOW_FRESH_EYES_2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; source check cites primitives.ts, AnimalEditorModal.tsx, HerdListCard.tsx, HerdScreen.tsx, App.tsx, AnimalProfileView.tsx, AnimalEditorSections.tsx; audit build served from fresh copy /tmp/serve-sr20 on preview hostname port 3000; main moved to de880ad3e during walk (help docs only).
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19
+### 2026-12-19 06:07 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Closed TAB-CLOSE-STALE-FALLBACK-1 in 6f139d13b: the fallback IndexedDB mirror is refreshed after every committed save and refreshed at boot from a loaded primary, so an early tab close after a late save restores the latest committed state and never loses a reopened save. Added red-first tabCloseStaleFallback.test.ts (failed before with Hollow Oak Juniper vs Hollow Oak Juniper TC-D1, passed after); 11 related storage files / 127 tests, tsc lint and bundle budget passed. Re-ran Shape 30 on the 4-animal Hollow Oak Rabbitry workspace: edit, weigh-in, CSV import and backup early cuts opened old state, late cuts opened new state, forced renderer crash opened old state, and the defect sequence (save A late, save B early close) reopened state A TC-D1 4309 g, not baseline and not TC-D2.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md updated to Closed with fix, check and after-fix results; one new row in docs/README.md and docs/agent/README.md; wire INDEX.md regenerated. Only src/storage/webSqliteAdapter.ts, src/storage/__tests__/tabCloseStaleFallback.test.ts, KNOWLEDGE_BASE.md and docs changed; landing through the Merge Train from freebuff/61d61a3395ed8dab67342250.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; the cloud preview browser is headless Chromium at 390 x 844, not a real phone kill. Page.crash dropped the shared preview CDP connection once; non-phone limits remain as recorded.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
+
+- Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
+- Ref: 34 entries checked: 29 closed FRIEND_READY_FLOOR rows plus 5 linked-page fixes; M5 is the only entry with no check for its fixed symptom (404 viewport meta; base links checked by verify:site-identity); no swept defect can be hit by a keeper today; 32 test files / 650 tests, verify:hidden-omission and verify:site-identity pass.
+- Do not repeat: Nothing for Kim; M5's viewport meta has no test or gate and waits for a later fix or gate if wanted.
+- Chat: shape 19 fresh-eyes sweep
+### 2026-12-19 05:58 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Merged fresh origin/main afb2dfabf into the help-doc-2 branch; fresh main now carries the OLD-FILE-5 (adef66204) and OLD-FILE-6 (74a76bfb2) fixes, so updated the Backups, Restore and Snapshots doc and its test to include the foreign SQLite and cut-short/too-small SQLite refusal sentences, and updated the state page and README rows; snapshot-management wording stays recorded as open.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; docs/README.md; docs/agent/README.md; merge 3a70396c8; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and snapshot-management wording are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
+### 2026-12-19 05:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 2, Backups, Restore and Snapshots, as a second frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, written from code and state pages; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning both doc ids and key sentences; added state page docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md plus README rows and component README update; open cases OLD-FILE-5/OLD-FILE-6 foreign and cut-short SQLite refusal left out of the doc and snapshot-management wording recorded.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; src/components/README.md; docs/README.md; docs/agent/README.md; focused tests, tsc, gates and doc checks at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and foreign SQLite refusal fix are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 06:16 CST — chats (chat: shape-4 empty-states look 2026-12-19)
+
+- Did: Shape 4 look job on fresh origin/main afb2dfabf: built the all-modules audit build, walked a fresh empty Rabbit workspace at 1280 x 900 and 390 x 844 with every hidden module switched on, and wrote docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md; 49 empty states checked, 36 pass and 13 fail on 7 screens (Bench heading blames a filter, Growth picker / cohort benchmark / heritability trait cards lack a next action, all three Client CRM tabs blame a filter, Calendar day and Agenda lack why and next, Economics ledger / margins and Mileage blame a filter or lack next); added one row to docs/README.md and docs/agent/README.md; each failure has current words, file:line and the sentence it should carry.
+- Ref: Look job only: no app source, tests, fixtures, gates, ceilings or budgets changed; findings page, two README rows and the chats wire entry/index are the only edits; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check follow.
+- Do not repeat: Nothing; a later fix job, if asked, should take the 13 failing rows in EMPTY_STATES_FRESH_EYES_2026-12-19.md.
+- Chat: shape-4 empty-states look 2026-12-19
 
 ### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 

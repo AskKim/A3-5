@@ -293,7 +293,8 @@ export function CalendarScreen({
                 )}
                 {selectedCell.events.length === 0 ? (
                   <p className="text-xs text-[var(--workspace-muted)] italic">
-                    Nothing dated for {speciesProfile.name} on this day.
+                    Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
+                    breeding to put it on the calendar.
                   </p>
                 ) : (
                   <div className="space-y-1.5">
@@ -324,7 +325,8 @@ export function CalendarScreen({
         >
           {agendaEvents.length === 0 ? (
             <p className="p-5 text-sm text-[var(--workspace-muted)]">
-              Nothing dated in {model.monthLabel} for {speciesProfile.name}.
+              Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
+              breeding to put it on the calendar.
             </p>
           ) : (
             agendaEvents.map((event) => (

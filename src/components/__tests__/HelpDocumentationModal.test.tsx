@@ -61,6 +61,35 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('Archived never competes with Retired as a status.');
   });
 
+  it('keeps the backups, restore and snapshots doc in the module data', () => {
+    const doc = KEEPER_HELP_DOCS.find(
+      (entry) => entry.id === 'backups-restore-and-snapshots',
+    );
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the backups, restore and snapshots doc is missing');
+
+    expect(KEEPER_HELP_DOCS.map((entry) => entry.id)).toEqual([
+      'active-archived-retired',
+      'backups-restore-and-snapshots',
+    ]);
+    expect(doc.title).toBe('Backups, Restore and Snapshots');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('A backup is a copy you keep.');
+    expect(doc.markdown).toContain('the app never locks it');
+    expect(doc.markdown).toContain('Keepers do not manage it.');
+    expect(doc.markdown).toContain('A snapshot is no substitute for a backup.');
+    expect(doc.markdown).toContain('Do not rely on snapshots to get records back.');
+    expect(doc.markdown).toContain('A backup is a copy, not a promise.');
+    expect(doc.markdown).toContain('A safety backup of your current workspace is saved first.');
+    expect(doc.markdown).toContain('Restore verification failed');
+    expect(doc.markdown).toContain('Erase everything, permanently');
+    expect(doc.markdown).toContain('"old.json" was written by an older version of the app');
+    expect(doc.markdown).toContain('"not-a-backup.json" is not a backup file from this app.');
+    expect(doc.markdown).toContain('"file.sqlite" is a SQLite database from another program, not a backup from this app.');
+    expect(doc.markdown).toContain('"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup.');
+    expect(doc.markdown).toContain('"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100.');
+  });
+
   it('closes from the close button', () => {
     const { onClose } = renderModal();
 

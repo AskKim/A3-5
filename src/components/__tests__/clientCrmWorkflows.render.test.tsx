@@ -919,7 +919,8 @@ describe('ClientCrmScreen filters and empty states', () => {
 
   it('opens a first record from the reservations empty state', () => {
     renderCrm({ animalReservations: [] });
-    expect(screen.getByText('No reservations match the current filter.')).toBeTruthy();
+    expect(screen.getByText('No reservations yet.')).toBeTruthy();
+    expect(screen.queryByText(/No reservations match the current filter/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Create First Reservation' }));
     expect(screen.getByRole('dialog').textContent).toContain('New Animal / Litter Reservation');
   });
@@ -927,7 +928,8 @@ describe('ClientCrmScreen filters and empty states', () => {
   it('opens a first record from the waitlist empty state', () => {
     renderCrm({ waitlistEntries: [] });
     fireEvent.click(screen.getByRole('tab', { name: /Buyer Waitlist/ }));
-    expect(screen.getByText('No waitlist inquiries match the current filter.')).toBeTruthy();
+    expect(screen.getByText('No waitlist inquiries yet.')).toBeTruthy();
+    expect(screen.queryByText(/No waitlist inquiries match the current filter/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add First Waitlist Inquiry' }));
     expect(screen.getByRole('dialog').textContent).toContain('New Buyer Waitlist Inquiry');
   });
@@ -935,7 +937,8 @@ describe('ClientCrmScreen filters and empty states', () => {
   it('opens a first record from the client directory empty state', () => {
     renderCrm({ clientContacts: [] });
     fireEvent.click(screen.getByRole('tab', { name: /Client Directory/ }));
-    expect(screen.getByText('No buyer contacts match the current filter.')).toBeTruthy();
+    expect(screen.getByText('No buyer contacts yet.')).toBeTruthy();
+    expect(screen.queryByText(/No buyer contacts match the current filter/)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Add First Client' }));
     expect(screen.getByRole('dialog').textContent).toContain('New Client Contact');
   });

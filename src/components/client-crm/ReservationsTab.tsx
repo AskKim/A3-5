@@ -24,6 +24,7 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
     | 'clientById'
     | 'currencyCode'
     | 'filteredReservations'
+    | 'reservationFilterActive'
     | 'handleDeleteWithConfirm'
     | 'herdById'
     | 'onDeleteReservation'
@@ -35,14 +36,18 @@ export function ReservationsTab({ bindings }: { bindings: Pick<
     | 'pendingDeleteKey'
     | 'setPrintAgreementRes'
   > }) {
-  const { activeTab, clientById, currencyCode, filteredReservations, handleDeleteWithConfirm, herdById, onDeleteReservation, onOpenAnimal, openCompleteSaleModal, openEditReservationModal, openNewReservationModal, openRecordPaymentModal, pendingDeleteKey, setPrintAgreementRes } = bindings;
+  const { activeTab, clientById, currencyCode, filteredReservations, reservationFilterActive, handleDeleteWithConfirm, herdById, onDeleteReservation, onOpenAnimal, openCompleteSaleModal, openEditReservationModal, openNewReservationModal, openRecordPaymentModal, pendingDeleteKey, setPrintAgreementRes } = bindings;
   return (
     <>
           {activeTab === 'reservations' && (
             <div className="space-y-3">
               {filteredReservations.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-8 text-center space-y-2">
-                  <p className="text-sm font-medium">No reservations match the current filter.</p>
+                  <p className="text-sm font-medium">
+                    {reservationFilterActive
+                      ? 'No reservations match the current filter.'
+                      : 'No reservations yet.'}
+                  </p>
                   <p className="text-xs text-[var(--workspace-muted)]">
                     Create a reservation for an animal or upcoming litter pick to track deposits, pickup dates, and printable sales agreements.
                   </p>

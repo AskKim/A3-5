@@ -30,12 +30,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   Casey's Q3 answer in the 2026-12-19 fix round, bo is 8 open and casey holds the newest entry.
 - **Fix round (2026-12-19):** FIX-1..FIX-3 links were added; Q1's state page now records Bea and
   Casey's move replies; Q3 was answered by Casey on the ask line and recorded in the scratch state
-  page. **Still open:** Q2 waits on Bea; Q5 waits on Bo.
+  page. **Still open:** Q5 waits on Bo. **Corrected 2026-12-19:** Q2 is answered by Kim's prose pages in `AskKim/buffy` `ideas/`; the earlier read looked at the buffy root and `agent/` only, not `ideas/` (see the Q2 row and PART 2).
 
 | ID | Question asked (in the words asked) | Answer page or gap | File that should answer | Entry-page link on the base |
 | --- | --- | --- | --- | --- |
 | Q1 | 2026-12-17 09:43, bo to Casey, repeated to Bea (`docs/agent/team/ask/bo.md:25-31`): "will you move your own per-assistant content from AskKim/staging todo/casey.md into AskKim/buffy agent/per-assistant/casey/memory.md and AskKim/buffy agent/per-assistant/casey/tasks.md, keeping your existing entries and following the layout in AskKim/buffy agent/per-assistant/README.md (as Bo did), and then leave a pointer in AskKim/staging todo/casey.md like Bo did?" | Answered in the fix round (2026-12-19). The layout is in `AskKim/buffy` `agent/per-assistant/README.md`, and [per-assistant-memory-tasks-2026-12-17.md](../state/per-assistant-memory-tasks-2026-12-17.md) now records that Bea and Casey both moved their files (box replies 2026-12-17 10:02 and 10:05 CST). | Keep [per-assistant-memory-tasks-2026-12-17.md](../state/per-assistant-memory-tasks-2026-12-17.md) current and `AskKim/buffy` `agent/per-assistant/README.md` as the layout page; both now answer it. | State page is linked (`docs/README.md:206`, `docs/agent/README.md:166`); the buffy README direct link was added in the fix round (FIX-1). |
-| Q2 | 2026-12-16 08:40, bo to Bea, same question to Casey (`docs/agent/team/ask/bo.md:49-55`): "Which file is your page of Kim's prose explaining upcoming modules so it can be linked from buffy or moved there, and what currently keeps that file in awareness?" | **GAP — no file answers it.** No page of Kim's prose about upcoming modules exists in A3-5 or in `AskKim/buffy`; the buffy root holds `README.md`, `agent/`, `archive/`, `audits/` and `ideas/`, and the old `AskKim/Misc` `kim/` folder is gone (recorded in `docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md`). `docs/agent/team/wire/bo.md:410` says the question waits on Bea's answer; neither `ask/bea.md` nor the Dev box has an answer. | `AskKim/buffy` is the right home for a living-doc page in Kim's words (per the 08:40 question); `AskKim/buffy` `agent/team/MISC_BRIDGE.md` should name where such prose lives or say plainly that none exists. Do not create an A3-5 load-bearing page for it. | No answer page to link. |
+| Q2 | 2026-12-16 08:40, bo to Bea, same question to Casey (`docs/agent/team/ask/bo.md:49-55`): "Which file is your page of Kim's prose explaining upcoming modules so it can be linked from buffy or moved there, and what currently keeps that file in awareness?" | **Answered (corrected 2026-12-19).** Kim's prose about upcoming modules is in `AskKim/buffy` `ideas/`: `where-we-are-going-2026-12-16.md` (QR sharing, offline farms and device sync, the engine and starter repos) and `the-big-picture-2026-12-16.md` (the domain, market, blog, registry), with `reading-cycle-design-2026-12-18.md` and `keeper-outbox-design-2026-12-17.md` beside them. The earlier read looked at the buffy root and `agent/` only, not `ideas/`, so its GAP call was wrong. Casey answered on the ask line in [ask/casey.md](../team/ask/casey.md) (2026-12-19), and the question is off the open list. | `AskKim/buffy` `ideas/` is where the prose lives; the 08:40 question says buffy is the right home for living docs in Kim's words. Do not create an A3-5 load-bearing page for it. | Answer pages are the four `AskKim/buffy` `ideas/` pages named here; the ask-line answer is in [ask/casey.md](../team/ask/casey.md), and the ask index shows casey 0 open. |
 | Q3 | 2026-12-16 08:29, bo to Casey and Bea (`docs/agent/team/ask/bo.md:56-62`): "What would you change?" (about the per-assistant scratch to-do files in `AskKim/staging` `todo/`). | **Answered in the fix round (2026-12-19).** Casey answered on the ask line: the 2026-12-17 per-assistant move overtook it — the staging `todo/` files are pointers only, so no change is needed beyond keeping the pointers true. [scratch-todo-and-idle-pages-2026-12-16.md](../state/scratch-todo-and-idle-pages-2026-12-16.md):18 now records that answer. | Ask answer is in [ask/casey.md](../team/ask/casey.md); the scratch state page records it. | Ask answer is linked through the ask line; ask index rebuilt (bo open 10 → 8). |
 
 | ID | Repeated chat-box question (in the words asked) | Answer page or gap | File that should answer | Entry-page link on the base |
@@ -94,16 +94,20 @@ three rows below landed in the fix round.
   2026-12-16 08:40 Kim prose, 2026-12-16 08:29 scratch to-do change. `ask/INDEX.md` reports bo 10
   open, all other authors 0, on the look base. After Casey's Q3 answer in the fix round, `ask/INDEX.md`
   reports bo 8 open (Q1, timings, recap and Q2 pairs) and casey 0; `ask/bea.md` still has no answer,
-  and the Dev box contains the two per-assistant confirmations only.
+  and the Dev box contains the two per-assistant confirmations only. After Casey's 2026-12-19 Q2
+  answer, `ask/INDEX.md` reports bo 6 open and casey 0 open; Q2 is off the open list.
 - **Box source:** artifact `01a270b8-36f0-795a-962c-6d5382f430b9`, revision 459,
   updated `2026-12-19T04:41:15Z`, 364 blocks, full body read. Timestamps used: 2026-12-16 19:44 and
   20:19, 2026-12-17 08:00 and 10:02/10:05, 2026-12-18 00:48, 09:00, 20:32, 21:59, 22:40.
   The artifact header carries a prune watermark only, not a rule page.
 - **Gap evidence (commands and reads on the base):**
-  - Q2: `rg -n -i "upcoming module" docs AGENTS.md` finds only the ask entry, not a prose page;
-    `GITHUB_GET_REPOSITORY_CONTENT` on `AskKim/buffy` root lists `README.md`, `agent`, `archive`,
-    `audits`, `ideas`; `AskKim/buffy` `agent/team/MISC_BRIDGE.md` says the old `kim/` folder is
-    gone; `docs/agent/team/wire/bo.md:410` records the wait on Bea.
+  - Q2 (corrected 2026-12-19): Kim's prose is in `AskKim/buffy` `ideas/` —
+    `where-we-are-going-2026-12-16.md`, `the-big-picture-2026-12-16.md`,
+    `reading-cycle-design-2026-12-18.md` and `keeper-outbox-design-2026-12-17.md`. The look read the
+    buffy root and `agent/` only; the root listing did include `ideas`, but the folder was not
+    opened. `rg -n -i "upcoming module" docs AGENTS.md` on A3-5 finds only the ask entry because
+    the pages live in buffy, as the question asked. Casey answered on the ask line in
+    `docs/agent/team/ask/casey.md` (2026-12-19).
   - Q3: [scratch-todo-and-idle-pages-2026-12-16.md](../state/scratch-todo-and-idle-pages-2026-12-16.md):18
     records the wait; ask entries at `bo.md:56-62` have no answer siblings.
   - Q4: `GITHUB_GET_REPOSITORY_CONTENT` on `AskKim/staging` `staging/` lists job folders and
