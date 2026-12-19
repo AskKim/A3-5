@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: merge bdd627891
 - Do not repeat: batch 3 landing, then batches 4-5
 - Chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2
+### 2026-12-18 17:49 CST — chats (chat: findings second pass 2 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main 047965419: 22 breaks — 7 of 14 findings files deleted at the tip by ea885b4aa, 5 KEEP files now have plan rows, wrong line refs/paths in bo.md, index.css, ZOOM_REFLOW, WINDOWS_SHELL, JOB_8 and NEW_KEEPER, and stale wire '7 KEEP still need homes'; counts 5 CARRIED / 2 RETIRE / 7 KEEP, verdicts at basis 36d610969, named commits, page landing 6c6c6a479/961d00f22 and README rows match; source page not edited.
+- Ref: Wrote docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added both README rows; no findings file, state page, README content, code or plan edited.
+- Do not repeat: Nothing waits on another chat; the 5 KEEP plan rows and 2 remaining KEEP files need owner or plan attention.
+- Chat: findings second pass 2 fresh-eyes
 
 ### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
 
@@ -41,6 +47,12 @@ marker, newest first.
 - Ref: All 4 fresh-eyes breaks fixed in place; break count stays 4 in docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entries left as written history; no other state page, judged or deleted findings file, plan, code or register edited.
 - Do not repeat: Nothing.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 18:06 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 047965419: 7 breaks (3 cited findings files deleted after landing; stale verdicts/carriers after plan rows added by cd9e6e019; out-of-range exporter-labels ref; wrong hook/editor paths and stale editor lines; wrong or partial findings/state refs). Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md written; README rows added; four checks run before landing.
+- Ref: Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with break table and PART 2 proof; README rows at docs/README.md and docs/agent/README.md; no target page, findings, plan or README edited by hand; pre-commit hook refreshed src/app/adminPlanRunSummary.ts finishedToday 4 to 0.
+- Do not repeat: Nothing waits on this read; the second-pass page and its verdicts remain for Kim or the owner; files 15-40 of the CHECK list remain for later batches.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
