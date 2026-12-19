@@ -1,5 +1,4 @@
 goal: Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. The wrapper carries the redirect and nothing else. No Firebase, no Google Cloud project beyond the OAuth client the app already uses, no server, no secret.
-claimed_by: c24f845
 
 status:
   - [DONE] android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt | Implemented `onOAuthRedirectIntent`: parses the custom-scheme redirect, checks the returned `state` against the one remembered when Custom Tabs opened the authorize URL, parks or delivers one `OAUTH_RESULT` envelope over the existing `window.pedigreeNative` reply channel, and never forwards a code on mismatch, cancel, expiry or missing code. No token exchange, storage or secret in Kotlin. Static check: `npm run verify:android` PASS (24 checks); remote APK build run `49467522649` succeeded on the branch. Row 7 stays the only phone proof still open.

@@ -114,8 +114,8 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: null,
     blockedByMilestone: false,
     openSteps: 1,
-    claimedBy: "c24f845",
-    claimState: "quiet",
+    claimedBy: null,
+    claimState: "free",
   },
   {
     name: "workorder-browser-libs-audit-size-and-c4",
