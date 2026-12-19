@@ -176,7 +176,7 @@ describe('useStartupHydration — the crash that recovers from a rolling backup'
 
     await waitFor(() => expect(setters.setRoute).toHaveBeenCalledWith('home'));
     expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      'The local database could not be opened, so the app recovered your records from the last saved copy. Review your recent edits and download a backup, or open Settings -> Developer -> Diagnostics & Support to inspect logs.'
+      'The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.'
     );
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(setters.setSnapshot).toHaveBeenCalledTimes(1);

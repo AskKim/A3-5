@@ -182,9 +182,9 @@ export function SpeciesMigrationModal({
     try {
       await onConfirmMigrate(effectiveAnimalIds, effectiveTarget, migrationOptions);
       onClose();
-    } catch (err: unknown) {
+    } catch {
       // Surfaced to user via setErrorMsg.
-      setErrorMsg(err instanceof Error ? err.message : 'Could not migrate selected records.');
+      setErrorMsg('Could not migrate the selected records. Check your device storage, then try again.');
     } finally {
       setIsMigrating(false);
     }

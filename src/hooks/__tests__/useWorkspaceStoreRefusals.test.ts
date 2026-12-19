@@ -87,7 +87,7 @@ describe('refused saves through the wired ports', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      `Could not save ${profile.name} species schedule. Your last saved records are unchanged. Try again.`
+      `Could not save ${profile.name} species schedule. Nothing was saved; try again.`
     );
   });
 
@@ -104,7 +104,7 @@ describe('refused saves through the wired ports', () => {
       ).rejects.toThrow('photo write refused');
     });
     expect(view.result.current.errorMessage).toBe(
-      'Could not save photo(s) for Copper Creek Red Baron. Your last saved records are unchanged. Try again.'
+      'Could not save photo(s) for Copper Creek Red Baron. Nothing was saved; try again.'
     );
 
     adapter.deleteAnimalPhoto = async () => {
@@ -113,7 +113,7 @@ describe('refused saves through the wired ports', () => {
     await act(async () => {
       await view.result.current.deleteAnimalPhoto('photo-1');
     });
-    expect(view.result.current.errorMessage).toBe('Could not delete photo. Your last saved records are unchanged. Try again.');
+    expect(view.result.current.errorMessage).toBe('Could not delete photo. Nothing was saved; try again.');
   });
 
   it('reports a refused cage delete', async () => {
@@ -127,7 +127,7 @@ describe('refused saves through the wired ports', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete cage location. Your last saved records are unchanged. Try again.'
+      'Could not delete cage location. Nothing was saved; try again.'
     );
   });
 
@@ -142,7 +142,7 @@ describe('refused saves through the wired ports', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not save workspace preferences. Your last saved records are unchanged. Try again.'
+      'Could not save workspace preferences. Nothing was saved; try again.'
     );
   });
 });

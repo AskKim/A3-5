@@ -471,7 +471,9 @@ describe('AnimalEditorModal photos', () => {
     fireEvent.change(photoInput(view), { target: { files: [fileOf('broken.jpg', 200_000)] } });
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
-    expect(alert.textContent).toBe('Could not decode "broken.jpg"');
+    expect(alert.textContent).toBe(
+      'Could not prepare "broken.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+    );
     expect(screen.queryByText(/Staged/)).toBeNull();
   });
 });
@@ -487,7 +489,10 @@ describe('AnimalEditorModal save failures', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Storage quota exceeded');
+    expect(alert.textContent).toBe(
+      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
+    );
+    expect(alert.textContent).not.toContain('Storage quota exceeded');
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
     expect(onClose).not.toHaveBeenCalled();
   });
@@ -507,7 +512,10 @@ describe('AnimalEditorModal save failures', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Storage quota exceeded');
+    expect(alert.textContent).toBe(
+      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
+    );
+    expect(alert.textContent).not.toContain('Storage quota exceeded');
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByText(/Staged 1 photo/)).toBeTruthy();
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow');

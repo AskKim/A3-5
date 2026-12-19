@@ -129,7 +129,7 @@ describe('a paused write is reported as a pause, not a failure', () => {
       expect.objectContaining({ level: 'error', category: 'memory' })
     );
     expect(view.result.current.errorMessage).toBe(
-      'Low device memory while trying to save Render Test Ewe. Close other browser tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px.'
+      'Low memory while trying to save Render Test Ewe. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.'
     );
   });
 });

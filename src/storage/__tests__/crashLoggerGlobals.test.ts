@@ -160,7 +160,7 @@ describe('global crash handlers', () => {
     expect(toasts.some((t) => t.title === 'Background Task Did Not Finish')).toBe(true);
     const unfinished = toasts.find((t) => t.title === 'Background Task Did Not Finish');
     expect(unfinished?.detail).toBe(
-      'The background task stopped before it finished. Open Diagnostics to see the details, or try the action again.'
+      'Open Diagnostics for details, or try again.'
     );
     expect(unfinished?.detail).not.toContain('worker blew up');
   });

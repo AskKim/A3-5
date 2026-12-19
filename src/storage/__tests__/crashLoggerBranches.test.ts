@@ -309,7 +309,7 @@ describe('unhandled rejections and the emergency trace', () => {
 
     expect(getActiveAsyncErrorToasts()[0].title).toBe('Low Memory During Background Action');
     expect(getActiveAsyncErrorToasts()[0].detail).toBe(
-      'Close other tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px, then try again.'
+      'Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.'
     );
   });
 

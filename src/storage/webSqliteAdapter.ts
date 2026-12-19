@@ -685,7 +685,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
         }
         if (primarySqliteCorruptedError) {
-          this.corruptionRecoveryNotice = `The main database could not be read, so the app recovered your records from the last saved copy (${recovered.snapshot.animals.length} animals). Please review recent edits and download a backup.`;
+          this.corruptionRecoveryNotice = `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
         }
         logDiagnosticEvent({
           level: 'warn',

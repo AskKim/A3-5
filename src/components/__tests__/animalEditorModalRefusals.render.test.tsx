@@ -252,7 +252,7 @@ describe('AnimalEditorModal refusals', () => {
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'Could not save record — your typed entries have been kept intact.'
+      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
     );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
     expect(onClose).not.toHaveBeenCalled();
@@ -444,7 +444,9 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
     fireEvent.change(input!, { target: { files: [fileOf('odd.jpg', 200_000)] } });
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
-    expect(alert.textContent).toBe('Could not decode "odd.jpg"');
+    expect(alert.textContent).toBe(
+      'Could not prepare "odd.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+    );
     expect(screen.queryByText(/Staged/)).toBeNull();
   });
 });

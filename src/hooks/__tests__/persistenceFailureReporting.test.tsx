@@ -102,7 +102,7 @@ describe('reportPersistenceFailure — the real reporter', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not save Render Test Ewe. Your last saved records are unchanged. Try again.'
+      'Could not save Render Test Ewe. Nothing was saved; try again.'
     );
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', message: 'save Render Test Ewe failed' })

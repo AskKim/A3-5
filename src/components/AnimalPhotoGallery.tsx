@@ -262,9 +262,7 @@ export function AnimalPhotoGallery({
         });
         if (!cancelled && isMountedRef.current && activeAnimalIdRef.current === expectedAnimalId) {
           setUploadError(
-            err instanceof Error && err.message
-              ? `Could not load full photo: ${err.message}`
-              : 'Could not load full-resolution photo from local storage.'
+            'Could not open this photo. Try again, or close other tabs to free memory.'
           );
         }
       } finally {
@@ -419,11 +417,9 @@ export function AnimalPhotoGallery({
         captionPulseTimerRef.current = null;
         setCaptionSavedPulse(false);
       }, 1800);
-    } catch (err) {
+    } catch {
       // Surfaced to user via setUploadError.
-      setUploadError(
-        err instanceof Error && err.message ? err.message : 'Could not save photo caption.'
-      );
+      setUploadError('Could not save the photo caption. Try again.');
     }
   };
 
@@ -431,11 +427,9 @@ export function AnimalPhotoGallery({
     try {
       setUploadError(null);
       await onSetPrimary(photoId);
-    } catch (err) {
+    } catch {
       // Surfaced to user via setUploadError.
-      setUploadError(
-        err instanceof Error && err.message ? err.message : 'Could not update primary photo.'
-      );
+      setUploadError('Could not make this the primary photo. Try again.');
     }
   };
 
@@ -451,11 +445,9 @@ export function AnimalPhotoGallery({
         delete next[photoId];
         return next;
       });
-    } catch (err) {
+    } catch {
       // Surfaced to user via setUploadError.
-      setUploadError(
-        err instanceof Error && err.message ? err.message : 'Could not delete photo.'
-      );
+      setUploadError('Could not delete this photo. Try again.');
     } finally {
       restoreDeletePhotoFocusRef.current = true;
       setConfirmDeleteId(null);

@@ -171,7 +171,7 @@ describe('the idle maintenance effect', () => {
       await one.callbacks.run();
     });
     expect(first.setExportCanaryWarning).toHaveBeenCalledWith(
-      'The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.'
+      'The backup check failed to read its test file. Save a new backup.'
     );
 
     cleanup();
@@ -182,7 +182,7 @@ describe('the idle maintenance effect', () => {
       await two.callbacks.run();
     });
     expect(second.setExportCanaryWarning).toHaveBeenCalledWith(
-      'The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.'
+      'The backup check failed to read its test file. Save a new backup.'
     );
   });
 

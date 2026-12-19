@@ -208,7 +208,12 @@ describe('SpeciesMigrationModal backlog arms', () => {
     fireEvent.click(screen.getByRole('button', { name: /Review & Confirm Migration/ }));
     fireEvent.click(screen.getByRole('button', { name: /Confirm & Migrate to Sheep/ }));
     await waitFor(() => expect(onConfirmMigrate).toHaveBeenCalledTimes(1));
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Target species is locked'));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not migrate the selected records. Check your device storage, then try again.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('Target species is locked');
   });
 
   it('goes back from the confirm step and closes from the header', () => {

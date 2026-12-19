@@ -220,7 +220,7 @@ export function TasksScreen({
       if (res === false) {
         setNoticeTaskId(task.id);
         actionNotice.showError(
-          `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}. It was not saved.`
+          `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}; it was not saved, so try again.`
         );
         return;
       }
@@ -256,7 +256,7 @@ export function TasksScreen({
       // The store action reports its own persistence failure; this local notice names the row.
       setNoticeTaskId(task.id);
       actionNotice.showError(
-        `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}. It was not saved.`
+        `Could not ${wasDone ? 'reopen' : 'mark'} "${task.title}"${wasDone ? '' : ' done'}; it was not saved, so try again.`
       );
     } finally {
       setBusyTaskId(null);

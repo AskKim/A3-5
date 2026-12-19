@@ -319,7 +319,7 @@ describe('Applying a platform import preview', () => {
     });
 
     failure.mockRestore();
-    expect(view.result.current.errorMessage).toBe('Could not import HerdBoss data. Your last saved records are unchanged. Try again.');
+    expect(view.result.current.errorMessage).toBe('Could not import HerdBoss data. Nothing was saved; try again.');
     expect(view.result.current.statusMessage).toBeNull();
     expect(view.result.current.snapshot?.animals.map((a) => a.id)).toEqual(['existing-1']);
   });

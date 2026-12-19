@@ -158,7 +158,7 @@ export function evaluateUpgradeGate(params: {
           : `Installed Version Flagged (${currentAppVersion})`,
         detail:
           remoteStatus.advisoryMessage ||
-          "This release was withdrawn by the app's publisher, so it cannot update itself. Export a verified JSON backup before installing a clean build.",
+          "This release was withdrawn and cannot update itself. Export a verified JSON backup before installing a clean build.",
       };
     }
   }
