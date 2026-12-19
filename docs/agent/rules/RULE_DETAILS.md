@@ -65,7 +65,7 @@ Moved verbatim from `AGENTS.md`. Where this page and `AGENTS.md` disagree, `AGEN
   branch whose commits are not on `main`, one another chat is working on, or a live/release branch;
   when one has to stay, the closing line names it and says why. Your own quarantined `failed-*`
   branch is the exception: compare it with `main`, resubmit any work still needed, then delete it,
-  as [`HOUSEKEEPING.md`](./HOUSEKEEPING.md) says.
+  as `AskKim/buffy` `agent/HOUSEKEEPING.md` says.
 
 ### Preflight launcher flags (from §1)
 
