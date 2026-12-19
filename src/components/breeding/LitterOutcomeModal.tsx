@@ -813,8 +813,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                             : 'bg-[var(--workspace-surface)] border-[var(--workspace-border)]'
                         }`}
                       >
-                        <input
-                          type="text"
+                        <textarea
+                          rows={3}
                           aria-label={`${speciesProfile.offspringLabel} #${idx + 1} name`}
                           placeholder="Name"
                           value={row.name}
@@ -824,7 +824,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                               prev.map((r, rIdx) => (rIdx === idx ? { ...r, name: val } : r))
                             );
                           }}
-                          className="sm:col-span-5 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          className="sm:col-span-5 min-h-[44px] px-2 py-2 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                         />
                         <input
                           type="text"
@@ -959,13 +959,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             )}
           </div>
 
-          <input
-            type="text"
+          <textarea
+            rows={4}
             aria-label="Litter outcome notes"
             placeholder="Litter notes (fostering details, nest quality, weights)"
             value={outNotes}
             onChange={(e) => setOutNotes(e.target.value)}
-            className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+            className="w-full max-h-48 overflow-y-auto px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
           />
 
           {zeroKitsAsk && zeroKits && (
