@@ -29,6 +29,25 @@ marker, newest first.
 - Do not repeat: Do not repeat: Wait: none; queue landing follows.
 - Chat: s8b-vet-docs-folder-internals fresh-eyes
 
+### 2026-12-19 01:56 CST — chats (chat: stress marked-count fix round)
+
+- Did: Fix round for the stress marked-count fresh-eyes break: line 25 now names the defect row in git at ea885b4aa^:docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md:40-42 and the live failing-check file, and line 10 names the removed findings file, ea885b4aa, the retirement list line 96 and the old git path instead of pointing to itself; added the fix commit ce5299ab7 and base e41316a4c, the other test paths, the PHONE_TEST_LIST.md update and the phone-recheck limit; findings fix-status added, break count stays 1; both state README rows did not repeat the wrong claim and are unchanged.
+- Ref: docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md; docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md; docs only; no code, plans, workflows or other pages changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: stress marked-count fix round
+
+### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only.
+- Do not repeat: Nothing waits on another chat; all three breaks are in the target state page and left unfixed in this read.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 01:48 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main 115a90438: 56 lines checked; 4 breaks — measured pair and 111 files / 1,326 tests no longer match the tip (same command passes 112 files / 1,364 tests, reads 98.63/90.78/95.77/99.42 and exits 1 under the src/hooks/** functions threshold of 96), landing recorded only as queued with a stale Next exact step (landed as 25878640d via queue-1797587548482-56ea130), Files touched omits KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, and the plan file was removed in 42b1ee991 without a note; row M3 H1 [DONE], claim c6e17cd, 21 tests (focused suite passes), covered-feature list, COVERAGE.md residual lines, state README rows and bo.md wire entry match; old pre-landing measurement, tsc and local housekeeping not replayed; source page not edited, docs only.
+- Ref: Findings page docs/agent/findings/USE_WORKSPACE_STORE_REFUSALS_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index and git diff --check run before landing.
+- Do not repeat: Do not re-open the M3 H1 state page in this round; its four breaks wait for the fix round. The coverage command currently exits 1 on the tip because store functions coverage is 95.77% against a 96% threshold.
+- Chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes
 ### 2026-12-19 01:37 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md on fresh origin/main 47b1bf3a1: all 71 lines (58 non-blank) checked; wrote docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md with 6 breaks: wrong 20-test commit 56376e501 (actual 2a86cd1f9), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing-on-main claim (passes 82 tests at tip), stale dark line refs 614/650/740/763 and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:297), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S8b statuses, and stale NOT-landed/CI-red status (landed in merge 1602b1016); target state rows already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
@@ -41,6 +60,12 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; no code, workflow or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: stress marked-count fresh-eyes
+### 2026-12-19 01:42 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed MUTT-BREEDS-TOP-1: the four Mutt breed suggestions now come first in breedSuggestionsForSpecies for every shared breed picker (Add/Edit Rabbit and Bench Quick Add); red-first 3 tests failed on 47b1bf3a1 with American before Mutt, then focused 6 files / 57 tests, tsc, gates, budget, build, verify:chunks, docs audits and 390 x 844 / 1280 x 900 looks passed; counts, ids and breed data unchanged.
+- Ref: State page docs/agent/state/mutt-breeds-top-1-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck the breed picker order.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 
