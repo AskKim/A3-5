@@ -27,7 +27,6 @@ import { formatGenotypeArray } from './geneticsEngine';
 import { buildSpeciesHerdMap } from './pedigreeCalculator';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { slugifySegment } from '@engine/primitives/sanitization';
-import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import {
   Animal,
@@ -153,17 +152,48 @@ export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
   return seen.size === expected.size && [...seen].every((header) => expected.has(header));
 }
 
+/** Reads the first CSV row's cells, respecting a BOM, quotes and commas inside quotes. */
+function readCsvHeaderCells(rawText: string): string[] {
+  const text = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText;
+  const cells: string[] = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        cell += ch;
+      }
+      continue;
+    }
+    if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      cells.push(cell);
+      cell = '';
+    } else if (ch === '\n' || ch === '\r') {
+      break;
+    } else {
+      cell += ch;
+    }
+  }
+  cells.push(cell);
+  return cells.map((value) => value.trim());
+}
+
 /**
  * True when raw CSV text has the app's own herd-roster header row, so the 2A native roster door
  * can refuse another product's spreadsheet before it opens the 2B mapping review.
  */
 export function isHerdRosterCsvText(rawText: string): boolean {
-  try {
-    return isHerdRosterCsvHeaders(parseDelimitedTable(rawText).headers);
-  } catch {
-    // Malformed CSV text cannot have the app's own roster header row.
-    return false;
-  }
+  return isHerdRosterCsvHeaders(readCsvHeaderCells(rawText));
 }
 
 /**
