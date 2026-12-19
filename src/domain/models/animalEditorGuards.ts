@@ -25,7 +25,6 @@ export function futureBirthDateMessage(birthDateIso: string, todayIso: string): 
   return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
 }
 
-
 /**
  * Why an empty name cannot save. Only the name is a wall; when both identity fields are blank,
  * the sentence names the tattoo too and says plainly that it is optional, so a breeder sees both
