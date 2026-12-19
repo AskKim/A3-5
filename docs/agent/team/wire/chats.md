@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
+
+- Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
+- Ref: docs/agent/state/windows-installer-rebuild-2026-12-18.md; docs/agent/findings/WINDOWS_INSTALLER_REBUILD_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-installer-rebuild fix round
+
 ### 2026-12-18 21:43 CST — chats (chat: help-doc-1 Active Archived Retired)
 
 - Did: Drafted help doc 1, Active, Archived, and Retired, from Kim's 2026-12-18 ruling into KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx; modal keeps its notice and shows no doc, documentation module stays hidden, no doc list exists; added state page and both README rows.
