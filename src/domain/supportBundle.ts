@@ -121,16 +121,21 @@ interface ExportedDiagnosticSummary {
 }
 
 function buildCompactAppStateSummary(
-  snapshot?: WorkspaceSnapshot | null
+  snapshot: WorkspaceSnapshot | null | undefined,
+  privateNames: string[]
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;
+  const s = snapshot.settings;
   return {
-    themeMode: snapshot.settings.themeMode,
-    preferredUnit: snapshot.settings.preferredUnit,
-    defaultSpecies: snapshot.settings.defaultSpecies,
-    pinnedLandingSpecies: snapshot.settings.pinnedLandingSpecies || '(Home Screen)',
-    defaultGenerations: snapshot.settings.defaultGenerations,
-    imageOptimizationPreset: snapshot.settings.imageOptimizationPreset || 'balanced',
+    themeMode: s.themeMode,
+    preferredUnit: s.preferredUnit,
+    defaultSpecies: redactTextForSupportExport(s.defaultSpecies, privateNames),
+    pinnedLandingSpecies: redactTextForSupportExport(
+      s.pinnedLandingSpecies || '(Home Screen)',
+      privateNames
+    ),
+    defaultGenerations: s.defaultGenerations,
+    imageOptimizationPreset: s.imageOptimizationPreset || 'balanced',
   };
 }
 
@@ -175,26 +180,21 @@ export function redactSensitiveText(input: string): string {
     .replace(WINDOWS_PATH_PATTERN, '[path redacted]')
     .replace(PHONE_PARENS_PATTERN, '[phone redacted]')
     .replace(PHONE_PATTERN, '[phone redacted]')
-    .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
+    .replace(SECRET_PATTERN, '$1$2[secret redacted]');
 }
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** Removes a keeper's own workspace and breeder names wherever an exported log quotes them. */
-function redactKnownPrivateNames(input: string, names: string[]): string {
-  let out = input;
+/** Redacts sensitive text and removes a keeper's own workspace and breeder names. */
+function redactTextForSupportExport(input: string, names: string[]): string {
+  let out = redactSensitiveText(input);
   for (const raw of names) {
     const name = raw.trim();
-    if (name.length < 2) continue;
-    out = out.replace(new RegExp(escapeRegExp(name), 'gi'), '[name redacted]');
+    if (name.length > 1) out = out.replace(new RegExp(escapeRegExp(name), 'gi'), '[name redacted]');
   }
   return out;
-}
-
-function redactTextForSupportExport(input: string, names: string[]): string {
-  return redactKnownPrivateNames(redactSensitiveText(input), names);
 }
 
 /**
@@ -204,14 +204,14 @@ function redactTextForSupportExport(input: string, names: string[]): string {
 export function describeBrowserForSupport(userAgent: string): string {
   const raw = (userAgent || '').trim();
   if (!raw) return 'Unknown browser';
-  if (/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/.test(raw) && !/\b(?:Mozilla|AppleWebKit|Gecko)\b/i.test(raw)) {
+  if (/^[\w .-]{1,32}$/.test(raw) && !/(Mozilla|AppleWebKit|Gecko)/i.test(raw)) {
     return raw;
   }
-  const edge = raw.match(/\bEdg\/(\d+)/);
-  const opera = raw.match(/\bOPR\/(\d+)/);
-  const chrome = raw.match(/\b(?:Chrome|CriOS)\/(\d+)/);
-  const firefox = raw.match(/\bFirefox\/(\d+)/);
-  const safari = raw.match(/\bVersion\/(\d+)[^\n]*Safari/);
+  const edge = raw.match(/Edg\/(\d+)/);
+  const opera = raw.match(/OPR\/(\d+)/);
+  const chrome = raw.match(/(?:Chrome|CriOS)\/(\d+)/);
+  const firefox = raw.match(/Firefox\/(\d+)/);
+  const safari = raw.match(/Version\/(\d+)[^\n]*Safari/);
   const browser = edge
     ? `Edge ${edge[1]}`
     : opera
@@ -225,7 +225,7 @@ export function describeBrowserForSupport(userAgent: string): string {
             : 'Unknown browser';
   const os = /Android/.test(raw)
     ? 'Android'
-    : /iPhone|iPad|iPod/.test(raw)
+    : /iP(?:hone|ad|od)/.test(raw)
       ? 'iOS'
       : /Windows/.test(raw)
         ? 'Windows'
@@ -244,31 +244,16 @@ export function redactDiagnosticEntry(
   entry: DiagnosticLogEntry,
   privateNames: string[] = []
 ): DiagnosticLogEntry {
-  return {
-    ...entry,
-    route: redactTextForSupportExport(entry.route, privateNames),
-    message: redactTextForSupportExport(entry.message, privateNames),
-    ...(entry.stack ? { stack: redactTextForSupportExport(entry.stack, privateNames) } : {}),
-    ...(entry.componentStack
-      ? { componentStack: redactTextForSupportExport(entry.componentStack, privateNames) }
-      : {}),
-    ...(entry.details ? { details: redactTextForSupportExport(entry.details, privateNames) } : {}),
-  };
-}
-
-function redactAppState(
-  appState: CompactAppStateSummary | null,
-  privateNames: string[]
-): CompactAppStateSummary | null {
-  if (!appState) return null;
-  return {
-    ...appState,
-    defaultSpecies: redactTextForSupportExport(appState.defaultSpecies, privateNames),
-    pinnedLandingSpecies: redactTextForSupportExport(appState.pinnedLandingSpecies, privateNames),
-  };
+  const r = (text: string) => redactTextForSupportExport(text, privateNames);
+  const out: DiagnosticLogEntry = { ...entry, route: r(entry.route), message: r(entry.message) };
+  if (entry.stack) out.stack = r(entry.stack);
+  if (entry.componentStack) out.componentStack = r(entry.componentStack);
+  if (entry.details) out.details = r(entry.details);
+  return out;
 }
 
 function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSummary {
+  const m = summary.currentMemory;
   return {
     totalEntries: summary.totalEntries,
     errorCount: summary.errorCount,
@@ -277,15 +262,11 @@ function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSum
     oldestEntryIso: summary.oldestEntryIso,
     newestEntryIso: summary.newestEntryIso,
     currentMemory: {
-      usedHeapBytes: summary.currentMemory.usedHeapBytes,
-      heapLimitBytes: summary.currentMemory.heapLimitBytes,
-      heapPercent: summary.currentMemory.heapPercent,
-      ...(summary.currentMemory.storageUsageBytes !== undefined
-        ? { storageUsageBytes: summary.currentMemory.storageUsageBytes }
-        : {}),
-      ...(summary.currentMemory.storageQuotaBytes !== undefined
-        ? { storageQuotaBytes: summary.currentMemory.storageQuotaBytes }
-        : {}),
+      usedHeapBytes: m.usedHeapBytes,
+      heapLimitBytes: m.heapLimitBytes,
+      heapPercent: m.heapPercent,
+      ...(m.storageUsageBytes !== undefined ? { storageUsageBytes: m.storageUsageBytes } : {}),
+      ...(m.storageQuotaBytes !== undefined ? { storageQuotaBytes: m.storageQuotaBytes } : {}),
     },
     config: summary.config,
     sessionId: summary.sessionId,
@@ -303,34 +284,21 @@ export const MAX_BUNDLE_LOG_ENTRIES = 200;
 function buildRedactedContext(
   entries: DiagnosticLogEntry[],
   summary: DiagnosticSummary,
-  snapshot?: WorkspaceSnapshot | null
-): {
-  entries: DiagnosticLogEntry[];
-  summary: ExportedDiagnosticSummary;
-  appState: CompactAppStateSummary | null;
-} {
+  snapshot?: WorkspaceSnapshot | null,
+  keeperAction?: string | null
+) {
   const privateNames = snapshot
     ? [snapshot.settings.workspaceName, snapshot.settings.breederName]
     : [];
+  const action = (keeperAction ?? '').trim();
   return {
     entries: entries
       .slice(0, MAX_BUNDLE_LOG_ENTRIES)
       .map((entry) => redactDiagnosticEntry(entry, privateNames)),
     summary: buildExportedSummary(summary),
-    appState: redactAppState(buildCompactAppStateSummary(snapshot), privateNames),
+    appState: buildCompactAppStateSummary(snapshot, privateNames),
+    keeperAction: action ? redactTextForSupportExport(action, privateNames) : 'Not given',
   };
-}
-
-function formatKeeperAction(
-  keeperAction?: string | null,
-  snapshot?: WorkspaceSnapshot | null
-): string {
-  const trimmed = (keeperAction ?? '').trim();
-  if (!trimmed) return 'Not given';
-  const privateNames = snapshot
-    ? [snapshot.settings.workspaceName, snapshot.settings.breederName]
-    : [];
-  return redactTextForSupportExport(trimmed, privateNames);
 }
 
 export function formatSupportReportText(
@@ -340,8 +308,12 @@ export function formatSupportReportText(
   omissionReason?: string | null,
   keeperAction?: string | null
 ): string {
-  const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
-  const keeperActionLine = formatKeeperAction(keeperAction, snapshot);
+  const { entries, summary, appState, keeperAction: keeperActionLine } = buildRedactedContext(
+    rawEntries,
+    rawSummary,
+    snapshot,
+    keeperAction
+  );
   const mem = summary.currentMemory;
   const heapUsed =
     mem.usedHeapBytes !== null ? formatByteSizePure(mem.usedHeapBytes) : 'Unavailable';
@@ -354,45 +326,45 @@ export function formatSupportReportText(
       ? formatByteSizePure(mem.storageQuotaBytes)
       : 'Unavailable';
 
+  const bar = '='.repeat(68);
+  const dash = '-'.repeat(68);
   const headerLines = [
-    '====================================================================',
+    bar,
     'Pedigree — Crash & Diagnostic Support Report',
-    '====================================================================',
-    'Privacy Note:       This report has the diagnostic logs, app settings, and browser and',
-    '                    memory details needed to read the crash. It has no workspace or',
-    '                    breeder name, herd records, or photos. An optional workspace data',
-    '                    copy is added to the ZIP only when you tick the box.',
-    `Generated UTC:      ${nowIsoUtc()}`,
-    `Active Session:     ${summary.sessionId}`,
-    `Browser / OS:       ${summary.browser}`,
-    `Retention Window:   ${summary.config.retentionDays} days (Verbose: ${
+    bar,
+    'Privacy Note: Redacted logs and settings only; no workspace or breeder name,',
+    '              herd records or photos unless you tick the box.',
+    `Generated UTC: ${nowIsoUtc()}`,
+    `Session: ${summary.sessionId}`,
+    `Browser / OS: ${summary.browser}`,
+    `Retention: ${summary.config.retentionDays} days (Verbose: ${
       summary.config.verboseEnabled ? 'ON' : 'OFF'
     })`,
-    `JS Heap Memory:     ${heapUsed} / ${heapLimit}${
+    `JS Heap Memory: ${heapUsed} / ${heapLimit}${
       mem.heapPercent !== null ? ` (${mem.heapPercent}%)` : ''
     }`,
-    `Browser Storage:    ${storageUsed} / ${storageQuota}`,
-    `Total Log Entries:  ${summary.totalEntries} (Errors/Fatal: ${summary.errorCount}, Memory Warnings: ${summary.memoryWarningCount}, React Crashes: ${summary.crashCount})`,
-    `Log Time Span:      ${summary.oldestEntryIso || 'none'} -> ${summary.newestEntryIso || 'none'}`,
+    `Storage: ${storageUsed} / ${storageQuota}`,
+    `Log Entries: ${summary.totalEntries} (Errors/Fatal: ${summary.errorCount}, Memory Warnings: ${summary.memoryWarningCount}, React Crashes: ${summary.crashCount})`,
+    `Log Span: ${summary.oldestEntryIso || 'none'} -> ${summary.newestEntryIso || 'none'}`,
     `What you were doing: ${keeperActionLine}`,
     ...(appState
       ? [
-          '--------------------------------------------------------------------',
-          `App State:          Theme=${appState.themeMode} · Units=${appState.preferredUnit} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
+          dash,
+          `App State: Theme=${appState.themeMode} · Units=${appState.preferredUnit} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
         ]
       : []),
     ...(omissionReason
       ? [
-          '--------------------------------------------------------------------',
+          dash,
           `Workspace Data:     Omitted — ${omissionReason}`,
         ]
       : []),
-    '====================================================================',
+    bar,
     '',
   ];
 
   if (entries.length === 0) {
-    headerLines.push('No diagnostic log entries recorded within the active retention window.');
+    headerLines.push('No diagnostic log entries in the retention window.');
     return headerLines.join('\n');
   }
 
@@ -422,7 +394,12 @@ export function buildErrorLogsJson(
   snapshot?: WorkspaceSnapshot | null,
   keeperAction?: string | null
 ): string {
-  const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
+  const { entries, summary, appState, keeperAction: action } = buildRedactedContext(
+    rawEntries,
+    rawSummary,
+    snapshot,
+    keeperAction
+  );
   return JSON.stringify(
     {
       format: 'pedigree-diagnostics-v1',
@@ -430,7 +407,7 @@ export function buildErrorLogsJson(
       exportedAtIsoUtc: nowIsoUtc(),
       summary,
       appState,
-      whatYouWereDoing: formatKeeperAction(keeperAction, snapshot),
+      whatYouWereDoing: action,
       entries,
     },
     null,
@@ -554,7 +531,7 @@ export function buildSupportMailtoHref(params: {
       : []),
     '',
     'What I was doing when the problem occurred:',
-    '(Please describe what you tapped before the crash/error, and make sure the downloaded .ZIP file above is attached to this email.)',
+    '(Describe what you tapped before the crash/error and attach the downloaded .ZIP file above.)',
   ];
 
   return `mailto:${email ? encodeURIComponent(email) : ''}?subject=${encodeURIComponent(

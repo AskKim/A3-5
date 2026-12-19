@@ -93,8 +93,8 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
         <div className="space-y-1.5 text-xs">
           <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Bug report ZIPs contain redacted logs and app settings only by default. Workspace
-            records and photos are attached only when you tick the boxes below.
+            Bug reports contain redacted logs and settings by default. Records and photos are
+            attached only if you tick below.
           </p>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -108,7 +108,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
             />
             <span>
               Include a copy of my workspace records and settings ({snapshot.animals.length}{' '}
-              animals) — optional, off by default; attached only if you tick this box
+              animals)
             </span>
           </label>
           {includeDataInBundle && (
@@ -120,9 +120,8 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                 className="w-4 h-4 accent-[var(--workspace-sage)]"
               />
               <span>
-                Include photos ({(snapshot.animalPhotos ?? []).length} photos ·{' '}
-                {formatByteSizePure(totalPhotoBytes)}) — optional, off by default; attached only
-                if you tick this box
+                Include photos ({(snapshot.animalPhotos ?? []).length} ·{' '}
+                {formatByteSizePure(totalPhotoBytes)})
               </span>
             </label>
           )}
@@ -130,19 +129,18 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
 
         <div className="space-y-1 text-xs">
           <label htmlFor="support-keeper-action" className="block font-medium text-[var(--workspace-ink)]">
-            What were you doing? (optional)
+            What were you doing?
           </label>
           <textarea
             id="support-keeper-action"
-            name="support-keeper-action"
             rows={2}
             value={keeperAction}
             onChange={(e) => setKeeperAction(e.target.value)}
-            placeholder="For example: adding a rabbit or saving a breeding record"
-            className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+            placeholder="e.g. adding a rabbit"
+            className="w-full p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
           />
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            This goes in the report file. Leave it blank if you are not sure.
+            Optional. Goes in the report file.
           </p>
         </div>
 
