@@ -16,6 +16,8 @@ were not edited; only this findings page, one row in each README and one wire en
 
 **Result: 3 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `b2a4d48b5`).** All 3 breaks are fixed in [`docs/agent/state/network-gain-loss-1-nx-2026-12-19.md`](../state/network-gain-loss-1-nx-2026-12-19.md). Break 1: the Defects bullet now cites the live carrier `docs/agent/state/findings-retirement-landed-2026-12-18.md:96` and marks `NETWORK_FRESH_EYES_2026-12-18.md` retired and removed in `ea885b4aa`. Break 2: the Limits bullet now lists the open rows at `051590785` as S, T, U, V, W, Y and the physical Android recheck and says row E was already `[DONE]`; the old wire entry line 207 is left as written history and was not edited. Break 3: `docs/agent/README.md` now has a state row for this page beside the other state rows, and the state page's new Docs bullet names both README rows it uses (`docs/README.md` and `docs/agent/README.md`). The `docs/README.md` state row did not repeat either wrong claim in breaks 1-2 and is unchanged. A new chats wire entry records this fix. The read below is kept as written and the break count stays 3.
+
 **Breaks.**
 
 1. **Lines 19-21 cite a retired findings page as the source.** The line names

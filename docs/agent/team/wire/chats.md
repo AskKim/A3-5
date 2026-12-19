@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network U/V fresh-eyes
+### 2026-12-19 00:09 CST — chats (chat: network N/X fix round)
+
+- Did: Fix round for the 3 network N/X fresh-eyes breaks: Defects bullet cites live carrier docs/agent/state/findings-retirement-landed-2026-12-18.md:96 and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa; Limits bullet lists open rows S, T, U, V, W, Y and the Android recheck at 051590785 and says row E was already [DONE] (old wire line 207 left as history, not edited); added the N/X state row to docs/agent/README.md and a Docs bullet naming both README rows; findings fix-status added, break count stays 3.
+- Ref: docs/agent/state/network-gain-loss-1-nx-2026-12-19.md; docs/agent/README.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md; docs only; no code, workflow, plan or other page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network N/X fix round
 
 ### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
 
