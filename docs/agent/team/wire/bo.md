@@ -18,6 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:09 CST — bo
+
+- Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state (Batch 21, date 2026-12-19): 0 moved, 24 skipped (all protected, 0 unknown: 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 changed in the last hour by f07d1cd88, 2 handoffs, 1 already in the buffy map, 1 test-read, 1 in LIVE_DOCS); the direct state tree is nearly picked over.
+- Ref: Batch 21 on fresh A3-5 origin/main e7fb0f59c; buffy main d51e914 already held Batch 20 rows and archive records through batch 19, so 20 was taken and 21 is the next free number; record page buffy agent/archive/state/docs-move-batch-21-2026-12-19.md (buffy commit 76a2896).
+- Do not repeat: findings-needs-2026-12-18.md waits for its f07d1cd88 one-hour window; the 20 Batch 20 mapped pages left A3-5 in 250d2611c; no direct docs/agent/state page is left to move.
+### 2026-12-19 17:11 CST — bo
+
+- Did: Relocked the boot-entry SHA-256 pin for src/App.tsx after the intended ddb546a1c change folded alert class strings into constants to keep boot under its ceiling; ran relock:boot -- --write, which updated src/domain/bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; keeper boot is 23 chunks / 1212 KiB against the unchanged 29 chunks / 1213 KiB ceiling (base /, keeper direction).
+- Ref: commit on freebuff/13c96a3e599d8e64f438ddda based on main a5fcd82a1; fixes the modularLayerArchitecture boot-entry lock test that made the CI Test, Typecheck & Build job and the CI-gated deploy build job red.
+- Do not repeat: no gate, ceiling or budget moved; other chats do not need to relock App.tsx for this change.
+
 ### 2026-12-19 16:30 CST — bo
 
 - Did: Moved the next docs/agent/state batch out of A3-5 to AskKim/buffy agent/archive/state/ with scripts/move-no-reader-docs.ts (Batch 19, date 2026-12-19): 2 moved (refuse-old-and-foreign-backups-2026-12-19.md, restore-drop-list-long-1-2026-12-19.md), 67 skipped (all protected, 0 unknown: 27 changed in the last hour by 79e8c0150, 19 already in the buffy map, 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 handoffs, 1 test-read, 1 in LIVE_DOCS); A3-5 README rows removed, no relative Markdown pointer left.
