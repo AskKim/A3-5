@@ -34,6 +34,13 @@ marker, newest first.
 - Ref: Land through the Merge Train.
 - Do not repeat: Nothing from Bea/Kim for S/T; plan rows N, U, V, W, X, Y remain open.
 - Chat: freebuff/f52b5edb69d4b1702b9d3556
+### 2026-12-18 21:06 CST — chats (chat: scanner-pretag-1 fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/scanner-pretag-1-2026-12-18.md on fresh origin/main 8896a585f: checked 68 lines against git, code, workflows, tests, README rows and wire; found 3 breaks (row 4 keeper/root installer repo resolves AskKim/A3-5 not Pedigree; details/failing-checks findings-page pointer stale after ea885b4aa retirement; housekeeping kept findings page/README rows stale); focused 11 files/188 tests pass.
+- Ref: Ref: docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; page, workflows, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: scanner-pretag-1 fresh-eyes
+
 ### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
