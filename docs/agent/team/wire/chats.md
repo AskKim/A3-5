@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/state/pre-birth-date-doors-2026-12-19.md; focused 4 files / 61 tests, tsc, verify:gates and verify:bundle-budget pass; no ceiling, budget, gate, release.yml, live deploy or master prompt changed.
 - Do not repeat: Do not repeat: Nothing; other three pre-birth date defects (KINDLING-1, PARENT-1, RESTORE-1) remain open in workorder-pre-birth-date-guards.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 08:36 CST — chats (chat: retired-active-1 fix round)
+
+- Did: Applied Kim's C1 ruling: status Retired no longer counts as archived; a retired animal stays Active until archived, stays out of new breeding pairs, stays excluded only via archived boolean, and restores keep Retired; Add/Edit parent lists include retired by default; updated tests and C1 state note.
+- Ref: Red-first tests updated and focused 13 files / 325 tests passed; lint, audit:docs, verify:agent-doc-links, verify:wire, verify:wire-index passed; gates and bundle budget running; no control, gate, ceiling or budget changed.
+- Do not repeat: Still open: how the Retired flag displays (editor Herd Status select still lists Retired because B2 was set aside; animal header prints raw stored status).
+- Chat: retired-active-1 fix round
 ### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
 
 - Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
