@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Windows workflows, the WebView2 pin block, SHA-256 before extraction, runtime version and Microsoft signature checks, the Tauri CLI pin, action SHA pins, verify:windows-installer in gates.json and ci.yml, plan steps 2-3 DONE, landing commits and merges, README rows and the wire entry match; historical gate and actionlint runs and a real Windows run not re-run.
 - Do not repeat: none; the real Windows run still waits for a Windows machine.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 21:25 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Rechecked the LOW Windows shell checks row on current main: built dist/index.html has no service-worker registration script; fixed the shell AdminBuildStamp stale 'In-app update is not available yet.' sentence red-first (1 failed/16 passed -> 17 passed) to name the shell update line now that WIN-SHELL-UPDATER-1 landed; measured dormant bridge_storage_op write harmless (vaultSnapshot only lists files, write key-checked under sandbox). Plan row marked DONE; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Ref: workorder-windows-installer LOW row completed; no workflow, release.yml, live deploy, gate, ceiling, budget or prompt changed.
+- Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
 

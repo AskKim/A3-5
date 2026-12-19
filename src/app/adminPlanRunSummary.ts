@@ -194,7 +194,7 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     title: "Ship the Tauri v2 Windows shell as a working Windows app: fix the Phase 1 defects so sign-in, printing and saving work inside the shell, prove the …",
     targetRelease: null,
     blockedByMilestone: false,
-    openSteps: 7,
+    openSteps: 6,
     claimedBy: null,
     claimState: "free",
   },
