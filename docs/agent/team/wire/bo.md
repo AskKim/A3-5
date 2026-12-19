@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 15:26 CST — bo
+
+- Did: Moved 50 state pages from AskKim/A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 16) with scripts/move-no-reader-docs.ts. Skipped 72 protected: 50 already in AskKim/buffy map, 4 anchored in src/domain/humanAttentionRegister.ts, 8 rule-read, 4 check-read, 1 LIVE_DOCS, 1 handoff page, 3 changed in the last hour (looks live); 0 unknown skips.
+- Ref: Base e27cce1a5; tool exit 0; buffy holds the 50 pages and Batch 16 rows in agent/MOVED_FROM_A3_5.md, plus state page agent/archive/state/docs-move-batch-16-2026-12-19.md
+- Do not repeat: Nothing waits; lands through the Merge Train if green
 ### 2026-12-19 15:20 CST — bo
 
 - Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 1: added --gate to scripts/workflow-catalog.ts and npm script verify:workflows-catalog (tsx scripts/workflow-catalog.ts --gate) in scripts/gates.json beside the other index checks. It compares the committed Admin Workflows page src/app/adminWorkflows.ts against what the generator would write from .github/workflows/*.yml using the shared compareWorkflowCatalog moved to scripts/lib/workflowCatalog.ts, which the drift test adminWorkflowsCatalog.test.ts now also uses, so there is one definition of fresh. No vitest, no build; measured 0.26s on a clean tree. Exits 1 naming npm run workflows:write on stale rows or text drift; proved green on clean tree and red on a scratch edit, then restored. Added MERGE_TRAIN_ONLY exemption for verify:workflows-catalog in scripts/verify-sweep-parity.ts because ci.yml runs the drift test in verify:coverage only on non-docs diffs; no workflow file, merge-train, post-merge or generator output changed. The page is checked on every landing, not rebuilt; scripts/post-git-merge.sh stays untouched.
