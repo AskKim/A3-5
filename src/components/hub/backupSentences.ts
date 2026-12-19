@@ -55,13 +55,32 @@ function describeEmptyBackupStructureRefusal(fileName: string, cause: unknown): 
 }
 
 /**
+ * A SQLite backup that is too short for the 100-byte header, or stops before the end its own header
+ * names. Say it is cut short and keep the sizes; do not call it a foreign file or a .ZIP.
+ */
+function describeCutShortSqliteRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const tooSmall = /is too small \((\d+) bytes\) to be a valid SQLite database/i.exec(cause.message);
+  if (tooSmall) {
+    return `"${fileName}" is only ${tooSmall[1]} bytes, too small to be a complete SQLite backup. Pick the complete backup file. Nothing in your records were changed.`;
+  }
+  const cutShort = /is cut short: its header names (\d+) bytes and the file holds (\d+)/i.exec(
+    cause.message
+  );
+  if (cutShort) {
+    return `"${fileName}" is cut short: its header names ${cutShort[1]} bytes and the file holds ${cutShort[2]}. Pick the complete backup file. Nothing in your records were changed.`;
+  }
+  return null;
+}
+
+/**
  * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
  * below is thrown by the reader itself, so the cause is proved, never guessed.
  */
 function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   const notABackup =
-    /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header|to be a valid SQLite database/i.test(
+    /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header/i.test(
       cause.message
     );
   if (!notABackup) return null;
@@ -105,6 +124,8 @@ export function describeUnreadableBackup(
   if (newerSchema) return newerSchema;
   const emptyStructure = describeEmptyBackupStructureRefusal(fileName, cause);
   if (emptyStructure) return emptyStructure;
+  const cutShortSqlite = describeCutShortSqliteRefusal(fileName, cause);
+  if (cutShortSqlite) return cutShortSqlite;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);

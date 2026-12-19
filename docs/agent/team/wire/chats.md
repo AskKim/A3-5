@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
+- Ref: src/components/hub/backupSentences.ts; src/components/__tests__/importRestorePlainSentences.test.tsx; docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/agent/rules/COVERAGE.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 left open for another chat
+- Do not repeat: OLD-FILE-5 fix in the other chat; 4 unrelated missing state-page README rows remain in check:doc-index for a later docs pass
+- Chat: freebuff/a598081882abded4577ebf76
+
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
