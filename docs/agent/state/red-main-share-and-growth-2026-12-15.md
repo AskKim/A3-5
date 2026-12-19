@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State: red main at ad351e1b — share pin and animal-page gating
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -23,7 +23,7 @@ This page records the fix for the two red unit tests in Deploy to GitHub Pages r
 - **Test 2 — animal-page launcher.** `src/components/__tests__/moduleGating.render.test.tsx:407`
   hid `healthReference` while the suite's default hidden set also hid `breeding`. `MODULE_OWNERS`
   makes `growth` follow `breeding`, so the animal page correctly hid the switched-off Growth
-  Chart. The code is right and the test setup was wrong. Commit `56b6e153e` (landed on `main` in
+  Chart. The code is right and the test setup was wrong. Commit `3a68d7bd5` (landed on `main` in
   `a7a5843b1`) keeps `breeding` on while checking that hiding `healthReference` leaves the Growth
   Chart neighbour visible, with the assertion unchanged. No source code changed for this test.
 - **Extra stale pin found on the merged main.** Syncing to `origin/main` `a7a5843b1` brought
@@ -36,7 +36,11 @@ This page records the fix for the two red unit tests in Deploy to GitHub Pages r
   the pre-fix tree at `a7a5843b1` test 1 failed (1 failed / 57 passed). After `54d473ffb` the five
   focused suites passed 253 tests. Full `bun run test`, `npx tsc --noEmit`, `npm run build`,
   `npm run verify:chunks` and `npm run verify:gates` are recorded in the `bo` wire entry and the
-  `docs/agent/team/LANDED.md` line for this landing. No gate, ceiling, budget or count moved.
+  `AskKim/buffy` `agent/team/LANDED.md` line for this landing (moved there in Batch 4
+  `a1dc8c987`). No gate, ceiling or budget moved;
+  generated `KNOWLEDGE_BASE.md` refreshed its test-line count (205,436 to 205,442 in
+  `54d473ffb`, to 205,449 in `d6f6a2c5d`, and 205,578 to 205,591 in the landing merge
+  `16b14adab`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -57,7 +61,7 @@ anchor click, the AbortError case still returns `cancelled`, and the refusal cas
 `isRouteVisibleWithHidden` hide `growth` when `breeding` is hidden; `HerdCareJournal` renders
 `Growth Chart` only under `isAppRouteEnabled('growth')`. The test's hoisted `HIDDEN_MODULES` starts
 with `'breeding'`, so hiding `healthReference` left the Growth Chart correctly absent. Main commit
-`56b6e153e` already deletes `HIDDEN_MODULE_ID` (`breeding`) for that case and restores it after,
+`3a68d7bd5` already deletes `HIDDEN_MODULE_ID` (`breeding`) for that case and restores it after,
 keeping every assertion; `moduleGating.render.test.tsx` passed 39/39 on `a7a5843b1`.
 
 **Red-first evidence.**
@@ -74,4 +78,7 @@ keeping every assertion; `moduleGating.render.test.tsx` passed 39/39 on `a7a5843
   253 tests passed.
 
 **Checks and landing.** The full check results and base are in the wire entry signed `bo` and
-`docs/agent/team/LANDED.md`; the change lands through `npm run land`.
+`AskKim/buffy` `agent/team/LANDED.md` (moved there in Batch 4 `a1dc8c987`); the change landed in
+merge `16b14adab` (2026-12-15 15:51:42 UTC, `Merge remote-tracking branch
+'origin/queue-1797349852197-5990e3e'`) via queue branch `queue-1797349852197-5990e3e` (branch head
+`5990e3e40`, merging `bafa7ada0`).

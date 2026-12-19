@@ -173,7 +173,7 @@ export function HerdListCard({
                   : 'text-[var(--workspace-muted)]';
 
               // One string for the line under the name, so its tooltip can never drift from its
-              // text: the phone cuts that line, and hovering a desktop row is the only way back.
+              // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
               const breedVariety = formatBreedVariety(a.breed, a.variety);
               const rowSubtitle = [
                 `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${a.status}`,
@@ -340,7 +340,7 @@ export function HerdListCard({
                         </div>
                         <div
                           title={rowSubtitle}
-                          className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate"
+                          className="text-xs text-[var(--workspace-muted)] mt-0.5 break-words whitespace-normal"
                         >
                           <span className={`font-medium ${sexColor}`}>
                             {formatSexForSpecies(a.sex, speciesProfile)}
