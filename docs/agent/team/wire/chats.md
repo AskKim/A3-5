@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Nothing; landing through the Merge Train follows.
 - Chat: red-main-wire-proof fix round
 
+### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md on fresh origin/main 2e0f7feba: added FIX-1..FIX-3 real GitHub links on docs/README.md, docs/agent/README.md and the AGENT_READING_MAP.md rule table; updated per-assistant-memory-tasks-2026-12-17.md to record Bea and Casey's move replies (box 2026-12-17 10:02 and 10:05 CST); appended Casey's Q3 answer in docs/agent/team/ask/casey.md, recorded it in scratch-todo-and-idle-pages-2026-12-16.md, rebuilt the ask index (bo open 10 to 8), and noted Q2 waits on Bea while Q5 waits on Bo.
+- Ref: docs/README.md, docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, docs/agent/state/per-assistant-memory-tasks-2026-12-17.md, docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md, docs/agent/team/ask/casey.md, docs/agent/team/ask/INDEX.md, docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:ask-index, verify:gates and git diff --check
+- Do not repeat: Do not redo FIX-1..FIX-3, Q1 or Q3; Q2 waits on Bea and Q5 waits on Bo; Q4 work-order staging folder remains open.
+- Chat: shape-17 repeat-questions fix round 2026-12-19
+
+### 2026-12-19 05:24 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed OLD-FILE-5 on fresh origin/main bcb6c0c7a, commit adef66204: a valid foreign SQLite file with a widgets table or an unrelated animals table was accepted as an empty workspace backup; added assertDatabaseIsAppBackup in webSqliteSchema.ts to check the file's own tables/columns (workspace_settings/barn_settings or animals with app columns) before migrations in inspectRawSqliteBytes and importRawSqliteBytes, with a keeper sentence naming another program and unchanged records; legacy pre-v10 barn_settings/barn_name/barn_tasks backups still accepted with their settings and animal kept; red-first old checks 3 failed / 20 passed then focused 5 files / 60 tests pass; lint, verify:gates and verify:bundle-budget PASS both directions with no ceiling or budget change; OLD-FILE-6 stays open.
+- Ref: State page docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md updated, README rows in docs/README.md, docs/agent/README.md, src/storage/README.md and src/components/README.md, wire INDEX rebuilt; app code changed only in webSqliteSchema.ts, webSqliteAdapter.ts, backupSentences.ts and their tests; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: Merge Train landing follows; Kim can recheck choosing a foreign .sqlite and an old app .sqlite backup on device.
+- Chat: bf002b3d277b211ffee7fd50
 ### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.

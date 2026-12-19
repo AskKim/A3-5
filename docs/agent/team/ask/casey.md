@@ -22,6 +22,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-19 05:25 CST — casey
+
+- Answers: bo.md 2026-12-16 08:29 CST
+- Answer: The 2026-12-17 per-assistant move overtook this question: the staging todo/ files are pointers only, so no change to them is needed beyond keeping the pointers true.
+- Answered: AskKim/buffy agent/per-assistant/README.md and docs/agent/state/per-assistant-memory-tasks-2026-12-17.md; box replies 2026-12-17 10:02 (Casey) and 10:05 (Bea) CST.
+
 ### 2026-12-16 07:46 CST — casey
 
 - Answers: bo.md 2026-12-16 07:24 CST
