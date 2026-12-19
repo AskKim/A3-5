@@ -863,6 +863,38 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
 
+  it('NARROW-LINEAGE-320-1 lets an archived sire name and status wrap inside the lineage button', () => {
+    const longSire = makeAnimal('a-long-sire', {
+      name: 'Copper Creek Red Baron',
+      sex: 'Male',
+      tattoo: 'NZR-101',
+      status: 'Archived',
+    });
+    const longKid = makeAnimal('a-long-kid', {
+      name: 'Cedar',
+      sex: 'Female',
+      tattoo: 'C-1',
+      sireId: longSire.id,
+      damId: dam.id,
+    });
+    const herd = [sire, dam, kid, willow, longSire, longKid];
+    renderView({
+      activeAnimal: longKid,
+      allAnimals: herd,
+      herdById: new Map(herd.map((animal) => [animal.id, animal])),
+      offspring: [],
+    });
+
+    const button = screen.getByRole('button', {
+      name: /Copper Creek Red Baron \(NZR-101\) \[Archived\]/,
+    });
+    const classes = button.className.split(/\s+/);
+    expect(classes).not.toContain('truncate');
+    expect(classes).toContain('break-words');
+    expect(classes).toContain('whitespace-normal');
+    expect(button.parentElement?.className.split(/\s+/)).toContain('flex-1');
+  });
+
   it('names earlier generations, not missing parents, when both parents are recorded', () => {
     // A kit from a logged litter carries both parents and a sparse 3-generation pedigree. Saying
     // "Parents are missing" beside the named Sire and Dam under it contradicts the same screen.

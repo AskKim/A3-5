@@ -586,6 +586,37 @@ describe('PrintPreviewModal phone toolbar', () => {
     expect(stripClasses).not.toContain('overflow-x-auto');
     expect(stripClasses).toContain('sm:overflow-x-auto');
   });
+
+  it('NARROW-TASK-PREVIEW-CLOSE-1 keeps Close preview at least 38 px wide and 44 px tall inside a wrapping toolbar', () => {
+    render(
+      <div className="flex-wrap">
+        <ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />
+      </div>
+    );
+    const dialog = screen.getByRole('dialog', { name: 'Pedigree Preview' });
+    const close = within(dialog).getAllByLabelText('Close preview')[0];
+    const classes = close.className.split(/\s+/);
+    expect(classes).toContain('min-w-[38px]');
+    expect(classes).toContain('min-h-[44px]');
+    expect(classes).toContain('shrink-0');
+  });
+
+  it('NARROW-PREVIEW-TITLE-1 wraps a long preview title instead of clipping it', () => {
+    const longTitle =
+      'Breeding Certificate — Copper Creek Firestorm × Copper Creek Crimson Clover';
+    render(
+      <PrintPreviewModal
+        title={longTitle}
+        filename="breeding-cert.htm"
+        htmlContent={BASE_HTML}
+        onClose={vi.fn()}
+      />
+    );
+    const heading = screen.getByRole('heading', { name: longTitle });
+    const classes = heading.className.split(/\s+/);
+    expect(classes).not.toContain('truncate');
+    expect(classes).toContain('break-words');
+  });
 });
 
 describe('PrintPreviewModal copy summary failures', () => {
