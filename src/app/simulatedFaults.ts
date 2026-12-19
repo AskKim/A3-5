@@ -15,13 +15,6 @@
  * written to localStorage, sessionStorage or IndexedDB; a reload starts with an empty set.
  */
 
-import {
-  STORAGE_WARNING_TEXT,
-  clearStorageWarning,
-  reportStorageWarning,
-} from '../engine/storage/storageWatch';
-import { getDiagnosticsPort } from './ports/diagnostics';
-
 export type SimulatedFaultId =
   | 'save-did-not-hold'
   | 'storage-full'
@@ -35,6 +28,24 @@ export type SimulatedFaultId =
 export interface SimulatedFaultBridge {
   isActive: (id: string) => boolean;
   record: (id: string, detail: string) => void;
+  /** Seam helper: throws the right save error when a storage fault is active. */
+  saveFault: (lane: string, byteLength: number) => void;
+}
+
+export interface SimulatedFaultServices {
+  logDiagnosticEvent: (params: {
+    level: 'warn';
+    category: 'storage' | 'memory' | 'runtime' | 'lifecycle' | 'react';
+    message: string;
+    details: { simulated: true; fault: string };
+  }) => unknown;
+}
+
+let services: SimulatedFaultServices | null = null;
+
+/** The page hands over the real storage-warning and diagnostics hooks when it mounts. */
+export function configureSimulatedFaultServices(next: SimulatedFaultServices): void {
+  services = next;
 }
 
 const FAULT_LABELS: Record<SimulatedFaultId, string> = {
@@ -74,12 +85,38 @@ function publish(): void {
 }
 
 function logSimulated(faultId: SimulatedFaultId, detail: string): void {
-  getDiagnosticsPort().logDiagnosticEvent({
+  services?.logDiagnosticEvent({
     level: 'warn',
     category: FAULT_CATEGORIES[faultId],
     message: `SIMULATED ${faultId}: ${detail}`,
     details: { simulated: true, fault: faultId },
   });
+}
+
+function saveFault(lane: string, byteLength: number): void {
+  if (active.has('save-did-not-hold')) {
+    logSimulated('save-did-not-hold', 'Database save refused before writing');
+    const error = new Error(
+      'The save did not hold: simulated IndexedDB write failure. Your last saved records are kept.'
+    );
+    error.name = 'DatabaseSaveError';
+    throw error;
+  }
+  if (active.has('storage-full')) {
+    logSimulated('storage-full', 'Database save stopped at the quota check');
+    const error = new Error(
+      'SIMULATED storage full: browser storage quota reached (QuotaExceededError).'
+    ) as Error & { code?: number };
+    error.name = 'QuotaExceededError';
+    error.code = 22;
+    throw error;
+  }
+  if (active.has('array-buffer')) {
+    logSimulated('array-buffer', 'Database save stopped at the buffer allocation');
+    throw new RangeError(
+      'ArrayBuffer allocation failed: simulated buffer overrun / out of memory.'
+    );
+  }
 }
 
 function installBridge(): void {
@@ -89,6 +126,7 @@ function installBridge(): void {
     record: (id, detail) => {
       logSimulated(id as SimulatedFaultId, detail);
     },
+    saveFault,
   };
 }
 
@@ -167,9 +205,6 @@ export function activateSimulatedFault(id: SimulatedFaultId): void {
   active.add(id);
   refresh();
   if (id === 'offline') dispatchWindowEvent('offline');
-  if (id === 'storage-full') {
-    reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']);
-  }
   logSimulated(id, `${FAULT_LABELS[id]} armed from the Admin Simulate errors page`);
 }
 
@@ -186,7 +221,6 @@ export function stopAllSimulatedFaults(): void {
   }
   const wasOffline = active.has('offline');
   active.clear();
-  clearStorageWarning();
   refresh();
   if (wasOffline) dispatchWindowEvent('online');
 }

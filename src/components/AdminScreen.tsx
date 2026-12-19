@@ -27,7 +27,8 @@
  */
 
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
-import { Suspense, lazy, useState } from 'react';
+import React, { Suspense, useState } from 'react';
+import type { ComponentType } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -51,11 +52,7 @@ import { LostAndFoundPage } from './LostAndFoundPage';
 // An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
 // and no route, and it leaves the build whole when this Admin route is stubbed.
 import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
-// Admin-only in-place page, like Storage Stress: it leaves the build whole when Admin is stubbed.
-// Lazy-loaded so its page code and the SIMULATED marker stay out of the rescue chunk and precache.
-const SimulateErrorsPage = lazy(() =>
-  import('./SimulateErrorsPage').then((module) => ({ default: module.SimulateErrorsPage }))
-);
+import type { SimulateErrorsPageProps } from './SimulateErrorsPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -70,6 +67,12 @@ interface AdminScreenProps {
     Partial<Pick<WorkspaceStore, 'hydrateSnapshotForExport' | 'recordBackupExport'>>;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
+  /** Diagnostics hook the Admin route passes in for the Simulate errors page. */
+  getDiagnosticsPort?: SimulateErrorsPageProps['getDiagnosticsPort'];
+  /** Real CrashErrorBoundary the Admin route passes in for the boot panic tile. */
+  crashErrorBoundary?: SimulateErrorsPageProps['CrashErrorBoundary'];
+  /** The lazily loaded Simulate errors page, handed over by the Admin route. */
+  simulateErrorsPage?: ComponentType<SimulateErrorsPageProps>;
 }
 
 const CARD_CLASS =
@@ -94,6 +97,44 @@ function HideModuleHelperButton({ onOpen }: { onOpen: () => void }) {
         The module chart and the live switch list: every module, what hiding it removes, and the
         copyable <span className="font-mono">MODULE_STATUS</span> block.
       </p>
+    </button>
+  );
+}
+
+
+type AdminToolTone = 'sage' | 'terracotta';
+
+function AdminToolCard({
+  label,
+  blurb,
+  icon: Icon,
+  tone = 'sage',
+  onClick,
+}: {
+  label: string;
+  blurb: React.ReactNode;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>;
+  tone?: AdminToolTone;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+    >
+      <div className="flex items-center gap-2">
+        <Icon
+          className={
+            tone === 'terracotta'
+              ? 'h-4 w-4 text-[var(--workspace-terracotta)]'
+              : 'h-4 w-4 text-[var(--workspace-sage)]'
+          }
+          aria-hidden="true"
+        />
+        <span className="text-sm font-semibold text-[var(--workspace-ink)]">{label}</span>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">{blurb}</p>
     </button>
   );
 }
@@ -127,6 +168,9 @@ export function AdminScreen({
   snapshot,
   store,
   onOpenRoute,
+  getDiagnosticsPort,
+  crashErrorBoundary,
+  simulateErrorsPage: SimulateErrorsPage,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
@@ -190,16 +234,13 @@ export function AdminScreen({
     );
   }
 
-  if (showSimulateErrors) {
+  if (showSimulateErrors && getDiagnosticsPort && crashErrorBoundary && SimulateErrorsPage) {
     return (
-      <Suspense
-        fallback={
-          <p role="status" className="text-xs text-[var(--workspace-muted)]">
-            Opening Simulate errors…
-          </p>
-        }
-      >
+      <Suspense fallback={null}>
         <SimulateErrorsPage
+          React={React}
+          CrashErrorBoundary={crashErrorBoundary}
+          getDiagnosticsPort={getDiagnosticsPort}
           onBackToAdmin={() => setShowSimulateErrors(false)}
           onOpenRoute={onOpenRoute}
         />
@@ -412,157 +453,64 @@ export function AdminScreen({
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <button
-            type="button"
+          <AdminToolCard
+            label="Prompts directory"
+            blurb="The system instructions and prompts this project keeps, with their status and purpose."
+            icon={FileCode2}
             onClick={onOpenPrompts}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Prompts directory
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The system instructions and prompts this project keeps, with their status and purpose.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Suggestion backlog"
+            blurb="The owner's scratch pad of ideas, worked one entry at a time between releases. Moves with this page when the admin module is hidden."
+            icon={Lightbulb}
+            tone="terracotta"
             onClick={onOpenSuggestions}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Suggestion backlog
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The owner's scratch pad of ideas, worked one entry at a time between releases. Moves
-              with this page when the admin module is hidden.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Workflows"
+            blurb="Every GitHub workflow in this build, grouped by the work it does, with the human summary from the top of each file."
+            icon={ClipboardList}
             onClick={onOpenWorkflows}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Workflows
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Every GitHub workflow in this build, grouped by the work it does, with the human
-              summary from the top of each file.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Human attention"
+            blurb="Everything that waits on a person — release checks, owner decisions, accounts and device proofs — with a tick list kept on this device."
+            icon={ClipboardCheck}
+            tone="terracotta"
             onClick={() => setShowAttentionRegister(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Human attention
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Everything that waits on a person — release checks, owner decisions, accounts and
-              device proofs — with a tick list kept on this device.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Lost & Found"
+            blurb="The rare screens, dialogs and error states in one list: open each one for real, mark it seen, and a stale row shows by its date."
+            icon={HelpCircle}
             onClick={() => setShowLostAndFound(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <HelpCircle className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Lost &amp; Found
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The rare screens, dialogs and error states in one list: open each one for real, mark it
-              seen, and a stale row shows by its date.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Storage Stress"
+            blurb="Write a named amount of fake herd data into its own species, then clear it again, to see where this device breaks."
+            icon={AlertTriangle}
+            tone="terracotta"
             onClick={() => setShowStorageStress(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Storage Stress
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Write a named amount of fake herd data into its own species, then clear it again, to see
-              where this device breaks.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Simulate errors"
+            blurb="Fail one real error path at a time to see its recovery route."
+            icon={AlertTriangle}
+            tone="terracotta"
             onClick={() => setShowSimulateErrors(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Simulate errors
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Make one real error path fail at a time, see the recovery route it should show, and
-              clear every simulated fault with one press or a reload.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Installer builds"
+            blurb="The newest Android APK and Windows installer builds on main, with GitHub links and a plain fresh or stale check."
+            icon={FileCode2}
             onClick={() => setShowInstallerBuilds(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Installer builds
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The newest Android APK and Windows installer builds on main, with GitHub links and a
-              plain fresh or stale check.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Run page"
+            blurb="How many plans wait, how many are claimed right now, and how many are not waiting on the next release — with a pointer to the decision table."
+            icon={ClipboardList}
             onClick={() => setShowRunPage(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Run page
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              How many plans wait, how many are claimed right now, and how many are not waiting on
-              the next release — with a pointer to the decision table.
-            </p>
-          </button>
+          />
         </div>
       </section>
 

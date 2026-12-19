@@ -518,14 +518,10 @@ export async function checkForPwaUpdateNow(options?: {
   ) {
     const bridge = (
       globalThis as {
-        __PEDIGREE_SIMULATED_FAULTS__?: {
-          isActive?: (id: string) => boolean;
-          record?: (id: string, detail: string) => void;
-        };
+        __PEDIGREE_SIMULATED_FAULTS__?: { isActive?: (id: string) => boolean };
       }
     ).__PEDIGREE_SIMULATED_FAULTS__;
     if (bridge?.isActive?.('update-check-failure') === true) {
-      bridge.record?.('update-check-failure', 'update check returned unavailable without a fetch');
       setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
       return 'unavailable';
     }

@@ -8,13 +8,13 @@
  * can be stopped in one press. A reload clears the in-memory fault registry.
  */
 
+import React from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
+import { CrashErrorBoundary } from '../CrashErrorBoundary';
 import { DevelopmentErrorBoundary } from '../DevelopmentErrorBoundary';
-import { StorageWarningBanner } from '../StorageWarningBanner';
 import { SimulateErrorsPage } from '../SimulateErrorsPage';
-import { clearStorageWarning } from '../../engine/storage/storageWatch';
 import { getEffectiveOnlineStatus } from '../../storage/storageProtection';
 import { getDiagnosticsPort, resetDiagnosticsPort, setDiagnosticsPort } from '../../app/ports/diagnostics';
 
@@ -36,17 +36,17 @@ function installDiagnosticsSpy() {
   });
 }
 
+const pageServices = {
+  CrashErrorBoundary,
+  getDiagnosticsPort,
+};
+
 function renderPage(handlers?: { onBackToAdmin?: () => void; onOpenRoute?: (route: string) => void }) {
   const props = {
     onBackToAdmin: handlers?.onBackToAdmin ?? vi.fn(),
     onOpenRoute: handlers?.onOpenRoute ?? vi.fn(),
   };
-  render(
-    <>
-      <SimulateErrorsPage {...props} />
-      <StorageWarningBanner />
-    </>
-  );
+  render(<SimulateErrorsPage React={React} {...pageServices} {...props} />);
   return props;
 }
 
@@ -67,7 +67,6 @@ afterEach(async () => {
   const { stopAllSimulatedFaults } = await import('../../app/simulatedFaults');
   act(() => {
     stopAllSimulatedFaults();
-    clearStorageWarning();
   });
   cleanup();
   resetDiagnosticsPort();
@@ -85,6 +84,9 @@ describe('Simulate errors page', () => {
         onOpenSuggestions={vi.fn()}
         onOpenModules={vi.fn()}
         onOpenWorkflows={vi.fn()}
+        getDiagnosticsPort={getDiagnosticsPort}
+        crashErrorBoundary={CrashErrorBoundary}
+        simulateErrorsPage={SimulateErrorsPage}
       />
     );
 
@@ -233,7 +235,12 @@ describe('Simulate errors page', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     render(
       <DevelopmentErrorBoundary onExitToSettings={vi.fn()} onExitToHome={vi.fn()}>
-        <SimulateErrorsPage onBackToAdmin={vi.fn()} onOpenRoute={vi.fn()} />
+        <SimulateErrorsPage
+          React={React}
+          {...pageServices}
+          onBackToAdmin={vi.fn()}
+          onOpenRoute={vi.fn()}
+        />
       </DevelopmentErrorBoundary>
     );
 

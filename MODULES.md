@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 749
+- **Total Non-Test Source Modules:** 751
 - **Reusable Framework (non-content-specific):** 82 (10.9%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 667 (89.1%)
+- **Content-Specific Modules:** 669 (89.1%)
   - Domain Engines (`src/domain/`): 175
-  - App Composition & Configs (`src/app/`): 59
+  - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 310
+  - UI Screens & Modals (`src/components/`): 311
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -133,7 +133,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (667)
+## 2. Content-Specific Modules (669)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -315,7 +315,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (59)
+### Application Composition & Configs (`src/app/`, `@app/*`) (60)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -376,6 +376,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/ports/welcomeBackBackups.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/routeHeadMetadata.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/saveFailureNoticeStore.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/simulatedFaults.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/storageStressRun.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/uiItemSwitches.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 
@@ -512,7 +513,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (310)
+### Content-Specific UI Screens & Modals (`src/components/`) (311)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -789,6 +790,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/ShellModals.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShortcutsHelpDialog.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/ShowsScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/SimulateErrorsPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CageOccupantChips.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CagesNewCageForm.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/speciesDashboard/CertificateLightbox.tsx` | Content-specific React screen, panel, or modal component. |

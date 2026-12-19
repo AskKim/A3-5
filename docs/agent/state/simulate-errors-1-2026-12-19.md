@@ -9,15 +9,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Admin now has a **Simulate errors** page inside the Admin room, owned by the same Admin status
 split as Storage Stress and Lost & Found. It appears in Admin on dev preview builds only. A
-keeper build stubs `AdminScreen` and leaves the page, its registry and its wording out of the
-bundle; the app has no route to it.
+keeper build stubs the Admin route and leaves the page and its registry out of the bundle; the
+only trace is the lazy stub line saying "Simulate errors is not available in this build."
 
 The page has eight tiles. Each tile says in plain words what will happen and which recovery route
 to look for:
 
 1. **Save did not hold (IndexedDB write failure)** — `writeDatabaseBytes` refuses before any bytes
    are written and says the save did not hold; recovery route: **Back Up Now** and **Import/Export**.
-2. **Storage full** — the same save seam throws `QuotaExceededError`; the real red storage warning
+2. **Storage full** — the same save seam throws `QuotaExceededError`; the page's red `role="alert"`
    banner says “Export a backup now”; recovery route: **Back Up Now** and **Import/Export**.
 3. **ArrayBuffer allocation failure (memory)** — the save seam throws a `RangeError` for a failed
    ArrayBuffer allocation; recovery route: **Back Up Now** and **Import/Export**, with the
@@ -50,9 +50,16 @@ Faults live only in memory, so a reload clears every one of them.
     diagnostics port, global seam bridge `__PEDIGREE_SIMULATED_FAULTS__`, and the DOM marker with
     the single Stop all simulations button. No `localStorage`/`sessionStorage` writes.
   - `src/components/SimulateErrorsPage.tsx` — the eight tiles, result panel with recovery-route
-    buttons, and the real crash/error-boundary throws. It arms faults through the registry only
-    and does not import the storage, OCR or update modules, so Admin gains no chunk.
-  - `src/components/AdminScreen.tsx` — one Admin tools door and in-place page branch.
+    buttons, red storage-full alert, and the real crash/error-boundary throws. It has no runtime
+    imports: React, `CrashErrorBoundary` and the diagnostics hook arrive as props, and the lazy
+    page chunk is ignored from the precache in `vite.config.ts`.
+  - `src/components/AdminScreen.tsx` — the Admin tools door (through the shared `AdminToolCard`)
+    and in-place page branch; the Admin route hands in the lazy page, crash boundary and
+    diagnostics hook.
+  - `src/components/routes/admin.tsx` — guarded loader for the page; the keeper define folds the
+    dynamic import out so a keeper build never emits the page chunk.
+  - `src/app/simulatedFaults.ts` — exposes `saveFault` on the global bridge so the long error
+    messages stay in the non-precached page chunk; the database seam just calls it.
   - Seam hooks: `src/storage/databaseStore.ts` (save did not hold, storage full, ArrayBuffer),
     `src/storage/storageProtection.ts` (offline), `src/storage/pwaUpdateManager.ts` (update-check),
     `src/storage/pedigreeOcrScanner.ts` (OCR). Each hook is inside a compile-time Admin/test guard
@@ -69,9 +76,11 @@ Faults live only in memory, so a reload clears every one of them.
 - **Red-first:** before the page or registry existed, the two new suites failed: the hiding suite
   found no importer of `./SimulateErrorsPage` (expected `src/components/AdminScreen.tsx`) and the
   render suite failed to resolve `../SimulateErrorsPage`. After implementation they passed.
-- **Budgets unchanged:** no gate, ceiling, budget, `release.yml`, master prompt or live repo file
-  was edited. Keeper build has 107 chunks, 627 static edges, 25 boot chunks / 1213 KiB, precache
-  127 entries; the simulation code is absent from `dist/assets` in the keeper build.
+- **Budgets unchanged:** no gate, ceiling, budget `release.yml`, master prompt or live repo file
+  was edited. Final `verify:bundle-budget` passes both directions: dev preview 115 chunks / 674
+  edges / 134 precache entries / 4954 KiB / boot 25 chunks / 1217 KiB; keeper 107 chunks / 628
+  edges / 127 entries / 4589 KiB / boot 25 chunks / 1213 KiB. The simulation code is absent from
+  `dist/assets` in the keeper build.
 
 ## Checks
 
@@ -79,11 +88,11 @@ Faults live only in memory, so a reload clears every one of them.
 - `npx tsc --noEmit` — PASS.
 - Focused suites (`simulateErrorsHiding`, `simulatedFaultSeams`, `simulateErrorsPage.render`, `adminScreen.render`) — PASS.
 - `npm run verify:layers`, `npm run verify:a11y-targets` — PASS.
-- Keeper `npm run build` + `npm run verify:chunks` — PASS (107 chunks, 627 static edges, boot 25 chunks / 1213 KiB, precache 127 entries / 4588 KiB); no `SIMULATED`/simulation code in keeper `dist/assets`.
-- `npm run verify:hidden-omission`, `npm run verify:bundle-budget` (both directions), `npm run verify:gates`, `npm run audit:docs -- --check`, `npm run verify:landing-tree` — recorded after the final run in the job report.
+- `npm run verify:bundle-budget` — PASS both directions (dev preview 115 chunks, 674 edges, 134 entries / 4954 KiB, boot 1217 KiB; keeper 107 chunks, 628 edges, 127 entries / 4589 KiB, boot 1213 KiB).
+- `npm run verify:hidden-omission`, `npm run verify:gates`, `npm run audit:docs -- --check`, `npm run verify:landing-tree` — recorded after the final run in the job report.
 
 ## Housekeeping
 
 - **Removed:** temporary logs under `/tmp/sim-*`, the temporary queue branch after landing, and any scratch/browser artifacts; no scratch, screenshot or claim file is committed.
-- **Kept:** the feature code, seam hooks, port, tests, README rows, this state page, wire entry, generated `KNOWLEDGE_BASE.md` if changed, and the final commit.
+- **Kept:** the feature code, seam hooks, tests, README rows, this state page, wire entry, regenerated inventory/knowledge files, and the final commit.
 - **Why:** only durable feature and proof files stay; logs, queue branches and screenshots are disposable.
