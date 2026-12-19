@@ -37,7 +37,7 @@ Run `npm run rules:load` once per session. It loads all three, prints the reply 
 and writes the receipt `npm run verify:agent-config` compares against the files — a session that
 skipped the load is the one shortcut nothing else can see.
 
-On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then your own wake card under
+On every poll, read [`MEMORY_JOGGER.md`](../MEMORY_JOGGER.md) first, then all four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder — `memory.md`, `tasks.md`, `scratch.md` and `self.md` — then your own wake card under
 [`team/wake/`](../team/wake/README.md): one file per chat named by its chat label, holding exactly
 three single-line fields — wire mark, next step, proof line. `npm run verify:wake-cards` gates it.
 

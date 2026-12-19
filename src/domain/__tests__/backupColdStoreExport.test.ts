@@ -96,7 +96,7 @@ describe('exports while an animal sits in the cold store', () => {
     // The live snapshot is not changed by the export merge.
     expect(built.nextActiveSnapshot.animals).toHaveLength(1);
 
-    // Complete Archive (.ZIP): the file holds both animals, Flint's photo and his cold-store flag.
+    // Complete Backup (.ZIP): the file holds both animals, Flint's photo and his cold-store flag.
     const archive = buildCompleteBackupZipArchive(merged.snapshot, undefined, {
       includeBinders: false,
     });

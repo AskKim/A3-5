@@ -21,14 +21,15 @@ describe('HubBackupPanel', () => {
     renderHub({ section: 'backup' });
     // `binder-export` is hidden in the shipped build, so the archive cannot promise binders; the
     // binder-inclusive label is covered in the hub suites that force the module on.
-    expect(button(/Complete Archive \(\.ZIP\)/)).toBeTruthy();
+    expect(button(/Complete Backup \(\.ZIP\)/)).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /Complete Archive \+ Binders/ })
+      screen.queryByRole('button', { name: /Complete Backup \+ Binders/ })
     ).toBeNull();
     expect(button(/Timestamped Full Backup/)).toBeTruthy();
     expect(button(/Database Only/)).toBeTruthy();
     expect(button(/Download Raw \.SQLITE DB/)).toBeTruthy();
-    expect(screen.getByText(/Downloadable System Archives/)).toBeTruthy();
+    expect(screen.getByText(/Downloadable Backups/)).toBeTruthy();
+    expect(screen.queryByText(/Downloadable System Archives/)).toBeNull();
     expect(screen.getByText(/goes to your browser's Downloads folder/i)).toBeTruthy();
     expect(screen.queryByText(/Off-Device Storage/i)).toBeNull();
   });

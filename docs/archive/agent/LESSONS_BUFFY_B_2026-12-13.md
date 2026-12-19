@@ -122,9 +122,10 @@ prove it", send it.
 last a day. The pages that change while a chat is idle were read once and never again.
 **What it cost.** Stale facts, redone work, and a chat that did not know a ruling had changed.
 **The rule.** At the start of every polling cycle or wake, before deciding what to do, read the short
-list: `docs/agent/MEMORY_JOGGER.md`, your own wake card under `docs/agent/team/wake/`,
+list: `docs/agent/MEMORY_JOGGER.md`, all four per-assistant files in your own `AskKim/buffy`
+`agent/per-assistant/<your name>/` folder (`memory.md`, `tasks.md`, `scratch.md`, `self.md`), your own wake card under `docs/agent/team/wake/`,
 `docs/agent/team/wire/INDEX.md` and your own wire file, `docs/agent/team/ask/INDEX.md`,
-`docs/agent/team/STATE_OF_PLAY.md`, and the newest `docs/agent/team/RULINGS_*.md` page. When looking
+`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`, and the newest `AskKim/buffy` `agent/team/RULINGS_*.md` page. When looking
 for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`). When closing
 a row, `docs/agent/state/FRIEND_READY_FLOOR.md`. Inside one turn they do not change, so once per poll
 is enough. A fresh read is cheaper than a redone job.

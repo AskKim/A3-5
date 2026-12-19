@@ -28,6 +28,30 @@ marker, newest first.
 - Ref: Red-first tests updated and focused 13 files / 325 tests passed; lint, audit:docs, verify:agent-doc-links, verify:wire, verify:wire-index passed; gates and bundle budget running; no control, gate, ceiling or budget changed.
 - Do not repeat: Still open: how the Retired flag displays (editor Herd Status select still lists Retired because B2 was set aside; animal header prints raw stored status).
 - Chat: retired-active-1 fix round
+### 2026-12-19 08:14 CST — chats (chat: freebuff-5aef3b0d2bf27b75b94672dd)
+
+- Did: Shape 27 real-size look job: built audit build at base `/` on fresh origin/main cd876c1a (entry assets/index-D9bGO2_E.js, sha256 prefix 4b4836980214, builtAt 2026-12-19T13:19:31.663Z); restored a synthetic Rabbit workspace with 2,000 active animals and 500 photos through the app's real Import/Export Restore/Replace door (temporary JSON generator outside repo, no fixture code); timed 3 runs each in headless Chromium 159.0.8154.6 on the build VM at 390 x 844 and 1280 x 900 — medians: first screen interactive 634 / 499 ms, Herd list 50 / 70 ms (first open 397 / 381 ms), search 125 / 162 ms from first key (47 / 44 ms from last key), record open 48 / 50 ms, record photo panel 63 / 64 ms (4 images drawn, 9 of 12 metadata placeholders); animal-only growth about 0.3 MB heap and 0.5 MB storage per 500 animals, full workspace 8.32 MB heap / 153.22 MB storage; wrote docs/agent/findings/REAL_SIZE_TIMINGS_FRESH_EYES_2026-12-19.md and added rows to both README tables.
+- Ref: Land through the merge train; docs only, no app code, tests, workflows, ceilings or bundle budget changed; run audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check.
+- Do not repeat: Nothing until landing.
+- Chat: freebuff-5aef3b0d2bf27b75b94672dd
+### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.
+- Ref: Land the fix, test, state page, plan row and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 08:05 CST — chats (chat: keeper-wording-rulings-2026-12-19)
+
+- Did: Applied Kim's 2026-12-19 keeper wording rulings: A3 confirmed Add Task; C5 renamed the four backup files to Downloadable Backups, Complete Backup (.ZIP), Complete Backup + Binders (.ZIP) and Photos Folder Backup (N) (.ZIP) across the hub, Settings/About reminders, AboutModal, Help docs quick-start and tests; B4 printed keeper labels now say ID on pedigrees, blank pedigrees, batch print, breeding certificate, show entry/remark cards, binder shared-ancestor table, youth project report and sales agreement, and calendar copy says Animal ID, while CSV format columns and importer aliases stay and the ARBA ear-number exception applies only where a label names an ARBA ear number; B5, B1 and C1 follow-up rulings recorded in the state page with no B5 wording change and the B1 drop-down round queued next. Red-first focused tests failed then passed (21 files, 309 tests); lint, audit:docs -- --check, verify:agent-doc-links, verify:bundle-budget and git diff --check passed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-18.md updated for all six rulings; strings, tests and state page only; no gate, ceiling, bundle budget, release.yml or live deploy file changed.
+- Do not repeat: verify:gates and merge-train landing follow.
+- Chat: keeper-wording-rulings-2026-12-19
+### 2026-12-19 08:17 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 6, Tasks and the Master Task List, as a sixth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked because after kindling the cascaded chores on the species hub Master Task List and the Tasks — Rabbit screen are the next keeper task; covers where tasks live, list filters and row date words, linked animals and sold/archived notice, ticking with Done notice and Undo, hub quick controls for palpation, kindling and weaning, adding a task, deleting and clearing overdue tasks, and the Breeding Tick Sheet and Print list sheets; documents the real differences between the Tasks screen and hub (delete confirmation only on the Tasks screen, clear/tick/row wording); passed over Care Journal entries and Herd search and filters; documentation stays hidden and the modal keeps its notice and no doc list; added a sixth-doc test, state page and README rows; open cases recorded for hidden modules and wording differences.
+- Ref: Focused tests 3 files / 54 tests passed, tsc 0; audit:docs 0 findings in 5021 files, verify:readmes, verify:landing-tree, verify:gates and git diff --check PASS; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the wording differences are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 

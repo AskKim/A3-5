@@ -452,6 +452,8 @@ describe('economicsLedger — P&L margins, processing yields & 4-H/FFA project b
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;Market Rabbit SAE');
     expect(html).toContain('18% Show Pellet');
+    expect(html).toContain('<th>ID</th>');
+    expect(html).not.toContain('ID / Tattoo');
 
     const ledgerCsv = formatEconomicsLedgerCsv(linkedLedger, 'USD');
     expect(ledgerCsv.startsWith('\uFEFF')).toBe(true);

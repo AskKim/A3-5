@@ -157,7 +157,7 @@ export function AboutModal({
               <strong className="text-[var(--workspace-ink)]">Your records and backups:</strong> Your
               records live in this browser on this device and do not go to a company. This browser
               can clear its storage, so keep a backup file somewhere safe outside it. Open
-              Import/Export and choose Complete Archive (.ZIP) or Timestamped Full Backup
+              Import/Export and choose Complete Backup (.ZIP) or Timestamped Full Backup
               (.JSON). The file goes to your browser&apos;s Downloads folder; on a phone, open Files
               → Downloads.
             </p>
