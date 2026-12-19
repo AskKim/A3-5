@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:41 CST — chats (chat: empty states and errors fresh-eyes correction)
+
+- Did: Correction: fresh origin/main 338cea853 includes ed6f66e2b, which recorded batch 4/5 merge shas cd4cbd498 and 9de75d811; the empty states and errors fresh-eyes break count is 9, not 11.
+- Ref: Updated docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and both README rows to the fresh tip; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 9 breaks.
+- Chat: empty states and errors fresh-eyes correction
+
 ### 2026-12-18 18:36 CST — chats (chat: empty states and errors fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 38be51165: 11 breaks — Calendar empty state still marked failing and next job though fixed by 2af6b88de, wrong source anchors in AnimalPhotoGallery, useAnimalsCrud, useHubBackupActions, backupSentences, backupArchive, useHubImportActions and useExternalImporterBindings, batch 4/5 merge shas not recorded, and fix-log row 13 partial quote; 26 error rows fixed and strings match source, counts/commits/README/wire checked; walk claims not re-run.
