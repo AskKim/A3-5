@@ -44,8 +44,10 @@ import {
   HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../src/domain/humanAttentionRegister';
 import { collectWorkflowReadNames, rowNames } from './lib/workflow-names';
+import { findPlansRoot } from './lib/plans-root';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
+const plansRoot = findPlansRoot(ROOT);
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
 const WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
 
@@ -92,13 +94,17 @@ function checkEvidence(ownerId: string, relativePath: string, anchor: string): v
   }
 }
 
-function checkPlan(ownerId: string, relativePath: string): void {
-  const full = path.join(ROOT, relativePath);
+function checkPlan(ownerId: string, relativePath: string): boolean {
+  let full = path.join(ROOT, relativePath);
+  if (relativePath.startsWith('docs/plans/')) {
+    if (!plansRoot) return false;
+    full = path.join(plansRoot.root, relativePath.slice('docs/plans/'.length));
+  }
   if (!fs.existsSync(full)) {
     problems.push(
       `${ownerId}: tracked plan is gone — ${relativePath}. It was probably finished; rewrite or remove the row.`
     );
-    return;
+    return true;
   }
   const text = fs.readFileSync(full, 'utf8');
   if (!OPEN_STEP_PATTERN.test(text)) {
@@ -106,6 +112,7 @@ function checkPlan(ownerId: string, relativePath: string): void {
       `${ownerId}: ${relativePath} has no open [TODO]/[WIP] step left. The row is stale — update or remove it.`
     );
   }
+  return true;
 }
 
 const seenIds = new Set<string>();
@@ -140,8 +147,7 @@ for (const section of HUMAN_REGISTER_SECTIONS) {
       checkEvidence(label, evidence.path, evidence.contains);
     }
     if (item.plan) {
-      planCount += 1;
-      checkPlan(label, item.plan);
+      if (checkPlan(label, item.plan)) planCount += 1;
     }
     checkWorkflowNames(
       label,

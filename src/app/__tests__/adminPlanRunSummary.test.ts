@@ -23,6 +23,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { findPlansRoot, plansClaimsDir } from '../../../scripts/lib/plans-root';
 import { ADMIN_PLAN_RUN_SUMMARY } from '../adminPlanRunSummary';
 import {
   NEXT_RELEASE_MILESTONE,
@@ -33,8 +34,9 @@ import {
 } from '@domain/planSummary';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-const PLANS_DIR = path.join(ROOT, 'docs', 'plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const plansRoot = findPlansRoot(ROOT);
+const PLANS_DIR = plansRoot?.root ?? '';
+const CLAIMS_DIR = plansClaimsDir(ROOT);
 
 function readInputs(): { plans: PlanSummaryInput[]; claims: PlanSummaryClaimInput[] } {
   const plans = readdirSync(PLANS_DIR)
@@ -56,7 +58,7 @@ function readInputs(): { plans: PlanSummaryInput[]; claims: PlanSummaryClaimInpu
   return { plans, claims };
 }
 
-describe('ADMIN_PLAN_RUN_SUMMARY', () => {
+describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
   const { plans, claims } = readInputs();
   // The newest heartbeat puts every claim at age zero, so the quiet window cannot colour the run.
   const now = claims.reduce((newest, claim) => {
@@ -66,7 +68,7 @@ describe('ADMIN_PLAN_RUN_SUMMARY', () => {
   }, 0);
   const fresh = summarisePlans(plans, claims, now);
 
-  it('counts the plan files in docs/plans/', () => {
+  it('counts the plan files in the active plans folder', () => {
     expect(ADMIN_PLAN_RUN_SUMMARY.totalPlans).toBe(fresh.totalPlans);
     expect(ADMIN_PLAN_RUN_SUMMARY.totalPlans).toBe(plans.length);
   });

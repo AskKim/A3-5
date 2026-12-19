@@ -23,6 +23,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { HUMAN_REGISTER_OPEN_ITEMS } from '../src/domain/humanAttentionRegister';
+import { NO_PLANS_NOTE, findPlansRoot, plansClaimsDir } from './lib/plans-root';
 import {
   parseCoverageFloors,
   parseGates,
@@ -36,8 +37,8 @@ import {
 } from './lib/start-here';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const PLANS_DIR = path.join(ROOT, 'docs/plans');
-const CLAIMS_DIR = path.join(PLANS_DIR, 'claims');
+const plansRoot = findPlansRoot(ROOT);
+const CLAIMS_DIR = plansClaimsDir(ROOT);
 const PLAN_FILE = /^(?:workorder|handoff|plan)(?:-[^/]*)?\.yaml$/;
 
 function fail(message: string): never {
@@ -82,10 +83,13 @@ function main(): void {
     build: fs.existsSync(path.join(ROOT, 'dist/sw.js')) ? ('present' as const) : ('missing' as const),
   };
 
-  if (!fs.existsSync(PLANS_DIR)) fail('docs/plans/ is missing — the queue lives there');
-  const planFiles = fs.readdirSync(PLANS_DIR).filter((file) => PLAN_FILE.test(file));
-  if (planFiles.length === 0) fail('docs/plans/ holds no plan file — the queue would read as empty');
-  const plans = planFiles.map((file) => planFacts(fs.readFileSync(path.join(PLANS_DIR, file), 'utf8')));
+  const planFiles = plansRoot
+    ? fs.readdirSync(plansRoot.root).filter((file) => PLAN_FILE.test(file))
+    : [];
+  if (!plansRoot) process.stderr.write(`[start:here] SKIP plans — ${NO_PLANS_NOTE}.\n`);
+  const plans = planFiles.map((file) =>
+    planFacts(fs.readFileSync(path.join(plansRoot!.root, file), 'utf8'))
+  );
   const claims = fs.existsSync(CLAIMS_DIR)
     ? fs
         .readdirSync(CLAIMS_DIR)
@@ -110,6 +114,7 @@ function main(): void {
         dirty: git(['status', '--porcelain']).split('\n').filter(Boolean).length,
       },
       plans: sumPlans(plans, claims, now),
+      plansLabel: plansRoot?.relative ?? 'skipped — no plans folder',
       owner: sumOwnerRows([...HUMAN_REGISTER_OPEN_ITEMS]),
       gates: measureGates(gates.length),
       coverage: { areas: parseCoverageFloors(read('vitest.config.ts')), lastRun: report },
