@@ -227,6 +227,20 @@ describe('BenchQuickAddModal', () => {
     expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ breed: 'Holland Lop' });
   });
 
+  it('MUTT-BREEDS-TOP-1 pins the four Mutt breeds above the named breeds in Bench Quick Add', () => {
+    renderModal();
+    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    const values = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+
+    expect(values.slice(0, 4)).toEqual([
+      'Mutt - Meat Type',
+      'Mutt - Pet Type',
+      'Mutt - Giant Type',
+      'Mutt - Wool Type',
+    ]);
+    expect(values[4]).toBe('American');
+  });
+
   it('closes from the header button and from Cancel', () => {
     const { onClose } = renderModal();
     fireEvent.click(screen.getByRole('button', { name: 'Close quick add animal' }));
