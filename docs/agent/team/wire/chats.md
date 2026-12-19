@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:31 CST — chats (chat: red-main-rule-duplication sweep-parity fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main cb8253e9b: wrote docs/agent/findings/RED_MAIN_RULE_DUPLICATION_PARITY_FRESH_EYES_2026-12-19.md with 7 breaks: the ce6dfd4f Pages deploy run 49410923902 failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), not on ruleDuplication.test.ts and sweepParity.test.ts which pass 22/22 at ce6dfd4f because d9b3fd983 landed in 10ef1185f; 49d19c81b is the branch base nine first-parent steps before ce6dfd4f, not a tip after it; d9b3fd983 landed at 22:19 UTC before 656fba085 was committed at 23:07 UTC, not while the branch waited; the landing is stale (landed 86c04cec3 via queue queue-1797290445157-0e65b62); ad82a13d3 moved 35 rule pages not 37 (37 in the folder at 49d after 53e9b2193 and 9c19cb57f); gate counts are the 656fba085 reading (tip prints 54 sources/1,376 blocks and 60 chain gates/68 CI commands); docs/agent/team/LANDED.md moved to AskKim/buffy in a1dc8c987. Added rows to docs/README.md and docs/agent/README.md.
+- Ref: Failure replay at 49d (1 failed / 8 passed and 13 failed / 0 passed), fix diff 656fba085, both test files 22 passed, ad82a13d3 rewiring, README state rows and not-touched footprint match; replayed rule-duplication and sweep-parity at 656fba085 and tip; old tsc, gates and audit:docs not replayed; target state page, code, tests, plans and old wire entries not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fresh-eyes read
+
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
 - Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
