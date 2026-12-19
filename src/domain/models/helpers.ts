@@ -179,6 +179,28 @@ export function todayDateIso(): string {
 }
 
 /**
+ * A care log or Bench entry cannot predate the animal or happen after today. Returns the plain
+ * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
+ * fall back to today, matching the Bench plan's own date fallback.
+ */
+const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+export function recordDateRefusalMessage(
+  recordDateIso: string | undefined,
+  birthDateIso: string,
+  todayIso: string = todayDateIso()
+): string | null {
+  const record = YMD_DATE.test(recordDateIso!) ? recordDateIso! : todayIso;
+  if (YMD_DATE.test(birthDateIso) && record < birthDateIso) {
+    return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
+  }
+  if (record > todayIso) {
+    return 'That date is after today.';
+  }
+  return null;
+}
+
+/**
  * Adds a signed integer number of calendar days to an ISO `YYYY-MM-DD` date string.
  *
  * Returns `''` for a base date it cannot read and for an offset that is not a finite number: a
@@ -207,7 +229,7 @@ export function addDaysIso(baseDateIso: string, daysOffset: number): string {
 export function parseIsoUtcMs(iso: string | undefined): number | null {
   if (!iso) return null;
   const trimmed = iso.trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return null;
+  if (!YMD_DATE.test(trimmed)) return null;
   const [yStr, mStr, dStr] = trimmed.split('-');
   const year = Number(yStr);
   const month = Number(mStr);
@@ -763,7 +785,7 @@ export function formatIsoDateForDisplay(
   if (!trimmed) return '';
   // A date-shaped value that failed the calendar check (e.g. `2026-02-30`) must not fall through
   // to `Date.parse`, which would roll it forward into March.
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return '';
+  if (YMD_DATE.test(trimmed)) return '';
   const instantMs = Date.parse(trimmed);
   return Number.isFinite(instantMs)
     ? new Date(instantMs).toLocaleDateString('en-US', timeZone ? { timeZone } : undefined)
@@ -1500,7 +1522,7 @@ export function reconcileCarrierTraitLists(
 
 /** True for a string that is a real calendar day in `YYYY-MM-DD` form (`2026-13-01` is not). */
 export function isValidYmdIso(iso: string | undefined): iso is string {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
+  if (!iso || !YMD_DATE.test(iso.trim())) return false;
   const [y, m, d] = iso.trim().split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;

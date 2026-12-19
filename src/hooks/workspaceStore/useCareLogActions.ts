@@ -18,7 +18,13 @@
  */
 import { useCallback, useMemo, type MutableRefObject } from 'react';
 import type { BenchBatchEntryDraft } from '../../domain/bench';
-import { type Animal, type CareLog, generateUuid, type WorkspaceSnapshot } from '../../domain/models';
+import {
+  type Animal,
+  type CareLog,
+  generateUuid,
+  recordDateRefusalMessage,
+  type WorkspaceSnapshot,
+} from '../../domain/models';
 import {
   createOutboxOperation,
   diffEntityFieldsToOperations,
@@ -50,6 +56,7 @@ interface BenchCommitResult {
   ok: boolean;
   animalId: string;
   summary: string[];
+  reason?: string;
 }
 
 export interface CareLogActionDeps {
@@ -68,6 +75,14 @@ export interface CareLogActionDeps {
   reportPersistenceFailure: (action: string, error: unknown) => void;
 }
 
+function outboxMeta(deps: CareLogActionDeps, timestamp: string) {
+  return {
+    deviceId: deps.deviceId,
+    nextCounter: deps.allocateNextLogicalCounter,
+    timestamp,
+  };
+}
+
 export async function addCareLogAction(
   deps: CareLogActionDeps,
   draft: Omit<CareLog, 'id' | 'createdAt' | 'updatedAt'>
@@ -76,6 +91,10 @@ export async function addCareLogAction(
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     const adapter = deps.adapterRef.current;
     if (!currentSnapshot || !adapter) return false;
+    const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
+    if (animal && recordDateRefusalMessage(draft.dateIso, animal.birthDateIso)) {
+      return false;
+    }
     const ts = getAdjustedNowIsoUtc();
     const log: CareLog = {
       ...draft,
@@ -85,7 +104,6 @@ export async function addCareLogAction(
       updatedAt: ts,
     };
     try {
-      const animal = currentSnapshot.animals.find((a) => a.id === draft.animalId);
       let nextAnimal: Animal | undefined;
       if (animal && draft.weightGrams > 0) {
         const animalRev = deps.nextEntityRev(animal.id, animal._rev);
@@ -117,9 +135,7 @@ export async function addCareLogAction(
         entityType: 'careLog',
         previous: undefined,
         next: log,
-        deviceId: deps.deviceId,
-        nextCounter: deps.allocateNextLogicalCounter,
-        timestamp: ts,
+        ...outboxMeta(deps, ts),
         recordRev: 1,
       });
 
@@ -129,9 +145,7 @@ export async function addCareLogAction(
             entityType: 'animal',
             previous: animal,
             next: nextAnimal,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
+            ...outboxMeta(deps, ts),
             recordRev: nextAnimal._rev ?? 1,
           })
         );
@@ -164,6 +178,11 @@ export async function commitBenchEntryAction(
       return { ok: false, animalId: draft.animalId, summary: [] };
     }
 
+    const dateRefusal = recordDateRefusalMessage(draft.dateIso, animal.birthDateIso);
+    if (dateRefusal) {
+      return { ok: false, animalId: animal.id, summary: [], reason: dateRefusal };
+    }
+
     const ts = getAdjustedNowIsoUtc();
     const { buildBenchCommitPlan } = await import('../../domain/bench');
     const plan = buildBenchCommitPlan(animal, draft, ts);
@@ -188,9 +207,7 @@ export async function commitBenchEntryAction(
               entityType: 'careLog',
               previous: undefined,
               next: log,
-              deviceId: deps.deviceId,
-              nextCounter: deps.allocateNextLogicalCounter,
-              timestamp: ts,
+              ...outboxMeta(deps, ts),
               recordRev: log._rev ?? 1,
             })
           );
@@ -209,9 +226,7 @@ export async function commitBenchEntryAction(
             entityType: 'animal',
             previous: animal,
             next: nextAnimal,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
+            ...outboxMeta(deps, ts),
             recordRev: animalRev,
           })
         );
