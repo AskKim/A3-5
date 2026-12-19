@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Shape 8 look job done; named FULL-STORAGE-RECOVERY-BUTTON-1 (Open Recovery & Backups covered by editor modal at both widths), FULL-STORAGE-EDITOR-ALERT-OFFSCREEN-1 (390 modal alert below fold), FULL-STORAGE-ZIP-BACKUP-1 (Complete Backup .ZIP failed under near-full quota, fallback name mismatch and 390 clipping), FULL-STORAGE-CRASHLOG-1 (console-only); docs only, no app code changed, no screenshots kept.
 - Do not repeat: Owner decision or fix job on the full-storage recovery button and ZIP fallback; nothing else.
 - Chat: freebuff-offline-full-storage-walk
+### 2026-12-19 16:16 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Removed 24 duplicate state pages from A3-5 after checking the buffy archive copies: all 25 buffy copies exist, guards found 0 readers, and older commits predate the last hour; skipped dd-restore-1-2026-12-16 by instruction. Removed 24 rows from docs/README.md and docs/agent/README.md; buffy MOVED map keeps the same row count with 24 duplicate notes.
+- Ref: Land through the merge train; buffy MOVED map rows updated as duplicate notes; focused tests, tsc, docs, wire, live-docs, human-register, decisions, gates and diff checks green.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 14:32 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
