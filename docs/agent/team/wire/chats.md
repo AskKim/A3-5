@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:32 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 state pages from A3-5 to buffy agent/archive/state (tool label Batch 13) with scripts/move-no-reader-docs.ts; skipped 116 pages: 60 changed in the last hour (commits 2531829b5 and cd8a953e7), 43 target already exists in AskKim/buffy (Batch 11 pages), 3 stay-put on LIVE_DOCS with check readers, 2 stay-put on LIVE_DOCS with humanAttentionRegister anchors, 1 LIVE_DOCS rule page, 5 rule-read pages, 1 handoff page, 1 humanAttentionRegister anchor (plus repeats). No moved page is on LIVE_DOCS or in buffy map.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy holds the 50 pages and their map rows.
+- Do not repeat: Duplicate control checked before real move and before queue; 43 already-gone Batch 11 pages were skipped, not moved.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 14:12 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Moved docs/agent/TAG_READINESS_2026-12-14.md alone to AskKim/buffy agent/archive/state/TAG_READINESS_2026-12-14.md with the move tool: 1 moved, 0 skipped. Recorded the reason in buffy agent/MOVED_FROM_A3_5.md (Batch 12): Kim's 2026-12-19 ruling overrides the 2026-12-16 Keep; no reader; audit Keep line left unchanged. Rewrote A3 links and removed its two README rows; move tool now lets an explicitly named single file bypass the one-hour live heuristic.
