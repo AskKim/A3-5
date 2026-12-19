@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 17:49 CST — chats (chat: findings second pass 2 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main 047965419: 22 breaks — 7 of 14 findings files deleted at the tip by ea885b4aa, 5 KEEP files now have plan rows, wrong line refs/paths in bo.md, index.css, ZOOM_REFLOW, WINDOWS_SHELL, JOB_8 and NEW_KEEPER, and stale wire '7 KEEP still need homes'; counts 5 CARRIED / 2 RETIRE / 7 KEEP, verdicts at basis 36d610969, named commits, page landing 6c6c6a479/961d00f22 and README rows match; source page not edited.
+- Ref: Wrote docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added both README rows; no findings file, state page, README content, code or plan edited.
+- Do not repeat: Nothing waits on another chat; the 5 KEEP plan rows and 2 remaining KEEP files need owner or plan attention.
+- Chat: findings second pass 2 fresh-eyes
+
 ### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
 
 - Did: Fixed CALENDAR-EMPTY-STATE-1 on fresh origin/main 5c3731238: the empty Settings calendar task row now reads No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.; disabled Export 0 Open Tasks (.ICS) button and label unchanged; other screens, error rows and layout unchanged. Red-first test failed then focused 3 tests and tsc passed; empty workspace walked at 390 x 844 and 1280 x 900.
