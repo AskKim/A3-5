@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
 - Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
 - Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
+### 2026-12-18 20:46 CST — chats (chat: c6de48d)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
+- Ref: workorder-network-gain-loss-1 claimed by c6de48d; rows N and X done, landing through the Merge Train.
+- Do not repeat: Landing through the Merge Train; other rows E, S, T, U, V, W, Y and the physical Android recheck stay open.
+- Chat: c6de48d
 ### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
 
 - Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
