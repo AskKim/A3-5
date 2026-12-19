@@ -28,6 +28,58 @@ marker, newest first.
 - Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
 - Do not repeat: Nothing.
 - Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
+- Ref: Fresh tip 9de75d811; 7 moves, links, decisions, README rows and follow-up fixes matched; no state page, findings file, rule, code or plan edited.
+- Do not repeat: Nothing; the 8 breaks stay in the read-only state page.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
+- Ref: Fresh-eyes read of findings-second-pass-3 on fresh origin/main 9de75d811: 21 breaks; target page, findings files, other README rows and code untouched.
+- Do not repeat: Nothing waits; Kim or the owner picks fixes for the 21 breaks.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 18:41 CST — chats (chat: empty states and errors fresh-eyes correction)
+
+- Did: Correction: fresh origin/main 338cea853 includes ed6f66e2b, which recorded batch 4/5 merge shas cd4cbd498 and 9de75d811; the empty states and errors fresh-eyes break count is 9, not 11.
+- Ref: Updated docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and both README rows to the fresh tip; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 9 breaks.
+- Chat: empty states and errors fresh-eyes correction
+
+### 2026-12-18 18:36 CST — chats (chat: empty states and errors fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 38be51165: 11 breaks — Calendar empty state still marked failing and next job though fixed by 2af6b88de, wrong source anchors in AnimalPhotoGallery, useAnimalsCrud, useHubBackupActions, backupSentences, backupArchive, useHubImportActions and useExternalImporterBindings, batch 4/5 merge shas not recorded, and fix-log row 13 partial quote; 26 error rows fixed and strings match source, counts/commits/README/wire checked; walk claims not re-run.
+- Ref: Wrote docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added both README rows; no state page, code, README content or wire history edited.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 11 breaks.
+- Chat: empty states and errors fresh-eyes
+
+### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
+- Ref: Wrote fix-status block in docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
+- Chat: findings second pass 2 fix round
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 5)
+
+- Did: landed plain sentences for rows 25-26 (print preview, iOS share/export); all 26 rows fixed with README rows updated
+- Ref: merge 9de75d811
+- Do not repeat: none
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 5
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 4)
+
+- Did: landed plain sentences for rows 20-24 (calendar import, cold store, Google Calendar, logo, factory reset) with tests and docs
+- Ref: merge cd4cbd498
+- Do not repeat: batch 5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 4
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 3)
+
+- Did: landed plain sentences for rows 13-19 (photos-only restore, missing photo warning, export failures, empty guard, vault, exporters, file checks) with tests and docs
+- Ref: merge 1e49733b8
+- Do not repeat: batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 3
 
 ### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
 
