@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:32 CST — chats (chat: freebuff-offline-full-storage-walk)
+
+- Did: Drove IDLE_WORK_SHAPES shape 8 offline and near-full-storage core walks at 390x844 and 1280x900 in local Playwright Chrome on production keeper build base / (assets/index-D5aTNURz.js); offline passed cleanly after one online load through onboarding, add Biscuit, weight edit to 5 lb, search, pedigree, JSON and ZIP downloads and offline reload; near-full CDP quota (usage + 1000 B) opened clean, refused add/edit with the full-storage banner and kept typed entries (nothing failed survived reload), JSON backup and Save Snapshot Now worked, ZIP backup failed with fallback wording; wrote findings page docs/agent/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
+- Ref: Shape 8 look job done; named FULL-STORAGE-RECOVERY-BUTTON-1 (Open Recovery & Backups covered by editor modal at both widths), FULL-STORAGE-EDITOR-ALERT-OFFSCREEN-1 (390 modal alert below fold), FULL-STORAGE-ZIP-BACKUP-1 (Complete Backup .ZIP failed under near-full quota, fallback name mismatch and 390 clipping), FULL-STORAGE-CRASHLOG-1 (console-only); docs only, no app code changed, no screenshots kept.
+- Do not repeat: Owner decision or fix job on the full-storage recovery button and ZIP fallback; nothing else.
+- Chat: freebuff-offline-full-storage-walk
+
 ### 2026-12-19 14:32 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Archived 50 state pages from A3-5 to buffy agent/archive/state (tool label Batch 13) with scripts/move-no-reader-docs.ts; skipped 116 pages: 60 changed in the last hour (commits 2531829b5 and cd8a953e7), 43 target already exists in AskKim/buffy (Batch 11 pages), 3 stay-put on LIVE_DOCS with check readers, 2 stay-put on LIVE_DOCS with humanAttentionRegister anchors, 1 LIVE_DOCS rule page, 5 rule-read pages, 1 handoff page, 1 humanAttentionRegister anchor (plus repeats). No moved page is on LIVE_DOCS or in buffy map.
