@@ -432,7 +432,7 @@ export function AdminBuildStamp() {
         <span className="opacity-70">
           {shellUpdateVersion
             ? ` · Windows update v${shellUpdateVersion} is ready. Use the update line in the app to install it.`
-            : ' · Windows app updates arrive with a new installer. In-app update is not available yet.'}
+            : ' · Windows app updates are checked on launch. A signed update shows an update line in the app.'}
         </span>
       </section>
     );

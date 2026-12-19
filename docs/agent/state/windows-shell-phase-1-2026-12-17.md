@@ -250,7 +250,10 @@ the honest error, and no listener remains after the callback or timeout.
   dialog; the shell under the new CSP (invoke works with the page meta CSP also present); the
   window-state file has no `print-*` labels; the version path and `with_filter` compile in the
   Windows workflow.
-- **Row 7 (LOW) — partly done:** the print label and the window-state skip rule are done in
-  row 1. Still open: the built `dist/index.html` service-worker registration check, the shell
-  update button and notice checks, and the dormant `bridge_storage_op` base64 text write.
+- **Row 7 (LOW) — done:** the print label and the window-state skip rule are done in row 1. The
+  other three checks were measured and recorded in
+  `docs/agent/state/windows-installer-code-defects-2026-12-18.md` on 2026-12-19: built
+  `dist/index.html` has no service-worker registration script, the shell stamp shows no Check for
+  update button and its stale no-in-app-update sentence was fixed after the updater landed, and the
+  dormant `bridge_storage_op` write is harmless.
 - Phase 2 and Phase 3 were not started (they wait on Kim's word and on the Windows run).

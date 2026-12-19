@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:25 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Rechecked the LOW Windows shell checks row on current main: built dist/index.html has no service-worker registration script; fixed the shell AdminBuildStamp stale 'In-app update is not available yet.' sentence red-first (1 failed/16 passed -> 17 passed) to name the shell update line now that WIN-SHELL-UPDATER-1 landed; measured dormant bridge_storage_op write harmless (vaultSnapshot only lists files, write key-checked under sandbox). Plan row marked DONE; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Ref: workorder-windows-installer LOW row completed; no workflow, release.yml, live deploy, gate, ceiling, budget or prompt changed.
+- Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
