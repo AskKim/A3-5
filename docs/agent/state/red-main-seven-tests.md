@@ -14,12 +14,16 @@ Another agent can pick the job up from this page alone.
   `freebuff/b72191dc34b422c78c668003`. No plan file: the job is the red suite itself.
 - **What is done:** the seven tests were reproduced on a clean `origin/main` (`ce2468e05`), each was
   judged test-side or code-side, and each fix is made (see Part 2).
-- **What is in flight:** the check run and the landing through the Merge Train.
-- **What waits on whom:** nothing waits on the owner; the Merge Train lands the commit.
-- **The files touched:** the four test files and one source file below, plus
-  `scripts/verify-rule-duplication.ts` and two more test files for three extra reds found in the
-  same run.
-- **The next exact step:** run `npm run verify:fast`, then `npm run land`.
+- **The landing:** landed on `main` in merge `10ef1185f` (2026-12-14 22:19:11 UTC) from queue
+  branch `queue-1797286728813-8579059` (branch head `857905917`).
+- **What waits on whom:** nothing waits on the owner; the fix is on `main`.
+- **The files touched:** three test files and one source file below, plus
+  `scripts/verify-rule-duplication.ts` and the two more test files
+  `src/app/__tests__/offlineDeepLinks.test.ts` and `src/domain/__tests__/sweepParity.test.ts` for
+  three extra reds found in the same run. The fix commit `d9b3fd983` also added this state page and
+  its `docs/README.md` row, and refreshed generated `KNOWLEDGE_BASE.md`.
+- **The next exact step:** none; the fix is landed. The pre-landing step was `npm run verify:fast`,
+  then `npm run land`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -59,7 +63,7 @@ so `main` is green):
    `docs/agent/*.md` one level deep only, so every page under `docs/agent/rules/` was out of scope.
    Fixed in `scripts/verify-rule-duplication.ts` (adds `RULES_DIR`); a scan of `AGENTS.md`,
    `docs/agent/*.md`, `docs/agent/rules/*.md` and `docs/agent/platforms/*.md` finds no duplicate
-   block (57 sources, 1365 blocks).
+   block (54 sources, 1376 blocks, 78 in the pinned carriers).
 10. `src/domain/__tests__/sweepParity.test.ts` (13 tests) — the fixture wrote
     `docs/agent/rules/FULL_SWEEP_RUNBOOK.md` after creating only `docs/agent`, so every case died on
     `ENOENT`. Test wrong: the fixture now creates `docs/agent/rules`.
