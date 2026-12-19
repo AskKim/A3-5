@@ -617,6 +617,16 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             message: `Empty SQLite store initialized as ${seedMode === 'sample' ? 'sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
           return finalizeSnapshot(seeded);
         }
+        await idbGet<WorkspaceSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY)
+          .then(
+            (existing) =>
+              existing &&
+              this.writeFallbackMirror(
+                snap,
+                getTierStoragePolicy(detectCurrentDeviceCapability().tier)
+              )
+          )
+          .catch(() => 0);
         return snap;
       } else {
         const recovered = await this.findRecoveredBackupSnapshot();
@@ -742,6 +752,20 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     }
   }
 
+  /**
+   * Writes the JSON fallback mirror with stripped photo payloads. Every device tier dehydrates the
+   * mirror this way (`verify:memory` enforces it); callers treat a write failure as non-fatal.
+   */
+  private writeFallbackMirror(
+    snapshot: WorkspaceSnapshot,
+    policy: ReturnType<typeof getTierStoragePolicy>
+  ): Promise<void> {
+    const mirror = stripPhotoDataUrlsFromSnapshot(snapshot, policy.snapshotThumbnailBudgetChars);
+    return this.backingStore
+      ? this.backingStore.setItem(IDB_FALLBACK_SNAPSHOT_KEY, JSON.stringify(mirror))
+      : idbSet(IDB_FALLBACK_SNAPSHOT_KEY, mirror, purgePrimaryQuotaCaches);
+  }
+
   private async persistToDiskLocked(
     preloadedSnapshot?: WorkspaceSnapshot,
     reason?: string
@@ -836,40 +860,28 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       throw err;
     }
 
-    // Periodically capture rolling snapshot backup + JSON fallback mirror (at most every 15s)
-    // Skip empty snapshots so 0-animal shells never overwrite valid rolling recovery points.
+    // Refresh the JSON fallback mirror on every committed save, so the copy a missing or cut-short
+    // primary recovers from matches the latest committed save. Await it before the save returns;
+    // an early tab close then recovers this save, not an older copy. The rolling backup keeps its
+    // slower interval and still skips empty snapshots.
     const nowMs = Date.now();
-    const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
-    if (nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {
-      try {
-        const snap = preloadedSnapshot
-          ? policy.dehydrateMirrorPhotos
-            ? stripPhotoDataUrlsFromSnapshot(
-                preloadedSnapshot,
-                policy.snapshotThumbnailBudgetChars
-              )
-            : preloadedSnapshot
-          : this.loadSnapshotUnlocked({ lightweightPhotos: policy.dehydrateMirrorPhotos });
-        if (snap.animals.length > 0) {
-          this.lastRollingSaveMs = nowMs;
-          markPriorUseSentinelFromSnapshot(snap);
-          void saveRollingSnapshotBackup(snap, {
-            maxRollingBackups: policy.rollingIdbCap,
-            dehydratePhotos: policy.dehydrateMirrorPhotos,
-          }).catch(() => {});
-          if (this.db) {
-            if (this.backingStore) {
-              void this.backingStore
-                .setItem(IDB_FALLBACK_SNAPSHOT_KEY, JSON.stringify(snap))
-                .catch(() => {});
-            } else {
-              void idbSet(IDB_FALLBACK_SNAPSHOT_KEY, snap, purgePrimaryQuotaCaches).catch(() => {});
-            }
-          }
-        }
-      } catch {
-        // Non-fatal background mirror error
+    try {
+      const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
+      const snap =
+        preloadedSnapshot ?? this.loadSnapshotUnlocked({ lightweightPhotos: true });
+      if (this.db) {
+        await this.writeFallbackMirror(snap, policy);
       }
+      if (snap.animals.length > 0 && nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {
+        this.lastRollingSaveMs = nowMs;
+        markPriorUseSentinelFromSnapshot(snap);
+        void saveRollingSnapshotBackup(snap, {
+          maxRollingBackups: policy.rollingIdbCap,
+          dehydratePhotos: policy.dehydrateMirrorPhotos,
+        }).catch(() => {});
+      }
+    } catch {
+      // Non-fatal background mirror error
     }
   }
 
