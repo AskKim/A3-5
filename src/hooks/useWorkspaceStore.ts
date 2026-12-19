@@ -388,11 +388,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       const msg = `This app's storage in this browser is full. Free some space, or export a backup first.`;
       setErrorMessage(msg);
     } else if (memoryHit) {
-      const msg = `Low device memory while trying to ${actionLabel}. Close other browser tabs or use Compact photos in Import & Settings.`;
+      const msg = `Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`;
       setErrorMessage(msg);
     } else {
-      const detail = err instanceof Error ? err.message : 'Local storage write failed.';
-      const msg = `Could not ${actionLabel}: ${detail}`;
+      const msg = `Could not ${actionLabel}. Nothing was saved; try again.`;
       setErrorMessage(msg);
     }
   }, []);

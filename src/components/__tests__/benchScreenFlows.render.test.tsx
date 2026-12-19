@@ -634,7 +634,11 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     const alert = screen.getByRole('alert');
-    expect(within(alert).getByText(/Maple was not saved/)).toBeTruthy();
+    expect(
+      within(alert).getByText(
+        'Could not save Maple; your entries are still here, so check your device storage and try again.'
+      )
+    ).toBeTruthy();
     expect(alert.getAttribute('data-notice-tone')).toBe('error');
     const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
     expect(alert.parentElement).toBe(saveButton.parentElement);

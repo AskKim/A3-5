@@ -357,7 +357,7 @@ describe('Tasks screen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
     expect(
-      await screen.findByText('Could not mark "Fill water bottles" done. It was not saved.')
+      await screen.findByText('Could not mark "Fill water bottles" done; it was not saved, so try again.')
     ).toBeTruthy();
     expect(onToggleTaskCompleted).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Fill water bottles')).toBeTruthy();
@@ -365,7 +365,7 @@ describe('Tasks screen', () => {
     fireEvent.click(screen.getByRole('button', { name: /Complete Fill water bottles/i }));
     await waitFor(() => expect(onToggleTaskCompleted).toHaveBeenCalledTimes(2));
     expect(
-      screen.getByText('Could not mark "Fill water bottles" done. It was not saved.')
+      screen.getByText('Could not mark "Fill water bottles" done; it was not saved, so try again.')
     ).toBeTruthy();
   });
 
@@ -378,7 +378,7 @@ describe('Tasks screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     fireEvent.click(screen.getByRole('button', { name: /Reopen Clean nest box/i }));
     expect(
-      await screen.findByText('Could not reopen "Clean nest box". It was not saved.')
+      await screen.findByText('Could not reopen "Clean nest box"; it was not saved, so try again.')
     ).toBeTruthy();
   });
 

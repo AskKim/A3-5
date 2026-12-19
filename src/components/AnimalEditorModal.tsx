@@ -529,10 +529,10 @@ export function AnimalEditorModal({
         try {
           const opt = await getImageOptimizerPort().optimizeImageFile(file, activePreset.id);
           next.push(opt);
-        } catch (err) {
+        } catch {
           // Recorded in failures list surfaced to user after batch completes.
           failures.push(
-            err instanceof Error ? err.message : `Could not decode "${file.name}"`
+            `Could not prepare "${file.name}" as a photo. Choose a JPG, PNG, or WebP image and try again.`
           );
         }
       }
@@ -542,12 +542,10 @@ export function AnimalEditorModal({
       if (failures.length > 0) {
         setPhotoError(failures[0]);
       }
-    } catch (err) {
+    } catch {
       // Shown beside the photo controls; the animal stays open for another try.
       setPhotoError(
-        err instanceof Error && err.message
-          ? err.message
-          : 'Could not prepare the selected photos. Try again.'
+        'Could not prepare the selected photos. Choose a JPG, PNG, or WebP image and try again.'
       );
     } finally {
       setIsOptimizingPhotos(false);
@@ -951,9 +949,7 @@ export function AnimalEditorModal({
           return;
         }
         setSubmitGuardError(
-          err instanceof Error
-            ? err.message
-            : 'Could not save record — your typed entries have been kept intact.'
+          'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
         );
         return;
       }

@@ -295,6 +295,11 @@ describe('BreedingScreen pairing logger', () => {
     expect(logPortAnswer).toBe(logAnswer.promise);
     logAnswer.resolve(false);
     await expect(logPortAnswer).resolves.toBe(false);
+    expect(
+      (await screen.findByRole('alert')).textContent
+    ).toContain(
+      `Could not log the ${profile.name} pairing; your entries were kept, so check your device storage and try again.`
+    );
     expect((screen.getByLabelText('Breeding notes') as HTMLInputElement).value).toBe(
       'Retry me'
     );

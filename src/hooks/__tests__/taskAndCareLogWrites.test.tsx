@@ -126,7 +126,7 @@ describe('Chore completion and rescheduling', () => {
 
     adapter.saveTask = original;
     expect(ok).toBe(false);
-    expect(view.result.current.errorMessage).toBe('Could not update task completion: write failed');
+    expect(view.result.current.errorMessage).toBe('Could not update task completion. Nothing was saved; try again.');
     expect(view.result.current.snapshot?.tasks[0].completed).toBe(false);
   });
 
@@ -175,7 +175,7 @@ describe('Chore completion and rescheduling', () => {
 
     adapter.saveTask = original;
     expect(ok).toBe(false);
-    expect(view.result.current.errorMessage).toBe('Could not reschedule chore: write failed');
+    expect(view.result.current.errorMessage).toBe('Could not reschedule chore. Nothing was saved; try again.');
     expect(view.result.current.snapshot?.tasks[0].dueDateIso).toBe('2026-12-01');
   });
 
@@ -194,7 +194,7 @@ describe('Chore completion and rescheduling', () => {
 
     adapter.saveTasksBatch = original;
     expect(escalated).toBe(0);
-    expect(view.result.current.errorMessage).toBe('Could not escalate chores: write failed');
+    expect(view.result.current.errorMessage).toBe('Could not escalate chores. Nothing was saved; try again.');
     expect(view.result.current.snapshot?.tasks[0].priority).toBe('Normal');
     expect(view.result.current.statusMessage ?? '').not.toContain('Escalated');
   });
@@ -284,7 +284,7 @@ describe('Care log writes', () => {
     expect(ok).toBe(false);
     expect(view.result.current.snapshot?.careLogs).toHaveLength(0);
     expect(view.result.current.errorMessage).toBe(
-      'Could not save Weight Check entry: write failed'
+      'Could not save Weight Check entry. Nothing was saved; try again.'
     );
   });
 
@@ -304,7 +304,7 @@ describe('Care log writes', () => {
 
     adapter.deleteCareLog = original;
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete care log entry: delete refused'
+      'Could not delete care log entry. Nothing was saved; try again.'
     );
     expect(view.result.current.snapshot?.careLogs).toHaveLength(1);
   });

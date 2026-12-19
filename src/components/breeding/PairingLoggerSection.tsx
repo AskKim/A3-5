@@ -170,8 +170,8 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     } else if (result === false) {
       actionNotice.showError(
         wasEditing
-          ? `Could not update the ${speciesProfile.name} pairing. Your entries were kept.`
-          : `Could not log the ${speciesProfile.name} pairing. Your entries were kept.`
+          ? `Could not update the ${speciesProfile.name} pairing; your entries were kept, so check your device storage and try again.`
+          : `Could not log the ${speciesProfile.name} pairing; your entries were kept, so check your device storage and try again.`
       );
     }
   };

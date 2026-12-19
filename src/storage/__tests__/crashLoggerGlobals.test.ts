@@ -158,6 +158,11 @@ describe('global crash handlers', () => {
     expect(await messages()).toContain('Unhandled Promise Rejection: Error: worker blew up');
     const toasts = getActiveAsyncErrorToasts();
     expect(toasts.some((t) => t.title === 'Background Task Did Not Finish')).toBe(true);
+    const unfinished = toasts.find((t) => t.title === 'Background Task Did Not Finish');
+    expect(unfinished?.detail).toBe(
+      'Open Diagnostics for details, or try again.'
+    );
+    expect(unfinished?.detail).not.toContain('worker blew up');
   });
 
   it('captures console output but drops the Vite proxy noise', async () => {

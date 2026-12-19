@@ -60,3 +60,37 @@ Rows marked **reached** were shown on screen; rows marked **source-read** were r
 - **Source anchors:** `src/components/settings-sync/CalendarSection.tsx:823-843`; `src/hooks/useWorkspaceStore.ts:388-395`; `src/storage/crashLogger.ts:384-402`; `src/hooks/workspaceStore/useStartupHydration.ts:488`; `src/storage/webSqliteAdapter.ts:688`; `src/domain/upgradeGate.ts:161`; `src/hooks/workspaceStore/useIdleMaintenance.ts:138`; `src/components/AnimalEditorModal.tsx:535,949-963`; `src/components/AnimalPhotoGallery.tsx:265-267,425,437,457`; `src/components/BenchScreen.tsx:462`; `src/components/TasksScreen.tsx:223,259`; `src/components/breeding/PairingLoggerSection.tsx:173-174`; `src/components/SpeciesMigrationModal.tsx:187`; `src/hooks/workspaceStore/useAnimalsCrud.ts:180,530`; `src/components/hub/useHubBackupActions.ts:199,235,261,388-390,469,479,685,770`; `src/components/hub/backupSentences.ts:110-112`; `src/domain/backupArchive.ts:1075-1077`; `src/components/UnifiedBackupVaultPanel.tsx:102,116,130`; `src/components/hub/useHubImportActions.ts:396`; `src/engine/primitives/sanitization.ts:81,87,93`; `src/components/external-importer/useExternalImporterBindings.tsx:90-115`; `src/engine/codecs/archiveAndCsvUtils.ts:443`; `src/components/CalendarImportModal.tsx:524`; `src/components/ColdStoreModal.tsx:111`; `src/hooks/workspaceStore/useTaskCalendarActions.ts:166`; `src/components/settings-sync/useSettingsSyncBindings.tsx:687,694`; `src/components/FactoryResetPanel.tsx:73-105`; `src/components/PrintPreviewModal.tsx:63-90`; `src/utils/webFileActions.ts:340,616`.
 - **Not touched:** app code, tests, `AskKim/Pedigree`, `release.yml`, the live deploy, gates, ceilings, budgets, prompts, the master prompt, the old `2026-12-15` findings pages, and the `docs/agent/state/empty-fails-2026-12-15.md` page.
 - **Next job:** fix the Settings → Calendar Integration empty state (say no open chore has a date, and point to adding a dated chore in Tasks), then take the raw-error rows screen by screen in a separate code job.
+
+## FIX LOG — ERROR-COPY-RAW-DETAIL-1
+
+**Job:** Bea, 2026-12-18 17:44 CST. Fresh `origin/main`, landed through the Merge Train in small batches. Each batch has a red-first test pinning the new words. No layout or behaviour change. No gate, ceiling, budget, prompt or live-repo change. Boot ceilings stay unchanged.
+
+### Batch 1 — rows 1–5 (save banner, background toast, startup recovery, update gate, backup canary)
+
+Red-first: 7 focused tests failed on the old words before the source change; after it, the focused tests and `tsc --noEmit` pass.
+
+| Row | New keeper words |
+| --- | --- |
+| 1 | `Low memory while trying to <action>. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.` Generic fallback: `Could not <action>. Nothing was saved; try again.` |
+| 2 | Low memory: `Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.` Generic toast detail: `Open Diagnostics for details, or try again.` |
+| 3 | Startup: `The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.` Primary database: `The main database could not be read, so the app used a saved copy. Review edits and download a backup.` |
+| 4 | `This release was withdrawn and cannot update itself. Export a verified JSON backup before installing a clean build.` |
+| 5 | `The backup check failed to read its test file. Save a new backup.` The heading stays `Backup Canary Integrity Warning` because it sits in boot-locked `src/App.tsx`, which was not edited. |
+
+Code commit: `0166eedbc`. That landing was quarantined for 390 B over the keeper boot budget (1214 KiB against 1213 KiB), so the same messages were shortened in the batch 1–2 landing commit `7e9daef1d`, which keeps the boot ceiling unchanged (measured 1,241,987 B = 1213 KiB, ceiling 1213 KiB).
+
+### Batch 2 — rows 6–12 (animal editor, photo gallery, bench, tasks, pairing logger, move species, store change)
+
+Red-first: 19 focused tests failed on the old words before the source change; after it, the focused tests and `tsc --noEmit` pass.
+
+| Row | New keeper words |
+| --- | --- |
+| 6 | Save failure: `Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.` Photo picker: `Could not prepare "<file>" as a photo. Choose a JPG, PNG, or WebP image and try again.` |
+| 7 | Load: `Could not open this photo. Try again, or close other tabs to free memory.` Caption: `Could not save the photo caption. Try again.` Primary: `Could not make this the primary photo. Try again.` Delete: `Could not delete this photo. Try again.` |
+| 8 | `Could not save <animal>; your entries are still here, so check your device storage and try again.` |
+| 9 | `Could not mark "<title>" done; it was not saved, so try again.` and `Could not reopen "<title>"; it was not saved, so try again.` |
+| 10 | `Could not log the <species> pairing; your entries were kept, so check your device storage and try again.` and `Could not update the <species> pairing; your entries were kept, so check your device storage and try again.` |
+| 11 | `Could not migrate the selected records. Check your device storage, then try again.` |
+| 12 | `Not saved: another tab changed this record. Reload the page to retry.` and `Delete failed; some records may remain. Check the herd list.` |
+
+Code commit: `7e9daef1d` (carries batch 1 and batch 2). Merge sha recorded after landing.

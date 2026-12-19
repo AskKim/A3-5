@@ -177,7 +177,9 @@ export async function saveAnimalAction(
         // The editor catches the error and shows its own warning. A one-click save has no dialog
         // to draw in, so it says the same thing in the toast and writes nothing.
         if (!_concurrentBase) {
-          deps.notify('Not saved. Another tab changed it.');
+          deps.notify(
+            'Not saved: another tab changed this record. Reload the page to retry.'
+          );
           return null;
         }
         throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous);
@@ -527,7 +529,9 @@ export async function deleteAnimalsBatchAction(
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
-      deps.notify('Delete failed. Some may remain.');
+      deps.notify(
+        'Delete failed; some records may remain. Check the herd list.'
+      );
       return false;
     }
   });
