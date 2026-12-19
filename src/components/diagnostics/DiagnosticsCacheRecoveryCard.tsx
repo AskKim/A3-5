@@ -206,7 +206,7 @@ export function DiagnosticsCacheRecoveryCard(props: DiagnosticsCacheRecoveryCard
                       setRecoveryFeedback(
                         `Retained ${
                           res.backupFilename || 'timestamped backup'
-                        }, purged ${res.cachesCleared} cache(s), and rebuilt local IndexedDB cleanly. Use "Restore (.JSON / .ZIP)" in Import / Export Hub whenever ready.`
+                        }, purged ${res.cachesCleared} cache(s), and rebuilt local IndexedDB cleanly. Use "Restore (.JSON / .ZIP)" in Import/Export whenever ready.`
                       );
                       await refreshDiagnostics();
                     })

@@ -621,7 +621,7 @@ export function GettingStartedScreen({
                     <Upload className="w-4 h-4" aria-hidden="true" /> Import my records
                   </span>
                   <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                    Finish setup and open Import / Export to bring in a backup, a HerdBoss export or
+                    Finish setup and open Import/Export to bring in a backup, a HerdBoss export or
                     another file.
                   </span>
                 </span>

@@ -197,7 +197,7 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     renderHub({ initialSection: 'exporters', snapshot: makeEmptySnapshot() });
 
     const card = screen
-      .getByRole('heading', { name: /Kindling & Litter Records Spreadsheet/i })
+      .getByRole('heading', { name: /Litter Records Spreadsheet/i })
       .closest('article');
     expect(card).not.toBeNull();
     fireEvent.click(within(card as HTMLElement).getByRole('button', { name: /Export .*\.CSV/i }));
@@ -236,7 +236,7 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     renderHub();
     const snapshot = makeCompactSampleSnapshot();
     const sampleAnimal = snapshot.animals[0];
-    const csvCard = screen.getByRole('heading', { name: /Herd Roster Spreadsheet/i }).closest('article');
+    const csvCard = screen.getByRole('heading', { name: /Herd Records Spreadsheet/i }).closest('article');
     expect(csvCard).not.toBeNull();
 
     fireEvent.click(within(csvCard as HTMLElement).getByRole('button', { name: /Export .*\.CSV/i }));
@@ -284,7 +284,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
   it('drops one exporter family at a time and keeps its neighbours', () => {
     HIDDEN_MODULES.add('csv-exporter');
     renderHub();
-    expect(screen.queryAllByRole('heading', { name: /Herd Roster Spreadsheet/i })).toHaveLength(0);
+    expect(screen.queryAllByRole('heading', { name: /Herd Records Spreadsheet/i })).toHaveLength(0);
     expect(
       screen.queryAllByRole('heading', { name: /Breed Registry & Show Worksheets/i })
     ).toHaveLength(0);
@@ -295,7 +295,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     HIDDEN_MODULES.add('pedigree-print');
     renderHub();
     expect(screen.queryAllByRole('heading', { name: /^Formal Pedigree$/i })).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /Herd Records Spreadsheet/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
@@ -328,7 +328,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     expect(
       screen.queryAllByRole('heading', { name: /HerdBoss Transfer Tables/i })
     ).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { name: /Herd Roster Spreadsheet/i }).length).toBe(1);
+    expect(screen.getAllByRole('heading', { name: /Herd Records Spreadsheet/i }).length).toBe(1);
     cleanup();
 
     HIDDEN_MODULES.clear();
@@ -382,7 +382,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: /Load \.SQLITE File/i })).toBeTruthy();
     // The roster CSV door belongs to the CSV reader module, so it leaves with it.
-    expect(screen.queryByRole('button', { name: /Import Herd Roster \(\.CSV\)/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Import Herd Records \(\.CSV\)/i })).toBeNull();
     // No external import surface survives its module.
     expect(screen.queryByText(/External Platform Importer/i)).toBeNull();
     expect(screen.queryByText(/Offline Paper & PDF Pedigree Scanner/i)).toBeNull();

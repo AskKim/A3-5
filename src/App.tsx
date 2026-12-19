@@ -496,7 +496,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
         j: { route: ROUTES.journal, label: "Personal Journal" },
         g: { route: ROUTES.judge, label: "Judge's Notebook" },
         o: { route: ROUTES.reports, label: "Reports" },
-        i: { route: ROUTES.importExport, label: "Import / Export Hub" },
+        i: { route: ROUTES.importExport, label: "Import/Export" },
         s: { route: ROUTES.settings, label: "Settings" },
       };
       const entry = shortcutMap[key];

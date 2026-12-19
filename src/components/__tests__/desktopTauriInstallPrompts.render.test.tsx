@@ -84,7 +84,7 @@ describe('install prompts inside the desktop-tauri shell', () => {
     expect(screen.getByRole('heading', { name: 'Backup & Shortcuts' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Backup' })).toBeTruthy();
     expect(screen.queryByText(/Backup, Sync, Install & Shortcuts/)).toBeNull();
-    expect(screen.getByRole('button', { name: /Open Backup & Export Hub/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Open Import\/Export/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: 'Install app' })).toBeNull();
     expect(screen.queryByText(/Install available/i)).toBeNull();
   });

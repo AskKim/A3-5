@@ -116,7 +116,7 @@ export function HubHeader({
         id="page-title"
         className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-balance"
       >
-        Import / Export Hub
+        Import/Export
       </h1>
       <p className="text-xs sm:text-sm text-[var(--workspace-muted)] leading-relaxed">
         Collaborate across multiple devices with zero-cloud sync, safeguard your records with
@@ -145,7 +145,7 @@ export function HubHeader({
       </div>
       <div className="text-[10px] font-mono tabular-nums text-[var(--workspace-muted)] mt-0.5 break-words">
         {countLabel(snapshot.speciesProfiles.length, 'species', 'species')} ·{' '}
-        {countLabel(snapshot.tasks.length, 'chore')}
+        {countLabel(snapshot.tasks.length, 'task')}
         {coldStoreAnimalCount > 0
           ? ` · ${countLabel(coldStoreAnimalCount, 'cold-store animal')}`
           : ''}
@@ -200,7 +200,7 @@ export function HubHeader({
   {/* Workspace Section Filter / Jump Bar */}
   <div
     role="tablist"
-    aria-label="Import and Export Hub Sections"
+    aria-label="Import/Export Sections"
     className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 pt-1"
   >
     {hubSections.map((tab, index) => {
