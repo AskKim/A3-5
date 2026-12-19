@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
+- Ref: Wrote fix-status block in docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
+- Chat: findings second pass 2 fix round
+
 ### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
 
 - Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
