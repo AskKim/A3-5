@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-18
 **Job:** fix HERD-BREED-MENU-NAV-OVERLAP-1 from Shape 22 walk failure 1 in `docs/agent/state/one-record-among-thousands-2026-12-18.md`; from Bea, 2026-12-18 22:24 CST.
 **Base:** fresh `origin/main` `9a98b9505a00cfc446fcd3b3083bf51909ccecf2` (`9a98b9505`). `origin/main` moved to `165096d1e` (docs only) during the fix and was merged before landing. Code and test commit: `af348a12e`.
-**Files changed:** `src/components/HerdScreen.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, this state page, README rows, wire entry and generated `KNOWLEDGE_BASE.md`.
+**Files changed:** `src/components/HerdScreen.tsx`, `src/components/__tests__/herdRegistry.render.test.tsx`, this state page, README rows, wire entry, generated `docs/agent/team/wire/INDEX.md` and generated `KNOWLEDGE_BASE.md`.
 
 ## PART 1 — FOR HUMANS
 
@@ -44,7 +44,7 @@ Screenshots were looked at for 390 × 844 and 1280 × 900: the phone menu opens 
 ### Checks
 
 - Focused `HERD-BREED-MENU-NAV-OVERLAP-1`: failed on old code, passes on fixed code.
-- Full `src/components/__tests__/herdRegistry.render.test.tsx`: 49 passed.
+- Full `src/components/__tests__/herdRegistry.render.test.tsx`: 50 passed on current main (49 passed at landing; `dde8b9d4d` later added the `BREED-VARIETY-DASH-1` test).
 - `npx tsc --noEmit`: PASS.
 - `npm run build`: PASS; `dist/build.json` at the tip has `entry: assets/index-ul5RHxiN.js`, `commit: 57e7eb4e`, `dev: false`.
 - `npm run knowledge:write` regenerated `KNOWLEDGE_BASE.md` for the changed source; `npm run verify:gates`: PASS (58 gates; coverage floor not run by that command).
@@ -64,5 +64,5 @@ Screenshots were looked at for 390 × 844 and 1280 × 900: the phone menu opens 
 - **Regression test:** `src/components/__tests__/herdRegistry.render.test.tsx` — `HERD-BREED-MENU-NAV-OVERLAP-1` renders the breed picker on `by-breed` and asserts the listbox has `max-sm:bottom-full`, `max-sm:mb-1` and `sm:mt-1`. Red on old code, green on fixed code.
 - **Browser check:** throwaway Playwright script at 390 × 844, 390 × 667, 360 × 640, 320 × 568 and 1280 × 900 using a copy of `scripts/fixtures/reflow-seed.json` with one animal changed to Californian, seeded into `pedigree_local_db → sqlite_files → pedigree_fallback_json`; it scrolled to the bottom of Herd, chose `Herd view: One breed at a time`, opened `All breeds (2)`, checked `elementFromPoint` on every option centre, clicked `New Zealand (1)`, and asserted the listbox closed and the filtered list held only `Reflow Buck`. Exit 0 on the fixed build.
 - **Original failing geometry (3,000-animal walk):** options `723–759`, `759–795`, `795–831`; nav `788–844`; `New Zealand (1500)` centre hit the nav button `Dashboard`. **Fixed geometry (2-animal fixture):** 390 × 844 trigger `736–780`, options `595–727`, nav `788–844`; 390 × 667 trigger `559–603`, options `418–550`, nav `611–667`; 360 × 640 trigger `532–576`, options `391–523`, nav `584–640`; 320 × 568 trigger `418–462`, options `277–409`, nav `512–568`; desktop 1280 × 900 trigger `294–336`, options `345–453`.
-- **Checks run:** `npx vitest run src/components/__tests__/herdRegistry.render.test.tsx` (49 passed), `npx tsc --noEmit`, `npm run build`, `npm run knowledge:write`, `npm run verify:gates` (PASS), `npm run audit:docs -- --check` and `npm run verify:landing-tree` (PASS); `verify:coverage` skipped locally (CI-owned).
+- **Checks run:** `npx vitest run src/components/__tests__/herdRegistry.render.test.tsx` (49 passed at landing; 50 tests pass on current main after `dde8b9d4d`), `npx tsc --noEmit`, `npm run build`, `npm run knowledge:write`, `npm run verify:gates` (PASS), `npm run audit:docs -- --check` and `npm run verify:landing-tree` (PASS); `verify:coverage` skipped locally (CI-owned).
 - **Landing:** code/test/docs commit `af348a12e`, merge of `origin/main` `165096d1e` as `57e7eb4e9`, then the Merge Train queue branch and the final checks note commit.

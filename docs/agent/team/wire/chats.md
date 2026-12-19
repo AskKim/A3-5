@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/CRASH_REPORT_WITHOUT_TERMINAL_FRESH_EYES_2026-12-19.md plus docs/README.md and docs/agent/README.md rows; focused 11 files / 106 tests pass.
 - Do not repeat: Bea to land through Merge Train; owner to fix the state page.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; source docs/agent/state/misc-bridge-2026-12-16.md unchanged.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:15 CST — chats (chat: red-main-unit-suite fresh-eyes)
+
+- Did: Did: Fresh-eyes read of docs/agent/state/red-main-unit-suite-2026-12-18.md at origin/main cb8253e9b; wrote docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md with 4 breaks (wrong queryByText name, current tip focused five 185/186 and relock exit 1 on stale index.html lock after 184ffd89a, extra backslash in quoted Reports regex, missing .000 in crash fixture timestamp) and added one findings row to each README.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md
+- Do not repeat: Do not repeat: Nothing; queue landing follows.
+- Chat: red-main-unit-suite fresh-eyes
 
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
@@ -35,6 +47,19 @@ marker, newest first.
 - Ref: Merge Train landing and Kim recheck on dev preview.
 - Do not repeat: Bea to land through the Merge Train; Kim to recheck the page on a dev preview build.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:03 CST — chats (chat: windows installer code defects recheck fresh-eyes)
+
+- Did: Fresh-eyes recheck of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 3a97d5603, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_RECHECK_FRESH_EYES_2026-12-19.md (requested FRESH_EYES path already holds the earlier 99-line read, left untouched): 150 lines checked after b160b10e8; 3 breaks — PART 1/Defect 7 still quote the removed In-app update sentence as current though AdminBuildStamp now names the shell update line; plan claim c61d61a has no claimed_by or claim file (only old c01fb0a released in c21934578); vaultSnapshot calls create_dir_all so 'writes nothing' is too strong; five defect fixes, two shell checks, red-first 8 failed/38 passed, 73-test fix counts, 67 recheck tests and 9-file/106-test rerun pass, commits, plan row 13, README rows and wire match; target page untouched, docs only.
+- Ref: No state page, code, plan, workflow or old README row changed; findings rows added to docs/README.md and docs/agent/README.md; focused 9 files / 106 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fresh-eyes
+### 2026-12-19 03:05 CST — chats (chat: red-main-seven-tests fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-seven-tests.md on fresh origin/main 1f146f031: wrote docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md with 4 breaks: stale in-flight/next-step status (landed in merge 10ef1185f via queue queue-1797286728813-8579059), Files touched says four test files when only three of the four named test files changed (componentsBindingResiduals.test.tsx unchanged), Files touched omits docs/agent/state/red-main-seven-tests.md, docs/README.md and generated KNOWLEDGE_BASE.md, and stale rule-duplication counts (57 sources/1,365 blocks; tip prints 54 sources/1,376 blocks/78 pinned); replayed seven focused files at ce2468e05 (22 failed / 137 passed) and at tip (186 passed), rule-duplication PASS, vitest --changed exit 0; added rows to docs/README.md and docs/agent/README.md.
+- Ref: Seven failing test names, paths and test-side/code-side causes, the three extra red files, fix commit d9b3fd983, scan scope and fix, audit row 7 and README state rows match; chat/branch history and full suite not replayed; target state page not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fresh-eyes read
+
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
 - Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
