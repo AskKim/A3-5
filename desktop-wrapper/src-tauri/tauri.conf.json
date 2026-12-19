@@ -23,7 +23,9 @@
         "path": "./webview2-fixed-runtime"
       },
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico"
       },
       "wix": {
         "version": "0.1.0.3"

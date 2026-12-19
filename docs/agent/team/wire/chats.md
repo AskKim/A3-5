@@ -28,6 +28,31 @@ marker, newest first.
 - Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
 - Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
+
+- Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
+- Ref: Findings status block in docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/agent/rules/COVERAGE.md:297; docs/README.md; docs/agent/README.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fix round
+### 2026-12-19 02:16 CST — chats (chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1)
+
+- Did: Fixed the 12 red-main test expectations on fresh origin/main d4e362948 in animalEditorModal.render.test.tsx and animalEditor.deep.render.test.tsx: tests only now check the ruled blank-breed warning then Save Anyway and assert the saved blanks, keeping every original weight, photo, save-failure and ear-number assertion; no app code, warning wording, gate, ceiling or budget changed; red run 2 files / 12 failed / 40 passed, after fix 2 files / 52 passed, tsc and focused 7 files / 100 tests passed.
+- Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
+### 2026-12-19 02:21 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/new-guidance-pages-wired-2026-12-18.md on fresh origin/main d4e362948: 35 lines (29 non-blank) checked; 4 breaks — START_FAST.md and START_AS_A_NEW_ASSISTANT.md paths gone from A3-5 after Batch 4 a1dc8c987 moved them to AskKim/buffy, both READMEs lost the fourteen-page START_AS description, Changed omits docs/agent/team/LANDED.md and wire INDEX.md/chats.md from 970a5b23a, and wire entry has no check result; findings page docs/agent/findings/NEW_GUIDANCE_PAGES_WIRED_FRESH_EYES_2026-12-18.md; pointer content in buffy, AGENT_READING_MAP, README state rows, sources, untouched list match; target state page not edited.
+- Ref: Nothing; read-only findings page only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
+
+- Did: Did: Fresh-eyes read of docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md on fresh origin/main b4ff5f9da: all 73 lines (59 non-blank) checked; wrote docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md with 5 breaks: wrong three wiki-source writes count in the no-localStorage test (actual two wiki writes plus one language change), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing/--coverage.reportOnFailure caveat and stale measured-pair counts (exact command now passes 124 files / 1,325 tests with coverage table at tip; 121 files, 1,213 to 1,219 tests with 1 failed is the old tip), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S7c statuses (S7c 4ad6cc117, S7b 8ce2b5d09, plan removed 42b1ee991), and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:282); 18/19/5/11 test counts and six added Arms names match, 502 and 524-525 line refs match, target state rows already present in both READMEs; no target page, code, plan or old wire entry changed.
+- Ref: Ref: docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Do not repeat: Wait: none; queue landing follows.
+- Chat: s8b-vet-docs-folder-internals fresh-eyes
 
 ### 2026-12-19 01:56 CST — chats (chat: stress marked-count fix round)
 
@@ -35,6 +60,19 @@ marker, newest first.
 - Ref: docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md; docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md; docs only; no code, plans, workflows or other pages changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: stress marked-count fix round
+
+### 2026-12-19 01:53 CST — chats (chat: SPECIES-AGE-BOUNDS-1)
+
+- Did: Fixed SPECIES-AGE-BOUNDS-1: one domain table of generous per-species maximum plausible ages with sourced numbers in docs/agent/state/species-age-bounds-1-2026-12-19.md; Add/Edit animal editor footer beside Save and animal record under Birth Date show a plain non-blocking warning when the birth date implies an age over the species bound or a negative age, mentioning Active status; future birth dates now warn and save still goes through; red-first tests failed on 47b1bf3a1, then focused tests/tsc/build/chunks/budget/gates passed; 390 x 844 and 1280 x 900 looks recorded.
+- Ref: The species age table, warning on both editor and record, non-blocking save, red-first tests, state page, wire entry and bundle budget pass; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1
+### 2026-12-19 02:02 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Request WINDOWS-INSTALLER-ICON-1: set NSIS bundle.windows.nsis.installerIcon and uninstallerIcon to icons/icon.ico in desktop-wrapper/src-tauri/tauri.conf.json; app icon.ico is multi-size 48/32/16 and byte-identical to public/favicon.ico; Tauri v2 WiX has no icon key, MSI and installed app already use bundle.icon's icons/icon.ico; admin-test config inherits base; added red-first test src/domain/__tests__/windowsInstallerIcon.test.ts (2 failed / 1 passed on old main, 3 files / 42 tests pass after), tsc, build, verify:chunks, bundle budget, gates and docs audits pass; installer wizard not seen on real Windows.
+- Ref: Nothing; request work only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
