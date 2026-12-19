@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed the 17 red tests from full-suite run c743c9a1d: updated 15 stale plain-copy assertions across 11 test files, moved the clock-skew Date header in passphraseAndClockSkew to the accepted PUT 200 for NETWORK-GAIN-LOSS-1-N/X, and fixed the real defect in useHubImportActions that hid the exporter's plain 'Nothing to export' sentence; focused 12 files/235 tests and tsc pass.
+- Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
+- Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.

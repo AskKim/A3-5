@@ -391,8 +391,13 @@ export function useHubImportActions({
           warnings: artifact.warnings,
         });
       } catch (err: unknown) {
-        // Surfaced to user via setExporterError.
-        setExporterError(`Could not export ${descriptor.name}. Try again, or use a JSON backup instead.`);
+        // Surfaced to user via setExporterError. An exporter with no rows throws its own plain
+        // "Nothing to export" sentence; keep it instead of calling the empty export a failure.
+        setExporterError(
+          err instanceof Error && err.message.startsWith('Nothing to export:')
+            ? err.message
+            : `Could not export ${descriptor.name}. Try again, or use a JSON backup instead.`
+        );
       }
     });
   };
