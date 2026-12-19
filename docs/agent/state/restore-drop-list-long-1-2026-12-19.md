@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-19
 **Job:** Fix job from Bea, 2026-12-19 07:31 CST: open and fix defect `RESTORE-DROP-LIST-LONG-1` found in the 07:09 browser walk ([`backup-restore-browser-walk-2026-12-19.md`](./backup-restore-browser-walk-2026-12-19.md)).
-**Base:** fresh `origin/main` tip `766fc1625`, local branch fast-forwarded to it, clean tree before the fix. Work only in `AskKim/A3-5`. No `AskKim/Pedigree`, `release.yml`, live deploy, gate, ceiling, bundle budget or master prompt touched.
+**Base:** fresh `origin/main` tip `766fc1625`, local branch fast-forwarded to it, clean tree before the fix; fresh main merged again during landing (`86918e8e3`, then `58f149d2b`). Work only in `AskKim/A3-5`. No `AskKim/Pedigree`, `release.yml`, live deploy, gate, ceiling, bundle budget or master prompt touched.
 
 ## Defect and fix
 
@@ -33,13 +33,14 @@ Built the keeper direction from this tree (`npm run verify:bundle-budget` leaves
 
 - Focused tests: 4 files / 104 tests pass after the fix; red-first was 1 failed / 46 passed in the main hub file.
 - `npm run lint`: exit 0.
-- `npm run verify:bundle-budget`: PASS both directions with no ceiling raised — dev preview `134 entries / 4955 KiB`, largest code chunk `372 KiB`, boot `25 chunks / 1215 KiB`; keeper `127 entries / 4590 KiB`, largest code chunk `371 KiB`, boot `25 chunks / 1212 KiB`. The +1 KiB keeper precache stays under its unchanged ceiling.
-- `npm run verify:gates`: run on this tree and recorded in the landing hand-off.
+- `npm run verify:bundle-budget`: PASS both directions with no ceiling raised — dev preview `134 entries / 4955 KiB`, largest code chunk `372 KiB`, boot `25 chunks / 1215 KiB`; keeper `127 entries / 4589 KiB`, largest code chunk `371 KiB`, boot `25 chunks / 1212 KiB`.
+- **Budget compaction after fresh main:** merging `58f149d2b` added code and tipped the dev preview to **4956 KiB** (110 bytes over 4955 KiB). Five identical stat-card class strings in `HubImportsPanel.tsx` were folded into one module constant `STAT_CARD_CLASS` with no visual or behavior change; dev preview returned to **4955 KiB** and keeper measured **4589 KiB**. No ceiling, budget file or gate changed.
+- `npm run verify:gates`: PASS on the fix tree and again after the main merge; the final compacted tree is recorded in the landing hand-off.
 - Docs checks after this page, README rows, plan row and wire entry: `knowledge:write` / `verify:knowledge-base`, `verify:wire`, `verify:wire-index`, `audit:docs -- --check`, `verify:agent-doc-links`, `verify:plans`, `verify:plan-freshness` (landing hand-off).
 
 ## Files changed
 
-- `src/components/hub/HubImportsPanel.tsx` — capped dropped-name list, Show all / Show fewer control, top action row for Confirm/Cancel.
+- `src/components/hub/HubImportsPanel.tsx` — capped dropped-name list, Show all / Show fewer control, top action row for Confirm/Cancel, and the repeated stat-card class folded into `STAT_CARD_CLASS` to hold the dev precache budget.
 - `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` — new `RESTORE-DROP-LIST-LONG-1` large-herd check (red first, then green).
 - `docs/plans/workorder-durable-backup-now-1.yaml` — DONE row for `RESTORE-DROP-LIST-LONG-1` beside the backup-plan rows; D2 rescue-area import/restore still waits for the V3 tag.
 - `docs/agent/state/restore-drop-list-long-1-2026-12-19.md` — this page.
@@ -59,6 +60,6 @@ Built the keeper direction from this tree (`npm run verify:bundle-budget` leaves
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Source anchors: `src/components/hub/HubImportsPanel.tsx` `droppedAnimals`, `droppedAnimalNames`, `droppedPreview`, `droppedRestCount`, `showAllDroppedAnimals`, the top `confirmRowRef` action row, and the Replace Impact Summary. The old full `droppedAnimalList` join was removed.
+- Source anchors: `src/components/hub/HubImportsPanel.tsx` `STAT_CARD_CLASS`, `droppedAnimals`, `droppedAnimalNames`, `droppedPreview`, `droppedRestCount`, `showAllDroppedAnimals`, the top `confirmRowRef` action row, and the Replace Impact Summary. The old full `droppedAnimalList` join was removed.
 - Test: `src/components/__tests__/importExportHubBackupRestore.render.test.tsx` → `RESTORE-DROP-LIST-LONG-1: caps a large dropped-animal list and keeps every name one tap away`.
 - The earlier check page [`backup-restore-browser-walk-2026-12-19.md`](./backup-restore-browser-walk-2026-12-19.md) keeps its original observation as history; this page records the fix and after-fix measurements.

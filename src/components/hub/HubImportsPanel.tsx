@@ -30,6 +30,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
+const STAT_CARD_CLASS =
+  'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
+
 export interface HubImportsPanelProps {
   activeDeviceTier: DeviceCapabilityTierNumber;
   activeTierPolicy: TierStoragePolicy;
@@ -572,7 +575,7 @@ export function HubImportsPanel({
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div className={STAT_CARD_CLASS}>
                 <div className="text-[var(--workspace-muted)]">Animals</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.animalCount} (
@@ -580,21 +583,21 @@ export function HubImportsPanel({
                   {pendingRestoreInspection.inspection.archivedAnimalCount} arch)
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div className={STAT_CARD_CLASS}>
                 <div className="text-[var(--workspace-muted)]">Photos</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.photoCount} ·{' '}
                   {formatByteSizePure(pendingRestoreInspection.inspection.photoBytes)}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div className={STAT_CARD_CLASS}>
                 <div className="text-[var(--workspace-muted)]">Breedings / Tasks</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.breedingCount} /{' '}
                   {pendingRestoreInspection.inspection.taskCount}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div className={STAT_CARD_CLASS}>
                 <div className="text-[var(--workspace-muted)]">Shows</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.showCount > 0
@@ -602,7 +605,7 @@ export function HubImportsPanel({
                     : 'No shows'}
                 </div>
               </div>
-              <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
+              <div className={STAT_CARD_CLASS}>
                 <div className="text-[var(--workspace-muted)]">Integrity Checks</div>
                 <div className="font-mono font-semibold tabular-nums text-[var(--workspace-ink)]">
                   {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
