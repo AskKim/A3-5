@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed PRE-BIRTH-DATE-RESTORE-1 on fresh origin/main 4858a2a89: restore never refuses or drops rows; data health adds missing KINDLING_BEFORE_DAM_BIRTH and plain named examples for care logs, kindlings and kits; archiveInspector carries preBirthDateWarnings from the data-health report into JSON, ZIP and SQLite inspections; Pre-Restore Inspector lists the named bad dates before Confirm and keeps Confirm enabled; Diagnostics data health shows the named dates after restore. Red-first 6 checks failed on 4858a2a89, then 8 focused files / 160 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; hub class strings folded into constants and data-health scan compacted so no chunk or precache entry joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.
+- Ref: Land freebuff/bf002b3d277b211ffee7fd50 through the Merge Train; no ceiling raised.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
 
 - Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
