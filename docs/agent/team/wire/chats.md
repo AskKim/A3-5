@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
+### 2026-12-18 19:17 CST — chats (chat: windows installer code defects fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main b517e2b49, commit 9db9d239f: replaced the two wrong audit-item citations in the defect 6 and defect 7 headings with shell check references to docs/plans/workorder-windows-installer.yaml:13; break count stays 2.
+- Ref: Both README findings rows note the fix round; fix-status block added to docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md; old wire entries left as written history; README state rows did not repeat the wrong citations; no workflow or code edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fix round
+
+### 2026-12-18 19:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed 21 breaks in findings-second-pass-3-2026-12-18.md: marked the two RETIRE findings files deleted in ea885b4aa, corrected findings, source, wire and tag line refs, updated both README state rows and added the fix-status block to FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md.
+- Ref: Fix commit 605a5bf38 on branch freebuff/76ea3e02d5a6ef96ebe83198; break count stays 21; old wire entry kept as history.
+- Do not repeat: Nothing waits; all 21 breaks fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 ### 2026-12-18 19:01 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
 
 - Did: Fix round for docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 2c9f8c383, commit 414c2788d: noted the 3 cited findings files later deleted by ea885b4aa (12 of 14 table files remain), updated verdicts and counts to KEEP 9 / CARRIED 4 / RETIRE 1 after plan rows IMPORT-EXPORT-HUB-WORDS-1, EMPTY-STATES-1, ERROR-WORDS-1 and FIRST-IMPORT-COPY-1 now carry items for rows 2, 4, 5, 8 and 14, corrected the exporter labels, hook/editor paths and AnimalEditorModal lines, and fixed the CAL, empty-fails, EMPTY_STATES, backup-destination and ImportMappingSection refs; both README state rows updated.
