@@ -761,6 +761,7 @@ export function createPedigreeImportState(
     speciesDetectedSet,
     ensureSpecies,
     animalsById,
+    existingWorkspaceById,
     matchedExistingByAnimalId,
     animalLookup,
     tagCollisions,

@@ -166,6 +166,28 @@ describe('BenchQuickAddModal', () => {
     expect(onSaveAnimal).not.toHaveBeenCalled();
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a birth date before the chosen dam and keeps the typed values', async () => {
+    const lateDam = makeAnimal('d1', {
+      name: 'Clover',
+      sex: 'Female',
+      birthDateIso: '2026-06-01',
+    });
+    const { onSaveAnimal } = renderModal({ animals: [lateDam] });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Early Kit' } });
+    fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Birth date 2026-05-01 is before its Dam Clover (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+    expect(onSaveAnimal).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Early Kit');
+    expect((screen.getByLabelText('Birth Date') as HTMLInputElement).value).toBe('2026-05-01');
+    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('d1');
+  });
+
   it('reports a refused save without closing', async () => {
     const onSaveAnimal = vi.fn(async (): Promise<string | null> => null);
     const { onClose } = renderModal({ onSaveAnimal, onCreated: vi.fn() });

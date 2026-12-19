@@ -113,6 +113,42 @@ describe('saveAnimalAction', () => {
     expect(deps.notify).toHaveBeenCalledWith('New Doe (T9) saved.');
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and writes nothing', async () => {
+    const dam = animal({ id: 'd1', name: 'Daisy', tattoo: 'D-1', birthDateIso: '2026-06-01' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([dam]) } });
+
+    const id = await saveAnimalAction(deps, {
+      ...draft,
+      name: 'Early Kit',
+      birthDateIso: '2026-05-01',
+      damId: 'd1',
+    } as AnimalSaveDraft);
+
+    expect(id).toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Birth date 2026-05-01 is before its Dam Daisy (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+  });
+
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen sire and writes nothing', async () => {
+    const sire = animal({ id: 's1', name: 'Bramble', tattoo: 'S-1', sex: 'Male', birthDateIso: '2026-06-01' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([sire]) } });
+
+    const id = await saveAnimalAction(deps, {
+      ...draft,
+      name: 'Early Kit',
+      birthDateIso: '2026-05-01',
+      sireId: 's1',
+    } as AnimalSaveDraft);
+
+    expect(id).toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Birth date 2026-05-01 is before its Sire Bramble (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+  });
+
   it('attaches initial photos, remembering each payload', async () => {
     const { deps } = makeDeps();
 
