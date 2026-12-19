@@ -22,6 +22,23 @@ code or register was edited in this read.
 RETIRE 2) are right, and the landing commits, merge, both README rows and the wire entry match.
 The breaks are stale/missing findings paths and wrong or out-of-range line refs.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `55a99a1a9`, commit `605a5bf38`).**
+All 21 breaks are fixed in
+[`docs/agent/state/findings-second-pass-3-2026-12-18.md`](../state/findings-second-pass-3-2026-12-18.md):
+the opening now records that the batch made no edit or deletion and that the later retirement
+landing `ea885b4aa` (merge `397263987`) deleted the two RETIRE files; rows 7 and 9 and sections 7
+and 9 mark those files as read at `ea885b4aa^`, and the deleted
+`ADD_ANIMAL_TAB_ORDER_2026-12-15.md` citation is marked historical. Findings line refs are
+corrected to `OFFLINE-2` 85–98, `ONE_THING` 77–109, `SR-4` 75–81 and 174, `SR-1`–`SR-7` 36–52
+and 56–96, `SLOW_SAVE` 85–91, `TWO_TABS` 133–135, `CALENDAR` 70–75 and 74–75, `DATABASE` 10–12,
+50, 51–52, 72 and 73, `EVERY_SCREEN` 16–31 and 37–60, and `NEW_KEEPER` 39–127 and 69–73; source,
+wire and tag refs are corrected to `HerdScreen.tsx:1354-1358`, `SettingsOverviewPanel.tsx:396`,
+`AnimalEditorModal.tsx:1433,1441`, `bo.md:511-515` and `:608-612`, `V3_TAG.md:110` and
+`TAG_READINESS_2026-12-14.md:51`; `CalendarImportModal.tsx` spelling fixed. Both README state rows
+(`docs/README.md:65`, `docs/agent/README.md:64`) now record the later deletion. The old wire entry
+is left as written history; a new wire entry notes this fix. The read below is kept as written
+and the break count stays 21.
+
 | # | Page lines | What it says | What is true at the tip | Proof |
 | --- | --- | --- | --- | --- |
 | 1 | 18–19 | "The 13 findings files stay where they are until the owner decides on each verdict." | Only 11 of the 13 batch files exist at the tip. `AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` and `DATABASE_MIGRATION_KILL_2026-12-17.md` were deleted in `ea885b4aa` (merged by `397263987`). | `git ls-tree -r --name-only origin/main docs/agent/findings`; `git show --name-status --format='' ea885b4aa`. |

@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — findings retirement second pass, batch 3 (CHECK list, last 13)
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -15,9 +15,13 @@ fresh `origin/main` `5fac10d06` for a carrier: a row in `docs/plans/*.yaml`, a s
 `src/domain/humanAttentionRegister.ts`, a line in `docs/agent/TAG_READINESS_2026-12-14.md`,
 `docs/agent/team/LANDED.md`, the wire, or code and tests that have since moved past it.
 
-No findings file was edited, no source file was changed and no file was deleted. The 13 findings
-files stay where they are until the owner decides on each verdict. Batch 1 and batch 2 were not
-touched; batch 2 landed on `origin/main` while this job ran.
+No findings file was edited, no source file was changed and no file was deleted by this job. The
+13 findings files stayed where they were after this batch, until the later retirement landing
+`ea885b4aa` (merge `397263987`) deleted the two RETIRE files,
+`AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` and
+`DATABASE_MIGRATION_KILL_2026-12-17.md`. The other 11 files remain in `docs/agent/findings/`; the
+two deleted files' evidence below is read at `ea885b4aa^`. Batch 1 and batch 2 were not touched;
+batch 2 landed on `origin/main` while this job ran.
 
 | Verdict | Count | Meaning |
 | --- | --- | --- |
@@ -36,9 +40,9 @@ touched; batch 2 landed on `origin/main` while this job ran.
 | 4 | `SLOW_SAVE_LOADED_STORE_2026-12-16.md` | KEEP | Fix `d2107dbe9` landed; the remaining ~1.5 s write and ~1.4 s tail need a Kim decision on the single-image design, with no carrier. |
 | 5 | `STANDING_CHECK_COSTS_2026-12-16.md` | KEEP | Three proposals to cheapen standing checks need a Bo or Kim decision; no carrier. |
 | 6 | `TWO_TABS.md` | KEEP | The two-tab safeguards are fixed and carried by tag row 9 and state pages; the asleep-tab visibility catch-up has no test and no carrier. |
-| 7 | `AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` | RETIRE | Clean timed walk, 0 errors, no open item; only method limits are recorded. |
+| 7 | `AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` (deleted in `ea885b4aa`; read at `ea885b4aa^`) | RETIRE | Clean timed walk, 0 errors, no open item; only method limits are recorded. |
 | 8 | `CALENDAR_BRED_DUE_2026-12-17.md` | CARRIED | Fixes landed in `7e4106c74`; the full-file final check is held by `device-calendar-final-check` in the owner register, and the timed title is covered by tests and a state page. |
-| 9 | `DATABASE_MIGRATION_KILL_2026-12-17.md` | RETIRE | Done condition met, 20/20 checks, no open defect or choice; the notes are documented behaviour and limits. |
+| 9 | `DATABASE_MIGRATION_KILL_2026-12-17.md` (deleted in `ea885b4aa`; read at `ea885b4aa^`) | RETIRE | Done condition met, 20/20 checks, no open defect or choice; the notes are documented behaviour and limits. |
 | 10 | `EVERY_SCREEN_390_1280_2026-12-17.md` | KEEP | Pedigree clips and off-viewport tree, plus the smaller clipped lines at 390 and 1280, still stand with no carrier. |
 | 11 | `ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md` | KEEP | `ICS-RT-05`, `07`, `13` fixed or moved past and `06`/`12` partly moved; `RT-01` to `04`, `06` remainder and `08` to `12` remain open with no carrier, plus Kim's five choices. |
 | 12 | `NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md` | KEEP | All 18 stopping points mostly open; the post-export banner is fixed and the weight label moved, but copy, defaults and the ZIP README name still have no carrier. |
@@ -49,7 +53,8 @@ touched; batch 2 landed on `origin/main` while this job ran.
 Ten files stay as KEEP. Their open items have no plan row, state page, decision row, owner
 register row, tag-readiness line or code fix that holds them. PART 2 names each item with its
 line refs and gives the one-line row wording to add when the owner picks it up. One file is
-CARRIED and two are RETIRE; no file is deleted in this pass.
+CARRIED and two are RETIRE; no file was deleted in this pass. The retirement landing `ea885b4aa`
+later deleted the two RETIRE files.
 
 State page fields:
 
@@ -57,8 +62,9 @@ State page fields:
 - **Done:** all 13 verdicts, with carriers and line refs.
 - **In flight:** nothing.
 - **Waits on:** Kim or the owner, to choose which KEEP items get a plan row or an owner-register row.
-- **Files touched:** this page, `docs/README.md`, `docs/agent/README.md`,
-  `docs/agent/team/wire/chats.md`, `docs/agent/team/wire/INDEX.md`.
+- **Files touched:** this page,
+  `docs/agent/findings/FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md`, `docs/README.md`,
+  `docs/agent/README.md`, `docs/agent/team/wire/chats.md`, `docs/agent/team/wire/INDEX.md`.
 - **Next exact step:** none in this batch; batches 1 and 2 hold the other CHECK files.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -75,7 +81,7 @@ that arrived.
 
 **Open item without a carrier**
 
-1. `OFFLINE-2`, lines 91–103 and 122–125: the Startup Recovery Guard tells the keeper
+1. `OFFLINE-2`, lines 85–98 and 122–125: the Startup Recovery Guard tells the keeper
    `Cached offline bundles were purged so the app can fetch clean files.` and
    `Next step: Reload now, or open ?emergency_reset=true anytime you need a clean cache reset.`
    with button `Reload Clean App`, without saying that an offline device must reconnect first.
@@ -111,20 +117,20 @@ that arrived.
 
 **Open items without a carrier**
 
-1. All 23 pairs: `A1`–`A6`, `B1`–`B7` and `C1`–`C10` (lines 78–110). Each has an open choice for
+1. All 23 pairs: `A1`–`A6`, `B1`–`B7` and `C1`–`C10` (lines 77–109). Each has an open choice for
    Kim, with 14 marked misleading and 9 harmless. No plan row, decision row, owner-register row or
    tag-readiness line names the wording choices; the state page
    `docs/agent/state/one-thing-two-names-2026-12-16.md:14-15,54` only says every choice is left
    open for Kim. Current code still carries the pairs named in the findings, for example
    `src/components/herd/AnimalProfileView.tsx:584-586` (`Archived (Pedigree Retained)`),
    `src/components/herd/AnimalEditorSections.tsx:380,851-852` (`Herd Status`,
-   `Cull — remove from breeding`), `src/components/HerdScreen.tsx:1292-1296` (`Herd status`),
+   `Cull — remove from breeding`), `src/components/HerdScreen.tsx:1354-1358` (`Herd status`),
    `src/components/BenchScreen.tsx:608-610` (`All Housed Stock (Active, Junior, Retired)`) and
-   `src/components/settings-sync/SettingsOverviewPanel.tsx:389` (`Open Backup Hub`).
+   `src/components/settings-sync/SettingsOverviewPanel.tsx:396` (`Open Backup Hub`).
 2. `B1` weight wording has moved partly: the old `Weight (decimal lbs)` example is gone on fresh
    main; the Add form uses `getWeightInputMeta` (`src/domain/models/weightInput.ts:35-38,54-62`)
    and shows `Weight (pounds and ounces)` with placeholder `e.g. 10.5 or 10#5 (10 lb 5 oz)`
-   (`src/components/AnimalEditorModal.tsx:1464-1470`), and `a88db34c4` gave the input the name
+   (`src/components/AnimalEditorModal.tsx:1433,1441`), and `a88db34c4` gave the input the name
    `Weight in pounds and ounces`. The wider choice — one weight story across Add, Bench and the
    record — still has no carrier. Bench still says `Weight Check (lbs)` beside `10 lb 9 oz`.
 
@@ -138,18 +144,19 @@ that arrived.
 
 **Open item without a carrier**
 
-1. `SR-4` remainder, lines 174 and 236–259: the Breed field is still two controls, a `Breed`
+1. `SR-4` remainder, lines 75–81 and 174: the Breed field is still two controls, a `Breed`
    combobox and an `Open Breed options` / `Close Breed options` toggle button, plus the listbox.
    `SR-1` to `SR-7` other items are fixed; the toggle split was left out of `SR-4`. The state page
    `docs/agent/state/breed-list-tab-order-2026-12-17.md:39-41` says the split stays open after
-   options were removed from the Tab order, and `ADD_ANIMAL_TAB_ORDER_2026-12-15.md:203-204`
-   records the same. No plan row, decision row, owner-register row or tag line names the merge of
-   the combobox and toggle.
+   options were removed from the Tab order. The earlier
+   `ADD_ANIMAL_TAB_ORDER_2026-12-15.md` recorded the same (R3-3, line 204 at `ea885b4aa^`) before
+   it was deleted in `ea885b4aa`. No plan row, decision row, owner-register row or tag line names
+   the merge of the combobox and toggle.
 
 **Fixed**
 
-- `SR-1`–`SR-7`, lines 165–201: fixed by `a88db34c4`; wire entry
-  `docs/agent/team/wire/bo.md:484`, tests in
+- `SR-1`–`SR-7`, lines 36–52 and 56–96: fixed by `a88db34c4`; wire entry
+  `docs/agent/team/wire/bo.md:511-515`, tests in
   `src/components/__tests__/animalEditorModal.render.test.tsx:226-260`,
   `herdRegistry.render.test.tsx:642`, `speciesDashboardHub.render.test.tsx:699` and
   `moduleGating.render.test.tsx:294`.
@@ -164,7 +171,7 @@ that arrived.
 
 **Open item without a carrier**
 
-1. Lines 79–89 (`What remains (and what would need Kim)`): the full-image write is still about
+1. Lines 85–91 (`What remains (and what would need Kim)`): the full-image write is still about
    1.5 s for a 240 MiB database plus read-back verify, and the main-thread tail is about 1.4 s in
    chunks of at most 257 ms. Getting below about 3.2 s would need Kim's decision on changing the
    single-image write/verify design. No plan, state page, decision row or owner-register row
@@ -173,7 +180,7 @@ that arrived.
 
 **Fixed**
 
-- The two measured causes are fixed by `d2107dbe9` (wire `docs/agent/team/wire/bo.md:581-583`;
+- The two measured causes are fixed by `d2107dbe9` (wire `docs/agent/team/wire/bo.md:608-612`;
   findings lines 55–78): one verified write per save, snapshot patch instead of full re-read,
   rolling mirror without the row loop, and the pairing save body in one lazy chunk. Tests:
   `src/hooks/__tests__/loadedStoreSaveWrites.test.ts`.
@@ -182,7 +189,7 @@ that arrived.
 
 > Decide whether to change the single-image SQLite write/verify design to cut the remaining
 > ~1.5 s full-image write and ~1.4 s main-thread tail on a 240 MiB loaded store, or accept about
-> 3.2–3.4 s saves with the current design (`SLOW_SAVE_LOADED_STORE_2026-12-16.md:79-89`).
+> 3.2–3.4 s saves with the current design (`SLOW_SAVE_LOADED_STORE_2026-12-16.md:85-91`).
 
 ### 5. `STANDING_CHECK_COSTS_2026-12-16.md` — KEEP
 
@@ -207,7 +214,7 @@ that arrived.
 
 **Open item without a carrier**
 
-1. Section 4, lines 119–133: a tab that was asleep catches up when it becomes visible again; the
+1. Section 4, lines 133–135: a tab that was asleep catches up when it becomes visible again; the
    visibility handler calls `syncFromPersistedStorageIfStale` and reloads when the image moved.
    The page says that path exists in `src/hooks/workspaceStore/useSnapshotReload.ts:281-305` and
    has no check of its own. A search of `src/**/__tests__` found no visibility-change check for
@@ -218,7 +225,7 @@ that arrived.
 
 - The two-tab safeguards are fixed and closed: one-click save guard `993e02db6`, photo guard
   `62380b558`, same-animal merge `ac21514e9`; tag-readiness row 9
-  (`docs/agent/TAG_READINESS_2026-12-14.md:51,74`) carries proof 9; state pages
+  (`docs/agent/TAG_READINESS_2026-12-14.md:51`) carries proof 9; state pages
   `docs/agent/state/two-tabs-at-tip-2026-12-15.md:155-159`,
   `two-tab-real-windows-2026-12-15.md:47-48` and `two-tab-2026-12-14.md`; tests
   `twoTabsSameAnimal.test.ts`, `twoTabsPhotos.test.tsx` and `twoTabsLeftovers.test.tsx`.
@@ -226,7 +233,7 @@ that arrived.
 
 **Stale page wording, not an open item**
 
-- `docs/agent/V3_TAG.md:109` still calls the one-click save unguarded; `993e02db6` and tag row 9
+- `docs/agent/V3_TAG.md:110` still calls the one-click save unguarded; `993e02db6` and tag row 9
   close it. No edit made here.
 
 **Suggested row (plan row)**
@@ -235,27 +242,28 @@ that arrived.
 > asleep-tab path: hide tab B while tab A saves, show tab B, and prove it runs
 > `syncFromPersistedStorageIfStale` and reloads once when the image moved (`TWO_TABS.md` section 4).
 
-### 7. `AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` — RETIRE
+### 7. `AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17.md` — RETIRE (file deleted in `ea885b4aa`)
 
 **Basis**
 
-- Lines 8–39: the done condition is met and written with the build stamp. Timings: first screen
-  median 556 ms, Herd list 419 ms, one search 147 ms; 0 console/page errors in all three runs.
-  The page records no defect id, no open observation, no undecided choice and no next-job item.
-  `What this does not prove` (lines 34–39) lists method limits only: shared headless host, 1 × 1
-  PNG placeholders, warm service worker, harness timings. No carrier is needed.
+- At `ea885b4aa^` (50 lines; file deleted in `ea885b4aa`), lines 8–39: the done condition is
+  met and written with the build stamp. Timings: first screen median 556 ms, Herd list 419 ms,
+  one search 147 ms; 0 console/page errors in all three runs. The page records no defect id, no
+  open observation, no undecided choice and no next-job item. `What this does not prove`
+  (lines 34–39) lists method limits only: shared headless host, 1 × 1 PNG placeholders, warm
+  service worker, harness timings. No carrier is needed.
 
 ### 8. `CALENDAR_BRED_DUE_2026-12-17.md` — CARRIED
 
 **Open items and their carriers**
 
-1. End of page (`Open`, lines 76–94): a Kim-side import of the full 469-event `.ics` is the final
+1. End of page (`Open`, lines 70–75): a Kim-side import of the full 469-event `.ics` is the final
    check. Carried by owner-register row `device-calendar-final-check`
    (`src/domain/humanAttentionRegister.ts:1132-1151`), whose action names the full calendar file
    and the final check, with done-when wording; it also covers the fallback toggle, the `?` parent
    picks and the wider date window named on the state page
    `docs/agent/state/calendar-import-bred-due-2026-12-17.md:88-100`.
-2. The timed title `Due - K768 ( Cooper)` (lines 90–92) is a recorded parsed result, not an open
+2. The timed title `Due - K768 ( Cooper)` (lines 74–75) is a recorded parsed result, not an open
    choice: the timed-entry rule is carried by the MESSY-4 state page
    `docs/agent/state/messy-4-timed-calendar-entry-2026-12-16.md` (commit `7a9b9cde9`) and the
    current parser test `src/domain/__tests__/calendarImportMatching.test.ts:408-426`; the walk
@@ -268,18 +276,19 @@ that arrived.
   `calendar-import-bred-due-2026-12-17.md:64-82` (`+16` breedings, `+22` animals, `+96` chores,
   duplicate Due rows consumed).
 
-### 9. `DATABASE_MIGRATION_KILL_2026-12-17.md` — RETIRE
+### 9. `DATABASE_MIGRATION_KILL_2026-12-17.md` — RETIRE (file deleted in `ea885b4aa`)
 
 **Basis**
 
-- Lines 12 and 74–75: done condition met; 20/20 checks true, `allPassed: true`, 0 console/page
-  errors. The migrated v17 database stayed untouched after SIGKILL, reopen finished the migration
-  in memory, one save wrote v18 with the `body_condition_scale` column and all row counts equal,
-  and the deliberate-failure companion showed the recovery banner. No defect id, open choice or
-  next step is recorded.
-- The two observations at lines 76–78 are recorded existing behaviour, not open items: finish is
+- At `ea885b4aa^` (74 lines; file deleted in `ea885b4aa`), lines 10–12, 50 and 72: done
+  condition met; 20/20 checks true, `allPassed: true`, 0 console/page errors. The migrated v17
+  database stayed untouched after SIGKILL, reopen finished the migration in memory, one save
+  wrote v18 with the `body_condition_scale` column and all row counts equal, and the
+  deliberate-failure companion showed the recovery banner. No defect id, open choice or next
+  step is recorded.
+- The two observations at lines 51–52 are recorded existing behaviour, not open items: finish is
   shown by the absence of a recovery banner plus the Local Backups pre-upgrade line, and the v18
-  file is written on the next save (a reopen before saving repeats the snapshot). Lines 79–85 are
+  file is written on the next save (a reopen before saving repeats the snapshot). Line 73 gives
   method limits (headless desktop, no phone, one deterministic pause point, SIGKILL not a power
   cut, down-stamped fixture, single-schema-conflict fallback). No carrier is needed.
 
@@ -287,7 +296,7 @@ that arrived.
 
 **Open items without a carrier**
 
-1. Lines 16–28 and the table at lines 44–68: Pedigree at both widths has all 14 visible card detail
+1. Lines 16–31 and the table at lines 37–60: Pedigree at both widths has all 14 visible card detail
    lines clipped so the weight unit `oz` is lost, and at 390 the subject picker drops `— Doe`.
    At 390 the 339 px chart viewport holds 1,074 px of content and 30 elements sit beyond its right
    edge. Current source still has the truncating detail line and tree scroller in
@@ -314,7 +323,7 @@ that arrived.
 
 **Fixed or moved past**
 
-- `ICS-RT-05` (lines 47): fixed by `CAL-BRED-DUE-1` (`7e4106c74`); `src/components/CalendarImportModal`/writer cache in `src/domain/calendarImportWrite.ts` keeps one created animal per name per batch, pinned by `src/components/__tests__/calendarImportWrite.test.ts:31`; state page `calendar-import-bred-due-2026-12-17.md:64-76` shows `+22` animals for 22 unique names and each once in the exported roster.
+- `ICS-RT-05` (lines 47): fixed by `CAL-BRED-DUE-1` (`7e4106c74`); `src/components/CalendarImportModal.tsx` and the writer cache in `src/domain/calendarImportWrite.ts` keep one created animal per name per batch, pinned by `src/components/__tests__/calendarImportWrite.test.ts:31`; state page `calendar-import-bred-due-2026-12-17.md:64-76` shows `+22` animals for 22 unique names and each once in the exported roster.
 - `ICS-RT-06` partly: `?` parents are skipped with `unknown-parent` and Create disabled (`src/domain/calendarImportApply.ts:180-186`, `src/domain/calendarImportMatching.ts:796-798`). Still open: sex assigned by side position instead of the name, blank fields/Needs Attention/boilerplate note, and which record is authoritative when two names collide.
 - `ICS-RT-07` (lines 49): the duplicate-name chore loss is fixed along the same path; the walk state page `:69-76` records 16 breedings and `+96` chores (6 each) after clear. `findCoveringTask` still treats a same-day task with the animal name in its title as covering (`src/domain/taskMaster.ts:255-273`), so distinct animals that share a name still need care, but the import now creates one animal per name.
 - `ICS-RT-12` partly: `findPreexistingAnimalMatch` now checks ID, registration, tag/tattoo, exact name + birth date and a unique name (`src/domain/importers/conflictResolver.ts:112-194`); `src/domain/__tests__/csvSelfExportRoundTrip.test.ts:179-211` proves re-importing the same file matches its animals. Still open for records with duplicate names or blank tag/birth date where several candidates share a name.
@@ -348,9 +357,9 @@ that arrived.
 
 **Open items without a carrier**
 
-1. Items 1–18 (lines 39–120) are the 18 stopping points. Most still stand on fresh main and none has a plan, state page, decision, owner-register or tag carrier. Current examples: `ImportPreviewSection.tsx:145,152` (`None in ZIP`, `Isolated Species Detected`); `UnifiedBackupVaultPanel.tsx:211` (`Pre-Prune Off-App`); `HomeSpeciesScreen.tsx:799,1258` (`Your Livestock (species count)`, `Open Import / Export Hub (Backups, Restore & Sync)`); `DialogShell.tsx:194` (`More below`); starter notice still lists 11 of 15 columns in `useExternalImporterBindings.tsx:728` (see batch 1 `findings-second-pass-1-2026-12-18.md:556-620`).
+1. Items 1–18 (lines 39–127) are the 18 stopping points. Most still stand on fresh main and none has a plan, state page, decision, owner-register or tag carrier. Current examples: `ImportPreviewSection.tsx:145,152` (`None in ZIP`, `Isolated Species Detected`); `UnifiedBackupVaultPanel.tsx:211` (`Pre-Prune Off-App`); `HomeSpeciesScreen.tsx:799,1258` (`Your Livestock (species count)`, `Open Import / Export Hub (Backups, Restore & Sync)`); `DialogShell.tsx:194` (`More below`); starter notice still lists 11 of 15 columns in `useExternalImporterBindings.tsx:728` (see batch 1 `findings-second-pass-1-2026-12-18.md:556-620`).
 2. Item 17, lines 119–122: the ZIP `README.txt` and the in-app restore hint still say `Backup, Install & Shortcuts` (`src/domain/backupArchive.ts:553,978`; `src/app/pedigreeAppWiring.ts:483`). The settings heading is built from the enabled modules (`settingsSyncTypes.tsx:100-125`; `BackupInstallShortcutsSection.tsx:80-98`) and can read `Backup, Sync, Install & Shortcuts`; the README also says Restore lives under System Backup instead of Imports. No carrier.
-3. Item 7, lines 57–61: partly moved. The old `Weight (decimal lbs)` label quoted in the walk is gone; current code shows `Weight (pounds and ounces)` and placeholder `e.g. 10.5 or 10#5 (10 lb 5 oz)` (`weightInput.ts:35-38`, `AnimalEditorModal.tsx:1464-1470`). Still open: `More below` overlap at 1024 × 659 and 390 × 844, `lb#oz` wording, `Foundation Buck` / `Rabbit Only` and WebP copy.
+3. Item 7, lines 69–73: partly moved. The old `Weight (decimal lbs)` label quoted in the walk is gone; current code shows `Weight (pounds and ounces)` and placeholder `e.g. 10.5 or 10#5 (10 lb 5 oz)` (`weightInput.ts:35-38`, `AnimalEditorModal.tsx:1433,1441`). Still open: `More below` overlap at 1024 × 659 and 390 × 844, `lb#oz` wording, `Foundation Buck` / `Rabbit Only` and WebP copy.
 4. Overlap with batch 1 KEEP `NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15.md`: the starter CSV example rows, Merge vs Restore, receipt and lifecycle wording, and starter notice appear in both pages; batch 1's suggested rows (lines 597–620) cover the shared items. This 12-17 walk adds the later screens and the README heading mismatch.
 
 **Carried or fixed parts**
@@ -375,7 +384,7 @@ that arrived.
 
 - Plan row:
 
-  > New-keeper copy and layout fixes from the 2026-12-17 walk: starter file notice (15 columns, save location, clear after import), Merge vs Restore and importer names, preview/receipt wording and a close link, `Isolated Species` / `None in ZIP` / lifecycle words, Add / Breeding / kindling / weigh / record / print / Home / Hub jargon, `More below` overlap, and put `Sync` in the ZIP README and restore hint when Settings shows it (`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md:35-120`).
+  > New-keeper copy and layout fixes from the 2026-12-17 walk: starter file notice (15 columns, save location, clear after import), Merge vs Restore and importer names, preview/receipt wording and a close link, `Isolated Species` / `None in ZIP` / lifecycle words, Add / Breeding / kindling / weigh / record / print / Home / Hub jargon, `More below` overlap, and put `Sync` in the ZIP README and restore hint when Settings shows it (`NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17.md:39-127`).
 
 ### 13. `ZOOM_REFLOW_200_400_2026-12-17.md` — KEEP
 
