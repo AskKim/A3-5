@@ -27,6 +27,7 @@ import { formatGenotypeArray } from './geneticsEngine';
 import { buildSpeciesHerdMap } from './pedigreeCalculator';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { slugifySegment } from '@engine/primitives/sanitization';
+import { parseDelimitedTable } from '@engine/codecs/archiveAndCsvUtils';
 import { CSV_UTF8_BOM, escapeCsvCell } from '@engine/codecs/textFormats';
 import {
   Animal,
@@ -150,6 +151,19 @@ export function isHerdRosterCsvHeaders(headers: readonly string[]): boolean {
   const expected = new Set<string>(HERD_ROSTER_CSV_HEADERS);
   const seen = new Set(headers);
   return seen.size === expected.size && [...seen].every((header) => expected.has(header));
+}
+
+/**
+ * True when raw CSV text has the app's own herd-roster header row, so the 2A native roster door
+ * can refuse another product's spreadsheet before it opens the 2B mapping review.
+ */
+export function isHerdRosterCsvText(rawText: string): boolean {
+  try {
+    return isHerdRosterCsvHeaders(parseDelimitedTable(rawText).headers);
+  } catch {
+    // Malformed CSV text cannot have the app's own roster header row.
+    return false;
+  }
 }
 
 /**

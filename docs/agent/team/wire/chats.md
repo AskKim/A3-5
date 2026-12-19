@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:46 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 from the Shape 24 state page; OLD-FILE-1 stays marked fixed and was not redone. OLD-FILE-3: backupSentences.ts now names a CSV as a spreadsheet, not an app backup (send other programs' spreadsheets to 2B or use the app's JSON/ZIP/SQLITE backup) and an XPEDX as an Evans .XPEDX pedigree file whose reader is not built yet, both with nothing-changed and no try-again; generic fallback stays. OLD-FILE-4: archiveAndCsvUtils.ts treats .xpedx as media/binary and pedigreeImportEngine.ts warns by name that it is an Evans .XPEDX pedigree file and the .XPEDX reader is not built yet, keeping 0 animals and Merge disabled. OLD-FILE-2: csvExport.ts adds isHerdRosterCsvText and ImportExportHubScreen.tsx refuses a non-own CSV at 2A with a reason sentence pointing to 2B, before setting nativeCsvSeed or opening the mapping review; own roster CSV still opens at 2A and every CSV still works at 2B. Red-first checks for all three failed on old code then passed; 13 focused files / 353 tests, lint and build pass; state page, both README rows, wire index and KNOWLEDGE_BASE refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in backupSentences.ts, csvExport.ts, ImportExportHubScreen.tsx, pedigreeImportEngine.ts, archiveAndCsvUtils.ts and the related tests; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
 
 - Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.

@@ -225,11 +225,10 @@ describe('HubImportsPanel', () => {
     expect(screen.getByText(/2B · Other Platform Spreadsheets/i)).toBeTruthy();
     const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
     expect(nativeCsvInput).toBeTruthy();
+    const ownRosterCsv = `${HERD_ROSTER_CSV_HEADERS.join(',')}\n${HERD_ROSTER_CSV_HEADERS.map((header) => (header === 'Species' ? 'Rabbit' : header === 'Name' ? 'Bramble' : '')).join(',')}\n`;
     fireEvent.change(nativeCsvInput as HTMLInputElement, {
       target: {
-        files: [
-          new File(['Name,Species\nBramble,Rabbit\n'], 'herd-roster.csv', { type: 'text/csv' }),
-        ],
+        files: [new File([ownRosterCsv], 'herd-roster.csv', { type: 'text/csv' })],
       },
     });
     await waitFor(() =>
@@ -245,6 +244,59 @@ describe('HubImportsPanel', () => {
     expect(screen.queryByText('External Platform Importer')).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.queryByText(/one press/i)).toBeNull();
+  });
+
+  it('refuses another program’s CSV at the 2A native roster door and leaves the 2B review closed', async () => {
+    parseExternalImportMock.fn.mockClear();
+    renderHub({ section: 'imports' });
+    const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
+    expect(nativeCsvInput).toBeTruthy();
+    fireEvent.change(nativeCsvInput as HTMLInputElement, {
+      target: {
+        files: [
+          new File(
+            ['Animal ID,Name,Gender,Breed,Date of Birth,Sire,Dam,Color,Weight\nEB-1,Juniper,Doe,Rabbit,2024-01-01,EB-2,EB-3,Black,2.1\n'],
+            'everbreed-invented.csv',
+            { type: 'text/csv' }
+          ),
+        ],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(
+      '"everbreed-invented.csv" is not the app\'s own Herd Records Spreadsheet'
+    );
+    expect(alert.textContent).toContain('section 2B below');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(parseExternalImportMock.fn).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Merge \d+ Animals/i })).toBeNull();
+  });
+
+  it('names an Evans .XPEDX file at the native backup door instead of saying to try it again', async () => {
+    renderHub({ section: 'imports' });
+    const mergeInput = fileInputs().find(
+      (input) => input.accept === '.json,.zip,application/json,application/zip'
+    );
+    expect(mergeInput).toBeTruthy();
+    inspectMock.fn.mockRejectedValueOnce(new SyntaxError('Unexpected token in JSON'));
+    fireEvent.change(mergeInput as HTMLInputElement, {
+      target: {
+        files: [
+          new File(['Evans Export\nAnimals\n'], 'evans-shaped-invented.XPEDX', {
+            type: 'application/octet-stream',
+          }),
+        ],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(
+      '"evans-shaped-invented.XPEDX" is an Evans .XPEDX pedigree file, not an app backup.'
+    );
+    expect(alert.textContent).toContain('.XPEDX reader is not built yet');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(alert.textContent).not.toContain('Try that file again');
   });
 
   it('shows the 2B lines when the staged file is another program’s CSV', async () => {

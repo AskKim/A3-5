@@ -842,8 +842,18 @@ export function buildPedigreeImportPreview(
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
     csvTables, unresolvedParentLinks, showHintsByAnimalId,
   } = state;
-    if (binaryUnsupportedNames.length > 0) {
-      const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
+    const xpedxNames = binaryUnsupportedNames.filter((name) => /\.xpedx$/i.test(name));
+    const otherBinaryNames = binaryUnsupportedNames.filter((name) => !/\.xpedx$/i.test(name));
+    if (xpedxNames.length > 0) {
+      const sample = xpedxNames.slice(0, 4).join(', ');
+      warnings.push(
+        xpedxNames.length === 1
+          ? `Skipped "${sample}": it is an Evans .XPEDX pedigree file, and the .XPEDX reader is not built yet.`
+          : `Skipped ${xpedxNames.length} Evans .XPEDX pedigree files (${sample}): the .XPEDX reader is not built yet.`
+      );
+    }
+    if (otherBinaryNames.length > 0) {
+      const sample = otherBinaryNames.slice(0, 4).join(', ');
       warnings.push(
         `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
       );

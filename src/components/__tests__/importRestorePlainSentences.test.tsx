@@ -196,6 +196,24 @@ describe('every refused backup file names its own reason', () => {
     expect(text).toContain('Restore it from Local Backups');
   });
 
+  it('names a CSV spreadsheet and an Evans .XPEDX file, without asking to try the same file again', () => {
+    const csv = describeUnreadableBackup('herd.csv', null, new SyntaxError('Unexpected token'));
+    expect(csv).toContain('"herd.csv" is a spreadsheet, not an app backup.');
+    expect(csv).toContain('section 2B below');
+    expect(csv).toContain('Nothing in your records were changed.');
+    expect(csv).not.toContain('Try that file again');
+
+    const xpedx = describeUnreadableBackup(
+      'evans-shaped-invented.XPEDX',
+      null,
+      new SyntaxError('Unexpected token')
+    );
+    expect(xpedx).toContain('Evans .XPEDX pedigree file, not an app backup');
+    expect(xpedx).toContain('.XPEDX reader is not built yet');
+    expect(xpedx).toContain('Nothing in your records were changed.');
+    expect(xpedx).not.toContain('Try that file again');
+  });
+
   it('keeps the honest general sentence when the code cannot tell the cause apart', () => {
     const text = describeUnreadableBackup('mystery.json', null, new Error('something else'));
 
