@@ -88,6 +88,7 @@ import {
   doesAnimalNeedAttention,
   formatReadableDate,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isSameSpecies,
   normalizeCurrencyCode,
@@ -733,6 +734,7 @@ export function AnimalEditorModal({
   );
 
   const sexChangeMismatchError = useMemo(() => {
+    const parentLabels = getSpeciesParentLabels(speciesProfile);
     if (offspringParentConstraints.asSireOf.length > 0 && sex !== 'Male') {
       const sample = offspringParentConstraints.asSireOf
         .slice(0, 3)
@@ -740,7 +742,7 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asSireOf.length} offspring (${sample}${
         offspringParentConstraints.asSireOf.length > 3 ? ', ...' : ''
-      }) link this animal as Sire (${speciesProfile.maleLabel}). Unlink them first or keep Male.`;
+      }) link this animal as ${parentLabels.sire}. Unlink them first or keep Male.`;
     }
     if (offspringParentConstraints.asDamOf.length > 0 && sex !== 'Female') {
       const sample = offspringParentConstraints.asDamOf
@@ -749,10 +751,10 @@ export function AnimalEditorModal({
         .join(', ');
       return `Cannot change sex to ${sex}: ${offspringParentConstraints.asDamOf.length} offspring (${sample}${
         offspringParentConstraints.asDamOf.length > 3 ? ', ...' : ''
-      }) link this animal as Dam (${speciesProfile.femaleLabel}). Unlink them first or keep Female.`;
+      }) link this animal as ${parentLabels.dam}. Unlink them first or keep Female.`;
     }
     return null;
-  }, [offspringParentConstraints, sex, speciesProfile.maleLabel, speciesProfile.femaleLabel]);
+  }, [offspringParentConstraints, sex, speciesProfile]);
 
   const excludeSelfIds = useMemo(
     () => (initialAnimal?.id ? [initialAnimal.id] : []),

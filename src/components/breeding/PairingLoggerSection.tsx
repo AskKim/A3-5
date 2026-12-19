@@ -18,6 +18,7 @@ import {
   BreedingStatus,
   formatBreedingStatusForSpecies,
   formatReadableDate,
+  getSpeciesParentLabels,
   isAnimalArchived,
   ServiceFeeDirection,
 } from '../../domain/models';
@@ -139,6 +140,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
     getSandboxModuleOverrides,
     getSandboxModuleOverrides
   );
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const geneticsOn = isModulePanelOn('genetics');
   const economicsOn = isModulePanelOn('economics');
   const quickSireBlank = quickSireName.trim() === '';
@@ -263,7 +265,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   htmlFor={`${baseId}-sire`}
                   className="block text-xs font-medium text-[var(--workspace-muted)]"
                 >
-                  Sire ({speciesProfile.maleLabel})
+                  {parentLabels.sire}
                 </label>
                 {males.length > 0 && (
                   <button
@@ -296,7 +298,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ) : includeArchivedParents ? (
                 <SearchableParentPicker
                   id={`${baseId}-sire`}
-                  label={`Sire (${speciesProfile.maleLabel})`}
+                  label={parentLabels.sire}
                   value={sireId}
                   candidates={males}
                   placeholder={`Search ${speciesProfile.maleLabel}s (incl. archived)...`}
@@ -332,7 +334,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                   htmlFor={`${baseId}-dam`}
                   className="block text-xs font-medium text-[var(--workspace-muted)]"
                 >
-                  Dam ({speciesProfile.femaleLabel})
+                  {parentLabels.dam}
                 </label>
                 {females.length > 0 && (
                   <button
@@ -365,7 +367,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
               ) : includeArchivedParents ? (
                 <SearchableParentPicker
                   id={`${baseId}-dam`}
-                  label={`Dam (${speciesProfile.femaleLabel})`}
+                  label={parentLabels.dam}
                   value={damId}
                   candidates={females}
                   placeholder={`Search ${speciesProfile.femaleLabel}s (incl. archived)...`}

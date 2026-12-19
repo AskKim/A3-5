@@ -26,6 +26,7 @@ import {
   CareLog,
   formatReadableDate,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalInHerd,
   isSameSpecies,
@@ -248,6 +249,7 @@ export function computeAnimalKinshipSummary(
   const herdById =
     lookups?.herdById ?? new Map<string, Animal>(speciesAnimals.map((a) => [a.id, a]));
   const showLegsByAnimalId = lookups?.showLegsByAnimalId ?? buildAnimalKinshipLookups(careLogs, herdById).showLegsByAnimalId;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
 
   const sortRelatives = (list: BinderRelatedAnimalEntry[]): BinderRelatedAnimalEntry[] =>
     [...list].sort((a, b) => {
@@ -293,10 +295,10 @@ export function computeAnimalKinshipSummary(
   };
 
   if (subject.sireId && herdById.has(subject.sireId)) {
-    registerRel(subject.sireId, `Sire (${speciesProfile.maleLabel})`, 1);
+    registerRel(subject.sireId, parentLabels.sire, 1);
   }
   if (subject.damId && herdById.has(subject.damId)) {
-    registerRel(subject.damId, `Dam (${speciesProfile.femaleLabel})`, 1);
+    registerRel(subject.damId, parentLabels.dam, 1);
   }
 
   // Grandparents + Great-Grandparents + 4th-gen Ancestors (BFS with cycle protection)

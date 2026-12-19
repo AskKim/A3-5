@@ -29,6 +29,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   normalizeOwnershipType,
   todayDateIso,
@@ -984,6 +985,7 @@ export function AnimalEditorLineageParents({
   editingSampleAnimal: boolean;
   sampleManagedIds: ReadonlySet<string>;
 }) {
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
   const sampleSireSelected = isSampleParent(sireId);
   const sampleDamSelected = isSampleParent(damId);
@@ -1025,12 +1027,12 @@ export function AnimalEditorLineageParents({
                   htmlFor={`${baseId}-sire`}
                   className={FIELD_LABEL_CLASS}
                 >
-                  Sire ({speciesProfile.maleLabel})
+                  {parentLabels.sire}
                 </label>
                 {includeArchivedParents ? (
                   <SearchableParentPicker
                     id={`${baseId}-sire`}
-                    label={`Sire (${speciesProfile.maleLabel})`}
+                    label={parentLabels.sire}
                     value={sireId}
                     candidates={sireCandidates}
                     unknownLabel={`Unknown / Foundation ${speciesProfile.maleLabel}`}
@@ -1073,12 +1075,12 @@ export function AnimalEditorLineageParents({
                   htmlFor={`${baseId}-dam`}
                   className={FIELD_LABEL_CLASS}
                 >
-                  Dam ({speciesProfile.femaleLabel})
+                  {parentLabels.dam}
                 </label>
                 {includeArchivedParents ? (
                   <SearchableParentPicker
                     id={`${baseId}-dam`}
-                    label={`Dam (${speciesProfile.femaleLabel})`}
+                    label={parentLabels.dam}
                     value={damId}
                     candidates={damCandidates}
                     unknownLabel={`Unknown / Foundation ${speciesProfile.femaleLabel}`}
