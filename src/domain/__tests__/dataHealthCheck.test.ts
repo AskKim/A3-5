@@ -664,10 +664,11 @@ describe('workspace data health — what repair changes and what it refuses to t
   });
 
   it('reports an open breeding whose sire or dam is archived, not a finished one', () => {
-    const archivedSire = makeAnimal('old-sire', { sex: 'Male', status: 'Retired' });
+    const archivedSire = makeAnimal('old-sire', { sex: 'Male', status: 'Archived' });
+    const retiredSire = makeAnimal('ret-sire', { sex: 'Male', status: 'Retired' });
     const dam = makeAnimal('dam', { sex: 'Female' });
     const snapshot = makeEmptySnapshot({
-      animals: [archivedSire, dam],
+      animals: [archivedSire, retiredSire, dam],
       breedings: [breeding({ sireId: 'old-sire', status: 'Bred' })],
     });
 
@@ -678,12 +679,22 @@ describe('workspace data health — what repair changes and what it refuses to t
     expect(issue.count).toBe(1);
     expect(issue.autoRepairable).toBe(false);
 
-    // Near miss: a finished litter keeps its history when a parent is later retired.
+    // Near miss: a finished litter keeps its history when a parent is later archived.
     expect(
       codes(
         makeEmptySnapshot({
           animals: [archivedSire, dam],
           breedings: [breeding({ sireId: 'old-sire', status: 'Weaned', liveCount: 4 })],
+        })
+      )
+    ).not.toContain('BREEDING_PARENT_ARCHIVED');
+
+    // A retired parent is still in the herd until it is archived.
+    expect(
+      codes(
+        makeEmptySnapshot({
+          animals: [retiredSire, dam],
+          breedings: [breeding({ sireId: 'ret-sire', status: 'Bred' })],
         })
       )
     ).not.toContain('BREEDING_PARENT_ARCHIVED');

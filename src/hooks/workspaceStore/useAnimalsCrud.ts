@@ -336,8 +336,7 @@ export async function archiveAnimalsAction(
         !archived &&
         (animal.status === 'Archived' ||
           animal.status === 'Deceased' ||
-          animal.status === 'Sold' ||
-          animal.status === 'Retired')
+          animal.status === 'Sold')
           ? 'Active'
           : archived &&
               (animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Kit')
