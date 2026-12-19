@@ -44,7 +44,9 @@ Run before the fix: 2 files failed, 12 failed | 40 passed (52).
 - `npx tsc --noEmit`: PASS (exit 0).
 - Focused related tests (both files plus `animalEditorBlankBreed.render.test.tsx`, `animalEditor.render.test.tsx`, `animalEditorModalRefusals.render.test.tsx`, `speciesAgeBounds.render.test.tsx`, `editorValidation.test.ts`): 7 files / 100 tests passed.
 - `npm run verify:bundle-budget`: PASS both directions. Dev preview 114 chunks, 674 static edges, largest code chunk 372 KiB, precache 134 entries / 4955 KiB, boot 25 chunks / 1216 KiB; keeper 107 chunks, 628 static edges, largest code chunk 371 KiB, precache 127 entries / 4589 KiB, boot 25 chunks / 1213 KiB.
-- Gates, docs checks and landing: see the final status line below.
+- `npm run verify:gates`: PASS — every gate in this half is green (the coverage floor is not run by that command; the Merge Train / `npm run verify` runs it next).
+- Docs: `npm run audit:docs -- --check` PASS (4,968 files, 72 READMEs, 0 findings); `npm run verify:readmes` PASS; `npm run verify:wire` PASS (7 author files, 647 entries); `npm run verify:wire-index` PASS; `npm run verify:landing-tree` PASS.
+- Landing: through the Merge Train; the landed merge commit and main tip are in the chat reply.
 
 ### Files changed
 
@@ -53,7 +55,7 @@ Run before the fix: 2 files failed, 12 failed | 40 passed (52).
 
 ### Housekeeping
 
-- To record after landing: removed scratch logs/PIDs, removed any temp worktree, queue branch deleted by the Merge Train, kept only the committed test changes and required docs/wire/state note. No kept file, live repo, other chat worktree/branch, `release.yml`, gates, ceilings, budget or master prompt was touched.
+- Removed scratch logs and PIDs under `/tmp`; removed no worktree needed beyond the scratch check; kept only the committed test changes, state page, README rows, wire entry/index and regenerated `KNOWLEDGE_BASE.md`. The Merge Train deletes the remote queue branch. No kept file, live repo, other chat worktree/branch, `release.yml`, gates, ceilings, budget or master prompt was touched.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
