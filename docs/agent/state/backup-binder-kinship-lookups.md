@@ -143,7 +143,7 @@ lines as ±5 ms on a shared machine.
   genetics, health and shows. Cutting it means cutting what the binder prints.
 - **`exportWorkspaceBackupJson` (1.4 ms) and `exportAnimalsCsv` (8.7 ms)** were measured on the same
   herd and are already proportional to their output: nothing repeated to remove.
-- **The restore path is closed** for this kind of pass: `docs/agent/memory-map/RESTORE_RETAINERS.md`
+- **The restore path is closed** for this kind of pass: `AskKim/buffy` `agent/memory-map/RESTORE_RETAINERS.md`
   disproved both candidate copies with tagged runs, so nothing there was re-opened.
 
 ### Landed

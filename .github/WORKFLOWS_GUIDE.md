@@ -112,7 +112,7 @@ When you click **Run workflow**, GitHub shows checkboxes, dropdowns, and text bo
 
 ### Build Android APK (`build-android-apk.yml`) & Release (`release.yml`)
 - **To grab a test APK:** Open any green **Build Android APK** run → scroll to **Artifacts** → download `pedigree-debug-apk` or `pedigree-release-apk`.
-- **To cut a full release:** See [How to Create a GitHub Release](../docs/HOW_TO_CREATE_A_RELEASE.md) and [How to Update the `release` Branch From `main`](../docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
+- **To cut a full release:** See `AskKim/buffy` `HOW_TO_CREATE_A_RELEASE.md` and [How to Update the `release` Branch From `main`](../docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md).
 
 ### Export Codebase to Markdown (`export_repo_to_md.yml`) & Extract Archive (`unzip.yml`)
 - **Export:** By default (`commit_to_repo: false`), ZIPs attach under **Artifacts** without cluttering git history. Tick `commit_to_repo` only if you want them committed (opens a PR when run on `main`).

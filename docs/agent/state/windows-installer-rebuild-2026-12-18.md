@@ -17,7 +17,7 @@ Nothing was run on Windows: the real installer build and launch are still for a 
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Chat and plan:** chat `388b6a1ccda4000316e8f649` (claim label `c388b6a`), branch
-  `freebuff/388b6a1ccda4000316e8f649`, plan `docs/plans/windows-installer-rebuild-2026-12-18.md`
+  `freebuff/388b6a1ccda4000316e8f649`, plan `AskKim/buffy` `plans/windows-installer-rebuild-2026-12-18.md`
   steps 2 and 3 plus the cross-platform setup wrap. The plan is a Markdown file, so
   `npm run plans:claim` has no `.yaml` row to claim; no claim file was created.
 - **What is done:**
@@ -58,7 +58,7 @@ Nothing was run on Windows: the real installer build and launch are still for a 
   `src/domain/__tests__/windowsShellPhase1.test.ts`,
   `src/domain/__tests__/windowsInstallerWorkflows.test.ts`, `src/app/adminWorkflows.ts`,
   `desktop-wrapper/README.md`, `desktop-wrapper/INSTALLER_TARGETS.md`,
-  `docs/plans/windows-installer-rebuild-2026-12-18.md`, this page, the two README state rows,
+  `AskKim/buffy` `plans/windows-installer-rebuild-2026-12-18.md`, this page, the two README state rows,
   the wire entry and `docs/agent/team/wire/INDEX.md`; the regenerated `KNOWLEDGE_BASE.md` and
   `docs/agent/rules/AGENT_READING_MAP.md`.
 - **Next exact step:** none for this chat; Kim dispatches the Windows workflows on a real Windows
