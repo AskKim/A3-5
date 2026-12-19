@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: Land the fix, test, state page, plan row and wire entry through the Merge Train.
 - Do not repeat: Nothing.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
+
+- Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.
+- Ref: The dictionary now covers all 23 tables, 465 columns, the model JSON shapes and browser stores with owner and reader cites; docs-only checks and merge-train landing follow.
+- Do not repeat: Nothing waits on Kim; future field additions should update their row by the how-to-use note.
+- Chat: shape-29 data-dictionary-pass-2
+### 2026-12-19 07:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 5, Litters and Kits, as a fifth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after Breeding and Kindling the code has kit animal records, the Herd Age list and a species-hub weaning tray; covers where a litter lives on the pairing and ledger/hub/doe displays, finding kits in Herd where Age opens on Adults and Kits must be picked, kit lineage and litter note, editing kit records and auto-Junior at species age, delete warning, the two weaning doors (Log Kindling / Counts and species hub Tasks Wean Kits Record Weaning tray), Add weaned kits to the herd and lower counts keeping kits; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the five doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-5-litters-and-kits-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, Herd Age default Adults, weaning not creating or promoting kits, birth-date edit breaking litter match, pairing name order and stillborn records.
+- Ref: Focused tests 3 files / 53 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:44 CST — chats (chat: pre-birth date doors 2026-12-19)
+
+- Did: Looked at every pre-birth date door on fresh origin/main 766fc1625 with a temporary 10-check probe suite; all 10 checks failed because bad dates save. Opened PRE-BIRTH-DATE-CARE-1 (Herd care-log form bypass and Bench weight check), PRE-BIRTH-DATE-KINDLING-1 (litter outcome, task quick birth and kindling CSV import), PRE-BIRTH-DATE-PARENT-1 (Bench Quick Add, animal save and CSV/spreadsheet import) and PRE-BIRTH-DATE-RESTORE-1 (restored JSON fixture/backup keeps the bad dates with no warning). State page docs/agent/state/pre-birth-date-doors-2026-12-19.md; four [TODO] rows in new docs/plans/workorder-pre-birth-date-guards.yaml; README rows added; no app code or committed test changed.
+- Ref: Four open Medium defects with failing checks recorded; no door refused all three bad dates.
+- Do not repeat: Next fix job should claim PRE-BIRTH-DATE-CARE-1 first; app fix, red-first tests, gates, ceilings, budget, release.yml, live deploy, master prompt and AskKim/Pedigree untouched.
+- Chat: pre-birth date doors 2026-12-19
 
 ### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
