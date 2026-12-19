@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
+- Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; src/components/hub/backupSentences.ts; src/components/hub/useHubBackupActions.ts; src/domain/backupArchive.ts; tests in webSqliteAdapterEphemeral.test.ts, importRestorePlainSentences.test.tsx, backupArchiveGuards.test.ts, importExportHubBackupRestore.render.test.tsx; src/storage/README.md; src/components/README.md; src/domain/README.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 refusal unchanged.
+- Do not repeat: Nothing; landing through the Merge Train follows. OLD-FILE-5 and OLD-FILE-6 fixes stay as landed.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.

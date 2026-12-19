@@ -109,6 +109,37 @@ function skippedPhotoNote(count: number | undefined): string {
   return ` · ${skipped} photo${skipped === 1 ? '' : 's'} skipped (image data unreadable)`;
 }
 
+/** Content checks: the backup door follows what the file holds, not its extension. */
+function hasSqliteMagicBytes(bytes: Uint8Array): boolean {
+  const magic = 'SQLite format 3\0';
+  if (bytes.length < magic.length) return false;
+  for (let i = 0; i < magic.length; i += 1) {
+    if (bytes[i] !== magic.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+function hasZipMagicBytes(bytes: Uint8Array): boolean {
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
+    (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
+  );
+}
+
+function looksLikeJsonBytes(bytes: Uint8Array): boolean {
+  if (bytes.length === 0) return false;
+  try {
+    const head = new TextDecoder('utf-8').decode(bytes.subarray(0, 64));
+    return head.replace(/^\uFEFF/, '').trimStart().startsWith('{');
+  } catch {
+    // Absence is the answer: bytes that do not decode as UTF-8 are not a JSON backup.
+    return false;
+  }
+}
+
 /**
  * Names a cold-store bundle that could not be read during an export, so a file never silently
  * misses an offloaded animal while its sentence still reads complete.
@@ -492,7 +523,23 @@ export function useHubBackupActions({
     let jsonText: string | null = null;
     try {
       const lower = file.name.toLowerCase();
-      const isJson = lower.endsWith('.json') && !lower.endsWith('.zip');
+      let headBytes = new Uint8Array(0);
+      try {
+        headBytes = new Uint8Array(await readBlobAsArrayBuffer(file.slice(0, 64)));
+      } catch {
+        // Fall back to the extension when the browser cannot peek the first bytes.
+      }
+      if (hasSqliteMagicBytes(headBytes)) {
+        await handleSqliteUpload(file, skipTierCheck);
+        return;
+      }
+      const hasZipMagic = hasZipMagicBytes(headBytes);
+      const hasJsonStart = looksLikeJsonBytes(headBytes);
+      const isJson = hasZipMagic
+        ? false
+        : hasJsonStart
+        ? true
+        : lower.endsWith('.json') && !lower.endsWith('.zip');
       const sizeCheck = validateUploadFileSize(
         file.name,
         file.size,
@@ -709,6 +756,18 @@ export function useHubBackupActions({
       setPendingLargeRestore(null);
       const buf = await readBlobAsArrayBuffer(file);
       const sqliteBytes = new Uint8Array(buf);
+      if (
+        !hasSqliteMagicBytes(sqliteBytes) &&
+        (hasZipMagicBytes(sqliteBytes) || looksLikeJsonBytes(sqliteBytes))
+      ) {
+        // A JSON or ZIP backup renamed to `.sqlite` is still a JSON or ZIP backup.
+        await handleBackupArchiveUpload(
+          new File([sqliteBytes], file.name, { type: file.type || 'application/octet-stream' }),
+          'replace',
+          skipTierCheck
+        );
+        return;
+      }
       if (onInspectSqliteRestoreBytes) {
         setRestoreInspectBusy(true);
         const inspection = await onInspectSqliteRestoreBytes(sqliteBytes, file.name);

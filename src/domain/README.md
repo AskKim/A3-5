@@ -76,7 +76,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 
 | File | Owns |
 | --- | --- |
-| `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it. |
+| `backupArchive.ts` | Packing the whole barn (photos included) into a zip or JSON file and unpacking it; parsing follows the file's contents (ZIP magic or JSON start), not its extension (`OLD-FILE-7`). |
 | `backupVault.ts` | Generational snapshot vault, older-format upgrades and readability checks. |
 | `backupVaultMerge.ts` | Pure SHA-256 helper, export canary round-trip, and archived-herd bundle packager/merger extracted from `backupVault.ts`. |
 | `backupStatus.ts` | Last-backup tracking and the next reminder. |
