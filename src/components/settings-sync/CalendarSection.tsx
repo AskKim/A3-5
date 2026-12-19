@@ -182,7 +182,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           {
                             id: 'google_calendar' as CalendarDeliveryMode,
                             title: 'Google Calendar Web Links + .ICS Fallback',
-                            desc: 'Preview chores with quick online event links, and automatically fall back to offline .ICS files.',
+                            desc: 'Preview tasks with quick online event links, and automatically fall back to offline .ICS files.',
                           },
                           {
                             id: 'external_app_or_ics' as CalendarDeliveryMode,
@@ -234,7 +234,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Reads pairings from a calendar file into your herd. Pairing titles like{' '}
                       <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
                       <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
-                      chores and vet visits, stay unread for now.
+                      tasks and vet visits, stay unread for now.
                     </p>
                     <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                       To get a file out of Google Calendar: open Google Calendar settings → Export and
@@ -381,7 +381,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                               not you ever connect.
                             </p>
                             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                              What Google sees, only when you send or fetch: the chore titles, dates and
+                              What Google sees, only when you send or fetch: the task titles, dates and
                               reminders you send, and your calendar list. That happens under your own
                               account — the consent is yours to give, the token stays in this tab, and
                               signing out forgets it.
@@ -634,7 +634,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           Automatically send newly added tasks to calendar
                         </span>
                         <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
-                          New dated chores use your selected calendar mode above.
+                          New dated tasks use your selected calendar mode above.
                         </span>
                       </span>
                     </label>
@@ -649,7 +649,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           }
                           className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
-                        <span>Include chores auto-generated from new breeding events</span>
+                        <span>Include tasks auto-generated from new breeding events</span>
                       </label>
 
                       <label className="flex items-center gap-2.5 cursor-pointer">
@@ -661,7 +661,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                           }
                           className="w-4 h-4 accent-[var(--workspace-sage)] rounded"
                         />
-                        <span>Include manually created chores</span>
+                        <span>Include manually created tasks</span>
                       </label>
                     </div>
                   </div>
@@ -688,7 +688,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                         className="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-sm font-mono"
                       />
                       <p className="text-[11px] text-[var(--workspace-muted)]">
-                        Uses your device clock (30-minute chore block).
+                        Uses your device clock (30-minute task block).
                       </p>
                     </div>
 
@@ -825,7 +825,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[var(--workspace-border)]">
                       <span className="text-[11px] text-[var(--workspace-muted)]">
                         {openDatedTasks.length === 0
-                          ? 'No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.'
+                          ? 'No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.'
                           : `${openDatedTasks.length} open dated ${openDatedTasks.length === 1 ? 'task' : 'tasks'} available`}
                       </span>
                       <button

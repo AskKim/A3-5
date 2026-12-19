@@ -166,7 +166,7 @@ export function SpeciesBreedingsBlock({
                       ) : (
                         <RefreshCw className="w-3 h-3 text-[var(--workspace-sage)]" aria-hidden="true" />
                       )}
-                      Shift {staleCount} Post-Birth Chore{staleCount === 1 ? '' : 's'}
+                      Shift {staleCount} Post-Birth Task{staleCount === 1 ? '' : 's'}
                     </button>
                   )}
                 </div>

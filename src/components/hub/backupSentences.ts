@@ -111,6 +111,14 @@ export function describeUnreadableBackup(
   if (damagedArchive) return damagedArchive;
   const vaultEnvelope = describeVaultEnvelopeRefusal(fileName, cause);
   if (vaultEnvelope) return vaultEnvelope;
+  // A CSV spreadsheet or an Evans .XPEDX pedigree file is not an app backup: say what it is and
+  // where it belongs instead of sending the keeper back to the same file.
+  if (/\.csv$/i.test(fileName)) {
+    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup. Nothing in your records were changed.`;
+  }
+  if (/\.xpedx$/i.test(fileName)) {
+    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet. Nothing in your records were changed.`;
+  }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
     startsLikeBackup && (cause === undefined || cause instanceof SyntaxError);

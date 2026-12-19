@@ -413,7 +413,7 @@ export function buildGanttTimeline(params: {
     if (params.grouping === 'category') {
       lane = ensureLane(`cat:${task.category}`, {
         label: task.category,
-        subtitle: `${params.speciesProfile.name} chores`,
+        subtitle: `${params.speciesProfile.name} tasks`,
         category: task.category,
       });
     } else if (task.linkedBreedingId && breedingById.has(task.linkedBreedingId)) {
@@ -432,7 +432,7 @@ export function buildGanttTimeline(params: {
       });
     } else {
       lane = ensureLane('general:facility', {
-        label: 'General Chores',
+        label: 'General Tasks',
         subtitle: `${params.speciesProfile.name} facility & routine tasks`,
       });
     }

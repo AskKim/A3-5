@@ -656,7 +656,25 @@ describe('HerdScreen registry list', () => {
     // The cut line keeps its whole text in the tooltip, so the two can never disagree.
     const subtitle = screen.getByText(/New Zealand/).closest('[title]');
     expect(subtitle?.getAttribute('title')).toBe((subtitle?.textContent || '').trim());
-    expect(subtitle?.getAttribute('title')).toMatch(/^Doe · New Zealand Red · Active/);
+    expect(subtitle?.getAttribute('title')).toMatch(/^Doe · New Zealand — Red · Active/);
+  });
+
+  it('BREED-VARIETY-DASH-1: drops the breed segment cleanly when breed and variety are blank', () => {
+    renderHerd({
+      roster: [
+        makeAnimal('a-blank', {
+          name: 'Blank Doe',
+          sex: 'Female',
+          status: 'Active',
+          breed: '',
+          variety: '',
+        }),
+      ],
+    });
+
+    const row = screen.getByText('Blank Doe').closest('button');
+    expect(row?.textContent).toContain('Doe · Active');
+    expect(row?.textContent).not.toContain('Doe · · Active');
   });
 
   it('starts each row button with Open and the animal name, not the avatar letter (SR-5)', () => {

@@ -1,4 +1,6 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
+import { arbaBreedsForSpecies, suggestVarietiesForBreed } from '../arbaBreeds';
 import {
   evaluateSpeciesArrivingBabiesAlert,
   evaluateSpeciesDueTasksAlert,
@@ -124,6 +126,48 @@ describe('sampleData 6-generation pedigree seeding', () => {
       const genetics = inferHiddenAlleles(animal, herdById, bundle!.animals);
       expect(genetics.conflicts).toEqual([]);
     }
+  });
+
+  it('SAMPLE-BREED-VARIETY-1: uses real ARBA varieties for every seeded breed and keeps sample counts and ids stable', () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const expectedIdHashes: Record<string, { count: number; hash: string }> = {
+      Rabbit: {
+        count: 293,
+        hash: 'c384ad38b01de5718e4c9ea3b63e0285c299371a51c4c12337050312439c1927',
+      },
+      'Guinea Pig': {
+        count: 324,
+        hash: 'f525ad0585eed65633fe7b45913da878f8352a7177a142a2579533c8d7e2bea6',
+      },
+    };
+    const impossible: string[] = [];
+    for (const [speciesName, expected] of Object.entries(expectedIdHashes)) {
+      const animals = snapshot.animals.filter((a) => a.species === speciesName);
+      expect(animals).toHaveLength(expected.count);
+      const idHash = createHash('sha256')
+        .update(animals.map((a) => a.id).join('|'))
+        .digest('hex');
+      expect(idHash).toBe(expected.hash);
+
+      const table = arbaBreedsForSpecies(speciesName);
+      expect(Object.keys(table).length).toBeGreaterThan(0);
+      for (const animal of animals) {
+        // Crossbreed labels are not ARBA breeds; only pure breeds have a fixed variety list.
+        if (!table[animal.breed]) continue;
+        const valid = suggestVarietiesForBreed(speciesName, animal.breed);
+        if (!valid.includes(animal.variety)) {
+          impossible.push(`${animal.id}: ${animal.breed} / ${animal.variety}`);
+        }
+      }
+    }
+    expect(impossible).toEqual([]);
+
+    const rabbit = buildSampleDataForSpecies('Rabbit')!;
+    expect(
+      rabbit.animals
+        .filter((a) => a.breed === 'Californian')
+        .every((a) => a.variety === 'Standard')
+    ).toBe(true);
   });
 
   it('supports custom species sample data with full 6-gen pedigrees and clean testing-data purge', () => {

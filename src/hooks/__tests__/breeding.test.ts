@@ -118,7 +118,7 @@ describe('logBreedingAction', () => {
       .calls[0][0] as BreedingRecord;
     expect(saved.expectedDueDateIso > '2026-02-01').toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('tasks'));
   });
 
   it('refuses when neither a sire nor a sire name is supplied', async () => {
@@ -382,7 +382,7 @@ describe('an outcome that shifts the post-birth chores', () => {
 
     expect(ok).toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth chore'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth task'));
   });
 
   it('keeps a litter kit and the dam Active after a kindling', async () => {
@@ -573,7 +573,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
     const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
     expect(ok).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Record an actual birth date before recalculating post-birth chores.'
+      'Record an actual birth date before recalculating post-birth tasks.'
     );
     expect(deps.adapter.saveTasksBatch).not.toHaveBeenCalled();
   });
@@ -598,7 +598,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
 
     expect(ok).toBe(false);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'recalculate post-birth chores',
+      'recalculate post-birth tasks',
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
@@ -608,7 +608,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
     const deps = makeDeps({ breedings: [breeding({ actualBirthDateIso: '2026-01-30' })], tasks: [] });
     const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
     expect(ok).toBe(true);
-    expect(deps.notify).toHaveBeenCalledWith('Post-birth chores already match the actual birth date.');
+    expect(deps.notify).toHaveBeenCalledWith('Post-birth tasks already match the actual birth date.');
   });
 });
 
@@ -622,7 +622,7 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     );
     expect(ok).toBe(true);
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+    expect(deps.notify).toHaveBeenCalledWith('Task marked complete.');
   });
 
   it('reports a failed checkoff instead of marking the chore complete', async () => {
@@ -637,7 +637,7 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
 
     expect(ok).toBe(false);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'complete breeding outcome chore',
+      'complete breeding outcome task',
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
@@ -743,7 +743,7 @@ describe('deleteBreedingAction', () => {
     }>;
     const deleted = ops.filter((o) => o.field_name === '__delete__').map((o) => o.entity_uuid);
     expect(deleted.sort()).toEqual(['b1', 't1', 't2']);
-    expect(deps.notify).toHaveBeenCalledWith('Breeding & linked chores removed.');
+    expect(deps.notify).toHaveBeenCalledWith('Breeding & linked tasks removed.');
   });
 
   it('reports a failure instead of toasting success', async () => {
@@ -922,7 +922,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
       .calls[0][0] as WorkspaceTask[];
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('shifted 2 post-birth chores to 2026-01-30')
+      expect.stringContaining('shifted 2 post-birth tasks to 2026-01-30')
     );
   });
 
@@ -945,7 +945,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
     });
     expect(ok).toBe(true);
     expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t1', 't2']);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending tasks'));
   });
 });
 
@@ -972,7 +972,7 @@ describe('completeBreedingTaskWithOutcomeAction — branch arms', () => {
     });
     expect(ok).toBe(true);
     expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t2', 't3']);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending tasks'));
   });
 
   it('saves a weaned outcome with notes and falls back through the stored dates', async () => {
@@ -1081,7 +1081,7 @@ describe('completeBreedingTaskWithOutcomeAction — branch arms', () => {
       .calls[0][0] as WorkspaceTask[];
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('& shifted 2 post-birth chores.')
+      expect.stringContaining('& shifted 2 post-birth tasks.')
     );
   });
 });

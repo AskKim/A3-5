@@ -168,7 +168,7 @@ describe('Calendar export delivery modes', () => {
     expect(returned).toBe(0);
     expect(files.download).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Selected chore(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date to add to calendar.'
     );
   });
 

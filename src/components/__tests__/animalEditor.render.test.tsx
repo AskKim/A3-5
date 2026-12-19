@@ -150,6 +150,9 @@ describe('AnimalEditorModal', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'New Kit' },
     });
+    fireEvent.change(screen.getByLabelText('Breed'), {
+      target: { value: 'New Zealand' },
+    });
     fireEvent.click(screen.getByRole('button', { name: `Save ${speciesProfile.name}` }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));

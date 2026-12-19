@@ -421,7 +421,7 @@ describe('Species sample seeding and cleanup', () => {
       'Sheep',
     ]);
     expect(view.result.current.statusMessage).toBe(
-      'Deleted all animal, photo, breeding, and chore data across all species.'
+      'Deleted all animal, photo, breeding, and task data across all species.'
     );
   });
 

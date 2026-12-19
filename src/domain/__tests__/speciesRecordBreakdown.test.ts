@@ -75,7 +75,7 @@ describe('species record breakdown wording', () => {
     expect(breakdown.total).toBe(countSpeciesNonTestingRecords(snapshot, 'Rabbit'));
     expect(breakdown).toMatchObject({ animals: 2, breedings: 1, chores: 1 });
     expect(formatSpeciesRecordBreakdown(breakdown, 'Rabbit')).toBe(
-      '2 rabbits, 1 breeding, 1 chore'
+      '2 rabbits, 1 breeding, 1 task'
     );
   });
 

@@ -17,6 +17,7 @@ import { useVirtualWindow } from '../../utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
+  formatBreedVariety,
   formatCurrencyCents,
   formatReadableDate,
   formatSexForSpecies,
@@ -173,8 +174,9 @@ export function HerdListCard({
 
               // One string for the line under the name, so its tooltip can never drift from its
               // text: the phone cuts that line, and hovering a desktop row is the only way back.
+              const breedVariety = formatBreedVariety(a.breed, a.variety);
               const rowSubtitle = [
-                `${formatSexForSpecies(a.sex, speciesProfile)} · ${a.breed} ${a.variety} · ${a.status}`,
+                `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${a.status}`,
                 normalizeOwnershipType(a.ownershipType) !== 'Owned'
                   ? normalizeOwnershipType(a.ownershipType)
                   : '',
@@ -342,8 +344,10 @@ export function HerdListCard({
                         >
                           <span className={`font-medium ${sexColor}`}>
                             {formatSexForSpecies(a.sex, speciesProfile)}
-                          </span>{' '}
-                          · {a.breed} {a.variety} · {a.status}
+                          </span>
+                          {breedVariety ? ` · ${breedVariety}` : ''}
+                          {' · '}
+                          {a.status}
                           {normalizeOwnershipType(a.ownershipType) !== 'Owned'
                             ? ` · ${normalizeOwnershipType(a.ownershipType)}`
                             : ''}

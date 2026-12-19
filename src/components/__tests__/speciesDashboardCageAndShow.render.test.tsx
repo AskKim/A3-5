@@ -567,13 +567,13 @@ describe('SpeciesDashboardScreen species settings section', () => {
     });
 
     const clearButton = screen.getByRole('button', {
-      name: 'Clear Non-Testing Data (2 rabbits, 1 breeding, 1 chore)',
+      name: 'Clear Non-Testing Data (2 rabbits, 1 breeding, 1 task)',
     });
     expect((clearButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(clearButton);
     expect(
       screen.getByText(
-        'Recommend Backing Up Before Clearing Non-Testing Data (2 rabbits, 1 breeding, 1 chore)'
+        'Recommend Backing Up Before Clearing Non-Testing Data (2 rabbits, 1 breeding, 1 task)'
       )
     ).toBeTruthy();
   });
@@ -815,7 +815,7 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
     const panel = screen.getByText(panelTitleText).parentElement;
     if (!panel) throw new Error('No non-testing clear panel');
     expect(panel.textContent).toContain(
-      `Removes your real/imported ${species.name} animals, breedings, chores, and photos while keeping starter sample data intact.`
+      `Removes your real/imported ${species.name} animals, breedings, tasks, and photos while keeping starter sample data intact.`
     );
     expect(panel.textContent).toContain('This removes 2 rabbits.');
 

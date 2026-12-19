@@ -865,7 +865,7 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
     expect(
       screen.getByText(
-        'No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.'
+        'No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('0 open dated tasks available')).toBeNull();
