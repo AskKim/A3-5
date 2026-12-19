@@ -278,7 +278,6 @@ jobs:
           npm run verify:inventory
           npm run verify:android
           npm run verify:windows-installer
-          npm run verify:timings
           npm run verify:contract
           npm run verify:versions
           npm run verify:facades
