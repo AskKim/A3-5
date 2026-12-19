@@ -10,6 +10,7 @@ import {
   generateSalesAgreementHtml,
 } from '../clientCrm';
 import { Animal, AnimalReservation, WorkspaceSettings, BreedingRecord, ClientContact, WaitlistEntry } from '../models';
+import { makeAnimal } from './testFixtures';
 
 const TS = '2026-06-01T12:00:00.000Z';
 
@@ -304,6 +305,7 @@ describe('clientCrm engine', () => {
         notes: '<script>alert("xss")</script>',
       }),
       client: makeClient({ fullName: '<b>Buyer & Sons</b>' }),
+      animal: makeAnimal('a-1', { name: 'Maple', tattoo: 'MP1', sex: 'Female', species: 'Rabbit' }),
       settings: baseSettings,
       activeWithdrawal: {
         animalId: 'a-1',
@@ -323,5 +325,7 @@ describe('clientCrm engine', () => {
     expect(html).toContain('ACTIVE MEDICATION WITHDRAWAL DISCLOSURE');
     expect(html).toContain('Ivermectin');
     expect(html).toContain('SA-0001');
+    expect(html).toContain('<strong>ID:</strong>');
+    expect(html).not.toContain('ID / Tattoo');
   });
 });

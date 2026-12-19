@@ -370,6 +370,8 @@ describe('workspace data health — what the analysis reports', () => {
     expect(orphan?.count).toBe(1);
     expect(orphan?.autoRepairable).toBe(false);
     expect(orphan?.detail).toContain('zero data loss');
+    expect(orphan?.detail).toContain('Complete Backup (.ZIP)');
+    expect(orphan?.detail).not.toContain('Complete Archive');
   });
 
   it('reports a care log and a wool harvest kept after a sample purge, and repair keeps them', () => {

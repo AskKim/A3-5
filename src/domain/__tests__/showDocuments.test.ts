@@ -103,6 +103,8 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
     // 3 * (4.50 + 2.00) = $19.50
     expect(html).toContain('$19.50');
     expect(html).toContain('R100');
+    expect(html).toContain('<th style="width:92px;">ID</th>');
+    expect(html).not.toContain('Ear Tattoo');
 
     const text = buildShowEntryPlainTextSummary(show, animals, rabbitProfile, settings, {
       division: 'Open',
@@ -112,6 +114,8 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
     expect(text).toContain('ARBA SHOW ENTRY - Spring Valley Classic');
     expect(text).toContain('Division: Open');
     expect(text).toContain('ENTRIES (3):');
+    expect(text).toContain('1. ID: C2');
+    expect(text).not.toContain('Tattoo:');
     expect(text).toContain('Est. Fees: $15.00');
 
     const mailto = buildShowEntryMailtoUrl(show, animals, rabbitProfile, settings, {
@@ -131,6 +135,8 @@ describe('showDocuments — ARBA Show Entry Form & Remark Cards', () => {
     expect(html4up).toContain('Coop 104');
     expect(html4up).toContain('Great crown and dense coat');
     expect(html4up).toContain('1 Leg(s)');
+    expect(html4up).toContain('<span class="lbl">ID</span>');
+    expect(html4up).not.toContain('Ear #');
 
     const html1up = generateShowRemarkCardsHtml(show, animals, rabbitProfile, settings, {
       layoutMode: '1up',

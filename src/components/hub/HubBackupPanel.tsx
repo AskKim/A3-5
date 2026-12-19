@@ -163,9 +163,9 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className="text-xs text-[var(--workspace-muted)]">
-          Download self-contained system archives (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
+          Download self-contained system backup files (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
           redundant local snapshots across this browser and connected backup folders. Only the
-          .JSON and .ZIP archives can be restored; the .CSV is the same records in a spreadsheet.
+          .JSON and .ZIP backups can be restored; the .CSV is the same records in a spreadsheet.
         </p>
         <p className="text-xs text-[var(--workspace-muted)]">
           Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,
@@ -301,11 +301,11 @@ export function HubBackupPanel({
       </div>
     )}
 
-    {/* Downloadable Redundant Full-System Archives */}
+    {/* Downloadable Redundant Full-System Backups */}
     <div className="space-y-3">
       <div className="space-y-1">
         <div className="text-xs font-semibold text-[var(--workspace-muted)]">
-          Downloadable System Archives
+          Downloadable Backups
         </div>
         <p
           id={`${baseId}-download-destination`}
@@ -351,10 +351,10 @@ export function HubBackupPanel({
           <Archive className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span>
             {zipExportBusy === 'complete'
-              ? 'Building Archive (.ZIP)...'
+              ? 'Building Backup (.ZIP)...'
               : binderExportEnabled
-              ? 'Complete Archive + Binders (.ZIP)'
-              : 'Complete Archive (.ZIP)'}
+              ? 'Complete Backup + Binders (.ZIP)'
+              : 'Complete Backup (.ZIP)'}
           </span>
         </button>
 
@@ -416,7 +416,7 @@ export function HubBackupPanel({
           onClick={() => void handleDownloadPhotosOnlyZip()}
           title={
             totalArchivePhotos === 0
-              ? 'Add photos to any animal first to export a photo folder archive'
+              ? 'Add photos to any animal first to download a photos folder backup'
               : 'Download all animal images, including offloaded photos, organized into species & animal folders (.ZIP)'
           }
           className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
@@ -425,7 +425,7 @@ export function HubBackupPanel({
           <span>
             {zipExportBusy === 'photos'
               ? 'Packaging Photos (.ZIP)...'
-              : `Photos Folder Archive (${totalArchivePhotos}) (.ZIP)`}
+              : `Photos Folder Backup (${totalArchivePhotos}) (.ZIP)`}
           </span>
         </button>
 

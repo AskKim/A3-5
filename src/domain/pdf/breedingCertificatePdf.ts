@@ -204,7 +204,7 @@ export function buildBreedingCertificatePdfBytes(
     // blank "Unmarked" or "-" line for a field the delete cleared.
     const meta = deleted
       ? [
-          animal?.tattoo ? `Tattoo / ID: ${animal.tattoo}` : '',
+          animal?.tattoo ? `ID: ${animal.tattoo}` : '',
           breedText ? `Breed & Variety: ${breedText}` : '',
           numberText ? `Reg # / GC #: ${numberText}` : '',
           animal?.breederName ? `Breeder: ${animal.breederName}` : '',
@@ -212,7 +212,7 @@ export function buildBreedingCertificatePdfBytes(
           `Record ID: ${formatCertificateRecordId(animal?.id ?? '')}`,
         ].filter(Boolean)
       : [
-          `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
+          `ID: ${animal?.tattoo || 'Unmarked'}`,
           `Breed & Variety: ${breedText || '-'}`,
           `Reg # / GC #: ${numberText || 'Unregistered'}`,
           `Breeder: ${animal?.breederName || '-'}`,

@@ -318,7 +318,7 @@ describe('calendarExport (.ics + VALARM)', () => {
     expect(res!.icsContent).toContain('DTSTART:20261129T073000');
     expect(res!.icsContent).toContain('DTEND:20261129T080000');
     expect(res!.icsContent).toContain('SUMMARY:Palpation Check: NZR-102 (× NZR-051) [Rabbit]');
-    expect(res!.icsContent).toContain('Animal Ear #: NZR-102');
+    expect(res!.icsContent).toContain('Animal ID: NZR-102');
     expect(res!.icsContent).not.toContain('Copper Creek Briar');
     // A deep link is longer than one 75-octet content line, so read those two back unfolded.
     const unfoldedContent = res!.icsContent.replace(/\r\n[ ]/g, '');

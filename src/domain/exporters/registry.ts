@@ -872,8 +872,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Targeted per-species worksheet columns tailored for registration applications, show entry secretaries, and 3-generation ancestor transfers.',
     compatibilityNote:
-      'Exports RFC-4180 UTF-8 BOM CSV scoped to one livestock species with ear tattoo, Reg #, GC #, Legs, 3-gen ancestor Reg #s, and breeder contact.',
-    schemaFields: ['Reg #', 'Ear Tattoo', '3-Gen Ancestor Reg #s', 'Legs / GC', 'Breeder Contact'],
+      'Exports RFC-4180 UTF-8 BOM CSV scoped to one livestock species with animal ID, Reg #, GC #, Legs, 3-gen ancestor Reg #s, and breeder contact.',
+    schemaFields: ['Reg #', 'ID', '3-Gen Ancestor Reg #s', 'Legs / GC', 'Breeder Contact'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const targetSpecies =

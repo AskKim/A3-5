@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Land the fix, test, state page, plan row and wire entry through the Merge Train.
 - Do not repeat: Nothing.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 08:05 CST — chats (chat: keeper-wording-rulings-2026-12-19)
+
+- Did: Applied Kim's 2026-12-19 keeper wording rulings: A3 confirmed Add Task; C5 renamed the four backup files to Downloadable Backups, Complete Backup (.ZIP), Complete Backup + Binders (.ZIP) and Photos Folder Backup (N) (.ZIP) across the hub, Settings/About reminders, AboutModal, Help docs quick-start and tests; B4 printed keeper labels now say ID on pedigrees, blank pedigrees, batch print, breeding certificate, show entry/remark cards, binder shared-ancestor table, youth project report and sales agreement, and calendar copy says Animal ID, while CSV format columns and importer aliases stay and the ARBA ear-number exception applies only where a label names an ARBA ear number; B5, B1 and C1 follow-up rulings recorded in the state page with no B5 wording change and the B1 drop-down round queued next. Red-first focused tests failed then passed (21 files, 309 tests); lint, audit:docs -- --check, verify:agent-doc-links, verify:bundle-budget and git diff --check passed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-18.md updated for all six rulings; strings, tests and state page only; no gate, ceiling, bundle budget, release.yml or live deploy file changed.
+- Do not repeat: verify:gates and merge-train landing follow.
+- Chat: keeper-wording-rulings-2026-12-19
+
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 
 - Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
