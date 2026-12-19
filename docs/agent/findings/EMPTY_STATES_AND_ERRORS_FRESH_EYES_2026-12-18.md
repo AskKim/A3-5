@@ -16,6 +16,8 @@ on fresh `origin/main` `338cea853` (`338cea853e8d94101282b625bf563db1a311c5e5`),
 two merge-sha breaks are closed at this tip. The source page was not edited; no findings file,
 README content, code, plan or decision was changed.
 
+**Fix status (2026-12-18, fix round on fresh `origin/main` `79530bf22`, commit `744a593e1`).** All 9 breaks are fixed in [`docs/agent/state/empty-states-and-errors-2026-12-18.md`](../state/empty-states-and-errors-2026-12-18.md): the Calendar empty state is now marked fixed by `2af6b88de` with the new sentence and state page, the counts and next job are updated, the seven source-anchor entries are corrected to the lines in PART 2, and fix-log row 13 now quotes the full restore-failure sentence including `Try that file again, or pick another backup.` Both README state rows now say the empty state was fixed by `2af6b88de` and the 26 error rows were fixed by batches 1–5; both README findings rows note this fix round. Old wire entries are left as written history; a new wire entry notes this fix. The read below is kept as written and the break count stays 9.
+
 **Result: 9 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |

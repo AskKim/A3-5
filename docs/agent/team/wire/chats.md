@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:55 CST — chats (chat: empty states and errors fix round)
+
+- Did: Fix round for docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 79530bf22, commit 744a593e1: fixed all 9 fresh-eyes breaks — Calendar empty state marked fixed by 2af6b88de, counts and next job updated, seven source-anchor entries corrected, and fix-log row 13 quote completed; break count stays 9.
+- Ref: Wrote fix-status block in docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entries left as history.
+- Do not repeat: Nothing waits on another chat.
+- Chat: empty states and errors fix round
+
 ### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
