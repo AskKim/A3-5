@@ -785,7 +785,7 @@ function estimateTraitHeritability(params: {
     meanParentValue: null,
     confidenceNote:
       totalKnownPairs === 0
-        ? 'No parent-offspring trait pairs recorded yet.'
+        ? 'No parent-offspring trait pairs recorded yet. Log weights or litter outcomes for parents and offspring in Herd and Breeding Record to see heritability.'
         : `Need at least 3 parent-offspring pairs (${totalKnownPairs} recorded).`,
   };
 }

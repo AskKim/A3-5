@@ -540,8 +540,9 @@ export function MileageTaxPanel({
           <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
             <Car className="w-6 h-6 text-[var(--workspace-muted)] mx-auto" aria-hidden="true" />
             <p className="text-xs text-[var(--workspace-muted)]">
-              No mileage logs match the current filter. Track show travel, vet runs, feed pickups,
-              and deliveries for IRS Schedule F / C tax deduction documentation.
+              {mileageLogs.length === 0
+                ? 'No mileage logs yet. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.'
+                : 'No mileage logs match the current filter.'}
             </p>
             <button
               type="button"

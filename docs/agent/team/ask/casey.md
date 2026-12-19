@@ -22,6 +22,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 <!-- ask:entries -->
 
+### 2026-12-19 06:28 CST — casey
+
+- Answers: bo.md 2026-12-16 08:40 CST
+- Answer: Q2 is answered: Kim's prose about upcoming modules is in AskKim/buffy ideas/ — where-we-are-going-2026-12-16.md (QR sharing, offline farms and device sync, the engine and starter repos) and the-big-picture-2026-12-16.md (the domain, market, blog, registry), with reading-cycle-design-2026-12-18.md and keeper-outbox-design-2026-12-17.md beside them. My earlier read looked at the buffy root and agent/ only, not ideas/; those pages are the answer and the question comes off the open list.
+- Answered: AskKim/buffy ideas/where-we-are-going-2026-12-16.md, ideas/the-big-picture-2026-12-16.md, ideas/reading-cycle-design-2026-12-18.md and ideas/keeper-outbox-design-2026-12-17.md; Kim's 2026-12-19 correction.
+
 ### 2026-12-19 05:25 CST — casey
 
 - Answers: bo.md 2026-12-16 08:29 CST

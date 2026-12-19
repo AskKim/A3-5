@@ -499,6 +499,11 @@ export function BenchScreen({
   const showBcsBlock = focusMode === 'all' || focusMode === 'bcs';
   const showTrimBlock = focusMode === 'all' || focusMode === 'nail_trim';
   const showCageBlock = cagesEnabled && (focusMode === 'all' || focusMode === 'cage_move');
+  const benchFiltersActive =
+    sectionFilter !== BENCH_SECTION_ALL ||
+    statusFilter !== 'housing' ||
+    searchQuery.trim() !== '' ||
+    breedFilter !== '';
 
   return (
     <div className="space-y-5">
@@ -772,13 +777,12 @@ export function BenchScreen({
       {!activeRow || !activeAnimal ? (
         <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-8 text-center space-y-3">
           <h2 className="font-display text-lg font-semibold">
-            No {speciesProfile.name} Animals Match This Bench Filter
+            {benchFiltersActive
+              ? `No ${speciesProfile.name} Animals Match This Bench Filter`
+              : `No ${speciesProfile.name.toLowerCase()} records are ready for Bench yet`}
           </h2>
           <p className="text-xs text-[var(--workspace-muted)] max-w-md mx-auto">
-            {sectionFilter !== BENCH_SECTION_ALL ||
-            statusFilter !== 'housing' ||
-            searchQuery.trim() ||
-            breedFilter
+            {benchFiltersActive
               ? cagesEnabled
                 ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
                 : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
@@ -787,10 +791,7 @@ export function BenchScreen({
                 : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential animal entry.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-            {(sectionFilter !== BENCH_SECTION_ALL ||
-              statusFilter !== 'housing' ||
-              searchQuery.trim() ||
-              breedFilter) && (
+            {benchFiltersActive && (
               <button
                 type="button"
                 onClick={() => {

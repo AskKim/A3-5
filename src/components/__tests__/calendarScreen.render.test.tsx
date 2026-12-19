@@ -189,11 +189,20 @@ describe('CalendarScreen agenda view', () => {
     ]);
   });
 
-  it('says plainly when the month holds nothing', () => {
+  it('says plainly when the day or the month holds nothing, and what to add', () => {
     renderCalendar();
+    expect(
+      screen.getByText(
+        `Nothing dated for ${species.name} on this day. Add a show, task, or breeding to put it on the calendar.`
+      )
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Agenda' }));
     expect(
-      screen.getByText(new RegExp(`Nothing dated in .* for ${species.name}`))
+      screen.getByText(
+        new RegExp(
+          `Nothing dated in .* for ${species.name}\\. Add a show, task, or breeding to put it on the calendar\\.`
+        )
+      )
     ).toBeTruthy();
   });
 });

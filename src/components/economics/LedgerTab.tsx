@@ -119,6 +119,13 @@ export function LedgerTab({
   setMarginSubTab,
   speciesProfile,
 }: LedgerTabProps) {
+  const ledgerFilterActive =
+    ledgerSearch.trim() !== '' ||
+    ledgerTypeFilter !== 'all' ||
+    ledgerCategoryFilter !== 'all' ||
+    dateFromIso !== '' ||
+    dateToIso !== '';
+
   return (
     <>
 {/* TAB 1: EXPENSES, RECEIPTS & PROFIT MARGINS */}
@@ -297,8 +304,9 @@ export function LedgerTab({
       {filteredLedgerEntries.length === 0 ? (
         <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
           <p className="text-xs text-[var(--workspace-muted)]">
-            No ledger entries match the current filter. Record bedding, vet bills, equipment,
-            show entries, or sales with compressed receipt photos.
+            {ledgerFilterActive
+              ? 'No ledger entries match the current filter.'
+              : 'No ledger entries yet. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.'}
           </p>
           <SampleDataModuleNote />
           <button
@@ -491,7 +499,8 @@ export function LedgerTab({
       {marginSubTab === 'litters' ? (
         litterMargins.length === 0 ? (
           <p className="text-xs text-[var(--workspace-muted)]">
-            No breeding / litter records found for this species and date window yet.
+            No breeding or litter records in this date window yet. Log a breeding in Breeding Record
+            to see its margin.
           </p>
         ) : (
           <div
@@ -553,7 +562,8 @@ export function LedgerTab({
         )
       ) : animalMargins.length === 0 ? (
         <p className="text-xs text-[var(--workspace-muted)]">
-          No individual animals have financial revenue or expenses in this window yet.
+          No animal has revenue or expenses in this window yet. Link a ledger entry to an animal or
+          record a sale or purchase in Herd to see its margin.
         </p>
       ) : (
         <div
