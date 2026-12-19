@@ -14,7 +14,7 @@ header on load, manual check and foreground return (one check per 10 seconds, no
 measured skew of 5 minutes or more shows “This device's clock is off, so this check cannot confirm
 the app is current.” instead of “up to date”. The build stamp compares commit and entry, not the
 clock, so skew did not make an old build read current on this tree. Full record:
-[`update-check-stale-2026-12-15.md`](update-check-stale-2026-12-15.md).
+[`update-check-stale-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/update-check-stale-2026-12-15.md).
 
 **Update 2026-12-15 — `CLOCK-WORD-DEVICE-1` wording:** branch
 `fix/device-words-and-memo-2026-12-15`, code commit `451587a24`. The clock banner now says
@@ -130,5 +130,5 @@ passes the same value down.
 
 - The 2026-12-15 skew update did change one behaviour: the persisted skew is gone and the Admin
   build stamp re-measures and guards “up to date”; see the update line at the top and
-  [`update-check-stale-2026-12-15.md`](update-check-stale-2026-12-15.md). The zone table
+  [`update-check-stale-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/update-check-stale-2026-12-15.md). The zone table
   above is otherwise still the measurement from 2026-12-14.

@@ -21,12 +21,12 @@ Each line is a claim on the readiness page. The row and date are its proof.
 
 - **CSV import lands the animals, parent links, weights and pens.** Row 1, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md); CSV review live proof
-  [state page](./csv-review-one-button-live-2026-12-16.md)).
+  [state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/csv-review-one-button-live-2026-12-16.md)).
 - **A messy keeper spreadsheet no longer breaks the import.** All six messy-data fixes, MESSY-1 to
   MESSY-6, are on main (readiness header and row 2 pointer). Row 2, 2026-12-16
-  ([MESSY-5 live proof state page](./messy-5-live-preview-2026-12-16.md)).
+  ([MESSY-5 live proof state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/messy-5-live-preview-2026-12-16.md)).
 - **The receipt after an import tells the truth, and says nothing new on a second import.** Row 3,
-  2026-12-16 ([live proof state page](./csv-review-one-button-live-2026-12-16.md)).
+  2026-12-16 ([live proof state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/csv-review-one-button-live-2026-12-16.md)).
 - **CSV out writes a real file.** Row 4, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
 - **A breeding reads back out of the month grid on the Breeding page.** Row 5, 2026-12-16
@@ -35,7 +35,7 @@ Each line is a claim on the readiness page. The row and date are its proof.
   of birth, registration number (if one was entered), breeding history, open chores, and kit and
   parent links. Weight, weight entries, care logs, notes, cage, owner and breeder stay cleared.**
   Row 6, 2026-12-16
-  ([delete and restore state page](./delete-restore-fresh-eyes-2026-12-16.md); that page notes the
+  ([delete and restore state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/delete-restore-fresh-eyes-2026-12-16.md); that page notes the
   keeper build hides the cage field, so cage clearing was not exercised).
 - **A backup goes out and comes back into an empty workspace.** Row 7, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
@@ -48,7 +48,7 @@ Each line is a claim on the readiness page. The row and date are its proof.
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
 - **The keeper build is inside every size ceiling at the measured tip.** Entry 378,394 B, 2,534 B
   left under 372 KiB. Row 11, 2026-12-16
-  ([size reading state page](./messy-1-4-6-fresh-eyes-2026-12-16.md); that page did not record new
+  ([size reading state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/messy-1-4-6-fresh-eyes-2026-12-16.md); that page did not record new
   chunk counts).
 
 ## What is not proven yet on real phones or real browsers
@@ -168,7 +168,7 @@ in the keeper build so clearing a set cage was not exercised"). The "What waits 
   Chrome-on-Android clear was still not reproduced (seen on a Cricket Icon 5 screenshot)". The word
   `restore` is not in that readiness line.
 - **Row 2 citation covers MESSY-5 only.** Page: "All six messy-data fixes, MESSY-1 to MESSY-6, are on
-  main. Row 2, 2026-12-16 ([MESSY-5 live proof state page](./messy-5-live-preview-2026-12-16.md))."
+  main. Row 2, 2026-12-16 ([MESSY-5 live proof state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/messy-5-live-preview-2026-12-16.md))."
   The linked page walks MESSY-5 only; the "all six ... on main" sentence is the readiness header and
   row 2 pointer. The claim itself matches.
 - **For-sale open question drops its second half.** Page: "Where marking an animal for sale belongs

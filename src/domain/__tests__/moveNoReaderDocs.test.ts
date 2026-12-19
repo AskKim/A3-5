@@ -147,7 +147,14 @@ describe('move no-reader docs tool', () => {
       'docs/agent/state/windows-shell-updater-1-2026-12-18.md': '# Windows shell\n',
       'docs/agent/state/rule-read-2026-12-14.md': '# Rule read\n',
       'docs/agent/state/check-read-2026-12-14.md': '# Check read\n',
+      'docs/agent/state/live-listed-2026-12-14.md': '# Live listed\n',
+      'docs/agent/state/decision-read-2026-12-14.md': '# Decision read\n',
+      'docs/agent/state/old-handoff-2026-12-14.md': '# Old handoff\n',
+      'docs/decisions/decisions.json':
+        '{"version":1,"decisions":[{"id":"test","where":"docs/agent/state/decision-read-2026-12-14.md"}]}\n',
       'docs/agent/state/movable-2026-12-14.md': '# Movable\n',
+      'docs/agent/LIVE_DOCS.txt':
+        '# Keep\n\ndocs/agent/state/live-listed-2026-12-14.md — live reader: test\n',
       'src/domain/humanAttentionRegister.ts':
         "export const anchors = [{ path: 'docs/agent/state/anchored-2026-12-14.md', contains: 'x' }];\n",
       'src/domain/__tests__/windowsShellUpdater.test.ts':
@@ -184,6 +191,21 @@ describe('move no-reader docs tool', () => {
         known: true,
       },
       {
+        path: 'docs/agent/state/decision-read-2026-12-14.md',
+        reason: 'read by check docs/decisions/decisions.json (verify:decisions)',
+        known: true,
+      },
+      {
+        path: 'docs/agent/state/live-listed-2026-12-14.md',
+        reason: 'listed in docs/agent/LIVE_DOCS.txt',
+        known: true,
+      },
+      {
+        path: 'docs/agent/state/old-handoff-2026-12-14.md',
+        reason: 'handoff page — Bo is moving handoffs to AskKim/staging',
+        known: true,
+      },
+      {
         path: 'docs/agent/state/rule-read-2026-12-14.md',
         reason: 'read by rule docs/agent/rules/RULE.md',
         known: true,
@@ -194,7 +216,7 @@ describe('move no-reader docs tool', () => {
         known: true,
       },
     ]);
-    for (const skipped of ['anchored-2026-12-14.md', 'check-read-2026-12-14.md', 'rule-read-2026-12-14.md', 'windows-shell-updater-1-2026-12-18.md']) {
+    for (const skipped of ['anchored-2026-12-14.md', 'check-read-2026-12-14.md', 'decision-read-2026-12-14.md', 'live-listed-2026-12-14.md', 'old-handoff-2026-12-14.md', 'rule-read-2026-12-14.md', 'windows-shell-updater-1-2026-12-18.md']) {
       expect(exists(a3, `docs/agent/state/${skipped}`)).toBe(true);
       expect(exists(buffy, `agent/archive/state/${skipped}`)).toBe(false);
     }
@@ -207,7 +229,57 @@ describe('move no-reader docs tool', () => {
     expect(output).toContain(
       'skip docs/agent/state/windows-shell-updater-1-2026-12-18.md: read by test src/domain/__tests__/windowsShellUpdater.test.ts'
     );
-    expect(output).toContain('summary: 1 moved, 4 protected skipped, 0 unknown skipped');
+    expect(output).toContain(
+      'skip docs/agent/state/decision-read-2026-12-14.md: read by check docs/decisions/decisions.json (verify:decisions)'
+    );
+    expect(output).toContain(
+      'skip docs/agent/state/live-listed-2026-12-14.md: listed in docs/agent/LIVE_DOCS.txt'
+    );
+    expect(output).toContain(
+      'skip docs/agent/state/old-handoff-2026-12-14.md: handoff page — Bo is moving handoffs to AskKim/staging'
+    );
+    expect(output).toContain('summary: 1 moved, 7 protected skipped, 0 unknown skipped');
+  });
+
+  it('skips a page already in the buffy map as a known skip and moves the next page', () => {
+    const a3 = scratchTree({
+      'docs/agent/state/old-2026-12-14.md': '# Old\n',
+      'docs/agent/state/new-2026-12-15.md': '# New\n',
+    });
+    const buffy = scratchTree({
+      'README.md': '# Buffy\n',
+      'agent/archive/state/old-2026-12-14.md': '# Already there\n',
+      'agent/MOVED_FROM_A3_5.md': [
+        '| Old A3-5 path | New buffy path | Batch | Notes |',
+        '| --- | --- | --- | --- |',
+        '| `docs/agent/state/old-2026-12-14.md` | `agent/archive/state/old-2026-12-14.md` | Batch 10, 2026-12-19 | Moved. |',
+        '',
+      ].join('\n'),
+    });
+
+    const result = runMoveBatch({
+      a3Root: a3,
+      buffyRoot: buffy,
+      source: 'docs/agent/state',
+      target: 'agent/archive/state',
+      limit: 1,
+      dryRun: true,
+      date: '2026-12-19',
+    });
+
+    expect(result.exitCode).toBe(0);
+    expect(result.moved.map((item) => item.from)).toEqual(['docs/agent/state/new-2026-12-15.md']);
+    expect(result.skipped).toEqual([
+      {
+        path: 'docs/agent/state/old-2026-12-14.md',
+        reason: 'already in AskKim/buffy map',
+        known: true,
+      },
+    ]);
+    expect(result.lines.join('\n')).toContain(
+      'skip docs/agent/state/old-2026-12-14.md: already in AskKim/buffy map'
+    );
+    expect(result.lines.join('\n')).toContain('summary: 1 would move, 1 protected skipped, 0 unknown skipped');
   });
 
   it('exits non-zero when a page is skipped for an unknown reason', () => {
