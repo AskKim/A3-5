@@ -25,6 +25,28 @@ export function futureBirthDateMessage(birthDateIso: string, todayIso: string): 
   return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
 }
 
+/** Refuses an animal born before its chosen sire or dam. */
+export function parentBirthOrderMessage(
+  birthDateIso: string | undefined,
+  animals: readonly { id: string; name: string; birthDateIso?: string }[],
+  sireId: string | undefined,
+  damId: string | undefined
+): string | null {
+  if (!birthDateIso || !YMD.test(birthDateIso)) return null;
+  const roles: Array<['Sire' | 'Dam', string | undefined]> = [
+    ['Sire', sireId],
+    ['Dam', damId],
+  ];
+  const late = roles.flatMap(([role, id]) => {
+    const parent = id ? animals.find((animal) => animal.id === id) : undefined;
+    return parent?.birthDateIso && YMD.test(parent.birthDateIso) && parent.birthDateIso > birthDateIso
+      ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
+      : [];
+  });
+  if (late.length === 0) return null;
+  return `Birth date ${birthDateIso} is before its ${late.join(' and ')}. Fix the birth date or choose another parent.`;
+}
+
 /**
  * Why an empty name cannot save. Only the name is a wall; when both identity fields are blank,
  * the sentence names the tattoo too and says plainly that it is optional, so a breeder sees both

@@ -530,9 +530,9 @@ function resolveCsvParentLinksPass2(
   options: ImporterRunOptions
 ): void {
   const {
-    pendingCsvParentRows, animalsById, animalLookup, resolvedRealAnimalIds,
+    pendingCsvParentRows, animalsById, existingWorkspaceById, animalLookup, resolvedRealAnimalIds,
     registerToken, findExistingWorkspaceParent, resolveOrInsertAnimal,
-    unresolvedParentLinks, linkParentSafe,
+    unresolvedParentLinks, linkParentSafe, warnings,
   } = state;
     const createPlaceholdersForUnlinked = options.createPlaceholderAncestorsForUnlinked !== false;
     for (const item of pendingCsvParentRows) {
@@ -655,6 +655,27 @@ function resolveCsvParentLinksPass2(
         else if (spec.childRole === 'sire' && spec.linkSide === 'dam') roleAnimals.pgd = resolvedParentTarget;
         else if (spec.childRole === 'dam' && spec.linkSide === 'sire') roleAnimals.mgs = resolvedParentTarget;
         else if (spec.childRole === 'dam' && spec.linkSide === 'dam') roleAnimals.mgd = resolvedParentTarget;
+      }
+    }
+
+    const warned = new Set<string>();
+    for (const item of pendingCsvParentRows) {
+      const child = animalsById.get(item.subject.id);
+      if (!child?.birthDateIso) continue;
+      for (const [role, parentId] of [
+        ['Dam', child.damId],
+        ['Sire', child.sireId],
+      ] as const) {
+        const parent = parentId
+          ? animalsById.get(parentId) ?? existingWorkspaceById.get(parentId)
+          : undefined;
+        if (!parent?.birthDateIso || parent.birthDateIso <= child.birthDateIso) continue;
+        const key = `${child.id}|${role}|${parent.id}`;
+        if (warned.has(key)) continue;
+        warned.add(key);
+        warnings.push(
+          `"${child.name}" (born ${child.birthDateIso}) is born before its ${role} "${parent.name}" (born ${parent.birthDateIso}). One of the two birth dates is wrong.`
+        );
       }
     }
 

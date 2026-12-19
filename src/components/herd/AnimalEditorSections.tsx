@@ -42,6 +42,9 @@ type IdLabels = ReturnType<typeof getSpeciesIdentifierLabels>;
 type OwnershipType = ReturnType<typeof normalizeOwnershipType>;
 type CoiProjection = ReturnType<typeof calculatePairingCoi>;
 
+const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const FIELD_INPUT_CLASS = 'w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
+
 export function AnimalEditorRemoteUpdateBanner({
   initialAnimal,
   applyLatestRemoteAnimalToForm,
@@ -105,7 +108,7 @@ export function AnimalEditorIdentityFields({
             <div className="sm:col-span-2">
               <label
                 htmlFor={`${baseId}-name`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Animal Name *
               </label>
@@ -119,7 +122,7 @@ export function AnimalEditorIdentityFields({
                 onChange={(e) => setName(e.target.value)}
                 aria-invalid={nameError ? true : undefined}
                 aria-describedby={nameError ? `${baseId}-name-error` : undefined}
-                className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               />
               {nameError && (
                 <p
@@ -135,7 +138,7 @@ export function AnimalEditorIdentityFields({
             <div>
               <label
                 htmlFor={`${baseId}-tattoo`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 {idLabels.fieldLabel}
               </label>
@@ -319,7 +322,7 @@ export function AnimalEditorSexAndStatusFields({
                   aria-label and a label above it says "Sex" twice to a screen reader. */}
               <span
                 id={`${baseId}-sex-label`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Sex{forcedSex ? ` (Locked to ${forcedSex} for pedigree slot)` : ''}
               </span>
@@ -374,7 +377,7 @@ export function AnimalEditorSexAndStatusFields({
             <div>
               <label
                 htmlFor={`${baseId}-status`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Herd Status
               </label>
@@ -430,7 +433,7 @@ export function AnimalEditorOwnershipFields({
             <div className="sm:col-span-2">
               <span
                 id={`${baseId}-ownership-label`}
-                className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                className={FIELD_LABEL_CLASS}
               >
                 Ownership Classification
               </span>
@@ -468,7 +471,7 @@ export function AnimalEditorOwnershipFields({
               <div>
                 <label
                   htmlFor={`${baseId}-purchase-cost`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  className={FIELD_LABEL_CLASS}
                 >
                   Acquisition Cost ({resolvedCurrency}, opt.)
                 </label>
@@ -514,7 +517,7 @@ export function AnimalEditorSaleDetails({
                 <div>
                   <label
                     htmlFor={`${baseId}-sold-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Sold Date
                   </label>
@@ -529,7 +532,7 @@ export function AnimalEditorSaleDetails({
                 <div>
                   <label
                     htmlFor={`${baseId}-sale-price`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Sale Price ({resolvedCurrency})
                   </label>
@@ -547,7 +550,7 @@ export function AnimalEditorSaleDetails({
                 <div>
                   <label
                     htmlFor={`${baseId}-buyer-name`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Buyer Name
                   </label>
@@ -587,7 +590,7 @@ export function AnimalEditorLossDetails({
                 <div>
                   <label
                     htmlFor={`${baseId}-deceased-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Date Deceased
                   </label>
@@ -602,7 +605,7 @@ export function AnimalEditorLossDetails({
                 <div>
                   <label
                     htmlFor={`${baseId}-death-cause`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Cause / Category
                   </label>
@@ -770,7 +773,7 @@ export function AnimalEditorShowcasePanel({
                       <div>
                         <label
                           htmlFor={`${baseId}-asking-price`}
-                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                          className={FIELD_LABEL_CLASS}
                         >
                           Asking Price ({resolvedCurrency}, opt.)
                         </label>
@@ -788,7 +791,7 @@ export function AnimalEditorShowcasePanel({
                       <div className="sm:col-span-2">
                         <label
                           htmlFor={`${baseId}-sale-notes`}
-                          className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                          className={FIELD_LABEL_CLASS}
                         >
                           Buyer / Showcase Description (opt.)
                         </label>
@@ -899,7 +902,7 @@ export function AnimalEditorCullPanel({
                 <div>
                   <label
                     htmlFor={`${baseId}-cull-date`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Cull / Decision Date
                   </label>
@@ -914,7 +917,7 @@ export function AnimalEditorCullPanel({
                 <div>
                   <label
                     htmlFor={`${baseId}-cull-reason`}
-                    className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                    className={FIELD_LABEL_CLASS}
                   >
                     Cull Reason
                   </label>
@@ -1020,7 +1023,7 @@ export function AnimalEditorLineageParents({
               <div>
                 <label
                   htmlFor={`${baseId}-sire`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  className={FIELD_LABEL_CLASS}
                 >
                   Sire ({speciesProfile.maleLabel})
                 </label>
@@ -1039,7 +1042,7 @@ export function AnimalEditorLineageParents({
                     id={`${baseId}-sire`}
                     value={sireId}
                     onChange={(e) => setSireId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                    className={FIELD_INPUT_CLASS}
                   >
                     <option value="">Unknown / Foundation {speciesProfile.maleLabel}</option>
                     {sireId && !sireCandidates.some((c) => c.id === sireId) && (
@@ -1068,7 +1071,7 @@ export function AnimalEditorLineageParents({
               <div>
                 <label
                   htmlFor={`${baseId}-dam`}
-                  className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
+                  className={FIELD_LABEL_CLASS}
                 >
                   Dam ({speciesProfile.femaleLabel})
                 </label>
@@ -1087,7 +1090,7 @@ export function AnimalEditorLineageParents({
                     id={`${baseId}-dam`}
                     value={damId}
                     onChange={(e) => setDamId(e.target.value)}
-                    className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                    className={FIELD_INPUT_CLASS}
                   >
                     <option value="">Unknown / Foundation {speciesProfile.femaleLabel}</option>
                     {damId && !damCandidates.some((c) => c.id === damId) && (

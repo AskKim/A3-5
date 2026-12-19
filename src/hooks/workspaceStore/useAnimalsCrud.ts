@@ -99,6 +99,29 @@ export async function saveAnimalAction(
     const previous = cleanDraft.id
       ? latestSnapshot?.animals.find((a) => a.id === cleanDraft.id)
       : undefined;
+    const birthDateIso = cleanDraft.birthDateIso;
+    const lateParents =
+      !birthDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)
+        ? []
+        : (
+            [
+              ['Sire', cleanDraft.sireId],
+              ['Dam', cleanDraft.damId],
+            ] as const
+          ).flatMap(([role, id]) => {
+            const parent = id ? latestSnapshot?.animals.find((a) => a.id === id) : undefined;
+            return parent?.birthDateIso &&
+              /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+              parent.birthDateIso > birthDateIso
+              ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
+              : [];
+          });
+    if (lateParents.length > 0) {
+      deps.notify(
+        `Birth date ${birthDateIso} is before its ${lateParents.join(' and ')}. Fix the birth date or choose another parent.`
+      );
+      return null;
+    }
     const hasExplicitRaw = typeof cleanDraft.genotypeRaw === 'string';
     const trimmedRaw = (cleanDraft.genotypeRaw || '').trim();
     const needsGeneticsEngine =
