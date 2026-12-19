@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:01 CST — chats (chat: windows-shell-updater-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-shell-updater-1-2026-12-18.md on fresh origin/main 165096d1e (tip moved to bc3c4c787): 3 breaks — no docs/agent/README.md state row (docs/README.md has one), the AdminBuildStamp fallback 'new installer' text was 'In-app update is not available yet.' at 89e3574d2 and was replaced in b160b10e8, and no plan claim file or claimed_by exists despite the '--mine cc63608' and 'before claim' basis line; signed metadata, updater plugin, commands, guards, init-script embed, banner/event texts, docs, plan row [TODO], README row and wire entry match; focused 20 + 17 tests pass at the tip.
+- Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
+- Do not repeat: Nothing; the 3 breaks stay for a fix round.
+- Chat: windows-shell-updater-1 fresh-eyes
+
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
 - Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
