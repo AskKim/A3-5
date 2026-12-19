@@ -18,12 +18,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   [device-words-and-memo-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/device-words-and-memo-2026-12-15.md),
   [first-screen-crowding-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/first-screen-crowding-2026-12-15.md),
   [fix-backup-directions-2026-12-14.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/fix-backup-directions-2026-12-14.md),
-  [herd-age-filter-exclusive-2026-12-15.md](../state/herd-age-filter-exclusive-2026-12-15.md),
-  [home-first-screen-2026-12-15.md](../state/home-first-screen-2026-12-15.md) and
-  [release-walk-at-tip-2026-12-15.md](../state/release-walk-at-tip-2026-12-15.md), plus the two
+  [herd-age-filter-exclusive-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/herd-age-filter-exclusive-2026-12-15.md),
+  [home-first-screen-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/home-first-screen-2026-12-15.md) and
+  [release-walk-at-tip-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/release-walk-at-tip-2026-12-15.md), plus the two
   restore-prompt pages it names:
   [fix-restore-prompt-stale-count.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/fix-restore-prompt-stale-count.md) and
-  [fix-restore-prompt-marker-only-2026-12-15.md](../state/fix-restore-prompt-marker-only-2026-12-15.md).
+  [fix-restore-prompt-marker-only-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/fix-restore-prompt-marker-only-2026-12-15.md).
   No page titled "defect index" exists in the repo; `FRIEND_READY_FLOOR.md` is the short list of
   defects and links these pages.
 - **Register:** `HUMAN_REGISTER_ITEMS` has 67 items and all 67 are open

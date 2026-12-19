@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is a read-only fresh-eyes check of
-[`docs/agent/state/red-main-service-worker-growth-2026-12-15.md`](../state/red-main-service-worker-growth-2026-12-15.md)
+[`docs/agent/state/red-main-service-worker-growth-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-service-worker-growth-2026-12-15.md)
 on fresh `origin/main` `3ca77ef6f9b9bff2a4b9ce3f6978cc26cb71d035`, fetched on 2026-12-19. All 54
 lines (42 non-blank, 3,089 bytes) were read. The page was added in `14437aded` (2026-12-15 17:30:41
 UTC, parent `615f5a4a0`) and last changed in `cd52025bd` (17:34:36 UTC, parent `3f244be24`); blob
@@ -17,7 +17,7 @@ and old wire entries were not edited; only this findings page, one row in each R
 `chats` wire entry are added. The target state page already has rows in `docs/README.md:361` and
 `docs/agent/README.md:408`, so no state row was added.
 
-**Fix status (2026-12-19, fix round on fresh `origin/main` `3fda6ca2f`, fix commit `14c802e6775c45954a7bc4c7b1650d0fea17b6ec`).** All 4 breaks are marked fixed in [`docs/agent/state/red-main-service-worker-growth-2026-12-15.md`](../state/red-main-service-worker-growth-2026-12-15.md) by `14c802e67`: (1) the opening now says run `49601127548` ran on tip `1f7e23b5e` and notes `origin/main` had already moved to `d1533fa3a`, and the `docs/agent/README.md` state row is corrected; (2) the Fix and PART 2 paragraphs now name the generated `KNOWLEDGE_BASE.md` refresh in `615f5a4a0` that moved the test-line count 206,943 to 206,944, and the `docs/README.md` state row no longer says no count moved; (3) PART 2 now quotes the full switched-off-screen test name ending `even when the landing shell is cached`; (4) the Landing paragraph now records merge `cc361305a`, queue `queue-1797356091415-cd52025` (branch head `cd52025bd`), and the CI gate (`Require CI to pass for this commit before deploying`) that replaced the `Run domain unit tests` step. The old `bo` wire entry is left as written history. The read below is kept as written and the break count stays 4.
+**Fix status (2026-12-19, fix round on fresh `origin/main` `3fda6ca2f`, fix commit `14c802e6775c45954a7bc4c7b1650d0fea17b6ec`).** All 4 breaks are marked fixed in [`docs/agent/state/red-main-service-worker-growth-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/red-main-service-worker-growth-2026-12-15.md) by `14c802e67`: (1) the opening now says run `49601127548` ran on tip `1f7e23b5e` and notes `origin/main` had already moved to `d1533fa3a`, and the `docs/agent/README.md` state row is corrected; (2) the Fix and PART 2 paragraphs now name the generated `KNOWLEDGE_BASE.md` refresh in `615f5a4a0` that moved the test-line count 206,943 to 206,944, and the `docs/README.md` state row no longer says no count moved; (3) PART 2 now quotes the full switched-off-screen test name ending `even when the landing shell is cached`; (4) the Landing paragraph now records merge `cc361305a`, queue `queue-1797356091415-cd52025` (branch head `cd52025bd`), and the CI gate (`Require CI to pass for this commit before deploying`) that replaced the `Run domain unit tests` step. The old `bo` wire entry is left as written history. The read below is kept as written and the break count stays 4.
 
 **Result: 4 breaks.**
 

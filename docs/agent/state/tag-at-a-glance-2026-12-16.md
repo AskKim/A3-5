@@ -42,7 +42,7 @@ Each line is a claim on the readiness page. The row and date are its proof.
 - **A keeper is not silently overwritten when the main database is gone.** Row 8, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).
 - **Two tabs no longer lose the same animal in silence.** Row 9, 2026-12-15
-  ([two-tab state page](./two-tab-real-windows-2026-12-15.md)).
+  ([two-tab state page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/two-tab-real-windows-2026-12-15.md)).
 - **The whole release walk passes: seven keeper paths at 390×844 and 1280×900, 0 console or page
   errors.** Row 10, 2026-12-16
   ([release walk state page](./release-walk-at-tip-2026-12-16.md)).

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 13:44 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved the next oldest 50 docs/agent/state pages (Batch 10) to AskKim/buffy agent/archive/state with the move tool: 50 moved, 5 protected skipped, 0 unknown; docs 511 -> 461. Skip list: FRIEND_READY_FLOOR (LIVE_DOCS + verify-poll-list), MODULE_KEEP_OFF (LIVE_DOCS + verify-keep-off-modules), REMAINING_WORK (LIVE_DOCS + post-git-merge), readiness-base-audit (changed in last hour), spaghetti-w6-coat-explorer-allele-options (humanAttentionRegister anchor). Updated scripts/move-no-reader-docs.ts to treat every LIVE_DOCS page and handoff pages as stay-put, and to support single-file moves and map notes for TAG_READINESS.
+- Ref: Land the state batch through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:gates and git diff --check are green.
+- Do not repeat: TAG_READINESS_2026-12-14.md is outside this slice and moves in its own small landing next.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 13:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 9) with scripts/move-no-reader-docs.ts; skipped 7 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), and idle-a6, TWO_TABS_FIX, backup-binder-kinship-lookups, docs-start-fast-2026-12-15 (each changed in the last hour, looks live). No handoff, rule, test-read or humanAttentionRegister page was in the batch.
