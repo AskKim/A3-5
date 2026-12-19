@@ -158,7 +158,6 @@ export async function listWritableGoogleCalendars(
       },
     }
   );
-  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   if (res.status === 401 || res.status === 403) {
     cachedAccessToken = null;
     throw new Error('GOOGLE_AUTH_EXPIRED');
@@ -174,6 +173,7 @@ export async function listWritableGoogleCalendars(
       timeZone?: string;
     }>;
   };
+  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   const items = Array.isArray(json.items) ? json.items : [];
   return items
     .filter((c) => typeof c.id === 'string' && c.id.length > 0)
@@ -227,8 +227,6 @@ export async function pushGenericTasksToGoogleCalendar<
           body: JSON.stringify(payload),
         }
       );
-      calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
-
       // Deterministic event ID already exists on Google Calendar -> update in place (prevents duplicates)
       if (res.status === 409 && payload.id) {
         res = await fetch(
@@ -242,7 +240,6 @@ export async function pushGenericTasksToGoogleCalendar<
             body: JSON.stringify(payload),
           }
         );
-        calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
       }
 
       if (res.status === 401 || res.status === 403) {
@@ -260,6 +257,7 @@ export async function pushGenericTasksToGoogleCalendar<
       }
 
       const data = (await res.json()) as { htmlLink?: string };
+      calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
       createdCount += 1;
       if (data.htmlLink) {
         htmlLinks.push(data.htmlLink);
@@ -642,7 +640,6 @@ export async function consumeGoogleCalendarOAuthCallback(
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: body.toString(),
   });
-  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   if (!res.ok) {
     return { handled: true, error: `Google refused the token exchange (${res.status}).` };
   }
@@ -651,6 +648,7 @@ export async function consumeGoogleCalendarOAuthCallback(
   if (!json.access_token) {
     return { handled: true, error: 'Google returned no access token.' };
   }
+  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   cachedAccessToken = json.access_token;
   writeSessionFlag(GOOGLE_CALENDAR_CONSENTED_SS_KEY, true);
   writeSessionFlag(GOOGLE_CALENDAR_SILENT_FAILED_SS_KEY, false);
@@ -723,7 +721,6 @@ export async function fetchUpcomingGoogleCalendarEvents(params: {
     `https://www.googleapis.com/calendar/v3/calendars/${targetId}/events?${query.toString()}`,
     { headers: { Authorization: `Bearer ${params.accessToken}` } }
   );
-  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   if (res.status === 401 || res.status === 403) {
     cachedAccessToken = null;
     throw new Error('GOOGLE_AUTH_EXPIRED');
@@ -741,6 +738,7 @@ export async function fetchUpcomingGoogleCalendarEvents(params: {
       end?: { date?: string; dateTime?: string };
     }>;
   };
+  calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
   const items = Array.isArray(json.items) ? json.items : [];
   const events: GoogleCalendarEventSummary[] = [];
   for (const item of items) {
@@ -807,7 +805,6 @@ export async function listGoogleCalendars(accessToken: string): Promise<GoogleCa
       `https://www.googleapis.com/calendar/v3/users/me/calendarList?${query.toString()}`,
       { headers: { Authorization: `Bearer ${accessToken}` } }
     );
-    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
     if (!res.ok) await throwForGoogleError(res, 'Could not load Google calendars');
     const json = (await res.json()) as {
       items?: Array<{
@@ -819,6 +816,7 @@ export async function listGoogleCalendars(accessToken: string): Promise<GoogleCa
       }>;
       nextPageToken?: string;
     };
+    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
     const items = Array.isArray(json.items) ? json.items : [];
     for (const item of items) {
       if (typeof item.id !== 'string' || item.id.length === 0) continue;
@@ -862,7 +860,6 @@ async function fetchGoogleCalendarEventsForCalendar(params: {
       `https://www.googleapis.com/calendar/v3/calendars/${targetId}/events?${query.toString()}`,
       { headers: { Authorization: `Bearer ${params.accessToken}` } }
     );
-    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
     if (!res.ok) {
       await throwForGoogleError(res, `Could not read events from ${params.calendar.summary}`);
     }
@@ -879,6 +876,7 @@ async function fetchGoogleCalendarEventsForCalendar(params: {
       }>;
       nextPageToken?: string;
     };
+    calendarClientHooks.onServerDateHeader?.(res.headers?.get?.('date'));
     const items = Array.isArray(json.items) ? json.items : [];
     for (const item of items) {
       if (item.status === 'cancelled') continue;

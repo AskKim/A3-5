@@ -51,7 +51,7 @@ import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
 import {
   CLOCK_DRIFT_WARNING_THRESHOLD_MS,
   getEffectiveOnlineStatus,
-  recordServerDateHeaderSkew,
+  recordAcceptedResponseDateSkew,
 } from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
@@ -310,15 +310,15 @@ export function AdminBuildStamp() {
         settleOffline();
         return;
       }
-      const measuredSkew = recordServerDateHeaderSkew(response.headers?.get?.('date'));
-      const measuredClockOff =
-        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       if (!response.ok) {
         notFound = response.status === 404;
         throw new Error(`build.json ${response.status}`);
       }
       const manifest = (await response.json()) as BuildManifest;
       if (signal?.aborted) return;
+      const measuredSkew = recordAcceptedResponseDateSkew(response);
+      const measuredClockOff =
+        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       const result = compareBuildManifest(manifest, {
         entry: runningBuildEntry(),
         commit: runningBuildCommit(),

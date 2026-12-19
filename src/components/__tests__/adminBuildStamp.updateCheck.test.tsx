@@ -288,6 +288,36 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
     expect(screen.queryByText(/up to date/i)).toBeNull();
   });
 
+  it('does not record clock skew from an error or captive response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    const skewed = new Date(Date.now() + 26 * 60_000).toUTCString();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () => new Response('unavailable', { status: 503, headers: { date: skewed } })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/Could not check/i);
+    expect(getRecordedClockSkewMs()).toBeNull();
+    cleanup();
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response('<html>captive portal</html>', {
+            status: 200,
+            headers: { 'content-type': 'text/html', date: skewed },
+          })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/Could not check/i);
+    expect(getRecordedClockSkewMs()).toBeNull();
+  });
+
   it('stops checking after a stalled request and leaves the button ready to retry (NETWORK-GAIN-LOSS-1-P)', async () => {
     let calls = 0;
     vi.stubGlobal(

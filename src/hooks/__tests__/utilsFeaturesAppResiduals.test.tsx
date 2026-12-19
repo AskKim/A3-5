@@ -95,6 +95,11 @@ import {
 } from '../../utils/webFileActions';
 import { renderHook } from '@testing-library/react';
 import {
+  getRecordedClockSkewMs,
+  recordServerDateHeaderSkew,
+  resetConnectivityStateForTests,
+} from '../../storage/storageProtection';
+import {
   LAST_ROUTE_STORAGE_KEY,
   readRememberedRoute,
   rememberRoute,
@@ -944,6 +949,23 @@ describe('googleCalendarClient', () => {
     vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ items: [] }, 200, 'Thu, 01 Jan 2026')));
     await listWritableGoogleCalendars('token');
     expect(onServerDateHeader).toHaveBeenCalledWith('Thu, 01 Jan 2026');
+  });
+
+  it('does not pass the Date header for an error response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    resetConnectivityStateForTests();
+    try {
+      configureGoogleCalendarClient({
+        onServerDateHeader: (dateHeader) => recordServerDateHeaderSkew(dateHeader),
+      });
+      const skewed = new Date(Date.now() + 26 * 60_000).toUTCString();
+      vi.stubGlobal('fetch', vi.fn(async () => jsonResponse({ error: 'unavailable' }, 503, skewed)));
+      await expect(listWritableGoogleCalendars('token')).rejects.toThrow(
+        'Could not load Google calendars (503).'
+      );
+      expect(getRecordedClockSkewMs()).toBeNull();
+    } finally {
+      resetConnectivityStateForTests();
+    }
   });
 });
 

@@ -15,6 +15,8 @@ read. The seven faults and fixes, source paths and line refs, quoted wording, co
 merges, screenshot counts, README rows and wire entry were checked against the tree and git
 history. The source page was not edited; no code, README or copy changed.
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `95816bdf9`, commit `33d8ac9af`).** All 4 breaks are fixed in [`docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md`](../state/new-user-onboarding-tidy-1-2026-12-18.md): the base is now `4a2ef90e7`; the dev preview ceiling/spare now reads the landing tree's 4,949 KiB ceiling (5,067,776 B) with 10,267 B spare against the recorded 5,057,509 B (4,939 KiB), and the tip ceiling is 4,955 KiB; the Landing section records the onboarding landing queue branch `queue-1797569333055-4a2ef90e7` / merge `24f5a30fa` and the fresh-eyes read landing queue branch `queue-1797645378329-5dfb7774d` / merge `9284aa5fc`; and `Next exact step` no longer waits for that landing. Both state README rows now use the 4,949 KiB / 10,267 B spare figures and the 4,955 KiB tip ceiling. Old wire entries are left as written history; a new `chats` wire entry records the fix. The read below is kept as written and the break count stays 4.
+
 **Result: 4 breaks.**
 
 | # | Lines | What the page says | What is true now | Proof |
