@@ -71,10 +71,26 @@ Red-first: 7 focused tests failed on the old words before the source change; aft
 
 | Row | New keeper words |
 | --- | --- |
-| 1 | `Low device memory while trying to <action>. Close other browser tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px.` Generic fallback: `Could not <action>. Your last saved records are unchanged. Try again.` |
-| 2 | Low memory: `Close other tabs, or open Settings → Device Storage, Photos & Memory and choose Compact View · 960px, then try again.` Generic toast detail: `The background task stopped before it finished. Open Diagnostics to see the details, or try the action again.` |
-| 3 | Startup: `The local database could not be opened, so the app recovered your records from the last saved copy. Review your recent edits and download a backup, or open Settings -> Developer -> Diagnostics & Support to inspect logs.` Primary database: `The main database could not be read, so the app recovered your records from the last saved copy (<n> animals). Please review recent edits and download a backup.` |
-| 4 | `This release was withdrawn by the app's publisher, so it cannot update itself. Export a verified JSON backup before installing a clean build.` |
-| 5 | `The latest automatic backup check could not read back its test file. Open Backups and save a new backup, then try again.` The heading stays `Backup Canary Integrity Warning` because it sits in boot-locked `src/App.tsx`, which was not edited. |
+| 1 | `Low memory while trying to <action>. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.` Generic fallback: `Could not <action>. Nothing was saved; try again.` |
+| 2 | Low memory: `Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.` Generic toast detail: `Open Diagnostics for details, or try again.` |
+| 3 | Startup: `The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.` Primary database: `The main database could not be read, so the app used a saved copy. Review edits and download a backup.` |
+| 4 | `This release was withdrawn and cannot update itself. Export a verified JSON backup before installing a clean build.` |
+| 5 | `The backup check failed to read its test file. Save a new backup.` The heading stays `Backup Canary Integrity Warning` because it sits in boot-locked `src/App.tsx`, which was not edited. |
 
-Code commit: `0166eedbc`. Merge sha: recorded after landing.
+Code commit: `0166eedbc`. That landing was quarantined for 390 B over the keeper boot budget (1214 KiB against 1213 KiB), so the same messages were shortened in the batch 1–2 landing commit `7e9daef1d`, which keeps the boot ceiling unchanged (measured 1,241,987 B = 1213 KiB, ceiling 1213 KiB).
+
+### Batch 2 — rows 6–12 (animal editor, photo gallery, bench, tasks, pairing logger, move species, store change)
+
+Red-first: 19 focused tests failed on the old words before the source change; after it, the focused tests and `tsc --noEmit` pass.
+
+| Row | New keeper words |
+| --- | --- |
+| 6 | Save failure: `Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.` Photo picker: `Could not prepare "<file>" as a photo. Choose a JPG, PNG, or WebP image and try again.` |
+| 7 | Load: `Could not open this photo. Try again, or close other tabs to free memory.` Caption: `Could not save the photo caption. Try again.` Primary: `Could not make this the primary photo. Try again.` Delete: `Could not delete this photo. Try again.` |
+| 8 | `Could not save <animal>; your entries are still here, so check your device storage and try again.` |
+| 9 | `Could not mark "<title>" done; it was not saved, so try again.` and `Could not reopen "<title>"; it was not saved, so try again.` |
+| 10 | `Could not log the <species> pairing; your entries were kept, so check your device storage and try again.` and `Could not update the <species> pairing; your entries were kept, so check your device storage and try again.` |
+| 11 | `Could not migrate the selected records. Check your device storage, then try again.` |
+| 12 | `Not saved: another tab changed this record. Reload the page to retry.` and `Delete failed; some records may remain. Check the herd list.` |
+
+Code commit: `7e9daef1d` (carries batch 1 and batch 2). Merge sha recorded after landing.
