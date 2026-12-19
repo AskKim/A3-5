@@ -345,7 +345,7 @@ describe('HIDE-CAGES-1: Bench non-cage lane while cages are hidden', () => {
     expect(document.body.textContent).not.toMatch(/unassigned/i);
     expect(document.body.textContent).toMatch(/1 of 3/);
 
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.4' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.4' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Animal/ }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toEqual(

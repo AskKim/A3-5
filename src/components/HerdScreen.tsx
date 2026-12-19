@@ -1457,7 +1457,7 @@ export function HerdScreen({
                 <option value="withdrawal_soonest">Sort: Withdrawal Clear Date</option>
                 <option value="name">Sort: Name (A–Z)</option>
                 <option value="tattoo">Sort: {idLabels.shortLabel}</option>
-                <option value="newest_dob">Sort: Newest DOB</option>
+                <option value="newest_dob">Sort: Newest Birth Date</option>
                 <option value="breed">Sort: Breed (A–Z)</option>
               </select>
 

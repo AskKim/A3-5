@@ -32,8 +32,8 @@ describe('buildReportCatalogForSpecies', () => {
     const dogMissingId = dogCatalog.find((e) => e.id === 'unmarked-report');
 
     expect(dogMarksCal?.title).toBe('Whelping Calendar (By ID)');
-    expect(dogMarksCal?.description).toContain('id / microchip');
-    expect(dogMissingId?.description).toContain('id / microchip');
+    expect(dogMarksCal?.description).toContain('id');
+    expect(dogMissingId?.description).toContain('id');
     expect(dogCatalog.every((e) => e.scopeLabel === 'Dog Only')).toBe(true);
 
     // Ensure Dog catalog contains zero goat/rabbit terminology

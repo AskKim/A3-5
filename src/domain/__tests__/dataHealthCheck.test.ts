@@ -474,7 +474,7 @@ describe('workspace data health — what repair changes and what it refuses to t
     expect(byId.get('cross-kit')?.damId).toBe('');
     expect(byId.get('cross-kit')?.notes).toContain('unlinked cross-species dam "Wooly"');
     expect(repaired.repairsApplied).toContain(
-      'Unlinked missing sire ID on "Clover" (saved ID in Animal Notes).'
+      'Unlinked missing sire ID on "Clover" (saved ID in Memo Pad).'
     );
     expect(repaired.repairsApplied).toContain('Unlinked cross-species dam "Wooly" on "Pip".');
     expect(repaired.repairsApplied.some((line) => line.startsWith('Broke circular sire loop'))).toBe(

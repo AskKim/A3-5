@@ -477,7 +477,7 @@ describe('BenchScreen residuals', () => {
     expect(unassigned.getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
     // The commit port's resolved promise is the write signal; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));

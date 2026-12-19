@@ -19,13 +19,13 @@ describe('animal CSV schema configuration arms', () => {
     const statusResult = parseAndValidateCsv('Animal Name,Status\nBramble,Sold\n', schema);
     expect(statusResult.validRecords[0]?.status).toBe('Sold');
 
-    const blankDate = parseAndValidateCsv('Animal Name,Birth Date (DOB)\nBramble,\n', schema);
+    const blankDate = parseAndValidateCsv('Animal Name,Birth Date\nBramble,\n', schema);
     expect(blankDate.validRecords[0]?.birthDateIso).toBe('');
     expect(blankDate.issues.filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
   it('refuses an unrecognised birth date with the keeper sentence', () => {
-    const result = parseAndValidateCsv('Animal Name,Birth Date (DOB)\nBramble,next tuesday\n', schema);
+    const result = parseAndValidateCsv('Animal Name,Birth Date\nBramble,next tuesday\n', schema);
 
     expect(result.validRecords).toHaveLength(0);
     expect(result.issues).toContainEqual(
@@ -109,7 +109,7 @@ describe('animal CSV schema configuration arms', () => {
   it('maps every optional column when the row supplies it and falls back on a blank species cell', () => {
     const result = parseAndValidateCsv(
       [
-        'Animal Name,Ear ID / Tattoo / Tag,Species,Breed,Variety / Color,Sex,Status,Birth Date (DOB),Weight,Weight Unit,Sire,Dam,Registration No.,Grand Champion No.,Show Legs,Genotype,Cage / Pen Location,Breeder Name,Owner Name,Notes',
+        'Animal Name,ID,Species,Breed,Variety / Color,Sex,Status,Birth Date,Weight,Weight Unit,Sire,Dam,Registration No.,Grand Champion No.,Show Legs,Genotype,Cage / Pen Location,Breeder Name,Owner Name,Notes',
         'Bramble,B-1,Goat,Boer,Brown,female,Sold,2024-03-02,2,kg,Clover,Hazel,REG-1,GC-7,4,A_,Pen 3,Ada,Owen,Calm',
         'Clover,C-2,,Rabbit,White,doe,Active,2025-01-01,2,kg,,,,,,,,,,',
       ].join('\n') + '\n',

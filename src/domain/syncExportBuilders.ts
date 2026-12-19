@@ -345,8 +345,8 @@ export function generateFormalPedigreeHtml(
       role: 'subj',
     });
     const gen1Slots: Array<{ idx: number; label: string; role: 'sire' | 'dam' }> = [
-      { idx: 0, label: `Sire (${sp.maleLabel})`, role: 'sire' },
-      { idx: 1, label: `Dam (${sp.femaleLabel})`, role: 'dam' },
+      { idx: 0, label: 'sire', role: 'sire' },
+      { idx: 1, label: 'dam', role: 'dam' },
     ];
     for (const entry of gen1Slots) {
       const anc = slotMap.get(`1:${entry.idx}`)?.animal;
@@ -745,7 +745,7 @@ export function generateBlankPedigreeHtml(
       if (r % span === 0) {
         const slotIdx = Math.floor(r / span);
         const isSire = slotIdx % 2 === 0;
-        const roleLabel = isSire ? maleLabel : femaleLabel;
+        const roleLabel = isSire ? 'sire' : 'dam';
         const detailLines =
           depth >= 6
             ? `<div class="blank-line">ID / Reg: ______________________</div>`
