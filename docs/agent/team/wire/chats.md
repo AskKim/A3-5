@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Kim should recheck the same export/import on two real devices (phone Files / Downloads and Windows shell); this walk could not test two real phones, Windows, encrypted backups, ZIP/SQLite restore, merge into a non-empty workspace, CSV re-import or large real photos.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-19 03:20 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Wrote fresh-eyes findings page for crash-report-without-terminal state page on fresh origin/main 5a874a228: 151 lines checked, 15 breaks found in stale fix status, UI wording/defaults, test names/counts and report helper descriptions; added README rows.
+- Ref: Findings page docs/agent/findings/CRASH_REPORT_WITHOUT_TERMINAL_FRESH_EYES_2026-12-19.md plus docs/README.md and docs/agent/README.md rows; focused 11 files / 106 tests pass.
+- Do not repeat: Bea to land through Merge Train; owner to fix the state page.
+- Chat: bf002b3d277b211ffee7fd50
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
