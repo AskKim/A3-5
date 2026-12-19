@@ -78,6 +78,12 @@ marker, newest first.
 - Ref: Focused tests 3 files / 54 tests passed, tsc 0; audit:docs 0 findings in 5021 files, verify:readmes, verify:landing-tree, verify:gates and git diff --check PASS; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Merge Train landing follows; the guides screen, doc display and the wording differences are separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 08:51 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Read docs/agent/state/data-dictionary-2026-12-19.md (1,189 lines, 658 rows) against fresh origin/main 7287f24aa and wrote docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md plus the two README rows.
+- Ref: 13 break groups: wrong mapAnimalRow name/cite on 48 animal rows, wrong animal type-only and CSV cites, breeding CSV format mismatch, judge-expense off-by-one ranges, backup restore/export and model line ranges, CSV writer ranges, missing LitterWeightMilestone.id and three _rev rows, copied keeper labels, two count/prose errors. Schema coverage (23 tables/465 columns) and Required rules hold.
+- Do not repeat: Dictionary author to fix the page; no app code or tests touched.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
 
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 
