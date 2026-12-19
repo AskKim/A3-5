@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tag at a glance — 2026-12-16
 
-This page is a snapshot read from the [tag readiness page](../TAG_READINESS_2026-12-14.md). It is
+This page is a snapshot read from the [tag readiness page](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md). It is
 not a new record. The readiness page stays the record.
 
 ## PART 1 — FOR HUMANS
@@ -112,7 +112,7 @@ Words from the readiness page and V3_TAG only. No agent can decide these.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Sources read:** [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md) and
+- **Sources read:** [`TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md) and
   [`V3_TAG.md`](../V3_TAG.md) only, on fresh `origin/main`
   `4ee4778410833003cce04e77c9efb14af67eb380` (`4ee477841`), fetched 2026-12-16. The readiness page
   was not edited.

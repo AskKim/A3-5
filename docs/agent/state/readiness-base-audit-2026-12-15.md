@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Chat:** Freebuff, chat folder `76ea3e02d5a6ef96ebe83198`.
 **Job:** `READINESS-BASE-AUDIT-1`.
 **Branch:** `readiness-base-audit-2026-12-15`, cut from fresh `origin/main` `79eaaa8bf`; fresh `origin/main` moved to `7ff1c8c49`, `7938bb84a` and `799aa9f99` while the job was stopped, and each fresh tip was merged before landing.
-**Scope:** docs only. Added dated pointer lines in [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md), this state page, and one index row in `docs/README.md` and `docs/agent/README.md`. No verdict was changed. No app code, deploy file, workflow, gate script, `prompts/`, ceiling, budget, decision row, findings page, keeper data or rule page wording was touched. No wire entry was written or signed.
+**Scope:** docs only. Added dated pointer lines in [`TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md), this state page, and one index row in `docs/README.md` and `docs/agent/README.md`. No verdict was changed. No app code, deploy file, workflow, gate script, `prompts/`, ceiling, budget, decision row, findings page, keeper data or rule page wording was touched. No wire entry was written or signed.
 
 ## PART 1 — FOR HUMANS
 

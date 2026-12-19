@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:12 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved docs/agent/TAG_READINESS_2026-12-14.md alone to AskKim/buffy agent/archive/state/TAG_READINESS_2026-12-14.md with the move tool: 1 moved, 0 skipped. Recorded the reason in buffy agent/MOVED_FROM_A3_5.md (Batch 12): Kim's 2026-12-19 ruling overrides the 2026-12-16 Keep; no reader; audit Keep line left unchanged. Rewrote A3 links and removed its two README rows; move tool now lets an explicitly named single file bypass the one-hour live heuristic.
+- Ref: Land the TAG_READINESS move as its own small landing through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:gates and git diff --check are green.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 13:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 10) with scripts/move-no-reader-docs.ts; skipped 5 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), readiness-base-audit-2026-12-15 (changed in the last hour, looks live), spaghetti-w6-coat-explorer-allele-options (anchored in src/domain/humanAttentionRegister.ts). No page on docs/agent/LIVE_DOCS.txt was in the candidate list.

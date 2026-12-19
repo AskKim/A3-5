@@ -53,7 +53,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   [`docs/screenshots/csv-review-one-button-2026-12-16/`](../../screenshots/csv-review-one-button-2026-12-16/),
   one pair (top and review/button) per state per width.
 - **TAG_READINESS.** Updated only rows 1 and 3 of
-  [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md) with a dated pointer to this fix
+  [`TAG_READINESS_2026-12-14.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/TAG_READINESS_2026-12-14.md) with a dated pointer to this fix
   and walk; no other row, header or verdict changed.
 - **Docs checks.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
   `npm run check:doc-claims`, `npm run verify:gates` and `git diff --check` PASS.
