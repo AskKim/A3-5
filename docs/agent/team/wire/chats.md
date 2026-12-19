@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md; docs/agent/state/red-main-unit-suite-2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed.
 - Do not repeat: Nothing; queue landing follows for this fix round.
 - Chat: red-main-unit-suite fix round
+### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
+- Ref: State page docs/agent/state/crash-report-without-terminal-2026-12-18.md corrected; docs only.
+- Do not repeat: Bea to land through Merge Train; owner to close CRASH-REPORT-6.
+- Chat: bf002b3d277b211ffee7fd50
 
 ### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
@@ -54,6 +66,12 @@ marker, newest first.
 - Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows installer code defects recheck fix round
+### 2026-12-19 03:43 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/simulate-errors-1-2026-12-19.md on fresh origin/main 4deac5333: wrote docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md with 3 breaks — SimulateErrorsPage.tsx has a runtime import from ../app/simulatedFaults despite 'no runtime imports', boot-panic and render-error recovery labels omit the (.TXT) suffix (Logs Only (.TXT), Download Crash Logs (.TXT)), and the Files list repeats simulatedFaults.ts while omitting changed vite.config.ts; eight tiles, seam throws and recovery routes, marker and Stop all, SIMULATED log, reload clearing, Admin-only and keeper omission, tests, keeper build and budget counts match. Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/state/simulate-errors-1-2026-12-19.md unchanged; focused tests, keeper build, hidden-omission and verify:bundle-budget both directions PASS; historical red-first, tsc and gates not replayed.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
@@ -67,6 +85,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md
 - Do not repeat: Do not repeat: Nothing; queue landing follows.
 - Chat: red-main-unit-suite fresh-eyes
+### 2026-12-19 03:31 CST — chats (chat: red-main-rule-duplication sweep-parity fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main cb8253e9b: wrote docs/agent/findings/RED_MAIN_RULE_DUPLICATION_PARITY_FRESH_EYES_2026-12-19.md with 7 breaks: the ce6dfd4f Pages deploy run 49410923902 failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), not on ruleDuplication.test.ts and sweepParity.test.ts which pass 22/22 at ce6dfd4f because d9b3fd983 landed in 10ef1185f; 49d19c81b is the branch base nine first-parent steps before ce6dfd4f, not a tip after it; d9b3fd983 landed at 22:19 UTC before 656fba085 was committed at 23:07 UTC, not while the branch waited; the landing is stale (landed 86c04cec3 via queue queue-1797290445157-0e65b62); ad82a13d3 moved 35 rule pages not 37 (37 in the folder at 49d after 53e9b2193 and 9c19cb57f); gate counts are the 656fba085 reading (tip prints 54 sources/1,376 blocks and 60 chain gates/68 CI commands); docs/agent/team/LANDED.md moved to AskKim/buffy in a1dc8c987. Added rows to docs/README.md and docs/agent/README.md.
+- Ref: Failure replay at 49d (1 failed / 8 passed and 13 failed / 0 passed), fix diff 656fba085, both test files 22 passed, ad82a13d3 rewiring, README state rows and not-touched footprint match; replayed rule-duplication and sweep-parity at 656fba085 and tip; old tsc, gates and audit:docs not replayed; target state page, code, tests, plans and old wire entries not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fresh-eyes read
 
 ### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
