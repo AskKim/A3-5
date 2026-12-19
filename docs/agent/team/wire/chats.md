@@ -42,6 +42,13 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
 - Do not repeat: Nothing; the 3 breaks stay for a fix round.
 - Chat: windows-shell-updater-1 fresh-eyes
+### 2026-12-18 23:01 CST — chats (chat: buffy team pages move batch 4 fix)
+
+- Did: Fixed the 3 fresh-eyes breaks in docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md and both state README rows: scope now names scripts/verify-decisions.ts and one decision-check test case; page no longer says all repo-path mentions were adjusted and names the live buffy pages that still point to A3-5 paths; pointer lists now say AGENTS.md is only partly rewired, with line 181 still linking deleted docs/agent/rules/HOUSEKEEPING.md; added fix-status block to findings page; old wire entries left as history; deleted own failed-1797653515658-9c6251b branch after confirming its commit is on main.
+- Ref: docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md; docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md; fix commit 3620a9d5d; docs/README.md and docs/agent/README.md.
+- Do not repeat: none; queue landing follows.
+- Chat: buffy team pages move batch 4 fix
+
 ### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
