@@ -304,7 +304,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(never.level).toBe('never_backed_up');
     // The .ZIP button lives on the Import/Export, so the sentence must name that screen
     // and the button a keeper presses there. Settings has no .ZIP button.
-    expect(never.detail).toContain('Import/Export → Complete Archive (.ZIP)');
+    expect(never.detail).toContain('Import/Export → Complete Backup (.ZIP)');
     expect(never.detail).not.toContain('Settings');
   });
 
@@ -316,7 +316,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
 
     const never = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(never.level).toBe('never_backed_up');
-    expect(never.detailOnHub).toContain('Complete Archive (.ZIP)');
+    expect(never.detailOnHub).toContain('Complete Backup (.ZIP)');
     expect(never.detailOnHub).not.toContain('Import/Export');
     expect(never.detailOnHub).not.toContain('Settings');
     expect(never.detailOnHub).not.toContain('→');
@@ -334,10 +334,10 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.detail).toContain(
-      'Import/Export → Complete Archive (.ZIP)'
+      'Import/Export → Complete Backup (.ZIP)'
     );
     expect(status.detailOnHub).toContain('No external backup has been saved yet.');
-    expect(status.detailOnHub).toContain('Complete Archive (.ZIP)');
+    expect(status.detailOnHub).toContain('Complete Backup (.ZIP)');
     expect(status.detailOnHub).not.toContain('Import/Export');
     expect(status.detailOnHub).not.toContain('Settings');
     expect(status.detailOnHub).not.toContain('→');

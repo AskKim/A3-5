@@ -412,7 +412,7 @@ export function buildIcsCalendarForTasks(
         prefix
       );
       if (!config.includeAnimalName && linkedAnimal?.tattoo?.trim()) {
-        return `Animal Ear #: ${resolved}`;
+        return `Animal ID: ${resolved}`;
       }
       return resolved ? `Animal: ${resolved}` : '';
     })();
@@ -631,7 +631,7 @@ function buildTaskCalendarMetadata(
       prefix
     );
     if (!config.includeAnimalName && linkedAnimal?.tattoo?.trim()) {
-      return `Animal Ear #: ${resolved}`;
+      return `Animal ID: ${resolved}`;
     }
     return resolved ? `Animal: ${resolved}` : '';
   })();

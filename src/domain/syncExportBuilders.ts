@@ -479,7 +479,7 @@ export function generateFormalPedigreeHtml(
       ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
       <div class="subject-box">
         <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
-        <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
+        <div><strong>ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
         <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
         <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
@@ -751,7 +751,7 @@ export function generateBlankPedigreeHtml(
             ? `<div class="blank-line">ID / Reg: ______________________</div>`
             : depth === 5
             ? `<div class="blank-line">ID: ___________________ &nbsp; Color: ____________</div>`
-            : `<div class="blank-line">Tattoo / ID: _____________________ &nbsp; DOB: ____________</div>
+            : `<div class="blank-line">ID: _____________________ &nbsp; DOB: ____________</div>
                <div class="blank-line">Variety / Wt: ____________________ &nbsp; Reg #: __________</div>`;
         cells.push(`<td rowspan="${span}" class="cell ${isSire ? 'sire' : 'dam'}">
           <div class="blank-role">${escapeHtml(roleLabel)} Name: ___________________________</div>
@@ -850,7 +850,7 @@ export function generateBlankPedigreeHtml(
     <div class="subject-wrap">
       <div class="subject-grid">
         <div class="subject-field"><strong>Name:</strong></div>
-        <div class="subject-field"><strong>Tattoo / Ear #:</strong></div>
+        <div class="subject-field"><strong>ID:</strong></div>
         <div class="subject-field"><strong>Breed &amp; Variety:</strong></div>
         <div class="subject-field"><strong>Sex:</strong></div>
         <div class="subject-field"><strong>DOB:</strong></div>

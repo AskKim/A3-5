@@ -189,7 +189,7 @@ export function buildBlankPedigreePdfBytes(params: BlankPedigreePdfExportParams)
   drawRect(innerLeft, cursorY, innerWidth, subjBoxH, { strokeRgb: borderRgb, lineWidth: 0.9 });
   const subjLabels = [
     'Name:',
-    'Tattoo / Ear #:',
+    'ID:',
     'Breed & Variety:',
     'Sex:',
     'DOB:',

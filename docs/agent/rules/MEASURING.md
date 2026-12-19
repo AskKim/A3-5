@@ -53,7 +53,7 @@ table, and a difference between the two means one of them is stale.
 **Which gate owns a hidden module in boot.** `npm run verify:hidden-boot` reads the keeper build at
 base `/` and fails when a module whose status is `hidden` puts a chunk into the boot closure. It names
 the module, its owner, the chunk and the chunk's size. It runs in CI after `npm run build` on the
-keeper build, which hides 32 modules at rest, and on every flipped hidden build inside
+keeper build, which hides 28 modules at rest (27 explicit hidden module ids plus `admin`, hidden by default in the keeper build), and on every flipped hidden build inside
 `npm run verify:hidden-builds` (three scenarios). The all-modules build is `npm run build:audit`,
 which the audit-budget gate builds; it is not `npm run build`. The rule is re-tested without a production build by
 `src/domain/__tests__/verifyHiddenBoot.test.ts` on `scripts/fixtures/hidden-boot-eager/`: an eager

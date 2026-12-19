@@ -717,7 +717,8 @@ describe('PRINT-SHEET-HEADER-1: pedigree print preview sheet headers', () => {
     for (const block of subjectBlocks) {
       const text = (block?.textContent ?? '').replace(/\s+/g, ' ');
       expect(text).toContain('Name:');
-      expect(text).toContain('Tattoo / ID:');
+      expect(text).toContain('ID:');
+      expect(text).not.toContain('Tattoo / ID:');
       expect(text).toContain('Breed & Variety:');
       expect(text).toContain('DOB:');
       expect(text).toContain('Weight:');

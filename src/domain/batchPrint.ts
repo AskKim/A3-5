@@ -717,7 +717,7 @@ function buildStackedPedigreesDocument(params: {
           ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
           <div class="subject-box">
             <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
-            <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
+            <div><strong>ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
             <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(formatBreedVariety(subject.breed, subject.variety))}</div>
             <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
             <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>

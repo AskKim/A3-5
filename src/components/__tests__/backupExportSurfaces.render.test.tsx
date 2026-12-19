@@ -187,9 +187,9 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
 
     renderHub({ initialSection: 'backup', snapshot }, status);
 
-    expect(screen.getByText(/Press Complete Archive \(\.ZIP\) below/)).toBeTruthy();
-    expect(screen.queryByText(/Import \/ Export Hub → Complete Archive/)).toBeNull();
-    expect(screen.getByRole('button', { name: /Complete Archive/i })).toBeTruthy();
+    expect(screen.getByText(/Press Complete Backup \(\.ZIP\) below/)).toBeTruthy();
+    expect(screen.queryByText(/Import \/ Export Hub → Complete Backup/)).toBeNull();
+    expect(screen.getByRole('button', { name: /Complete Backup/i })).toBeTruthy();
   });
 
   it('says there is nothing to export for kindling on a herd with no litters and writes no file', async () => {
@@ -391,8 +391,8 @@ describe('ImportExportHubScreen framework-module gating', () => {
     renderHub({ initialSection: 'backup' });
     // No format module is on, so the archive may not promise a binder it will not write; the
     // spreadsheet is a native records door, so it stays.
-    expect(screen.queryByRole('button', { name: /Complete Archive \+ Binders/i })).toBeNull();
-    expect(screen.getByRole('button', { name: /Complete Archive \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Complete Backup \+ Binders/i })).toBeNull();
+    expect(screen.getByRole('button', { name: /Complete Backup \(\.ZIP\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Herd \(\.CSV\)/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i })).toBeTruthy();
     expect(

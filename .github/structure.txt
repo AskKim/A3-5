@@ -31,6 +31,7 @@ Pedigree/
 │   │   ├── codeql.yml
 │   │   ├── deploy-pages.yml               <-- Manual dispatch only; never add a push trigger
 │   │   ├── export_repo_to_md.yml
+│   │   ├── generated-files-check.yml    <-- Daily 10:37 UTC generated-file stale check; reports to one rolling issue, never edits files
 │   │   ├── guardrails.yml
 │   │   ├── land-queue.yml                 <-- Single-writer Merge Train behind `npm run land`; publishes dev Pages after a drain
 │   │   ├── nightly-upkeep.yml             <-- Daily 09:17 UTC upkeep job; opens PRs, reports findings by issue, never pushes main

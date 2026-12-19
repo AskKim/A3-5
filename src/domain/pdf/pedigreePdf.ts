@@ -172,7 +172,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   // HIDE-CROSSBREED-1: print the stored breed; crossbreed naming is hidden for V3.
   const subjectFields: string[] = [
     `Name: ${subject.name}`,
-    `Tattoo/ID: ${subject.tattoo || 'Unmarked'}`,
+    `ID: ${subject.tattoo || 'Unmarked'}`,
     `Breed & Variety: ${formatBreedVariety(subject.breed, subject.variety) || 'Unspecified'}`,
     `Sex: ${formatSexForSpecies(subject.sex, sp)}`,
     `DOB: ${formatReadableDate(subject.birthDateIso)}`,

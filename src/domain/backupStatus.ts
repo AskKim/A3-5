@@ -406,8 +406,8 @@ export function recordIsNewerThanExport(
  */
 function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
   return surface === 'hub'
-    ? 'Press Complete Archive (.ZIP) below to download a complete .ZIP backup and safeguard your records, database, and images.'
-    : 'Download a complete .ZIP backup (Import/Export → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
+    ? 'Press Complete Backup (.ZIP) below to download a complete .ZIP backup and safeguard your records, database, and images.'
+    : 'Download a complete .ZIP backup (Import/Export → Complete Backup (.ZIP)) to safeguard your records, database, and images.';
 }
 
 /**

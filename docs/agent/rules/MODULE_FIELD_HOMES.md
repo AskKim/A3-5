@@ -1,6 +1,6 @@
 # A field or a button belongs to the module that displays it
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -21,8 +21,9 @@ The four cases Kim ruled on 2026-12-13:
   readout stays, but the editor's `Show Legs Won` field is still gated on `shows` today, so hiding
   `shows` removes that field. That gate is still open. Done: `shows` is hidden and the species hub card
   leaves with it, counts included.
-- **Legs** stays a field on the animal — how many legs were earned, and which show each leg came from.
-  It is not a module of its own.
+- **Legs** data stays a field on the animal — how many legs were earned, and which show each leg came from.
+  The legs data is not a module of its own. The E-Legs screen and its Herd E-Legs button belong to the
+  separate hidden module `e-legs`; the `leg-entry` stub was retired in `56b6e153e` (2026-12-15).
 - **The button that goes nowhere** is owned by a module; a stub module owns it only when no real module
   exists. No button may sit in a screen with no owning module. Done: the herd screen's E-Legs control is
   owned by the hidden module `e-legs`, which also owns the E-Legs screen and its `/e-legs/` route, so one

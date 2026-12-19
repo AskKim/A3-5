@@ -503,7 +503,8 @@ describe('ARBA lbs.oz dot notation, pedigree orientation/logo, and offline PDF e
     expect(pdfText).toContain('Sheet 2 of 2');
     // PRINT-SHEET-HEADER-1: both sheets carry the same full subject header block.
     expect(pdfText.match(/Name: Gen 0 Animal 1/g)).toHaveLength(2);
-    expect(pdfText.match(/Tattoo\/ID:/g)).toHaveLength(2);
+    expect(pdfText.match(/ID: SIX-SUBJECT/g)).toHaveLength(2);
+    expect(pdfText).not.toContain('Tattoo/ID');
     expect(pdfText.match(/Breed & Variety:/g)).toHaveLength(2);
     expect(pdfText.match(/DOB:/g)).toHaveLength(2);
     expect(pdfText.match(/Weight:/g)).toHaveLength(2);
