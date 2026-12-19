@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:09 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed BREED-VARIETY-DASH-1, SAMPLE-BREED-VARIETY-1 and BLANK-BREED-SAVE-GUIDE-1 in one pass: shared formatBreedVariety with one em dash and no separator when empty; sample Rabbit/Guinea Pig varieties now real ARBA lists with counts and ids stable; Add/Edit Rabbit blank breed+variety warning in the existing style with Go Back and Save Anyway, imports/Quick Add still save blanks. Red-first 3 files / 8 failed on c1ce79cce; focused tests, tsc, gates, budget, build, verify:chunks and 390 x 844 look recorded.
+- Ref: State page docs/agent/state/breed-variety-dash-blank-guide-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck on phone/Windows portable.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
 - Did: Fixed CRASH-REPORT-3: default bug report ZIP has data and photos off with plain labels; diagnostics remove workspace/breeder names, herd counts and species counts, redact known names from log text, keep only a Browser / OS label plus heap/storage numbers and a Privacy Note; red-first checks failed then passed, focused 16 files / 268 tests passed, tsc 0, build 0.

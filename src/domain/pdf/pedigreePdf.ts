@@ -35,6 +35,7 @@ import {
 import {
   Animal,
   WorkspaceSettings,
+  formatBreedVariety,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
@@ -172,7 +173,7 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   const subjectFields: string[] = [
     `Name: ${subject.name}`,
     `Tattoo/ID: ${subject.tattoo || 'Unmarked'}`,
-    `Breed & Variety: ${[subject.breed, subject.variety].filter(Boolean).join(' ') || 'Unspecified'}`,
+    `Breed & Variety: ${formatBreedVariety(subject.breed, subject.variety) || 'Unspecified'}`,
     `Sex: ${formatSexForSpecies(subject.sex, sp)}`,
     `DOB: ${formatReadableDate(subject.birthDateIso)}`,
   ];

@@ -12,7 +12,7 @@
  * baseline presets (`New Zealand Red -> A_ B_ C_ D_ ee ww`, etc.) when editing Rabbits.
  */
 
-import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X, type LucideIcon } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
@@ -177,6 +177,67 @@ function describeDeletedAnimal(name: string, usage: AnimalUsage | null, weightGr
       ? ` ${descendants} animal${descendants === 1 ? '' : 's'} below it keep${descendants === 1 ? 's' : ''} a parent marker.`
       : '';
   return `${name} moved to Archived. Cleared with it: ${cleared.join(', ') || 'none'}. Still linked to its marker: ${linked.join(', ') || 'none'}. Restore to Active Herd brings the row back, but cleared details stay cleared.${below} Backups: Hub → System Backup.`;
+}
+
+interface EditorWarningAction {
+  label: string;
+  onClick: () => void;
+  primary?: boolean;
+}
+
+/** One shared warning box for the editor's save-time alerts. */
+function EditorWarning({
+  icon: Icon,
+  tone,
+  headline,
+  detail,
+  actions,
+  disabled,
+  className = '',
+}: {
+  icon: LucideIcon;
+  tone?: 'danger';
+  headline: string;
+  detail: string;
+  actions: EditorWarningAction[];
+  disabled?: boolean;
+  className?: string;
+}) {
+  const danger = tone === 'danger';
+  return (
+    <div
+      role="alert"
+      className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
+    >
+      <div className="flex items-start gap-2.5">
+        <Icon
+          className={`w-5 h-5 mt-0.5 shrink-0 ${danger ? 'text-[var(--workspace-danger)]' : 'text-[var(--workspace-terracotta)]'}`}
+          aria-hidden="true"
+        />
+        <div className="space-y-1">
+          <div className="font-semibold text-[var(--workspace-ink)]">{headline}</div>
+          <p className="text-[var(--workspace-ink)] leading-relaxed">{detail}</p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {actions.map((action, index) => (
+          <button
+            key={index}
+            type="button"
+            disabled={disabled}
+            onClick={action.onClick}
+            className={
+              action.primary
+                ? 'min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55'
+                : 'min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55'
+            }
+          >
+            {action.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 interface AnimalEditorModalProps {
@@ -366,6 +427,7 @@ export function AnimalEditorModal({
   const [grandChampionFieldError, setGrandChampionFieldError] = useState<string | null>(null);
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
+  const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -856,6 +918,7 @@ export function AnimalEditorModal({
     setConcurrentConflict(null);
     setPendingWithdrawalWarning(null);
     setPendingCapacityWarning(null);
+    setPendingBlankBreedWarning(false);
     await submitLock.runLocked(async () => {
       const reconciled = reconcileCarrierTraitLists(
         suspectedCarrierOf,
@@ -1006,8 +1069,7 @@ export function AnimalEditorModal({
     await executeSave();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitAnimalForm = async (allowBlankBreed: boolean) => {
     const identityError = missingIdentityMessage(name, tattoo);
     setNameFieldError(identityError);
     if (identityError) {
@@ -1046,6 +1108,14 @@ export function AnimalEditorModal({
         ?.focus();
       return;
     }
+    // A blank breed and variety/color is allowed (imports and unknown animals need it), but the
+    // keeper is told what it costs before the save: no breed group in herd viewing and no breed
+    // pedigree. Nothing is filled in for them; they choose Go Back or Save Anyway.
+    if (!allowBlankBreed && !breed.trim() && !variety.trim()) {
+      setSubmitGuardError(null);
+      setPendingBlankBreedWarning(true);
+      return;
+    }
     // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
     // number the species rules already flag keeps its own dialog, so it is asked first.
     if (
@@ -1076,6 +1146,11 @@ export function AnimalEditorModal({
     }
 
     await checkCapacityThenSave();
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitAnimalForm(false);
   };
 
   return (
@@ -1702,83 +1777,48 @@ export function AnimalEditorModal({
             )}
 
           {pendingWithdrawalWarning && (
-            <div
-              role="alert"
-              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] space-y-3 text-xs"
-            >
-              <div className="flex items-start gap-2.5">
-                <ShieldAlert
-                  className="w-5 h-5 text-[var(--workspace-terracotta)] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    {pendingWithdrawalWarning.headline}
-                  </div>
-                  <p className="text-[var(--workspace-ink)] leading-relaxed">
-                    {pendingWithdrawalWarning.detail}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => setPendingWithdrawalWarning(null)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                >
-                  Keep Editing
-                </button>
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => void checkCapacityThenSave()}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                >
-                  {submitLock.isSubmitting ? 'Saving...' : 'Confirm Withdrawal Hold & Save'}
-                </button>
-              </div>
-            </div>
+            <EditorWarning
+              icon={ShieldAlert}
+              headline={pendingWithdrawalWarning.headline}
+              detail={pendingWithdrawalWarning.detail}
+              disabled={submitLock.isSubmitting}
+              actions={[
+                {
+                  label: 'Keep Editing',
+                  onClick: () => setPendingWithdrawalWarning(null),
+                },
+                {
+                  label: submitLock.isSubmitting
+                    ? 'Saving...'
+                    : 'Confirm Withdrawal Hold & Save',
+                  onClick: () => void checkCapacityThenSave(),
+                  primary: true,
+                },
+              ]}
+            />
           )}
 
           {cagesEnabled && pendingCapacityWarning && (
-            <div
-              role="alert"
-              className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
-            >
-              <div className="flex items-start gap-2.5">
-                <AlertTriangle
-                  className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    {pendingCapacityWarning.headline}
-                  </div>
-                  <p className="text-[var(--workspace-ink)] leading-relaxed">
-                    {pendingCapacityWarning.detail}
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => setPendingCapacityWarning(null)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                >
-                  Keep Editing
-                </button>
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => void executeSave()}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                >
-                  {submitLock.isSubmitting ? 'Saving...' : 'Confirm Over-Capacity & Save'}
-                </button>
-              </div>
-            </div>
+            <EditorWarning
+              icon={AlertTriangle}
+              tone="danger"
+              headline={pendingCapacityWarning.headline}
+              detail={pendingCapacityWarning.detail}
+              disabled={submitLock.isSubmitting}
+              actions={[
+                {
+                  label: 'Keep Editing',
+                  onClick: () => setPendingCapacityWarning(null),
+                },
+                {
+                  label: submitLock.isSubmitting
+                    ? 'Saving...'
+                    : 'Confirm Over-Capacity & Save',
+                  onClick: () => void executeSave(),
+                  primary: true,
+                },
+              ]}
+            />
           )}
 
           {concurrentConflict && (
@@ -1844,6 +1884,32 @@ export function AnimalEditorModal({
             data-dialog-footer=""
             className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
           >
+            {pendingBlankBreedWarning && (
+              <EditorWarning
+                icon={AlertTriangle}
+                className="mb-3"
+                headline="No breed or variety/color — save without a breed?"
+                detail="This animal will not show under a breed in herd viewing and will be left out of breed pedigrees. Go Back to add one, or Save Anyway. Your entries are unchanged."
+                disabled={submitLock.isSubmitting}
+                actions={[
+                  {
+                    label: 'Go Back',
+                    onClick: () => {
+                      setPendingBlankBreedWarning(false);
+                      document.getElementById(`${baseId}-breed`)?.focus();
+                    },
+                  },
+                  {
+                    label: 'Save Anyway',
+                    onClick: () => {
+                      setPendingBlankBreedWarning(false);
+                      void submitAnimalForm(true);
+                    },
+                    primary: true,
+                  },
+                ]}
+              />
+            )}
             <div className="flex flex-wrap items-center justify-between gap-3">
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (

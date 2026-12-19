@@ -20,6 +20,7 @@ import {
   SpeciesProfile,
   WorkspaceSnapshot,
   WorkspaceSettings,
+  formatBreedVariety,
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
@@ -118,7 +119,7 @@ export function generateThermalCageCardHtml(
       <div class="details">
         <div class="name">${escapeHtml(animal.name)}</div>
         <div class="row">
-          <span>${escapeHtml(animal.breed)} ${escapeHtml(animal.variety)}</span>
+          <span>${escapeHtml(formatBreedVariety(animal.breed, animal.variety))}</span>
           <span><strong>${escapeHtml(formatSexForSpecies(animal.sex, sp))}</strong> &middot; DOB: ${escapeHtml(animal.birthDateIso || 'N/A')}</span>
         </div>
         <div class="row">
@@ -243,7 +244,7 @@ export function buildPdfReadyWorkspaceSnapshot(
         tattoo: a.tattoo,
         name: a.name,
         sexLabel: formatSexForSpecies(a.sex, sp),
-        breedAndVariety: `${a.breed} ${a.variety}`.trim(),
+        breedAndVariety: formatBreedVariety(a.breed, a.variety),
         birthDateFormatted: formatReadableDate(a.birthDateIso),
         weightFormatted: formatWeight(a.weightGrams, resolveSpeciesWeightUnit(sp, snapshot.settings)),
         coiPercent: `${coi.coiPercent.toFixed(2)}%`,

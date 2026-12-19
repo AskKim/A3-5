@@ -276,6 +276,21 @@ export function normalizeBiologicalSex(rawSex: string): BiologicalSex {
 }
 
 /**
+ * Joins a breed and variety with one dash so they never read as a single breed (for example
+ * `Californian — Red`). When either side is empty the separator is dropped, so a blank breed and
+ * variety print nothing and a blank breed never leaves a stray dot in a Herd row.
+ */
+export function formatBreedVariety(
+  breed?: string | null,
+  variety?: string | null
+): string {
+  const cleanBreed = (breed ?? '').trim();
+  const cleanVariety = (variety ?? '').trim();
+  if (cleanBreed && cleanVariety) return `${cleanBreed} — ${cleanVariety}`;
+  return cleanBreed || cleanVariety;
+}
+
+/**
  * Returns the species-appropriate sex label (`Buck` / `Doe`, `Ram` / `Ewe`, etc.).
  */
 export function formatSexForSpecies(sex: BiologicalSex, speciesProfile?: SpeciesProfile): string {

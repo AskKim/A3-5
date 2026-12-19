@@ -29,6 +29,11 @@ vi.mock('../../app/ports/imageOptimizer', () => ({
 }));
 
 const speciesProfile = makeSpeciesProfile('Rabbit');
+
+function fillBreed(): void {
+  fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'New Zealand' } });
+}
+
 const doe = makeAnimal('a-doe', {
   id: 'a-doe',
   name: 'Willow',
@@ -193,6 +198,7 @@ describe('AnimalEditorModal refusals', () => {
     expect(onSave).not.toHaveBeenCalled();
 
     fireEvent.change(hiddenPicker, { target: { value: '2024-01-15' } });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].birthDateIso).toBe('2024-01-15');
@@ -237,6 +243,7 @@ describe('AnimalEditorModal refusals', () => {
     fireEvent.change(month, { target: { value: '02' } });
     expect(hiddenPicker.value).toBe('2024-02-15');
 
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -248,6 +255,7 @@ describe('AnimalEditorModal refusals', () => {
     const { onClose } = renderEditor({ speciesAnimals: [], onSave });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow II' } });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
@@ -598,6 +606,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     const newSave = vi.fn(async () => undefined);
     const created = renderEditor({ speciesAnimals: [], onSave: newSave });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'New Kit' } });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(newSave).toHaveBeenCalledTimes(1));
@@ -612,6 +621,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'WILLOW' },
     });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(screen.getByRole('alert').textContent).toContain(
@@ -637,6 +647,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'WILLOW' },
     });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(screen.getByRole('alert').textContent).toContain(
@@ -707,6 +718,7 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
     fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'ATLAS' },
     });
+    fillBreed();
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Rabbit settings' }));

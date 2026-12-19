@@ -470,7 +470,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       speciesProfile: muttProfile,
     });
 
-    expect(screen.getByText(/Unknown · New Zealand Red/)).toBeTruthy();
+    expect(screen.getByText(/Unknown · New Zealand — Red/)).toBeTruthy();
     expect(screen.queryByText(/Mutt - Meat Type/)).toBeNull();
     expect(screen.queryByText(/New Zealand x Rex/)).toBeNull();
   });
