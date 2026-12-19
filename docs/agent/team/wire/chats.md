@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
+- Ref: Land through the Merge Train.
+- Do not repeat: Nothing from Bea/Kim for S/T; plan rows N, U, V, W, X, Y remain open.
+- Chat: freebuff/f52b5edb69d4b1702b9d3556
+
 ### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
 
 - Did: Did fix all 6 breaks in docs/agent/state/landing-timing-2026-12-18.md in commit d76dbe455: enqueue 18:10:46.934 / 4 min 18.5 s to LANDED (4 min 16.1 s to push), 2a9aa60dc landed 18:06:54.3 / pushed 18:06:55, reflow gate 47 s with browser install 13 s separate, install 2-5 s, added generated KNOWLEDGE_BASE.md to Files touched, and c288e51b2 is on main (only e4199957 is not); updated both state-page README rows and added fix-status block to the findings page.
