@@ -425,7 +425,7 @@ export function buildIcsCalendarForTasks(
       `Category: ${task.category}`,
       `Priority: ${task.priority}`,
       animalLine,
-      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
+      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual task',
       taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
     ].filter(Boolean);
 
@@ -643,7 +643,7 @@ function buildTaskCalendarMetadata(
     `Category: ${task.category}`,
     `Priority: ${task.priority}`,
     animalLine,
-    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
+    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual task',
     taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
   ].filter(Boolean);
 

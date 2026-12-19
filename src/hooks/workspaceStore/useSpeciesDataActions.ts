@@ -462,7 +462,7 @@ async function clearAllRecordsKeepSpeciesAction(
       deps.setSelectedAnimalId(null);
       deps.setPedigreeAnimalId(null);
       await deps.reloadFromAdapter();
-      deps.notify('Deleted all animal, photo, breeding, and chore data across all species.');
+      deps.notify('Deleted all animal, photo, breeding, and task data across all species.');
     } catch (err) {
       deps.reportPersistenceFailure('clear all animal data', err);
     }

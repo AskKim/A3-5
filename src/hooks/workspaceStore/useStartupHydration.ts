@@ -198,7 +198,7 @@ function resolveRequestedLanding(
         'Linked cage or pen was not found in local records (it may have been deleted).';
     } else if (deepTarget.taskId) {
       landing.statusMessage =
-        'Linked calendar chore was not found in local records (it may have been deleted).';
+        'Linked calendar task was not found in local records (it may have been deleted).';
     }
     return landing;
   }
@@ -207,7 +207,7 @@ function resolveRequestedLanding(
       ? 'Scanned animal profile was not found in local records on this device.'
       : deepTarget.cageId
         ? 'Linked cage or pen was not found in local records on this device.'
-        : 'Linked calendar chore was not found in local records on this device.';
+        : 'Linked calendar task was not found in local records on this device.';
     return landing;
   }
   if (requestedRoute) {

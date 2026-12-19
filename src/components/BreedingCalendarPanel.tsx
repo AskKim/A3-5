@@ -374,7 +374,7 @@ export function BreedingCalendarPanel({
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
-            targets, chores, shows, offline moon phases &amp; seasonal holidays.
+            targets, tasks, shows, offline moon phases &amp; seasonal holidays.
           </p>
         </div>
 
@@ -491,7 +491,7 @@ export function BreedingCalendarPanel({
           {speciesProfile.birthEventLabel}s: <strong>{counts.birthCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Chores: <strong>{counts.taskCount}</strong>
+          Tasks: <strong>{counts.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Wean targets: <strong>{counts.weanCount}</strong>

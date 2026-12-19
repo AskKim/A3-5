@@ -64,6 +64,7 @@ const MEDIA_OR_BINARY_EXTENSIONS = new Set([
   'docx',
   'xls',
   'xlsx',
+  'xpedx',
   'sqlite',
   'sqlite3',
   'db',

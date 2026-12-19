@@ -456,7 +456,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Mark / }));
     await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(doneTask));
 
-    fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete chore / }));
+    fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete task / }));
     expect(handlers.deleteTask).toHaveBeenCalledWith(doneTask.id);
   });
 
@@ -729,7 +729,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.change(within(birthRow).getByLabelText(/^Stillborn/), { target: { value: '1' } });
     fireEvent.click(
       within(birthRow).getByRole('checkbox', {
-        name: /Shift pending weaning\/rebreed chores/,
+        name: /Shift pending weaning\/rebreed tasks/,
       })
     );
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Save & Complete' }));

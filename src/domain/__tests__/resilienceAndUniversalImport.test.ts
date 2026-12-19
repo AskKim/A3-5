@@ -323,6 +323,26 @@ describe('UniversalPedigreeImporter — heterogeneous system imports & graceful 
     expect(preview.warnings.some((w) => w.includes('corrupt.json'))).toBe(true);
   });
 
+  it('names an Evans .XPEDX pedigree file at 2B and says its reader is not built yet, with zero animals', () => {
+    // Invented Evans-shaped flat file: fields split by 0x1D and records by 0x1E.
+    const evansShape = new Uint8Array(120);
+    evansShape.fill(0x1d);
+    evansShape.set(encodeUtf8('Evans Export\nAnimals\n'), 0);
+
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'evans-shaped-invented.XPEDX', bytes: evansShape }],
+      makeEmptySnapshot(),
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+
+    expect(preview.animals).toHaveLength(0);
+    expect(preview.warnings).toHaveLength(1);
+    expect(preview.warnings[0]).toContain('evans-shaped-invented.XPEDX');
+    expect(preview.warnings[0]).toContain('Evans .XPEDX pedigree file');
+    expect(preview.warnings[0]).toContain('.XPEDX reader is not built yet');
+    expect(preview.warnings[0]).not.toContain('Save Excel sheets as CSV');
+  });
+
   it('generates a Starter CSV Template with standard headers that round-trips cleanly with zero unresolved links', () => {
     const template = buildStarterCsvTemplate('Rabbit');
     expect(template.headers.slice(0, 11)).toEqual([

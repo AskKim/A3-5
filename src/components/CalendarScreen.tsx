@@ -134,7 +134,7 @@ export function CalendarScreen({
             Calendar — {speciesProfile.name}
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
-            Shows and entry deadlines, open chores, and breedings, on one month. Reading only — each
+            Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each
             record is changed on its own screen.
           </p>
         </div>
@@ -239,7 +239,7 @@ export function CalendarScreen({
           Shows: <strong>{model.showCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Chores: <strong>{model.taskCount}</strong>
+          Tasks: <strong>{model.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
           Due: <strong>{model.dueCount}</strong>

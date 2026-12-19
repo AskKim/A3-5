@@ -35,12 +35,24 @@ marker, newest first.
 - Ref: Defects CRASH-REPORT-4 and CRASH-REPORT-5 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix commit a86a5dfe0; landing through the Merge Train.
 - Do not repeat: No Copy text action was added because the keeper boot ceiling had no spare room; do not add JSON/Copy to these screens without freeing bundle room. CRASH-REPORT-2 remains open.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 23:46 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 from the Shape 24 state page; OLD-FILE-1 stays marked fixed and was not redone. OLD-FILE-3: backupSentences.ts now names a CSV as a spreadsheet, not an app backup (send other programs' spreadsheets to 2B or use the app's JSON/ZIP/SQLITE backup) and an XPEDX as an Evans .XPEDX pedigree file whose reader is not built yet, both with nothing-changed and no try-again; generic fallback stays. OLD-FILE-4: archiveAndCsvUtils.ts treats .xpedx as media/binary and pedigreeImportEngine.ts warns by name that it is an Evans .XPEDX pedigree file and the .XPEDX reader is not built yet, keeping 0 animals and Merge disabled. OLD-FILE-2: csvExport.ts adds isHerdRosterCsvText and ImportExportHubScreen.tsx refuses a non-own CSV at 2A with a reason sentence pointing to 2B, before setting nativeCsvSeed or opening the mapping review; own roster CSV still opens at 2A and every CSV still works at 2B. Red-first checks for all three failed on old code then passed; 13 focused files / 353 tests, lint and build pass; state page, both README rows, wire index and KNOWLEDGE_BASE refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in backupSentences.ts, csvExport.ts, ImportExportHubScreen.tsx, pedigreeImportEngine.ts, archiveAndCsvUtils.ts and the related tests; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
 ### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
 
 - Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
 - Ref: docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md; docs/plans/workorder-network-gain-loss-1.yaml row V; docs only; no code, workflow or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network U/V fix round
+### 2026-12-19 01:09 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed BREED-VARIETY-DASH-1, SAMPLE-BREED-VARIETY-1 and BLANK-BREED-SAVE-GUIDE-1 in one pass: shared formatBreedVariety with one em dash and no separator when empty; sample Rabbit/Guinea Pig varieties now real ARBA lists with counts and ids stable; Add/Edit Rabbit blank breed+variety warning in the existing style with Go Back and Save Anyway, imports/Quick Add still save blanks. Red-first 3 files / 8 failed on c1ce79cce; focused tests, tsc, gates, budget, build, verify:chunks and 390 x 844 look recorded.
+- Ref: State page docs/agent/state/breed-variety-dash-blank-guide-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck on phone/Windows portable.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
