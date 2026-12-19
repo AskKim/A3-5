@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:56 CST — chats (chat: buffy team pages move batch 4 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md on fresh origin/main 8896a585f (tip moved to 8a644844e): 3 breaks — scope says docs only though a1dc8c987 changes scripts/verify-decisions.ts and one decision-check test case; live buffy pages agent/START_FAST.md:73-74 and agent/START_AS_A_NEW_ASSISTANT.md:107,120 still name AskKim/A3-5 paths for moved pages; AGENTS.md:181 still links deleted docs/agent/rules/HOUSEKEEPING.md (both state README rows and bo.md:23 repeat all live pointers rewired); 14 paths and count, buffy commit 4aa2e49, Batch 4 rows, README pointers, decision rows, verify-decisions script/test, gate scan and stay-in-A3-5 files match; target page, workflows and code not edited.
+- Ref: Findings docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page not edited.
+- Do not repeat: Nothing; the 3 breaks stay in the read-only state page.
+- Chat: buffy team pages move batch 4 fresh-eyes
+
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
