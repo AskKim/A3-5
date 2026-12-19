@@ -245,6 +245,26 @@ afterEach(() => {
 });
 
 describe('HerdScreen registry list', () => {
+  it('NARROW-HERD-TAIL-1 wraps the breed and status line on a phone instead of cutting it with an ellipsis', () => {
+    const longRow = makeAnimal('a-tail', {
+      name: 'Ember Cross',
+      sex: 'Female',
+      status: 'Active',
+      breed: 'New Zealand — Broken Red',
+      variety: '',
+      birthDateIso: '2025-01-01',
+    });
+    renderHerd({ roster: [longRow] });
+
+    const subtitle = screen.getByText(/Broken Red/).closest('[title]') as HTMLElement;
+    expect(subtitle.getAttribute('title')).toMatch(/^Doe · New Zealand — Broken Red · Active/);
+    const classes = subtitle.className.split(/\s+/);
+    expect(classes).not.toContain('truncate');
+    expect(classes).toContain('break-words');
+    expect(classes).toContain('whitespace-normal');
+    expect(subtitle.closest('button')?.className.split(/\s+/)).toContain('min-h-[44px]');
+  });
+
   it('lists the animals flagged for an ear-number fix behind their own tab and badge', () => {
     const clover = makeAnimal('a-fix', {
       name: 'Clover',

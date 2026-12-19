@@ -144,4 +144,45 @@ describe('RouteErrorBoundary report actions', () => {
     expect(content).toContain('Build Stamp:        commit=abc123def · entry=index-RouteTest.js');
     assertNoWorkspaceData(content);
   });
+
+  it('CRASH-REPORT-6: puts the typed keeper action in the route error TXT report on both variants', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <RouteErrorBoundary routeLabel="Herd" routeKey="herd">
+        <PlainBoom />
+      </RouteErrorBoundary>
+    );
+
+    const actionBox = await screen.findByLabelText(/What were you doing\?/i);
+    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    fireEvent.change(actionBox, { target: { value: 'I opened the herd screen.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
+    await waitFor(() => expect(files.downloadTextFile).toHaveBeenCalledTimes(1));
+    const [, ordinaryContent] = files.downloadTextFile.mock.calls[0] as unknown as [
+      string,
+      string,
+      string,
+    ];
+    expect(ordinaryContent).toContain('What you were doing: I opened the herd screen.');
+
+    cleanup();
+    files.downloadTextFile.mockClear();
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(
+      <RouteErrorBoundary routeLabel="Herd" routeKey="herd">
+        <ChunkBoom />
+      </RouteErrorBoundary>
+    );
+
+    const chunkActionBox = await screen.findByLabelText(/What were you doing\?/i);
+    fireEvent.change(chunkActionBox, { target: { value: 'The app updated while I was browsing.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
+    await waitFor(() => expect(files.downloadTextFile).toHaveBeenCalledTimes(1));
+    const [, chunkContent] = files.downloadTextFile.mock.calls[0] as unknown as [
+      string,
+      string,
+      string,
+    ];
+    expect(chunkContent).toContain('What you were doing: The app updated while I was browsing.');
+  });
 });

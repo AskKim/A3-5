@@ -49,6 +49,17 @@ const CL2 = 'text-[var(--workspace-ink)]';
 /** One paint before a heavy write: a phone must see the busy note, not a frozen dialog. */
 const afterPaint = () =>
   new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+function KeeperActionField() {
+  return (
+    <label>
+      What were you doing?
+      <textarea id="keeper-action" />
+      Optional. Goes in report.
+    </label>
+  );
+}
+const readKeeperAction = () =>
+  (document.getElementById('keeper-action') as HTMLTextAreaElement).value;
 
 const RESTORE_NOTE =
   'Restoring this device\u2019s backup. This can take a few seconds on a phone \u2014 keep this screen open.';
@@ -335,13 +346,15 @@ export function WipedStorageRecoveryModal({
           )}
         </div>
 
-        <div className={`p-3 rounded-xl border ${CL0} space-y-1 text-xs`}>
+        <div className={`p-3 rounded-xl border ${CL0} space-y-2 text-xs`}>
+          <KeeperActionField />
           <button
             type="button"
             onClick={() =>
-              void reportAction?.('pedigree-storage-recovery')?.catch(() =>
-                setErrorMsg('Could not export the report. Try again.')
-              )
+              void reportAction?.(
+                'pedigree-storage-recovery',
+                readKeeperAction()
+              )?.catch(() => setErrorMsg('Could not export the report. Try again.'))
             }
             className="min-h-[40px] underline"
           >

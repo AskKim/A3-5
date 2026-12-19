@@ -28,80 +28,101 @@ const ALTER_TABLE_ADD_COLUMN_RE =
  * They live outside the migration so a forward-only test can rebuild an older table shape and prove
  * these same statements put it back.
  */
+const alterTable = (table: string, columns: readonly string[]): string[] =>
+  columns.map((column) => `ALTER TABLE ${table} ADD COLUMN ${column};`);
+
 const ALTER_STATEMENTS: readonly string[] = [
-    "ALTER TABLE workspace_settings ADD COLUMN custom_colors_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE workspace_settings ADD COLUMN image_optimization_preset TEXT NOT NULL DEFAULT 'balanced';",
-    "ALTER TABLE workspace_settings ADD COLUMN extra_settings_json TEXT NOT NULL DEFAULT '{}';",
-    "ALTER TABLE workspace_settings ADD COLUMN currency_code TEXT NOT NULL DEFAULT 'USD';",
-    'ALTER TABLE species_profiles ADD COLUMN sort_order INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE species_profiles ADD COLUMN default_animal_prefix TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN preferred_unit TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN memo_text TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN memo_updated_at TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE species_profiles ADD COLUMN maturity_days INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE species_profiles ADD COLUMN junior_age_months INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE species_profiles ADD COLUMN breed_overrides_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE species_profiles ADD COLUMN target_weight_curve_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE species_profiles ADD COLUMN crossbreed_json TEXT NOT NULL DEFAULT '{}';",
-    'ALTER TABLE animals ADD COLUMN archived INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN needs_attention INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN ignored_conflicts_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN suspected_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN confirmed_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN cleared_carrier_of_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE animals ADD COLUMN rufus_level TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN ownership_type TEXT NOT NULL DEFAULT 'Owned';",
-    'ALTER TABLE animals ADD COLUMN culled INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN cull_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN cull_reason TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN cull_kind TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN deceased_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN death_cause TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN sold_date_iso TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE animals ADD COLUMN sale_price_cents INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN purchase_cost_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN buyer_name TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE animals ADD COLUMN for_sale INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE animals ADD COLUMN asking_price_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN sale_notes TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE breedings ADD COLUMN service_fee_cents INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE breedings ADD COLUMN service_fee_direction TEXT NOT NULL DEFAULT 'none';",
-    "ALTER TABLE breedings ADD COLUMN ultrasound_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE breedings ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE breedings ADD COLUMN ultrasound_projected_due_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE care_logs ADD COLUMN medication_name TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE care_logs ADD COLUMN dosage TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE care_logs ADD COLUMN administration_route TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN withdrawal_days INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE care_logs ADD COLUMN withdrawal_clear_date_iso TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN body_condition_score REAL NOT NULL DEFAULT 0;',
-    'ALTER TABLE care_logs ADD COLUMN famacha_score INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE care_logs ADD COLUMN fecal_egg_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE care_logs ADD COLUMN ultrasound_result TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE care_logs ADD COLUMN ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN offloaded_cold_key TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE animals ADD COLUMN offloaded_at_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN unit_type TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN feed_lot_name TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE cages ADD COLUMN feed_stock_remaining REAL NOT NULL DEFAULT 0;',
-    "ALTER TABLE cages ADD COLUMN feed_stock_unit TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN daily_ration_note TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE cages ADD COLUMN feed_low_threshold REAL NOT NULL DEFAULT 0;',
-    'ALTER TABLE cages ADD COLUMN maintenance_interval_days INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE cages ADD COLUMN maintenance_task_label TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE cages ADD COLUMN last_maintenance_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE shows ADD COLUMN results_json TEXT NOT NULL DEFAULT '[]';",
-    "ALTER TABLE workspace_tasks ADD COLUMN start_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE species_profiles ADD COLUMN ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex';",
-    'ALTER TABLE animals ADD COLUMN needs_fix_later INTEGER NOT NULL DEFAULT 0;',
-    "ALTER TABLE animals ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN weaned_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN palpation_date_iso TEXT NOT NULL DEFAULT '';",
-    "ALTER TABLE breedings ADD COLUMN palpation_result TEXT NOT NULL DEFAULT '';",
-    'ALTER TABLE species_profiles ADD COLUMN record_stillborn_offspring INTEGER NOT NULL DEFAULT 0;',
-    'ALTER TABLE care_logs ADD COLUMN body_condition_scale INTEGER NOT NULL DEFAULT 0;',
+    ...alterTable('workspace_settings', [
+      "custom_colors_json TEXT NOT NULL DEFAULT '{}'",
+      "image_optimization_preset TEXT NOT NULL DEFAULT 'balanced'",
+      "extra_settings_json TEXT NOT NULL DEFAULT '{}'",
+      "currency_code TEXT NOT NULL DEFAULT 'USD'",
+    ]),
+    ...alterTable('species_profiles', [
+      "sort_order INTEGER NOT NULL DEFAULT 0",
+      "default_animal_prefix TEXT NOT NULL DEFAULT ''",
+      "preferred_unit TEXT NOT NULL DEFAULT ''",
+      "memo_text TEXT NOT NULL DEFAULT ''",
+      "memo_updated_at TEXT NOT NULL DEFAULT ''",
+      "maturity_days INTEGER NOT NULL DEFAULT 0",
+      "junior_age_months INTEGER NOT NULL DEFAULT 0",
+      "breed_overrides_json TEXT NOT NULL DEFAULT '[]'",
+      "target_weight_curve_json TEXT NOT NULL DEFAULT '[]'",
+      "crossbreed_json TEXT NOT NULL DEFAULT '{}'",
+    ]),
+    ...alterTable('animals', [
+      "archived INTEGER NOT NULL DEFAULT 0",
+      "needs_attention INTEGER NOT NULL DEFAULT 0",
+      "ignored_conflicts_json TEXT NOT NULL DEFAULT '[]'",
+      "suspected_carrier_of_json TEXT NOT NULL DEFAULT '[]'",
+      "confirmed_carrier_of_json TEXT NOT NULL DEFAULT '[]'",
+      "cleared_carrier_of_json TEXT NOT NULL DEFAULT '[]'",
+      "rufus_level TEXT NOT NULL DEFAULT ''",
+      "ownership_type TEXT NOT NULL DEFAULT 'Owned'",
+      "culled INTEGER NOT NULL DEFAULT 0",
+      "cull_date_iso TEXT NOT NULL DEFAULT ''",
+      "cull_reason TEXT NOT NULL DEFAULT ''",
+      "cull_kind TEXT NOT NULL DEFAULT ''",
+      "deceased_date_iso TEXT NOT NULL DEFAULT ''",
+      "death_cause TEXT NOT NULL DEFAULT ''",
+      "sold_date_iso TEXT NOT NULL DEFAULT ''",
+      "sale_price_cents INTEGER NOT NULL DEFAULT 0",
+      "purchase_cost_cents INTEGER NOT NULL DEFAULT 0",
+      "buyer_name TEXT NOT NULL DEFAULT ''",
+      "for_sale INTEGER NOT NULL DEFAULT 0",
+      "asking_price_cents INTEGER NOT NULL DEFAULT 0",
+      "sale_notes TEXT NOT NULL DEFAULT ''",
+    ]),
+    ...alterTable('breedings', [
+      "service_fee_cents INTEGER NOT NULL DEFAULT 0",
+      "service_fee_direction TEXT NOT NULL DEFAULT 'none'",
+      "ultrasound_date_iso TEXT NOT NULL DEFAULT ''",
+      "ultrasound_result TEXT NOT NULL DEFAULT ''",
+      "ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0",
+      "ultrasound_projected_due_iso TEXT NOT NULL DEFAULT ''",
+      "litter_weight_milestones_json TEXT NOT NULL DEFAULT '[]'",
+    ]),
+    ...alterTable('care_logs', [
+      "medication_name TEXT NOT NULL DEFAULT ''",
+      "dosage TEXT NOT NULL DEFAULT ''",
+      "administration_route TEXT NOT NULL DEFAULT ''",
+      "withdrawal_days INTEGER NOT NULL DEFAULT 0",
+      "withdrawal_clear_date_iso TEXT NOT NULL DEFAULT ''",
+      "body_condition_score REAL NOT NULL DEFAULT 0",
+      "famacha_score INTEGER NOT NULL DEFAULT 0",
+      "fecal_egg_count INTEGER NOT NULL DEFAULT 0",
+      "ultrasound_result TEXT NOT NULL DEFAULT ''",
+      "ultrasound_fetal_count INTEGER NOT NULL DEFAULT 0",
+    ]),
+    ...alterTable('animals', [
+      "offloaded_cold_key TEXT NOT NULL DEFAULT ''",
+      "offloaded_at_iso TEXT NOT NULL DEFAULT ''",
+    ]),
+    ...alterTable('cages', [
+      "unit_type TEXT NOT NULL DEFAULT ''",
+      "feed_lot_name TEXT NOT NULL DEFAULT ''",
+      "feed_stock_remaining REAL NOT NULL DEFAULT 0",
+      "feed_stock_unit TEXT NOT NULL DEFAULT ''",
+      "daily_ration_note TEXT NOT NULL DEFAULT ''",
+      "feed_low_threshold REAL NOT NULL DEFAULT 0",
+      "maintenance_interval_days INTEGER NOT NULL DEFAULT 0",
+      "maintenance_task_label TEXT NOT NULL DEFAULT ''",
+      "last_maintenance_date_iso TEXT NOT NULL DEFAULT ''",
+    ]),
+    ...alterTable('shows', ["results_json TEXT NOT NULL DEFAULT '[]'"]),
+    ...alterTable('workspace_tasks', ["start_date_iso TEXT NOT NULL DEFAULT ''"]),
+    ...alterTable('species_profiles', ["ear_number_uniqueness TEXT NOT NULL DEFAULT 'Sex'"]),
+    ...alterTable('animals', [
+      "needs_fix_later INTEGER NOT NULL DEFAULT 0",
+      "weaned_date_iso TEXT NOT NULL DEFAULT ''",
+    ]),
+    ...alterTable('breedings', [
+      "weaned_date_iso TEXT NOT NULL DEFAULT ''",
+      "palpation_date_iso TEXT NOT NULL DEFAULT ''",
+      "palpation_result TEXT NOT NULL DEFAULT ''",
+    ]),
+    ...alterTable('species_profiles', ["record_stillborn_offspring INTEGER NOT NULL DEFAULT 0"]),
+    ...alterTable('care_logs', ["body_condition_scale INTEGER NOT NULL DEFAULT 0"]),
 ];
 
 export interface SqliteSchemaAlterColumn {
@@ -242,4 +263,21 @@ export function readSqliteUserVersion(db: Database): number {
 /** A database stamped by a newer build has columns this build cannot see; refuse it, intact. */
 export function assertDatabaseNotFromFuture(db: Database): void {
   assertSchemaNotFromFuture(readSqliteUserVersion(db), 'database', SQLITE_SCHEMA_VERSION);
+}
+
+/**
+ * What makes a SQLite file an A3-5 database rather than an unrelated SQLite file: a settings table
+ * or animals table carrying the app's own columns. Before v10 the settings table was
+ * `barn_settings`, so it counts too.
+ */
+const APP_DATABASE_IDENTITY_SQL =
+  "SELECT 1 FROM sqlite_master m WHERE m.type='table' AND((m.name IN('workspace_settings','barn_settings') AND(SELECT COUNT(*) FROM pragma_table_info(m.name) p WHERE p.name IN('breeder_name','default_species','pinned_landing_species','default_generations'))=4)OR(m.name='animals' AND(SELECT COUNT(*) FROM pragma_table_info(m.name) p WHERE p.name IN('tattoo','genotype_json','sire_id','dam_id'))=4))LIMIT 1";
+
+/** Refuse a SQLite file that is not one of this app's databases before migrations can create an empty shell. */
+export function assertDatabaseIsAppBackup(db: Database): void {
+  if (!db.exec(APP_DATABASE_IDENTITY_SQL)[0]?.values.length) {
+    throw new Error(
+      'This SQLite file is not a backup from this app: it has no app tables or app columns, so it was not opened.'
+    );
+  }
 }

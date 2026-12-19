@@ -11,7 +11,7 @@ generated logs to query instead of opening. It also says what you can safely ski
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Last-Edited:** 2026-12-18
+**Last-Edited:** 2026-12-19
 
 The cheap route through this repository. Every file an assistant is *required* to read is listed in
 §1 with its measured cost, so "I did not read everything" stops being a reasonable shortcut. Nothing
@@ -76,8 +76,8 @@ than every source file in the project:
 
 | File | Bytes | Ask it this way instead |
 | --- | --- | --- |
-| `EXTRACTION_INVENTORY.md` | 135,122 | grep the file path you care about |
-| `MODULES.md` | 87,565 | `npm run list:modules` |
+| `EXTRACTION_INVENTORY.md` | 135,293 | grep the file path you care about |
+| `MODULES.md` | 87,686 | `npm run list:modules` |
 | `KNOWLEDGE_BASE.md` | 150,463 | `rg` it for one answer — never read the whole render; the prose lives in `docs/knowledge/01-system-overview.md` onward |
 
 Also skip unless the task names them: `import/` and `old/` (never imported, never built), `export/`,
@@ -104,6 +104,7 @@ bundle.
 | Talking with Kim in the Buffy chat | `AskKim/buffy` `agent/chat-with-buffy-guidance.md` |
 | UI work: look at the changed screen before landing | [`AGENTS.md` §5.3](../../../AGENTS.md#53-strict-typescript-verification-and-drift-invariants) |
 | Per-chat poll state: wire mark, next step, proof line | [`docs/agent/team/wake/README.md`](../team/wake/README.md), `npm run verify:wake-cards` |
+| Per-assistant poll files: memory, tasks, scratch and self | [`AskKim/buffy` `agent/per-assistant/README.md`](https://github.com/AskKim/buffy/blob/main/agent/per-assistant/README.md) |
 | Every gate | `npm run verify`; `.github/workflows/ci.yml` |
 
 ## 5. Budgets — keep them by moving detail, not by dropping rules
