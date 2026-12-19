@@ -28,6 +28,38 @@ marker, newest first.
 - Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
 - Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
+- Ref: State page docs/agent/state/crash-report-without-terminal-2026-12-18.md corrected; docs only.
+- Do not repeat: Bea to land through Merge Train; owner to close CRASH-REPORT-6.
+- Chat: bf002b3d277b211ffee7fd50
+
+### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 13 two-device handoff on keeper build assets/index-B-C7Xrgp.js (cb8253e9b): loaded the Rabbit + Goat sample workspace, exported the full JSON backup and Herd, Litter Records, Task List and Registry CSVs, then restored the backup into a fresh second browser context with the real Restore / Replace route and Pre-Restore Inspector. All 586 animals, 6 breedings/litters, 13 tasks, 2 photos, 16 weight-check care logs, 26 cages, 4 shows, 2 species profiles and all 586 sample flags arrived deep-equal; only device-local backup-history settings changed (old backup stamp and snooze absent, new restore stamp added). Wrote the state page with exact steps, counts, warnings, choices, limits and no defects.
+- Ref: State page docs/agent/state/two-device-handoff-2026-12-19.md; README rows; landing through the Merge Train; docs checks green.
+- Do not repeat: Kim should recheck the same export/import on two real devices (phone Files / Downloads and Windows shell); this walk could not test two real phones, Windows, encrypted backups, ZIP/SQLite restore, merge into a non-empty workspace, CSV re-import or large real photos.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 03:20 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Wrote fresh-eyes findings page for crash-report-without-terminal state page on fresh origin/main 5a874a228: 151 lines checked, 15 breaks found in stale fix status, UI wording/defaults, test names/counts and report helper descriptions; added README rows.
+- Ref: Findings page docs/agent/findings/CRASH_REPORT_WITHOUT_TERMINAL_FRESH_EYES_2026-12-19.md plus docs/README.md and docs/agent/README.md rows; focused 11 files / 106 tests pass.
+- Do not repeat: Bea to land through Merge Train; owner to fix the state page.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:22 CST — chats (chat: red-main-seven-tests fix round)
+
+- Did: Fix round for the RED_MAIN_SEVEN_TESTS fresh-eyes read on fresh origin/main 7410aa499: fixed all 4 breaks in docs/agent/state/red-main-seven-tests.md in commit 93bcf52c9 (recorded landing merge 10ef1185f and queue branch queue-1797286728813-8579059; changed Files touched to three test files and named the two extra test files, the new state page, docs/README.md row and generated KNOWLEDGE_BASE.md; replaced rule-duplication counts with fresh tip output 54 sources, 1,376 blocks, 78 pinned). Marked each break fixed with hash and added a fix-round note in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; no state README row needed moving (both already present and accurate); focused 7 files / 186 tests pass; rule-duplication PASS. Docs only.
+- Ref: Findings status block in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; docs/agent/state/red-main-seven-tests.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fix round
+### 2026-12-19 03:23 CST — chats (chat: windows installer code defects recheck fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 7410aa499, fix commit 4796f70a1: all 3 breaks fixed — opening/Defect 7 now give the checked-on-launch and waiting-version update-line text set in b160b10e8 instead of the removed In-app update sentence; the recheck basis says the plan has no claimed_by and no claim file and chat label c61d61a was not recorded as a claim; vaultSnapshot ignores key/data, writes no file, and creates the empty bridge-storage folder if missing (fs::create_dir_all at lib.rs:371). Findings fix-status added, break count stays 3; old wire entries left as written history; target page, findings page and chats wire changed; no code, plan, workflow or other page edited.
+- Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fix round
 
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
