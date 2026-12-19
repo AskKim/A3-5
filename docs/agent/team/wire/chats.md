@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
+- Ref: Wrote fix-status block in docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
+- Chat: findings second pass 2 fix round
+
 ### 2026-12-18 17:49 CST — chats (chat: findings second pass 2 fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main 047965419: 22 breaks — 7 of 14 findings files deleted at the tip by ea885b4aa, 5 KEEP files now have plan rows, wrong line refs/paths in bo.md, index.css, ZOOM_REFLOW, WINDOWS_SHELL, JOB_8 and NEW_KEEPER, and stale wire '7 KEEP still need homes'; counts 5 CARRIED / 2 RETIRE / 7 KEEP, verdicts at basis 36d610969, named commits, page landing 6c6c6a479/961d00f22 and README rows match; source page not edited.
