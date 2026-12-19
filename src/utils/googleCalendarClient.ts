@@ -289,7 +289,7 @@ export async function pushGenericTasksToGoogleCalendar<
  * instance) can hand in a short-lived token through `setGoogleCalendarAccessToken` instead.
  * -------------------------------------------------------------------------------------------- */
 
-export function toBase64Url(bytes: Uint8Array): string {
+function toBase64Url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i += 1) {
     binary += String.fromCharCode(bytes[i]);
