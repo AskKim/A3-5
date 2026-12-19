@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 04:45 CST — chats (chat: red-main-wire-proof fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 967c4fdb2: wrote docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md with 5 breaks (line 12 one test vs two in 2afa92ca0; line 16 cc52 added entry vs ed8b77495 one entry; line 35 valid WIRE_HOWTO rule superseded by 851061591 and WIRE_HOWTO moved in a1dc8c987; line 45 full-suite totals not in wire entry; docs/agent/README.md:413 wrong test path) and added one findings row to each README.
+- Ref: Findings docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; README rows docs/README.md and docs/agent/README.md; runs 49458602019, 49456987216, 49459519459; focused replays at 5976, cc52, 17e004765 and tip; no code, plan, workflow or old wire entry changed.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fresh-eyes read
+
 ### 2026-12-19 04:18 CST — chats (chat: red-main-rule-duplication sweep-parity fix round)
 
 - Did: Fix round for docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main 052781baf, commit 952df93bc: all 7 breaks fixed — corrected the title and opening so the two rule files were red on main from ad82a13d3 (16:24:35 UTC) until d9b3fd983 landed in 10ef1185f (22:19:11 UTC), and run 49410923902 on main at ce6dfd4f failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), fixed by 682fc2292 and merged in 1762f1b55; dated the replay to 49d19c81b, the branch base nine first-parent steps before ce6dfd4f, with both files passing 22/22 at ce6dfd4f; ordered the timeline (d9b3fd983 landed 22:19:11 UTC before 656fba085 was committed 23:07:32 UTC) and recorded branch merges d52c8218a and 0e65b621d; recorded landing merge 86c04cec3 (23:21:09 UTC) from queue queue-1797290445157-0e65b62, follow-up merges 1762f1b55 and 4a9d52b06, and the deploy results; changed 37 to 35 moved rule pages (37 in the folder at 49d19c81b after 53e9b2193 and 9c19cb57f); labelled the checks table as the 656fba085 reading and added the fresh tip 052781baf reading (54 rule sources, 1,376 blocks; 60 chain gates, 68 CI commands; 22 passed); noted the LANDED.md bullet now lives in AskKim/buffy agent/team/LANDED.md after a1dc8c987; updated both state README rows and the docs/README.md row label.
