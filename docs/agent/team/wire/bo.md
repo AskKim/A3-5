@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 13:47 CST — bo
+
+- Did: Added .github/workflows/plans-check.yml: daily at 07:37 UTC and workflow_dispatch, contents read only, checks out main and AskKim/staging, sets PLANS_ROOT to the staging plans, and runs npm run verify:plans and npm run verify:plan-freshness so the scripts print the plan file and one-line fix on failure. No auto-commit, auto-fix or write step. Added the workflow to .github/README.md, .github/WORKFLOWS_GUIDE.md, .github/structure.txt and the docs/plans/README.md pointer.
+- Ref: Branch freebuff/cd3b9017c922c4586f23f768; the staging checkout uses the default GITHUB_TOKEN only, and the job prints an explicit unreadable-path error and exits non-zero if AskKim/staging cannot be read.
+- Do not repeat: No secret or wider permission was added. If AskKim/staging is not readable with the default token, the owner must decide whether to make it readable. Do not add verify:plans or verify:plan-freshness back to scripts/gates.json or ci.yml.
+
 ### 2026-12-19 12:03 CST — bo
 
 - Did: Recorded the two later AskKim/buffy starter-page passes: (1) the team section and who is warm on what, the plain no, pushback and the second round, and the claim holds (buffy commit e199cfc); (2) the prompt-file rule and the sharpened claim wording (buffy commit c887460)
