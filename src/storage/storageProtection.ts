@@ -574,6 +574,14 @@ function readPersistedManualOffline(): boolean {
 
 let manualOfflineState: boolean = readPersistedManualOffline();
 notifyServiceWorkerManualOffline(manualOfflineState);
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  // NETWORK-GAIN-LOSS-1-V: another tab toggled Manual Offline Mode. The `storage` event is the
+  // only notice this tab gets, so follow it, tell the worker and wake the subscribers.
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== MANUAL_OFFLINE_STORAGE_KEY) return;
+    applyManualOfflineState(event.newValue === 'true');
+  });
+}
 let probeStatusState: ConnectivityStatusSnapshot['probeStatus'] = 'idle';
 let probeDetailState = '';
 let lastProbeAtIsoState: string | null = null;
@@ -684,17 +692,9 @@ function notifyServiceWorkerManualOffline(enabled: boolean): void {
   if (sw?.controller) sw.controller.postMessage({ type: 'OFFLINE', on: enabled });
 }
 
-/** Toggles manual offline mode for the session and notifies subscribers. */
-export function setManualOfflineMode(enabled: boolean): void {
+/** Applies a manual offline state to the snapshot, the worker and the subscribers. */
+function applyManualOfflineState(enabled: boolean): void {
   manualOfflineState = Boolean(enabled);
-  try {
-    const ls = getSafeLocalStorage();
-    if (ls) {
-      ls.setItem(MANUAL_OFFLINE_STORAGE_KEY, manualOfflineState ? 'true' : 'false');
-    }
-  } catch {
-    // Non-fatal in private browsing
-  }
   if (manualOfflineState) {
     probeDetailState = 'Manual App Offline Mode active — network actions held locally.';
   } else {
@@ -707,6 +707,19 @@ export function setManualOfflineMode(enabled: boolean): void {
   }
   notifyServiceWorkerManualOffline(manualOfflineState);
   notifyConnectivityListeners();
+}
+
+/** Toggles manual offline mode for the session and notifies subscribers. */
+export function setManualOfflineMode(enabled: boolean): void {
+  try {
+    const ls = getSafeLocalStorage();
+    if (ls) {
+      ls.setItem(MANUAL_OFFLINE_STORAGE_KEY, Boolean(enabled) ? 'true' : 'false');
+    }
+  } catch {
+    // Non-fatal in private browsing
+  }
+  applyManualOfflineState(enabled);
 }
 
 /** Resets manual offline and probe state between tests. */
