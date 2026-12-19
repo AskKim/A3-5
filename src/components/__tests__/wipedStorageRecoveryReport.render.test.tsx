@@ -175,4 +175,22 @@ describe('WipedStorageRecoveryModal report actions', () => {
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText(/Browser Storage Cleared/i)).toBeTruthy();
   });
+
+  it('CRASH-REPORT-6: puts the typed keeper action in the wiped-storage recovery TXT report', async () => {
+    renderWiped();
+
+    const actionBox = await screen.findByLabelText(/What were you doing\?/i);
+    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    fireEvent.change(actionBox, { target: { value: 'I opened the app and my herd was gone.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/ }));
+
+    await waitFor(() => expect(files.downloadTextFile).toHaveBeenCalledTimes(1));
+    const [, content] = files.downloadTextFile.mock.calls[0] as unknown as [
+      string,
+      string,
+      string,
+    ];
+    expect(content).toContain('What you were doing: I opened the app and my herd was gone.');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+  });
 });

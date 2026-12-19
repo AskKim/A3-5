@@ -12,6 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
+import { KeeperActionField } from './keeperActionField';
 import { freshReloadNowMs, withFreshReloadMarker } from './freshShellReload';
 import {
   type ShellBuildStatus,
@@ -33,6 +34,9 @@ const CN4 = 'min-h-[40px]';
 
 const CL0 = 'border-[var(--ui-border)]';
 const CL1 = 'bg-[var(--ui-subtle)]';
+const CB0 = `bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`;
+const CB1 = `${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`;
+const CB2 = `${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`;
 
 type NamedModule = Record<string, unknown>;
 
@@ -426,7 +430,7 @@ export function RouteLoadingFallback({ label }: { label: string }) {
       role="status"
       aria-live="polite"
       aria-label={`Loading ${label}`}
-      className={`bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`}
+      className={CB0}
     >
       <div className={`flex ${CN3} justify-between gap-3`}>
         <div className={`h-5 w-48 rounded-lg ${CL1} ${CN1}`} />
@@ -499,7 +503,7 @@ interface RouteErrorBoundaryState {
 
 declare global {
   interface Window {
-    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
+    __RECOVERY_REPORT__?: (filenamePrefix?: string, keeperAction?: string | null) => Promise<unknown>;
   }
 }
 
@@ -535,11 +539,10 @@ export class RouteErrorBoundary extends React.Component<
   private renderReportActions(): React.ReactNode {
     return (
       <div className={`border-t ${CL0} pt-3`}>
+        <KeeperActionField />
         <button
           type="button"
-          onClick={() =>
-            void window.__RECOVERY_REPORT__?.()
-          }
+          onClick={() => void window.__RECOVERY_REPORT__?.()}
           className={`${CN4} text-xs underline`}
         >
           Download Error Logs (.TXT)
@@ -574,7 +577,7 @@ export class RouteErrorBoundary extends React.Component<
         <section
           role="status"
           aria-live="polite"
-          className={`bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`}
+          className={CB0}
         >
           <div className="flex items-start gap-3">
             <div className={`w-10 h-10 rounded-xl ${CL1} border ${CL0} flex ${CN3} justify-center shrink-0`}>
@@ -592,7 +595,7 @@ export class RouteErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={applyUpdateThenReload}
-              className={`${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+              className={CB1}
             >
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
               Reload to update
@@ -604,7 +607,7 @@ export class RouteErrorBoundary extends React.Component<
                   this.setState({ hasError: false, error: null });
                   this.props.onNavigateHome?.();
                 }}
-                className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
+                className={CB2}
               >
                 <Home className="w-3.5 h-3.5" aria-hidden="true" />
                 {this.props.homeButtonLabel ?? 'Back to Home'}
@@ -658,7 +661,7 @@ export class RouteErrorBoundary extends React.Component<
                 retryNonce: prev.retryNonce + 1,
               }));
             }}
-            className={`${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`}
+            className={CB1}
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Retry Screen
@@ -670,7 +673,7 @@ export class RouteErrorBoundary extends React.Component<
                 this.setState({ hasError: false, error: null });
                 this.props.onNavigateHome?.();
               }}
-              className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
+              className={CB2}
             >
               <Home className="w-3.5 h-3.5" aria-hidden="true" />
               {this.props.homeButtonLabel ?? 'Back to Home'}
