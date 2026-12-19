@@ -21,7 +21,11 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-15 for NAV-UNIFY-1 (with the owner's word): the shell Settings button no
   // longer turns into a green Back on Settings, so the screen's shared Back to All Species is the
   // one way back. 69,572 -> 69,380 bytes.
-  // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': '145a044b48c313c58cab6e5d728e6695db3a387fe316d470da7d007766fe387d',
+  // Re-pinned 2026-12-19 for `ddb546a1c` (chore(pre-birth): fold App alert classes to keep boot
+  // inside its ceiling): that intended change folded repeated alert class strings into constants
+  // with no visual or behavior change, to bring the keeper boot closure back under its ceiling.
+  // Keeper boot after the relock: 23 chunks / 1,212 KiB against the unchanged 29 chunks / 1,213 KiB
+  // ceiling. The lock itself is unchanged — same three files, still enforced; only the bytes moved.
+  'src/App.tsx': 'd8efe1ff9772d0779ac79042ad2c57dad5eb66d5cf38454a5010491612a08a61',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };
