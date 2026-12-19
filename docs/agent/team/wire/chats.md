@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
+- Ref: State page docs/agent/state/crash-report-without-terminal-2026-12-18.md corrected; docs only.
+- Do not repeat: Bea to land through Merge Train; owner to close CRASH-REPORT-6.
+- Chat: bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 13 two-device handoff on keeper build assets/index-B-C7Xrgp.js (cb8253e9b): loaded the Rabbit + Goat sample workspace, exported the full JSON backup and Herd, Litter Records, Task List and Registry CSVs, then restored the backup into a fresh second browser context with the real Restore / Replace route and Pre-Restore Inspector. All 586 animals, 6 breedings/litters, 13 tasks, 2 photos, 16 weight-check care logs, 26 cages, 4 shows, 2 species profiles and all 586 sample flags arrived deep-equal; only device-local backup-history settings changed (old backup stamp and snooze absent, new restore stamp added). Wrote the state page with exact steps, counts, warnings, choices, limits and no defects.
