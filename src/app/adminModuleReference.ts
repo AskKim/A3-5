@@ -202,7 +202,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
+      'Read by Import/Export: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
@@ -212,13 +212,13 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
+      'Two exporter cards leave the hub: Herd Records Spreadsheet and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',
     title: 'Backup vault',
     summary:
-      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind the Import / Export Hub.',
+      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind Import/Export.',
     suite: 'src/domain/__tests__/backupVault.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -337,7 +337,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   importExport: {
     id: 'importExport',
-    title: 'Import / Export Hub',
+    title: 'Import/Export',
     summary:
       'The single screen for backup, restore, import, archive and raw database export — one place instead of scattered buttons.',
     suite: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',

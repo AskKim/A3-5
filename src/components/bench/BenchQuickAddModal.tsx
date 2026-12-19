@@ -417,7 +417,7 @@ export function BenchQuickAddModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${baseId}-weight`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Weight ({weightMeta.shortUnit})
+                Weight
               </label>
               <input
                 id={`${baseId}-weight`}

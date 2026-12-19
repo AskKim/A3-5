@@ -14,11 +14,11 @@ import type { RouteRenderContext, RouteView } from './types';
 
 const BreedingScreen = lazyNamedRoute<
   ComponentProps<typeof import('../BreedingScreen')['BreedingScreen']>
->(() => import('../BreedingScreen'), 'BreedingScreen', 'Breeding Lab');
+>(() => import('../BreedingScreen'), 'BreedingScreen', 'Breeding Record');
 
 export const breedingRoute = {
   id: 'breeding',
-  label: 'Breeding Lab',
+  label: 'Breeding Record',
   render: ({ store, snapshot, activeSpeciesData, navigate }: RouteRenderContext) => (
     <BreedingScreen
       activeData={activeSpeciesData}

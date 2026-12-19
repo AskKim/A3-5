@@ -18,7 +18,7 @@ const MOBILE_NAV_ITEMS = [
   [ROUTES.home, 'All Species', Home],
   [ROUTES.dashboard, 'Dashboard', CalendarCheck],
   [ROUTES.herd, 'Herd', ListFilter],
-  [ROUTES.breeding, 'Breeding', Sparkles],
+  [ROUTES.breeding, 'Breeding Record', Sparkles],
   [ROUTES.pedigree, 'Pedigree', GitFork],
   [ROUTES.reports, 'Reports', FileBarChart2],
 ] as const;

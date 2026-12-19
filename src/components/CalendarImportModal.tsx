@@ -405,7 +405,7 @@ export function CalendarImportModal({
     }
     if (counts.notPairing > 0) {
       noPairingSummaryLines.push(
-        `${counts.notPairing} ${counts.notPairing === 1 ? 'title is' : 'titles are'} not a pairing (chores, shows and notes) and stay skipped.`
+        `${counts.notPairing} ${counts.notPairing === 1 ? 'title is' : 'titles are'} not a pairing (tasks, shows and notes) and stay skipped.`
       );
     }
     if (counts.speciesNotSettled > 0) {
@@ -598,7 +598,7 @@ export function CalendarImportModal({
               Only pairing titles — like <code>RAB - bred Buck x Dam</code>,{' '}
               <code>Bred - Dam x Sire</code>, <code>Due - Dam x Sire</code> or{' '}
               <code>T033 - Due (Jake)</code> — can become breeding records. Other dated titles —
-              chores such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
+              tasks such as <code>Palpation Check: …</code>, vet visits, shows and kindled notes —
               stay unread for now and are not imported as tasks. Missing animals can be added when
               you choose Create. Nothing is written to your records here: this is the review of
               what matched.
@@ -695,13 +695,13 @@ export function CalendarImportModal({
                 disabled={outdatedTasks.length === 0 || !onDeleteTask || clearBusy}
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
               >
-                Clear outdated tasks
+                Clear outdated and overdue tasks
               </button>
             </div>
             {clearConfirmOpen && (
               <div
                 role="group"
-                aria-label="Confirm clear outdated tasks"
+                aria-label="Confirm clear outdated and overdue tasks"
                 className="rounded-lg border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-2 space-y-2"
               >
                 <p className="text-[11px] text-[var(--workspace-ink)]">
@@ -898,7 +898,7 @@ export function CalendarImportModal({
                       <div className="space-y-0.5">
                         {taskPlan.create.length > 0 && (
                           <p className="text-[11px] text-[var(--workspace-muted)]">
-                            Adds {taskPlan.create.length} chore
+                            Adds {taskPlan.create.length} task
                             {taskPlan.create.length === 1 ? '' : 's'}:{' '}
                             {taskPlan.create
                               .map((task) => `${task.title} (${task.dueDateIso})`)

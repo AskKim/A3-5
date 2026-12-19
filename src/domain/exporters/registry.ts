@@ -102,7 +102,7 @@ function buildCsvDocument(headers: readonly string[], rows: readonly (readonly u
 export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[] = [
   {
     id: 'clean-csv',
-    name: 'Herd Roster Spreadsheet',
+    name: 'Herd Records Spreadsheet',
     formatExtension: '.CSV',
     category: 'spreadsheet',
     targetPlatform: 'Excel / Google Sheets / LibreOffice',
@@ -115,7 +115,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       'Escapes spreadsheet formula prefixes; numeric signs and photo names survive.',
     schemaFields: [
       'Species',
-      'Tattoo / ID',
+      'ID',
       'Name',
       'Breed & Variety',
       'Sire / Dam Resolved Refs',
@@ -158,14 +158,14 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'kindling-records-csv',
-    name: 'Kindling & Litter Records Spreadsheet',
+    name: 'Litter Records Spreadsheet',
     formatExtension: '.CSV',
     category: 'spreadsheet',
     targetPlatform: 'Excel / Google Sheets / LibreOffice',
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per pairing: dam, sire, dates, kit counts, status and notes.',
+    description: 'One row per litter: dam, sire, dates, kit counts, status and notes.',
     compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster.',
     schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Kit counts', 'Status & Notes'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {

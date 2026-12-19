@@ -111,7 +111,7 @@ describe('WelcomeBackPanel', () => {
     expect(screen.getByRole('heading', { name: 'Move to a new phone' })).toBeTruthy();
     expect(
       screen.getByText(
-        'A new phone can bring your records across with a backup file. Save it on the new phone, then open it in Import / Export.'
+        'A new phone can bring your records across with a backup file. Save it on the new phone, then open it in Import/Export.'
       )
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Finish and open Import' }));
@@ -140,7 +140,7 @@ describe('WelcomeBackPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: "I'm new — set me up" }));
     expect(onBackToSetup).toHaveBeenCalledTimes(4);
   });
-  it('says the file answer finishes setup and opens Import / Export, not a file picker', () => {
+  it('says the file answer finishes setup and opens Import/Export, not a file picker', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: 'I have a backup file' }));
     expect(screen.getByRole('heading', { name: 'Load a backup file' })).toBeTruthy();
@@ -150,14 +150,14 @@ describe('WelcomeBackPanel', () => {
     expect(screen.queryByRole('button', { name: 'Open backup file' })).toBeNull();
   });
 
-  it('says the accident view opens the backup file in Import / Export', async () => {
+  it('says the accident view opens the backup file in Import/Export', async () => {
     renderPanel({ backups: [] });
     fireEvent.click(
       screen.getByRole('button', { name: 'I cleared or reset my data by accident' })
     );
     expect(
       await screen.findByText(
-        'If you saved a backup file outside this browser, open it in Import / Export.'
+        'If you saved a backup file outside this browser, open it in Import/Export.'
       )
     ).toBeTruthy();
   });

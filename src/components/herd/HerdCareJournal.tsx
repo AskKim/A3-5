@@ -270,7 +270,7 @@ export function HerdCareJournal({
             <input
               type="text"
               inputMode="text"
-              aria-label={`Weight (${weightMeta.shortUnit})`}
+              aria-label="Weight"
               aria-invalid={weightRefusal || weightInputError ? true : undefined}
               aria-describedby={
                 weightRefusal || weightInputError ? 'care-log-weight-error' : undefined

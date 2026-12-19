@@ -1457,7 +1457,7 @@ export function HerdScreen({
                 <option value="withdrawal_soonest">Sort: Withdrawal Clear Date</option>
                 <option value="name">Sort: Name (A–Z)</option>
                 <option value="tattoo">Sort: {idLabels.shortLabel}</option>
-                <option value="newest_dob">Sort: Newest DOB</option>
+                <option value="newest_dob">Sort: Newest Birth Date</option>
                 <option value="breed">Sort: Breed (A–Z)</option>
               </select>
 
@@ -1512,7 +1512,7 @@ export function HerdScreen({
                         id="herd-breed-filter-listbox"
                         role="listbox"
                         aria-label="Breed filter"
-                        className="absolute left-0 z-30 mt-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed"
+                        className="absolute left-0 z-30 max-sm:bottom-full max-sm:mb-1 min-w-full max-w-[min(18rem,calc(100vw-2rem))] max-h-56 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg py-1 scrollbar-themed sm:mt-1"
                       >
                         <button
                           type="button"

@@ -81,7 +81,7 @@ function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string
 function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/vault backup envelope/i.test(cause.message)) return null;
-  return `"${fileName}" is a local backup. Restore it from Local Backups in the Backup Hub, not from this file picker. Nothing in your records was changed.`;
+  return `"${fileName}" is a local backup. Restore it from Local Backups in Import/Export, not from this file picker. Nothing in your records was changed.`;
 }
 
 /**

@@ -29,6 +29,25 @@ marker, newest first.
 - Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows W/Y; old wire open-row list is dated history; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fresh-eyes
+
+### 2026-12-18 23:01 CST — chats (chat: windows-shell-updater-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-shell-updater-1-2026-12-18.md on fresh origin/main 165096d1e (tip moved to bc3c4c787): 3 breaks — no docs/agent/README.md state row (docs/README.md has one), the AdminBuildStamp fallback 'new installer' text was 'In-app update is not available yet.' at 89e3574d2 and was replaced in b160b10e8, and no plan claim file or claimed_by exists despite the '--mine cc63608' and 'before claim' basis line; signed metadata, updater plugin, commands, guards, init-script embed, banner/event texts, docs, plan row [TODO], README row and wire entry match; focused 20 + 17 tests pass at the tip.
+- Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
+- Do not repeat: Nothing; the 3 breaks stay for a fix round.
+- Chat: windows-shell-updater-1 fresh-eyes
+### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
+- Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
+- Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
 
 - Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
@@ -53,6 +72,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; docs only, no src, gate, ceiling, budget, release.yml, live repo or prompt touched.
 - Do not repeat: No blocker; the 4 defects (OLD-FILE-1 to OLD-FILE-4) wait on owner decision or a fix job, no app code changed by this look.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:50 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Walked the keeper build 165096d1e at 390 x 844 and 1280 x 900: Settings -> Developer -> Logs & Support reaches TXT/JSON/ZIP exports in 5 taps online and offline; opened the files and recorded 5 defects (CRASH-REPORT-1 no build/version, -2 no keeper action, -3 default data/photos in ZIP, -4 route-error screen has no export, -5 wiped-storage recovery dialog blocks app with no export).
+- Ref: Docs-only state page docs/agent/state/crash-report-without-terminal-2026-12-18.md with one row in each README and this wire entry; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to decide fixes for CRASH-REPORT-1..5 and the Admin/Developer address observations.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 

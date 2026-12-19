@@ -291,7 +291,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             ) : (
                               <RefreshCw className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                             )}
-                            Shift {stalePostBirthByBreedingId.get(b.id)} Post-Birth Chore
+                            Shift {stalePostBirthByBreedingId.get(b.id)} Post-Birth Task
                             {stalePostBirthByBreedingId.get(b.id) === 1 ? '' : 's'}
                           </button>
                         )}
@@ -315,7 +315,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       </button>
                       {pendingDeleteBreedingId === b.id ? (
                         <ConfirmDeletePrompt
-                          message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth chores are removed too. This cannot be undone.`}
+                          message={`Delete the pairing of ${b.damName} and ${b.sireName} bred ${formatReadableDate(b.bredDateIso)}? Its linked post-birth tasks are removed too. This cannot be undone.`}
                           onConfirm={() => {
                             if (pendingDeleteBreedingId !== b.id) return;
                             setPendingDeleteBreedingId(null);

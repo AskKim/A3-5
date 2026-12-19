@@ -131,7 +131,7 @@ describe('save failure short line — Breeding and Tasks', () => {
     // It stands right above the chore list, beside the filter row and the add form.
     const list = screen.getByLabelText('Task list');
     expect(alert!.nextElementSibling).toBe(list);
-    expect(screen.getAllByRole('button', { name: /Add a chore/i }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /Add Task/i }).length).toBeGreaterThan(0);
 
     act(() => clearSaveFailureNotice());
     expect(screen.queryByText('Not saved.')).toBeNull();

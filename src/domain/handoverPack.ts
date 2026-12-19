@@ -19,7 +19,7 @@ export const HANDOVER_README = [
   'Pedigree handover pack',
   '',
   'herd.csv',
-  '  One row per animal. Columns: Species, Tattoo / ID, Name, Breed, Variety, Sex, Dam Resolved,',
+  '  One row per animal. Columns: Species, ID, Name, Breed, Variety, Sex, Dam Resolved,',
   '  Sire Resolved, Ear Tag / Ear Number, Reg #, GC #, Legs, Date of Birth, Status, Notes.',
   '',
   'kindling.csv',
