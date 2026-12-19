@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
 - Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
 - Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
+### 2026-12-18 20:48 CST — chats (chat: HOME-BANNER-CALM-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/home-banner-calm-1-2026-12-18.md on fresh origin/main bbc4a59bf: 40 lines (33 non-blank) checked; 1 break — the page says the shell backup banner is off Home only and that Home uses the snooze input to suppress it, but a persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after a backup export, a timestamp after Snooze 24h) overrides the Home Infinity input, so showDismissibleBanner can be true again on Home; paths, quoted copy, retired findings page and defect-row history, base f22e12bf4, test names and focused 17/17 tests match; walks, red-first and old-tree build/check runs not re-run; docs only.
+- Ref: WO fresh-eyes; findings docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
+- Do not repeat: Source state page still needs a fix round for the 1 break; the same claim is repeated in docs/README.md:114, docs/agent/README.md:110 and docs/agent/team/wire/chats.md:837.
+- Chat: HOME-BANNER-CALM-1 fresh-eyes
 ### 2026-12-18 20:46 CST — chats (chat: c6de48d)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
