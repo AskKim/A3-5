@@ -881,7 +881,7 @@
       "why": "GitHub Pages cannot send COOP/COEP, which rules out the default `opfs` VFS but not OPFS itself: sqlite.org recommends `opfs-sahpool` for exactly that case. Making it an upgrade path keeps older browsers and devices on the storage path that already works, so a performance win cannot turn into lost functionality.",
       "level": "rule",
       "status": "active",
-      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+      "where": "AskKim/staging plans/handoff-v4-engine-extraction.yaml"
     },
     {
       "id": "2026-12-07-split-by-protocol-not-by-read-write",
@@ -890,7 +890,7 @@
       "why": "A read-versus-write boundary would either drag task mapping and range settings into the engine or strand the write transport in the app. Splitting by protocol keeps the engine reusable across providers (Google Calendar, OneDrive, ICS, LAN sync) and leaves every meaning in the content layer, so a file already flagged for the split is re-checked against this rule rather than carried over on its old label.",
       "level": "rule",
       "status": "active",
-      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+      "where": "AskKim/staging plans/handoff-v4-engine-extraction.yaml"
     },
     {
       "id": "2026-12-07-owner-context-lives-in-agents-md",
@@ -1279,7 +1279,7 @@
       "id": "2026-12-12-five-hidden-modules-stay-off-as-a-group",
       "decidedOn": "2026-12-12",
       "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time.",
-      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `docs/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
+      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `AskKim/staging/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
       "level": "soft",
       "status": "superseded",
       "supersededBy": "2026-12-14-five-hidden-modules-are-not-a-bundle",
@@ -1328,7 +1328,7 @@
       "why": "The owner's answer on 2026-12-12, given when the survey `workorder-dogfood-free-orders` was closed as clutter: the order is post-release work. The survey named it as its third pick, so the pick is kept here rather than in a plan file that would stay open on a row nobody may take.",
       "level": "soft",
       "status": "active",
-      "where": "docs/plans/handoff-opfs-sahpool-hardening.yaml"
+      "where": "AskKim/staging plans/handoff-opfs-sahpool-hardening.yaml"
     },
     {
       "id": "2026-12-13-photo-tiers-protect-memory-not-browsers",

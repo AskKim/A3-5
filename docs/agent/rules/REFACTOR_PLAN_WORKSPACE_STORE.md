@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 Plan and status record. Started on `main` at `107338f3`, 2026-12-12; Cut 1 landed in `da87032e8` and
 the PDF split in `b39fc44d6`. On `main` at `2258499e5` (2026-12-17), row W1 of
-`docs/plans/workorder-spaghetti-shape-residuals.yaml` is still `[TODO]` and waits on
+`AskKim/staging/plans/workorder-spaghetti-shape-residuals.yaml` is still `[TODO]` and waits on
 `decision-w1-store-split`; the remaining cuts wait on that go-ahead.
 
 ## PART 1 — FOR HUMANS

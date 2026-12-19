@@ -17,11 +17,11 @@ the commit hook regenerated it.
 
 | Findings file | Verdict | Where it lives now / what is needed |
 | --- | --- | --- |
-| [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md) | **HOME** | Rulings are recorded in §4 and the readiness pointer. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the two post-tag real-device rechecks (real Safari/iPhone selects; focused field with keyboard open on Android Chrome/iPhone Safari). |
+| [`WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md) | **HOME** | Rulings are recorded in §4 and the readiness pointer. One new row in `workorder-after-tag-tidy.yaml` carries the two post-tag real-device rechecks (real Safari/iPhone selects; focused field with keyboard open on Android Chrome/iPhone Safari). |
 | [`APP_UPDATE_DURING_SAVE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/APP_UPDATE_DURING_SAVE_2026-12-17.md) | **CARRIED** | Fixed after the finding as `UPDATE-RELOAD-MID-WRITE-1` in `b6e4f36cf`; automatic updates wait for pending database writes and open dialogs, with tests and a job 39 re-run recorded in the wire. |
 | [`ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS_FRESH_EYES_2026-12-17.md) | **APPROVED AND FIXED** | Three breaks fixed in `6c1315373`. Bea approved correcting the stale `02:17 every six hours` cleanup-time comment, and commit `17a68d333` (merge `797696415`) fixed the two workflow headers and the orphan state page line. The original question is kept below as history. |
-| [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md) | **HOME** | Done condition met; `PHOTO-GALLERY-DIM-1` is still open. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the record-gallery pixel-limit message fix after the tag. |
-| [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) | **HOME** | Both defects fixed in `68a48a74c` and the walk passes 5/5. One new row in [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) carries the remaining nits `QADD-NIT-1` (internal-sounding reset-toast wording) and `QADD-NIT-2` (open-panel header height 475 vs 463 px at 390). |
+| [`PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/PHOTO_NON_IMAGE_AND_HUGE_2026-12-17.md) | **HOME** | Done condition met; `PHOTO-GALLERY-DIM-1` is still open. One new row in `workorder-after-tag-tidy.yaml` carries the record-gallery pixel-limit message fix after the tag. |
+| [`ADMIN_QUICK_ADD_1_WALK_2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ADMIN_QUICK_ADD_1_WALK_2026-12-18.md) | **HOME** | Both defects fixed in `68a48a74c` and the walk passes 5/5. One new row in `workorder-after-tag-tidy.yaml` carries the remaining nits `QADD-NIT-1` (internal-sounding reset-toast wording) and `QADD-NIT-2` (open-panel header height 475 vs 463 px at 390). |
 
 ### DECISION — approved and fixed (history)
 
@@ -49,7 +49,7 @@ kept as history; no new plan or owner-register row was needed.
 
 ### HOME rows added now
 
-The three rows below were added to [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml)
+The three rows below were added to `workorder-after-tag-tidy.yaml`
 in this commit; each waits for the V3 tag.
 
 - `- [TODO] PHASE B — WebKit real-device recheck (WEBKIT_SELECT_AND_VIEWPORT_2026-12-16) | After the V3 tag, recheck the two items Bea's 2026-12-16 17:02 ruling left on real devices. First, the pale native selects and faint values on real Safari on macOS or an iPhone. Second, the focused field stays visible when the keyboard opens on Android Chrome and iPhone Safari. Both rulings are Option 1 — keep selects as a WebKit 27.2 desktop rendering limit and keep interactive-widget=resizes-content with index.html and its boot lock untouched. No code is changed now; if a real-device recheck shows a problem, record it and bring the new wording or fix to Bea. This row closes no phone, Safari or Firefox row on TAG_READINESS_2026-12-14.md.`
@@ -81,7 +81,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   browser-floor gap at `humanAttentionRegister.ts:296-310` and the iPhone 15 device proof at
   `:1097-1104`, both different), and no plan row on fresh main.
 - **Home:** first `[TODO] PHASE B — WebKit real-device recheck` row added to
-  [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml) (waits for the V3
+  `workorder-after-tag-tidy.yaml` (waits for the V3
   tag; closes no tag row).
 
 ### 2. `APP_UPDATE_DURING_SAVE_2026-12-17.md` — CARRIED
@@ -142,7 +142,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   coverage sweep only.
 - No plan, `decisions.json`, owner-register or state-page row carried it. **Home:** second
   `[TODO] PHASE B — record photo gallery pixel-limit message (PHOTO-GALLERY-DIM-1)` row added to
-  [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml), including a
+  `workorder-after-tag-tidy.yaml`, including a
   red-first test and 390/1280 re-check after the tag.
 
 ### 5. `ADMIN_QUICK_ADD_1_WALK_2026-12-18.md` — HOME
@@ -160,14 +160,14 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   real browser/phone walk is left and records no nit row; it was not edited here. No plan,
   `decisions.json` or owner-register row carried the nits; the wire entries only record the walk.
   **Home:** third `[TODO] PHASE B — Admin Quick Add open nits (QADD-NIT-1, QADD-NIT-2)` row added
-  to [`workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml); it needs Bea's
+  to `workorder-after-tag-tidy.yaml`; it needs Bea's
   read if the toast wording changes and keeps the header/close geometry checks.
 
 ## Housekeeping
 
 - Changed on main in this docs commit: this state page, one README row in
   [`docs/README.md`](../../README.md) and one in [`docs/agent/README.md`](../README.md), three
-  `[TODO]` rows in [`docs/plans/workorder-after-tag-tidy.yaml`](../../plans/workorder-after-tag-tidy.yaml),
+  `[TODO]` rows in `docs/plans/workorder-after-tag-tidy.yaml`,
   one wire entry in `docs/agent/team/wire/chats.md` plus its regenerated index, the regenerated
   `src/app/adminPlanRunSummary.ts:98` (`openSteps` 10 to 13, regenerated by the commit hook), and
   the regenerated `docs/agent/state/REMAINING_WORK.md` from `npm run plans:index -- --write`.

@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-18
 **Chat:** Freebuff (branch `freebuff/76ea3e02d5a6ef96ebe83198`, one commit on fresh `origin/main`
 `e41316a4c`, which carries the parallel `DURABLE-BACKUP-NOW-1` landing)
-**Plan:** [`docs/plans/workorder-durable-backup-now-1.yaml`](../../plans/workorder-durable-backup-now-1.yaml)
+**Plan:** `docs/plans/workorder-durable-backup-now-1.yaml`
 (D1 done, D2 post-tag)
 
 ## PART 1 — FOR HUMANS
