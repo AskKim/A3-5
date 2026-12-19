@@ -48,6 +48,7 @@ const NATIVE_OAUTH_REDIRECT_URI = 'org.askkim.wrapper.oauth:/oauth2redirect';
 import type { DeviceCapabilityTierNumber } from '../domain/deviceCapability';
 import { isValidSyncOperation } from '../domain/inputSanitization';
 import { WorkspaceSnapshot } from '../domain/models';
+import { toBase64Url } from '../utils/googleCalendarClient';
 import { SyncOperation } from '../domain/syncOutbox';
 import { isDocumentHidden } from './backgroundFreezeCoordinator';
 import { emitAsyncErrorToast, logDiagnosticEvent } from './crashLogger';
@@ -621,14 +622,6 @@ function isAndroidWrapperHost(): boolean {
   if (typeof window === 'undefined') return false;
   const native = (window as unknown as { pedigreeNative?: { postMessage?: unknown } }).pedigreeNative;
   return Boolean(native && typeof native.postMessage === 'function');
-}
-
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 function isLoopbackCloudOAuthRedirectUri(value: string): boolean {
