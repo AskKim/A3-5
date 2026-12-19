@@ -38,13 +38,13 @@ export type RouteHeadRoute = string;
 
 /** The landing page's sentence, reused by every screen the build does not emit. */
 const LANDING_DESCRIPTION =
-  'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.';
+  'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.';
 
 /** One sentence per prerendered route, identical to `PRERENDERED_PAGE_COPY[route].description`. */
 const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[number], string>> =
   Object.freeze({
     dashboard:
-      'Open one species workspace: its dashboard, herd, cages, chores and breeding dates, all read from the local database on this device.',
+      'Open one species workspace: its dashboard, herd, cages, tasks and breeding dates, all read from the local database on this device.',
     herd: 'Animal records with the identifier you gave each animal, sex, colour, weights, photos and parentage, searchable offline.',
     bench: 'Weigh, treat and record animals one after another without leaving the working screen.',
     breeding:
@@ -52,7 +52,7 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
     growth:
       'Weigh-in trends, average daily gain, target weight curves and litter survival, computed offline from the records on this device.',
     tasks:
-      'The chore list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
+      'The task list for the herd: add a task, tick it off, see what is due, and open the animal it belongs to.',
     shows:
       'Track show entries, placements, awards, judge notes and E-Leg certificates for every animal in the herd, offline.',
     'e-legs':
@@ -62,7 +62,7 @@ const ROUTE_DESCRIPTIONS: Readonly<Record<(typeof DEEP_LINKABLE_ROUTE_NAMES)[num
     economics:
       'Track what a herd costs and earns: feed, purchases, sales and a smallholder or 4-H ledger by animal and by year.',
     reports:
-      'Print or save herd inventories, breeding schedules, chore sheets and pedigree certificates from the records on this device.',
+      'Print or save herd inventories, breeding schedules, task sheets and pedigree certificates from the records on this device.',
     memo: 'Notes attached to the herd: reminders, decisions and observations that do not belong in an animal record.',
     journal:
       'A dated personal journal for the barn, kept offline beside the herd and breeding records.',

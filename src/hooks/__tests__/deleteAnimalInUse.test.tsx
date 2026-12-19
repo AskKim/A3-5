@@ -388,19 +388,19 @@ describe('DEF-DEL-INUSE check: delete-counts', () => {
         onDeleteAnyway={() => undefined}
       />
     );
-    expect(screen.getByText('Open chores: 1')).toBeTruthy();
-    expect(screen.getByText(/open chores stay in Tasks, marked Archived/i)).toBeTruthy();
+    expect(screen.getByText('Open tasks: 1')).toBeTruthy();
+    expect(screen.getByText(/open tasks stay in Tasks, marked Archived/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete anyway' }));
     expect(screen.getByRole('alert').textContent).toMatch(
-      /open chores stay in Tasks, marked Archived/i
+      /open tasks stay in Tasks, marked Archived/i
     );
     cleanup();
 
     const { deps } = harness(withChore);
     await deleteAnimalsBatchAction(deps, ['s1']);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('1 open chore stays in Tasks, marked Archived.')
+      expect.stringContaining('1 open task stays in Tasks, marked Archived.')
     );
   });
 

@@ -234,7 +234,7 @@ export function formatSpeciesRecordBreakdown(
   const parts: Array<[number, string, string]> = [
     [breakdown.animals, singular, plural],
     [breakdown.breedings, 'breeding', 'breedings'],
-    [breakdown.chores, 'chore', 'chores'],
+    [breakdown.chores, 'task', 'tasks'],
     [breakdown.photos, 'photo', 'photos'],
     [breakdown.cages, 'cage', 'cages'],
     [breakdown.careLogs, 'care log', 'care logs'],

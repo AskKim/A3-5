@@ -1613,7 +1613,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   it('flags a stale post-birth chore and recalculates it from the breeding block', async () => {
     const { data } = stalePostBirthFixture();
     const { store } = renderHub({ activeData: data });
-    const shift = await screen.findByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    const shift = await screen.findByRole('button', { name: /Shift 1 Post-Birth Task/ });
     fireEvent.click(shift);
     await waitFor(() =>
       expect(store.recalculateBreedingPostBirthTasks).toHaveBeenCalledWith('br-stale')
@@ -1632,7 +1632,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     fireEvent.click(record);
     const titleStart = birthTask.title.split(':')[0];
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`^Delete chore .*${titleStart}`) })
+      screen.getByRole('button', { name: new RegExp(`^Delete task .*${titleStart}`) })
     );
     await waitFor(() => expect(store.deleteTask).toHaveBeenCalledWith(birthTask.id));
   });

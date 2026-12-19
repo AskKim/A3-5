@@ -556,7 +556,7 @@ export function SchedulerGantt({
                 <span className="font-mono tabular-nums">
                   {timeline.summary.escalatedCount}
                 </span>{' '}
-                chore{timeline.summary.escalatedCount === 1 ? '' : 's'} queued for priority boost
+                task{timeline.summary.escalatedCount === 1 ? '' : 's'} queued for priority boost
                 {timeline.summary.criticalNestboxOrBirthCount > 0 && (
                   <span className="text-[var(--workspace-danger)]">
                     {' '}
@@ -988,7 +988,7 @@ export function SchedulerGantt({
       {/* Interactive Gantt Chart Grid */}
       {timeline.lanes.length === 0 ? (
         <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">
-          No scheduled {speciesProfile.name.toLowerCase()} chores match the active filter.
+          No scheduled {speciesProfile.name.toLowerCase()} tasks match the active filter.
         </div>
       ) : (
         <div className="border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] overflow-x-auto">
@@ -1068,7 +1068,7 @@ export function SchedulerGantt({
 
                       {barsToShow.length === 0 ? (
                         <div className="relative z-10 px-2 py-1 text-[11px] text-[var(--workspace-muted)] font-mono">
-                          {lane.bars.length} chore{lane.bars.length === 1 ? '' : 's'} outside current{' '}
+                          {lane.bars.length} task{lane.bars.length === 1 ? '' : 's'} outside current{' '}
                           {windowDays}d window ({lane.bars[0]?.effectiveDueIso})
                         </div>
                       ) : (
@@ -1241,7 +1241,7 @@ export function SchedulerGantt({
                 onDeleteTask(selectedTask.id);
                 setSelectedTaskId(null);
               }}
-              aria-label={`Delete chore ${selectedTask.title}`}
+              aria-label={`Delete task ${selectedTask.title}`}
               className="min-h-[32px] min-w-[32px] rounded-lg border border-[var(--workspace-border)] text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] flex items-center justify-center"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -1255,7 +1255,7 @@ export function SchedulerGantt({
         <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2 text-xs">
           <div className="font-semibold text-[var(--workspace-muted)] flex items-center gap-1.5">
             <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
-            Unscheduled Chores ({timeline.unscheduledTasks.length})
+            Unscheduled Tasks ({timeline.unscheduledTasks.length})
           </div>
           <div className="flex flex-wrap gap-2">
             {timeline.unscheduledTasks.map(({ task }) => (

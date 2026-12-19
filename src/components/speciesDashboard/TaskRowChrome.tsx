@@ -175,7 +175,7 @@ export function TaskRowActions({
                                         <button
                                           type="button"
                                           onClick={onExport}
-                                          title="Add chore to system calendar (.ICS)"
+                                          title="Add task to system calendar (.ICS)"
                                           aria-label={`Add ${displayTitle} to system calendar`}
                                           className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                         >
@@ -194,7 +194,7 @@ export function TaskRowActions({
                                       <button
                                         type="button"
       onClick={onDelete}
-                                        aria-label={`Delete chore ${displayTitle}`}
+                                        aria-label={`Delete task ${displayTitle}`}
                                         className="min-h-[36px] min-w-[36px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
                                       >
                                         <Trash2 className="w-4 h-4" />

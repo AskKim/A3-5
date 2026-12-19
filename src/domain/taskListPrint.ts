@@ -127,7 +127,7 @@ export function buildTaskListPrintRows(
   printedOnIso: string = todayDateIso()
 ): TaskListPrintRow[] {
   return selectTaskListPrintTasks(tasks).map((task) => {
-    const title = (task.title || '').trim() || 'Untitled chore';
+    const title = (task.title || '').trim() || 'Untitled task';
     const linkedName = (task.linkedAnimalName || '').trim();
     // The screen shows the animal twice, in the title and as a link. Paper shows it once, so the
     // second copy is dropped when the title already names the animal.
@@ -175,7 +175,7 @@ export function countTaskListPrintPages(
 /** The sentence above the preview when the list runs past three pages. */
 export function buildTaskListPrintLongListNote(pageCount: number): string {
   const pages = Math.max(0, Math.floor(pageCount));
-  return `This list runs to ${pages} pages. Tick chores off and print again for a shorter list to carry to the barn.`;
+  return `This list runs to ${pages} pages. Tick tasks off and print again for a shorter list to carry to the barn.`;
 }
 
 function chunkTaskListRows(
@@ -246,7 +246,7 @@ function renderTaskListPrintTable(rowsHtml: string): string {
       <thead>
         <tr>
           <th scope="col" class="tick-cell">Done</th>
-          <th scope="col">Chore</th>
+          <th scope="col">Task</th>
           <th scope="col" class="due-cell">Due</th>
         </tr>
       </thead>
@@ -278,7 +278,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   const speciesName = (input.speciesName || '').trim() || 'Species';
   const rows = buildTaskListPrintRows(input.tasks, printedOnIso);
   const printedLabel = formatReadableDate(printedOnIso);
-  const countLabel = `${rows.length} open chore${rows.length === 1 ? '' : 's'}`;
+  const countLabel = `${rows.length} open task${rows.length === 1 ? '' : 's'}`;
 
   const pageBox = computePrintPageBox('portrait', TASK_LIST_PRINT_MARGIN_MM);
   const rowsPerPage = computeTaskListRowsPerPage(pageBox.heightPx);
@@ -295,7 +295,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderTaskListPrintRow).join('\n')
-      : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+      : `<tr><td colspan="3" class="empty-note">No open tasks. Every task on this list is done.</td></tr>`;
 
   const singlePageBody = `<div class="pedigree-frame task-list-sheet">
     ${renderTaskListPrintHeader({ workspaceName, speciesName, printedLabel, countLabel, pageLabel: '' })}
@@ -308,7 +308,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
       const pageRowsHtml =
         pageRows.length > 0
           ? pageRows.map(renderTaskListPrintRow).join('\n')
-          : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+          : `<tr><td colspan="3" class="empty-note">No open tasks. Every task on this list is done.</td></tr>`;
       return `<section class="task-list-page task-list-sheet" data-page="${index + 1}">
     ${renderTaskListPrintHeader({
       workspaceName,

@@ -184,7 +184,7 @@ describe('logBreedingAction — calendar delivery', () => {
     expect(deps.setPendingCalendarSync).toHaveBeenCalledTimes(1);
     const payload = (deps.setPendingCalendarSync as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as { tasks: WorkspaceTask[]; filenameHint: string };
-    expect(payload.filenameHint).toBe('Doe-breeding-chores');
+    expect(payload.filenameHint).toBe('Doe-breeding-tasks');
     expect(payload.tasks.length).toBeGreaterThan(0);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('queued'));
     expect(downloadTextFile).not.toHaveBeenCalled();
@@ -667,7 +667,7 @@ describe('completeBreedingTaskWithOutcomeAction — birth variants', () => {
       _rev: 2,
     });
     expect(adapter.saveBreeding).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+    expect(deps.notify).toHaveBeenCalledWith('Task marked complete.');
   });
 
   it('clears the other pending chores when a checkoff records a miss', async () => {
@@ -689,7 +689,7 @@ describe('completeBreedingTaskWithOutcomeAction — birth variants', () => {
     const saved = savedBreeding(adapter);
     expect(saved.status).toBe('Missed');
     expect(saved.notes).toContain('No pregnancy');
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 1 pending chore'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 1 pending task'));
   });
 });
 

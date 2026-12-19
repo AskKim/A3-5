@@ -213,7 +213,7 @@ export async function logBreedingAction(
           ) {
             deps.setPendingCalendarSync({
               tasks: dated,
-              filenameHint: `${resolvedDam.name}-breeding-chores`,
+              filenameHint: `${resolvedDam.name}-breeding-tasks`,
             });
             calendarResultMsg = ` & queued ${dated.length} event(s) for Google Calendar.`;
           } else {
@@ -225,7 +225,7 @@ export async function logBreedingAction(
               dated,
               calConfig,
               currentSnapshot.settings.workspaceName,
-              `${resolvedDam.name}-breeding-chores`,
+              `${resolvedDam.name}-breeding-tasks`,
               {
                 animals: [...currentSnapshot.animals, ...newlyCreatedParents],
                 breedings: [...currentSnapshot.breedings, breeding],
@@ -253,8 +253,8 @@ export async function logBreedingAction(
         deps.notify(
           (taskCount > 0
             ? calendarResultMsg
-              ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} chores${calendarResultMsg}`
-              : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} chores.`
+              ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} tasks${calendarResultMsg}`
+              : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} tasks.`
             : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
         );
       }
