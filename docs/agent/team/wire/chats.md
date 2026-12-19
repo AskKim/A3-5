@@ -34,6 +34,13 @@ marker, newest first.
 - Ref: Use-workspace-store-refusals state page now matches the landed row and the tip; break count stays 4.
 - Do not repeat: Nothing.
 - Chat: USE-WORKSPACE-STORE-REFUSALS fix round
+### 2026-12-19 02:37 CST — chats (chat: SPECIES-AGE-BOUNDS-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/species-age-bounds-1-2026-12-19.md on fresh origin/main 43bb13132: all 107 lines (84 non-blank) checked; wrote docs/agent/findings/SPECIES_AGE_BOUNDS_1_FRESH_EYES_2026-12-19.md with 7 breaks: stale Part 2 after 40e06a393 (API default/fallback todayDateIso vs UTC slice, regex wording plural vs birthDateIso only, It is marked Active vs It is Active, editor call missing todayDateIso fourth arg, footer class still has removed font-medium), line 81 single-test claim vs 12 failures in two files now passing after 97a05b94d/1860d96b5, and Files changed omits generated EXTRACTION_INVENTORY.md, MODULES.md and docs/agent/rules/AGENT_READING_MAP.md changed by b68a1014b; 30 keys/27 bounds/28 sources, warning sentences, placement, shared paths, red-first names, focused 4 files / 87 tests, bundle budget, landing efc2f9ef1, README rows and wire entry match; old red-first, tsc, build, gates and browser walk not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 7 breaks for a later fix round; base 47b/7d317, landing efc2f9ef1 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1 fresh-eyes
+
 ### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
 
 - Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
