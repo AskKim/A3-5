@@ -123,9 +123,9 @@ claim to be current.
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
 - **Source files:** 753 TypeScript/TSX/CSS files, 261,680 lines.
-- **Tests:** 874 test files, 259,259 lines, run by Vitest.
+- **Tests:** 874 test files, 259,251 lines, run by Vitest.
 - **Module split:** 753 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 670 content-specific modules.
-- **npm scripts:** 136 declared in `package.json`.
+- **npm scripts:** 137 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1139,7 +1139,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 60 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 61 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1189,6 +1189,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:ask`
 - `npm run verify:ask-index`
 - `npm run verify:agent-index`
+- `npm run verify:workflows-catalog`
 - `npm run verify:wake-cards`
 - `npm run verify:brief-variety`
 - `npm run verify:field-owners`
@@ -1206,17 +1207,18 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-136 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+137 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (80)**
+**Verification gates (81)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
+| `npm run verify:workflows-catalog` | `tsx scripts/workflow-catalog.ts --gate` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |

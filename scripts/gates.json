@@ -47,6 +47,7 @@
   "verify:ask",
   "verify:ask-index",
   "verify:agent-index",
+  "verify:workflows-catalog",
   "verify:wake-cards",
   "verify:brief-variety",
   "verify:field-owners",
