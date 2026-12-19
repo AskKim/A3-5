@@ -145,6 +145,7 @@ export function HubImportsPanel({
   // Tab reaches the Merge and Restore doors instead of jumping back to the top of the page. Focusing
   // only on a change keeps a section switch from stealing focus.
   const [ownExportStaged, setOwnExportStaged] = useState(false);
+  const [showAllDroppedAnimals, setShowAllDroppedAnimals] = useState(false);
   const importAlertRef = useRef<HTMLDivElement | null>(null);
   const lastImportErrorRef = useRef<string | null>(importError);
   useEffect(() => {
@@ -177,13 +178,14 @@ export function HubImportsPanel({
 
   const droppedAnimals =
     pendingRestoreInspection?.inspection.replaceImpact?.droppedAnimals ?? [];
-  const droppedAnimalList = droppedAnimals
-    .map((animal) =>
-      animal.registrationNumber
-        ? `${animal.name} (${animal.registrationNumber})`
-        : animal.name
-    )
-    .join(', ');
+  const droppedAnimalNames = droppedAnimals.map((animal) =>
+    animal.registrationNumber ? `${animal.name} (${animal.registrationNumber})` : animal.name
+  );
+  const droppedPreview = droppedAnimalNames.slice(0, 3);
+  const droppedRestCount = droppedAnimalNames.length - droppedPreview.length;
+  useEffect(() => {
+    setShowAllDroppedAnimals(false);
+  }, [pendingRestoreInspection]);
 
   return (
     <>
@@ -538,6 +540,37 @@ export function HubImportsPanel({
               </div>
             </div>
 
+            <div ref={confirmRowRef} className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={restoreCommitLock.isSubmitting}
+                aria-busy={restoreCommitLock.isSubmitting}
+                onClick={() => void handleConfirmPendingRestore()}
+                className={`min-h-[42px] sm:min-h-[38px] px-4 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
+                  pendingRestoreInspection.mode === 'replace'
+                    ? 'bg-[var(--workspace-terracotta-button)] text-white'
+                    : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
+                }`}
+              >
+                {restoreCommitLock.isSubmitting && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                )}
+                {restoreCommitLock.isSubmitting
+                  ? 'Applying Restore...'
+                  : pendingRestoreInspection.mode === 'replace'
+                  ? 'Confirm & Replace App Data'
+                  : 'Confirm & Merge Into App Data'}
+              </button>
+              <button
+                type="button"
+                disabled={restoreCommitLock.isSubmitting}
+                onClick={cancelInspection}
+                className="min-h-[42px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
+              >
+                Cancel
+              </button>
+            </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
               <div className="p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 <div className="text-[var(--workspace-muted)]">Animals</div>
@@ -639,12 +672,33 @@ export function HubImportsPanel({
                             .currentAnimalsNotInIncoming
                         }{' '}
                         existing local animal(s) are not in this backup
-                        {droppedAnimalList ? `: ${droppedAnimalList}` : ''}.
+                        {droppedPreview.length > 0 && !showAllDroppedAnimals
+                          ? `: ${droppedPreview.join(', ')}${
+                              droppedRestCount > 0 ? `, and ${droppedRestCount} more` : ''
+                            }.`
+                          : '.'}
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
                       'A safety backup of your current workspace is saved first.'}
                   </p>
+                  {droppedRestCount > 0 && (
+                    <button
+                      type="button"
+                      aria-expanded={showAllDroppedAnimals}
+                      onClick={() => setShowAllDroppedAnimals((shown) => !shown)}
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
+                    >
+                      {showAllDroppedAnimals
+                        ? 'Show fewer names'
+                        : `Show all ${droppedAnimalNames.length} names`}
+                    </button>
+                  )}
+                  {showAllDroppedAnimals && droppedAnimalNames.length > 0 && (
+                    <p className="text-[var(--workspace-muted)] break-words">
+                      {droppedAnimalNames.join(', ')}.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -673,36 +727,6 @@ export function HubImportsPanel({
                 </div>
               )}
 
-            <div ref={confirmRowRef} className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={restoreCommitLock.isSubmitting}
-                aria-busy={restoreCommitLock.isSubmitting}
-                onClick={() => void handleConfirmPendingRestore()}
-                className={`min-h-[42px] sm:min-h-[38px] px-4 py-1.5 rounded-lg text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-60 ${
-                  pendingRestoreInspection.mode === 'replace'
-                    ? 'bg-[var(--workspace-terracotta-button)] text-white'
-                    : 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]'
-                }`}
-              >
-                {restoreCommitLock.isSubmitting && (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
-                )}
-                {restoreCommitLock.isSubmitting
-                  ? 'Applying Restore...'
-                  : pendingRestoreInspection.mode === 'replace'
-                  ? 'Confirm & Replace App Data'
-                  : 'Confirm & Merge Into App Data'}
-              </button>
-              <button
-                type="button"
-                disabled={restoreCommitLock.isSubmitting}
-                onClick={cancelInspection}
-                className="min-h-[42px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px]"
-              >
-                Cancel
-              </button>
-            </div>
           </div>
         )}
       </div>

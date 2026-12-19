@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4590 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.
+- Ref: Land the fix, test, state page, plan row and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.

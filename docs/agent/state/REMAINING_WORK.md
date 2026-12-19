@@ -48,7 +48,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **18 open plan files, 79 open rows (132 `[DONE]`, 4 `[OWNER]`), 0 claimed, 0 quiet** of 18 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **18 open plan files, 79 open rows (133 `[DONE]`, 4 `[OWNER]`), 0 claimed, 0 quiet** of 18 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -91,7 +91,7 @@ No plan file carries a live `claimed_by:` on this tip. No claim is quiet either,
 | `workorder-agent-struggle-ledger` | 1 (9 `[DONE]`) | Turn the eight failures the shared record already names into rows somebody can pick up — one number measured one way, numbers in plans that… | free |
 | `workorder-android-sign-in-return` | 1 (6 `[DONE]`) | Make Google sign-in return to the Android app, so a keeper can connect their own Google account from the APK. | free |
 | `workorder-browser-libs-audit-size-and-c4` | 1 (6 `[DONE]`) | Run the browser sweep on this machine with a private library set under the home folder, cut about 3 KiB from the audit build only, and… | free |
-| `workorder-durable-backup-now-1` | 1 (1 `[DONE]`) | DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network,… | free |
+| `workorder-durable-backup-now-1` | 1 (2 `[DONE]`) | DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network,… | free |
 | `workorder-keeper-budget-direction` | 1 (1 `[DONE]`) | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
 | `workorder-network-gain-loss-1` | 1 (51 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | free |
