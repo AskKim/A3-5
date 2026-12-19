@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
+
+- Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; the earlier fold landed on main as 2237c9823 and 368e393eb from another chat; landing through the Merge Train.
+- Do not repeat: Wait: a later awake two-platform session for B2, C4, C6, C8, C10 and C9 if Kim revisits it; Kim's confirmation on whether Chore stays at A3; the wording fix chat applies the rulings after the red tests land.
+- Chat: shape 23 rulings correction
+
 ### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
 
 - Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
