@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: No state page, code, plan, workflow or old README row changed; findings rows added to docs/README.md and docs/agent/README.md; focused 9 files / 106 tests pass at tip.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows installer code defects recheck fresh-eyes
+### 2026-12-19 03:05 CST — chats (chat: red-main-seven-tests fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-seven-tests.md on fresh origin/main 1f146f031: wrote docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md with 4 breaks: stale in-flight/next-step status (landed in merge 10ef1185f via queue queue-1797286728813-8579059), Files touched says four test files when only three of the four named test files changed (componentsBindingResiduals.test.tsx unchanged), Files touched omits docs/agent/state/red-main-seven-tests.md, docs/README.md and generated KNOWLEDGE_BASE.md, and stale rule-duplication counts (57 sources/1,365 blocks; tip prints 54 sources/1,376 blocks/78 pinned); replayed seven focused files at ce2468e05 (22 failed / 137 passed) and at tip (186 passed), rule-duplication PASS, vitest --changed exit 0; added rows to docs/README.md and docs/agent/README.md.
+- Ref: Seven failing test names, paths and test-side/code-side causes, the three extra red files, fix commit d9b3fd983, scan scope and fix, audit row 7 and README state rows match; chat/branch history and full suite not replayed; target state page not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fresh-eyes read
 
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
