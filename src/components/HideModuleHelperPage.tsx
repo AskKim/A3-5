@@ -22,7 +22,7 @@
  * Both are read-only with respect to records. The page never writes; the switch is still one word
  * in `moduleHiderIds.ts`, reviewed as code at release.
  *
- * This page is the `modules` route, registered in `components/routes/modules.tsx` and sharing the
+ * This page is the `hider-helper` route, registered in `components/routes/hider-helper.tsx` and sharing the
  * `admin` module's visibility. `onBackToAdmin` is supplied by that route so "Back to Admin"
  * navigates; when the page is rendered on its own (a test, or a future embedding) the control falls
  * back to the scroll anchor it used while it was a placeholder.

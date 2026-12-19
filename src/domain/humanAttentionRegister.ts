@@ -469,9 +469,9 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         id: 'decision-shows-elegs-door-and-certificate-entry',
         title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
         summary:
-          'Turning on e-legs alone leaves the Herd with no E-Legs button; the button lives behind the separate hidden leg-entry stub. Separately, E-Legs Add certificate defaults to sortedShows[0] when the animal is not entered in any show, says “slots left for this animal at this show”, and saving the photo silently adds the animal to the show string.',
+          'Turning on e-legs alone left the Herd with no E-Legs button; the button used to live behind the separate hidden leg-entry stub, which was retired in 56b6e153e so e-legs owns both the screen and the button (MODULE_FIELD_HOMES.md). Separately, E-Legs Add certificate defaulted to sortedShows[0] when the animal was not entered in any show, said “slots left for this animal at this show”, and saving the photo silently added the animal to the show string (fixed in 56b6e153e).',
         action:
-          'Decide whether the Herd E-Legs button belongs to e-legs (or leg-entry remains a separate switch), and whether Add certificate may pick an unentered show or must offer only entered shows (or say it will enter the animal).',
+          'Confirm the Herd E-Legs button stays owned by e-legs (leg-entry is retired) and that Add certificate may pick only entered shows; both changes landed in 56b6e153e.',
         doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',

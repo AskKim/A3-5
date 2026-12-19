@@ -239,7 +239,7 @@ export function normalizePedigreeGenerationDepth(
 /** The first-run choice behind a workspace: sample herd, empty, or an imported backup. */
 export type InitialWorkspaceMode = 'sample' | 'empty' | 'import';
 
-/** Constrains a stored default generation count to 3-6; a missing value starts at the five floor. */
+/** Constrains a stored default generation count to 3-6; a missing value defaults to five. */
 export function normalizeDefaultPedigreeGenerations(
   value: unknown,
   fallback: DefaultPedigreeGenerations = 5
