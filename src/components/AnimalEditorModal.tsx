@@ -136,6 +136,12 @@ import {
   AnimalEditorLineageParents,
 } from './herd/AnimalEditorSections';
 
+export const parseMoneyToCents = (raw: string): number => {
+  const parsed = Number.parseFloat(raw.trim());
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.round(parsed * 100);
+};
+
 function splitIsoDateParts(value: string): { month: string; day: string; year: string } {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return { month: '', day: '', year: '' };
@@ -903,12 +909,6 @@ export function AnimalEditorModal({
         rec.trait.trim().toLowerCase() === lower ? { ...rec, ...patch } : rec
       )
     );
-  };
-
-  const parseMoneyToCents = (raw: string): number => {
-    const parsed = Number.parseFloat(raw.trim());
-    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
-    return Math.round(parsed * 100);
   };
 
   const executeSave = async (forceConcurrentOverwrite = false, markNeedsFixLater = false) => {

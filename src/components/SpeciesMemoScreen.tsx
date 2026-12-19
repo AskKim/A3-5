@@ -73,7 +73,7 @@ interface SpeciesMemoScreenProps {
   ) => Promise<unknown> | void;
 }
 
-function renderInlineTokens(tokens: MemoInlineToken[]) {
+export function renderInlineTokens(tokens: MemoInlineToken[]) {
   return tokens.map((tok, i) => {
     if (tok.type === 'bold') {
       return (
