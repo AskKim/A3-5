@@ -144,7 +144,7 @@ A run works from this page and stops where it says unconfirmed.
   OPFS cold-store bundles when readable, blocks an empty export over a non-empty live herd, records
   the export and calls the existing full-backup builder with no new format and no network. Import
   and restore wait for after the tag. The durable plan row is D1 of
-  `docs/plans/workorder-durable-backup-now-1.yaml` (D2 waits after the tag); Kim's note about a
+  `AskKim/staging/plans/workorder-durable-backup-now-1.yaml` (D2 waits after the tag); Kim's note about a
   future installer-builds page linking the rescue entry and backup is recorded, not built.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
