@@ -360,6 +360,7 @@ export function HomeSpeciesScreen({
       {showOnboarding && (
         <section
           aria-label="Set Your Farm Name"
+          style={{ order: 3 }}
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
@@ -411,7 +412,10 @@ export function HomeSpeciesScreen({
       {snapshot.animals.length === 0 &&
         snapshot.speciesProfiles.length > 0 &&
         isAppRouteEnabled('herd') && (
-        <section className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <section
+          style={{ order: 3 }}
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
+        >
           <h2 className="font-display text-lg font-semibold">Start your herd</h2>
           <button
             type="button"
@@ -433,7 +437,7 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      <section aria-label="Home notices" className="flex flex-col gap-2">
+      <section aria-label="Home notices" style={{ order: 2 }} className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (
           <div
             role="status"
@@ -519,17 +523,9 @@ export function HomeSpeciesScreen({
         )}
       </section>
 
-      {/* Workspace Hero Header. It sits after Your Livestock on every width (C17). */}
-      <section className="space-y-3.5" style={{ order: 7 }}>
+      {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
+      <section className="space-y-3.5" style={{ order: 1 }}>
         <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
@@ -545,6 +541,21 @@ export function HomeSpeciesScreen({
               <strong>Pre-alpha:</strong> Use at your own risk — always back up your data before
               upgrading or deleting records.
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
+          notices, cards and Add Species button read in that order at every width. */}
+      <section className="space-y-3.5" style={{ order: 6 }}>
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
           </div>
           <p className="text-sm text-[var(--workspace-muted)]">
             Choose a livestock species below to open its isolated workspace hub, manage records, or
@@ -621,7 +632,7 @@ export function HomeSpeciesScreen({
         <section
           aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-          style={{ order: 8 }}
+          style={{ order: 5 }}
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <button
@@ -790,10 +801,9 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/* Reorderable Species Hub Cards Grid. It sits ahead of the hero and agenda (order 6) on
-          every width so the keeper's own herd comes before the marketing paragraph, pre-alpha note
-          and stats strip (C17); both blocks and the strip stay on the screen below it. */}
-      <section className="space-y-3" style={{ order: 6 }}>
+      {/* Reorderable Species Hub Cards Grid. It sits after the title and notices (order 4), with
+          Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1). */}
+      <section className="space-y-3" style={{ order: 4 }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
             Your Livestock ({snapshot.speciesProfiles.length})
