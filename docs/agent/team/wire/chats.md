@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
 
 - Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
