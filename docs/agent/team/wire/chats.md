@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: workorder-network-gain-loss-1 claimed by c6de48d; rows N and X done, landing through the Merge Train.
 - Do not repeat: Landing through the Merge Train; other rows E, S, T, U, V, W, Y and the physical Android recheck stay open.
 - Chat: c6de48d
+### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
+
+- Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
+- Ref: Findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, state page docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, both state README rows in docs/README.md and docs/agent/README.md; old wire entries left as written history; no code or other file changed.
+- Do not repeat: No other file changed; 4 breaks fixed in place and the break count stays 4.
+- Chat: new-user onboarding tidy 1 fix round
 
 ### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
 
