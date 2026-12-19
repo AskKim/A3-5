@@ -10,7 +10,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
-import { DOCS_SECTION_NOTICE, HelpDocumentationModal } from '../HelpDocumentationModal';
+import {
+  DOCS_SECTION_NOTICE,
+  HelpDocumentationModal,
+  KEEPER_HELP_DOCS,
+} from '../HelpDocumentationModal';
 
 afterEach(cleanup);
 
@@ -40,6 +44,21 @@ describe('HelpDocumentationModal', () => {
       screen.queryByText('Per-Species Breeding & Management Guides'),
     ).toBeNull();
     expect(screen.queryByRole('button', { name: /^Species Guides \(/ })).toBeNull();
+  });
+
+  it('keeps the active, archived and retired doc in the module data', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'active-archived-retired');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the active, archived and retired doc is missing');
+
+    expect(doc.title).toBe('Active, Archived, and Retired');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('Archived is a storage box of notebooks.');
+    expect(doc.markdown).toContain('Retired is a flag.');
+    expect(doc.markdown).toContain('still fed and cared for, so it is still active');
+    expect(doc.markdown).toContain('does not surface in the breeding dropdown for new breeding pairs');
+    expect(doc.markdown).toContain('A show steer is active, retired (flag) and future terminal cull (flag).');
+    expect(doc.markdown).toContain('Archived never competes with Retired as a status.');
   });
 
   it('closes from the close button', () => {
