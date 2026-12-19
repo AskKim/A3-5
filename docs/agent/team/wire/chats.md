@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page not edited.
 - Do not repeat: Nothing; the 3 breaks stay in the read-only state page.
 - Chat: buffy team pages move batch 4 fresh-eyes
+### 2026-12-18 21:43 CST — chats (chat: help-doc-1 Active Archived Retired)
+
+- Did: Drafted help doc 1, Active, Archived, and Retired, from Kim's 2026-12-18 ruling into KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx; modal keeps its notice and shows no doc, documentation module stays hidden, no doc list exists; added state page and both README rows.
+- Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; code draft landed in 4e548e47b; focused HelpDocumentationModal, shellModals and hiddenOmissionPlan tests 3 files / 49 tests pass, tsc 0, gates PASS; no app behaviour, module switch, gate, ceiling or budget changed.
+- Do not repeat: Open: how Retired displays and junior/kits wording wait on Kim/Bea; showing the doc later needs a doc list and the documentation module turned on.
+- Chat: help-doc-1 Active Archived Retired
+### 2026-12-18 21:50 CST — chats (chat: home-banner-calm-1 fix round)
+
+- Did: Did fix round for home-banner-calm-1 fresh-eyes break: state page now says persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after export or expired Snooze 24h) overrides Home's Infinity snooze input, so showDismissibleBanner can return on Home; both state README rows updated, findings fix-status added, break count stays 1.
+- Ref: Ref: docs/agent/state/home-banner-calm-1-2026-12-18.md; docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md; old wire entries left as history; code untouched.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: home-banner-calm-1 fix round
 
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
