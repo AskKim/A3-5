@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:13 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 4, Breeding and Kindling, as a fourth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after states, backups and weighing a new keeper with a bred doe needs to record the mating, read the due date and log the kindling; covers starting a pairing from Breeding Record or the doe record, parent lists, quick-typed parents as Needs Attention, initial status, the six default Rabbit auto-cascade chores, due date from species gestation days and breed override, editing a pairing and shifting linked chores, the kindling dialog fields, date refusals and due-date warning, kit rows and duplicate-ID override, zero-kit confirmation, kits joining as Kit and Junior age, reopen updating existing kits instead of duplicating, lower counts keeping kits, Add weaned kits to the herd, Missed cleanup and delete pairing; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the four doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-4-breeding-and-kindling-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, pairing name order, kindled litters staying on the hub, sticky logger form, lowered counts, quick-typed parent toast and stillborn records.
+- Ref: Focused tests 3 files / 52 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; Litters and Kits, the guides screen and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 06:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Could not run the Windows Tauri/WebView2 tab-close check from this Linux cloud sandbox: no Windows, Rust/Cargo, Wine, WebView2 or Chromium is installed; the latest Windows Installer run 50469298422 succeeded on main cb8253e9b before the fallback-mirror fix landed, and no shell build or run on current main exists. Static inspection only: desktop-wrapper uses Option A SQLite WASM + OPFS in WebView2 and the landed mirror refresh sits in that shared WebSqliteAdapter path, but this is not a Windows runtime proof. No defect opened and no pass claimed; no Windows result exists.
