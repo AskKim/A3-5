@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/SCREEN_READER_ONE_FLOW_FRESH_EYES_2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; source check cites primitives.ts, AnimalEditorModal.tsx, HerdListCard.tsx, HerdScreen.tsx, App.tsx, AnimalProfileView.tsx, AnimalEditorSections.tsx; audit build served from fresh copy /tmp/serve-sr20 on preview hostname port 3000; main moved to de880ad3e during walk (help docs only).
 - Do not repeat: Nothing; landing through the Merge Train follows.
 - Chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19
+### 2026-12-19 06:07 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Closed TAB-CLOSE-STALE-FALLBACK-1 in 6f139d13b: the fallback IndexedDB mirror is refreshed after every committed save and refreshed at boot from a loaded primary, so an early tab close after a late save restores the latest committed state and never loses a reopened save. Added red-first tabCloseStaleFallback.test.ts (failed before with Hollow Oak Juniper vs Hollow Oak Juniper TC-D1, passed after); 11 related storage files / 127 tests, tsc lint and bundle budget passed. Re-ran Shape 30 on the 4-animal Hollow Oak Rabbitry workspace: edit, weigh-in, CSV import and backup early cuts opened old state, late cuts opened new state, forced renderer crash opened old state, and the defect sequence (save A late, save B early close) reopened state A TC-D1 4309 g, not baseline and not TC-D2.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md updated to Closed with fix, check and after-fix results; one new row in docs/README.md and docs/agent/README.md; wire INDEX.md regenerated. Only src/storage/webSqliteAdapter.ts, src/storage/__tests__/tabCloseStaleFallback.test.ts, KNOWLEDGE_BASE.md and docs changed; landing through the Merge Train from freebuff/61d61a3395ed8dab67342250.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; the cloud preview browser is headless Chromium at 390 x 844, not a real phone kill. Page.crash dropped the shared preview CDP connection once; non-phone limits remain as recorded.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
 
@@ -48,6 +54,13 @@ marker, newest first.
 - Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; src/components/README.md; docs/README.md; docs/agent/README.md; focused tests, tsc, gates and doc checks at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Merge Train landing follows; guides screen and foreign SQLite refusal fix are separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 06:16 CST — chats (chat: shape-4 empty-states look 2026-12-19)
+
+- Did: Shape 4 look job on fresh origin/main afb2dfabf: built the all-modules audit build, walked a fresh empty Rabbit workspace at 1280 x 900 and 390 x 844 with every hidden module switched on, and wrote docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md; 49 empty states checked, 36 pass and 13 fail on 7 screens (Bench heading blames a filter, Growth picker / cohort benchmark / heritability trait cards lack a next action, all three Client CRM tabs blame a filter, Calendar day and Agenda lack why and next, Economics ledger / margins and Mileage blame a filter or lack next); added one row to docs/README.md and docs/agent/README.md; each failure has current words, file:line and the sentence it should carry.
+- Ref: Look job only: no app source, tests, fixtures, gates, ceilings or budgets changed; findings page, two README rows and the chats wire entry/index are the only edits; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check follow.
+- Do not repeat: Nothing; a later fix job, if asked, should take the 13 failing rows in EMPTY_STATES_FRESH_EYES_2026-12-19.md.
+- Chat: shape-4 empty-states look 2026-12-19
+
 ### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
