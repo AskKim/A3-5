@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/one-thing-two-names-2026-12-18.md updated for all six rulings; strings, tests and state page only; no gate, ceiling, bundle budget, release.yml or live deploy file changed.
 - Do not repeat: verify:gates and merge-train landing follow.
 - Chat: keeper-wording-rulings-2026-12-19
+### 2026-12-19 08:17 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 6, Tasks and the Master Task List, as a sixth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked because after kindling the cascaded chores on the species hub Master Task List and the Tasks — Rabbit screen are the next keeper task; covers where tasks live, list filters and row date words, linked animals and sold/archived notice, ticking with Done notice and Undo, hub quick controls for palpation, kindling and weaning, adding a task, deleting and clearing overdue tasks, and the Breeding Tick Sheet and Print list sheets; documents the real differences between the Tasks screen and hub (delete confirmation only on the Tasks screen, clear/tick/row wording); passed over Care Journal entries and Herd search and filters; documentation stays hidden and the modal keeps its notice and no doc list; added a sixth-doc test, state page and README rows; open cases recorded for hidden modules and wording differences.
+- Ref: Focused tests 3 files / 54 tests passed, tsc 0; audit:docs 0 findings in 5021 files, verify:readmes, verify:landing-tree, verify:gates and git diff --check PASS; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the wording differences are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 
