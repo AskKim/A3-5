@@ -77,6 +77,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Branch freebuff/b04dc56fff7214a86da69c9a from fresh origin/main e70b70263; sources AskKim/buffy agent/email-wake-shortcut.md and agent/work-chat-guidance.md; state page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md; lands through the Merge Train.
 - Do not repeat: Do not redo Lesson 8 or the two jogger lines; no generated index changed; email wake is still not set up or monitored, so do not plan work around it.
 
+### 2026-12-19 12:28 CST — bo
+
+- Did: Added the safe-work interruption rule to AskKim/buffy agent/SAFE_WORK.md under How to use a shape and one timings row to agent/TIMINGS.md dated Kim, 2026-12-19, with the matching LANDED line
+- Ref: AskKim/buffy main commit 0b05bdb updated agent/SAFE_WORK.md, agent/TIMINGS.md and agent/team/LANDED.md; docs only, git diff --check PASS
+- Do not repeat: Nothing waits on anyone.
+
 ### 2026-12-18 13:48 CST — bo
 
 - Did: Landed the shared timings page TIMINGS-PAGE-1: copied TIMINGS.md from AskKim/staging 21098b15e to docs/agent/rules/TIMINGS.md with the SPDX header and README rows, added the shared-timings line and every-poll wording to MEMORY_JOGGER.md, rewrote CHANNEL.md to every poll and marked the wake-by-mail recipe intended and untested, and added verify:timings with focused tests, the state page and docs rows.
