@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:24 CST — chats (chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19)
+
+- Did: Shape 20 look job on fresh origin/main afb2dfabf (audit build assets/index-D5_FL47-.js, auditBuild true, built 2026-12-19T11:58:03.601Z): walked one Rabbit keeper flow end to end in the full cloud browser at 1024x693 with a fresh empty workspace and Chromium CDP Accessibility.getFullAXTree: Getting Started setup, All Species dashboard, empty Herd, Add Rabbit with both optional panels and Breed options open, Save Anyway on blank breed, Herd after save, search SR20-001, open Screen Reader One Flow, Edit dialog, rename Screen Reader One Flow Edited, Save Anyway; 13 captured states, 484 control occurrences; 0 breaks: 0 bare-number, 0 single-letter, 0 icon/punctuation-only and 0 empty spoken names; verified weight unit options speak Kilograms (Metric) and Grams (Metric), Birth Date fields speak Birth month/Birth day/Birth year and Choose a birth date, Herd row reads Open Screen Reader One Flow with avatar S aria-hidden, Clear herd search, Dismiss save notice, dialog names Add Rabbit/Edit Screen Reader One Flow, Save Rabbit, Go Back and Save Anyway; docs only, no app code, copy, plans or workflows changed.
+- Ref: Findings page docs/agent/findings/SCREEN_READER_ONE_FLOW_FRESH_EYES_2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; source check cites primitives.ts, AnimalEditorModal.tsx, HerdListCard.tsx, HerdScreen.tsx, App.tsx, AnimalProfileView.tsx, AnimalEditorSections.tsx; audit build served from fresh copy /tmp/serve-sr20 on preview hostname port 3000; main moved to de880ad3e during walk (help docs only).
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19
+
 ### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
 
 - Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
