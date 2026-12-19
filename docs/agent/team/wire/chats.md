@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:42 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed MUTT-BREEDS-TOP-1: the four Mutt breed suggestions now come first in breedSuggestionsForSpecies for every shared breed picker (Add/Edit Rabbit and Bench Quick Add); red-first 3 tests failed on 47b1bf3a1 with American before Mutt, then focused 6 files / 57 tests, tsc, gates, budget, build, verify:chunks, docs audits and 390 x 844 / 1280 x 900 looks passed; counts, ids and breed data unchanged.
+- Ref: State page docs/agent/state/mutt-breeds-top-1-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck the breed picker order.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
 
 - Did: Fix round for the WEIGHT_UNITS_ENTRY_1 fresh-eyes read on fresh origin/main 67c63ec32: fixed both breaks in docs/agent/state/weight-units-entry-1-2026-12-18.md. Files touched and Judgement calls now say the findings page was retired in ea885b4aa and point to git at 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md; Chat and plan gives chat label 1f11ce254120a2b3ac1668e5 only and says no plan or claim file was recorded; Housekeeping drops 'plan file deleted, claim released' and says no plan or claim file was recorded. Fix status block added to the findings page (break count stays 2); both findings README rows note the fix round; old wire entry left as history. Docs only; no code, plan, workflow or other page changed.

@@ -66,6 +66,22 @@ describe('suggestVarietiesForBreed', () => {
 });
 
 describe('breedSuggestionsForSpecies', () => {
+  it('MUTT-BREEDS-TOP-1 pins the four Mutt breed suggestions to the top of every species list', () => {
+    const expectedTop = [
+      'Mutt - Meat Type',
+      'Mutt - Pet Type',
+      'Mutt - Giant Type',
+      'Mutt - Wool Type',
+    ];
+    expect(MUTT_BREED_SUGGESTIONS).toEqual(expectedTop);
+    expect(breedSuggestionsForSpecies('Rabbits').slice(0, expectedTop.length)).toEqual(expectedTop);
+    expect(breedSuggestionsForSpecies('Rabbits')[expectedTop.length]).toBe('American');
+    expect(breedSuggestionsForSpecies('Guinea Pigs').slice(0, expectedTop.length)).toEqual(expectedTop);
+    expect(breedSuggestionsForSpecies('Guinea Pigs')[expectedTop.length]).toBe('Abyssinian');
+    expect(breedSuggestionsForSpecies('Sheep', ['Suffolk', 'Katahdin']).slice(0, expectedTop.length)).toEqual(expectedTop);
+    expect(breedSuggestionsForSpecies('Sheep', ['Suffolk', 'Katahdin'])[expectedTop.length]).toBe('Suffolk');
+  });
+
   it('lists rabbit breeds plus the mutt types', () => {
     const breeds = breedSuggestionsForSpecies('Rabbits');
     expect(breeds).toHaveLength(53 + MUTT_BREED_SUGGESTIONS.length);
@@ -81,7 +97,7 @@ describe('breedSuggestionsForSpecies', () => {
 
   it('falls back to the species example breeds for a species with no ARBA list', () => {
     const breeds = breedSuggestionsForSpecies('Sheep', ['Suffolk', 'Katahdin']);
-    expect(breeds).toEqual(['Suffolk', 'Katahdin', ...MUTT_BREED_SUGGESTIONS]);
+    expect(breeds).toEqual([...MUTT_BREED_SUGGESTIONS, 'Suffolk', 'Katahdin']);
   });
 
   it('does not duplicate a mutt type the fallback already has', () => {
