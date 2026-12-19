@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
 
+### 2026-12-19 08:30 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed PRE-BIRTH-DATE-CARE-1 in commit dde68a2de: addCareLogAction and commitBenchEntryAction now refuse pre-birth and after-today dates with a shared recordDateRefusalMessage guard; Herd and Bench show the plain sentence beside the action and keep weight/date; Bench Task Date has min; plan row, state page and README rows updated.
+- Ref: Ref: docs/agent/state/pre-birth-date-doors-2026-12-19.md; focused 4 files / 61 tests, tsc, verify:gates and verify:bundle-budget pass; no ceiling, budget, gate, release.yml, live deploy or master prompt changed.
+- Do not repeat: Do not repeat: Nothing; other three pre-birth date defects (KINDLING-1, PARENT-1, RESTORE-1) remain open in workorder-pre-birth-date-guards.
+- Chat: freebuff/61d61a3395ed8dab67342250
 ### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
 
 - Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
@@ -48,6 +54,13 @@ marker, newest first.
 - Ref: Land through the merge train; docs only, no app code, tests, workflows, ceilings or bundle budget changed; run audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check.
 - Do not repeat: Nothing until landing.
 - Chat: freebuff-5aef3b0d2bf27b75b94672dd
+### 2026-12-19 08:38 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 7, Care Journal Entries, as a seventh frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked because after tasks the next daily keeper record is care on the animal page and doc 3 covered only weigh-ins; covers where entries live, logging an entry, the seven visible entry types and their fields, medication withdrawal and the animal-page warning, reading and paging the journal, deleting an entry, and the words that differ; passed over Herd search and filters; documentation stays hidden and the modal keeps its notice and no doc list; added a seventh-doc test, state page and README rows; open cases recorded for Palpation row saying Scan, entries vs care logs, medicine-name fallback to Short summary, species-wide score boxes, and PRE-BIRTH-DATE-CARE-1.
+- Ref: Ref: Focused tests 3 files / 55 tests, tsc 0; audit:docs, verify:readmes, verify:landing-tree, verify:gates and git diff --check; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Do not repeat: verify:gates and merge-train landing follow.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.

@@ -41,7 +41,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/calendar.tsx` | The Calendar route: shows, chores and breedings on one month, read-only, with Month and Agenda views. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
 | `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
-| `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
+| `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-8 generation ancestry tree. |
 | `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
@@ -90,7 +90,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content on screen. Its module data holds the drafted keeper docs (`KEEPER_HELP_DOCS`: Active, Archived, and Retired; Backups, Restore and Snapshots; Weights and Weigh-ins; Breeding and Kindling; Litters and Kits; Tasks and the Master Task List), not displayed yet. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content on screen. Its module data holds the drafted keeper docs (`KEEPER_HELP_DOCS`: Active, Archived, and Retired; Backups, Restore and Snapshots; Weights and Weigh-ins; Breeding and Kindling; Litters and Kits; Tasks and the Master Task List; Care Journal Entries), not displayed yet. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 
 ## Herd, animals and species
@@ -148,7 +148,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | File | Owns |
 | --- | --- |
-| `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
+| `PedigreeScreen.tsx` | The pedigree explorer (three to eight generations). |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
