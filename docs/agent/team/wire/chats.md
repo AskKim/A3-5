@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:22 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Ran the web half of the Windows tab-close proof on fresh origin/main 0fdb973d4 keeper build at 390x844 then 1280x800 with the shipped Reflow Seed Rabbit fixture restored before each case; all three cases passed at both widths (6 runs, 0 failures) — save A stayed after early close during save B, post-commit close kept counts (careLogs 1 to 2) and the new weigh-in record, and network-off late save survived an offline reopen then an online reopen; wrote docs/agent/state/tab-close-windows-web-half-2026-12-19.md and README rows; no defect opened and no app code changed.
+- Ref: Nothing; the existing workorder-windows-installer TODO for a real Windows run stays open for the shell half.
+- Do not repeat: The Windows Tauri/WebView2 shell is still not run; this proves the web build only.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-19 06:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Could not run the Windows Tauri/WebView2 tab-close check from this Linux cloud sandbox: no Windows, Rust/Cargo, Wine, WebView2 or Chromium is installed; the latest Windows Installer run 50469298422 succeeded on main cb8253e9b before the fallback-mirror fix landed, and no shell build or run on current main exists. Static inspection only: desktop-wrapper uses Option A SQLite WASM + OPFS in WebView2 and the landed mirror refresh sits in that shared WebSqliteAdapter path, but this is not a Windows runtime proof. No defect opened and no pass claimed; no Windows result exists.
