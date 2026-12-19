@@ -88,16 +88,23 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="space-y-1.5 text-xs">
           <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            Bug report ZIPs contain redacted logs and app settings only by default. Workspace
+            records and photos are attached only when you tick the boxes below.
+          </p>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={includeDataInBundle}
-              onChange={(e) => setIncludeDataInBundle(e.target.checked)}
+              onChange={(e) => {
+                setIncludeDataInBundle(e.target.checked);
+                if (!e.target.checked) setIncludePhotosInBundle(false);
+              }}
               className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>
-              Include a copy of my-workspace data ({snapshot.animals.length} animals) so crashes can be
-              reproduced
+              Include a copy of my workspace records and settings ({snapshot.animals.length}{' '}
+              animals) — optional, off by default; attached only if you tick this box
             </span>
           </label>
           {includeDataInBundle && (
@@ -110,7 +117,8 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
               />
               <span>
                 Include photos ({(snapshot.animalPhotos ?? []).length} photos ·{' '}
-                {formatByteSizePure(totalPhotoBytes)}) — uncheck if emailing crashes or is too large
+                {formatByteSizePure(totalPhotoBytes)}) — optional, off by default; attached only
+                if you tick this box
               </span>
             </label>
           )}

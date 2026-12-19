@@ -29,12 +29,31 @@ marker, newest first.
 - Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed CRASH-REPORT-3: default bug report ZIP has data and photos off with plain labels; diagnostics remove workspace/breeder names, herd counts and species counts, redact known names from log text, keep only a Browser / OS label plus heap/storage numbers and a Privacy Note; red-first checks failed then passed, focused 16 files / 268 tests passed, tsc 0, build 0.
+- Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
+- Chat: freebuff/10d6434243caae03996dc973
 ### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
 - Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
 - Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 00:00 CST — chats (chat: network U/V fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md on fresh origin/main 809600553: 58 lines checked; 2 breaks — line 22 cites retired/absent docs/agent/findings/NETWORK_FRESH_EYES_2026-12-18.md removed by ea885b4aa, and line 54 Scope only names the two code files and focused tests while 218732366/b3b144e0c also changed KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts (record commits changed both READMEs, plan rows, claim file, state page and wire INDEX.md); U one-fetch handlers/effect, V window.onstorage sync, red-first test names, 83 fix-tree tests (focused 84 pass at tip), tsc 0, landing c9d1894b1, both README rows and wire entry match; plan row V has a garbled sentence; walk and red-first run not replayed; page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network U/V fresh-eyes
+### 2026-12-19 00:09 CST — chats (chat: network N/X fix round)
+
+- Did: Fix round for the 3 network N/X fresh-eyes breaks: Defects bullet cites live carrier docs/agent/state/findings-retirement-landed-2026-12-18.md:96 and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa; Limits bullet lists open rows S, T, U, V, W, Y and the Android recheck at 051590785 and says row E was already [DONE] (old wire line 207 left as history, not edited); added the N/X state row to docs/agent/README.md and a Docs bullet naming both README rows; findings fix-status added, break count stays 3.
+- Ref: docs/agent/state/network-gain-loss-1-nx-2026-12-19.md; docs/agent/README.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md; docs only; no code, workflow, plan or other page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network N/X fix round
+
 ### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
 
 - Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
