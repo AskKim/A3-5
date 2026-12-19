@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 06:52 CST — chats (chat: shape 21 tap targets contrast phone 2026-12-19)
+
+- Did: Shape 21 tap-target and contrast look job on fresh origin/main cd876c1aa, audit build assets/index-D9bGO2_E.js at 390x844 in headless Chromium mobile/touch with all hidden modules on via browser-local override: measured Home, Herd, animal record, Add Animal, Care Journal, Bench, Import/Export and Settings plus hidden Personal Journal; 0 breaks — 0 of 384 enabled keeper controls under 44x44 or 24 px (411 with journal), 0 enabled text/placeholder/icon contrast failures across 1,413 text / 27 placeholders / 266 icons (1,461 / 28 / 284 with journal), lowest enabled 4.50:1 (#ffffff on #aa6548) and 4.54:1; disabled-only pairs named (Home reorder icons 1.84:1, Bench Save & Stay 3.37:1, Save & Next Cage 2.45:1). Wrote findings page and README rows; docs only, app code unchanged.
+- Ref: Findings page docs/agent/findings/TAP_TARGETS_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check run on this tree.
+- Do not repeat: Nothing.
+- Chat: shape 21 tap targets contrast phone 2026-12-19
+
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
