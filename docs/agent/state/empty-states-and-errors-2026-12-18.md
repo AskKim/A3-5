@@ -123,7 +123,7 @@ Red-first: 9 focused tests failed on the old words before the source change; aft
 | 23 | `Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.` The print preview logo upload uses the same sentence instead of raw detail. |
 | 24 | Backup download: `The backup could not be downloaded, so nothing was deleted. Check that your browser allows downloads, then try again.` Wipe failure: `The app was not reset because this browser would not clear all its data. Reload this page and try again.` Other failure: `The app was not reset, and nothing else was changed. Reload this page and try again.` The alert keeps its existing `Nothing was erased by this press.` lead-in. |
 
-Code commit: `9e2884d3c`. Merge sha recorded after landing.
+Code commit: `9e2884d3c`. Landed through the Merge Train as merge `cd4cbd498`.
 
 ### Batch 5 — rows 25–26 (print preview, iOS share and export)
 
@@ -134,7 +134,7 @@ Red-first: 12 focused tests failed on the old words before the source change; af
 | 25 | Titles: `Could Not Share This Page`, `Could Not Save the PDF`, `Could Not Download This Page`. Details: `"<file>" was not shared. Try Save Web Page or Print.` / `Could not save "<file>" as a PDF. Try Print or Save Web Page.` / `Could not download "<file>". Free device storage or try Save PDF.` Diagnostics keep the raw internal detail for logs only. |
 | 26 | Export: `Could not export "<file>" from the iOS Home Screen app. Open this page in Safari, or free device storage and try again.` Share: `Could not share "<file>" from the iOS Home Screen app. Open this page in Safari and try again.` Diagnostics keep the raw internal detail for logs only. |
 
-Code commit: `39cf425b6`. Merge sha recorded after landing.
+Code commit: `39cf425b6`. Landed through the Merge Train as merge `9de75d811`.
 
 ### All 26 rows fixed
 
