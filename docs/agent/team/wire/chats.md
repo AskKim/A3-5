@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
+- Ref: Fresh tip 9de75d811; 7 moves, links, decisions, README rows and follow-up fixes matched; no state page, findings file, rule, code or plan edited.
+- Do not repeat: Nothing; the 8 breaks stay in the read-only state page.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 ### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
