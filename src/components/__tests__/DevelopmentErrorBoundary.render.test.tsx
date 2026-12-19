@@ -189,4 +189,19 @@ describe('DevelopmentErrorBoundary', () => {
 
     expect((await screen.findByRole('status')).textContent).toBe('disk is full');
   });
+
+  it('CRASH-REPORT-6: puts the typed keeper action in the Developer crash TXT report', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    shouldThrow = true;
+    renderBoundary();
+
+    const actionBox = await screen.findByLabelText(/What were you doing\?/i);
+    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    fireEvent.change(actionBox, { target: { value: 'I opened Logs & Support.' } });
+    fireEvent.click(screen.getByRole('button', { name: /Download Crash Logs/ }));
+
+    await waitFor(() => expect(downloadTextFile).toHaveBeenCalled());
+    const content = vi.mocked(downloadTextFile).mock.calls.at(-1)?.[1] as string;
+    expect(content).toContain('What you were doing: I opened Logs & Support.');
+  });
 });

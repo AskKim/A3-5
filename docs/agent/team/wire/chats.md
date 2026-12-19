@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; known-red list empty so failing checks are recorded with reproduction
 - Do not repeat: OLD-FILE-5 follow-up fix job to add app-database identity check before accepting a SQLite backup and a red-first test; OLD-FILE-6 follow-up to give cut-short SQLite a reason sentence; wire and docs audits at landing
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 04:30 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed CRASH-REPORT-6 in c806b8835 and fbaa4a95b: added optional What were you doing? field to crash, Developer crash, route-error and wiped-storage exports; reports carry it in TXT (ZIP/JSON too); TXT-only kept; boot budgets unchanged; updated state page and both README rows.
+- Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
+- Do not repeat: Land through Merge Train; Kim recheck the field on a device.
+- Chat: bf002b3d277b211ffee7fd50
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
