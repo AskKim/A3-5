@@ -21,7 +21,7 @@
 
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AdminBuildStamp } from '../AdminBuildStamp';
+import { AdminBuildStamp, reloadFromNetwork } from '../AdminBuildStamp';
 import {
   getRecordedClockSkewMs,
   recordServerDateHeaderSkew,
@@ -329,6 +329,66 @@ describe('About build stamp — check for update (UPDATE-CHECK-STALE-1)', () => 
 
     await screen.findByText(/Could not check/i);
     expect(screen.queryByText(/up to date/i)).toBeNull();
+  });
+
+  it('keeps the installed worker and caches when Reload runs offline (NETWORK-GAIN-LOSS-1-W)', async () => {
+    const unregister = vi.fn(async () => true);
+    const deleteCache = vi.fn(async () => true);
+    vi.stubGlobal('navigator', {
+      onLine: false,
+      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+    });
+    vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
+    const replace = vi.fn();
+    const reload = vi.fn();
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace,
+      reload,
+    });
+
+    await expect(reloadFromNetwork()).resolves.toBe(false);
+
+    expect(unregister).not.toHaveBeenCalled();
+    expect(deleteCache).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it('shows a plain offline message and keeps caches when the network drops before Reload (NETWORK-GAIN-LOSS-1-W)', async () => {
+    const unregister = vi.fn(async () => true);
+    const deleteCache = vi.fn(async () => true);
+    const navigatorStub = {
+      onLine: true,
+      serviceWorker: { getRegistrations: async () => [{ unregister }] },
+    };
+    vi.stubGlobal('navigator', navigatorStub);
+    vi.stubGlobal('caches', { keys: async () => ['workbox-precache-v2'], delete: deleteCache });
+    vi.stubGlobal('location', {
+      href: 'https://askkim.github.io/A3-5/settings/',
+      replace: vi.fn(),
+      reload: vi.fn(),
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          entry: 'assets/index-c65ba75e.js',
+          commit: DEPLOYED_COMMIT,
+          builtAt: '2026-12-15T19:43:25.000Z',
+          dev: false,
+        })
+      )
+    );
+
+    render(<AdminBuildStamp />);
+    await screen.findByText(/A new version is ready\. Reload to update\./);
+    navigatorStub.onLine = false;
+    fireEvent.click(screen.getByRole('button', { name: /reload/i }));
+
+    await screen.findByText(/You are offline\. The app stays on the copy already installed\./);
+    expect(unregister).not.toHaveBeenCalled();
+    expect(deleteCache).not.toHaveBeenCalled();
   });
 
   it('still reloads from the outdated banner when worker and cache cleanup hangs', async () => {

@@ -318,9 +318,12 @@ export async function saveRollingSnapshotBackup(
       return;
     }
 
+    const recent = await listRollingSnapshotBackups();
+    const lastSavedMs = Date.parse(recent[0]?.savedAtIso ?? '');
+    const nowMs = Math.max(getAdjustedNowMs(), lastSavedMs + 1 || 0);
     const entry: StoredRollingBackup = {
-      key: `rolling-${getAdjustedNowMs()}`,
-      savedAtIso: getAdjustedNowIsoUtc(),
+      key: `rolling-${nowMs}`,
+      savedAtIso: new Date(nowMs).toISOString(),
       animalCount: targetSnapshot.animals.length,
       photoCount: (targetSnapshot.animalPhotos ?? []).length,
       speciesCount: targetSnapshot.speciesProfiles.length,
