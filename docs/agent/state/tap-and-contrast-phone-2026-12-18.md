@@ -3,11 +3,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tap targets and contrast at phone width — keeper build, 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
 Shape 21 look job: **68 enabled controls are under 44 px on one side** across the five keeper screens measured at 390 × 844 (Home, Herd, Pedigree, Tasks, Settings), and **1 contrast item fails** (3.83:1 below the 4.5:1 floor). No app code changed. Build stamp: keeper build `assets/index-FBTcXqBv.js`, commit `629ddbf3`, `dev: false`.
+
+**Fix landed:** `TAP-AND-CONTRAST-PHONE-FIX-1` landed in `61e4b7425`. Its fresh 390 × 844 re-walk shows **0 enabled controls under 44 px and 0 contrast failures**. The numbers below are the before-fix record for build `629ddbf3`.
 
 **How it was measured:** the production keeper build from `npm run build` on fresh `origin/main` `629ddbf38`, served from `dist/` and driven in headless Chromium 159 with Playwright at 390 × 844, `deviceScaleFactor: 2`, `isMobile: true`, `hasTouch: true`, service workers blocked. Workspace: a fresh Rabbit workspace with the sample herd (293 sample animals, 327 records, 11 active rabbits on Herd with 7 shown). No animal or record was edited. Screens: Home (All Species), Herd list, Pedigree tree, Tasks list, Settings with all 6 closed sections opened. Zero console or page errors; no screen scrolls sideways (390/390).
 
@@ -63,8 +65,8 @@ Sizes are rendered CSS pixels at 390 × 844 with touch emulation. `×N` means th
 - **324 × 24 px** — checkbox: `Show show-breeder terms (ARBA)`
 - **36 × 36 px** — colour input (×5): `Primary Action Fill`; `Warm Copper / Dam Chip`; `Sire / Male Accent`; `Page Background`; `Card & Panel Surface`
 - **294 × 36 px** — select (×2): `Entries name animals by` (`Animal name` / `Number / tattoo` / `Full name and number`); `Pairing order` (`Either — read the sexes` / `Sire first` / `Dam first`)
-- **268 × 32 px** — checkbox: `Include chores auto-generated from new breeding events`
-- **268 × 24 px** — checkbox (×2): `Include manually created chores`; `Include configured species / herd prefix`
+- **268 × 32 px** — checkbox: `Include tasks auto-generated from new breeding events`
+- **268 × 24 px** — checkbox (×2): `Include manually created tasks`; `Include configured species / herd prefix`
 - **294 × 40 px** — time input: `Scheduled local time on due date`
 - **294 × 24 px** — checkbox: `Calendar event with an alarm`
 - **144 × 28.7 px** — checkbox (×7): `At scheduled task time`; `15 minutes before`; `30 minutes before`; `1 hour before`; `2 hours before`; `1 day before`; `2 days before`
@@ -88,7 +90,7 @@ A real phone or thumb, a screen reader, other themes, focus/hover/active colours
 - `npm run verify:gates` — PASS (every gate in this half is green); `verify:coverage` NOT run (docs-only change, CI-owned).
 - `npm run audit:docs -- --check` — PASS (0 findings); `npm run verify:agent-doc-links` — PASS; `npm run verify:wire` — PASS; `npm run verify:wire-index` — PASS; `npm run verify:landing-tree` — PASS; `git diff --check` — clean.
 - `node prompts/preflight/uni/scripts/gen-preflight.mjs` — PASS (manifest valid, 31 steps); `npm run preflight:lint` — PASS.
-- `npm run check:doc-index -- --dry-run` shows no missing row for this page; its 5 missing `docs/agent/README.md` rows and 8 `COVERAGE_DARK_LINES.md` rule links are pre-existing and untouched.
+- `npm run check:doc-index -- --dry-run` shows no missing row for this page; its 4 missing `docs/agent/README.md` rows and 8 `COVERAGE_DARK_LINES.md` rule links are pre-existing and untouched.
 - No source, test, gate, ceiling, budget, prompt or live-repo file changed. `npm run build` and the browser gates were not re-run for this docs-only page; the measurement ran against the keeper build named above.
 
 ## Housekeeping
@@ -99,4 +101,4 @@ A real phone or thumb, a screen reader, other themes, focus/hover/active colours
 
 ## Next job
 
-A fix job for the 68 tap-target misses and the selected-card `Doe` contrast pair, with the failing numbers above as the case table; no gate or budget changed.
+Fix job `TAP-AND-CONTRAST-PHONE-FIX-1` already landed in `61e4b7425`; its fresh re-walk shows 0 controls under 44 px and 0 contrast failures. No next job remains; no gate or budget changed.
