@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Use-workspace-store-refusals state page now matches the landed row and the tip; break count stays 4.
 - Do not repeat: Nothing.
 - Chat: USE-WORKSPACE-STORE-REFUSALS fix round
+### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
+
+- Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
+- Ref: Findings status block in docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/agent/rules/COVERAGE.md:297; docs/README.md; docs/agent/README.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fix round
+### 2026-12-19 02:16 CST — chats (chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1)
+
+- Did: Fixed the 12 red-main test expectations on fresh origin/main d4e362948 in animalEditorModal.render.test.tsx and animalEditor.deep.render.test.tsx: tests only now check the ruled blank-breed warning then Save Anyway and assert the saved blanks, keeping every original weight, photo, save-failure and ear-number assertion; no app code, warning wording, gate, ceiling or budget changed; red run 2 files / 12 failed / 40 passed, after fix 2 files / 52 passed, tsc and focused 7 files / 100 tests passed.
+- Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
 
 ### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
 

@@ -422,6 +422,11 @@ describe('AnimalEditorModal guards', () => {
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
+    // Blank breed and variety/color: the first save asks, then Save Anyway reaches the ear-number check.
+    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
+    expect(spies.onSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
+
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
     );
@@ -430,6 +435,7 @@ describe('AnimalEditorModal guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Add anyway' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
+    expect(spies.onSave.mock.calls[0][0]).toMatchObject({ breed: '', variety: '' });
     expect(spies.onSave.mock.calls[0][0].needsFixLater).toBe(true);
   });
 
@@ -440,6 +446,10 @@ describe('AnimalEditorModal guards', () => {
     fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
     fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    // Blank breed and variety/color: Save Anyway reaches the ear-number check without saving.
+    expect(screen.getByText(/No breed or variety\/color/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Anyway' }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy()
