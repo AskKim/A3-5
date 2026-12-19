@@ -94,6 +94,7 @@ export interface HerdOverlaysProps {
   onDeleteAnimal: (animal: Animal) => void;
   onDismissSampleBeforeAdd: () => void;
   onMigrateAnimalsSpecies: (animalIds: string[], targetSpecies: string, options?: SpeciesMigrationOptions | undefined) => Promise<void>;
+  onOpenImportExportHub?: ((section?: import('../ImportExportHubScreen').ImportExportHubSection) => void) | undefined;
   onSaveAnimal: (draft: AnimalSaveDraft, pendingPhotos?: (OptimizedImagePayload & { caption?: string | undefined; })[] | undefined) => Promise<string | null>;
   onUpdateSettings: (patch: Partial<WorkspaceSettings>, options?: { silent?: boolean | undefined; } | undefined) => void;
   pedigreeDocMode: "formal_certificate" | "shareable_card";
@@ -168,6 +169,7 @@ export function HerdOverlays({
   onDeleteAnimal,
   onDismissSampleBeforeAdd,
   onMigrateAnimalsSpecies,
+  onOpenImportExportHub,
   onSaveAnimal,
   onUpdateSettings,
   pedigreeDocMode,
@@ -303,6 +305,14 @@ export function HerdOverlays({
         setShowAnimalModal(false);
         setShowSpeciesSettings(true);
       }}
+      onOpenRecoveryBackups={
+        onOpenImportExportHub
+          ? () => {
+              setShowAnimalModal(false);
+              onOpenImportExportHub('backup');
+            }
+          : undefined
+      }
       onClose={() => setShowAnimalModal(false)}
     />
   </HerdModalSuspenseBoundary>

@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: Shape 10 look job done; every shown count matched true SQLite counts, no defect opened, docs only, no app code, gate, ceiling, budget, release or deploy file changed.
 - Do not repeat: Nothing.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 17:16 CST — chats (chat: freebuff-full-storage-fix)
+
+- Did: Fixed three full-storage defects from OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19 and re-walked them with the CDP quota stub at 390x844 and 1280x900: the editor save-failure alert now has an in-modal Open Recovery & Backups button (closes editor, opens backup section), editor save alert and Hub backup error alert scroll into view on appearance, and the ZIP failure sentence names Timestamped Full Backup (.JSON) in one plain sentence; added tests for the ZIP fallback name, backup alert scroll, editor alert scroll and recovery button; closed the three defects in the findings page with lines on what changed.
+- Ref: Land the fix round through the merge train; no gates, ceilings, bundle budget, release.yml or live deploy files changed.
+- Do not repeat: Nothing; FULL-STORAGE-CRASHLOG-1 left open.
+- Chat: freebuff-full-storage-fix
+
+### 2026-12-19 16:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Removed 19 of the 20 Batch 18 duplicate state pages from A3-5 after comparing each with its AskKim/buffy agent/archive/state copy: 16 identical and 3 differing only in link form (reading-cycle-built-2026-12-19, reading-cycle-walkthrough-2026-12-19, recurring-job-offload-design-2026-12-19); guards found 0 readers; removed 20 rows for those 19 pages from docs/README.md and docs/agent/README.md. Skipped readiness-base-audit-2026-12-15 (differs only in link form) because it changed in the last hour (commit f07d1cd88).
+- Ref: Land through the merge train; buffy MOVED map rows updated in place as duplicate notes (19 rows, no new rows).
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-19 16:32 CST — chats (chat: freebuff-offline-full-storage-walk)
 

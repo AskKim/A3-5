@@ -173,6 +173,7 @@ interface HerdScreenProps {
   onOpenELegs?: (() => void) | undefined;
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
+  onOpenImportExportHub?: ((section?: import('./ImportExportHubScreen').ImportExportHubSection) => void) | undefined;
 }
 
 export function HerdScreen({
@@ -187,6 +188,7 @@ export function HerdScreen({
   onOpenELegs,
   isConstrainedDevice = false,
   onOpenHealthReference,
+  onOpenImportExportHub,
 }: HerdScreenProps) {
   const {
     onSaveAnimal,
@@ -1755,6 +1757,7 @@ export function HerdScreen({
             onDeleteAnimal,
             onDismissSampleBeforeAdd: () => setShowSampleBeforeAdd(false),
             onMigrateAnimalsSpecies,
+            onOpenImportExportHub,
             onSaveAnimal,
             onUpdateSettings,
             pedigreeDocMode,
