@@ -35,6 +35,13 @@ marker, newest first.
 - Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/herd/HerdListCard.tsx; src/components/breeding/LitterOutcomeModal.tsx; src/components/__tests__/herdRegistry.render.test.tsx; src/components/__tests__/breedingScreenResiduals.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
 - Do not repeat: Wait: Merge Train landing follows; Kim can recheck Herd rows and Update Kindling at 320/360/390 on her A16.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 05:04 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
@@ -48,6 +55,18 @@ marker, newest first.
 - Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; known-red list empty so failing checks are recorded with reproduction
 - Do not repeat: OLD-FILE-5 follow-up fix job to add app-database identity check before accepting a SQLite backup and a red-first test; OLD-FILE-6 follow-up to give cut-short SQLite a reason sentence; wire and docs audits at landing
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 04:30 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed CRASH-REPORT-6 in c806b8835 and fbaa4a95b: added optional What were you doing? field to crash, Developer crash, route-error and wiped-storage exports; reports carry it in TXT (ZIP/JSON too); TXT-only kept; boot budgets unchanged; updated state page and both README rows.
+- Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
+- Do not repeat: Land through Merge Train; Kim recheck the field on a device.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 04:45 CST — chats (chat: red-main-wire-proof fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 967c4fdb2: wrote docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md with 5 breaks (line 12 one test vs two in 2afa92ca0; line 16 cc52 added entry vs ed8b77495 one entry; line 35 valid WIRE_HOWTO rule superseded by 851061591 and WIRE_HOWTO moved in a1dc8c987; line 45 full-suite totals not in wire entry; docs/agent/README.md:413 wrong test path) and added one findings row to each README.
+- Ref: Findings docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; README rows docs/README.md and docs/agent/README.md; runs 49458602019, 49456987216, 49459519459; focused replays at 5976, cc52, 17e004765 and tip; no code, plan, workflow or old wire entry changed.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fresh-eyes read
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
