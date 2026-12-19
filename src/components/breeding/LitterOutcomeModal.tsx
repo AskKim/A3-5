@@ -34,10 +34,11 @@ import {
   ULTRASOUND_RESULTS,
   UltrasoundResult,
 } from '../../domain/models';
-import { parseWeightInputToGrams } from '../../domain/models/weightInput';
+import { getWeightInputMeta, parseWeightInputToGrams } from '../../domain/models/weightInput';
 
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { DialogScrollBody, DialogShell } from '../DialogShell';
+import { WeightField } from '../WeightUnitSelect';
 import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
@@ -566,6 +567,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           label: preset.label,
                           liveCountInput: outLive || '1',
                           weightInput: '',
+                          weightUnit: effectiveWeightUnit,
                           entryMode: 'total',
                         },
                       ])
@@ -586,6 +588,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                         label: 'Custom Check',
                         liveCountInput: outLive || '1',
                         weightInput: '',
+                        weightUnit: effectiveWeightUnit,
                         entryMode: 'total',
                       },
                     ])
@@ -606,10 +609,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             ) : (
               <div className="space-y-2">
                 {outMilestones.map((row, idx) => {
-                  const parsedGrams = parseWeightInputToGrams(
-                    row.weightInput,
-                    effectiveWeightUnit
-                  );
+                  const rowWeightMeta = getWeightInputMeta(row.weightUnit);
+                  const parsedGrams = parseWeightInputToGrams(row.weightInput, row.weightUnit);
                   const countNum = Math.max(1, Number(row.liveCountInput) || Number(outLive) || 1);
                   const avgGrams =
                     parsedGrams > 0
@@ -652,7 +653,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                               prev.map((m) => (m.id === row.id ? { ...m, label: val } : m))
                             );
                           }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
+                          className="col-span-7 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                         />
                         <input
                           type="number"
@@ -672,23 +673,6 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           onFocus={selectAllOnFocus}
                           className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
                         />
-                        <input
-                          type="text"
-                          inputMode="text"
-                          placeholder={weightInputMeta.placeholder}
-                          aria-label={`Milestone ${idx + 1} weight in ${weightInputMeta.shortUnit}`}
-                          value={row.weightInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setOutMilestones((prev) =>
-                              prev.map((m) =>
-                                m.id === row.id ? { ...m, weightInput: val } : m
-                              )
-                            );
-                          }}
-                          onFocus={selectAllOnFocus}
-                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
-                        />
                         <button
                           type="button"
                           onClick={() =>
@@ -700,6 +684,25 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
+                      <WeightField
+                        id={`${baseId}-out-milestone-${row.id}`}
+                        value={row.weightInput}
+                        unit={row.weightUnit}
+                        placeholder={rowWeightMeta.placeholder}
+                        ariaLabel={`Milestone ${idx + 1} weight in ${rowWeightMeta.shortUnit}`}
+                        onValueChange={(val) =>
+                          setOutMilestones((prev) =>
+                            prev.map((m) =>
+                              m.id === row.id ? { ...m, weightInput: val } : m
+                            )
+                          )
+                        }
+                        onUnitChange={(unit) =>
+                          setOutMilestones((prev) =>
+                            prev.map((m) => (m.id === row.id ? { ...m, weightUnit: unit } : m))
+                          )
+                        }
+                      />
                       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--workspace-muted)]">
                         <div className="flex items-center gap-2">
                           <button
@@ -724,7 +727,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                         {avgGrams > 0 && (
                           <span className="font-mono tabular-nums">
                             Avg/{speciesProfile.offspringLabel}:{' '}
-                            {formatWeight(avgGrams, effectiveWeightUnit)}
+                            {formatWeight(avgGrams, row.weightUnit)}
                           </span>
                         )}
                       </div>

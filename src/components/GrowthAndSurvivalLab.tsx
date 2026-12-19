@@ -50,6 +50,7 @@ import {
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
   todayDateIso,
+  WeightUnit,
   getSpeciesParentLabels,
 } from '../domain/models';
 import {
@@ -59,6 +60,7 @@ import {
 } from '../domain/models/weightInput';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
+import { WeightField } from './WeightUnitSelect';
 import { useSpeciesReset } from '../utils/useSpeciesReset';
 import {
   GrowthAdgSummaryTable,
@@ -146,7 +148,7 @@ export function GrowthAndSurvivalLab({
   // Target Curve Inline Editor
   const [editingTargetCurve, setEditingTargetCurve] = useState<boolean>(false);
   const [draftTargetPoints, setDraftTargetPoints] = useState<
-    Array<{ id: string; ageDaysInput: string; weightInput: string; label: string }>
+    Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>
   >([]);
   const targetSaveLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
@@ -437,20 +439,22 @@ export function GrowthAndSurvivalLab({
           id: `tp-${idx}-${pt.ageDays}`,
           ageDaysInput: String(pt.ageDays),
           weightInput: formatWeightInputValue(pt.weightGrams, unit),
+          weightUnit: unit,
           label: pt.label || '',
         }))
       );
     } else {
       const weanDay = Math.max(21, speciesProfile.weanDaysAfterBirth || 42);
       setDraftTargetPoints([
-        { id: 'tp-new-1', ageDaysInput: '21', weightInput: '', label: '3-Week Target' },
+        { id: 'tp-new-1', ageDaysInput: '21', weightInput: '', weightUnit: unit, label: '3-Week Target' },
         {
           id: 'tp-new-2',
           ageDaysInput: String(weanDay),
           weightInput: '',
+          weightUnit: unit,
           label: 'Weaning Target',
         },
-        { id: 'tp-new-3', ageDaysInput: '56', weightInput: '', label: '8-Week Target' },
+        { id: 'tp-new-3', ageDaysInput: '56', weightInput: '', weightUnit: unit, label: '8-Week Target' },
       ]);
     }
     setEditingTargetCurve(true);
@@ -462,7 +466,7 @@ export function GrowthAndSurvivalLab({
       const points: TargetWeightPoint[] = [];
       for (const row of draftTargetPoints) {
         const ageDays = Number(row.ageDaysInput);
-        const weightGrams = parseWeightInputToGrams(row.weightInput, unit);
+        const weightGrams = parseWeightInputToGrams(row.weightInput, row.weightUnit);
         if (!Number.isFinite(ageDays) || ageDays < 0 || weightGrams <= 0) continue;
         points.push({
           ageDays: Math.round(ageDays),
@@ -873,62 +877,70 @@ export function GrowthAndSurvivalLab({
                     for {speciesProfile.name}.
                   </p>
                   <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5 scrollbar-themed">
-                    {draftTargetPoints.map((row, idx) => (
-                      <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
-                        <input
-                          type="number"
-                          min={0}
-                          max={2000}
-                          placeholder="Days"
-                          aria-label={`Goal checkpoint ${idx + 1} age in days`}
-                          value={row.ageDaysInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setDraftTargetPoints((prev) =>
-                              prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
-                            );
-                          }}
-                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
-                        />
-                        <input
-                          type="text"
-                          inputMode="text"
-                          placeholder={weightMeta.placeholder}
-                          aria-label={`Goal checkpoint ${idx + 1} weight in ${weightMeta.shortUnit}`}
+                    {draftTargetPoints.map((row, idx) => {
+                      const rowWeightMeta = getWeightInputMeta(row.weightUnit);
+                      return (
+                      <div key={row.id} className="space-y-1.5">
+                        <div className="grid grid-cols-12 gap-1.5 items-center">
+                          <input
+                            type="number"
+                            min={0}
+                            max={2000}
+                            placeholder="Days"
+                            aria-label={`Goal checkpoint ${idx + 1} age in days`}
+                            value={row.ageDaysInput}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDraftTargetPoints((prev) =>
+                                prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
+                              );
+                            }}
+                            className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Label"
+                            aria-label={`Goal checkpoint ${idx + 1} label`}
+                            value={row.label}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDraftTargetPoints((prev) =>
+                                prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
+                              );
+                            }}
+                            className="col-span-8 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
+                            }
+                            aria-label={`Remove checkpoint ${idx + 1}`}
+                            className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <WeightField
+                          id={`${baseId}-goal-weight-${row.id}`}
                           value={row.weightInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          unit={row.weightUnit}
+                          placeholder={rowWeightMeta.placeholder}
+                          ariaLabel={`Goal checkpoint ${idx + 1} weight in ${rowWeightMeta.shortUnit}`}
+                          onValueChange={(val) =>
                             setDraftTargetPoints((prev) =>
                               prev.map((r) => (r.id === row.id ? { ...r, weightInput: val } : r))
-                            );
-                          }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Label"
-                          aria-label={`Goal checkpoint ${idx + 1} label`}
-                          value={row.label}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setDraftTargetPoints((prev) =>
-                              prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
-                            );
-                          }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
+                            )
                           }
-                          aria-label={`Remove checkpoint ${idx + 1}`}
-                          className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                          onUnitChange={(unit) =>
+                            setDraftTargetPoints((prev) =>
+                              prev.map((r) => (r.id === row.id ? { ...r, weightUnit: unit } : r))
+                            )
+                          }
+                        />
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
@@ -940,6 +952,7 @@ export function GrowthAndSurvivalLab({
                             id: `tp-${Date.now()}-${prev.length}`,
                             ageDaysInput: '',
                             weightInput: '',
+                            weightUnit: unit,
                             label: '',
                           },
                         ])

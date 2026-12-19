@@ -492,6 +492,38 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(milestones[0].totalWeightGrams).toBe(parseWeightInputToGrams('2', weightUnit));
   });
 
+  it('keeps the milestone grams when the row weight unit changes', async () => {
+    setSandboxModuleOverride('growth', 'active');
+    const onUpdateOutcome = vi.fn(
+      async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
+    );
+    renderScreen({ onUpdateOutcome });
+    openOutcome();
+    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+      target: { value: '2026-04-02' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
+    fireEvent.change(screen.getByLabelText('Milestone 1 age in days'), {
+      target: { value: '21' },
+    });
+    fireEvent.change(screen.getByLabelText('Milestone 1 live offspring weighed'), {
+      target: { value: '1' },
+    });
+    fireEvent.change(screen.getByLabelText(/Milestone 1 weight in/), {
+      target: { value: '10' },
+    });
+    fireEvent.change(screen.getAllByLabelText('Weight unit')[0], { target: { value: 'grams' } });
+    expect((screen.getByLabelText(/Milestone 1 weight in/) as HTMLInputElement).value).toBe(
+      '4536'
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
+    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
+    const milestones = onUpdateOutcome.mock.calls[0][1].litterWeightMilestones ?? [];
+    expect(milestones[0].totalWeightGrams).toBe(4536);
+  });
+
   it('asks before it saves a litter with 0 live and 0 stillborn', async () => {
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true

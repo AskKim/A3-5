@@ -92,3 +92,60 @@ describe('one constant, not six', () => {
     expect(strayConstants()).toEqual([]);
   });
 });
+
+/**
+ * Weight boxes that are not the shared WeightField, and why they stay raw:
+ * - Feed ledger Wt / Bag: a quantity per bag in its own Unit box (lbs, kg, bales or bags).
+ * - Scanned pedigree weight: OCR text with the unit written inside it (for example 4# 8oz).
+ */
+const RAW_WEIGHT_INPUT_ALLOWED: Record<string, string> = {
+  'src/components/feed-ledger/FeedLedgerBatchModal.tsx': 'Wt / Bag',
+  'src/components/PedigreeOcrScannerPanel.tsx': 'Weight',
+};
+
+/** Walk `src/components` and return every raw weight input outside the shared WeightField. */
+const rawWeightInputs = (): string[] => {
+  const root = path.join(process.cwd(), 'src/components');
+  const offenders: string[] = [];
+  for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.tsx')) continue;
+    const full = path.join(entry.parentPath, entry.name);
+    const relative = path.relative(process.cwd(), full).split(path.sep).join('/');
+    if (relative.includes('/__tests__/') || relative === 'src/components/WeightUnitSelect.tsx') continue;
+    const source = readFileSync(full, 'utf8');
+    for (const match of source.matchAll(/<input\b[\s\S]*?\/>/g)) {
+      const raw = match[0];
+      const type = /\btype="([^"]+)"/.exec(raw)?.[1] ?? 'text';
+      if (['checkbox', 'radio', 'range', 'date', 'file', 'hidden', 'color', 'search'].includes(type)) {
+        continue;
+      }
+      const attrs = [
+        ...raw.matchAll(/\b(?:aria-label|placeholder)=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g),
+      ]
+        .map((m) => m[1] ?? m[2] ?? m[3] ?? '')
+        .join(' ');
+      const start = match.index ?? 0;
+      let before = source.slice(Math.max(0, start - 280), start);
+      before = before.replace(/(?:\s*<\/[A-Za-z][^<>]*>)*\s*$/, '');
+      const tail = before.slice(before.lastIndexOf('>') + 1).replace(/<[^>]*>/g, ' ');
+      const context = `${tail} ${attrs}`.replace(/\s+/g, ' ').trim();
+      if (!/\bweight\b|\bwt\b|wt \/ bag/i.test(context)) continue;
+      // The IAGARB scorecard's "Weight (/20)" is judging points, not a mass; a weight check
+      // summary placeholder is not a weight entry.
+      if (/\(\/\d+\)|\bscore\b|\bpoints\b|%|weight[\s-]*(?:check|gain|trend|unit)\b/i.test(context)) {
+        continue;
+      }
+      const allowed = RAW_WEIGHT_INPUT_ALLOWED[relative];
+      if (allowed && context.includes(allowed)) continue;
+      const line = source.slice(0, start).split('\n').length;
+      offenders.push(`${relative}:${line} (${context})`);
+    }
+  }
+  return offenders;
+};
+
+describe('one weight field, not many', () => {
+  it('uses the shared WeightField for every weight box outside the documented raw cases', () => {
+    expect(rawWeightInputs()).toEqual([]);
+  });
+});

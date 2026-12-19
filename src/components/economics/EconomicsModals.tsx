@@ -36,7 +36,8 @@ import {
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
-import { getWeightInputError } from '../../domain/models/weightInput';
+import { getWeightInputError, getWeightInputMeta } from '../../domain/models/weightInput';
+import { WeightField } from '../WeightUnitSelect';
 import type {
   LedgerFormDraft,
   ProcessingFormDraft,
@@ -133,12 +134,15 @@ export function EconomicsModals({
   setProjectModalOpen,
   setReportPreview,
   speciesProfile,
-  weightMeta,
   weightUnit,
   youthProjectBooks,
 }: EconomicsModalsProps) {
-  const liveWeightError = getWeightInputError(procDraft.liveWeightInput, weightUnit);
-  const dressedWeightError = getWeightInputError(procDraft.dressedWeightInput, weightUnit);
+  const liveWeightUnit = procDraft.liveWeightUnit ?? weightUnit;
+  const dressedWeightUnit = procDraft.dressedWeightUnit ?? weightUnit;
+  const liveWeightMeta = getWeightInputMeta(liveWeightUnit);
+  const dressedWeightMeta = getWeightInputMeta(dressedWeightUnit);
+  const liveWeightError = getWeightInputError(procDraft.liveWeightInput, liveWeightUnit);
+  const dressedWeightError = getWeightInputError(procDraft.dressedWeightInput, dressedWeightUnit);
   return (
     <>
 {/* MODAL 1: ADD / EDIT LEDGER ENTRY */}
@@ -608,50 +612,58 @@ export function EconomicsModals({
           />
         </label>
 
-        <label className="block space-y-1">
-          <span className="font-semibold">Live Weight ({weightMeta.shortUnit})</span>
-          <input
-            type="text"
-            inputMode="text"
+        <div className="block space-y-1">
+          <label htmlFor="proc-live-weight" className="font-semibold">
+            Live Weight
+          </label>
+          <WeightField
+            id="proc-live-weight"
             value={procDraft.liveWeightInput}
-            onChange={(e) =>
-              setProcDraft((prev) => ({ ...prev, liveWeightInput: e.target.value }))
+            unit={liveWeightUnit}
+            placeholder={liveWeightMeta.placeholder}
+            ariaLabel={`Live Weight (${liveWeightMeta.shortUnit})`}
+            onValueChange={(value) =>
+              setProcDraft((prev) => ({ ...prev, liveWeightInput: value }))
             }
-            placeholder={weightMeta.placeholder}
-            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+            onUnitChange={(unit) =>
+              setProcDraft((prev) => ({ ...prev, liveWeightUnit: unit }))
+            }
           />
           {liveWeightError && (
             <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
               {liveWeightError}
             </span>
           )}
-        </label>
+        </div>
 
-        <label className="block space-y-1">
-          <span className="font-semibold">
-            Dressed Carcass Weight ({weightMeta.shortUnit})
+        <div className="block space-y-1">
+          <label htmlFor="proc-dressed-weight" className="font-semibold">
+            Dressed Carcass Weight
             {draftDressOutPreview !== undefined && (
               <span className="ml-2 text-[var(--workspace-sage)] font-mono">
                 ({draftDressOutPreview.toFixed(1)}% yield)
               </span>
             )}
-          </span>
-          <input
-            type="text"
-            inputMode="text"
+          </label>
+          <WeightField
+            id="proc-dressed-weight"
             value={procDraft.dressedWeightInput}
-            onChange={(e) =>
-              setProcDraft((prev) => ({ ...prev, dressedWeightInput: e.target.value }))
+            unit={dressedWeightUnit}
+            placeholder={dressedWeightMeta.placeholder}
+            ariaLabel={`Dressed Carcass Weight (${dressedWeightMeta.shortUnit})`}
+            onValueChange={(value) =>
+              setProcDraft((prev) => ({ ...prev, dressedWeightInput: value }))
             }
-            placeholder={weightMeta.placeholder}
-            className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono"
+            onUnitChange={(unit) =>
+              setProcDraft((prev) => ({ ...prev, dressedWeightUnit: unit }))
+            }
           />
           {dressedWeightError && (
             <span role="alert" className="block text-xs text-[var(--workspace-terracotta)]">
               {dressedWeightError}
             </span>
           )}
-        </label>
+        </div>
 
         <label className="block space-y-1">
           <span className="font-semibold">Pelts Saved Count</span>

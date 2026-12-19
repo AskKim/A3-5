@@ -827,7 +827,7 @@ describe('breeding outcome finished arms', () => {
     act(() => result.current.setOutBirthIso('2026-12-10'));
     act(() =>
       result.current.setOutMilestones([
-        { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', entryMode: 'total' },
+        { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', weightUnit: 'lbs_oz', entryMode: 'total' },
       ])
     );
     await act(async () => {
