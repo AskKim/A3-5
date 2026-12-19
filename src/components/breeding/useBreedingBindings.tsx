@@ -13,6 +13,8 @@
 
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 
+import { parseMoneyToCents } from '../AnimalEditorModal';
+
 import {
   findLitterOffspringTattooConflicts,
   isOverrideConfirmationValid,
@@ -736,12 +738,6 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     (usingQuickSire ? Boolean(quickSireName.trim()) : Boolean(selectedSire)) &&
     (usingQuickDam ? Boolean(quickDamName.trim()) : Boolean(selectedDam)) &&
     Boolean(bredDateIso);
-
-  const parseMoneyToCents = (raw: string): number => {
-    const parsed = Number.parseFloat(raw.trim());
-    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
-    return Math.round(parsed * 100);
-  };
 
   const handleLogSubmit = async (e: React.FormEvent): Promise<boolean | null> => {
     e.preventDefault();
