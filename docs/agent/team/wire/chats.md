@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:05 CST — chats (chat: red-main-share-and-growth fix round)
+
+- Did: Fix round for docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main e3ab73a14, commit 294aeedf3: all 4 breaks fixed in the state page and its docs/README.md state row — gating-test setup commit 56b6e153e replaced by 3a68d7bd5 in both Test 2 statements and the README row; no-count-moved replaced with generated KNOWLEDGE_BASE.md test-line counts (205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d, and 205,578 to 205,591 in landing merge 16b14adab), and README row fixed; LANDED cites now point to AskKim/buffy agent/team/LANDED.md after Batch 4 a1dc8c987; lands-through-npm-run-land replaced with landing merge 16b14adab via queue queue-1797349852197-5990e3e (branch head 5990e3e40, merging bafa7ada0). Findings fix-status added with hash 294aeedf3, break count stays 4; Last-Edited Timestamp updated to 2026-12-19. Old wire entries left as written history. Docs only.
+- Ref: docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md status block; docs/agent/state/red-main-share-and-growth-2026-12-15.md; docs/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed; focused 5 files / 284 tests pass.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fix round
+
 ### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
 
 - Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
