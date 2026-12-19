@@ -707,6 +707,50 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     });
   });
 
+  it('puts the typed keeper action in the TXT, JSON and both ZIP report downloads', async () => {
+    mocks.state.entries = [logEntry({ level: 'error', message: 'Broken save' })];
+    renderPanel();
+    await waitFor(() => expect(mocks.listDiagnosticLogs).toHaveBeenCalled());
+
+    const action = 'Adding a rabbit called Clover';
+    const box = screen.getByLabelText(/What were you doing/i) as HTMLTextAreaElement;
+    expect(box.required).toBe(false);
+    fireEvent.change(box, { target: { value: action } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
+    const [, txtContent] = mocks.downloadTextFile.mock.calls[0];
+    expect(txtContent).toContain('What you were doing:');
+    expect(txtContent).toContain(action);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i));
+
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.JSON\)/i }));
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
+    const [, jsonContent] = mocks.downloadTextFile.mock.calls[1];
+    expect(JSON.parse(jsonContent)).toMatchObject({ whatYouWereDoing: action });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.json/i));
+
+    const dataBox = screen.getByLabelText(
+      /Include a copy of my workspace records and settings/i
+    );
+    fireEvent.click(dataBox);
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    await waitFor(() =>
+      expect(mocks.buildBundle).toHaveBeenCalledWith(
+        expect.objectContaining({ includeData: true, keeperAction: action })
+      )
+    );
+    await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(dataBox);
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    await waitFor(() =>
+      expect(mocks.buildBundle).toHaveBeenCalledWith(
+        expect.objectContaining({ includeData: false, keeperAction: action })
+      )
+    );
+  });
+
   it('defaults to a logs-only bug report with workspace data and photos off', async () => {
     const { onHydrateSnapshotForExport } = renderPanel();
 
