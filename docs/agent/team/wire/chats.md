@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:51 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Read docs/agent/state/data-dictionary-2026-12-19.md (1,189 lines, 658 rows) against fresh origin/main 7287f24aa and wrote docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md plus the two README rows.
+- Ref: 13 break groups: wrong mapAnimalRow name/cite on 48 animal rows, wrong animal type-only and CSV cites, breeding CSV format mismatch, judge-expense off-by-one ranges, backup restore/export and model line ranges, CSV writer ranges, missing LitterWeightMilestone.id and three _rev rows, copied keeper labels, two count/prose errors. Schema coverage (23 tables/465 columns) and Required rules hold.
+- Do not repeat: Dictionary author to fix the page; no app code or tests touched.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
+
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 
 - Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
