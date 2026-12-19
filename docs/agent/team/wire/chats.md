@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Six focused files / 227 tests and npx tsc --noEmit pass; /Pedigree/ build with a test client ID exits 0 and inlines it; npm run verify:gates timed out locally at 295 s (exit 124), so Merge Train runs gates for the code change.
 - Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live so old nested-path redirects are replaced. Merge Train must land the code change.
 - Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed PRE-BIRTH-DATE-RESTORE-1 on fresh origin/main 4858a2a89: restore never refuses or drops rows; data health adds missing KINDLING_BEFORE_DAM_BIRTH and plain named examples for care logs, kindlings and kits; archiveInspector carries preBirthDateWarnings from the data-health report into JSON, ZIP and SQLite inspections; Pre-Restore Inspector lists the named bad dates before Confirm and keeps Confirm enabled; Diagnostics data health shows the named dates after restore. Red-first 6 checks failed on 4858a2a89, then 8 focused files / 160 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; hub class strings folded into constants and data-health scan compacted so no chunk or precache entry joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.
+- Ref: Land freebuff/bf002b3d277b211ffee7fd50 through the Merge Train; no ceiling raised.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
 ### 2026-12-19 09:13 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
 - Did: Recorded the owner ruling on K2 in workorder-keeper-budget-direction on fresh origin/main 28b35280e: commit 92bab78ef marked K2 [DONE] with Kim's 2026-12-19 ruling to keep the keeper-direction build in the Merge Train and CI and change no keeper ceiling; then deleted the finished plan file under the plan lifecycle and added the 2026-12-19 owner-ruling line to docs/agent/state/BUDGET_DIRECTIONS.md; regenerated docs/agent/state/REMAINING_WORK.md. No app code, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
