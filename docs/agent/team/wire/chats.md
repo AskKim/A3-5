@@ -108,6 +108,12 @@ marker, newest first.
 - Ref: Dictionary exists for the six covered tables with verified rows and explicit gaps for the other 17 tables; weight seam is visible against the rows; docs-only checks and merge-train landing follow.
 - Do not repeat: The 17 missing tables/modules (species profiles, photos, cages, shows, feed, economics/mileage, CRM, journal/calendar/judge, wool, browser sync/backup keys, extra_settings_json subkeys and nested JSON fields) need a later turn to add rows.
 - Chat: shape-29 data-dictionary-2026-12-19
+### 2026-12-19 07:52 CST — chats (chat: shape 22 search walk)
+
+- Did: Shape 22 look job on fresh origin/main cd876c1a: built audit build assets/index-D9bGO2_E.js, seeded 3,000 rabbits through real CSV import, put target Zephyr Search Target (TARGET-1500), linked task, reservation and pairing, walked every search route at 1280 x 900 and 390 x 844, and wrote findings page plus README rows.
+- Ref: No app code, tests, gates, ceilings, budget, release.yml or live deploy touched. Findings page records tap counts, exact no-result words, hidden-id single-letter matches, 3,000/1,500-row selects, missing global/task/calendar search, filter-blaming empty states and missing navigation entries.
+- Do not repeat: Wait for Merge Train landing of the docs-only queue branch.
+- Chat: shape 22 search walk
 
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
