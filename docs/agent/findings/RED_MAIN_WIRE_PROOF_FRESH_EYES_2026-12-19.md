@@ -20,6 +20,19 @@ rows in `docs/README.md:464` and `docs/agent/README.md:413`, so no state row was
 
 **Result: 5 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `6e4df3797`, commit `7eeb65ddf`).** All 5
+breaks are fixed in [`docs/agent/state/red-main-wire-proof-2026-12-15.md`](../state/red-main-wire-proof-2026-12-15.md)
+in `7eeb65ddf` (break count stays 5): break 1 names the two tests (`storageStressPage.edge.test.tsx:147`
+and `storageStressPage.finish.test.tsx:86`); break 2 credits `ed8b77495` with adding one 21:48 `bo`
+entry that reached `main` in merge `cc52f53d7`; break 3 records the rule at `cc52f53d7`, marks
+`851061591` as superseding it and `502b8211c` as the re-sign, and points at `AskKim/buffy`
+`agent/team/WIRE_HOWTO.md` after `a1dc8c987` (both state README rows moved); break 4 says
+full-suite totals were not recorded for that run and quotes the wire entry's targeted-test result;
+break 5 fixes `docs/agent/README.md:413` to
+`src/components/__tests__/storageStressPage.edge.test.tsx:196` and the final full stop. Old wire
+entries are left as written history; a new `chats` wire entry records the fix and carries the
+correction to the old `bo` wire entry. The read below is kept as written and the break count stays 5.
+
 **Breaks.**
 
 1. **Line 12 says `2afa92ca0` "updated one test"; it updated two tests.** The page says "Commit
@@ -147,6 +160,14 @@ calls the entry valid after `851061591` made a person's entry carry no chat labe
 passed and `verify:wire`/`verify:wire-index` PASS; `docs/agent/README.md:413` names
 `src/components/tests/storageStressPage.edge.test.tsx:196` instead of
 `src/components/__tests__/storageStressPage.edge.test.tsx:196`.
+
+**Fix round (2026-12-19).** State page fix `7eeb65ddf` on top of fresh `origin/main` `6e4df3797`
+addresses breaks 1-5 as recorded in PART 1 and moves both state README rows (`docs/README.md`,
+`docs/agent/README.md`). This fix-status block, this note, the new `chats` wire entry and its
+correction to the old `bo` wire entry are added in the follow-up docs commit. Checks re-run on the
+fix tree: `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:wire`,
+`npm run verify:wire-index`, `npm run verify:gates`, `git diff --check`; focused
+`agentWirePlainTextProof.test.ts` and `storageStressPage.edge.test.tsx` replay 2 files / 7 passed.
 
 **Checks on this docs commit.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
 `npm run verify:wire`, `npm run verify:wire-index`, `npm run verify:gates`, `git diff --check`.

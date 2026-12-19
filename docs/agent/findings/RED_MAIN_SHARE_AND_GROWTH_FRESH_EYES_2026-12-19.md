@@ -20,6 +20,18 @@ and old wire entries were not edited; only this findings page, one row in each R
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `e3ab73a14`, commit `294aeedf3`).** All 4
+breaks are fixed in [`docs/agent/state/red-main-share-and-growth-2026-12-15.md`](../state/red-main-share-and-growth-2026-12-15.md)
+and its `docs/README.md` row in `294aeedf3` (break count stays 4): break 1 replaces `56b6e153e`
+with `3a68d7bd5` in both Test 2 statements and in the README row; break 2 replaces the no-count
+claim with the generated `KNOWLEDGE_BASE.md` test-line counts (205,436 to 205,442 in `54d473ffb`,
+to 205,449 in `d6f6a2c5d`, and 205,578 to 205,591 in landing merge `16b14adab`) and corrects the
+README row; break 3 points to `AskKim/buffy` `agent/team/LANDED.md` (moved there in Batch 4
+`a1dc8c987`); break 4 replaces "lands through `npm run land`" with landing merge `16b14adab` and
+queue branch `queue-1797349852197-5990e3e` (branch head `5990e3e40`). The read below is kept as
+written and the break count stays 4. Old wire entries are left as written history; a new `chats`
+wire entry records the fix.
+
 **Breaks.**
 
 1. **Lines 26-28 and 59-61 name the wrong commit for the animal-page gating test fix.** The page

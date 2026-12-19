@@ -15,6 +15,10 @@
 
 /** The promise every backup refusal makes: nothing was touched, and here is the next try. */
 const NOTHING_CHANGED = 'Nothing in your records was changed. Try that file again, or pick another backup.';
+/** The same promise without the next step, shared so the refusal sentences stay one copy. */
+const NOTHING_CHANGED_TEXT = ' Nothing in your records were changed.';
+/** Older refusal sentences say "was changed"; keep that exact wording in one copy too. */
+const NOTHING_CHANGED_WAS = ' Nothing in your records was changed.';
 
 /**
 /**
@@ -28,7 +32,7 @@ function describeOlderSchemaRefusal(fileName: string, cause: unknown): string | 
   );
   if (!match) return null;
   const schema = match[1] ? ` (schema v${match[1]})` : '';
-  return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it because there is no upgrade path. Nothing in your records was changed. Pick another backup.`;
+  return `"${fileName}" was written by an older version of the app${schema}, and this build cannot open it because there is no upgrade path.${NOTHING_CHANGED_WAS} Pick another backup.`;
 }
 
 /**
@@ -41,7 +45,7 @@ function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | 
     cause.message
   );
   if (!match) return null;
-  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again. Nothing in your records was changed.`;
+  return `"${fileName}" was written by a newer version of the app (schema v${match[1]}; this build reads up to v${match[2]}). Update the app, then open the file again.${NOTHING_CHANGED_WAS}`;
 }
 
 /**
@@ -51,7 +55,23 @@ function describeNewerSchemaRefusal(fileName: string, cause: unknown): string | 
 function describeEmptyBackupStructureRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/has no workspace records/i.test(cause.message)) return null;
-  return `"${fileName}" contains no animals, settings or other workspace records, so it is not a usable backup. Nothing in your records were changed. Pick another backup.`;
+  return `"${fileName}" contains no animals, settings or other workspace records, so it is not a usable backup.${NOTHING_CHANGED_TEXT} Pick another backup.`;
+}
+
+/**
+ * A SQLite backup that is too short for the 100-byte header, or stops before the end its own header
+ * names. Say it is cut short and keep the sizes; do not call it a foreign file or a .ZIP.
+ */
+function describeCutShortSqliteRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  const match = /too small \((\d+) bytes\)|header names (\d+) bytes\D+holds (\d+)/.exec(
+    cause.message
+  );
+  if (!match) return null;
+  const reason = match[1]
+    ? `only ${match[1]} bytes, too small to be a complete SQLite backup`
+    : `cut short: its header names ${match[2]} bytes and the file holds ${match[3]}`;
+  return `"${fileName}" is ${reason}. Pick the complete backup file.${NOTHING_CHANGED_TEXT}`;
 }
 
 /**
@@ -60,12 +80,15 @@ function describeEmptyBackupStructureRefusal(fileName: string, cause: unknown): 
  */
 function describeWrongFileRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
+  if (/not a backup from this app: it has no app tables/i.test(cause.message)) {
+    return `"${fileName}" is a SQLite database from another program, not a backup from this app.${NOTHING_CHANGED_TEXT}`;
+  }
   const notABackup =
-    /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header|to be a valid SQLite database/i.test(
+    /not a valid JSON object|root structure is invalid|does not contain a backup from The Free Pedigree Project|does not have a valid SQLite 3 database header/i.test(
       cause.message
     );
   if (!notABackup) return null;
-  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup. Nothing in your records was changed.`;
+  return `"${fileName}" is not a backup file from this app. Choose a .JSON, .ZIP or .SQLITE backup.${NOTHING_CHANGED_WAS}`;
 }
 
 /** The archive could not be opened at all: a cut-short or damaged .ZIP. */
@@ -74,14 +97,14 @@ function describeDamagedArchiveRefusal(fileName: string, cause: unknown): string
   const damaged =
     /could not open zip archive|corrupted photos\/manifest\.json|is cut short/i.test(cause.message);
   if (!damaged) return null;
-  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup. Nothing in your records was changed.`;
+  return `"${fileName}" could not be opened as a backup archive. Check that it is a complete .ZIP backup, or pick another backup.${NOTHING_CHANGED_WAS}`;
 }
 
 /** A vault envelope is a backup, but the vault restores it, not this file picker. */
 function describeVaultEnvelopeRefusal(fileName: string, cause: unknown): string | null {
   if (!(cause instanceof Error)) return null;
   if (!/vault backup envelope/i.test(cause.message)) return null;
-  return `"${fileName}" is a local backup. Restore it from Local Backups in Import/Export, not from this file picker. Nothing in your records was changed.`;
+  return `"${fileName}" is a local backup. Restore it from Local Backups in Import/Export, not from this file picker.${NOTHING_CHANGED_WAS}`;
 }
 
 /**
@@ -105,6 +128,8 @@ export function describeUnreadableBackup(
   if (newerSchema) return newerSchema;
   const emptyStructure = describeEmptyBackupStructureRefusal(fileName, cause);
   if (emptyStructure) return emptyStructure;
+  const cutShortSqlite = describeCutShortSqliteRefusal(fileName, cause);
+  if (cutShortSqlite) return cutShortSqlite;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);
@@ -114,10 +139,10 @@ export function describeUnreadableBackup(
   // A CSV spreadsheet or an Evans .XPEDX pedigree file is not an app backup: say what it is and
   // where it belongs instead of sending the keeper back to the same file.
   if (/\.csv$/i.test(fileName)) {
-    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup. Nothing in your records were changed.`;
+    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup.${NOTHING_CHANGED_TEXT}`;
   }
   if (/\.xpedx$/i.test(fileName)) {
-    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet. Nothing in your records were changed.`;
+    return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. The .XPEDX reader is not built yet.${NOTHING_CHANGED_TEXT}`;
   }
   const startsLikeBackup = Boolean(jsonText && jsonText.trimStart().startsWith('{'));
   const stoppedPartway =
@@ -136,7 +161,7 @@ export function describeFailedRestore(fileName: string, cause?: unknown): string
     cause instanceof Error &&
     /contains only animal photos|photos\/manifest\.json without herd tables/i.test(cause.message)
   ) {
-    return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.`;
+    return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos.${NOTHING_CHANGED_TEXT}`;
   }
   return `"${fileName}" could not be restored. ${NOTHING_CHANGED}`;
 }
