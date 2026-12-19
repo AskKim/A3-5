@@ -78,6 +78,8 @@ import { CalendarImportModal } from './CalendarImportModal';
 import { buildCalendarImportBreedingWriter } from './calendarImportWrite';
 import type { WorkspaceStore } from '../hooks/workspaceStore/storeFacades';
 import { normalizeCalendarImportSettings } from '../domain/calendarImportSettings';
+import { isHerdRosterCsvText } from '../domain/csvExport';
+import { readBlobAsText } from '../utils/es2018Shims';
 import { SampleDataNudges } from './SampleDataNudges';
 
 /** Shared lock key for the bulk conflict-resolve buttons (never a real conflict id). */
@@ -545,10 +547,23 @@ export function ImportExportHubScreen({
     setImportError(null);
     setImportFeedback(describeImportApplied(summary));
   };
-  // The native roster CSV door in 2A hands the file to the spreadsheet reader's review panel in 2B.
-  const handleNativeCsvFilePicked = (file: File | undefined) => {
+  // The native roster CSV door in 2A accepts only the app's own Herd Records Spreadsheet. Other
+  // programs' CSVs are sent to 2B instead of opening the mapping review here.
+  const handleNativeCsvFilePicked = async (file: File | undefined) => {
     if (!file) return;
     handleExternalImportAttempted();
+    let isOwnRoster = false;
+    try {
+      isOwnRoster = isHerdRosterCsvText(await readBlobAsText(file));
+    } catch {
+      // A file that cannot be read as text is not the app's own roster CSV.
+    }
+    if (!isOwnRoster) {
+      setImportError(
+        `"${file.name}" is not the app's own Herd Records Spreadsheet; other programs' spreadsheets go in section 2B below. Nothing in your records were changed.`
+      );
+      return;
+    }
     nativeCsvSeedSeqRef.current += 1;
     setNativeCsvSeed({
       key: `native-roster-csv-${nativeCsvSeedSeqRef.current}-${file.name}`,
