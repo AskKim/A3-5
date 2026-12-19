@@ -52,6 +52,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; docs only, no src, gate, ceiling, budget, release.yml, live repo or prompt touched.
 - Do not repeat: No blocker; the 4 defects (OLD-FILE-1 to OLD-FILE-4) wait on owner decision or a fix job, no app code changed by this look.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:50 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Walked the keeper build 165096d1e at 390 x 844 and 1280 x 900: Settings -> Developer -> Logs & Support reaches TXT/JSON/ZIP exports in 5 taps online and offline; opened the files and recorded 5 defects (CRASH-REPORT-1 no build/version, -2 no keeper action, -3 default data/photos in ZIP, -4 route-error screen has no export, -5 wiped-storage recovery dialog blocks app with no export).
+- Ref: Docs-only state page docs/agent/state/crash-report-without-terminal-2026-12-18.md with one row in each README and this wire entry; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to decide fixes for CRASH-REPORT-1..5 and the Admin/Developer address observations.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
