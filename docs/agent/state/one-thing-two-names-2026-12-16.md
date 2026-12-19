@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 Idle job 23 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): one thing, two names. Findings are in
-[`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md).
+[`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-16.md).
 
 **No app copy or code changed.** This is a look-and-record branch only. It found **23 pairs**:
 9 harmless and 14 misleading. The worst three are Archived/Retired/Cull, Weight decimal lbs vs

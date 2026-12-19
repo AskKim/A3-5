@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 All four clearing defects from
-[`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](../findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md)
+[`KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15.md)
 are fixed on branch `freebuff/99614ed565c9d4b141a43f82` in code commit `02379da63`. Each one started
 with a failing test, then the fix. No keeper ceiling, gate, budget or allowlist changed, and
 `src/main.tsx`, `src/App.tsx`, `index.html`, `prompts/**`, `release`, the deploy workflows and

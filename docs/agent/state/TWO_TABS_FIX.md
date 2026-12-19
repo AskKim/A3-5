@@ -12,7 +12,7 @@ from this page alone.
 
 - **Which chat and plan.** The chat that owns this working copy, on its own branch. There is no
   `docs/plans/` file: the job came as a direct request, so the request is the plan. The goal is
-  [`TWO_TABS.md`](../findings/TWO_TABS.md), phone-test defect 4.
+  [`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md), phone-test defect 4.
 - **What was already true.** The editor path landed on `main` before this run (`604c71fc9`,
   `f19453a11`): two editor saves on the same animal stop the second one and say so. Driven in two
   real tabs at 390 on the built app, tab B kept its typing and showed *This animal changed in
@@ -36,7 +36,7 @@ from this page alone.
 
 **Chat and plan.** This working copy's chat branch. No `docs/plans/` file: the job arrived as a
 direct request, and the plan is the request itself. The goal is
-[`TWO_TABS.md`](../findings/TWO_TABS.md): the same animal saved in two tabs must not lose the
+[`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md): the same animal saved in two tabs must not lose the
 earlier save in silence.
 
 **Done in this run.**

@@ -13,7 +13,7 @@ lists keeper-facing pairs where the same idea has two different names, with the 
 **Tier A, look-and-record, then wording fix (2026-12-19).** Kim's rulings are folded into the table in
 PART 2. The wording fix chat applied them to keeper-facing app copy and tests, one landing per group.
 The earlier 2026-12-16 walk is in
-[`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](../findings/ONE_THING_TWO_NAMES_2026-12-16.md).
+[`docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/ONE_THING_TWO_NAMES_2026-12-16.md).
 The walk notes below describe the 2026-12-18 build; the status block says what changed after it.
 
 **Round status (2026-12-19):** all 24 pairs are either ruled or set aside; C9 follows C1.

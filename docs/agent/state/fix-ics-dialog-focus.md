@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 with `origin/main`. **Commit:** `27ef18780`. **Landed:** through the Merge Train on 2026-12-14.
 
 This is findings 2 to 6 of the 2026-12-14 keeper walk
-([the walk page](../findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md)). Kim picked this set
+([the walk page](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md)). Kim picked this set
 first because the dialog is the keeper's path into a calendar import and one contained surface.
 
 ### What the keeper met before this change

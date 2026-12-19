@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Landed:** through the Merge Train on 2026-12-14.
 
 This is findings 8, 11 and 12 of the 2026-12-14 keeper walk
-([the walk page](../findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md)) — the three the last
+([the walk page](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14.md)) — the three the last
 job left open on purpose.
 
 ### What a keeper met before
