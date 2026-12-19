@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:09 CST — bo
+
+- Did: Wrote docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md on fresh origin/main 7048020ad and walked Pedigree on the public preview https://askkim.github.io/A3-5/ build A4-C-75_ (last successful Pages deploy 2ccd948dc; later deploy a5fcd82a1 failed) at 390 x 844 touch emulation and 1280 x 900, with 15 typed rabbits and a 12.5% inbred Juniper family: click counts, depth 3/4/8 Gen screen versus print, four export doors plus Blank Template, 14 screenshots under docs/agent/findings/pedigree-keeper-walk-2026-12-19/, 10 findings worst first, README rows.
+- Ref: Print calls window.print() on the main app page (print-media view still shows dark app and modal; Chromium PDF 2 pages) while Save PDF gives a clean 4-page PDF; 8 Gen draws 15/511 cards and says 8-Gen; phone tree 1074 px in a 364 px window with overlapping card text; 8 Gen desktop cards 138x38 with 2 px detail lines; no generation or sire/dam labels on the drawn tree; Share Web Page shares/saves an .htm not a web link; desktop toolbar clips Save PDF/Print; 3 Gen prints 3 generations below the 4-generation document floor; Pedigree opens on Alder with hidden selector label; docs and findings only, no source/test/rule/gate/prompt/scorecard/deploy/workflow/budget change.
+- Do not repeat: No fix made; findings only. Native print dialog, real system share sheet, real phone touch and Expand All Gen 4+ were not tested; all findings wait for triage.
+
 ### 2026-12-19 16:30 CST — bo
 
 - Did: Moved the next docs/agent/state batch out of A3-5 to AskKim/buffy agent/archive/state/ with scripts/move-no-reader-docs.ts (Batch 19, date 2026-12-19): 2 moved (refuse-old-and-foreign-backups-2026-12-19.md, restore-drop-list-long-1-2026-12-19.md), 67 skipped (all protected, 0 unknown: 27 changed in the last hour by 79e8c0150, 19 already in the buffy map, 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 handoffs, 1 test-read, 1 in LIVE_DOCS); A3-5 README rows removed, no relative Markdown pointer left.
