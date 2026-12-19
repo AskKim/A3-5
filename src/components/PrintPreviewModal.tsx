@@ -618,16 +618,14 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         showBreederLogo: true,
         breederLogoDataUrl: nextUrl,
       });
-    } catch (err) {
+    } catch {
       // Surfaced to user via setFileActionError when still mounted.
       if (isMountedRef.current) {
         setFileActionError({
           action: 'download',
           title: 'Could Not Load Farm Logo',
           detail:
-            err instanceof Error
-              ? err.message
-              : 'Please select a valid PNG, JPG, or WebP logo image.',
+            'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.',
         });
       }
     } finally {

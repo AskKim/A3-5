@@ -67,13 +67,11 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       await downloadTextFile(`pedigree-before-reset-${stamp}.JSON`, json, 'application/json');
       setBackupSaved(true);
-    } catch (err) {
+    } catch {
       // Reported above the button: a backup that did not download is why nothing was erased.
       setBackupSaved(false);
       setError(
-        `The backup could not be downloaded (${
-          err instanceof Error ? err.message : String(err)
-        }). Nothing was deleted.`
+        'The backup could not be downloaded, so nothing was deleted. Check that your browser allows downloads, then try again.'
       );
     } finally {
       setBackupBusy(false);
@@ -88,7 +86,7 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
       const report = await wipeEverythingInThisBrowser();
       if (report.failures.length > 0) {
         setError(
-          `The app was not reset. ${report.failures.join(' ')} Reload this page and press the button again.`
+          'The app was not reset because this browser would not clear all its data. Reload this page and try again.'
         );
         setBusy(false);
         return;
@@ -98,10 +96,10 @@ export function FactoryResetPanel({ snapshot, testId = 'factory-reset-panel' }: 
       // The sentence is shown before the reload, so a keeper sees what happened on purpose.
       await new Promise<void>((resolve) => setTimeout(resolve, RESET_HOLD_MS));
       reloadToFirstRun();
-    } catch (err) {
+        } catch {
       // Reported in the alert above the button; the reset sentence is never shown for this path.
       setError(
-        `The app was not reset (${err instanceof Error ? err.message : String(err)}). Nothing else was changed.`
+        'The app was not reset, and nothing else was changed. Reload this page and try again.'
       );
       setBusy(false);
     }

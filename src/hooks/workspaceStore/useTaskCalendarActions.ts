@@ -161,9 +161,10 @@ async function connectGoogleCalendarAction(
     deps.notify(`Connected Google Calendar${user?.email ? ` (${user.email})` : ''}.`);
     return true;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
     deps.setErrorMessage(
-      err instanceof TypeError ? GOOGLE_OFFLINE_MESSAGE : `Could not connect Google Calendar: ${msg}`
+      err instanceof TypeError
+        ? GOOGLE_OFFLINE_MESSAGE
+        : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
     );
     return false;
   } finally {

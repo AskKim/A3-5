@@ -130,7 +130,10 @@ describe('the factory reset panel', () => {
     fireEvent.click(screen.getByRole('button', { name: /Erase everything, permanently/ }));
 
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
-    expect(screen.getByRole('alert').textContent).toContain('The app was not reset');
+    expect(screen.getByRole('alert').textContent).toContain(
+      'The app was not reset because this browser would not clear all its data. Reload this page and try again.'
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('pedigree_local_db');
     expect(screen.queryByText(/The app is reset\./)).toBeNull();
     expect(mocks.reload).not.toHaveBeenCalled();
   });

@@ -169,7 +169,7 @@ describe('CalendarImportModal review refusals', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'Nothing was written — the pairings could not be created.'
+        'Nothing was written because the pairings could not be created. Try again.'
       )
     );
     expect(onCreateBreedings).toHaveBeenCalledTimes(1);
