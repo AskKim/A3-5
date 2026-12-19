@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
+
+- Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
+- Ref: Findings status block in docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/agent/rules/COVERAGE.md:297; docs/README.md; docs/agent/README.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fix round
+
 ### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
