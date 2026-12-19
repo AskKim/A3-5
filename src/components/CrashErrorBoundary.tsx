@@ -45,6 +45,7 @@ const CN3 = 'items-center';
 
 const CL0 = 'border-[var(--workspace-border,#cfc0a8)]';
 const CL1 = 'text-[var(--workspace-muted,#63584a)]';
+const CB0 = `min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`;
 
 interface CrashErrorBoundaryProps {
   children: React.ReactNode;
@@ -484,7 +485,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleExportOrSendBundle(false)}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
+                className={CB0}
               >
                 <Archive className="w-3.5 h-3.5" aria-hidden="true" />
                 Download .ZIP
@@ -494,7 +495,7 @@ export class CrashErrorBoundary extends React.Component<
                 type="button"
                 disabled={busy}
                 onClick={() => void this.handleDownloadLogsTxt()}
-                className={`min-h-[40px] px-3.5 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 ${CN1}`}
+                className={CB0}
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 Logs Only (.TXT)
