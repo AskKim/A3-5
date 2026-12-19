@@ -156,8 +156,8 @@ git merge-base --is-ancestor <your-commit> origin/main && echo landed
 git rev-parse --short origin/main
 ```
 
-A quarantine prints the failing gate and `failed-<id>`; that branch is kept until a cleanup run
-proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
+A quarantine prints the failing gate and `failed-<id>`; the automatic cleanup run keeps that branch
+until it proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
 unlanded patch, so an ancestor, a patch-equivalent or a merge-only branch whose content is on main
 can go), so no unlanded change is lost, and the repair lands through the same queue.
 

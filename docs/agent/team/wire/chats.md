@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:52 CST — chats (chat: failed-branch rule)
+
+- Did: aligned AGENTS.md, RULE_DETAILS.md and LANDING.md: own failed-* branch may be deleted after comparing with main
+- Ref: docs/agent/rules/HOUSEKEEPING.md
+- Do not repeat: nothing
+- Chat: failed-branch rule
+
 ### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
 
 - Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
