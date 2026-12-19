@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in src/domain/workspaceBackupParsing.ts, src/components/hub/backupSentences.ts and their test; no gate, ceiling, budget, release.yml, live repo or prompt changed.
 - Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 23:22 CST — chats (chat: help-doc-1 fix round)
+
+- Did: Fixed the 2 breaks in docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md in 27c2b69fb: the page now says there is no doc list or category and names the four gated doors into the modal in staying screens (shortcuts dialog button, About dialog button, Settings quick launcher, desktop footer Docs & Species Guides), hidden while documentation is off; and the page now lists the modal copy shown while hidden (header subtitle, still-being-written notice, caution line, footer note) instead of only its one notice; added a fix-status block to docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md (break count stays 2).
+- Ref: Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; state README rows did not repeat the wrong claims; no code, workflows, plans or old wire entries edited; docs only.
+- Do not repeat: Do not repeat: Nothing; both breaks fixed.
+- Chat: help-doc-1 fix round
 
 ### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
 
