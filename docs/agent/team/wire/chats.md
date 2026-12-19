@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:09 CST — chats (chat: freebuff-faf796259a8e5bc0aab80be4)
+
+- Did: Wrote design-only page docs/agent/state/recurring-job-offload-design-2026-12-19.md on fresh origin/main 7055c9420: confirmed every generator is a no-op on an unchanged tree, listed the generated files, three offload options, shared-wire/index and same-minute races, queue-* collisions, quarantine and permission facts, recommended a queue-branch job first limited to the two team indexes with a workflow_dispatch smoke step; docs only.
+- Ref: State page docs/agent/state/recurring-job-offload-design-2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; no workflow, script, prompt, deploy file or ceiling changed; waiting on Merge Train landing.
+- Do not repeat: Nothing in this page builds a job; Kim must decide the write permission and app-token route before any scheduled job is added.
+- Chat: freebuff-faf796259a8e5bc0aab80be4
+
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
