@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — `HOME-BANNER-CALM-1` fixed (2026-12-18)
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -14,7 +14,10 @@ notices and an expanded scoring/tier card on desktop. Home now shows one compact
 stack: backup reminder with `Save to Vault`, `Open Backups` and `Snooze 24h`; compact sample-data
 row; the real-beside-sample warning kept visible with its terracotta dashed border and alert
 triangle; and the tier/scoring card as a 62 px row that opens on `Details`. The shell backup
-banner is off Home only and still shows on Settings and other routes. New-user onboarding is
+banner is off Home only while no snapshot snooze is persisted: Home passes an `Infinity` local
+snooze, but a stored `snapshot.settings.backupReminderSnoozedUntilMs` overrides it (`0` after a
+backup export, or an expired `Snooze 24h` timestamp), so `showDismissibleBanner` can be true on
+Home again. The shell banner still shows on Settings and other routes. New-user onboarding is
 unchanged.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -24,8 +27,10 @@ unchanged.
   row), `src/components/SampleDataNotice.tsx` and `src/components/SampleDataNudges.tsx` (`compact`
   modes; visible warning style), `src/components/DeviceCapabilityCard.tsx` (fresh Home collapsed at
   every width), `src/components/routes/home.tsx` (`store={store}` for the Home screen) and
-  `src/hooks/useWorkspaceStore.ts` (Home uses the existing snooze input to suppress the shell
-  banner).
+  `src/hooks/useWorkspaceStore.ts` (Home passes `localSnoozedUntilMs: Infinity` on `route === 'home'`)
+  and `src/hooks/workspaceStore/useBackupExports.ts` / `backupReminder.ts` (a persisted
+  `snapshot.settings.backupReminderSnoozedUntilMs` wins over that local input, so `0` or an expired
+  snooze stops suppressing `showDismissibleBanner` on Home).
 - **Tests:** new `src/components/__tests__/homeBannerCalm.render.test.tsx` (4 tests), hook
   suppression test in `src/hooks/__tests__/backupExportsResiduals.test.ts`, and updated Home
   expectations in `src/components/__tests__/DeviceCapabilityCard.test.tsx`; red-first 4/17 failed,

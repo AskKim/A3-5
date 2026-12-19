@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Home banner calm 1 state page fresh-eyes read — 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -15,6 +15,8 @@ wire entry claim was checked against the tree and git history. The source page w
 no code, README or copy changed.
 
 **Result: 1 break.**
+
+**Fix status (2026-12-19, fix round on fresh `origin/main` `375059b8f`, commit `576e30edb`).** The break is fixed in [`docs/agent/state/home-banner-calm-1-2026-12-18.md`](../state/home-banner-calm-1-2026-12-18.md): lines 16–20 now say the shell banner is off Home only while no snapshot snooze is persisted, since a stored `snapshot.settings.backupReminderSnoozedUntilMs` (`0` after a backup export or an expired `Snooze 24h` timestamp) wins over Home's `Infinity` local input and lets `showDismissibleBanner` be true on Home again; the code list now names `useBackupExports.ts` / `backupReminder.ts`; and both state README rows now state the same true fact. The old wire entry is left as written history and a new `chats` wire entry records this fix. The read below is kept as written and the break count stays 1.
 
 | # | Lines | What the page says | What is true now | Proof |
 | --- | --- | --- | --- | --- |
