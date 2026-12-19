@@ -18,6 +18,8 @@ in each README and one wire entry are added.
 
 **Fix status (2026-12-18, fix round on fresh `origin/main` `3763d0f42`, commit `68d2fd4bf`).** The one break is fixed in [`docs/agent/state/timings-page-1-2026-12-18.md`](../state/timings-page-1-2026-12-18.md): line 35 now says "**Not changed:** master prompt, ceilings and scorecard. **Gates changed:** landing commit `1c3a2b517` added `verify:timings` to `scripts/gates.json` and `.github/workflows/ci.yml`." Neither README state row repeated the false "gates untouched" claim, so no README row changed. The old `bo.md` wire entry is left as written history (only Bo writes there); a new `chats` wire entry states the correction. The read below is kept as written and the break count stays 1.
 
+**Merge note (2026-12-18, merged with later `origin/main` commit `78fa19df4`).** While the fix was landing, `origin/main` commit `78fa19df4` moved the shared timings page out of A3-5 to `AskKim/buffy` and rewrote the state page for that move, dropping `verify:timings` and its gate entry. The merge resolved the timings-page conflict in favor of that newer rewrite, which has no gates-untouched claim, so the break is gone at the landed tip and the break count stays 1.
+
 **Result: 1 break.**
 
 | # | Lines | What the page says | What is true at the tip | Proof |

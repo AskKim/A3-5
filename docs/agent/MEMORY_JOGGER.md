@@ -13,7 +13,7 @@ Read this first on every poll, then [`START_AS_A_NEW_ASSISTANT.md`](./rules/STAR
 
 The shared working rules every assistant reads on every poll: [`WORKING_TOGETHER.md`](./rules/WORKING_TOGETHER.md)
 
-The shared timings every assistant follows: [`TIMINGS.md`](./rules/TIMINGS.md)
+The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 
 - A file stays in `AskKim/A3-5` only if the app's build, a check or a poll reads it there; other team material belongs in `AskKim/buffy`. `docs/agent/rules/WORKING_TOGETHER.md`
 
