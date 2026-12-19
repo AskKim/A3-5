@@ -22,7 +22,7 @@ page alone.
   photo, one breeding and one task. Added the failing-first test
   `src/domain/__tests__/legacyV4FixtureRestore.test.ts`, which reads the file through the real
   reader, the pre-restore inspector and a replace restore, then asserts the herd that lands. Updated
-  `docs/fixtures/edge-cases/README.md` with the file's row and shape note.
+  `AskKim/buffy` `fixtures/edge-cases/README.md` with the file's row and shape note.
 - **Where the source came from.** No release tags exist (`git tag -l` is empty), there is no old-shape
   state page, and no old sample in the private samples repo is linked from the docs. The old shape is
   known from code history at commit `1345ef9c2` (`chore: standardize project rules and configuration`,
@@ -73,7 +73,7 @@ scoping; `profile`/`speciesConfigs` support is in the parser code. That legacy h
   number and kit parent links; photo id/species/animalId/isPrimary/caption/mime/size/PNG data URL;
   breeding inferred sire/dam names, converted dates and `Confirmed Pregnant` → `Palpated Positive`;
   task title/category/priority, converted due date, animal and breeding links, incomplete flag.
-- `docs/fixtures/edge-cases/README.md` — new table row for `22-legacy-v4-herd.json`, the intro now
+- `AskKim/buffy` `fixtures/edge-cases/README.md` — new table row for `22-legacy-v4-herd.json`, the intro now
   names it as the legacy exception, and the Part 2 shape note records the v4 shape, the commit
   citation and the test path.
 - `KNOWLEDGE_BASE.md` — refreshed by the commit hook in `1feea833a`.

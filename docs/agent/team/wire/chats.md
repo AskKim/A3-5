@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Row F1 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f1-app-residuals-focus-signal-2026-12-19.md and README rows added; plan next_action now names D1 as the only open row; claim c76ea3e released; branch lands through the Merge Train; no gate, ceiling, budget, release.yml, deploy file or src/App.tsx changed.
 - Do not repeat: Nothing blocks; the remaining row D1 waits for 0.1.0-alpha.3.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.
+- Ref: buffy 0fb50a257178b5159c65b426dd504e3ede0337fe; A3-5 Batch 5 landing; docs/agent/findings/docs-no-reader-2026-12-19.md.
+- Do not repeat: Nothing; Dana seat files kept.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 
 ### 2026-12-19 11:34 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
 

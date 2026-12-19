@@ -34,7 +34,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   prompt, scorecard, deploy file, budget, ceiling, keep-off list, `export/`, `import/`, `upload/` or
   `old/` path changed.
 - **Docs and generated catalog.** The workflow headers and input descriptions, `.github/README.md`,
-  `.github/WORKFLOWS_GUIDE.md`, `docs/WORKFLOW_DEPLOYMENT.md` and the generated
+  `.github/WORKFLOWS_GUIDE.md`, `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md` and the generated
   `src/app/adminWorkflows.ts` now say two backups are kept and older ones are pruned after a
   successful push.
 - **Landed status.** On 2026-12-17, the branch merged fresh `origin/main` `d02029ba61` at
@@ -75,7 +75,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Docs and catalog.** Workflow PART 1/PART 2 headers and `create_backups` / `create_backup`
 descriptions updated; `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`,
-`docs/WORKFLOW_DEPLOYMENT.md` updated; `npm run workflows:write` regenerated
+`AskKim/buffy` `WORKFLOW_DEPLOYMENT.md` updated; `npm run workflows:write` regenerated
 `src/app/adminWorkflows.ts`; `docs/README.md` and `docs/agent/README.md` have rows for this page;
 the `bo` wire entry records the work.
 
@@ -96,5 +96,5 @@ the `bo` wire entry records the work.
 
 **Files touched.** `.github/workflows/promote-to-pedigree.yml`,
 `.github/workflows/push-to-dev-repo.yml`, `.github/README.md`, `.github/WORKFLOWS_GUIDE.md`,
-`docs/WORKFLOW_DEPLOYMENT.md`, `docs/README.md`, `docs/agent/README.md`, this page,
+`AskKim/buffy` `WORKFLOW_DEPLOYMENT.md`, `docs/README.md`, `docs/agent/README.md`, this page,
 `docs/agent/team/wire/bo.md`, `docs/agent/team/wire/INDEX.md`, `src/app/adminWorkflows.ts`.

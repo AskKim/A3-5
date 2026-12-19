@@ -81,7 +81,7 @@ storage. OPFS vaults (`opfsStorage.ts`) hold backups and archives, not the live 
 Choosing a backend is therefore a composition-root decision, not an adapter flag: build the
 `IStorageAdapter` in `pedigreeAppWiring.ts` and pass it as `backingStore`. The Apple requirement is
 recorded in [`docs/agent/rules/IOS_STORAGE_ROUTING.md`](agent/rules/IOS_STORAGE_ROUTING.md); the browser/native
-matrix is in [`docs/ARCHITECTURE_GUIDE.md`](./ARCHITECTURE_GUIDE.md) § 4. `src/storage/README.md` lists
+matrix is in `AskKim/buffy` `ARCHITECTURE_GUIDE.md` § 4. `src/storage/README.md` lists
 the files on both sides of the boundary.
 
 ### 3. Native bridge

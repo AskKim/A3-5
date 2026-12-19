@@ -1,6 +1,6 @@
 # `.github/` — CI, Guardrails, Reuse Library & Assistant Instructions
 
-Everything GitHub runs or reads for this repository. For architecture, rollout rules, and adapting workflows to future engine-based apps, see [`../docs/WORKFLOW_DEPLOYMENT.md`](../docs/WORKFLOW_DEPLOYMENT.md); for the beginner click-by-click walkthrough, see [`WORKFLOWS_GUIDE.md`](./WORKFLOWS_GUIDE.md).
+Everything GitHub runs or reads for this repository. For architecture, rollout rules, and adapting workflows to future engine-based apps, see `AskKim/buffy` `WORKFLOW_DEPLOYMENT.md`; for the beginner click-by-click walkthrough, see [`WORKFLOWS_GUIDE.md`](./WORKFLOWS_GUIDE.md).
 
 ## Convention (Low-Token Editing & Reuse)
 - Every workflow (outside locked live hosting) opens with a compact `PART 1 — FOR HUMANS` / `PART 2 — FOR AI / DEVELOPERS` header and places repo/branch/path constants right at the top (`env:` or `inputs:`).

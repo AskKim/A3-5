@@ -20,7 +20,7 @@ constraints:
   - The keeper signs in with their own Google account. The app holds no secret and proxies nothing through a server; the authorization code is exchanged in the page, with PKCE, exactly as the web build already does.
   - The wrapper carries the redirect and nothing else. No domain logic, no storage and no token handling in Kotlin.
   - Never touch `release.yml`, `deploy-pages.yml` or the live repo. `npm run verify:android` must stay green and `build-android-apk.yml` must build on a branch.
-  - Every chat that takes this order writes a state page first, per `docs/agent/STATE_PAGES.md`.
+  - Every chat that takes this order writes a state page first, per `AskKim/buffy` `agent/STATE_PAGES.md`.
 
 decisions: A custom scheme for the redirect (`org.askkim.wrapper.oauth`, path `/oauth2redirect`) with no `https` app link; PKCE stays in the page; no Firebase and no new Google Cloud resource.
 

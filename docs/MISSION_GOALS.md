@@ -64,7 +64,7 @@ finished); origin/main contains it.
 | Placeholder | What goes there |
 | --- | --- |
 | `<handoff-topic>` | The file stem in `docs/plans/`, e.g. `handoff-coverage-ratchet`. Never "the saved handoff". |
-| `<label>` | `c` + six hex of the chat id, or a kebab slug (`docs/plans/claims/README.md`). |
+| `<label>` | `c` + six hex of the chat id, or a kebab slug (`AskKim/buffy` `plans/claims/README.md`). |
 | Effort | 4 or 5. A coverage ratchet, a migration or a test-backfill is mechanical work the setting exists for; a low setting is a common cause of early stops. |
 
 ## Why the order is claim last
