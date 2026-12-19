@@ -183,7 +183,7 @@ export function WelcomeBackPanel({
             </p>
           )}
           <p className="text-xs text-[var(--workspace-muted)]">
-            If you saved a backup file outside this browser, open it in Import / Export.
+            If you saved a backup file outside this browser, open it in Import/Export.
           </p>
           <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />
@@ -218,7 +218,7 @@ export function WelcomeBackPanel({
         <>
           <p className="text-xs leading-relaxed text-[var(--workspace-muted)]">
             A new phone can bring your records across with a backup file. Save it on the new phone,
-            then open it in Import / Export.
+            then open it in Import/Export.
           </p>
           <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-2">
             <OpenBackupButton onClick={onOpenBackupLoader} busy={busy} />

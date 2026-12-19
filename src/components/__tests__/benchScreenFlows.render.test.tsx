@@ -250,7 +250,7 @@ describe('BenchScreen queue and filters', () => {
 describe('BenchScreen entry drafts', () => {
   it('WEIGHT-UNITS-ENTRY-1: accepts 10#8 in the weigh-in box and saves pounds and ounces', async () => {
     const { onCommitEntry } = renderBench({ settings: makeSettings({ preferredUnit: 'lbs_oz_hash' }) });
-    const input = screen.getByLabelText(/Weight Check/) as HTMLInputElement;
+    const input = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(input.type).toBe('text');
     expect(input.getAttribute('inputmode')).toBe('text');
     expect(input.placeholder).toMatch(/10#5/);
@@ -265,7 +265,7 @@ describe('BenchScreen entry drafts', () => {
 
   it('WEIGHT-UNITS-ENTRY-1: shows a plain message for ounces 16 or more instead of saving', async () => {
     const { onCommitEntry } = renderBench({ settings: makeSettings({ preferredUnit: 'lbs_oz' }) });
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '10.20' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '10.20' } });
     expect(screen.getByText(/15 or less/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
     await waitFor(() => expect(onCommitEntry).not.toHaveBeenCalled());
@@ -273,7 +273,7 @@ describe('BenchScreen entry drafts', () => {
 
   it('commits the weight and auto-advances to the next animal', async () => {
     const { onCommitEntry } = renderBench();
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     expect(screen.getByText(/Will save:/)).toBeTruthy();
     fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
       target: { value: 'Bright eyes' },
@@ -303,7 +303,7 @@ describe('BenchScreen entry drafts', () => {
 
   it('saves and stays, then resets the session sheet', async () => {
     const { onCommitEntry } = renderBench();
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.4' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.4' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(screen.getAllByText('Maple').length).toBeGreaterThan(0);
@@ -483,10 +483,10 @@ describe('BenchScreen entry drafts', () => {
     const { onCommitEntry } = renderBench();
     const sameWeight = screen.getByRole('button', { name: 'Same Wt' });
     fireEvent.click(sameWeight);
-    const weight = screen.getByLabelText(/Weight Check/) as HTMLInputElement;
+    const weight = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(weight.value).not.toBe('');
 
-    fireEvent.change(screen.getByLabelText('Chore Date'), { target: { value: '2026-02-03' } });
+    fireEvent.change(screen.getByLabelText('Task Date'), { target: { value: '2026-02-03' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(onCommitEntry.mock.calls[0][0]).toMatchObject({ dateIso: '2026-02-03' });
@@ -552,7 +552,7 @@ describe('BenchScreen navigation and failures', () => {
   it('keeps the session untouched when the commit is refused', async () => {
     const onCommitEntry = vi.fn(async () => ({ ok: false, animalId: 'a1', summary: [] }));
     renderBench({ onCommitEntry });
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole('status')).toBeNull();
@@ -562,7 +562,7 @@ describe('BenchScreen navigation and failures', () => {
 
   it('dismisses the saved banner without clearing progress', async () => {
     renderBench();
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save & Stay' }));
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
@@ -585,7 +585,7 @@ describe('BenchScreen navigation and failures', () => {
 describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
   it('shows the saved name and next animal beside Save & Next Cage', async () => {
     renderBench();
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
@@ -604,14 +604,14 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
       makeAnimal('a2', { name: 'Juniper', cageLocation: 'R-2' }),
     ]);
 
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     await waitFor(() =>
       expect(within(screen.getByRole('status')).getByText('Saved Maple. Next: Juniper.')).toBeTruthy()
     );
     await screen.findByRole('button', { name: /Save & Next Cage/ });
 
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.3' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.3' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     await waitFor(() =>
       expect(
@@ -626,7 +626,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
   it('shows a failed save beside the button and keeps the draft values', async () => {
     const onCommitEntry = vi.fn(async () => ({ ok: false, animalId: 'a1', summary: [] }));
     renderBench({ onCommitEntry });
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.change(screen.getByLabelText(/Quick Bench Note/), {
       target: { value: 'Bright eyes' },
     });
@@ -643,7 +643,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
     const saveButton = await screen.findByRole('button', { name: /Save & Next Cage/ });
     expect(alert.parentElement).toBe(saveButton.parentElement);
     expect(screen.getByRole('region', { name: 'Entry for Maple' })).toBeTruthy();
-    expect((screen.getByLabelText(/Weight Check/) as HTMLInputElement).value).toBe('2.2');
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2.2');
     expect((screen.getByLabelText(/Quick Bench Note/) as HTMLInputElement).value).toBe(
       'Bright eyes'
     );
@@ -651,7 +651,7 @@ describe('BenchScreen placed save notice (BENCH-SAVE-NEXT-1)', () => {
 
   it('shows the same placed confirmation when the form is submitted by keyboard', async () => {
     renderBench();
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     const saveButton = screen.getByRole('button', { name: /Save & Next Cage/ });
     const form = saveButton.closest('form');
     expect(form).toBeTruthy();

@@ -89,7 +89,7 @@ export function SpeciesBreedingsBlock({
             onClick={onOpenBreedingLab}
             className="min-h-[38px] max-w-full px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)]"
           >
-            Open Breeding Lab
+            Open Breeding Record
           </button>
         </div>
       </div>
@@ -97,8 +97,8 @@ export function SpeciesBreedingsBlock({
       {activeGestations.length === 0 ? (
         <p className="text-sm text-[var(--workspace-muted)] py-2">
           {hasAnyBreedings
-            ? `No active ${speciesProfile.name.toLowerCase()} pairings right now — none are open. Open Breeding Lab to log a new pairing.`
-            : `No ${speciesProfile.name.toLowerCase()} pairings logged yet. Open Breeding Lab to log the first pairing.`}
+            ? `No active ${speciesProfile.name.toLowerCase()} pairings right now — none are open. Open Breeding Record to log a new pairing.`
+            : `No ${speciesProfile.name.toLowerCase()} pairings logged yet. Open Breeding Record to log the first pairing.`}
         </p>
       ) : (
         <>

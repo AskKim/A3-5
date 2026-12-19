@@ -541,7 +541,7 @@ export function BenchScreen({
               htmlFor={`${baseId}-entry-date`}
               className="text-[11px] text-[var(--workspace-muted)] font-medium"
             >
-              Chore Date
+              Task Date
             </label>
             <input
               id={`${baseId}-entry-date`}
@@ -607,8 +607,8 @@ export function BenchScreen({
               onChange={(e) => setStatusFilter(e.target.value as BenchStatusFilter)}
               className="w-full min-h-[42px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             >
-              <option value="housing">All Housed Stock (Active, Junior, Retired)</option>
-              <option value="active_only">Active Breeding Stock Only</option>
+              <option value="housing">All Active Stock (fed and cared for)</option>
+              <option value="active_only">Breeding Stock Only</option>
               <option value="junior_only">Juniors / Growouts Only</option>
             </select>
           </div>
@@ -973,7 +973,7 @@ export function BenchScreen({
                       className="text-xs font-semibold flex items-center gap-1.5"
                     >
                       <Scale className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-                      <span>Weight Check ({weightMeta.shortUnit})</span>
+                      <span>Weight</span>
                     </label>
                     <span className="text-[11px] text-[var(--workspace-muted)] font-mono">
                       Current: {formatWeight(activeAnimal.weightGrams, weightUnit)}

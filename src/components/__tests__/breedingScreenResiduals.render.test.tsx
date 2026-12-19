@@ -111,7 +111,7 @@ function openOutcome() {
   fireEvent.click(
     screen.getAllByRole('button', { name: new RegExp(`Log ${profile.birthEventLabel} / Counts`) })[0]
   );
-  return screen.getByRole('dialog', { name: 'Update Litter Outcome' });
+  return screen.getByRole('dialog', { name: 'Update Kindling' });
 }
 
 afterEach(() => {

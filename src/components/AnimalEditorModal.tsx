@@ -307,10 +307,7 @@ export function AnimalEditorModal({
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(preferredUnit);
   const weightMeta = getWeightInputMeta(weightUnit);
   const weightError = getWeightInputError(weightInput, weightUnit);
-  const weightFieldLabel =
-    weightUnit === 'lbs_oz' || weightUnit === 'lbs_oz_hash'
-      ? 'Weight in pounds and ounces'
-      : undefined;
+  const weightFieldLabel = 'Weight';
   const [birthDateParts, setBirthDateParts] = useState(() => splitIsoDateParts(birthDateIso));
   const lastEmittedBirthDateIsoRef = useRef(birthDateIso);
   const birthPickerInputRef = useRef<HTMLInputElement | null>(null);
@@ -1086,7 +1083,7 @@ export function AnimalEditorModal({
     <DialogShell
       dialogRef={dialogRef}
       ariaLabel={
-        isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name} Record`
+        isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name}`
       }
       className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
@@ -1098,7 +1095,7 @@ export function AnimalEditorModal({
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
                 : isEditing
                 ? `Edit ${initialAnimal?.name}`
-                : `Add ${speciesProfile.name} Record`}
+                : `Add ${speciesProfile.name}`}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
               Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
@@ -1426,7 +1423,7 @@ export function AnimalEditorModal({
                 htmlFor={`${baseId}-weight`}
                 className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
               >
-                Weight ({weightMeta.unitLabel})
+                Weight
               </label>
               <div className="flex items-stretch gap-1.5">
                 <input
@@ -1655,7 +1652,7 @@ export function AnimalEditorModal({
               htmlFor={`${baseId}-notes`}
               className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
             >
-              Animal Notes
+              Memo Pad
             </label>
             <textarea
               id={`${baseId}-notes`}
@@ -1934,7 +1931,7 @@ export function AnimalEditorModal({
                 type="submit"
                 disabled={submitLock.isSubmitting}
                 aria-busy={submitLock.isSubmitting}
-                aria-label={`Save this ${speciesProfile.name.toLowerCase()}`}
+                aria-label={`Save ${speciesProfile.name}`}
                 className="min-h-[42px] px-5 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-60 inline-flex items-center justify-center gap-1.5"
               >
                 {submitLock.isSubmitting && (

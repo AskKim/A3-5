@@ -509,14 +509,14 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       {renderReorderControls()}
                       <div
                         role="group"
-                        aria-label="Chore view mode"
+                        aria-label="Task view mode"
                         className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
                       >
                         <button
                           type="button"
                           onClick={() => setTaskViewMode('list')}
                           aria-pressed={taskViewMode === 'list'}
-                          title="Compact Chore Checklist"
+                          title="Compact Task Checklist"
                           className={`min-h-[30px] px-2 py-0.5 rounded-md text-[11px] font-medium inline-flex items-center gap-1 whitespace-nowrap ${
                             taskViewMode === 'list'
                               ? 'bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] font-semibold'
@@ -552,7 +552,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         disabled={outdatedTasks.length === 0 || clearOutdatedBusy}
                         className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-semibold text-[var(--workspace-ink)] whitespace-nowrap disabled:opacity-50"
                       >
-                        Clear outdated tasks
+                        Clear outdated and overdue tasks
                       </button>
                       {taskViewMode === 'list' && (
                         <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
@@ -590,7 +590,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         className="min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1 whitespace-nowrap"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                        Add Chore
+                        Add Task
                       </button>
                     </div>
                   </div>
@@ -598,7 +598,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   {clearOutdatedConfirmOpen && (
                     <div
                       role="group"
-                      aria-label="Confirm clear outdated tasks"
+                      aria-label="Confirm clear outdated and overdue tasks"
                       className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
                     >
                       <p className="text-xs text-[var(--workspace-ink)]">
@@ -688,8 +688,8 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                   ) : displayTasks.length === 0 ? (
                     <p className="text-sm text-[var(--workspace-muted)] py-3">
                       {taskFilter === 'open'
-                        ? `All ${speciesProfile.name.toLowerCase()} chores are caught up.`
-                        : 'No completed chores yet.'}
+                        ? `All ${speciesProfile.name.toLowerCase()} tasks are caught up.`
+                        : 'No completed tasks yet.'}
                     </p>
                   ) : (
                     <div className="divide-y divide-[var(--workspace-border)]">
