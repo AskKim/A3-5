@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — help doc 1: Active, Archived, and Retired (2026-12-18)
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -15,8 +15,9 @@ is a flag on an animal that is still fed and cared for, so it is still active.
 
 The doc lives inside the help documentation module data (`KEEPER_HELP_DOCS` in
 `src/components/HelpDocumentationModal.tsx`). It does not show yet: the documentation module ships
-hidden, the modal shows only its one calm "still being written" notice, and there is no doc list to
-put it in. The doc is stored ready to show when the guides are built.
+hidden, and there is no doc list to put it in. The modal shows no guide content yet: a header
+subtitle, the calm "still being written" notice, a caution line that nothing there is a care or
+breeding reference, and a footer note. The doc is stored ready to show when the guides are built.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -36,10 +37,16 @@ put it in. The doc is stored ready to show when the guides are built.
 - **Hidden, and how to show it later:** `documentation` is `HIDDEN` in
   `src/app/moduleHiderIds.ts:170`; `MODULE_BUILD_STUBS.documentation` stubs `HelpDocumentationModal`
   out of the keeper build (`moduleHiderIds.ts:371-376`); `HelpDocumentationModal` renders
-  `DOCS_SECTION_NOTICE` and never renders `KEEPER_HELP_DOCS`; there is no doc list, category or door
-  for it. To show the doc later: add a doc list in the modal that renders each `KEEPER_HELP_DOCS`
-  entry, then decide whether to set `documentation` on in `moduleHiderIds.ts` so the modal and its
-  doors ship. Nothing beyond this doc was invented.
+  `DOCS_SECTION_NOTICE` and never renders `KEEPER_HELP_DOCS`; there is no doc list or category for
+  it. Its screen shows the header subtitle, the notice, a caution line and a footer note
+  (`HelpDocumentationModal.tsx:111,126,128-129,136`). Four doors into the modal exist in staying
+  screens and each checks the `documentation` module, so all four are hidden while it is off: the
+  shortcuts dialog button (`ShortcutsHelpDialog.tsx:104-112`), the About dialog button
+  (`AboutModal.tsx:176-185`), the Settings quick launcher (`SettingsOverviewPanel.tsx:213-221`) and
+  the desktop footer `Docs & Species Guides` button (`App.tsx:1507-1518`). To show the doc later:
+  add a doc list in the modal that renders each `KEEPER_HELP_DOCS` entry, then decide whether to set
+  `documentation` on in `moduleHiderIds.ts` so the modal and its doors ship. Nothing beyond this
+  doc was invented.
 - **Tests:** `src/components/__tests__/HelpDocumentationModal.test.tsx` (4 tests; one pins the doc's
   id, title, heading first line and key ruling sentences), plus
   `src/components/__tests__/shellModals.render.test.tsx` and
