@@ -24,7 +24,8 @@ describe('herdBossImporter & AnimalStatus archive detection', () => {
     expect(isAnimalArchived({ status: 'Archived' })).toBe(true);
     expect(isAnimalArchived({ status: 'Sold' })).toBe(true);
     expect(isAnimalArchived({ status: 'Deceased' })).toBe(true);
-    expect(isAnimalArchived({ status: 'Retired' })).toBe(true);
+    expect(isAnimalArchived({ status: 'Retired' })).toBe(false);
+    expect(isAnimalActive({ status: 'Retired' })).toBe(true);
   });
 
   it('detects Archived/Sold/Deceased/Active flags and resolves sire/dam pedigrees on CSV import', () => {

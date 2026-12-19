@@ -358,8 +358,7 @@ export function isAnimalArchived(
   if (
     animal.status === 'Archived' ||
     animal.status === 'Deceased' ||
-    animal.status === 'Sold' ||
-    animal.status === 'Retired'
+    animal.status === 'Sold'
   ) {
     return true;
   }
@@ -433,8 +432,8 @@ export function isAnimalCullPending(
 }
 
 /**
- * The one rule for "in the herd": the record has not been archived, sold, marked deceased or
- * retired. A cull flag alone never removes an animal, because a soft cull is still breeding stock
+ * The one rule for "in the herd": the record has not been archived, sold or marked deceased.
+ * A retired animal is still in the herd until its owner archives it. A cull flag alone never removes an animal, because a soft cull is still breeding stock
  * until it is sold and a hard cull is still there until it is finished. Every count and every
  * breeding list reads this; `isAnimalActive` is narrower on purpose and is only the Herd screen's
  * Active tab, which must not overlap the Cull tab beside it.
@@ -447,7 +446,7 @@ export function isAnimalInHerd(
 
 /**
  * Returns true when an animal is considered active: in the working herd, not archived, sold,
- * deceased, retired, or waiting on a cull.
+ * deceased, or waiting on a cull. A retired animal is active until it is archived.
  */
 export function isAnimalActive(
   animal:
