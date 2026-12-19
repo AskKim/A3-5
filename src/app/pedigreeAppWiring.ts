@@ -265,7 +265,7 @@ export async function createPedigreeStorageRuntime(options: {
   return { bridge, storage };
 }
 
-export interface AnimalProfileRepository {
+interface AnimalProfileRepository {
   loadProfiles(): Promise<Animal[]>;
   saveProfiles(profiles: Animal[]): Promise<number>;
   upsertProfiles(incoming: Animal[]): Promise<{ total: number; added: number; updated: number }>;
@@ -351,7 +351,7 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
   };
 }
 
-export interface AnimalCsvImportWorkflowOptions
+interface AnimalCsvImportWorkflowOptions
   extends AnimalCsvConfigOptions,
     CsvImportOptions<AnimalCsvFieldKey> {}
 
@@ -496,7 +496,7 @@ export function extractPedigreeEncryptedEnvelopeFromZip(
   });
 }
 
-export const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
+const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
   'pedigree-p2p-delta-v1',
   'pedigree-p2p-ack-v1'
 > = {

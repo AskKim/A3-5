@@ -18,7 +18,7 @@
  */
 
 /** "Broken" is a prefix, never a fixed combination. */
-export const ARBA_BROKEN_PREFIX = 'Broken';
+const ARBA_BROKEN_PREFIX = 'Broken';
 
 /** Breed suggestions offered first for every species, above the species list. */
 export const MUTT_BREED_SUGGESTIONS = [
@@ -777,7 +777,7 @@ export const ARBA_CAVY_BREEDS: Readonly<Record<string, readonly string[]>> = {
  * only the named bases; the broken offers are derived. Havana, New Zealand and Polish list their
  * broken varieties explicitly and are therefore not in this set.
  */
-export const ARBA_BREEDS_WITH_BROKEN: ReadonlySet<string> = new Set([
+const ARBA_BREEDS_WITH_BROKEN: ReadonlySet<string> = new Set([
   'American',
   'American Fuzzy Lop',
   'French Angora',
@@ -795,11 +795,11 @@ export const ARBA_BREEDS_WITH_BROKEN: ReadonlySet<string> = new Set([
   'Satin',
 ]);
 
-export function isRabbitSpecies(speciesName: string): boolean {
+function isRabbitSpecies(speciesName: string): boolean {
   return /rabbit/i.test(speciesName);
 }
 
-export function isCavySpecies(speciesName: string): boolean {
+function isCavySpecies(speciesName: string): boolean {
   return /guinea|cavy|cavies/i.test(speciesName);
 }
 
@@ -841,7 +841,7 @@ export function breedSuggestionsForSpecies(
 }
 
 /** `Broken <base>` offers for a breed's named varieties, skipping tri-colours and explicit brokens. */
-export function brokenVarietySuggestions(varieties: readonly string[]): string[] {
+function brokenVarietySuggestions(varieties: readonly string[]): string[] {
   const out: string[] = [];
   for (const variety of varieties) {
     if (isBrokenVariety(variety) || isTriColor(variety)) continue;
