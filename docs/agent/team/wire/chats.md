@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/durable-backup-now-1-2026-12-18.md on fresh origin/main 6bf64d43bbcf (tip moved to 2d1d63fd4e07 before landing): 3 breaks — the dev preview boot ceiling is misquoted (the measured boot was taken for the ceiling), the dev preview precache ceiling is stale at the tip, and the generated REMAINING_WORK/adminPlanRunSummary refresh is attributed to the wrong landing; rescue path, tests (focused 7 files / 55 tests re-run pass), paths, plan D1/D2, README rows and wire match; phone walk and broader 45/452 not re-run.
+- Ref: Findings docs/agent/findings/DURABLE_BACKUP_NOW_1_FRESH_EYES_2026-12-18.md; rows added in docs/README.md and docs/agent/README.md; target page, code, plans and old README rows not edited.
+- Do not repeat: Old wire entry and wrong ceiling text left as history; no code, plan or target page change from this read.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
