@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows-shell-updater-1 fix round
+### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
+
+- Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
+- Ref: docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fix round
+### 2026-12-18 23:09 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-1 from the Shape 24 state page: a header-only backup with format pedigree-backup and no animals, settings, speciesProfiles, speciesConfigs or profile is now refused by workspaceBackupParsing.ts with a reason sentence in backupSentences.ts before the inspector opens, so no Confirm button renders and the herd stays untouched; complete zero-animal backups still open the inspector with Confirm enabled. Red-first tests in importExportHubBackupRestore.render.test.tsx use the real reader and inspector, failed old code with Confirm enabled on Replace and Merge, then passed; focused 6 files / 89 tests, lint and build pass; KNOWLEDGE_BASE.md refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in src/domain/workspaceBackupParsing.ts, src/components/hub/backupSentences.ts and their test; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
 

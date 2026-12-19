@@ -16,6 +16,8 @@ were not edited; only this findings page, one row in each README and one wire en
 
 **Result: 2 breaks — a cold reader can be misled in two places.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `613d5fb58`).** Both breaks are fixed in [`docs/agent/state/network-gain-loss-1-wy-2026-12-19.md`](../state/network-gain-loss-1-wy-2026-12-19.md): line 16 now marks `NETWORK_FRESH_EYES_2026-12-18.md` retired and removed in `ea885b4aa`, with `docs/agent/state/findings-retirement-landed-2026-12-18.md:96` as the carrier; line 24 now names all 13 changed paths, adding `KNOWLEDGE_BASE.md`, `docs/agent/state/REMAINING_WORK.md`, `src/app/adminPlanRunSummary.ts` and `docs/agent/team/wire/INDEX.md`. Both state README rows did not repeat either wrong claim and are unchanged. The old wire entry is left as written history and a new chats wire entry records this fix. The break count stays 2 and the read below is kept as written.
+
 **Breaks.**
 
 1. **Line 16 names a retired findings page as the source.** The line says the defects were

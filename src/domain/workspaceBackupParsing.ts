@@ -162,10 +162,13 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     Array.isArray(raw.speciesProfiles) ||
     Array.isArray(raw.speciesConfigs) ||
     (raw.settings && typeof raw.settings === 'object') ||
-    (raw.profile && typeof raw.profile === 'object') ||
-    formatTagMatches(raw.format, 'pedigree-backup') ||
-    formatTagMatches(raw.format, 'pedigree-vault-backup');
+    (raw.profile && typeof raw.profile === 'object');
   if (!hasKnownRootCollection) {
+    if (formatTagMatches(raw.format, 'pedigree-backup')) {
+      throw new Error(
+        'Backup JSON has no workspace records (missing animals, speciesProfiles, settings or profile collections).'
+      );
+    }
     throw new Error(
       'Backup JSON root structure is invalid (missing animals, speciesProfiles, or settings collections).'
     );
