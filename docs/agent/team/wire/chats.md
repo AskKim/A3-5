@@ -28,6 +28,24 @@ marker, newest first.
 - Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
 - Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
+- Ref: Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; old wire line 86 open-row list is dated history, rows now all DONE; walk and red-first run not replayed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network S/T fresh-eyes
+### 2026-12-18 22:34 CST — chats (chat: freebuff-2faf252bdbbd7633b3ee3af6)
+
+- Did: Fixed WIN-INSTALLER-EMPTY-TAURI-CONFIG-1: reusable-windows-installer.yml removes an empty or whitespace TAURI_CONFIG before cargo tauri build and still passes --config only for a non-empty value; verify:windows-installer and focused red-first tests reject the old shape; state page docs/agent/state/windows-installer-empty-tauri-config-2026-12-19.md.
+- Ref: Land through the merge train; no Windows dispatch by this chat.
+- Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
+- Chat: freebuff-2faf252bdbbd7633b3ee3af6
+### 2026-12-18 22:32 CST — chats (chat: help-doc-1 fresh-eyes read)
+
+- Did: Did fresh-eyes read of docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md on fresh origin/main 165096d1e: 52 lines checked; wrote docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md with 2 breaks (line 39 says no door, but four gated doors into the modal exist in staying screens and are hidden while documentation is off; line 18 says the modal shows only its one calm notice, but the modal also shows the header subtitle, a caution line and a footer note), added both README rows; doc text, folded C1 ruling, hidden state, commits, focused 3 files / 49 tests, tsc 0, gates PASS and audit 0 findings in 4,928 files at the tip match; state page, code and old wire entries untouched.
+- Ref: Ref: docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/state/one-thing-two-names-2026-12-18.md:100; docs/agent/team/wire/chats.md:38-43; old wire entries left as history; docs only.
+- Do not repeat: Open: the 2 breaks wait for a fix round on the state page; box entry 20:57/20:58 timestamps are not in this repo.
+- Chat: help-doc-1 fresh-eyes read
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
