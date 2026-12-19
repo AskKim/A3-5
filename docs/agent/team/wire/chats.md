@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: docs/plans/handoff-v4-barrel-and-import-cleanup.yaml; docs/plans/workorder-after-tag-tidy.yaml; docs/agent/state/plan-reconcile-v4-barrel-2026-12-19.md; docs/agent/state/plan-reconcile-after-tag-tidy-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no app code, tests, workflows, release.yml, live deploy, gates, ceilings, budget, master prompt or AskKim/Pedigree changed; no claim added.
 - Do not repeat: No claim row is needed; both plans are free and unclaimed. All rows stay open: barrel waits on alpha.3 and M1; after-tag waits on the V3 tag; landing through the Merge Train follows.
 - Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 06:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Could not run the Windows Tauri/WebView2 tab-close check from this Linux cloud sandbox: no Windows, Rust/Cargo, Wine, WebView2 or Chromium is installed; the latest Windows Installer run 50469298422 succeeded on main cb8253e9b before the fallback-mirror fix landed, and no shell build or run on current main exists. Static inspection only: desktop-wrapper uses Option A SQLite WASM + OPFS in WebView2 and the landed mirror refresh sits in that shared WebSqliteAdapter path, but this is not a Windows runtime proof. No defect opened and no pass claimed; no Windows result exists.
+- Ref: Ran npx vitest run src/storage/__tests__/tabCloseStaleFallback.test.ts src/domain/__tests__/windowsShellPhase1.test.ts src/engine/storage/__tests__/nativeBridgeStorageKeys.test.ts (3 files / 30 tests PASS) and npm run verify:windows-installer PASS. No app, gate, ceiling, budget, release, workflow or live repo file changed; wire entry only. Existing workorder-windows-installer TODO row for the real Windows run stays open.
+- Do not repeat: Need a real Windows 11 run of the desktop shell built from main after 6f139d13b (installer or portable exe): save A late close, save B early close, reopen must keep A; close right after commit, reopen counts and last record; network off during a late save, restart with network off, then back on. Kim or Bea must run it or provide a Windows machine.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
