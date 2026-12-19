@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Cause, hashes, test file/line 733, /herd/ repoint, sw.ts SHELL_ROUTES, 749-file/8070-test totals, 3 skipped and both README links match; runs 49600031376/49601127548 and historical merged-tree gates not replayed; docs only.
 - Do not repeat: Nothing; landing through the Merge Train.
 - Chat: red-main-service-worker-growth fresh-eyes read
+### 2026-12-19 03:56 CST — chats (chat: red-main-unit-suite fix round)
+
+- Did: Fix round for docs/agent/state/red-main-unit-suite-2026-12-18.md on fresh origin/main 2b4a66046, commit 31ad15795: fixed all 4 breaks — replaced getByText(/./) with queryByText(/./); dated Proof and Checks at c9a75c6d4, added the current-tip what-is-still-open line naming the stale index.html lock after 184ffd89a (focused five 185/186; relock:boot exit 1), and marked the 824b7d36 App pin historical beside the current 145a044b value after 9eeb5ad8e; confirmed the quoted old Reports regex has one backslash; corrected the crash fixture timestamp to 2026-12-11T00:00:00.000Z. Moved both state README rows. Added the findings fix-status block with hash 31ad15795 and fix-round note; old wire entries left as written history. Docs only.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md; docs/agent/state/red-main-unit-suite-2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; queue landing follows for this fix round.
+- Chat: red-main-unit-suite fix round
 ### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.

@@ -21,6 +21,19 @@ are added. The target state page already has rows in `docs/README.md:592` and
 
 **Result: 4 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `2b4a66046`, commit `31ad15795`).** All 4
+breaks are fixed in [`docs/agent/state/red-main-unit-suite-2026-12-18.md`](../state/red-main-unit-suite-2026-12-18.md)
+in `31ad15795` (break count stays 4): break 1 replaces `getByText(/./)` with `queryByText(/./)`;
+break 2 date-stamps the Proof and Checks as measured at `c9a75c6d4`, adds the current-tip
+what-is-still-open line naming the stale `index.html` lock after `184ffd89a` (focused five files
+185/186; `relock:boot` exit 1), and marks the `824b7d36…` App pin historical beside the current
+`145a044b…` value; break 3 is confirmed correct: the quoted old Reports regex is one backslash,
+`/28 reports · Unit: lbs \/ oz/`, matching the `c71eb2497` test (the page already carried one
+backslash, so no text change was needed); break 4 quotes the crash fixture as
+`2026-12-11T00:00:00.000Z`. Both state README rows are moved with the page. Old wire entries are
+left as written history; a new `chats` wire entry records the fix. The read below is kept as
+written and the break count stays 4.
+
 **Breaks.**
 
 1. **Lines 35-36 name the wrong Testing Library query.** The page says
@@ -134,3 +147,12 @@ backslash in the quoted Reports regex; crash-fixture timestamp quote misses `.00
 
 **Checks on this docs commit.** `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`,
 `npm run verify:wire`, `npm run verify:wire-index`, `git diff --check`.
+
+**Fix round (2026-12-19).** State page fix `31ad15795` on top of fresh `origin/main` `2b4a66046`
+addresses breaks 1-4 as recorded in PART 1 and moves both state README rows (`docs/README.md`,
+`docs/agent/README.md`). This fix-status block, this note and one new `chats` wire entry are added
+in the follow-up docs commit. Checks re-run on the fix tree: `npm run audit:docs -- --check`,
+`npm run verify:agent-doc-links`, `npm run verify:wire`, `npm run verify:wire-index`,
+`npm run verify:gates`, `git diff --check`; focused five files 185/186 (exit 1 on the stale
+`index.html` lock after `184ffd89a`), `npm run relock:boot` exit 1 (`index.html CHANGED`),
+print/dialog trio 11/11.
