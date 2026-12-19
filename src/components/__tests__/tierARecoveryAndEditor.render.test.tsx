@@ -696,7 +696,7 @@ describe('AnimalEditorModal', () => {
 
     expect(screen.getByRole('dialog', { name: `Edit ${animal.name}` })).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+      screen.getByRole('button', { name: `Save ${animal.species}` })
     ).toBeTruthy();
   });
 
@@ -707,7 +707,7 @@ describe('AnimalEditorModal', () => {
     renderEditor({ initialAnimal: animal, onSave });
 
     fireEvent.click(
-      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+      screen.getByRole('button', { name: `Save ${animal.species}` })
     );
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);

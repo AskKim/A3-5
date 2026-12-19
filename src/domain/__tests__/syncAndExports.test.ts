@@ -349,9 +349,10 @@ describe('syncAndExports — multi-device snapshot merge, JSON backup & 5/6-gen 
     expect(restored.speciesProfiles.find((s) => s.name === 'Dog')?.preferredUnit).toBe('kg');
     expect(restored.speciesProfiles.find((s) => s.name === 'Rabbit')?.preferredUnit).toBeUndefined();
 
-    expect(getSpeciesIdentifierLabels('Dog').fieldLabel).toContain('Microchip');
-    expect(getSpeciesIdentifierLabels('Cattle').fieldLabel).toContain('Ear Tag');
-    expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toContain('Ear Tattoo');
+    expect(getSpeciesIdentifierLabels('Dog').fieldLabel).toBe('ID');
+    expect(getSpeciesIdentifierLabels('Dog').placeholder).toContain('Microchip');
+    expect(getSpeciesIdentifierLabels('Cattle').placeholder).toContain('Ear tag');
+    expect(getSpeciesIdentifierLabels('Rabbit').placeholder).toContain('Ear number');
   });
 
   it('respects PedigreePrintOptions for hiding weights, hiding genotypes, and printing breeder contact footer', () => {

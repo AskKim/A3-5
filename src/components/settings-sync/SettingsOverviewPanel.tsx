@@ -191,10 +191,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                     type="button"
                     onClick={() => onOpenImportExportHub('all')}
                     className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] hover:opacity-95 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                    title="Open Consolidated Import, Export & Backup Hub"
+                    title="Open Import/Export"
                   >
                     <ArrowLeftRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Import / Export &amp; Backup</span>
+                    <span>Import/Export</span>
                   </button>
                 )}
 
@@ -393,7 +393,7 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
               className="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--workspace-terracotta-button)] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap shrink-0 hover:opacity-95"
             >
               <ArrowLeftRight className="w-4 h-4" aria-hidden="true" />
-              Open Backup Hub
+              Open Import/Export
             </button>
           )}
         </section>

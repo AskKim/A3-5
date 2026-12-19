@@ -518,7 +518,7 @@ describe('SpeciesDashboardScreen species settings section', () => {
     renderHub({});
 
     const appSettings = screen.getByRole('button', { name: 'App Settings' });
-    const hub = screen.getByRole('button', { name: 'Import / Export Hub' });
+    const hub = screen.getByRole('button', { name: 'Import/Export' });
     expect(
       appSettings.compareDocumentPosition(hub) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();

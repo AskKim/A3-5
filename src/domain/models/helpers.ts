@@ -619,9 +619,9 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
   const key = (speciesName || '').trim().toLowerCase();
   if (key === 'dog' || key === 'cat') {
     return {
-      fieldLabel: 'Microchip / Tattoo / ID',
-      shortLabel: 'ID / Microchip',
-      placeholder: 'e.g. 985112004512 or Collar-01',
+      fieldLabel: 'ID',
+      shortLabel: 'ID',
+      placeholder: 'Microchip, tattoo, or collar tag',
     };
   }
   if (
@@ -632,22 +632,22 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
     key === 'alpaca'
   ) {
     return {
-      fieldLabel: 'Ear Tag / Tattoo / Notch ID',
-      shortLabel: 'Ear Tag / ID',
-      placeholder: 'e.g. TAG-204',
+      fieldLabel: 'ID',
+      shortLabel: 'ID',
+      placeholder: 'Ear tag, tattoo, or notch',
     };
   }
   if (key === 'rabbit') {
     return {
-      fieldLabel: 'Ear Tattoo / Tag ID',
-      shortLabel: 'Ear Tattoo / ID',
-      placeholder: 'e.g. NZR-301',
+      fieldLabel: 'ID',
+      shortLabel: 'ID',
+      placeholder: 'Ear number, e.g. NZR-301',
     };
   }
   return {
-    fieldLabel: 'ID / Tag / Tattoo / Microchip',
-    shortLabel: 'ID / Tag',
-    placeholder: 'e.g. ID-104',
+    fieldLabel: 'ID',
+    shortLabel: 'ID',
+    placeholder: 'Tag, tattoo, microchip, or other ID',
   };
 }
 

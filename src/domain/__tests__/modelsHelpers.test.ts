@@ -144,8 +144,8 @@ describe('models helpers — species words', () => {
       })
     ).toBe('Kidded');
     expect(formatBreedingStatusForSpecies('Planned')).toBe('Planned');
-    expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toBe('Ear Tattoo / Tag ID');
-    expect(getSpeciesIdentifierLabels('goat').fieldLabel).toBe('Ear Tag / Tattoo / Notch ID');
+    expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toBe('ID');
+    expect(getSpeciesIdentifierLabels('goat').fieldLabel).toBe('ID');
   });
 
   it('pluralizes an offspring label by its ending', () => {
