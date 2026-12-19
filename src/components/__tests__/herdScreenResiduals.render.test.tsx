@@ -293,6 +293,42 @@ describe('HerdScreen — cage-side care log', () => {
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
   });
 
+  it('refuses a bypassed pre-birth or future Entry date with a plain sentence and keeps the weight and date (PRE-BIRTH-DATE-CARE-1)', async () => {
+    const early = makeAnimal('a-early', {
+      name: 'Early',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'E-1',
+      birthDateIso: '2026-06-01',
+    });
+    const harness = renderHerd({ selectedAnimalId: early.id, animals: [early] });
+
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '1200' } });
+    const form = screen.getByRole('button', { name: 'Save Entry' }).closest('form')!;
+    fireEvent.submit(form);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      "That date is before this animal's birth date of 2026-06-01. Pick a later date."
+    );
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-05-01');
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('1200');
+
+    fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2099-01-01' } });
+    fireEvent.submit(form);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'That date is after today.'
+    );
+    expect(harness.addCareLog).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2099-01-01');
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('1200');
+  });
+
   it('saves one weigh-in when the save is fired twice in the same frame', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 

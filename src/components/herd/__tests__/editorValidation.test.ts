@@ -8,6 +8,7 @@ import {
   missingIdentityMessage,
   showLegsEntryMessage,
 } from '../../../domain/models/animalEditorGuards';
+import { recordDateRefusalMessage } from '../../../domain/models/helpers';
 
 /**
  * The four refusals the owner set on 2026-12-12 after a breeder could save a birth date in 2030.
@@ -21,6 +22,18 @@ describe('the animal form refuses what a rabbit cannot be', () => {
     expect(futureBirthDateMessage('2026-12-12', '2026-12-12')).toBeNull();
     expect(futureBirthDateMessage('2026-01-01', '2026-12-12')).toBeNull();
     expect(futureBirthDateMessage('', '2026-12-12')).toBeNull();
+  });
+
+  it('refuses a care or Bench date before the animal birth date or after today, and keeps good dates', () => {
+    expect(recordDateRefusalMessage('2026-05-01', '2026-06-01', '2026-12-19')).toBe(
+      "That date is before this animal's birth date of 2026-06-01. Pick a later date."
+    );
+    expect(recordDateRefusalMessage('2026-12-20', '2026-06-01', '2026-12-19')).toBe(
+      'That date is after today.'
+    );
+    expect(recordDateRefusalMessage('2026-06-01', '2026-06-01', '2026-12-19')).toBeNull();
+    expect(recordDateRefusalMessage('2026-12-19', '2026-06-01', '2026-12-19')).toBeNull();
+    expect(recordDateRefusalMessage('', '2026-06-01', '2026-12-19')).toBeNull();
   });
 
   it('names the blank fields instead of a silent no-op', () => {

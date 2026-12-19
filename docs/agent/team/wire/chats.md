@@ -29,6 +29,25 @@ marker, newest first.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff/4bad12444441a81329a86e9e
 
+### 2026-12-19 09:13 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Recorded the owner ruling on K2 in workorder-keeper-budget-direction on fresh origin/main 28b35280e: commit 92bab78ef marked K2 [DONE] with Kim's 2026-12-19 ruling to keep the keeper-direction build in the Merge Train and CI and change no keeper ceiling; then deleted the finished plan file under the plan lifecycle and added the 2026-12-19 owner-ruling line to docs/agent/state/BUDGET_DIRECTIONS.md; regenerated docs/agent/state/REMAINING_WORK.md. No app code, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Ref: K2 is [DONE] and the finished plan is deleted; no claim was added; the owner ruling is recorded in the state page.
+- Do not repeat: Landing through the Merge Train follows; no owner input needed.
+- Chat: freebuff/a598081882abded4577ebf76
+
+### 2026-12-19 08:30 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed PRE-BIRTH-DATE-CARE-1 in commit dde68a2de: addCareLogAction and commitBenchEntryAction now refuse pre-birth and after-today dates with a shared recordDateRefusalMessage guard; Herd and Bench show the plain sentence beside the action and keep weight/date; Bench Task Date has min; plan row, state page and README rows updated.
+- Ref: Ref: docs/agent/state/pre-birth-date-doors-2026-12-19.md; focused 4 files / 61 tests, tsc, verify:gates and verify:bundle-budget pass; no ceiling, budget, gate, release.yml, live deploy or master prompt changed.
+- Do not repeat: Do not repeat: Nothing; other three pre-birth date defects (KINDLING-1, PARENT-1, RESTORE-1) remain open in workorder-pre-birth-date-guards.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 08:36 CST — chats (chat: retired-active-1 fix round)
+
+- Did: Applied Kim's C1 ruling: status Retired no longer counts as archived; a retired animal stays Active until archived, stays out of new breeding pairs, stays excluded only via archived boolean, and restores keep Retired; Add/Edit parent lists include retired by default; updated tests and C1 state note.
+- Ref: Red-first tests updated and focused 13 files / 325 tests passed; lint, audit:docs, verify:agent-doc-links, verify:wire, verify:wire-index passed; gates and bundle budget running; no control, gate, ceiling or budget changed.
+- Do not repeat: Still open: how the Retired flag displays (editor Herd Status select still lists Retired because B2 was set aside; animal header prints raw stored status).
+- Chat: retired-active-1 fix round
 ### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
 
 - Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
@@ -73,6 +92,12 @@ marker, newest first.
 - Ref: Focused tests 3 files / 54 tests passed, tsc 0; audit:docs 0 findings in 5021 files, verify:readmes, verify:landing-tree, verify:gates and git diff --check PASS; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Merge Train landing follows; the guides screen, doc display and the wording differences are separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 08:51 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Read docs/agent/state/data-dictionary-2026-12-19.md (1,189 lines, 658 rows) against fresh origin/main 7287f24aa and wrote docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md plus the two README rows.
+- Ref: 13 break groups: wrong mapAnimalRow name/cite on 48 animal rows, wrong animal type-only and CSV cites, breeding CSV format mismatch, judge-expense off-by-one ranges, backup restore/export and model line ranges, CSV writer ranges, missing LitterWeightMilestone.id and three _rev rows, copied keeper labels, two count/prose errors. Schema coverage (23 tables/465 columns) and Required rules hold.
+- Do not repeat: Dictionary author to fix the page; no app code or tests touched.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
 
 ### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
 

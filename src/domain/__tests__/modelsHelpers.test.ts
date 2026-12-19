@@ -49,6 +49,7 @@ import {
   isAnimalAvailableForBreeding,
   isAnimalAvailableForSale,
   isSameSpecies,
+  selectDefaultPedigreeSubjectId,
   millisToDateIso,
   normalizeAnimalStatus,
   normalizeBiologicalSex,
@@ -67,7 +68,7 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../models/weightInput';
-import { makeSpeciesProfile } from './testFixtures';
+import { makeAnimal, makeSpeciesProfile } from './testFixtures';
 
 afterEach(() => {
   setCoreClockSkewMs(0);
@@ -176,7 +177,10 @@ describe('models helpers — status and weight', () => {
   it('classifies archived, active and for-sale animals', () => {
     expect(isAnimalArchived({ status: 'Sold' })).toBe(true);
     expect(isAnimalArchived({ archived: true })).toBe(true);
+    expect(isAnimalArchived({ status: 'Retired' })).toBe(false);
+    expect(isAnimalArchived({ status: 'Retired', archived: true })).toBe(true);
     expect(isAnimalActive({ status: 'Active' })).toBe(true);
+    expect(isAnimalActive({ status: 'Retired' })).toBe(true);
     expect(isAnimalAvailableForSale({ forSale: true })).toBe(true);
     expect(isAnimalAvailableForSale({ forSale: true, ownershipType: 'Reference' })).toBe(false);
     expect(isAnimalAvailableForSale({ forSale: false })).toBe(false);
@@ -190,9 +194,18 @@ describe('models helpers — status and weight', () => {
     expect(isAnimalAvailableForBreeding({ status: 'Active', culled: true, cullKind: 'Hard' })).toBe(
       true
     );
+    expect(isAnimalAvailableForBreeding({ status: 'Retired' })).toBe(false);
     expect(isAnimalAvailableForBreeding({ status: 'Retired', archived: true })).toBe(false);
     expect(isAnimalAvailableForBreeding({ status: 'Archived', archived: true })).toBe(false);
     expect(isAnimalAvailableForBreeding(null)).toBe(false);
+  });
+
+  it('opens the pedigree on a retired animal that is still in the herd', () => {
+    const retired = makeAnimal('a-ret', { status: 'Retired' });
+    const archived = makeAnimal('a-arch', { status: 'Archived', archived: true });
+
+    expect(selectDefaultPedigreeSubjectId([archived, retired])).toBe('a-ret');
+    expect(selectDefaultPedigreeSubjectId([archived])).toBe('a-arch');
   });
 
   it('normalizes the status words an import may carry', () => {
