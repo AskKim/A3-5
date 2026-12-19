@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 13:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 9) with scripts/move-no-reader-docs.ts; skipped 7 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), and idle-a6, TWO_TABS_FIX, backup-binder-kinship-lookups, docs-start-fast-2026-12-15 (each changed in the last hour, looks live). No handoff, rule, test-read or humanAttentionRegister page was in the batch.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy main holds the 50 pages and their Batch 9 rows in agent/MOVED_FROM_A3_5.md.
+- Do not repeat: No published state-page guard list was on main at run or land time; if one lands naming a moved page, restore that page and drop its buffy row.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 12:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Row F1 of workorder-test-signals-and-fixtures on branch freebuff/76ea3e02d5a6ef96ebe83198 from fresh origin/main 93e3bb817: the app-wiring premise is wrong for this file (no store and no saved app record); its three useAccessibleDialog focus tests that called screen.getByText('First') inside waitFor now wait on the hook's recorded focus write through new trackFocusWrites and waitForFocusWrite helpers, keeping the document.activeElement assertion and every rendered assertion (test commit 2986b7a8b); removing the three hook focus writes failed all 3 changed tests at the write wait with AssertionError expected false to be true and 35 passed, not a timeout; restored passed 38 of 38 in 485 ms with the default 1 s waitFor timeout and none raised.
