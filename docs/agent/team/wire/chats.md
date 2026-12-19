@@ -29,12 +29,25 @@ marker, newest first.
 - Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
+- Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
+- Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
 
 - Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
 - Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: windows-shell-updater-1 fix round
+### 2026-12-18 23:44 CST — chats (chat: network N/X fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-nx-2026-12-19.md on fresh origin/main 37ac43a28: 64 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md with 3 breaks (lines 19-21 cite retired findings page NETWORK_FRESH_EYES_2026-12-18.md removed in ea885b4aa; line 63 calls row E open though E is DONE at 051590785, repeated in old wire line 207; docs/agent/README.md has no N/X state-page row, only docs/README.md:132), added both README findings rows; accepted-response Date-skew helper and five callers, five red-first test names, 278 fix-tree tests (focused 8 files / 283 pass at tip), tsc 0, landing ea449e8df, plan rows N/X, docs README row and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-nx-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows N/X; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network N/X fresh-eyes
+
 ### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
 
 - Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.

@@ -80,6 +80,28 @@ export interface DiagnosticSummary {
   platformInfo: string;
 }
 
+// Kept literal on purpose: importing upgradeGate here splits it out of the boot chunk and adds
+// a boot chunk; releaseReadiness.test.ts pins this to package.json / CURRENT_APP_VERSION.
+const REPORT_APP_VERSION = '0.1.0-alpha.3';
+
+export interface DiagnosticBuildInfo {
+  /** App version the running bundle carries. */
+  appVersion: string;
+  /** Commit label compiled into this bundle, same stamp as /build.json. */
+  commit: string;
+  /** Entry module the document booted from, e.g. `index-DYPudGxk.js`. */
+  entry: string;
+}
+
+function resolveDiagnosticBuildInfo(
+  buildInfo?: Partial<DiagnosticBuildInfo>
+): DiagnosticBuildInfo {
+  const appVersion = buildInfo?.appVersion?.trim() || REPORT_APP_VERSION;
+  const commit = buildInfo?.commit?.trim() || 'unknown';
+  const entry = buildInfo?.entry?.trim() || 'unknown';
+  return { appVersion, commit, entry };
+}
+
 export interface SupportBundleBuildResult {
   bytes: Uint8Array;
   filename: string;
@@ -249,9 +271,11 @@ export function formatSupportReportText(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
   snapshot?: WorkspaceSnapshot | null,
-  omissionReason?: string | null
+  omissionReason?: string | null,
+  buildInfo?: Partial<DiagnosticBuildInfo>
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
+  const build = resolveDiagnosticBuildInfo(buildInfo);
   const mem = summary.currentMemory;
   const heapUsed =
     mem.usedHeapBytes !== null ? formatByteSizePure(mem.usedHeapBytes) : 'Unavailable';
@@ -269,6 +293,8 @@ export function formatSupportReportText(
     'Pedigree — Crash & Diagnostic Support Report',
     '====================================================================',
     `Generated UTC:      ${nowIsoUtc()}`,
+    `App Version:        ${build.appVersion}`,
+    `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,
     `Active Session:     ${summary.sessionId}`,
     `Platform / Screen:  ${summary.platformInfo}`,
     `Browser User-Agent: ${summary.userAgent}`,
@@ -327,13 +353,17 @@ export function formatSupportReportText(
 export function buildErrorLogsJson(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
-  snapshot?: WorkspaceSnapshot | null
+  snapshot?: WorkspaceSnapshot | null,
+  buildInfo?: Partial<DiagnosticBuildInfo>
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
+  const build = resolveDiagnosticBuildInfo(buildInfo);
   return JSON.stringify(
     {
       format: 'pedigree-diagnostics-v1',
       package: 'Pedigree',
+      appVersion: build.appVersion,
+      buildStamp: { commit: build.commit, entry: build.entry },
       exportedAtIsoUtc: nowIsoUtc(),
       summary,
       appState,
@@ -350,6 +380,8 @@ export interface SupportBundleBuildParams {
   snapshot?: WorkspaceSnapshot | null;
   /** Why the workspace copy is missing, so the report can say it was omitted on purpose. */
   snapshotOmissionReason?: string | null;
+  /** Running app version and build stamp, copied into both diagnostics members. */
+  buildInfo?: Partial<DiagnosticBuildInfo>;
   includeData: boolean;
   includePhotos: boolean;
 }
@@ -357,7 +389,15 @@ export interface SupportBundleBuildParams {
 export function buildSupportBundleZipArchive(
   params: SupportBundleBuildParams
 ): SupportBundleBuildResult {
-  const { entries, summary, snapshot, includeData, includePhotos, snapshotOmissionReason } = params;
+  const {
+    entries,
+    summary,
+    snapshot,
+    includeData,
+    includePhotos,
+    snapshotOmissionReason,
+    buildInfo,
+  } = params;
   const stamp = formatTimestampedBackupSlug();
   let zipFiles: Zippable = {};
 
@@ -383,11 +423,13 @@ export function buildSupportBundleZipArchive(
   }
 
   zipFiles['diagnostics/support-report.txt'] = [
-    strToU8(formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason)),
+    strToU8(
+      formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason, buildInfo)
+    ),
     { level: 6 },
   ];
   zipFiles['diagnostics/error-logs.json'] = [
-    strToU8(buildErrorLogsJson(entries, summary, snapshot)),
+    strToU8(buildErrorLogsJson(entries, summary, snapshot, buildInfo)),
     { level: 6 },
   ];
 

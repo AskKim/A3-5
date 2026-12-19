@@ -34,6 +34,7 @@ import {
 } from '../app/ports/storageProtection';
 import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
+import { runningShellBuildInfo } from '../utils/staleShell';
 import {
   downloadTextFile,
   shareBinaryFileOrDownload,
@@ -171,7 +172,8 @@ export class CrashErrorBoundary extends React.Component<
         entries,
         summary,
         snapshot,
-        omissionReason
+        omissionReason,
+        runningShellBuildInfo()
       );
       const filename = `pedigree-crash-logs-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(filename, report, 'text/plain');
@@ -208,6 +210,7 @@ export class CrashErrorBoundary extends React.Component<
         snapshotOmissionReason: supportSnapshot.omissionReason,
         includeData: this.state.includeData,
         includePhotos: this.state.includePhotos,
+        buildInfo: runningShellBuildInfo(),
       });
 
       const recipient = this.state.recipientEmail.trim();

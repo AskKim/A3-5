@@ -66,6 +66,12 @@ export function runningShellEntry(doc: Document | undefined = globalThis.documen
   return (src.split('/').pop() ?? '').split('?')[0];
 }
 
+/** Running build stamp for reports: compiled commit plus the booted entry module. */
+export function runningShellBuildInfo(): { commit: string; entry: string } {
+  const entry = runningShellEntry();
+  return { commit: runningShellCommit(), entry: entry || 'unknown' };
+}
+
 /** Where the deployed manifest lives: beside `index.html` at the build root, never beside the page. */
 export function shellManifestUrl(baseUrl?: string): string {
   const base = baseUrl ?? import.meta.env?.BASE_URL ?? '/';
