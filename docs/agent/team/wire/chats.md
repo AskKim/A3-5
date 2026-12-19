@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:21 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/new-guidance-pages-wired-2026-12-18.md on fresh origin/main d4e362948: 35 lines (29 non-blank) checked; 4 breaks — START_FAST.md and START_AS_A_NEW_ASSISTANT.md paths gone from A3-5 after Batch 4 a1dc8c987 moved them to AskKim/buffy, both READMEs lost the fourteen-page START_AS description, Changed omits docs/agent/team/LANDED.md and wire INDEX.md/chats.md from 970a5b23a, and wire entry has no check result; findings page docs/agent/findings/NEW_GUIDANCE_PAGES_WIRED_FRESH_EYES_2026-12-18.md; pointer content in buffy, AGENT_READING_MAP, README state rows, sources, untouched list match; target state page not edited.
+- Ref: Nothing; read-only findings page only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
 
 - Did: Did: Fresh-eyes read of docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md on fresh origin/main b4ff5f9da: all 73 lines (59 non-blank) checked; wrote docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md with 5 breaks: wrong three wiki-source writes count in the no-localStorage test (actual two wiki writes plus one language change), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing/--coverage.reportOnFailure caveat and stale measured-pair counts (exact command now passes 124 files / 1,325 tests with coverage table at tip; 121 files, 1,213 to 1,219 tests with 1 failed is the old tip), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S7c statuses (S7c 4ad6cc117, S7b 8ce2b5d09, plan removed 42b1ee991), and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:282); 18/19/5/11 test counts and six added Arms names match, 502 and 524-525 line refs match, target state rows already present in both READMEs; no target page, code, plan or old wire entry changed.
