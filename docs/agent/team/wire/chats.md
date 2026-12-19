@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:24 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed OLD-FILE-5 on fresh origin/main bcb6c0c7a, commit adef66204: a valid foreign SQLite file with a widgets table or an unrelated animals table was accepted as an empty workspace backup; added assertDatabaseIsAppBackup in webSqliteSchema.ts to check the file's own tables/columns (workspace_settings/barn_settings or animals with app columns) before migrations in inspectRawSqliteBytes and importRawSqliteBytes, with a keeper sentence naming another program and unchanged records; legacy pre-v10 barn_settings/barn_name/barn_tasks backups still accepted with their settings and animal kept; red-first old checks 3 failed / 20 passed then focused 5 files / 60 tests pass; lint, verify:gates and verify:bundle-budget PASS both directions with no ceiling or budget change; OLD-FILE-6 stays open.
+- Ref: State page docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md updated, README rows in docs/README.md, docs/agent/README.md, src/storage/README.md and src/components/README.md, wire INDEX rebuilt; app code changed only in webSqliteSchema.ts, webSqliteAdapter.ts, backupSentences.ts and their tests; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: Merge Train landing follows; Kim can recheck choosing a foreign .sqlite and an old app .sqlite backup on device.
+- Chat: bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
