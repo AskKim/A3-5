@@ -122,14 +122,14 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 753 TypeScript/TSX/CSS files, 261,660 lines.
-- **Tests:** 874 test files, 259,251 lines, run by Vitest.
+- **Source files:** 753 TypeScript/TSX/CSS files, 261,709 lines.
+- **Tests:** 874 test files, 259,332 lines, run by Vitest.
 - **Module split:** 753 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 670 content-specific modules.
 - **npm scripts:** 137 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 110,295 |
+| `src/components/` | 312 | 110,344 |
 | `src/domain/` | 175 | 76,944 |
 | `src/storage/` | 48 | 22,715 |
 | `src/hooks/` | 69 | 18,866 |
@@ -229,7 +229,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | --- | --- | --- | --- | --- | --- |
 | `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
-| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
+| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |

@@ -18,6 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 17:24 CST — bo
+
+- Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
+- Ref: Wrote docs/agent/findings/SETTINGS_KEEPER_WALK_2026-12-19.md with 12 findings worst first and 26 screenshots under settings-keeper-walk-2026-12-19/: on this base /A3-5/ dev preview the storage numbers disagree across three screens (9.71 MB quota line, 12.18 MB in Developer, 26.0 KB actual records) and the Protected badge reads as safe; the plain where-my-data-lives answer sits only in the bottom Privacy and data map link and About; the device panel prints memory and browser numbers; Developer and Admin sit one tap from Settings with no warning; the calendar TWO-WAY badge contradicts the chosen Offline mode; no backup reminder setting and Snooze 24h is silent; units and theme changes work well; one additive row in docs/agent/README.md and docs/README.md; docs only, no source, test, rule, prompt, gate or workflow changed
+- Do not repeat: main is red at e7fb0f59c (CodeQL Analyze java-kotlin fails; a5fcd82a1 had CI and Deploy to GitHub Pages failing), so the page and this entry stay unlanded on branch freebuff/7f84c965707e555a6d2da42d; land it through the Merge Train when main is green
+### 2026-12-19 17:35 CST — bo
+
+- Did: F1 of workorder-test-signals-and-fixtures on branch freebuff/8cf9b5ede951a48b50443728 from fresh origin/main bf6382ed4: already satisfied on main by commit 2986b7a8b, so no test-file edit was needed; src/app/__tests__/utilsFeaturesAppResiduals.test.tsx has no app wiring, store or saved record, and its three useAccessibleDialog focus tests already wait on the hook's recorded focus write through trackFocusWrites and waitForFocusWrite before reading document.activeElement, with no text wait and no timeout option over the default 1 s. Re-verified on origin/main: removing the initial focus writes in src/utils/useAccessibleDialog.ts failed 4 of 38 tests (3 at the focus-write wait with AssertionError expected false to be true after about 1 s, plus the disabled-controls activeElement assertion) and 34 passed; restored passed 38 of 38 in 484 ms with the default 1 s timeout.
+- Ref: Claim c8cf9b5 released (finished); no code change lands for this row because the accepted signal is already in main at 2986b7a8b.
+- Do not repeat: Staging row F1 is still TODO and needs the rewritten row text from the closing message; nothing else waits.
+
+### 2026-12-19 16:56 CST — bo
+
+- Did: W7 of plans/workorder-spaghetti-shape-residuals.yaml: renamed the one truly divergent helper pair, printPreviewGestures.ts getTouchMetrics to getViewportTouchMetrics (3 sites, because it maps touches through toViewportCoords with iframe offset and zoom); left parseDollarsToCents (JudgeNotebookScreen.tsx and MileageTaxPanel.tsx, same rule with one temp variable) and safeNonNegNumber (HerdScreen.tsx and WoolHarvestPanel.tsx, identical body with different line wrapping) untouched for separate merge rows.
+- Ref: Commit 4c5eeefe6 on branch freebuff/b5a00fbeeda792a777594a91, based on origin/main a5fcd82a1. Proof: npx tsc --noEmit pass; 7 printPreview test files / 129 tests pass; npm run build pass; verify:gates pass; verify:chunks pass (105 chunks, 615 static edges, 0 cycles); verify:landing-tree pass. No gate, floor, allowlist, budget, test assertion or timeout moved.
+- Do not repeat: Not landed: main CI run 50550001688 on a5fcd82a1 failed at 'Verify no unit test fails that is not on the known-red list'; land this branch through the Merge Train once main is green.
 ### 2026-12-19 17:09 CST — bo
 
 - Did: Wrote docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md on fresh origin/main 7048020ad and walked Pedigree on the public preview https://askkim.github.io/A3-5/ build A4-C-75_ (last successful Pages deploy 2ccd948dc; later deploy a5fcd82a1 failed) at 390 x 844 touch emulation and 1280 x 900, with 15 typed rabbits and a 12.5% inbred Juniper family: click counts, depth 3/4/8 Gen screen versus print, four export doors plus Blank Template, 14 screenshots under docs/agent/findings/pedigree-keeper-walk-2026-12-19/, 10 findings worst first, README rows.

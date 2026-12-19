@@ -1075,7 +1075,7 @@ describe('hub upload finished arms', () => {
       await result.current.handleDownloadPhotosOnlyZip(true);
     });
     expect(params.setBackupError).toHaveBeenCalledWith(
-      'Could not build the photos-only archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
+      'Could not build the photos-only archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
     );
     expect(params.setBackupError).not.toHaveBeenCalledWith(
       expect.stringContaining('archive read failed')

@@ -55,7 +55,7 @@ export function attachPreviewPinchAndWheelListeners(
         };
       };
 
-      const getTouchMetrics = (touches: TouchList) => {
+      const getViewportTouchMetrics = (touches: TouchList) => {
         const t0 = touches[0];
         const t1 = touches[1];
         const p0 = toViewportCoords(t0.clientX, t0.clientY);
@@ -98,7 +98,7 @@ export function attachPreviewPinchAndWheelListeners(
         if (!viewport) return;
         if (e.touches.length === 2) {
           if (e.cancelable) e.preventDefault();
-          const metrics = getTouchMetrics(e.touches);
+          const metrics = getViewportTouchMetrics(e.touches);
           if (metrics.dist <= 4) return;
 
           const vpRect = viewport.getBoundingClientRect();
@@ -127,7 +127,7 @@ export function attachPreviewPinchAndWheelListeners(
       const onTouchMove = (e: TouchEvent) => {
         if (!isPinching || e.touches.length !== 2) return;
         if (e.cancelable) e.preventDefault();
-        latestTouchMetrics = getTouchMetrics(e.touches);
+        latestTouchMetrics = getViewportTouchMetrics(e.touches);
         if (pendingPinchFrame === null) {
           pendingPinchFrame = window.requestAnimationFrame(flushPinchFrame);
         }
