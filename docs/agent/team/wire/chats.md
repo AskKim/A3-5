@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Focused tests 3 files / 51 tests, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Landing through the Merge Train follows; guides screen and the doc 2 snapshot wording remain separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 06:52 CST — chats (chat: shape 21 tap targets contrast phone 2026-12-19)
+
+- Did: Shape 21 tap-target and contrast look job on fresh origin/main cd876c1aa, audit build assets/index-D9bGO2_E.js at 390x844 in headless Chromium mobile/touch with all hidden modules on via browser-local override: measured Home, Herd, animal record, Add Animal, Care Journal, Bench, Import/Export and Settings plus hidden Personal Journal; 0 breaks — 0 of 384 enabled keeper controls under 44x44 or 24 px (411 with journal), 0 enabled text/placeholder/icon contrast failures across 1,413 text / 27 placeholders / 266 icons (1,461 / 28 / 284 with journal), lowest enabled 4.50:1 (#ffffff on #aa6548) and 4.54:1; disabled-only pairs named (Home reorder icons 1.84:1, Bench Save & Stay 3.37:1, Save & Next Cage 2.45:1). Wrote findings page and README rows; docs only, app code unchanged.
+- Ref: Findings page docs/agent/findings/TAP_TARGETS_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check run on this tree.
+- Do not repeat: Nothing.
+- Chat: shape 21 tap targets contrast phone 2026-12-19
 
 ### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
 
