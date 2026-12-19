@@ -48,7 +48,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **18 open plan files, 86 open rows (125 `[DONE]`, 4 `[OWNER]`), 1 claimed, 1 quiet** of 18 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **18 open plan files, 84 open rows (127 `[DONE]`, 4 `[OWNER]`), 1 claimed, 1 quiet** of 18 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -94,7 +94,7 @@ slices; prompt text is hand-authored under `prompts/**`, and the launcher's step
 | `workorder-durable-backup-now-1` | 1 (1 `[DONE]`) | DURABLE-BACKUP-NOW-1: one press on the always-cached rescue area writes a full workspace backup file from local data with no network,… | free |
 | `workorder-keeper-budget-direction` | 1 (1 `[DONE]`) | A chat quoting a bundle number names the direction it came from, and the keeper ceilings are measured somewhere a landing cannot pass a red… | free |
 | `workorder-mvp-transfer-importers-and-photos` | 3 | A keeper can send a whole workspace, one animal or a QR handoff, can bring in calendar and CSV records, runs on a phone whose tier decides… | free |
-| `workorder-network-gain-loss-1` | 7 (45 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | claimed by `c6de48d` |
+| `workorder-network-gain-loss-1` | 5 (47 `[DONE]`) | NETWORK-GAIN-LOSS-1: test and fix how A3-5 behaves when the network comes and goes. | claimed by `c6de48d` |
 | `workorder-spaghetti-shape-residuals` | 4 (3 `[DONE]`) | Record which shape findings a gate can prove and which need an owner, so the next run repeats only the safe kind. | free |
 | `workorder-test-signals-and-fixtures` | 2 (25 `[DONE]`) | Every test that waits on visible text after a write waits on the signal that write produces, and every test data set can be exported and… | free |
 | `workorder-unreachable-screens` | 1 (8 `[DONE]`) | Keep the five MVP-cut screens hidden, measure the ones that can be measured through the audit build without shipping them, land or retract… | free |
