@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:23 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-rebuild-2026-12-18.md on fresh origin/main 01cc1dfb0: 1 break — the Files touched list names 26 files but b51016212 changed 30, omitting .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md.
+- Ref: Windows workflows, the WebView2 pin block, SHA-256 before extraction, runtime version and Microsoft signature checks, the Tauri CLI pin, action SHA pins, verify:windows-installer in gates.json and ci.yml, plan steps 2-3 DONE, landing commits and merges, README rows and the wire entry match; historical gate and actionlint runs and a real Windows run not re-run.
+- Do not repeat: none; the real Windows run still waits for a Windows machine.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
