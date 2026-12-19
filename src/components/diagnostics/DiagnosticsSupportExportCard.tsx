@@ -132,7 +132,6 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
             <textarea
               value={keeperAction}
               onChange={(e) => setKeeperAction(e.target.value)}
-              placeholder="e.g. add a rabbit"
               className="mt-1 w-full p-2 rounded-lg border text-xs"
             />
           </label>
