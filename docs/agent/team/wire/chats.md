@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
+
+- Did: Finished PRE-BIRTH-DATE-KINDLING-1 and PRE-BIRTH-DATE-RESTORE-1 readWarnings on fresh origin/main b7c60bc86 in commits 5395bfa45, f63707760 and bda1e8c68 (merged as f1a219cc1): shared kindlingBeforeParentBirthMessage in helpers.ts refuses a kindling before the dam's or sire's birth in updateBreedingOutcomeAction, completeBreedingTaskWithOutcomeAction and planKindlingImport while keeping the existing blank, before-bred, future, due and weaning refusals; collectPreBirthDateWarnings in helpers.ts names care-log, kindling and child birth dates before a birth in readWarnings while keeping every restored row and the 08:55 Inspector list; both plan rows DONE and the finished plan removed. Red-first 8 checks failed on b7c60bc86; after the fix focused 13 files / 292 tests PASS, npx tsc --noEmit PASS, npm run lint PASS, lint:code 0 errors, docs checks PASS, bundle budget PASS both directions with no ceiling raised (shared helpers, AnimalEditorSections repeated class strings and PALPATION_RECORDED folded with no behavior change), knowledge base regenerated; verify:gates rerun after the knowledge write before landing.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the Merge Train; PRE-BIRTH-DATE-RESTORE-1 keeps the 08:55 main fix and adds readWarnings naming; no ceiling raised.
+- Do not repeat: No owner input needed; no gate, ceiling, bundle budget, release.yml or live deploy changed; the finished plan and claim are removed; the look job's June 5 date typo is noted in the state page and red-first tests use May 5 and June 1 before June 2.
+- Chat: pre-birth-date-guards-final
+
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Fixed PRE-BIRTH-DATE-RESTORE-1 on fresh origin/main 4858a2a89: restore never refuses or drops rows; data health adds missing KINDLING_BEFORE_DAM_BIRTH and plain named examples for care logs, kindlings and kits; archiveInspector carries preBirthDateWarnings from the data-health report into JSON, ZIP and SQLite inspections; Pre-Restore Inspector lists the named bad dates before Confirm and keeps Confirm enabled; Diagnostics data health shows the named dates after restore. Red-first 6 checks failed on 4858a2a89, then 8 focused files / 160 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; hub class strings folded into constants and data-health scan compacted so no chunk or precache entry joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.

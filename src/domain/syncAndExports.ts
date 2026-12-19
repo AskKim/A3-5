@@ -33,6 +33,7 @@ import {
   todayDateIso,
 } from './models';
 
+import { collectPreBirthDateWarnings } from './models/helpers';
 import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   slugifySegment,
@@ -854,7 +855,6 @@ export function* generateWorkspaceBackupJsonChunks(
  * and `Buck`/`Doe` -> canonical biological sex + strict `species` scoping.
  */
 import {
-  collectPreBirthDateWarnings,
   parseWorkspaceBackupAnimals,
   parseWorkspaceBackupClientRegisters,
   parseWorkspaceBackupHeader,

@@ -12,7 +12,7 @@
  */
 
 import type { Animal, BreedingRecord } from '../models';
-import { kindlingBeforeParentBirthMessage } from '../models/breedingDateRules';
+import { kindlingBeforeParentBirthMessage } from '../models/helpers';
 
 export interface KindlingImportRow {
   line: number;
@@ -196,16 +196,14 @@ export function planKindlingImport(
 ): { records: BreedingRecord[]; existing: number; skipped: KindlingImportSkip[] } {
   const { rows, skipped } = parseKindlingCsv(raw, animals);
   const known = [...breedings];
-  const animalsById = new Map(animals.map((animal) => [animal.id, animal]));
   const records: BreedingRecord[] = [];
   let existing = 0;
   for (const row of rows) {
-    const dam = animalsById.get(row.damId);
-    const sire = animalsById.get(row.sireId);
-    const parentBirthRefusal = kindlingBeforeParentBirthMessage(row.actualBirthDateIso, [
-      { role: 'Dam', name: row.damName || dam?.name, birthDateIso: dam?.birthDateIso },
-      { role: 'Sire', name: row.sireName || sire?.name, birthDateIso: sire?.birthDateIso },
-    ]);
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+      row.actualBirthDateIso,
+      animals,
+      row
+    );
     if (parentBirthRefusal) {
       skipped.push({ line: row.line, reason: parentBirthRefusal });
       continue;

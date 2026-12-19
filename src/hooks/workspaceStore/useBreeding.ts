@@ -41,7 +41,7 @@ import {
   normalizeUltrasoundResult,
   resolveSpeciesProfile,
 } from '../../domain/models';
-import { kindlingBeforeParentBirthMessage } from '../../domain/models/breedingDateRules';
+import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
   recalculatePostBirthTasksForBreeding,
@@ -54,6 +54,8 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { runMutation } from './slicePorts';
+
+const PALPATION_RECORDED = 'palpation_recorded';
 
 export type BreedingTaskCheckoffAction = (
   | { kind: 'palpated_positive' }
@@ -180,10 +182,11 @@ export async function updateBreedingOutcomeAction(
     const sire = currentSnapshot.animals.find((a) => a.id === existing.sireId);
     const dam = currentSnapshot.animals.find((a) => a.id === existing.damId);
     const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
-    const parentBirthRefusal = kindlingBeforeParentBirthMessage(patch.actualBirthDateIso, [
-      { role: 'Dam', name: dam?.name || existing.damName, birthDateIso: dam?.birthDateIso },
-      { role: 'Sire', name: sire?.name || existing.sireName, birthDateIso: sire?.birthDateIso },
-    ]);
+    const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+      patch.actualBirthDateIso,
+      currentSnapshot.animals,
+      existing
+    );
     if (parentBirthRefusal) {
       deps.notify(parentBirthRefusal);
       return false;
@@ -512,7 +515,7 @@ export async function completeBreedingTaskWithOutcomeAction(
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
     if (!currentSnapshot) return false;
-    if (outcome.kind === 'palpation_recorded' && !normalizePalpationResult(outcome.result)) {
+    if (outcome.kind === PALPATION_RECORDED && !normalizePalpationResult(outcome.result)) {
       return false;
     }
     const ts = deps.nowIsoUtc();
@@ -531,18 +534,11 @@ export async function completeBreedingTaskWithOutcomeAction(
           outcome.actualBirthDateIso ||
           breeding.actualBirthDateIso ||
           breeding.expectedDueDateIso;
-        const parentBirthRefusal = kindlingBeforeParentBirthMessage(birthDateIso, [
-          {
-            role: 'Dam',
-            name: breeding.damName || currentSnapshot.animals.find((a) => a.id === breeding.damId)?.name,
-            birthDateIso: currentSnapshot.animals.find((a) => a.id === breeding.damId)?.birthDateIso,
-          },
-          {
-            role: 'Sire',
-            name: breeding.sireName || currentSnapshot.animals.find((a) => a.id === breeding.sireId)?.name,
-            birthDateIso: currentSnapshot.animals.find((a) => a.id === breeding.sireId)?.birthDateIso,
-          },
-        ]);
+        const parentBirthRefusal = kindlingBeforeParentBirthMessage(
+          birthDateIso,
+          currentSnapshot.animals,
+          breeding
+        );
         if (parentBirthRefusal) {
           notify(parentBirthRefusal);
           return false;
@@ -581,13 +577,13 @@ export async function completeBreedingTaskWithOutcomeAction(
       const dam = currentSnapshot.animals.find((a) => a.id === breeding.damId);
       const { profile: effectiveSp } = resolveEffectiveSpeciesProfileForBreeding(sp, dam, sire);
 
-      if (outcome.kind === 'palpated_positive' || outcome.kind === 'palpation_recorded') {
+      if (outcome.kind === 'palpated_positive' || outcome.kind === PALPATION_RECORDED) {
         const palpationResult: PalpationResult =
-          outcome.kind === 'palpation_recorded'
+          outcome.kind === PALPATION_RECORDED
             ? normalizePalpationResult(outcome.result)
             : 'Probably pregnant';
         const palpationDateIso =
-          (outcome.kind === 'palpation_recorded' ? outcome.dateIso : undefined) ||
+          (outcome.kind === PALPATION_RECORDED ? outcome.dateIso : undefined) ||
           ts.slice(0, 10);
         const previousResult = normalizePalpationResult(breeding.palpationResult);
         const nextStatus: BreedingRecord['status'] =

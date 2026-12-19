@@ -200,6 +200,48 @@ export function recordDateRefusalMessage(
   return null;
 }
 
+/** The refusal sentence for a kindling dated before its dam or sire was born, or `null` when possible. */
+/** Plain sentences for saved dates before a birth date; the rows stay as written. */
+export function collectPreBirthDateWarnings(
+  snapshot: Pick<WorkspaceSnapshot, 'animals' | 'breedings' | 'careLogs'>
+): string[] {
+  const out: string[] = [];
+  const animals = snapshot.animals || [];
+  const birth = (id?: string) => animals.find((a) => a.id === id)?.birthDateIso;
+  const add = (label: string, early?: string, late?: string) => {
+    if (early && late && early < late) out.push(`${label}${early} before birth ${late}.`);
+  };
+  for (const l of snapshot.careLogs || []) add('', l.dateIso, birth(l.animalId));
+  for (const b of snapshot.breedings || [])
+    for (const id of [b.damId, b.sireId]) add('Kindling ', b.actualBirthDateIso, birth(id));
+  for (const a of animals)
+    for (const id of [a.damId, a.sireId])
+      add(`${a.name || a.id} `, a.birthDateIso, birth(id));
+  return out;
+}
+
+export function kindlingBeforeParentBirthMessage(
+  kindlingDateIso: string,
+  animals: readonly { id: string; name?: string; birthDateIso?: string }[],
+  breeding: { damId?: string; sireId?: string; damName?: string; sireName?: string }
+): string | null {
+  const kindling = kindlingDateIso.slice(0, 10);
+  if (!YMD_DATE.test(kindling)) return null;
+  const late: string[] = [];
+  for (const role of ['Dam', 'Sire'] as const) {
+    const id = role === 'Dam' ? breeding.damId : breeding.sireId;
+    const stored = role === 'Dam' ? breeding.damName : breeding.sireName;
+    const a = animals.find((x) => x.id === id);
+    const born = ((a && a.birthDateIso) || '').slice(0, 10);
+    if (!YMD_DATE.test(born) || kindling >= born) continue;
+    const name = (stored || (a && a.name) || '').trim();
+    late.push(`${role}${name ? ` ${name}` : ''} (born ${born})`);
+  }
+  return late.length
+    ? `Kindling ${kindlingDateIso} before its ${late.join(' and ')}. Pick a later date.`
+    : null;
+}
+
 /**
  * Adds a signed integer number of calendar days to an ISO `YYYY-MM-DD` date string.
  *
@@ -207,6 +249,7 @@ export function recordDateRefusalMessage(
  * non-finite offset used to reach `Date.UTC(..., NaN)` and answer the literal `NaN-NaN-NaN`, which
  * callers stored as a real due date (IMP-588). The empty answer is what every caller already drops.
  */
+
 export function addDaysIso(baseDateIso: string, daysOffset: number): string {
   if (!baseDateIso) return '';
   if (!Number.isFinite(daysOffset)) return '';
