@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
+
+- Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
+- Ref: Findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, state page docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, both state README rows in docs/README.md and docs/agent/README.md; old wire entries left as written history; no code or other file changed.
+- Do not repeat: No other file changed; 4 breaks fixed in place and the break count stays 4.
+- Chat: new-user onboarding tidy 1 fix round
+
 ### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
 
 - Did: Did fix all 6 breaks in docs/agent/state/landing-timing-2026-12-18.md in commit d76dbe455: enqueue 18:10:46.934 / 4 min 18.5 s to LANDED (4 min 16.1 s to push), 2a9aa60dc landed 18:06:54.3 / pushed 18:06:55, reflow gate 47 s with browser install 13 s separate, install 2-5 s, added generated KNOWLEDGE_BASE.md to Files touched, and c288e51b2 is on main (only e4199957 is not); updated both state-page README rows and added fix-status block to the findings page.
