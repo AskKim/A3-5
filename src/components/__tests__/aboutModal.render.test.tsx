@@ -150,7 +150,7 @@ describe('AboutModal', () => {
     expect(text).toContain('do not go to a company');
     expect(text).toContain('backup file is a full copy of your records and photos');
     expect(text).toContain('Import/Export');
-    expect(text).toContain('Complete Archive (.ZIP)');
+    expect(text).toContain('Complete Backup (.ZIP)');
     expect(text).toContain('Timestamped Full Backup (.JSON)');
     expect(text).toContain('Downloads folder');
     expect(text).toContain('free, open-source');

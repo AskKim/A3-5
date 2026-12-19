@@ -462,6 +462,36 @@ describe('binder — printable human-readable species binders & automatic ZIP in
     expect(html).toContain(`src="${safePng}"`);
   });
 
+  it('labels the shared ancestor identifier column ID in the printed binder', () => {
+    const sire = makeAnimal('s1', { name: 'Sire One', sex: 'Male', species: 'Rabbit', tattoo: 'S1' });
+    const dam = makeAnimal('d1', { name: 'Unrelated Dam', sex: 'Female', species: 'Rabbit', tattoo: 'D1' });
+    const daughter = makeAnimal('daughter', {
+      name: 'Sire Daughter',
+      sex: 'Female',
+      species: 'Rabbit',
+      tattoo: 'SD1',
+      sireId: sire.id,
+      damId: dam.id,
+    });
+    const kit = makeAnimal('kit', {
+      name: 'Inbred Kit',
+      sex: 'Male',
+      species: 'Rabbit',
+      tattoo: 'K1',
+      sireId: sire.id,
+      damId: daughter.id,
+    });
+    const snap = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [sire, dam, daughter, kit],
+    });
+
+    const html = generateSpeciesBinderHtml(snap, 'Rabbit', { includeArchived: true });
+    expect(html).toContain('Linebreeding &amp; Shared Ancestor Contributions');
+    expect(html).toContain('<th>ID</th>');
+    expect(html).not.toContain('ID / Tattoo');
+  });
+
   it('answers every dossier from one set of kinship lookups, and gives the same answer with or without them', () => {
     const animals = [
       makeAnimal('sire', { name: 'Grand Legend', sex: 'Male', grandChampionNumber: 'GC-1' }),

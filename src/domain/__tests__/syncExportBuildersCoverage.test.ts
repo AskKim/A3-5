@@ -636,6 +636,8 @@ describe('syncExportBuilders backlog — blank pedigree template edges', () => {
     expect(html).toContain('alt="Workspace Logo"');
     expect(html).toContain('<div class="workspace-title">Blank Pedigree Certificate</div>');
     expect(html).toContain('3-Generation Blank Pedigree Certificate');
+    expect(html).toContain('ID: _____________________');
+    expect(html).not.toContain('Tattoo / ID');
     expect(html).toContain('sire Name:');
     expect(html).toContain('dam Name:');
     expect(html).toContain('border: 1.5px solid #1B365D; border-radius: 12px;');
@@ -660,6 +662,8 @@ describe('syncExportBuilders backlog — blank pedigree template edges', () => {
 
     expect(html).toContain('<div class="workspace-title">5-Generation Blank Pedigree Form</div>');
     expect(html).toContain('Registry Template');
+    expect(html).toContain('<strong>ID:</strong>');
+    expect(html).not.toContain('Tattoo / Ear #');
     expect(html).toContain('0.75px solid #9CA3AF');
     expect(html).toContain('border-bottom: 1px solid #000000;');
     expect(html).toContain('border-bottom: 1.5px solid #000000;');
