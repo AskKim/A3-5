@@ -497,6 +497,12 @@ interface RouteErrorBoundaryState {
   routeKey: string;
 }
 
+declare global {
+  interface Window {
+    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
+  }
+}
+
 export class RouteErrorBoundary extends React.Component<
   RouteErrorBoundaryProps,
   RouteErrorBoundaryState
@@ -532,7 +538,7 @@ export class RouteErrorBoundary extends React.Component<
         <button
           type="button"
           onClick={() =>
-            void window.__PEDIGREE_RECOVERY_REPORT__?.('pedigree-route-error')
+            void window.__RECOVERY_REPORT__?.()
           }
           className={`${CN4} text-xs underline`}
         >

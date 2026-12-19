@@ -30,8 +30,8 @@ const files = vi.hoisted(() => ({
 
 vi.mock('../../utils/webFileActions', () => files);
 
-import { RouteChunkError, RouteErrorBoundary } from '../lazyRoute';
-import '../../components/CrashErrorBoundary';
+import { RouteChunkError, RouteErrorBoundary } from '../../utils/lazyRoute';
+import '../CrashErrorBoundary';
 
 const ENTRY: DiagnosticLogEntry = {
   id: 'entry-1',

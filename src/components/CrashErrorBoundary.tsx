@@ -75,7 +75,7 @@ interface SupportSnapshotResult {
 
 /** Recovery-screen report: shared builder, running build stamp and logs only unless a snapshot is passed. */
 export async function runRecoveryReportAction(
-  filenamePrefix = 'pedigree-recovery-report',
+  filenamePrefix = 'pedigree-route-error',
   snapshot: WorkspaceSnapshot | null = null,
   omissionReason?: string | null
 ): Promise<{ entryCount: number; filename: string }> {
@@ -99,11 +99,11 @@ export async function runRecoveryReportAction(
 
 declare global {
   interface Window {
-    __PEDIGREE_RECOVERY_REPORT__?: typeof runRecoveryReportAction;
+    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
   }
 }
 if (typeof window !== 'undefined') {
-  window.__PEDIGREE_RECOVERY_REPORT__ = runRecoveryReportAction;
+  window.__RECOVERY_REPORT__ = runRecoveryReportAction;
 }
 
 /**

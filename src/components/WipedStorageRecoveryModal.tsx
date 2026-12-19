@@ -92,7 +92,7 @@ export function WipedStorageRecoveryModal({
   /** Shown while a rebuild runs, so the dialog reads as busy instead of frozen. */
   const [wipedNote, setWipedNote] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const reportAction = window.__PEDIGREE_RECOVERY_REPORT__;
+  const reportAction = window.__RECOVERY_REPORT__;
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const dialogRef = useAccessibleDialog({
