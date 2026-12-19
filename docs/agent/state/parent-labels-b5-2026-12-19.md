@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 This is the B5 wording round from
-[`one-thing-two-names-2026-12-18.md`](./one-thing-two-names-2026-12-18.md). Kim ruled that
+[`one-thing-two-names-2026-12-18.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/one-thing-two-names-2026-12-18.md). Kim ruled that
 `Linked Sire` and `Linked Dam` stay as written, and that `Buck` and `Doe` stay only where that
 species uses the word and the line still reads right. Where a species reads the same either way,
 the parenthetical is dropped.
