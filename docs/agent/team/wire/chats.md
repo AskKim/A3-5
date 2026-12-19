@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:26 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the shared weight field with unit drop-down (44px targets, 16px gap, group announcement) to Bench, Bench Quick Add, Care Journal and the animal editor; unit changes convert the shown number and keep grams; Quick Add remembers the session unit; red-green tests for conversion and remembered unit; README row, MODULES and KNOWLEDGE_BASE refreshed.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc, audit:docs, doc links, wire, gates and bundle budget green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Fixed PRE-BIRTH-DATE-RESTORE-1 on fresh origin/main 4858a2a89: restore never refuses or drops rows; data health adds missing KINDLING_BEFORE_DAM_BIRTH and plain named examples for care logs, kindlings and kits; archiveInspector carries preBirthDateWarnings from the data-health report into JSON, ZIP and SQLite inspections; Pre-Restore Inspector lists the named bad dates before Confirm and keeps Confirm enabled; Diagnostics data health shows the named dates after restore. Red-first 6 checks failed on 4858a2a89, then 8 focused files / 160 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; hub class strings folded into constants and data-health scan compacted so no chunk or precache entry joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.

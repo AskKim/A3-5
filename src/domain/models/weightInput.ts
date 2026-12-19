@@ -50,6 +50,21 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   return poundsFromGrams(weightGrams).toFixed(2);
 }
 
+/**
+ * Converts a typed weight from one unit to another for display, keeping the stored grams the same.
+ * Empty or unreadable text is returned as typed so the keeper never loses what they entered.
+ */
+export function convertWeightInputUnit(
+  input: string,
+  fromUnit: WeightUnit,
+  toUnit: WeightUnit
+): string {
+  if (fromUnit === toUnit) return input;
+  const grams = parseWeightInputToGrams(input, fromUnit);
+  if (!grams || grams <= 0) return input;
+  return formatWeightInputValue(grams, toUnit);
+}
+
 /** Returns input labels and example placeholders for a given weight unit. */
 export function getWeightInputMeta(unit: WeightUnit): {
   unitLabel: string;
