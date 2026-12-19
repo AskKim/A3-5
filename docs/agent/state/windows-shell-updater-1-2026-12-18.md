@@ -13,8 +13,9 @@ whether a newer signed build exists. When one is waiting it shows one line in th
 not waiting; while a save, an import, a dialog or a print job is in flight the line says what it is
 waiting for and the button is disabled. The shell verifies the installer's signature and signed
 version before it runs anything; unsigned or tampered metadata is refused. When there is no update,
-the copy is portable, the check fails or the device is offline, the app stays quiet and the existing
-honest build text is kept.
+the copy is portable, the check fails or the device is offline, the app stays quiet and the build
+stamp keeps its checked-on-launch text (`Windows app updates are checked on launch. A signed update
+shows an update line in the app.`, set in `b160b10e8`).
 
 **The real Windows proof is still open.** This environment has no Windows machine and could not
 build the Tauri shell. The Rust safety module was tested with `rustc --test`, and the updater
@@ -24,8 +25,10 @@ checklist and release-signing commands are in
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Chat: `freebuff/c63608c381c7956dc5be9118` (`--mine cc63608`).
-- Basis: fresh `origin/main` `df9088489` (2026-12-18), merged into the chat branch before claim.
+- Chat: `freebuff/c63608c381c7956dc5be9118` (chat label `cc63608`). No plan claim was made: the
+  plan has no `claimed_by` and no claim file was created.
+- Basis: fresh `origin/main` `df9088489` (2026-12-18), merged into the chat branch. The earlier
+  claim `c01fb0a` was released in `c21934578` on 2026-12-18, before this basis.
 - Plan: `docs/plans/workorder-windows-installer.yaml`, row `PHASE 3 — the shell's own updater
   (WIN-SHELL-UPDATER-1)` updated; real-Windows proof row stays `[TODO]`.
 - Scope kept: no `release.yml`, live deploy, gates, ceilings, budgets or prompts were changed.
@@ -62,10 +65,13 @@ checklist and release-signing commands are in
   Update & Restart** button when idle. It publishes the waiting version on
   `document.documentElement.dataset.desktopUpdateVersion` and a
   `pedigree:desktop-update-state` custom event; `AdminBuildStamp` listens for that event and shows
-  the waiting update text, keeping the existing honest "new installer" text otherwise.
+  the waiting update text, otherwise the checked-on-launch sentence
+  `Windows app updates are checked on launch. A signed update shows an update line in the app.`
+  (the earlier `In-app update is not available yet.` sentence was replaced in `b160b10e8`).
 - **Docs:** `desktop-wrapper/UPDATER_RELEASE.md` covers key handling, the `signer sign --app-version`
   command, the `latest.json` shape and the real-Windows checklist. `desktop-wrapper/BRIDGE_CONTRACT.md`
-  names the command result shapes; `desktop-wrapper/README.md` links the updater section.
+  names the command result shapes; `desktop-wrapper/README.md` links the updater section. This page
+  has a state row in `docs/README.md` and in `docs/agent/README.md`.
 
 ### Red first
 
