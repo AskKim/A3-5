@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
 - Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
 - Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows W/Y; old wire open-row list is dated history; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fresh-eyes
+
+### 2026-12-18 23:01 CST — chats (chat: windows-shell-updater-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-shell-updater-1-2026-12-18.md on fresh origin/main 165096d1e (tip moved to bc3c4c787): 3 breaks — no docs/agent/README.md state row (docs/README.md has one), the AdminBuildStamp fallback 'new installer' text was 'In-app update is not available yet.' at 89e3574d2 and was replaced in b160b10e8, and no plan claim file or claimed_by exists despite the '--mine cc63608' and 'before claim' basis line; signed metadata, updater plugin, commands, guards, init-script embed, banner/event texts, docs, plan row [TODO], README row and wire entry match; focused 20 + 17 tests pass at the tip.
+- Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
+- Do not repeat: Nothing; the 3 breaks stay for a fix round.
+- Chat: windows-shell-updater-1 fresh-eyes
+### 2026-12-18 23:01 CST — chats (chat: buffy team pages move batch 4 fix)
+
+- Did: Fixed the 3 fresh-eyes breaks in docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md and both state README rows: scope now names scripts/verify-decisions.ts and one decision-check test case; page no longer says all repo-path mentions were adjusted and names the live buffy pages that still point to A3-5 paths; pointer lists now say AGENTS.md is only partly rewired, with line 181 still linking deleted docs/agent/rules/HOUSEKEEPING.md; added fix-status block to findings page; old wire entries left as history; deleted own failed-1797653515658-9c6251b branch after confirming its commit is on main.
+- Ref: docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md; docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md; fix commit 3620a9d5d; docs/README.md and docs/agent/README.md.
+- Do not repeat: none; queue landing follows.
+- Chat: buffy team pages move batch 4 fix
 
 ### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
