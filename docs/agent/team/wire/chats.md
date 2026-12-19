@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:01 CST — chats (chat: buffy team pages move batch 4 fix)
+
+- Did: Fixed the 3 fresh-eyes breaks in docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md and both state README rows: scope now names scripts/verify-decisions.ts and one decision-check test case; page no longer says all repo-path mentions were adjusted and names the live buffy pages that still point to A3-5 paths; pointer lists now say AGENTS.md is only partly rewired, with line 181 still linking deleted docs/agent/rules/HOUSEKEEPING.md; added fix-status block to findings page; old wire entries left as history; deleted own failed-1797653515658-9c6251b branch after confirming its commit is on main.
+- Ref: docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md; docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md; fix commit 3620a9d5d; docs/README.md and docs/agent/README.md.
+- Do not repeat: none; queue landing follows.
+- Chat: buffy team pages move batch 4 fix
+
 ### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
 
 - Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
