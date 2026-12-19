@@ -392,9 +392,7 @@ export function useHubImportActions({
         });
       } catch (err: unknown) {
         // Surfaced to user via setExporterError.
-        setExporterError(
-          err instanceof Error ? err.message : `Could not export ${descriptor.name}.`
-        );
+        setExporterError(`Could not export ${descriptor.name}. Try again, or use a JSON backup instead.`);
       }
     });
   };

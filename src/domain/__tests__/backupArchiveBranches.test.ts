@@ -162,6 +162,29 @@ describe('backupArchive — complete archives and sparse restore', () => {
     expect(parsed.snapshot.animalPhotos).toHaveLength(1);
   });
 
+  it('warns when a ZIP backup names a photo file that is missing', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [makeAnimal('ani-1')],
+      animalPhotos: [makePhoto()],
+    });
+    const archive = buildCompleteBackupZipArchive(snapshot);
+    const entries = unzipSync(archive.bytes);
+    const photoKey = Object.keys(entries).find(
+      (key) => key.startsWith('photos/') && key.endsWith('.png')
+    );
+    expect(photoKey).toBeTruthy();
+    delete entries[photoKey!];
+    const withoutPhoto = zipSync(entries);
+
+    const parsed = parseBackupArchiveInput(withoutPhoto, 'missing-photo.zip', snapshot.settings);
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+    expect((parsed.readWarnings ?? []).join(' ')).toContain(
+      '1 photo file(s) named in "missing-photo.zip" were missing, so they were left out. Every other record was restored.'
+    );
+    expect(parsed.snapshot.animals).toHaveLength(1);
+  });
+
   it('streams the same whole-workspace archive without a species filter', async () => {
     const snapshot = makeEmptySnapshot({
       animals: [makeAnimal('ani-1'), makeAnimal('ani-sheep', { species: 'Sheep', tattoo: 'SH-1', name: 'Woolly' })],

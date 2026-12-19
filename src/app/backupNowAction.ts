@@ -65,7 +65,7 @@ export async function saveBackupNowAction(deps: BackupNowDeps): Promise<BackupNo
   const exportSnapshot = merged.snapshot;
   if (deps.liveSnapshot.animals.length > 0 && exportSnapshot.animals.length === 0) {
     throw new Error(
-      `Blocked empty backup export: serialized snapshot contained 0 animals while ${deps.liveSnapshot.animals.length} animal(s) are loaded in memory. Please wait for pending saves or reload the page.`
+      'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
     );
   }
   const filename = `pedigree-full-backup-${formatTimestampedBackupSlug()}.json`;

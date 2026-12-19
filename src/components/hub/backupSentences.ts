@@ -107,7 +107,16 @@ export function describeUnreadableBackup(
     : `"${fileName}" could not be read as a backup. ${NOTHING_CHANGED}`;
 }
 
-/** One plain sentence for a backup that was read and then could not be restored. */
-export function describeFailedRestore(fileName: string): string {
+/**
+ * One plain sentence for a backup that was read and then could not be restored. A photos-only ZIP
+ * cannot replace the records, so it is sent to the Merge door instead of being tried again.
+ */
+export function describeFailedRestore(fileName: string, cause?: unknown): string {
+  if (
+    cause instanceof Error &&
+    /contains only animal photos|photos\/manifest\.json without herd tables/i.test(cause.message)
+  ) {
+    return `"${fileName}" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.`;
+  }
   return `"${fileName}" could not be restored. ${NOTHING_CHANGED}`;
 }

@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
 - Chat: findings second pass 2 fix round
 
+### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
+
+- Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
+- Ref: merge bdd627891
+- Do not repeat: batch 3 landing, then batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2
 ### 2026-12-18 17:49 CST — chats (chat: findings second pass 2 fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main 047965419: 22 breaks — 7 of 14 findings files deleted at the tip by ea885b4aa, 5 KEEP files now have plan rows, wrong line refs/paths in bo.md, index.css, ZOOM_REFLOW, WINDOWS_SHELL, JOB_8 and NEW_KEEPER, and stale wire '7 KEEP still need homes'; counts 5 CARRIED / 2 RETIRE / 7 KEEP, verdicts at basis 36d610969, named commits, page landing 6c6c6a479/961d00f22 and README rows match; source page not edited.
