@@ -465,7 +465,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: false,
       count: orphanedPhotoCount,
       title: `${orphanedPhotoCount} photo(s) whose parent animal record no longer exists`,
-      detail: 'Kept untouched to guarantee zero data loss; export a Complete Archive (.ZIP) if you want raw files.',
+      detail: 'Kept untouched to guarantee zero data loss; download a Complete Backup (.ZIP) if you want raw files.',
     });
   }
 

@@ -29,6 +29,9 @@ describe('exporters/registry — extensible non-native format exporters', () => 
     expect(getExternalExporterById('breeder-showcase-html')?.status).toBe('ready');
     expect(getExternalExporterById('herdboss-transfer-bundle')?.status).toBe('ready');
     expect(getExternalExporterById('registry-worksheet-csv')?.status).toBe('ready');
+    expect(getExternalExporterById('registry-worksheet-csv')?.schemaFields).toContain('ID');
+    expect(getExternalExporterById('registry-worksheet-csv')?.schemaFields).not.toContain('Ear Tattoo');
+    expect(getExternalExporterById('registry-worksheet-csv')?.compatibilityNote).not.toContain('ear tattoo');
   });
 
   it('gives every exporter a distinct display name, so export buttons cannot share a label', () => {

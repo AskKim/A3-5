@@ -392,7 +392,7 @@ describe('backup downloads', () => {
     const recordBackupExport = vi.fn();
     renderHub({ recordBackupExport });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     // jsdom advertises a low-memory device, so the heavy-archive caution gate runs first.
     const caution = await screen.findByRole('alert').catch(() => null);
@@ -1112,7 +1112,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ recordBackupExport });
     await enableBackupEncryption('correct horse');
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     await acceptHeavyZipCaution();
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
@@ -1131,7 +1131,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ snapshot });
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 
@@ -1153,7 +1153,7 @@ describe('encrypted exports and archive guards', () => {
     await enableBackupEncryption('correct horse');
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 

@@ -91,6 +91,11 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('"file.sqlite" is a SQLite database from another program, not a backup from this app.');
     expect(doc.markdown).toContain('"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup.');
     expect(doc.markdown).toContain('"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100.');
+    expect(doc.markdown).toContain('**Complete Backup (.ZIP)**');
+    expect(doc.markdown).toContain('**Photos Folder Backup (.ZIP)**');
+    expect(doc.markdown).toContain('Use Complete Backup (.ZIP) or Timestamped Full Backup (.JSON)');
+    expect(doc.markdown).not.toContain('Complete Archive');
+    expect(doc.markdown).not.toContain('Photos Folder Archive');
   });
 
   it('keeps the weights and weigh-ins doc in the module data', () => {

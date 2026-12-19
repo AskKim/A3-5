@@ -260,7 +260,7 @@ function renderPedigreeTableHtml(
             <thead>
               <tr>
                 <th>Common Ancestor</th>
-                <th>ID / Tattoo</th>
+                <th>ID</th>
                 <th>Sire Line</th>
                 <th>Dam Line</th>
                 <th>COI Contribution</th>

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:05 CST — chats (chat: keeper-wording-rulings-2026-12-19)
+
+- Did: Applied Kim's 2026-12-19 keeper wording rulings: A3 confirmed Add Task; C5 renamed the four backup files to Downloadable Backups, Complete Backup (.ZIP), Complete Backup + Binders (.ZIP) and Photos Folder Backup (N) (.ZIP) across the hub, Settings/About reminders, AboutModal, Help docs quick-start and tests; B4 printed keeper labels now say ID on pedigrees, blank pedigrees, batch print, breeding certificate, show entry/remark cards, binder shared-ancestor table, youth project report and sales agreement, and calendar copy says Animal ID, while CSV format columns and importer aliases stay and the ARBA ear-number exception applies only where a label names an ARBA ear number; B5, B1 and C1 follow-up rulings recorded in the state page with no B5 wording change and the B1 drop-down round queued next. Red-first focused tests failed then passed (21 files, 309 tests); lint, audit:docs -- --check, verify:agent-doc-links, verify:bundle-budget and git diff --check passed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-18.md updated for all six rulings; strings, tests and state page only; no gate, ceiling, bundle budget, release.yml or live deploy file changed.
+- Do not repeat: verify:gates and merge-train landing follow.
+- Chat: keeper-wording-rulings-2026-12-19
+
 ### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
 
 - Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.

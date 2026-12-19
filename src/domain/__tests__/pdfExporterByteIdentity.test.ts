@@ -19,6 +19,7 @@
 import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  buildBlankPedigreePdfBytes,
   buildBreedingCertificatePdfBytes,
   buildHtmlDocumentPdfBytes,
   buildPedigreePdfBytes,
@@ -85,6 +86,14 @@ function digest(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
+function bytesToLatin1(bytes: Uint8Array): string {
+  let out = '';
+  for (let i = 0; i < bytes.byteLength; i++) {
+    out += String.fromCharCode(bytes[i]);
+  }
+  return out;
+}
+
 describe('PDF exporter byte identity', () => {
   beforeEach(() => {
     vi.useFakeTimers();
@@ -93,6 +102,35 @@ describe('PDF exporter byte identity', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it('prints ID labels on the breeding certificate and blank pedigree form', () => {
+    const { sire, dam } = fixtureAnimals();
+    const speciesProfiles = [makeSpeciesProfile('Rabbit')];
+    const settings = makeSettings();
+
+    const certificate = bytesToLatin1(
+      buildBreedingCertificatePdfBytes({
+        breeding: fixtureBreeding(sire, dam),
+        sire,
+        dam,
+        speciesProfile: speciesProfiles[0],
+        settings,
+      })
+    );
+    expect(certificate).toContain('ID: CK1');
+    expect(certificate).toContain('ID: MC2');
+    expect(certificate).not.toContain('Tattoo / ID');
+
+    const blank = bytesToLatin1(
+      buildBlankPedigreePdfBytes({
+        settings,
+        speciesProfile: speciesProfiles[0],
+        options: { generations: 3 },
+      })
+    );
+    expect(blank).toContain('ID:');
+    expect(blank).not.toContain('Tattoo / Ear #');
   });
 
   it('prints the pedigree, the breeding certificate and the roster to the same bytes', () => {
@@ -134,8 +172,9 @@ describe('PDF exporter byte identity', () => {
     // gives the date line its own baseline; this landscape fixture still fits on one line.
     expect(digests).toEqual({
       // Moved on purpose with the B5 ruling: pedigree role labels are lowercase sire and dam.
-      pedigree: '90a3111386478767c001946d2db2047524e3a7cdba973a4ddaf5175cb630dcdc',
-      certificate: '23a3659d3233bed1216709e59c70c2ffe315604e3747e5fad92f1b6bceadc22e',
+      // Moved again with the B4 ruling: the printed identifier label is ID, not Tattoo / ID.
+      pedigree: '82969e17209689e64483c89767071dc63dffc5e21280a6d40fe7e2aba47c73d7',
+      certificate: 'c6c55b770d663a347b09e225484a48131c8fad3ab3b6d5858b9ac3e06a873e59',
       roster: 'e3fe88f7844e016933ea5cbdfc4628c607faa7b7f5471876a90ffd7f9db8128b',
     });
   });

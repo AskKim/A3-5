@@ -999,7 +999,7 @@ export function generateYouthProjectReportHtml(params: {
     <table>
       <thead>
         <tr>
-          <th>ID / Tattoo</th><th>Name</th><th>Breed &amp; Variety</th><th>Sex</th><th>Status</th>
+          <th>ID</th><th>Name</th><th>Breed &amp; Variety</th><th>Sex</th><th>Status</th>
           <th class="num">Weight</th><th class="num">Purchase Cost</th><th class="num">Sale Price</th>
         </tr>
       </thead>

@@ -982,7 +982,7 @@ export function generateSalesAgreementHtml(input: SalesAgreementHtmlInput): stri
       <div class="card">
         <h2>Animal / Litter Pick Details</h2>
         <div class="kv"><strong>Reserved Item:</strong> ${escapeSafeHtml(reservation.itemLabel || (animal ? animal.name : 'Litter Pick'))}</div>
-        ${animal ? `<div class="kv"><strong>ID / Tattoo:</strong> ${escapeSafeHtml(animal.tattoo || 'Pending')} · <strong>Sex:</strong> ${escapeSafeHtml(animalSexLabel)}</div>` : ''}
+        ${animal ? `<div class="kv"><strong>ID:</strong> ${escapeSafeHtml(animal.tattoo || 'Pending')} · <strong>Sex:</strong> ${escapeSafeHtml(animalSexLabel)}</div>` : ''}
         ${animal ? `<div class="kv"><strong>Breed / Variety:</strong> ${escapeSafeHtml([animal.breed, animal.variety].filter(Boolean).join(' · ') || 'Unspecified')}</div>` : ''}
         ${animal?.birthDateIso ? `<div class="kv"><strong>Birth Date:</strong> ${escapeSafeHtml(formatReadableDate(animal.birthDateIso))}</div>` : ''}
         ${animal?.registrationNumber ? `<div class="kv"><strong>Registration #:</strong> ${escapeSafeHtml(animal.registrationNumber)}</div>` : ''}
