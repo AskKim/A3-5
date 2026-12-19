@@ -261,7 +261,7 @@ describe('AnimalPhotoGallery — caption, primary and delete edges', () => {
       fireEvent.change(caption, { target: { value: 'New angle' } });
       fireEvent.blur(caption);
 
-      expect(await screen.findByText('Could not save photo caption.')).toBeTruthy();
+      expect(await screen.findByText('Could not save the photo caption. Try again.')).toBeTruthy();
       cleanup();
     }
   });
@@ -274,7 +274,7 @@ describe('AnimalPhotoGallery — caption, primary and delete edges', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Set as Cover' }));
 
       expect(
-        await screen.findByText('Could not update primary photo.')
+        await screen.findByText('Could not make this the primary photo. Try again.')
       ).toBeTruthy();
       cleanup();
     }
@@ -344,7 +344,7 @@ describe('AnimalPhotoGallery — caption, primary and delete edges', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
 
       expect(
-        (await screen.findAllByText('Could not delete photo.')).length
+        (await screen.findAllByText('Could not delete this photo. Try again.')).length
       ).toBeGreaterThan(0);
       cleanup();
     }
@@ -516,7 +516,7 @@ describe('AnimalPhotoGallery — hydration edges', () => {
       });
 
       expect(
-        await screen.findByText('Could not load full-resolution photo from local storage.')
+        await screen.findByText('Could not open this photo. Try again, or close other tabs to free memory.')
       ).toBeTruthy();
       cleanup();
     }

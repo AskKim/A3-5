@@ -485,7 +485,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         );
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
-        const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Settings -> Developer -> Diagnostics & Support to inspect logs.`;
+        const recoveryMessage = `The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.`;
         // Rule 6: written to the record as well as shown, so a crash notice can never be lost again.
         recordBootEntry({
           kind: 'crash',

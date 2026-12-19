@@ -151,7 +151,7 @@ describe('Delta operation merge', () => {
 
     adapter.replaceSnapshot = original;
     expect(view.result.current.errorMessage).toBe(
-      'Could not apply delta sync operations: disk full'
+      'Could not apply delta sync operations. Nothing was saved; try again.'
     );
     expect(view.result.current.snapshot?.tasks[0].title).toBe('Clean nestbox');
   });
@@ -193,7 +193,7 @@ describe('Wiped-recovery actions', () => {
 
     adapter.initialize = original;
     expect(view.result.current.errorMessage).toBe(
-      'Could not reload sample starter herds: database locked'
+      'Could not reload sample starter herds. Nothing was saved; try again.'
     );
     expect(view.result.current.snapshot?.animals.map((a) => a.id)).toEqual(['animal-1']);
   });

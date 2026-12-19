@@ -86,8 +86,8 @@ describe('refused saves through the wired ports', () => {
       await view.result.current.saveSpeciesProfile({ ...profile });
     });
 
-    expect(view.result.current.errorMessage).toContain(
-      `Could not save ${profile.name} species schedule: species table locked`
+    expect(view.result.current.errorMessage).toBe(
+      `Could not save ${profile.name} species schedule. Nothing was saved; try again.`
     );
   });
 
@@ -103,7 +103,9 @@ describe('refused saves through the wired ports', () => {
         view.result.current.addOptimizedAnimalPhotos(animal, [photoPayload()])
       ).rejects.toThrow('photo write refused');
     });
-    expect(view.result.current.errorMessage).toContain('photo write refused');
+    expect(view.result.current.errorMessage).toBe(
+      'Could not save photo(s) for Copper Creek Red Baron. Nothing was saved; try again.'
+    );
 
     adapter.deleteAnimalPhoto = async () => {
       throw new Error('photo delete refused');
@@ -111,7 +113,7 @@ describe('refused saves through the wired ports', () => {
     await act(async () => {
       await view.result.current.deleteAnimalPhoto('photo-1');
     });
-    expect(view.result.current.errorMessage).toBe('Could not delete photo: photo delete refused');
+    expect(view.result.current.errorMessage).toBe('Could not delete photo. Nothing was saved; try again.');
   });
 
   it('reports a refused cage delete', async () => {
@@ -125,7 +127,7 @@ describe('refused saves through the wired ports', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not delete cage location: cage delete refused'
+      'Could not delete cage location. Nothing was saved; try again.'
     );
   });
 
@@ -140,7 +142,7 @@ describe('refused saves through the wired ports', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not save workspace preferences: settings write refused'
+      'Could not save workspace preferences. Nothing was saved; try again.'
     );
   });
 });

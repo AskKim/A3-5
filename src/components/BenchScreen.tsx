@@ -459,7 +459,7 @@ export function BenchScreen({
     if (!result) return;
     if (!result.ok) {
       actionNotice.showError(
-        `Could not save ${currentAnimalName}. ${currentAnimalName} was not saved. Your entries are still here.`
+        `Could not save ${currentAnimalName}; your entries are still here, so check your device storage and try again.`
       );
       return;
     }

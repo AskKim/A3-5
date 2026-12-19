@@ -385,7 +385,7 @@ export function handleUnhandledRejectionReason(reason: unknown): void {
     emitAsyncErrorToast({
       title: 'Low Memory During Background Action',
       detail:
-        'Close other tabs or switch to Compact photos in Import & Settings, then retry your action.',
+        'Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.',
       severity: 'error',
       sticky: true,
       category: 'memory',
@@ -394,7 +394,7 @@ export function handleUnhandledRejectionReason(reason: unknown): void {
   } else {
     emitAsyncErrorToast({
       title: 'Background Task Did Not Finish',
-      detail: `${sanitizeLogString(rawMsg, 150)} — Open Diagnostics to inspect details.`,
+      detail: 'Open Diagnostics for details, or try again.',
       severity: 'error',
       sticky: true,
       category: 'promise',

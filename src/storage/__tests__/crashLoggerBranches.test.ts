@@ -308,6 +308,9 @@ describe('unhandled rejections and the emergency trace', () => {
     handleUnhandledRejectionReason(new Error('Array buffer allocation failed'));
 
     expect(getActiveAsyncErrorToasts()[0].title).toBe('Low Memory During Background Action');
+    expect(getActiveAsyncErrorToasts()[0].detail).toBe(
+      'Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.'
+    );
   });
 
   it('keeps only the five newest emergency entries and replaces a repeated id', () => {

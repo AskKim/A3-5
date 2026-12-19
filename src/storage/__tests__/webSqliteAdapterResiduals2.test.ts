@@ -276,6 +276,7 @@ describe('WebSqliteAdapter full-workspace replace and corruption recovery', () =
 
     expect(snapshot.animals.map((a) => a.name)).toEqual(['Mirror Survivor']);
     expect(adapter.getCorruptionRecoveryNotice()).toContain('could not be read');
-    expect(adapter.getCorruptionRecoveryNotice()).toContain('JSON fallback mirror');
+    expect(adapter.getCorruptionRecoveryNotice()).toContain('used a saved copy');
+    expect(adapter.getCorruptionRecoveryNotice()).not.toContain('JSON fallback mirror');
   });
 });

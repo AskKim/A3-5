@@ -393,7 +393,7 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(done).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
   });
 
@@ -420,7 +420,7 @@ describe('deleteAnimalsBatchAction', () => {
     // B1: the keeper hears that something may still be there, and never hears a success line.
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });
@@ -438,7 +438,7 @@ describe('deleteAnimalsBatchAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });
