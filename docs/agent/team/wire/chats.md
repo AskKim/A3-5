@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
+- Ref: Land through the Merge Train.
+- Do not repeat: Nothing from Bea/Kim for S/T; plan rows N, U, V, W, X, Y remain open.
+- Chat: freebuff/f52b5edb69d4b1702b9d3556
 ### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
