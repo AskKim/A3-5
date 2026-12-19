@@ -22,4 +22,5 @@ export * from './models/settingsAndSpecies';
 export * from './models/herdRecords';
 export * from './models/ledgerAndModules';
 export * from './models/speciesPresets';
+export * from './models/speciesAgeBounds';
 export * from './models/helpers';
