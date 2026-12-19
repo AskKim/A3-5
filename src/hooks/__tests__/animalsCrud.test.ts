@@ -213,15 +213,37 @@ describe('archiveAnimalsAction', () => {
     );
   });
 
-  it('restores a retired animal to Active', async () => {
-    const retired = animal({ id: 'a1', archived: true, status: 'Sold' });
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+  it('restores a sold animal to Active', async () => {
+    const sold = animal({ id: 'a1', archived: true, status: 'Sold' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([sold]) } });
 
     await archiveAnimalsAction(deps, ['a1'], false);
 
     const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
     expect(batch[0].status).toBe('Active');
     expect(batch[0].archived).toBe(false);
+  });
+
+  it('restores a retired animal to Retired and drops archived', async () => {
+    const retired = animal({ id: 'a1', archived: true, status: 'Retired' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+
+    await archiveAnimalsAction(deps, ['a1'], false);
+
+    const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
+    expect(batch[0].status).toBe('Retired');
+    expect(batch[0].archived).toBe(false);
+  });
+
+  it('archives a retired animal without rewriting its Retired status', async () => {
+    const retired = animal({ id: 'a1', archived: false, status: 'Retired' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+
+    await archiveAnimalsAction(deps, ['a1'], true);
+
+    const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
+    expect(batch[0].status).toBe('Retired');
+    expect(batch[0].archived).toBe(true);
   });
 
   it('hands retired stock to the offloader and stops when it succeeds', async () => {

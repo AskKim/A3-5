@@ -101,6 +101,7 @@ function renderEditor(
     savePromise?: Promise<string | null>;
     opfsSupported?: boolean;
     autoOffload?: boolean;
+    animals?: Animal[];
   } = {}
 ) {
   const onSave = vi.fn((_draft: AnimalSaveDraft) => {
@@ -115,7 +116,7 @@ function renderEditor(
     <AnimalEditorModal
       initialAnimal={animal}
       speciesProfile={speciesProfile}
-      speciesAnimals={[buck, doe, kit]}
+      speciesAnimals={options.animals ?? [buck, doe, kit]}
       speciesCages={pens}
       animalCareLogs={[]}
       animalShows={options.shows ?? []}
@@ -399,6 +400,29 @@ describe('AnimalEditorModal genetics warnings', () => {
 });
 
 describe('AnimalEditorModal guards', () => {
+  it('offers a retired parent in both parent lists without Include Archived', () => {
+    const retiredBuck = makeAnimal('a-ret-buck', {
+      name: 'Elder',
+      sex: 'Male',
+      status: 'Retired',
+    });
+    const retiredDoe = makeAnimal('a-ret-doe', {
+      name: 'Matriarch',
+      sex: 'Female',
+      status: 'Retired',
+    });
+    renderEditor({ animal: kit, animals: [buck, doe, kit, retiredBuck, retiredDoe] });
+
+    const sireIds = Array.from(
+      (screen.getByLabelText(/^Sire \(/) as HTMLSelectElement).options
+    ).map((option) => option.value);
+    const damIds = Array.from(
+      (screen.getByLabelText(/^Dam \(/) as HTMLSelectElement).options
+    ).map((option) => option.value);
+    expect(sireIds).toContain('a-ret-buck');
+    expect(damIds).toContain('a-ret-doe');
+  });
+
   it('blocks a sex change that would orphan recorded offspring', async () => {
     const spies = renderEditor({ animal: buck });
 
