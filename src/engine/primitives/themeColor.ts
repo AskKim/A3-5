@@ -11,7 +11,7 @@
  * Zero DOM, zero Node built-ins, zero domain terminology.
  */
 
-export interface SemanticThemePalette {
+interface SemanticThemePalette {
   lightPrimary?: string;
   lightAccent?: string;
   lightSecondary?: string;
@@ -24,7 +24,7 @@ export interface SemanticThemePalette {
   darkSurface?: string;
 }
 
-export interface SemanticThemeDefaults {
+interface SemanticThemeDefaults {
   lightPrimary: string;
   lightAccent: string;
   lightSecondary: string;
@@ -37,7 +37,7 @@ export interface SemanticThemeDefaults {
   darkSurface: string;
 }
 
-export const DEFAULT_SEMANTIC_THEME_PALETTE: SemanticThemeDefaults = {
+const DEFAULT_SEMANTIC_THEME_PALETTE: SemanticThemeDefaults = {
   lightPrimary: '#2D5E3F',
   lightAccent: '#8C3F20',
   lightSecondary: '#366685',
@@ -100,19 +100,19 @@ export function buildPrefixedTokenNames(prefix = '--app'): SemanticCssVariableTo
   };
 }
 
-export function normalizeHexColor(hex: string | undefined, fallback: string): string {
+function normalizeHexColor(hex: string | undefined, fallback: string): string {
   const raw = (hex || '').trim();
   if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toUpperCase();
   return fallback.toUpperCase();
 }
 
-export function hexToRgbTuple(hex: string): [number, number, number] {
+function hexToRgbTuple(hex: string): [number, number, number] {
   const clean = hex.replace('#', '');
   const num = parseInt(clean, 16);
   return [(num >> 16) & 255, (num >> 8) & 255, num & 255];
 }
 
-export function rgbTupleToHex(r: number, g: number, b: number): string {
+function rgbTupleToHex(r: number, g: number, b: number): string {
   const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
   return (
     '#' +
