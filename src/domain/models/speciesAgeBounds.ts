@@ -10,12 +10,6 @@
  * recorded in docs/agent/state/species-age-bounds-1-2026-12-19.md.
  */
 
-/** Local calendar day as YYYY-MM-DD; kept local so this module adds no import edge. */
-function localTodayIso(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
 /** Species keys are lowercase letters only: 'Guinea Pig' -> 'guineapig', 'Swine / Pig' -> 'swinepig'. */
 export const SPECIES_AGE_BOUNDS: Readonly<Record<string, number>> = {
   rabbit: 19,
@@ -63,22 +57,20 @@ export function speciesAgeWarning(
   birthDateIso: string,
   speciesName: string,
   status?: string,
-  todayIso: string = localTodayIso()
+  todayIso: string = new Date().toISOString().slice(0, 10)
 ): string | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso) || !/^\d{4}-\d{2}-\d{2}$/.test(todayIso)) {
-    return null;
-  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)) return null;
   const born = Date.parse(`${birthDateIso}T00:00:00Z`);
   const today = Date.parse(`${todayIso}T00:00:00Z`);
-  const active = status === 'Active' ? ' It is marked Active.' : '';
+  const active = status === 'Active' ? ' It is Active.' : '';
   if (born > today) {
-    return `This birth date is in the future and implies a negative age. Check the birth date or the species.${active}`;
+    return `This birth date implies a negative age. Check the birth date or the species.${active}`;
   }
   const max = speciesMaxAgeYears(speciesName);
   if (max === null) return null;
   const cutoff = new Date(today);
   cutoff.setUTCFullYear(cutoff.getUTCFullYear() - max);
   return born < cutoff.getTime()
-    ? `This animal would be older than the species maximum age for ${speciesName} (${max} years). Check the birth date or the species.${active}`
+    ? `This animal would be older than the species maximum age (${max} years). Check the birth date or the species.${active}`
     : null;
 }

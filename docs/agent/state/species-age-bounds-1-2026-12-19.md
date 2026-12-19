@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-19
 **Job:** `SPECIES-AGE-BOUNDS-1`, from Bea 2026-12-19 01:31 CST (Kim's 20:05 note): add a non-blocking per-species maximum plausible age warning.
 **Chat / branch:** Freebuff chat, branch `freebuff/61d61a3395ed8dab67342250`.
-**Base:** fresh `origin/main` at `47b1bf3a1` when fetched on 2026-12-19. Work only in `AskKim/A3-5`; land through the Merge Train.
+**Base:** fresh `origin/main` at `47b1bf3a1` when fetched on 2026-12-19; `origin/main` advanced to `7d317bd02` while working, so that tip was merged into this branch and all final checks ran on the merged tree. Work only in `AskKim/A3-5`; land through the Merge Train.
 
 ## PART 1 — FOR HUMANS
 
@@ -15,10 +15,10 @@ Kim could make an active rabbit born in 2001. The app now has one generous per-s
 ### Behaviour
 
 - **Warning sentence, age over the species bound:**
-  `This animal would be older than the species maximum age for Rabbit (19 years). Check the birth date or the species. It is marked Active.`
+  `This animal would be older than the species maximum age (19 years). Check the birth date or the species. It is Active.`
   The last sentence appears only for an animal that is marked Active and not archived.
 - **Warning sentence, future birth date (negative age):**
-  `This birth date is in the future and implies a negative age. Check the birth date or the species.` (plus ` It is marked Active.` for an active animal).
+  `This birth date implies a negative age. Check the birth date or the species.` (plus ` It is Active.` for an active animal).
 - **Not a hard block:** the old editor refusal for a future birth date was removed so the warning is the only response and Save still goes through. The pure `futureBirthDateMessage` helper remains exported for its existing unit test only.
 - **Where it shows:** `AnimalEditorModal.tsx` footer (`data-dialog-footer`, above Cancel/Save, `role="status"`, terracotta text) on Add and Edit for every species; `AnimalProfileView.tsx` identity block directly under the birth-date line on the animal record.
 - **Shared paths checked:** Add and Edit both use `AnimalEditorModal`; Herd, Herd overlays and Pedigree link-parent use the same component. Bench Quick Add is a separate form with its own Birth Date field and is not the animal editor; it was not changed.
@@ -70,9 +70,9 @@ The domain suite covers the bound edge (19-year-old rabbit passes, 19 years + 1 
 
 ### Browser look (dev server, 390 × 844 and 1280 × 900)
 
-- Add Rabbit, birth date `01/01/2001`: warning visible in the footer directly above Cancel and Save Rabbit (`warningRect top 683 / bottom 731`, save `top 743 / bottom 785` at 390 × 844), `footerContainsSave` true, page and dialog horizontal overflow 0; screenshot `species-age-bounds-1-2026-12-19/390-editor-age-warning.png`.
-- Edited sample rabbit `Cinnamon Hollow Ember` (NZR-104) to `01/01/2001` and pressed Save Rabbit: the save went through (toast `Cinnamon Hollow Ember (NZR-104) saved.`), the animal record showed `Birth Date Jan 1, 2001` followed by the warning naming Rabbit (19 years), checking the birth date or species, and `It is marked Active.`; no horizontal overflow; screenshot `species-age-bounds-1-2026-12-19/390-profile-age-warning.png`.
-- Edit Rabbit at 1280 × 900: warning in the footer left of Cancel/Save, page overflow 0; screenshot `species-age-bounds-1-2026-12-19/1280-editor-age-warning.png`.
+- Add Rabbit, birth date `01/01/2001`: warning visible in the footer directly above Cancel and Save Rabbit (at 390 × 844 warning `top 334 / bottom 366`, save `top 743 / bottom 785`), `footerContainsSave` true, page horizontal overflow 0.
+- Edited sample rabbit `Cinnamon Hollow Ember` (NZR-104) to `01/01/2001` and pressed Save Rabbit: the save went through (toast `Cinnamon Hollow Ember (NZR-104) saved.`), the animal record showed `Birth Date Jan 1, 2001` followed by the warning (Rabbit bound 19 years, check the birth date or the species, `It is Active.`); warning at 390 × 844 `top 334 / bottom 382`, horizontal overflow 0; screenshot `species-age-bounds-1-2026-12-19/390-profile-age-warning.png` (the same warning shows in Add/Edit editor at `species-age-bounds-1-2026-12-19/390-editor-age-warning.png`).
+- Edit Rabbit at 1280 × 900: warning in the footer left of Cancel/Save (`top 355 / bottom 371`), page overflow 0; screenshot `species-age-bounds-1-2026-12-19/1280-editor-age-warning.png`.
 - Console: no app page errors observed during the walk (only dev-preview proxy HMR WebSocket handshake errors).
 
 ### Checks
@@ -81,10 +81,10 @@ The domain suite covers the bound edge (19-year-old rabbit passes, 19 years + 1 
 - Broader editor/profile batch: 9 files, 7 passed / 2 failed with 12 pre-existing failures on base `47b1bf3a1` in `animalEditorModal.render.test.tsx` and `animalEditor.deep.render.test.tsx` (blank-breed-guide baseline; the same single test fails in a clean worktree of `HEAD` without this branch's changes).
 - `npx tsc --noEmit`: PASS (exit 0).
 - `npm run knowledge:write`: PASS, regenerated `KNOWLEDGE_BASE.md`.
-- `npm run build`: PASS (keeper `dist/assets/index-ByUnMH6U.js`, precache 127 entries / 4586.15 KiB); `npm run verify:chunks`: PASS (107 chunks, 629 static edges, 0 cycles).
-- `npm run verify:bundle-budget`: PASS in both directions. Dev preview 114 chunks, 674 static edges (at the 674 edge budget), largest code chunk 372 KiB, precache 134 entries / 4955 KiB (measured 5,073,863 B, 57 B under the unchanged ceiling), boot 25 chunks / 1216 KiB; keeper 107 chunks, 628 static edges, largest code chunk 371 KiB, precache 127 entries / 4589 KiB, boot 25 chunks / 1213 KiB. No budget, ceiling or gate file changed.
-- Docs: `npm run audit:docs -- --check` PASS (4,959 files scanned, 72 READMEs, 0 findings); `npm run verify:readmes` PASS; `npm run verify:wire` PASS (7 author files, 637 entries); `npm run verify:wire-index` PASS.
-- Gates: see the final status line below.
+- `npm run build`: PASS (on merged tip; keeper precache 127 entries / 4586.23 KiB); `npm run verify:chunks`: PASS (107 chunks, 628 static edges, 0 cycles).
+- `npm run verify:bundle-budget`: PASS in both directions on merged tip. Dev preview 114 chunks, 674 static edges (at the 674 edge budget), largest code chunk 372 KiB, precache 134 entries / 4955 KiB (measured 5,073,881 B, 39 B under the unchanged ceiling), boot 25 chunks / 1216 KiB; keeper 107 chunks, 628 static edges, largest code chunk 371 KiB, precache 127 entries / 4589 KiB, boot 25 chunks / 1213 KiB. No budget, ceiling or gate file changed.
+- Docs checks: rerun after the final page edit and recorded in the final status line below.
+- Gates and docs final status: recorded below after the final run.
 
 ### Files changed
 
@@ -102,5 +102,5 @@ The domain suite covers the bound edge (19-year-old rabbit passes, 19 years + 1 
 - **Domain API (`src/domain/models/speciesAgeBounds.ts`):** `SPECIES_AGE_BOUNDS: Readonly<Record<string, number>>`, `speciesMaxAgeYears(speciesName): number | null` (lowercase, strip non-letters, lookup or null), `speciesAgeWarning(birthDateIso, speciesName, status?, todayIso = todayDateIso()): string | null`. Dates are checked with `/^\d{4}-\d{2}-\d{2}$/` and parsed as UTC midnight; future date returns the negative-age warning before the table lookup; otherwise the cutoff is today minus `max` years via `setUTCFullYear`, and the warning appears only when `born < cutoff` (so exactly the bound passes). `status === 'Active'` adds ` It is marked Active.`
 - **Editor:** `const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status)` is computed each render in `AnimalEditorModal.tsx` and rendered only in the footer as `<p role="status" className="mb-3 text-xs font-medium text-[var(--workspace-terracotta)]">`. The old `futureBirthDateMessage` call, birth-field error state/markup and early return were removed from the editor, so Save proceeds for both over-bound and future dates. `futureBirthDateMessage` stays in `animalEditorGuards.ts` for its unit test.
 - **Record:** `AnimalProfileView.tsx` computes `ageWarning` once with `isAnimalArchived(activeAnimal) ? undefined : activeAnimal.status` and renders the same sentence under the birth-date line.
-- **Budget:** the dev-preview precache had 953 B slack and 673 of 674 static edges used on base `47b1bf3a1`; removing the old future-date error state/markup offset most of the size, and keeping a local `localTodayIso()` in `speciesAgeBounds.ts` instead of importing `helpers.ts` avoids a second module edge (the barrel export adds one edge, landing on the 674 budget). Final measured precache is 5,073,863 B (57 B under the unchanged 4,955 KiB ceiling); no budget, ceiling or gate file changed.
+- **Budget:** the dev-preview precache had 953 B slack and 673 of 674 static edges used on base `47b1bf3a1`; removing the old future-date error state/markup offset most of the size, and not importing `helpers.ts` from `speciesAgeBounds.ts` avoids a second module edge (the barrel export adds one edge, landing on the 674 budget). After merging `origin/main` `7d317bd02` the tree was 128 B over the 4,955 KiB precache ceiling, so the warning copy was kept short (no species name in the sentence; `It is Active.`; compact local-day fallback plus `todayDateIso()` passed from both views). Final measured precache is 5,073,881 B (39 B under the unchanged ceiling); no budget, ceiling or gate file changed.
 - **Red-first evidence:** old `47b1bf3a1` run on the new/edited tests produced the three failing test names above; fixed run 4 files / 87 tests passed.

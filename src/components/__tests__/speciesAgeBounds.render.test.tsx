@@ -76,7 +76,7 @@ describe('SPECIES-AGE-BOUNDS-1 animal editor age warning', () => {
   it('warns for Edit Rabbit born in 2001 and clears when the date is fixed', () => {
     renderEditor({ ...rabbit, birthDateIso: '2001-01-01', status: 'Active', archived: false });
     expect(screen.getByText(/older than the species maximum age/i)).toBeTruthy();
-    expect(screen.getByText(/marked Active/i)).toBeTruthy();
+    expect(screen.getByText(/It is Active/i)).toBeTruthy();
 
     setBirthDate('2024-01-15');
     expect(screen.queryByText(/older than the species maximum age/i)).toBeNull();

@@ -64,10 +64,10 @@ describe('SPECIES-AGE-BOUNDS-1 species age table', () => {
 
   it('mentions active status only for an active animal and names what to check', () => {
     const active = speciesAgeWarning('2001-01-01', 'Rabbit', 'Active', TODAY)!;
-    expect(active).toContain('It is marked Active.');
+    expect(active).toContain('It is Active.');
     expect(active).toContain('Check the birth date or the species.');
     const archived = speciesAgeWarning('2001-01-01', 'Rabbit', 'Archived', TODAY)!;
-    expect(archived).not.toContain('marked Active');
+    expect(archived).not.toContain('It is Active');
   });
 
   it('does not warn for an unknown species age because no bound is known', () => {

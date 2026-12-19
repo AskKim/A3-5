@@ -426,7 +426,7 @@ export function AnimalEditorModal({
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
   const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
-  const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status);
+  const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
@@ -1861,7 +1861,7 @@ export function AnimalEditorModal({
             className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
           >
             {ageWarning && (
-              <p role="status" className="mb-3 text-xs font-medium text-[var(--workspace-terracotta)]">
+              <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
                 {ageWarning}
               </p>
             )}

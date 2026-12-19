@@ -394,7 +394,7 @@ describe('AnimalProfileView — species age warning', () => {
     });
     const warning = screen.getByText(/older than the species maximum age/i);
     expect(warning.textContent).toContain('Check the birth date or the species.');
-    expect(warning.textContent).toContain('It is marked Active.');
+    expect(warning.textContent).toContain('It is Active.');
   });
 
   it('does not warn on the record for a 31-year-old horse', () => {
