@@ -22,7 +22,7 @@ import type { OpfsPruneSyncWarning } from '../../app/ports/opfsStorage';
 import { RollingBackupMeta } from '../../app/ports/storageProtection';
 import { UnifiedBackupVaultPanel } from '../UnifiedBackupVaultPanel';
 import { SaveFailureNotice } from '../SaveFailureNotice';
-import type { Dispatch, SetStateAction } from 'react';
+import { useEffect, useRef, type Dispatch, type SetStateAction } from 'react';
 import type { DeviceCapabilityTierNumber, HeavyZipExportGate } from '../../engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
@@ -155,6 +155,13 @@ export function HubBackupPanel({
   // counts them and stays available while only cold-store photos exist.
   const coldStorePhotoCount = coldStoreBundles.reduce((acc, b) => acc + (b.photoCount || 0), 0);
   const totalArchivePhotos = allPhotos.length + coldStorePhotoCount;
+  const backupErrorRef = useRef<HTMLDivElement | null>(null);
+  // The ZIP buttons sit far below the start of the backup card; bring a new error into view so a
+  // phone keeper sees the full sentence and the named fallback button without scrolling back.
+  useEffect(() => {
+    if (!backupError) return;
+    backupErrorRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  }, [backupError]);
   return (
     <>
 {/* SECTION 01 — SYSTEM BACKUP                                          */}
@@ -227,6 +234,7 @@ export function HubBackupPanel({
 
     {backupError && (
       <div
+        ref={backupErrorRef}
         role="alert"
         className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs text-[var(--workspace-ink)] font-medium"
       >
