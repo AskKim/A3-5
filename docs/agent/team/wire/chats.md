@@ -29,6 +29,19 @@ marker, newest first.
 - Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
 
+### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
+
+- Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; the earlier fold landed on main as 2237c9823 and 368e393eb from another chat; landing through the Merge Train.
+- Do not repeat: Wait: a later awake two-platform session for B2, C4, C6, C8, C10 and C9 if Kim revisits it; Kim's confirmation on whether Chore stays at A3; the wording fix chat applies the rulings after the red tests land.
+- Chat: shape 23 rulings correction
+
+### 2026-12-18 21:56 CST — chats (chat: buffy team pages move batch 4 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md on fresh origin/main 8896a585f (tip moved to 8a644844e): 3 breaks — scope says docs only though a1dc8c987 changes scripts/verify-decisions.ts and one decision-check test case; live buffy pages agent/START_FAST.md:73-74 and agent/START_AS_A_NEW_ASSISTANT.md:107,120 still name AskKim/A3-5 paths for moved pages; AGENTS.md:181 still links deleted docs/agent/rules/HOUSEKEEPING.md (both state README rows and bo.md:23 repeat all live pointers rewired); 14 paths and count, buffy commit 4aa2e49, Batch 4 rows, README pointers, decision rows, verify-decisions script/test, gate scan and stay-in-A3-5 files match; target page, workflows and code not edited.
+- Ref: Findings docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page not edited.
+- Do not repeat: Nothing; the 3 breaks stay in the read-only state page.
+- Chat: buffy team pages move batch 4 fresh-eyes
 ### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
 
 - Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
