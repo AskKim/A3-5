@@ -1207,7 +1207,7 @@ export function buildSampleDataForSpecies(
       },
     ],
     notes:
-      'Born litter with no animal rows yet — one live kit was fostered onto a co-op dam. Open it and use Add offspring to herd to test that flow.',
+      'Born litter with no animal rows yet — one live kit was fostered onto a co-op dam. Open it and use Add kits to herd to test that flow.',
     createdAt: ts,
     updatedAt: ts,
   };

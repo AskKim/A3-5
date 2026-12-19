@@ -407,7 +407,7 @@ export function recordIsNewerThanExport(
 function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
   return surface === 'hub'
     ? 'Press Complete Archive (.ZIP) below to download a complete .ZIP backup and safeguard your records, database, and images.'
-    : 'Download a complete .ZIP backup (Import / Export Hub → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
+    : 'Download a complete .ZIP backup (Import/Export → Complete Archive (.ZIP)) to safeguard your records, database, and images.';
 }
 
 /**
@@ -469,7 +469,7 @@ export function evaluateBackupStatus(
     ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`
     : hasValidRestore
     ? restoreLabel
-    : 'Never exported';
+    : 'Never backed up';
   const lastExportRelative = hasValidLastBackup
     ? formatRelativeBackupAge(lastBackup!.exportedAtIso, nowMs)
     : hasValidRestore
@@ -479,7 +479,7 @@ export function evaluateBackupStatus(
   let level: BackupHealthLevel = 'up_to_date';
   let headline = 'Workspace data backed up externally';
   let detail = hasValidLastBackup
-    ? `Your latest workspace edits are covered by your ${lastExportLabel} export.`
+    ? `Your latest workspace edits are covered by your ${lastExportLabel} backup.`
     : 'No local backup file has been saved yet.';
   let detailOnHub = detail;
 
@@ -487,8 +487,8 @@ export function evaluateBackupStatus(
     if (!restoredFromFile) {
       level = 'never_backed_up';
       headline = 'Restored from a local snapshot';
-      detail = `No external backup has been exported yet. ${backupReminderDownloadDetail('elsewhere')}`;
-      detailOnHub = `No external backup has been exported yet. ${backupReminderDownloadDetail('hub')}`;
+      detail = `No external backup has been saved yet. ${backupReminderDownloadDetail('elsewhere')}`;
+      detailOnHub = `No external backup has been saved yet. ${backupReminderDownloadDetail('hub')}`;
     } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
       level = 'overdue';
       const wholeDays = Math.floor(ageDays);
@@ -502,7 +502,7 @@ export function evaluateBackupStatus(
       level = 'overdue';
       const wholeDays = Math.floor(ageDays);
       headline = `Restored backup is ${wholeDays} day${wholeDays === 1 ? '' : 's'} old`;
-      detail = 'Download a fresh .ZIP snapshot periodically for extra peace of mind.';
+      detail = 'Download a fresh .ZIP backup periodically for extra peace of mind.';
     } else {
       level = 'up_to_date';
       headline = 'Backup restored';
@@ -510,7 +510,7 @@ export function evaluateBackupStatus(
     }
   } else if (!hasValidLastBackup) {
     level = 'never_backed_up';
-    headline = 'No external backup exported yet';
+    headline = 'No external backup saved yet';
     detail = backupReminderDownloadDetail('elsewhere');
     detailOnHub = backupReminderDownloadDetail('hub');
   } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
@@ -521,12 +521,12 @@ export function evaluateBackupStatus(
   } else if (hasChangesSinceBackup) {
     level = 'changes_pending';
     headline = 'New changes since your last backup';
-    detail = `Records updated ${latestChangeLabel} after your ${lastExportLabel} export.`;
+    detail = `Records updated ${latestChangeLabel} after your ${lastExportLabel} backup.`;
   } else if (ageDays !== null && ageDays >= overdueDaysThreshold) {
     level = 'overdue';
     const wholeDays = Math.floor(ageDays);
     headline = `Last backup was ${wholeDays} day${wholeDays === 1 ? '' : 's'} ago`;
-    detail = 'Download a fresh .ZIP snapshot periodically for extra peace of mind.';
+    detail = 'Download a fresh .ZIP backup periodically for extra peace of mind.';
   }
 
   const needsReminder = level !== 'up_to_date';

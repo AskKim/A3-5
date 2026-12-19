@@ -778,7 +778,7 @@ function renderPedigreeAncestorTable(
       const slot = slotMap.get(`${g}:${globalSlotIdx}`);
       const animal = slot?.animal;
       const isSire = globalSlotIdx % 2 === 0;
-      const roleTag = isSire ? sp.maleLabel : sp.femaleLabel;
+      const roleTag = isSire ? 'sire' : 'dam';
 
       drawRect(gx, cy, colW, cellH, {
         fillRgb: [1, 1, 1],

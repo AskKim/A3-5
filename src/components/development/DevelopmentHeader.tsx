@@ -103,7 +103,7 @@ export function DevelopmentHeader({ engineName, onBackToSettings, onOpenImportEx
               className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95 whitespace-nowrap"
             >
               <ArrowLeftRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Import / Export Hub</span>
+              <span>Import/Export</span>
             </button>
           )}
         </div>

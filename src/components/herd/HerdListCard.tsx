@@ -98,7 +98,7 @@ export function HerdListCard({
         <p className="text-sm text-[var(--workspace-muted)]">
           {/* An empty herd is not a filter result: the sentence should say what to do first. */}
           {nothingArchived && !query.trim()
-            ? `No ${speciesName} has been archived yet. Retired, archived, sold and deceased records show here.`
+            ? `No ${speciesName} has been archived yet. Archived records show here.`
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : `No ${speciesName} records match this filter.`}
@@ -289,7 +289,7 @@ export function HerdListCard({
                               title="Another animal shares this ear number; edit the number to clear this marker"
                               className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0"
                             >
-                              · Ear # to fix
+                              · ID to fix
                             </span>
                           )}
                           {doesAnimalNeedAttention(a) && (

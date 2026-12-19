@@ -445,7 +445,7 @@ describe('HomeSpeciesScreen — agenda', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next 14 Days' }));
     expect(
       screen.getByText(
-        'No chores or expected births scheduled within the next 14 days. Add a chore in Tasks to see it here.'
+        'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'
       )
     ).toBeTruthy();
     expect(screen.getByText('Clear')).toBeTruthy();
@@ -478,7 +478,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
     const { handlers } = renderHome();
     const card = cardFor('Rabbit');
     expect(within(card).getByText(/1 Doe Due Soon/)).toBeTruthy();
-    fireEvent.click(within(card).getByRole('button', { name: 'View Breeding' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'View Breeding Record' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'breeding');
   });
 
@@ -513,7 +513,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
     renderHome();
     const card = cardFor('Rabbit');
     expect(within(card).queryByText(/Due Soon/)).toBeNull();
-    expect(within(card).queryByRole('button', { name: 'View Breeding' })).toBeNull();
+    expect(within(card).queryByRole('button', { name: 'View Breeding Record' })).toBeNull();
   });
 
   it('hides the herd doors on species alerts when herd is hidden', () => {
@@ -590,7 +590,7 @@ describe('HomeSpeciesScreen — card alerts', () => {
   it('takes its chore count and due-task alert off home with the tasks module', () => {
     HIDDEN_MODULES.add('tasks');
     renderHome();
-    expect(screen.queryByText('Open Chores')).toBeNull();
+    expect(screen.queryByText('Open Tasks')).toBeNull();
     expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeNull();
     // The chores are still records; home just stops advertising a screen that is switched off.
     expect(screen.getByRole('heading', { name: 'Your Livestock (3)' })).toBeTruthy();
@@ -622,9 +622,9 @@ describe('HomeSpeciesScreen — card alerts', () => {
   it('reminds the owner of memo notes, with open and dismiss', () => {
     const { handlers } = renderHome();
     const card = cardFor('Rabbit');
-    expect(within(card).getByText('Memo Pad Notes')).toBeTruthy();
+    expect(within(card).getByText('Memo Pad')).toBeTruthy();
     expect(within(card).getByText(/Breed the red doe back in spring\./)).toBeTruthy();
-    fireEvent.click(within(card).getByRole('button', { name: 'Open Pad' }));
+    fireEvent.click(within(card).getByRole('button', { name: 'Open Memo Pad' }));
     expect(handlers.onOpenSpecies).toHaveBeenCalledWith('Rabbit', 'memo');
     fireEvent.click(within(card).getByRole('button', { name: 'Close Rabbit memo reminder' }));
     expect(handlers.onDismissMemoAlert).toHaveBeenCalledWith('Rabbit', expect.any(String));
@@ -661,7 +661,7 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
     const { handlers } = renderHome();
     fireEvent.click(screen.getByRole('button', { name: /Add Species \(Configure Livestock/ }));
     expect(handlers.onNavigateToAddSpecies).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /Open Import \/ Export Hub/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open Import\/Export/ }));
     expect(handlers.onOpenImportExportHub).toHaveBeenCalledWith('all');
   });
 });

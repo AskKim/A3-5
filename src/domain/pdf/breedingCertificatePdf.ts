@@ -119,7 +119,7 @@ export function buildBreedingCertificatePdfBytes(
   const outcomeDisplay =
     breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
       ? `${breeding.liveCount} Live | ${breeding.stillbornCount} Stillborn | ${breeding.weanedCount} Weaned`
-      : 'Awaiting Litter Outcome';
+      : 'Awaiting Kindling';
   const birthEvent = sp.birthEventLabel;
 
   drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });

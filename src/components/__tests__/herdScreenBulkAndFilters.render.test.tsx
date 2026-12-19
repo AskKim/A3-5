@@ -302,7 +302,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, Ear Tattoo, breed, variety'
+      'Search Rabbit by name, ID, breed, variety'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
@@ -842,7 +842,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.click(forSale);
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    const search = screen.getByLabelText('Search Rabbit by name, Ear Tattoo, breed, variety');
+    const search = screen.getByLabelText('Search Rabbit by name, ID, breed, variety');
     fireEvent.change(search, { target: { value: 'Willow' } });
     expect(rowNames()).toEqual(['Willow']);
     fireEvent.change(search, { target: { value: '' } });
@@ -931,7 +931,7 @@ describe('HerdScreen empty state under the Archived status', () => {
 
     expect(
       screen.getByText(
-        'No rabbit has been archived yet. Retired, archived, sold and deceased records show here.'
+        'No rabbit has been archived yet. Archived records show here.'
       )
     ).toBeTruthy();
     expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
@@ -945,7 +945,7 @@ describe('HerdScreen empty state under the Archived status', () => {
     expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
     expect(
       screen.queryByText(
-        'No rabbit has been archived yet. Retired, archived, sold and deceased records show here.'
+        'No rabbit has been archived yet. Archived records show here.'
       )
     ).toBeNull();
   });

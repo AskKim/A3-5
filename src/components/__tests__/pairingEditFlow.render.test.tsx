@@ -170,7 +170,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     });
     fireEvent.click(rowTap);
 
-    await screen.findByRole('heading', { name: /Rabbit Pairing & Breeding Notes/ });
+    await screen.findByRole('heading', { name: /Rabbit Breeding Record/ });
     expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe(sire.id);
     expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe(dam.id);
     expect((screen.getByLabelText('Breeding Date') as HTMLInputElement).value).toBe('2026-12-01');

@@ -83,7 +83,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
       'cache',
       'clearSelected',
       'reload',
-      'notify:Offloaded 2 animals from your herd. To get it back, open Import / Export Hub → Offloaded animals, then press Restore to Active.',
+      'notify:Offloaded 2 animals from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.',
     ]);
     expect(result).toEqual({
       archivedCount: 2,
@@ -103,7 +103,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     await offloadAnimalsToColdStoreUnqueued(deps, ['a1']);
 
     expect(deps.notify).toHaveBeenCalledWith(
-      'Offloaded 1 animal from your herd. To get it back, open Import / Export Hub → Offloaded animals, then press Restore to Active.'
+      'Offloaded 1 animal from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.'
     );
   });
 

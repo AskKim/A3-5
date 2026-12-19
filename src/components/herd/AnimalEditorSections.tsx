@@ -664,11 +664,12 @@ export function AnimalEditorVisibilityToggles({
               />
               <span>
                 <strong className="text-[var(--workspace-ink)]">
-                  Archived / Non-Active (Retain for Pedigrees Only)
+                  Archived (storage box for records)
                 </strong>
                 <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  Moves this animal out of the active herd and active chores while keeping its
-                  lineage available when linking pedigrees.
+                  Moves this animal's records to the Archived storage box and out of the working
+                  herd while keeping its lineage available when linking pedigrees. Retired is a
+                  separate flag on an active animal; Archived never competes with Retired.
                 </span>
               </span>
             </label>
@@ -849,11 +850,11 @@ export function AnimalEditorCullPanel({
               />
               <span>
                 <strong className="text-[var(--workspace-ink)]">
-                  Cull — remove from breeding
+                  Cull flag — remove from breeding
                 </strong>
                 <span className="block text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  The animal leaves the working herd and the breeding pickers. Choose soft (sell) or
-                  hard (terminal), with an optional date and reason.
+                  A flag on the animal. The animal leaves the working herd and the breeding pickers.
+                  Choose soft (sell) or hard (terminal), with an optional date and reason.
                 </span>
               </span>
             </label>

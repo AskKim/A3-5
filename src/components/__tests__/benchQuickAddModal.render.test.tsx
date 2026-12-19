@@ -104,12 +104,12 @@ describe('BenchQuickAddModal', () => {
     const { onSaveAnimal, onCreated, onClose } = renderModal();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Maple  ' } });
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: ' M-1 ' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: ' M-1 ' } });
     fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
     fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
     fireEvent.change(screen.getByLabelText('Sire (Father)'), { target: { value: 's1' } });
-    fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.change(screen.getByLabelText('Cage / Pen (optional)'), {
       target: { value: 'R-2' },
     });
@@ -148,7 +148,7 @@ describe('BenchQuickAddModal', () => {
 
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: 'NZR-301' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'NZR-301' } });
     fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled());

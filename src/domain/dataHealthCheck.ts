@@ -267,7 +267,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: danglingCount,
       title: `${danglingCount} dangling parent link(s) pointing to deleted/missing animals`,
-      detail: 'Auto-repair saves the old ID into Animal Notes and clears the broken pointer cleanly.',
+      detail: 'Auto-repair saves the old ID into Memo Pad and clears the broken pointer cleanly.',
     });
   }
   if (crossSpeciesCount > 0) {
@@ -277,7 +277,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: crossSpeciesCount,
       title: `${crossSpeciesCount} cross-species parent link(s)`,
-      detail: 'Auto-repair documents the mismatched parent in Animal Notes and unlinks it safely.',
+      detail: 'Auto-repair documents the mismatched parent in Memo Pad and unlinks it safely.',
     });
   }
   if (cyclicCount > 0) {
@@ -674,7 +674,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.sireId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Animal Notes).`);
+        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Memo Pad).`);
       } else if (!isSameSpecies(sire.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,
@@ -704,7 +704,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.damId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Animal Notes).`);
+        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Memo Pad).`);
       } else if (!isSameSpecies(dam.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,

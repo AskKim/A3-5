@@ -636,8 +636,8 @@ describe('syncExportBuilders backlog — blank pedigree template edges', () => {
     expect(html).toContain('alt="Workspace Logo"');
     expect(html).toContain('<div class="workspace-title">Blank Pedigree Certificate</div>');
     expect(html).toContain('3-Generation Blank Pedigree Certificate');
-    expect(html).toContain('Sire Name:');
-    expect(html).toContain('Dam Name:');
+    expect(html).toContain('sire Name:');
+    expect(html).toContain('dam Name:');
     expect(html).toContain('border: 1.5px solid #1B365D; border-radius: 12px;');
     expect(html).toContain('border: 1.5px solid #1B365D; border-radius: 8px;');
     expect(html).toContain('content="true"');
@@ -685,8 +685,8 @@ describe('syncExportBuilders backlog — blank pedigree template edges', () => {
 
     expect(html).toContain('border: 4px double #2D5A3D; padding: 12px;');
     expect(html).toContain('border: 1px solid #2D5A3D;');
-    expect(html).toContain('Sire Name:');
-    expect(html).toContain('Dam Name:');
+    expect(html).toContain('sire Name:');
+    expect(html).toContain('dam Name:');
     expect(html).toContain('<div class="workspace-title">Meadowbrook Rabbitry</div>');
     expect(html).toContain('content="false"');
   });

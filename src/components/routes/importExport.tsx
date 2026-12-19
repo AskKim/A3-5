@@ -18,11 +18,11 @@ import type { RouteRenderContext, RouteView } from './types';
 
 const ImportExportHubScreen = lazyNamedRoute<
   ComponentProps<typeof import('../ImportExportHubScreen')['ImportExportHubScreen']>
->(() => import('../ImportExportHubScreen'), 'ImportExportHubScreen', 'Import / Export Hub');
+>(() => import('../ImportExportHubScreen'), 'ImportExportHubScreen', 'Import/Export');
 
 export const importExportRoute = {
   id: 'importExport',
-  label: 'Import / Export Hub',
+  label: 'Import/Export',
   render: ({
     store,
     snapshot,

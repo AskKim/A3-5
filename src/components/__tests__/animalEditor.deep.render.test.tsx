@@ -158,7 +158,7 @@ describe('AnimalEditorModal status transitions', () => {
 
     fireEvent.change(screen.getByLabelText('Sale Price (USD)'), { target: { value: '85.50' } });
     fireEvent.change(screen.getByLabelText('Buyer Name'), { target: { value: 'Fair Acres' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -191,7 +191,7 @@ describe('AnimalEditorModal status transitions', () => {
     fireEvent.change(screen.getByLabelText('Cause / Category'), {
       target: { value: 'Illness' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -202,11 +202,11 @@ describe('AnimalEditorModal status transitions', () => {
   it('flags a soft cull decision with its kind, date and reason', async () => {
     const spies = renderEditor({ animal: kit });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Cull — remove from breeding/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cull flag — remove from breeding/ }));
     fireEvent.change(screen.getByLabelText('Cull Reason'), {
       target: { value: 'Low Production' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -217,9 +217,9 @@ describe('AnimalEditorModal status transitions', () => {
   it('records a hard (terminal) cull when that kind is chosen', async () => {
     const spies = renderEditor({ animal: kit });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Cull — remove from breeding/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cull flag — remove from breeding/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Hard cull — terminal, butcher/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -239,7 +239,7 @@ describe('AnimalEditorModal listing and identity', () => {
     fireEvent.change(screen.getByLabelText('Buyer / Showcase Description (opt.)'), {
       target: { value: 'Show prospect' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -273,7 +273,7 @@ describe('AnimalEditorModal listing and identity', () => {
     expect(screen.queryByLabelText('Show Legs Won')).toBeNull();
     expect(screen.queryByLabelText('Grand Champion #')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
       expect.objectContaining({ grandChampionNumber: 'GC-20418', legsCount: 3 })
@@ -288,7 +288,7 @@ describe('AnimalEditorModal listing and identity', () => {
     expect(screen.getByLabelText('Grand Champion #')).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Grand Champion #'), { target: { value: 'GC-9' } });
     fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -308,10 +308,10 @@ describe('AnimalEditorModal listing and identity', () => {
     fireEvent.change(screen.getByLabelText('Variety / Color'), { target: { value: 'Broken' } });
     fireEvent.change(screen.getByLabelText('Breeder'), { target: { value: 'Meadowbrook' } });
     fireEvent.change(screen.getByLabelText('Owner'), { target: { value: 'Kim' } });
-    fireEvent.change(screen.getByLabelText('Animal Notes'), { target: { value: 'Calm' } });
+    fireEvent.change(screen.getByLabelText('Memo Pad'), { target: { value: 'Calm' } });
     fireEvent.change(screen.getByLabelText(/^Sire \(/), { target: { value: 'a-buck' } });
     fireEvent.change(screen.getByLabelText(/^Dam \(/), { target: { value: 'a-doe' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -334,7 +334,7 @@ describe('AnimalEditorModal listing and identity', () => {
     const spies = renderEditor({ animal: kit });
 
     fireEvent.change(screen.getByLabelText('Grand Champion #'), { target: { value: 'GC-20418' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
@@ -349,7 +349,7 @@ describe('AnimalEditorModal listing and identity', () => {
     const spies = renderEditor({ animal: kit });
 
     fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
@@ -364,7 +364,7 @@ describe('AnimalEditorModal listing and identity', () => {
     const spies = renderEditor({ animal: kit, shows: [judgeShowForKit] });
 
     fireEvent.change(screen.getByLabelText('Show Legs Won'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(expect.objectContaining({ legsCount: 3 }));
@@ -380,7 +380,7 @@ describe('AnimalEditorModal listing and identity', () => {
     });
     const spies = renderEditor({ animal: recorded });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -405,7 +405,7 @@ describe('AnimalEditorModal guards', () => {
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.femaleLabel }));
     expect(screen.getAllByRole('alert')[0].textContent).toContain('Cannot change sex');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() =>
       expect(
         screen.getAllByRole('alert').some((node) => node.textContent?.includes('Cannot change sex'))
@@ -418,9 +418,9 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Add anyway' })).toBeTruthy()
@@ -437,9 +437,9 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor();
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), { target: { value: 'ATLAS' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'ATLAS' } });
     fireEvent.click(screen.getByRole('button', { name: speciesProfile.maleLabel }));
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Edit ear number' })).toBeTruthy()
@@ -455,7 +455,7 @@ describe('AnimalEditorModal guards', () => {
     const spies = renderEditor({ animal: kit });
 
     fireEvent.change(screen.getByLabelText('Cage / Pen Location'), { target: { value: 'R-1' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Confirm Over-Capacity & Save' })).toBeTruthy()
@@ -482,7 +482,7 @@ describe('AnimalEditorModal guards', () => {
     expect(screen.queryByLabelText('Cage / Pen Location')).toBeNull();
     expect(document.body.textContent).not.toMatch(/Cage \/ Pen/i);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));
     expect(screen.queryByRole('button', { name: 'Confirm Over-Capacity & Save' })).toBeNull();
     expect(spies.onSave.mock.calls[0][0]).toEqual(
@@ -554,7 +554,7 @@ describe('AnimalEditorModal cross-tab edits', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'My Typed Name' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     // The save port's rejected promise is the write signal; the conflict alert is read after it.
     await waitFor(() => expect(spies.onSave).toHaveBeenCalledTimes(1));

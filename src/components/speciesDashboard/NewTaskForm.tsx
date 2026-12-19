@@ -66,7 +66,7 @@ export function NewTaskForm({
                         <input
                           type="text"
                           required
-                          aria-label="Chore title"
+                          aria-label="Task title"
                           placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
                           value={taskTitle}
                           onChange={(e) => setTaskTitle(e.target.value)}
@@ -74,7 +74,7 @@ export function NewTaskForm({
                         />
                         <input
                           type="date"
-                          aria-label="Chore due date"
+                          aria-label="Task due date"
                           value={taskDueIso}
                           onChange={(e) => setTaskDueIso(e.target.value)}
                           className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
@@ -82,7 +82,7 @@ export function NewTaskForm({
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <select
-                          aria-label="Chore category"
+                          aria-label="Task category"
                           value={taskCategory}
                           onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
                           className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -94,7 +94,7 @@ export function NewTaskForm({
                           ))}
                         </select>
                         <select
-                          aria-label="Chore priority"
+                          aria-label="Task priority"
                           value={taskPriority}
                           onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
                           className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
@@ -137,7 +137,7 @@ export function NewTaskForm({
                           {isSubmitting && (
                             <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
                           )}
-                          {isSubmitting ? 'Saving...' : 'Save Chore'}
+                          {isSubmitting ? 'Saving...' : 'Save Task'}
                         </button>
                       </div>
                     </form>

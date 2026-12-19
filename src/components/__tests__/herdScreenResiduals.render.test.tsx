@@ -205,7 +205,7 @@ describe('HerdScreen — cage-side care log', () => {
       target: { value: 'Health / Vet' },
     });
     fireEvent.change(screen.getByLabelText('Entry date'), { target: { value: '2026-03-01' } });
-    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1200' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '1200' } });
     fireEvent.change(screen.getByLabelText('Short summary'), {
       target: { value: 'Deworming' },
     });
@@ -238,17 +238,17 @@ describe('HerdScreen — cage-side care log', () => {
     expect(document.getElementById('care-log-weight-error')?.textContent).toBe(
       'Type a weight in g (for example 450 or 450 g). Nothing saved.'
     );
-    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-invalid')).toBe('true');
-    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-describedby')).toBe(
+    expect(screen.getByLabelText('Weight').getAttribute('aria-invalid')).toBe('true');
+    expect(screen.getByLabelText('Weight').getAttribute('aria-describedby')).toBe(
       'care-log-weight-error'
     );
     expect((screen.getByLabelText('Short summary') as HTMLInputElement).value).toBe('Weigh-in');
     expect((screen.getByLabelText('Entry date') as HTMLInputElement).value).toBe('2026-03-02');
 
     // A weight it can read clears the sentence and saves.
-    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1200' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '1200' } });
     expect(document.getElementById('care-log-weight-error')).toBeNull();
-    expect(screen.getByLabelText('Weight (g)').getAttribute('aria-describedby')).toBeNull();
+    expect(screen.getByLabelText('Weight').getAttribute('aria-describedby')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
     await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
     expect(harness.addCareLog).toHaveBeenCalledWith(
@@ -259,7 +259,7 @@ describe('HerdScreen — cage-side care log', () => {
   it('WEIGHT-UNITS-ENTRY-1: accepts # in the care journal weight box and saves 10#8', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
-    const input = screen.getByLabelText('Weight (g)') as HTMLInputElement;
+    const input = screen.getByLabelText('Weight') as HTMLInputElement;
     expect(input.getAttribute('inputmode')).toBe('text');
     fireEvent.change(input, { target: { value: '10#8' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
@@ -273,7 +273,7 @@ describe('HerdScreen — cage-side care log', () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
-    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '7lb' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '7lb' } });
     // The line under the box says what the save will store before it happens.
     expect(screen.getByText(/7lb = 3,175 g/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
@@ -284,9 +284,9 @@ describe('HerdScreen — cage-side care log', () => {
 
     // A number at or below zero is not a weight: it is refused with the plain sentence.
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
-    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '-1' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '-1' } });
     expect(document.getElementById('care-log-weight-error')).toBeNull();
-    fireEvent.submit(screen.getByLabelText('Weight (g)').closest('form')!);
+    fireEvent.submit(screen.getByLabelText('Weight').closest('form')!);
     expect(document.getElementById('care-log-weight-error')?.textContent).toContain(
       'Nothing saved.'
     );
@@ -297,7 +297,7 @@ describe('HerdScreen — cage-side care log', () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
     fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
-    fireEvent.change(screen.getByLabelText('Weight (g)'), { target: { value: '1300' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '1300' } });
     fireEvent.change(screen.getByLabelText('Short summary'), { target: { value: 'Double tap weigh-in' } });
     const form = screen.getByLabelText('Short summary').closest('form')!;
     fireEvent.submit(form);

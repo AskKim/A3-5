@@ -247,7 +247,7 @@ afterEach(() => {
 describe('SpeciesPulseStrip shortcut tiles', () => {
   it('opens the chores screen from its tile', () => {
     const { onNavigate } = renderStrip();
-    fireEvent.click(screen.getByRole('button', { name: /Open Chores/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Open Tasks/ }));
     expect(onNavigate).toHaveBeenCalledWith('tasks');
   });
 
@@ -278,7 +278,7 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
     ENABLED_ROUTES.delete('tasks');
     renderStrip();
 
-    expect(screen.queryByText('Open Chores')).toBeNull();
+    expect(screen.queryByText('Open Tasks')).toBeNull();
     expect(screen.getByRole('button', { name: /^Shows/ })).toBeTruthy();
 
     cleanup();
@@ -286,7 +286,7 @@ describe('SpeciesPulseStrip shortcut tiles', () => {
     ENABLED_ROUTES.delete('shows');
     renderStrip();
 
-    expect(screen.getByRole('button', { name: /Open Chores/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Open Tasks/ })).toBeTruthy();
     expect(screen.queryByText('Cages / Shows')).toBeNull();
   });
 });
