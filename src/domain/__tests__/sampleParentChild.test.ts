@@ -113,4 +113,32 @@ describe('sample-managed child of a sample parent', () => {
     expect(cleared.animals.map((a) => a.id)).toContain('keeper-child-sire');
     expect(cleared.animals.map((a) => a.id)).toContain('keeper-child-dam');
   });
+
+  it('tags descendants at any depth under a sample parent, not only three generations', () => {
+    const snapshot = makeEmptySnapshot({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+      animals: [
+        makeAnimal('gen-5', { species: 'Rabbit', damId: 'gen-4' }),
+        makeAnimal('gen-4', { species: 'Rabbit', sireId: 'gen-3' }),
+        makeAnimal('gen-3', { species: 'Rabbit', damId: 'gen-2' }),
+        makeAnimal('gen-2', { species: 'Rabbit', sireId: 'gen-1' }),
+        makeAnimal('gen-1', { species: 'Rabbit', sireId: 'seed-sire' }),
+        makeAnimal('seed-sire', { species: 'Rabbit', sex: 'Male' }),
+        makeAnimal('keeper-own', { species: 'Rabbit' }),
+      ],
+    });
+
+    expect(countSpeciesTestingAnimals(snapshot, 'Rabbit')).toBe(6);
+    expect(evaluateSetupState(snapshot).sampleAnimalCount).toBe(6);
+    expect(evaluateSampleDataNudges(snapshot).sampleAnimalCount).toBe(6);
+
+    const excluded = JSON.parse(
+      exportWorkspaceBackupJson(snapshot, { includeSampleData: false })
+    ) as { animals: Array<{ id: string }> };
+    expect(excluded.animals.map((a) => a.id)).toEqual(['keeper-own']);
+
+    const after = purgeSpeciesTestingDataPure(snapshot, 'Rabbit').nextSnapshot;
+    expect(after.animals.map((a) => a.id)).toEqual(['keeper-own']);
+    expect(evaluateSetupState(after).sampleAnimalCount).toBe(0);
+  });
 });

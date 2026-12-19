@@ -983,7 +983,7 @@ export function AnimalEditorLineageParents({
   sampleManagedIds?: ReadonlySet<string>;
 }) {
   const isSampleParent = (id: string) =>
-    Boolean(id && (isSampleTestingId(id) || sampleManagedIds?.has(id)));
+    Boolean(id && (sampleManagedIds ? sampleManagedIds.has(id) : isSampleTestingId(id)));
   const sampleSireSelected = isSampleParent(sireId);
   const sampleDamSelected = isSampleParent(damId);
   const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);

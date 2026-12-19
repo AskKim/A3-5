@@ -104,6 +104,34 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
     renderEditor(keeperChild);
     expect(warning()?.textContent).toMatch(/sample delete group/i);
   });
+
+  it('does not warn for a built-in sample animal the keeper already edited', () => {
+    const editedSeedSire = makeAnimal('seed-edited-sire', {
+      name: 'Edited Sample Buck',
+      sex: 'Male',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-02T00:00:00.000Z',
+    });
+    render(
+      <AnimalEditorModal
+        initialAnimal={null}
+        speciesProfile={speciesProfile}
+        speciesAnimals={[editedSeedSire, keeperBuck, keeperDoe]}
+        speciesCages={[]}
+        animalCareLogs={[]}
+        preferredUnit="lbs_oz"
+        currencyCode="USD"
+        defaultBreederName="Breeder"
+        defaultOwnerName="Owner"
+        onSave={vi.fn(async () => 'new-animal')}
+        onDelete={vi.fn(async () => undefined)}
+        onClose={vi.fn()}
+      />
+    );
+    const sire = screen.getByLabelText(/^Sire/) as HTMLSelectElement;
+    fireEvent.change(sire, { target: { value: 'seed-edited-sire' } });
+    expect(warning()).toBeNull();
+  });
 });
 
 describe('sample counts include an animal with a sample parent', () => {

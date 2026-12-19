@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:21 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Rechecked SAMPLE-PARENT-REMINDER-1 / SAMPLE-PARENT-CHILD-TAG-1 on fresh origin/main 23842337f7 against existing feature commit 45632adfc: fixed the edited built-in sample parent warning to follow sample-managed detection, fixed collectSampleManagedAnimalIds to run to a fixed point so descendants at any depth are sample-managed, and excluded sample-parent children from the OPFS prior-use sentinel nonTestingCount; added red-first tests for the warning, deep descendants and sentinel count; focused 4 files / 39 tests and 8 files / 73 tests pass, tsc 0.
+- Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
+- Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 01:56 CST — chats (chat: stress marked-count fix round)
 
 - Did: Fix round for the stress marked-count fresh-eyes break: line 25 now names the defect row in git at ea885b4aa^:docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md:40-42 and the live failing-check file, and line 10 names the removed findings file, ea885b4aa, the retirement list line 96 and the old git path instead of pointing to itself; added the fix commit ce5299ab7 and base e41316a4c, the other test paths, the PHONE_TEST_LIST.md update and the phone-recheck limit; findings fix-status added, break count stays 1; both state README rows did not repeat the wrong claim and are unchanged.
