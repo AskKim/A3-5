@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
 - Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
+
+- Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
+- Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-shell-updater-1 fix round
 ### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
 
 - Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
