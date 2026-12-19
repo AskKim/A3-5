@@ -628,9 +628,9 @@ function updateBuffyReadme(buffyRoot: string): void {
 function ensureArchiveReadme(buffyRoot: string, target: string): void {
   if (!target.startsWith('agent/archive/')) return;
   const segments = target.split('/');
-  const archiveIndex = segments.indexOf('archive');
-  const archiveRoot = archiveIndex >= 0 ? segments.slice(0, archiveIndex + 1).join('/') : 'agent/archive';
-  const readme = `${archiveRoot}/README.md`;
+  const sectionIndex = segments.indexOf('archive');
+  const sectionRoot = sectionIndex >= 0 ? segments.slice(0, sectionIndex + 1).join('/') : 'agent/archive';
+  const readme = `${sectionRoot}/README.md`;
   const absolute = absoluteOf(buffyRoot, readme);
   if (fs.existsSync(absolute)) return;
   const body = [
