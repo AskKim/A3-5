@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # SCANNER-PRETAG-1 state page fresh-eyes read — 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -16,6 +16,8 @@ retirement commit. The target page, workflows, code and README were not edited; 
 page, one row in each README and one wire entry are added.
 
 **Result: 3 breaks.**
+
+**Fix status (2026-12-19, fix round on fresh `origin/main` `b358cf6b9`, commit `55c903f5b`).** All 3 breaks are fixed in [`docs/agent/state/scanner-pretag-1-2026-12-18.md`](../state/scanner-pretag-1-2026-12-18.md): row 4 now says Vite `BASE_URL` sends `/A3-5/` and `/` to `AskKim/A3-5` and `/Pedigree/` to `AskKim/Pedigree`; lines 33–34 now mark `SCANNER_PRETAG_1_2026-12-18.md` retired 2026-12-18; and lines 64–65 now keep only the state page with its README rows and wire entry, with the findings page and its README rows retired 2026-12-18. Both state README rows now say the findings page was retired. No code, workflow, plan or old wire entry changed. A new `chats` wire entry records this fix. The read below is kept as written and the break count stays 3.
 
 | # | Lines | What the page says | What is true at the tip | Proof |
 | --- | --- | --- | --- | --- |
