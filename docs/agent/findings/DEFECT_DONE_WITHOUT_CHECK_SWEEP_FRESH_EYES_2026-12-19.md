@@ -13,16 +13,16 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   without a check. Done when each one says whether a keeper could still hit it."
 - **Defect list read:** `src/domain/humanAttentionRegister.ts` and the repo's short defect list
   [FRIEND_READY_FLOOR.md](../state/FRIEND_READY_FLOOR.md) with every defect/state page it links:
-  [audit-tail-2026-12-15.md](../state/audit-tail-2026-12-15.md),
-  [bcs-old-scores-2026-12-15.md](../state/bcs-old-scores-2026-12-15.md),
-  [device-words-and-memo-2026-12-15.md](../state/device-words-and-memo-2026-12-15.md),
-  [first-screen-crowding-2026-12-15.md](../state/first-screen-crowding-2026-12-15.md),
-  [fix-backup-directions-2026-12-14.md](../state/fix-backup-directions-2026-12-14.md),
+  [audit-tail-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/audit-tail-2026-12-15.md),
+  [bcs-old-scores-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/bcs-old-scores-2026-12-15.md),
+  [device-words-and-memo-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/device-words-and-memo-2026-12-15.md),
+  [first-screen-crowding-2026-12-15.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/first-screen-crowding-2026-12-15.md),
+  [fix-backup-directions-2026-12-14.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/fix-backup-directions-2026-12-14.md),
   [herd-age-filter-exclusive-2026-12-15.md](../state/herd-age-filter-exclusive-2026-12-15.md),
   [home-first-screen-2026-12-15.md](../state/home-first-screen-2026-12-15.md) and
   [release-walk-at-tip-2026-12-15.md](../state/release-walk-at-tip-2026-12-15.md), plus the two
   restore-prompt pages it names:
-  [fix-restore-prompt-stale-count.md](../state/fix-restore-prompt-stale-count.md) and
+  [fix-restore-prompt-stale-count.md](https://github.com/AskKim/buffy/blob/main/agent/archive/state/fix-restore-prompt-stale-count.md) and
   [fix-restore-prompt-marker-only-2026-12-15.md](../state/fix-restore-prompt-marker-only-2026-12-15.md).
   No page titled "defect index" exists in the repo; `FRIEND_READY_FLOOR.md` is the short list of
   defects and links these pages.
