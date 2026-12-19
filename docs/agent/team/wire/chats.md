@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; old wire line 86 open-row list is dated history, rows now all DONE; walk and red-first run not replayed.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network S/T fresh-eyes
+### 2026-12-18 22:34 CST — chats (chat: freebuff-2faf252bdbbd7633b3ee3af6)
+
+- Did: Fixed WIN-INSTALLER-EMPTY-TAURI-CONFIG-1: reusable-windows-installer.yml removes an empty or whitespace TAURI_CONFIG before cargo tauri build and still passes --config only for a non-empty value; verify:windows-installer and focused red-first tests reject the old shape; state page docs/agent/state/windows-installer-empty-tauri-config-2026-12-19.md.
+- Ref: Land through the merge train; no Windows dispatch by this chat.
+- Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
+- Chat: freebuff-2faf252bdbbd7633b3ee3af6
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
