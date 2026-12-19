@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 14:53 CST — bo
+
+- Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 2: added --gate to scripts/check-doc-index.ts and npm script verify:agent-index (tsx scripts/check-doc-index.ts --gate) in scripts/gates.json beside verify:wire-index and verify:ask-index, so any missing state/findings row, stale row or missing rule-named page fails a landing. Plain check:doc-index exited 0 on findings by design, so the gate mode now exits 1 and writes no issue; the scheduled workflow stays report-only and untouched. Added the 4 pre-existing missing state rows to docs/agent/README.md; added MERGE_TRAIN_ONLY exemption for verify:agent-index in scripts/verify-sweep-parity.ts because ci.yml skips docs-only diffs while the Merge Train verify:gates runs every landing; no workflow file changed. Regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Fresh origin/main c807620bd; scratch README with one row removed made verify:agent-index exit 1 in 655 ms and the README was restored; clean verify:agent-index 671-707 ms (0.7 s), check:doc-index --dry-run 777-951 ms (0.8 s); verify:gates --skip-build PASS (219 s), audit:docs -- --check PASS, verify:agent-doc-links PASS, sweepParity focused test 13 passed.
+- Do not repeat: Nothing waits; owner may add one verify:agent-index step to ci.yml later if CI should cover it too, but ci.yml skips docs-only diffs and the Merge Train gates it now
+
 ### 2026-12-19 14:26 CST — bo
 
 - Did: Landed Dana's packet for docs/DEPLOY_WHAT_PUBLISHES_WHAT.md: fixed the guard job's step order, named the shared Pages availability check, named the two files (.github/workflows/deploy-pages.yml and the publish steps in .github/workflows/release.yml), and added base b3ce3c899 with a recheck command; three wording breaks stay open for Bea

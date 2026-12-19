@@ -29,7 +29,9 @@ stale row, and fix any rule line that names a page that moved or was deleted. La
 the Merge Train. The issue is one rolling report, not a plan or a claim.
 
 **How to run it by hand:** GitHub → Actions → **Doc Index Check** → **Run workflow** on `main`.
-Locally, `npm run check:doc-index -- --dry-run` prints the issue body and changes nothing.
+Locally, `npm run check:doc-index -- --dry-run` prints the issue body and changes nothing, and
+`npm run verify:agent-index` runs the check as a gate: it exits 1 on any finding, so a missing row
+fails a landing.
 
 **Rule detail:** [`scripts/check-doc-index.ts`](../../../scripts/check-doc-index.ts) and
 [`.github/workflows/doc-index-check.yml`](../../../.github/workflows/doc-index-check.yml). State
@@ -40,7 +42,9 @@ page: [`docs/agent/state/doc-index-check-2026-12-17.md`](../state/doc-index-chec
 - **Workflow:** `.github/workflows/doc-index-check.yml` (`Doc Index Check`), cron `53 9 * * *` UTC
   (after Nightly Upkeep at 09:17 UTC, off the hour, no cron collision) and `workflow_dispatch`.
 - **Script:** `scripts/check-doc-index.ts`, npm script `check:doc-index`; `--dry-run` prints the
-  issue body without calling `gh`.
+  issue body without calling `gh`. `--gate` (npm script `verify:agent-index`, in
+  `scripts/gates.json` beside `verify:wire-index` and `verify:ask-index`) skips the issue and exits 1
+  on any finding, so a new state or findings page with no row fails the landing.
 - **Permissions:** top-level `contents: read`; the job grants `contents: read` and `issues: write`
   and uses only the default `GITHUB_TOKEN`. No branch is written and no repository file is edited.
 - **Reuse:** runs `npm run audit:docs` and takes its `index gaps` lines for
@@ -55,7 +59,9 @@ page: [`docs/agent/state/doc-index-check-2026-12-17.md`](../state/doc-index-chec
   `<!-- doc-index-check -->`. The script searches open issues for `doc-index-check in:body`, edits
   the first match's body in place, and when none exists opens a `Doc index check` issue with the
   `doc-index-check` label only when label creation succeeds. Exit code is 0 after a normal run,
-  clean or not; findings are issue content, never a red scheduled run.
+  clean or not; findings are issue content, never a red scheduled run. With `--gate` the exit code
+  is 1 when there is any finding, which is what `verify:agent-index` in `scripts/gates.json` uses;
+  the scheduled workflow never passes `--gate`.
 - **Tests:** `src/domain/__tests__/docIndexCheck.test.ts` covers the clean report, missing rows in
   both READMEs, wrong-table placement, stale rows, missing rule-named pages, audit output parsing
   and formatter output. `npm run workflows:write` keeps the workflow catalog synced;

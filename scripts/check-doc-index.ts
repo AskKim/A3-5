@@ -10,7 +10,9 @@
  * schedule and by manual dispatch. It never edits a repository file: it updates ONE rolling GitHub
  * issue (or opens it on the first run) with every missing or stale row and every missing page, and
  * it still updates that issue on a clean run. Run it locally with `npm run check:doc-index -- --dry-run`
- * to print the issue text without touching GitHub.
+ * to print the issue text without touching GitHub. `--gate` (npm script `verify:agent-index`, in
+ * `scripts/gates.json`) exits 1 on any finding instead of writing an issue, so a missing row fails a
+ * landing.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -25,6 +27,10 @@
  *   - Nothing else checks that `docs/agent/README.md`'s `state/` and `findings/` tables name every
  *     page in those folders, or that a table row points at a page that no longer exists. Those two
  *     checks live here (`checkAgentReadmeRows`, `checkDocsReadmeStaleRows`).
+ *   - `verify:agent-index` runs this script with `--gate` from `scripts/gates.json`: it prints the
+ *     findings and exits 1 when there are any, so a new state or findings page with no README row
+ *     fails the landing. The scheduled workflow calls the script without `--gate` and stays
+ *     report-only (exit 0, rolling issue updated).
  *   - `verify:agent-doc-links` gates dead Markdown links in CI; this job still lists a rule-named
  *     page that is missing so the rolling issue names the rule, its line and the path. It reads
  *     Markdown links and explicit `docs/...md` paths in `docs/agent/rules/*.md`, skipping fenced
@@ -545,6 +551,7 @@ export function publishIssue(
 
 function main(): void {
   const dryRun = process.argv.includes('--dry-run');
+  const gate = process.argv.includes('--gate');
   const root = process.cwd();
   const repo = process.env.REPO ?? process.env.GITHUB_REPOSITORY ?? '';
   const checkedAt = process.env.DOC_INDEX_CHECK_DATE ?? new Date().toISOString().slice(0, 10);
@@ -565,6 +572,21 @@ function main(): void {
       `${report.ruleFiles} rule file(s), ${report.findings.length} finding(s).`
   );
   for (const finding of report.findings) console.log(`[doc-index-check] ${finding.kind}: ${finding.message}`);
+
+  if (gate) {
+    if (report.findings.length > 0) {
+      console.error(
+        `[doc-index-check] FAIL — ${report.findings.length} finding(s) in the docs/agent index; ` +
+          'add or fix the rows named above in `docs/agent/README.md` or `docs/README.md`.'
+      );
+      process.exitCode = 1;
+    } else {
+      console.log(
+        '[doc-index-check] PASS — every state and findings page has its index row, no row is stale, and every rule-named page exists.'
+      );
+    }
+    return;
+  }
 
   if (dryRun) {
     publishIssue(report, { repo, dryRun: true, cwd: root });
