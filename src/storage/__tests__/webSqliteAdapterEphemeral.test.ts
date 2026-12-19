@@ -25,9 +25,14 @@ vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
 }));
 
 import { describeUnreadableBackup } from '../../components/hub/backupSentences';
+import { inspectSnapshotBeforeRestorePure } from '../../domain/archiveInspector';
 import type { Animal } from '../../domain/models';
 import { PEDIGREE_SQLITE_SCHEMA } from '../sqliteSchema';
-import { WebSqliteAdapter } from '../webSqliteAdapter';
+import {
+  SQLITE_SCHEMA_ALTER_COLUMNS,
+  SQLITE_SCHEMA_VERSION,
+  WebSqliteAdapter,
+} from '../webSqliteAdapter';
 
 function makeAnimal(id: string, name: string): Animal {
   const now = '2026-04-01T12:00:00.000Z';
@@ -330,5 +335,197 @@ describe('OLD-FILE-5 — a SQLite backup must be an app database', () => {
     expect((await adapter.loadSnapshot({ lightweightPhotos: true })).animals.map((animal) => animal.name)).toContain(
       'Old Backup Doe'
     );
+  });
+});
+
+describe('OLD-FILE look — old, foreign and damaged backups through the real reader', () => {
+  async function sqlJs() {
+    return initSqlJs({
+      locateFile: () => path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
+      useOldExtensionFunctions: false,
+    });
+  }
+
+  async function exportTodayBackup(workspaceName: string, breederName: string, animalName: string) {
+    const source = new WebSqliteAdapter(`old-file-look-source-${workspaceName}`);
+    const base = await source.initialize({ lightweightPhotos: true });
+    await source.replaceSnapshot({
+      ...base,
+      settings: { ...base.settings, workspaceName, breederName },
+      animals: [makeAnimal(`old-file-look-${animalName}`, animalName)],
+    });
+    const bytes = await source.exportRawSqliteBytes();
+    if (!bytes) throw new Error('export produced no bytes');
+    return bytes;
+  }
+
+  /** One older schema shape from the real forward-only ladder, with a seeded settings row and animal. */
+  function buildLegacyShape(SQL: Awaited<ReturnType<typeof sqlJs>>, version: number): Uint8Array {
+    const db = new SQL.Database();
+    try {
+      db.run(PEDIGREE_SQLITE_SCHEMA);
+      const drift = SQLITE_SCHEMA_ALTER_COLUMNS.filter(
+        (column) => column.table === 'animals' || column.table === 'workspace_settings'
+      );
+      const missing = Math.min(version * 2, drift.length);
+      for (const column of drift.slice(drift.length - missing)) {
+        db.run(`ALTER TABLE ${column.table} DROP COLUMN ${column.column};`);
+      }
+      if (version < 10) {
+        db.run('ALTER TABLE workspace_settings RENAME TO barn_settings;');
+        db.run('ALTER TABLE barn_settings RENAME COLUMN workspace_name TO barn_name;');
+        db.run('ALTER TABLE workspace_tasks RENAME TO barn_tasks;');
+      }
+      db.run(`PRAGMA user_version = ${version};`);
+      const settingsTable = version < 10 ? 'barn_settings' : 'workspace_settings';
+      const nameColumn = version < 10 ? 'barn_name' : 'workspace_name';
+      const settingsId = version < 10 ? 'barn_settings' : 'workspace_settings';
+      db.run(
+        `INSERT INTO ${settingsTable} (id, ${nameColumn}, breeder_name, preferred_unit, default_species, pinned_landing_species, default_generations, theme_mode, updated_at) VALUES ('${settingsId}', 'Old Barn ${version}', 'Old Keeper', 'lbs_oz', 'Rabbit', '', 3, 'light', '2025-01-01T00:00:00.000Z');`
+      );
+      const columns: Array<{ name: string; type: string }> = [];
+      const columnStmt = db.prepare('PRAGMA table_info(animals);');
+      try {
+        while (columnStmt.step()) {
+          const row = columnStmt.getAsObject() as { name?: unknown; type?: unknown };
+          columns.push({ name: String(row.name), type: String(row.type ?? '') });
+        }
+      } finally {
+        columnStmt.free();
+      }
+      const values = columns.map((column) => {
+        switch (column.name) {
+          case 'id':
+            return `'old-${version}'`;
+          case 'name':
+            return `'Old Doe ${version}'`;
+          case 'tattoo':
+            return `'O${version}'`;
+          case 'species':
+            return "'Rabbit'";
+          case 'breed':
+            return "'Rex'";
+          case 'variety':
+            return "'Castor'";
+          case 'sex':
+            return "'Female'";
+          case 'status':
+            return "'Active'";
+          case 'birth_date_iso':
+            return "'2024-01-01'";
+          case 'created_at':
+          case 'updated_at':
+            return "'2025-01-01T00:00:00.000Z'";
+          default:
+            if (column.name.endsWith('_json')) return "'[]'";
+            if (/INT|REAL|FLOA|DOUB|NUM/i.test(column.type)) return '0';
+            return "''";
+        }
+      });
+      db.run(
+        `INSERT INTO animals (${columns.map((column) => column.name).join(', ')}) VALUES (${values.join(', ')});`
+      );
+      return db.export();
+    } finally {
+      db.close();
+    }
+  }
+
+  it('accepts and restores a backup this app wrote today', async () => {
+    const bytes = await exportTodayBackup('Today Barn', 'Today Keeper', 'Today Doe');
+    const target = new WebSqliteAdapter('old-file-look-today');
+    await target.initialize({ lightweightPhotos: true });
+
+    const inspected = await target.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(inspected.settings.workspaceName).toBe('Today Barn');
+    expect(inspected.animals.map((animal) => animal.name)).toContain('Today Doe');
+
+    const imported = await target.importRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(imported.settings.workspaceName).toBe('Today Barn');
+    const created = await target.loadSnapshot({ lightweightPhotos: true });
+    expect(created.animals.map((animal) => animal.name)).toContain('Today Doe');
+  });
+
+  it('accepts every older schema shape from v0 through the newest pre-current version', async () => {
+    const SQL = await sqlJs();
+    const reader = new WebSqliteAdapter('old-file-look-legacy');
+    await reader.initialize({ lightweightPhotos: true });
+
+    for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
+      const bytes = buildLegacyShape(SQL, version);
+      const inspected = await reader.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+      expect(inspected.settings.workspaceName, `v${version} workspace name`).toBe(`Old Barn ${version}`);
+      expect(inspected.animals.map((animal) => animal.name), `v${version} animal`).toContain(
+        `Old Doe ${version}`
+      );
+    }
+
+    const oldest = buildLegacyShape(SQL, 0);
+    const imported = await reader.importRawSqliteBytes(oldest, { lightweightPhotos: true });
+    expect(imported.settings.workspaceName).toBe('Old Barn 0');
+    expect(imported.animals.map((animal) => animal.name)).toContain('Old Doe 0');
+  });
+
+  it('accepts another keeper’s app backup and names the incoming workspace before replace', async () => {
+    const bytes = await exportTodayBackup('Friend Barn', 'Friend Keeper', 'Friend Doe');
+    const keeper = new WebSqliteAdapter('old-file-look-keeper');
+    await keeper.initialize({ lightweightPhotos: true });
+    await keeper.saveAnimal(makeAnimal('old-file-look-mine', 'My Doe'));
+    const before = await keeper.loadSnapshot({ lightweightPhotos: true });
+
+    const incoming = await keeper.inspectRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(incoming.settings.workspaceName).toBe('Friend Barn');
+    expect(incoming.settings.breederName).toBe('Friend Keeper');
+    expect(incoming.animals.map((animal) => animal.name)).toContain('Friend Doe');
+
+    const inspection = inspectSnapshotBeforeRestorePure(incoming, before, {
+      fileName: 'friend.sqlite',
+      sourceFormat: 'sqlite',
+    });
+    expect(inspection.workspaceName).toBe('Friend Barn');
+    expect(inspection.replaceImpact?.currentAnimalCount).toBe(1);
+    expect(inspection.replaceImpact?.currentAnimalsNotInIncoming).toBe(1);
+    expect(inspection.replaceImpact?.droppedAnimals.map((animal) => animal.name)).toContain('My Doe');
+
+    const imported = await keeper.importRawSqliteBytes(bytes, { lightweightPhotos: true });
+    expect(imported.settings.workspaceName).toBe('Friend Barn');
+    expect(imported.settings.breederName).toBe('Friend Keeper');
+    const after = await keeper.loadSnapshot({ lightweightPhotos: true });
+    expect(after.animals.map((animal) => animal.name)).toContain('Friend Doe');
+    expect(after.animals.map((animal) => animal.name)).not.toContain('My Doe');
+  });
+
+  it('OLD-FILE-8: refuses a truncated SQLite file whose header still passes and leaves records untouched', async () => {
+    const full = await exportTodayBackup('Cut Barn', 'Cut Keeper', 'Cut Doe');
+    const pageSize = (full[16] << 8) | full[17];
+    const cut = full.slice(0, Math.floor(full.length / 2));
+    // A truncated copy can arrive with its header page count zeroed; the header check then passes,
+    // so only the SQLite engine notices the missing pages.
+    cut[28] = 0;
+    cut[29] = 0;
+    cut[30] = 0;
+    cut[31] = 0;
+    expect(pageSize).toBeGreaterThan(0);
+    expect(cut.length).toBeLessThan(full.length - pageSize);
+
+    const keeper = new WebSqliteAdapter('old-file-look-cut');
+    await keeper.initialize({ lightweightPhotos: true });
+    await keeper.saveAnimal(makeAnimal('old-file-look-kept', 'Kept Doe'));
+
+    const inspectCause = await keeper
+      .inspectRawSqliteBytes(cut, { lightweightPhotos: true })
+      .then(() => null, (err: unknown) => err);
+    expect(inspectCause).toBeInstanceOf(Error);
+    const sentence = describeUnreadableBackup('cut.sqlite', null, inspectCause);
+    expect(sentence).toContain('cut.sqlite');
+    expect(sentence).toMatch(/cut short or damaged/i);
+    expect(sentence).toMatch(/Nothing in your records were changed/);
+    expect(sentence).not.toContain('Try that file again');
+
+    await expect(
+      keeper.importRawSqliteBytes(cut, { lightweightPhotos: true })
+    ).rejects.toThrow();
+    const after = await keeper.loadSnapshot({ lightweightPhotos: true });
+    expect(after.animals.map((animal) => animal.name)).toEqual(['Kept Doe']);
   });
 });

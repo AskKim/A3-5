@@ -71,6 +71,9 @@ describe('HelpDocumentationModal', () => {
     expect(KEEPER_HELP_DOCS.map((entry) => entry.id)).toEqual([
       'active-archived-retired',
       'backups-restore-and-snapshots',
+      'weights-and-weigh-ins',
+      'breeding-and-kindling',
+      'litters-and-kits',
     ]);
     expect(doc.title).toBe('Backups, Restore and Snapshots');
     expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
@@ -88,6 +91,97 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('"file.sqlite" is a SQLite database from another program, not a backup from this app.');
     expect(doc.markdown).toContain('"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup.');
     expect(doc.markdown).toContain('"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100.');
+  });
+
+  it('keeps the weights and weigh-ins doc in the module data', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'weights-and-weigh-ins');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the weights and weigh-ins doc is missing');
+
+    expect(doc.title).toBe('Weights and Weigh-ins');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('Every animal has one current weight.');
+    expect(doc.markdown).toContain('Weigh-ins are saved on this device and work offline.');
+    expect(doc.markdown).toContain('It does not add a journal entry.');
+    expect(doc.markdown).toContain('With no weight, it reads `Unweighed`.');
+    expect(doc.markdown).toContain('Default Weight Display Unit. A species can set its own unit.');
+    expect(doc.markdown).toContain('Species Weight Unit Override');
+    expect(doc.markdown).toContain('`Use main setting` follows the workspace unit.');
+    expect(doc.markdown).toContain('`10.5` is 10 lb 5 oz, not 10.5 pounds.');
+    expect(doc.markdown).toContain('Ounces must be 15 or less. Use 11.0.');
+    expect(doc.markdown).toContain('`Weight Check logged.`');
+    expect(doc.markdown).toContain(
+      'Type a weight in pounds and ounces (for example 10.5 or 10#5 (10 lb 5 oz)). Nothing saved.'
+    );
+    expect(doc.markdown).toContain('Deleting an entry does not change the current weight.');
+    expect(doc.markdown).toContain('The chart uses journal entries only.');
+    expect(doc.markdown).toContain('`Bench Weight Check`');
+  });
+
+  it('keeps the breeding and kindling doc in the module data with all its sections', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'breeding-and-kindling');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the breeding and kindling doc is missing');
+
+    expect(doc.title).toBe('Breeding and Kindling');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('## Start a breeding');
+    expect(doc.markdown).toContain('## The due date');
+    expect(doc.markdown).toContain('## Log the kindling');
+    expect(doc.markdown).toContain('## After kindling');
+    expect(doc.markdown).toContain('Open `Breeding Record` from the menu.');
+    expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
+    expect(doc.markdown).toContain('`Auto-cascade Master Task List tasks` is ticked.');
+    expect(doc.markdown).toContain(
+      'Press `Log Rabbit Breeding`. The app says `Logged Atlas × Briar and cascaded 6 tasks.`'
+    );
+    expect(doc.markdown).toContain('Rabbit uses 31 days.');
+    expect(doc.markdown).toContain('The app says `Updated Atlas × Briar.`');
+    expect(doc.markdown).toContain('`Kindling cannot come after today.`');
+    expect(doc.markdown).toContain('`Pick the actual kindling date before saving.`');
+    expect(doc.markdown).toContain('`Due date cannot come before the bred date.`');
+    expect(doc.markdown).toContain(
+      '`0 live and 0 stillborn means no kits at all. Is that what happened?`'
+    );
+    expect(doc.markdown).toContain('`Keep these kits in the herd as animals`');
+    expect(doc.markdown).toContain(
+      '`N kit records already in the herd — kept, nothing deleted.`'
+    );
+    expect(doc.markdown).toContain('`Add weaned kits to the herd`');
+    expect(doc.markdown).toContain('`Breeding & linked tasks removed.`');
+    expect(doc.markdown).toContain('It becomes `Junior` at 6 months for Rabbit');
+  });
+
+  it('keeps the litters and kits doc in the module data with all its sections', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'litters-and-kits');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the litters and kits doc is missing');
+
+    expect(doc.title).toBe('Litters and Kits');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('## Where a litter lives');
+    expect(doc.markdown).toContain('## Find the kits');
+    expect(doc.markdown).toContain('## Finish a kit record');
+    expect(doc.markdown).toContain('## Weaning');
+    expect(doc.markdown).toContain('A litter is not a separate record.');
+    expect(doc.markdown).toContain('the app tells the two litters apart by the kindling date');
+    expect(doc.markdown).toContain('The `Age` list opens on `Adults (n)`.');
+    expect(doc.markdown).toContain('Pick `Kits (n)` to see the kits');
+    expect(doc.markdown).toContain('`Auto-registered from Atlas × Briar litter.`');
+    expect(doc.markdown).toContain('`Recorded Kits (<n>):`');
+    expect(doc.markdown).toContain('It gets the kindling date as its `Birth Date`.');
+    expect(doc.markdown).toContain('`Junior Age (Months, opt.)`');
+    expect(doc.markdown).toContain('Became Junior automatically');
+    expect(doc.markdown).toContain('`Delete Animal`');
+    expect(doc.markdown).toContain('`Archive it (recommended)`');
+    expect(doc.markdown).toContain('`Wean Kits`');
+    expect(doc.markdown).toContain('`Record Weaning`');
+    expect(doc.markdown).toContain(
+      '`Enter 0 if no kits were weaned. Zero is saved as the answer.`'
+    );
+    expect(doc.markdown).toContain('`Saved N weaned for Briar.`');
+    expect(doc.markdown).toContain('`Add weaned kits to the herd`');
+    expect(doc.markdown).toContain('does not change a kit\'s `Herd Status`');
   });
 
   it('closes from the close button', () => {

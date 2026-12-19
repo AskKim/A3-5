@@ -75,6 +75,19 @@ function describeCutShortSqliteRefusal(fileName: string, cause: unknown): string
 }
 
 /**
+ * A SQLite backup whose header passed the size check but whose pages are cut short or corrupt: the
+ * SQLite engine throws `database disk image is malformed`. Say it is cut short or damaged, not that
+ * the file could not be read and should be tried again.
+ */
+function describeDamagedSqliteRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  if (!/disk image is (malformed|corrupt)|file is not a database|SQLITE_(CORRUPT|NOTADB)/i.test(cause.message)) {
+    return null;
+  }
+  return `"${fileName}" is cut short or damaged, so it cannot be read as a complete SQLite backup. Pick the complete backup file.${NOTHING_CHANGED_TEXT}`;
+}
+
+/**
  * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
  * below is thrown by the reader itself, so the cause is proved, never guessed.
  */
@@ -130,6 +143,8 @@ export function describeUnreadableBackup(
   if (emptyStructure) return emptyStructure;
   const cutShortSqlite = describeCutShortSqliteRefusal(fileName, cause);
   if (cutShortSqlite) return cutShortSqlite;
+  const damagedSqlite = describeDamagedSqliteRefusal(fileName, cause);
+  if (damagedSqlite) return damagedSqlite;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);
