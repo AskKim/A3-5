@@ -21,15 +21,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 18,
+  totalPlans: 19,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 18,
+  freePlans: 19,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 6,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 12,
+  notBlocked: 13,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
@@ -159,6 +159,15 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
     targetRelease: "v0.1.0-alpha.3",
     blockedByMilestone: false,
     openSteps: 1,
+    claimedBy: null,
+    claimState: "free",
+  },
+  {
+    name: "workorder-pre-birth-date-guards",
+    title: "Close the four open pre-birth date defects found by the 2026-12-19 look job: the store, Bench, kindling and restore doors let a weigh-in, a kindlin…",
+    targetRelease: null,
+    blockedByMilestone: false,
+    openSteps: 4,
     claimedBy: null,
     claimState: "free",
   },
