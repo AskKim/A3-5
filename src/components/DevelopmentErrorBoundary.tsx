@@ -18,7 +18,7 @@ import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { RouteChunkError } from '../utils/lazyRoute';
 import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile } from '../utils/webFileActions';
-import { KeeperActionField, readKeeperAction } from './KeeperActionField';
+import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
 const CB1 = 'min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] ';
 const CB0 = `${CB1}bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5`;

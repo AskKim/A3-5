@@ -36,7 +36,7 @@ import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileActions';
-import { KeeperActionField, readKeeperAction } from './KeeperActionField';
+import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
 
 const CN0 = 'bg-[var(--workspace-canvas,#f2e9da)]';
 const CN1 = 'disabled:opacity-50';

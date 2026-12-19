@@ -12,7 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
-import { KeeperActionField } from '../components/KeeperActionField';
+import { KeeperActionField } from './keeperActionField';
 import { freshReloadNowMs, withFreshReloadMarker } from './freshShellReload';
 import {
   type ShellBuildStatus,

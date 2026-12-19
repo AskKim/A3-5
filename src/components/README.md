@@ -75,7 +75,6 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `settingsScreenStoreProps.ts` | The same seam for Settings & Sync: shell, species, calendar, backup, photo and sync facades in, `SettingsAndSyncScreen` props out, with the `ics-calendar` gate kept in the builder. |
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
-| `KeeperActionField.tsx` | The optional "What were you doing?" box and reader shared by the crash and recovery report screens (`CRASH-REPORT-6`). |
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
 | `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
