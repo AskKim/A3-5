@@ -385,7 +385,7 @@ export class CrashErrorBoundary extends React.Component<
               Crash Logs
             </div>
             <p className="text-[11px] opacity-80">
-              Workspace data and photos are attached only if you tick the boxes below.
+              Workspace data and photos are attached only if you tick below.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
@@ -422,7 +422,7 @@ export class CrashErrorBoundary extends React.Component<
                   }}
                 />
                 <span>
-                  Include a copy of my offline herd &amp; breeding data — optional, off by default
+                  Include a copy of my offline herd — optional, off by default
                 </span>
               </label>
               {includeData && (
@@ -433,7 +433,7 @@ export class CrashErrorBoundary extends React.Component<
                     onChange={(e) => this.setState({ includePhotos: e.target.checked })}
                   />
                   <span>
-                    Include animal photos — optional, off by default
+                    Include animal photos
                   </span>
                 </label>
               )}

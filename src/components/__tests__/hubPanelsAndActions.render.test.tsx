@@ -212,7 +212,7 @@ describe('useHubImportActions', () => {
   it('runs the species roster exporter through the export port', async () => {
     renderHub({ section: 'exporters' });
 
-    fireEvent.click(button(/Export Rabbit Herd Records Spreadsheet/));
+    fireEvent.click(button(/Export Rabbit Herd/));
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toMatch(/Export|CSV|roster/i);

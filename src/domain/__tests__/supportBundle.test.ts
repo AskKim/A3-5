@@ -150,6 +150,76 @@ describe('src/domain/ isolation & supportBundle', () => {
     expect(decodeURIComponent(mailto)).toContain('add the support address you were given');
   });
 
+  it('puts the keeper action in the TXT, JSON, ZIP and logs-only ZIP reports, and says Not given when empty', () => {
+    const summary: DiagnosticSummary = {
+      totalEntries: 1,
+      errorCount: 0,
+      memoryWarningCount: 0,
+      crashCount: 0,
+      oldestEntryIso: '2026-11-30T00:00:00.000Z',
+      newestEntryIso: '2026-11-30T00:00:00.000Z',
+      currentMemory: {
+        usedHeapBytes: null,
+        totalHeapBytes: null,
+        heapLimitBytes: null,
+        heapPercent: null,
+        deviceMemoryGb: null,
+      },
+      config: { verboseEnabled: true, retentionDays: 7, supportEmail: '' },
+      sessionId: 'sess-action',
+      userAgent: 'vitest',
+      platformInfo: 'test',
+    };
+    const entries: DiagnosticLogEntry[] = [
+      {
+        id: 'log-action',
+        timestampIso: '2026-11-30T00:00:00.000Z',
+        timestampMs: 1795003200000,
+        sessionId: 'sess-action',
+        level: 'error',
+        category: 'runtime',
+        route: 'herd',
+        message: 'Something failed',
+      },
+    ];
+    const action = 'Adding a new rabbit and saving it';
+
+    const txt = formatSupportReportText(entries, summary, null, null, undefined, action);
+    expect(txt).toContain('What you were doing:');
+    expect(txt).toContain(action);
+
+    const json = JSON.parse(buildErrorLogsJson(entries, summary, null, undefined, action)) as {
+      whatYouWereDoing: string;
+    };
+    expect(json.whatYouWereDoing).toBe(action);
+
+    for (const includeData of [true, false]) {
+      const zipResult = buildSupportBundleZipArchive({
+        entries,
+        summary,
+        snapshot: includeData ? buildFullPredefinedSampleSnapshot() : null,
+        includeData,
+        includePhotos: false,
+        keeperAction: action,
+      });
+      const files = unzipSync(zipResult.bytes);
+      const zipTxt = strFromU8(files['diagnostics/support-report.txt']);
+      const zipJson = JSON.parse(strFromU8(files['diagnostics/error-logs.json'])) as {
+        whatYouWereDoing: string;
+      };
+      expect(zipTxt).toContain('What you were doing:');
+      expect(zipTxt).toContain(action);
+      expect(zipJson.whatYouWereDoing).toBe(action);
+    }
+
+    const blankTxt = formatSupportReportText(entries, summary, null, null, undefined, '   ');
+    expect(blankTxt).toContain('What you were doing: Not given');
+    const blankJson = JSON.parse(buildErrorLogsJson(entries, summary, null, undefined, '')) as {
+      whatYouWereDoing: string;
+    };
+    expect(blankJson.whatYouWereDoing).toBe('Not given');
+  });
+
   it('ships only the newest bundle-sized slice of a long log', () => {
     const summary: DiagnosticSummary = {
       totalEntries: 250,

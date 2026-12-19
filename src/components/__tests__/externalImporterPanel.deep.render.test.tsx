@@ -718,7 +718,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
     expect(screen.queryByText('External Platform Importer')).toBeNull();
     expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
@@ -773,7 +773,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText(warning)).toBeTruthy();
     expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();

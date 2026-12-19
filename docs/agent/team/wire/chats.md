@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in backupSentences.ts, csvExport.ts, ImportExportHubScreen.tsx, pedigreeImportEngine.ts, archiveAndCsvUtils.ts and the related tests; no gate, ceiling, budget, release.yml, live repo or prompt changed.
 - Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
+
+- Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
+- Ref: docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md; docs/plans/workorder-network-gain-loss-1.yaml row V; docs only; no code, workflow or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network U/V fix round
 
 ### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
@@ -35,6 +41,13 @@ marker, newest first.
 - Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
 - Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
 - Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-19 00:36 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/weight-units-entry-1-2026-12-18.md on fresh origin/main 91910f3fd (53 lines, 45 non-blank): 2 breaks — (1) Files touched and Judgement calls point at docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md, deleted by findings retirement ea885b4aa; (2) claim c1f11ce, plan workorder-weight-units-entry-1 in AskKim/A3-5 and 'plan file deleted, claim released' name records absent at the tip and in git history (docs/plans/claims holds only README and workorder-android-sign-in-return.json). Settings five units and note, Use main setting, four weightInput helpers, text keyboards, comboboxNav grouping, favicon exclusion, budget ceilings, PHONE_TEST_LIST.md Step 11, landing 647713479/41d8e97ea, follow-up 2d9b30e4e, state README rows and old wire entry match; test counts, build/budget and browser checks not re-run. Page, code, plans and old wire not edited; findings page, both README findings rows and wire index added; state rows already existed.
+- Ref: docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md. Page not edited; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: fix round; Kim runs Step 11 on a real phone.
+- Chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes
+
 ### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
@@ -47,6 +60,13 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
 - Do not repeat: Wait: none; queue landing follows.
 - Chat: network U/V fresh-eyes
+### 2026-12-19 00:50 CST — chats (chat: settings-erase-all-position-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/settings-erase-all-position-1-2026-12-18.md on fresh origin/main 5c82707f2: all 30 lines (23 non-blank) checked; wrote docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md with 2 breaks: stale FactoryResetPanel wording and typed-phrase unchanged claims after later commits 9e2884d3c and 64efe9964 (typed phrase now lowercase erase everything), and What changed omits docs/agent/state/factory-reset-everywhere.md and KNOWLEDGE_BASE.md; target state row already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
+- Ref: docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md; docs/agent/state/settings-erase-all-position-1-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: settings-erase-all-position-1 fresh-eyes
+
 ### 2026-12-19 00:09 CST — chats (chat: network N/X fix round)
 
 - Did: Fix round for the 3 network N/X fresh-eyes breaks: Defects bullet cites live carrier docs/agent/state/findings-retirement-landed-2026-12-18.md:96 and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa; Limits bullet lists open rows S, T, U, V, W, Y and the Android recheck at 051590785 and says row E was already [DONE] (old wire line 207 left as history, not edited); added the N/X state row to docs/agent/README.md and a Docs bullet naming both README rows; findings fix-status added, break count stays 3.

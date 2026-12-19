@@ -160,7 +160,7 @@ describe('HubImportsPanel', () => {
     expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
     expect(button(/Restore \/ Replace/)).toBeTruthy();
     expect(button(/Load \.SQLITE File/)).toBeTruthy();
-    expect(button(/Import Herd Records \(\.CSV\)/)).toBeTruthy();
+    expect(button(/Import Herd \(\.CSV\)/)).toBeTruthy();
     expect(screen.getByText(/Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other/i)).toBeTruthy();
   });
 
@@ -232,7 +232,7 @@ describe('HubImportsPanel', () => {
       },
     });
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy()
     );
     await waitFor(() =>
       expect(screen.queryByText(/2B · Other Platform Spreadsheets/i)).toBeNull()

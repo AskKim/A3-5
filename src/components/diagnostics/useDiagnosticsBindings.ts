@@ -98,6 +98,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
 
   const [includeDataInBundle, setIncludeDataInBundle] = useState(false);
   const [includePhotosInBundle, setIncludePhotosInBundle] = useState(false);
+  const [keeperAction, setKeeperAction] = useState('');
   const [recipientEmail, setRecipientEmail] = useState(() => config.supportEmail);
   const [recipientEmailError, setRecipientEmailError] = useState<string | null>(null);
   const actionLock = useAsyncSubmitLock();
@@ -276,7 +277,8 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           sum,
           snapshot,
           undefined,
-          runningShellBuildInfo()
+          runningShellBuildInfo(),
+          keeperAction
         ),
         'text/plain'
       );
@@ -292,12 +294,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.json`;
       await downloadTextFile(
         filename,
-        buildErrorLogsJson(
-          list,
-          sum,
-          snapshot,
-          runningShellBuildInfo()
-        ),
+        buildErrorLogsJson(list, sum, snapshot, runningShellBuildInfo(), keeperAction),
         'application/json'
       );
       setLastBuiltMailMeta(null);
@@ -364,6 +361,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           entries: list,
           summary: sum,
           snapshot: bundleSnapshot,
+          keeperAction,
           includeData: includeDataInBundle,
           includePhotos: includePhotosInBundle,
           buildInfo: runningShellBuildInfo(),
@@ -445,7 +443,8 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       sum,
       undefined,
       undefined,
-      runningShellBuildInfo()
+      runningShellBuildInfo(),
+      keeperAction
     );
     const copyMode = await copyTextWithFallback(report);
     if (copyMode !== 'unsupported') {
@@ -521,6 +520,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     includePhotosInBundle,
     isMountedRef,
     isSectionExpanded,
+    keeperAction,
     lastBuiltMailMeta,
     localStorageStatus,
     logFilter,
@@ -565,6 +565,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setHealthReport,
     setIncludeDataInBundle,
     setIncludePhotosInBundle,
+    setKeeperAction,
     setLastBuiltMailMeta,
     setLocalStorageStatus,
     setLogFilter,
