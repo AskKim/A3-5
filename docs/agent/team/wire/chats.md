@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only.
+- Do not repeat: Nothing waits on another chat; all three breaks are in the target state page and left unfixed in this read.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 ### 2026-12-19 01:37 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fresh-eyes)
 
 - Did: Fresh-eyes read of docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md on fresh origin/main 47b1bf3a1: all 71 lines (58 non-blank) checked; wrote docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md with 6 breaks: wrong 20-test commit 56376e501 (actual 2a86cd1f9), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing-on-main claim (passes 82 tests at tip), stale dark line refs 614/650/740/763 and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:297), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S8b statuses, and stale NOT-landed/CI-red status (landed in merge 1602b1016); target state rows already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
