@@ -15,7 +15,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { inspectParsedArchiveBeforeRestorePure, type PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { parseBackupArchiveInput } from '../../domain/backupArchive';
 import {
   makeCompactSampleSnapshot,
   makeEmptySnapshot,
@@ -26,6 +27,7 @@ import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlic
 import {
   buildCompleteBackupZipOffThread,
   buildCompleteBackupZipToOpfsTmpOffThread,
+  buildImporterWorkerSnapshot,
   buildPhotosOnlyZipOffThread,
   buildPhotosOnlyZipToOpfsTmpOffThread,
   inspectBackupArchiveOffThread,
@@ -183,6 +185,37 @@ const inspection: PreRestoreArchiveInspection = {
     newPhotosToAdd: 1,
     existingPhotosMatched: 4,
   },
+};
+
+const HEADER_ONLY_BACKUP = {
+  format: 'pedigree-backup',
+  package: 'Pedigree',
+  version: 5,
+  _schemaVersion: 6,
+  exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
+};
+
+const COMPLETE_EMPTY_HERD_BACKUP = {
+  ...HEADER_ONLY_BACKUP,
+  workspaceSummary: { workspaceName: 'Empty Herd' },
+  settings: { workspaceName: 'Empty Herd', defaultSpecies: 'Rabbit' },
+  speciesProfiles: [],
+  animals: [],
+};
+
+const inspectWithRealParser: typeof inspectBackupArchiveOffThread = async (
+  bytes,
+  fileName,
+  currentSnapshot,
+  encrypted = false
+) => {
+  const parsed = parseBackupArchiveInput(bytes, fileName, currentSnapshot.settings);
+  const inspection = inspectParsedArchiveBeforeRestorePure(
+    parsed,
+    buildImporterWorkerSnapshot(currentSnapshot),
+    { fileName, encrypted, schemaVersion: parsed.declaredSchemaVersion ?? undefined }
+  );
+  return { parsed, inspection };
 };
 
 // One case needs the inspector to describe a photos-only archive; the mock reads this instead of
@@ -614,6 +647,53 @@ describe('restore preview and commit', () => {
     expect(alert.textContent).toMatch(/Nothing in your records was changed\./);
     expect(alert.textContent).toMatch(/Pick another backup\./);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { door: 'Replace', inputIndex: 1, confirm: /Confirm & Replace App Data/i },
+    { door: 'Merge', inputIndex: 0, confirm: /Confirm & Merge Into App Data/i },
+  ])(
+    'refuses a header-only backup at the $door door and does not enable $door confirm',
+    async ({ inputIndex, confirm }) => {
+      const onImportJson = vi.fn(async () => undefined);
+      vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+      renderHub({ initialSection: 'imports', onImportJson });
+
+      const file = new File([JSON.stringify(HEADER_ONLY_BACKUP)], 'backup-missing-herd.json', {
+        type: 'application/json',
+      });
+      const inputs = document.querySelectorAll('input[type="file"]');
+      fireEvent.change(inputs[inputIndex] as HTMLInputElement, { target: { files: [file] } });
+
+      await waitFor(() => {
+        const confirmButton = screen.queryByRole('button', { name: confirm });
+        expect(Boolean(confirmButton && !(confirmButton as HTMLButtonElement).disabled)).toBe(false);
+        expect(screen.queryByRole('alert')?.textContent ?? '').toMatch(
+          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records were changed\. Pick another backup\./
+        );
+      });
+      expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+      expect(onImportJson).not.toHaveBeenCalled();
+    }
+  );
+
+  it('still accepts a complete backup that has zero animals and enables Replace confirm', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File([JSON.stringify(COMPLETE_EMPTY_HERD_BACKUP)], 'empty-herd.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Pre-Restore Inspector: empty-herd\.json/);
+    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 arch\)/);
+    const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
+    expect((confirm as HTMLButtonElement).disabled).toBe(false);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
