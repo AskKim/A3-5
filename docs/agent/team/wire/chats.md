@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 04:30 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed CRASH-REPORT-6 in c806b8835 and fbaa4a95b: added optional What were you doing? field to crash, Developer crash, route-error and wiped-storage exports; reports carry it in TXT (ZIP/JSON too); TXT-only kept; boot budgets unchanged; updated state page and both README rows.
+- Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
+- Do not repeat: Land through Merge Train; Kim recheck the field on a device.
+- Chat: bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
 
 - Did: Fresh-eyes read of docs/agent/state/red-main-service-worker-growth-2026-12-15.md on fresh origin/main 3ca77ef6f: wrote docs/agent/findings/RED_MAIN_SERVICE_WORKER_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: stale current tip 1f7e23b5e (main was already d1533fa3a at page commit; docs/agent/README.md row repeats it), false no-count-moved claim and omitted generated KNOWLEDGE_BASE.md (test lines 206,943 to 206,944 in 615f5a4a0; docs/README.md row repeats it), shortened quoted test name lacking 'even when the landing shell is cached', and stale Lands-through-Merge-Train/Run domain unit tests CI step (landed in merge cc361305a via queue queue-1797356091415-cd52025; step later replaced by CI gate). Replayed focused serviceWorker test at 1f7e23b5e (1 failed / 38 passed, line 733) and at tip (48 passed), full-suite replay at 615f5a4a0 gave 2 failed / 8065 passed / 3 skipped of 8070; added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
