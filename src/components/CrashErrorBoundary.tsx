@@ -36,6 +36,7 @@ import { createPedigreeDomainStorageAdapter } from '@app/pedigreeAppWiring';
 import { purgeStaleBrowserCaches } from '../app/ports/webSqliteMaintenance';
 import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile, shareBinaryFileOrDownload } from '../utils/webFileActions';
+import { KeeperActionField, readKeeperAction } from './KeeperActionField';
 
 const CN0 = 'bg-[var(--workspace-canvas,#f2e9da)]';
 const CN1 = 'disabled:opacity-50';
@@ -76,6 +77,7 @@ interface SupportSnapshotResult {
 /** Recovery-screen report: shared builder, running build stamp and logs only unless a snapshot is passed. */
 export async function runRecoveryReportAction(
   filenamePrefix = 'pedigree-route-error',
+  keeperAction: string | null = readKeeperAction(),
   snapshot: WorkspaceSnapshot | null = null,
   omissionReason?: string | null
 ): Promise<{ entryCount: number; filename: string }> {
@@ -90,7 +92,8 @@ export async function runRecoveryReportAction(
     summary,
     snapshot,
     omissionReason,
-    runningShellBuildInfo()
+    runningShellBuildInfo(),
+    keeperAction
   );
   const filename = `${filenamePrefix}-${sync.formatTimestampedBackupSlug()}.txt`;
   await downloadTextFile(filename, text, 'text/plain');
@@ -99,7 +102,7 @@ export async function runRecoveryReportAction(
 
 declare global {
   interface Window {
-    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
+    __RECOVERY_REPORT__?: (filenamePrefix?: string, keeperAction?: string | null) => Promise<unknown>;
   }
 }
 if (typeof window !== 'undefined') {
@@ -201,6 +204,7 @@ export class CrashErrorBoundary extends React.Component<
       const { snapshot, omissionReason } = await loadBestAvailableSnapshotForSupport(false);
       const { filename, entryCount } = await runRecoveryReportAction(
         'pedigree-crash-logs',
+        readKeeperAction(),
         snapshot,
         omissionReason
       );
@@ -235,6 +239,7 @@ export class CrashErrorBoundary extends React.Component<
         summary,
         snapshot: supportSnapshot.snapshot,
         snapshotOmissionReason: supportSnapshot.omissionReason,
+        keeperAction: readKeeperAction(),
         includeData: this.state.includeData,
         includePhotos: this.state.includePhotos,
         buildInfo: runningShellBuildInfo(),
@@ -412,6 +417,8 @@ export class CrashErrorBoundary extends React.Component<
             <p className="text-[11px] opacity-80">
               Workspace data and photos are attached only if you tick below.
             </p>
+
+            <KeeperActionField />
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label htmlFor="crash-recipient-email" className={`${CL1} shrink-0`}>

@@ -400,4 +400,37 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
       screen.getByText(new RegExp(`Downloaded ${filename.replace(/\./g, '\\.')}`))
     ).toBeTruthy();
   });
+
+  it('CRASH-REPORT-6: keeps the typed keeper action in the crash TXT report and ZIP request', async () => {
+    renderBoundary(<Thrower />);
+    mocks.buildSupportBundleZipOffThread.mockResolvedValue({
+      filename: 'pedigree-error-logs-test.zip',
+      bytes: new Uint8Array([1, 2, 3]),
+      logCount: 2,
+      animalCount: 0,
+      includedData: false,
+      includedPhotos: false,
+    });
+
+    const actionBox = await screen.findByLabelText(/What were you doing\?/i);
+    expect(screen.getByText(/Optional\. Goes in report\./)).toBeTruthy();
+    fireEvent.change(actionBox, {
+      target: { value: 'I tapped Save animal when the screen went blank.' },
+    });
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Logs Only \(\.TXT\)/ }));
+    });
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
+    const txt = mocks.downloadTextFile.mock.calls[0][1] as string;
+    expect(txt).toContain('What you were doing: I tapped Save animal when the screen went blank.');
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+    });
+    await waitFor(() => expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalled());
+    expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalledWith(
+      expect.objectContaining({ keeperAction: 'I tapped Save animal when the screen went blank.' })
+    );
+  });
 });

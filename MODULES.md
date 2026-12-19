@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 751
+- **Total Non-Test Source Modules:** 752
 - **Reusable Framework (non-content-specific):** 82 (10.9%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 16
-- **Content-Specific Modules:** 669 (89.1%)
+- **Content-Specific Modules:** 670 (89.1%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 60
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 311
+  - UI Screens & Modals (`src/components/`): 312
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -133,7 +133,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (669)
+## 2. Content-Specific Modules (670)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -513,7 +513,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (311)
+### Content-Specific UI Screens & Modals (`src/components/`) (312)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -698,6 +698,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/judge/JudgeShowsTab.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/judge/judgeStatusTone.ts` | Content-specific React screen, panel, or modal component. |
 | `src/components/JudgeNotebookScreen.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/KeeperActionField.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/LostAndFoundPage.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MarkdownLite.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/MileageTaxPanel.tsx` | Content-specific React screen, panel, or modal component. |

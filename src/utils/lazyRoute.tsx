@@ -12,6 +12,7 @@
 
 import { AlertTriangle, Home, RefreshCw, RotateCcw } from 'lucide-react';
 import React from 'react';
+import { KeeperActionField } from '../components/KeeperActionField';
 import { freshReloadNowMs, withFreshReloadMarker } from './freshShellReload';
 import {
   type ShellBuildStatus,
@@ -499,7 +500,7 @@ interface RouteErrorBoundaryState {
 
 declare global {
   interface Window {
-    __RECOVERY_REPORT__?: (filenamePrefix?: string) => Promise<unknown>;
+    __RECOVERY_REPORT__?: (filenamePrefix?: string, keeperAction?: string | null) => Promise<unknown>;
   }
 }
 
@@ -535,11 +536,10 @@ export class RouteErrorBoundary extends React.Component<
   private renderReportActions(): React.ReactNode {
     return (
       <div className={`border-t ${CL0} pt-3`}>
+        <KeeperActionField />
         <button
           type="button"
-          onClick={() =>
-            void window.__RECOVERY_REPORT__?.()
-          }
+          onClick={() => void window.__RECOVERY_REPORT__?.()}
           className={`${CN4} text-xs underline`}
         >
           Download Error Logs (.TXT)
