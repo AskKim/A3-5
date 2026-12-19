@@ -48,6 +48,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
 - Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
 - Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-18 22:08 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 22 fresh-eyes walk on fresh origin/main 375059b8f at 390 x 844 on the keeper build with a seeded 3,000-animal Rabbit workspace: target Bulk Rabbit 1500 found by name, ear tattoo/ID, registration, sex/age filters, all 7 sort orders, Bench Quick Jump and task link, with tap counts and exact Herd/Bench no-result words; breed filter New Zealand option blocked by fixed bottom nav, memo pad has no animal link, default Adults filter hides active Juniors/Kits; no app code changed.
+- Ref: State page docs/agent/state/one-record-among-thousands-2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; docs only, no src, gate, ceiling, budget, release.yml, live deploy, prompt or AskKim/Pedigree changed.
+- Do not repeat: Breed filter New Zealand (1500) option is under the bottom nav at 390 x 844; memo pad is text only with no animal link; Herd defaults to Adults (2460) while Active (3000) includes Juniors and Kits; leave these open for a follow-up, no code changed by this look job.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
