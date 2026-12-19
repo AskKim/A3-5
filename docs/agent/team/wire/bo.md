@@ -29,6 +29,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Claim c8cf9b5 released (finished); no code change lands for this row because the accepted signal is already in main at 2986b7a8b.
 - Do not repeat: Staging row F1 is still TODO and needs the rewritten row text from the closing message; nothing else waits.
 
+### 2026-12-19 16:56 CST — bo
+
+- Did: W7 of plans/workorder-spaghetti-shape-residuals.yaml: renamed the one truly divergent helper pair, printPreviewGestures.ts getTouchMetrics to getViewportTouchMetrics (3 sites, because it maps touches through toViewportCoords with iframe offset and zoom); left parseDollarsToCents (JudgeNotebookScreen.tsx and MileageTaxPanel.tsx, same rule with one temp variable) and safeNonNegNumber (HerdScreen.tsx and WoolHarvestPanel.tsx, identical body with different line wrapping) untouched for separate merge rows.
+- Ref: Commit 4c5eeefe6 on branch freebuff/b5a00fbeeda792a777594a91, based on origin/main a5fcd82a1. Proof: npx tsc --noEmit pass; 7 printPreview test files / 129 tests pass; npm run build pass; verify:gates pass; verify:chunks pass (105 chunks, 615 static edges, 0 cycles); verify:landing-tree pass. No gate, floor, allowlist, budget, test assertion or timeout moved.
+- Do not repeat: Not landed: main CI run 50550001688 on a5fcd82a1 failed at 'Verify no unit test fails that is not on the known-red list'; land this branch through the Merge Train once main is green.
 ### 2026-12-19 17:09 CST — bo
 
 - Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state (Batch 21, date 2026-12-19): 0 moved, 24 skipped (all protected, 0 unknown: 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 changed in the last hour by f07d1cd88, 2 handoffs, 1 already in the buffy map, 1 test-read, 1 in LIVE_DOCS); the direct state tree is nearly picked over.
