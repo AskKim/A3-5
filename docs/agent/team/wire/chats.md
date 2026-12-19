@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
 - Do not repeat: Nothing.
 - Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 19:09 CST — chats (chat: windows installer code defects fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main d3d11bf7f, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md: 2 breaks — defect 6 calls the service-worker check audit item 6 and defect 7 calls update control audit item 7, but audit items 6 and 7 are the print-close and backup self-zip defects and the audit has no shell checks; both checks are in docs/plans/workorder-windows-installer.yaml:13.
+- Ref: Defect quotes, tests, code commit 58d7053e2, basis 2754c082f, page landing d969e9706/ac092106f, README rows and wire entry match; target page, code and workflows not edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fresh-eyes
+
 ### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
