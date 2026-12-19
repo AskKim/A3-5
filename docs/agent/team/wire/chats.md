@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:57 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/tap-and-contrast-phone-2026-12-18.md on fresh origin/main 3c04debb3: all 102 lines checked against git, source, tests and the later fix page; 3 breaks — Settings chore labels are now task labels after 184ffd89a, check:doc-index now reports 4 missing docs/agent/README state rows not 5, and Next job is stale because fix job 61e4b7425 already landed with 0 controls under 44 px and 0 contrast failures; wrote docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md.
+- Ref: Findings page docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md; source state page not edited; docs only.
+- Do not repeat: Do not edit the source state page from the old build findings; its old-build measurements remain valid for 629ddbf3; old wire entry left as history.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
 
 - Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.
