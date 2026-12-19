@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 02:16 CST — chats (chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1)
+
+- Did: Fixed the 12 red-main test expectations on fresh origin/main d4e362948 in animalEditorModal.render.test.tsx and animalEditor.deep.render.test.tsx: tests only now check the ruled blank-breed warning then Save Anyway and assert the saved blanks, keeping every original weight, photo, save-failure and ear-number assertion; no app code, warning wording, gate, ceiling or budget changed; red run 2 files / 12 failed / 40 passed, after fix 2 files / 52 passed, tsc and focused 7 files / 100 tests passed.
+- Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
+
 ### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
 
 - Did: Did: Fresh-eyes read of docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md on fresh origin/main b4ff5f9da: all 73 lines (59 non-blank) checked; wrote docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md with 5 breaks: wrong three wiki-source writes count in the no-localStorage test (actual two wiki writes plus one language change), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing/--coverage.reportOnFailure caveat and stale measured-pair counts (exact command now passes 124 files / 1,325 tests with coverage table at tip; 121 files, 1,213 to 1,219 tests with 1 failed is the old tip), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S7c statuses (S7c 4ad6cc117, S7b 8ce2b5d09, plan removed 42b1ee991), and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:282); 18/19/5/11 test counts and six added Arms names match, 502 and 524-525 line refs match, target state rows already present in both READMEs; no target page, code, plan or old wire entry changed.
