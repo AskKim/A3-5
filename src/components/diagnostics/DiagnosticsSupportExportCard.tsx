@@ -37,6 +37,7 @@ export type DiagnosticsSupportExportCardProps = Pick<
   | 'heavyBundleGate'
   | 'includeDataInBundle'
   | 'includePhotosInBundle'
+  | 'keeperAction'
   | 'mailtoHref'
   | 'manualCopyBox'
   | 'pendingHeavyBundleAttemptShare'
@@ -46,6 +47,7 @@ export type DiagnosticsSupportExportCardProps = Pick<
   | 'recipientEmailError'
   | 'setIncludeDataInBundle'
   | 'setIncludePhotosInBundle'
+  | 'setKeeperAction'
   | 'setManualCopyBox'
   | 'setPendingHeavyBundleAttemptShare'
   | 'setQuotaWarningGate'
@@ -66,6 +68,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
     heavyBundleGate,
     includeDataInBundle,
     includePhotosInBundle,
+    keeperAction,
     mailtoHref,
     manualCopyBox,
     pendingHeavyBundleAttemptShare,
@@ -75,6 +78,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
     recipientEmailError,
     setIncludeDataInBundle,
     setIncludePhotosInBundle,
+    setKeeperAction,
     setManualCopyBox,
     setPendingHeavyBundleAttemptShare,
     setQuotaWarningGate,
@@ -114,6 +118,24 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
               </span>
             </label>
           )}
+        </div>
+
+        <div className="space-y-1 text-xs">
+          <label htmlFor="support-keeper-action" className="block font-medium text-[var(--workspace-ink)]">
+            What were you doing? (optional)
+          </label>
+          <textarea
+            id="support-keeper-action"
+            name="support-keeper-action"
+            rows={2}
+            value={keeperAction}
+            onChange={(e) => setKeeperAction(e.target.value)}
+            placeholder="For example: adding a rabbit or saving a breeding record"
+            className="w-full px-3 py-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+          />
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            This goes in the report file. Leave it blank if you are not sure.
+          </p>
         </div>
 
         <div className="space-y-1 text-xs">

@@ -245,13 +245,20 @@ function buildRedactedContext(
   };
 }
 
+function formatKeeperAction(keeperAction?: string | null): string {
+  const trimmed = (keeperAction ?? '').trim();
+  return trimmed ? redactSensitiveText(trimmed) : 'Not given';
+}
+
 export function formatSupportReportText(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
   snapshot?: WorkspaceSnapshot | null,
-  omissionReason?: string | null
+  omissionReason?: string | null,
+  keeperAction?: string | null
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
+  const keeperActionLine = formatKeeperAction(keeperAction);
   const mem = summary.currentMemory;
   const heapUsed =
     mem.usedHeapBytes !== null ? formatByteSizePure(mem.usedHeapBytes) : 'Unavailable';
@@ -281,6 +288,7 @@ export function formatSupportReportText(
     `Browser Storage:    ${storageUsed} / ${storageQuota}`,
     `Total Log Entries:  ${summary.totalEntries} (Errors/Fatal: ${summary.errorCount}, Memory Warnings: ${summary.memoryWarningCount}, React Crashes: ${summary.crashCount})`,
     `Log Time Span:      ${summary.oldestEntryIso || 'none'} -> ${summary.newestEntryIso || 'none'}`,
+    `What you were doing: ${keeperActionLine}`,
     ...(appState
       ? [
           '--------------------------------------------------------------------',
@@ -327,7 +335,8 @@ export function formatSupportReportText(
 export function buildErrorLogsJson(
   rawEntries: DiagnosticLogEntry[],
   rawSummary: DiagnosticSummary,
-  snapshot?: WorkspaceSnapshot | null
+  snapshot?: WorkspaceSnapshot | null,
+  keeperAction?: string | null
 ): string {
   const { entries, summary, appState } = buildRedactedContext(rawEntries, rawSummary, snapshot);
   return JSON.stringify(
@@ -337,6 +346,7 @@ export function buildErrorLogsJson(
       exportedAtIsoUtc: nowIsoUtc(),
       summary,
       appState,
+      whatYouWereDoing: formatKeeperAction(keeperAction),
       entries,
     },
     null,
@@ -350,6 +360,8 @@ export interface SupportBundleBuildParams {
   snapshot?: WorkspaceSnapshot | null;
   /** Why the workspace copy is missing, so the report can say it was omitted on purpose. */
   snapshotOmissionReason?: string | null;
+  /** Optional keeper note about what they were doing. Blank becomes "Not given". */
+  keeperAction?: string | null;
   includeData: boolean;
   includePhotos: boolean;
 }
@@ -357,7 +369,7 @@ export interface SupportBundleBuildParams {
 export function buildSupportBundleZipArchive(
   params: SupportBundleBuildParams
 ): SupportBundleBuildResult {
-  const { entries, summary, snapshot, includeData, includePhotos, snapshotOmissionReason } = params;
+  const { entries, summary, snapshot, includeData, includePhotos, snapshotOmissionReason, keeperAction } = params;
   const stamp = formatTimestampedBackupSlug();
   let zipFiles: Zippable = {};
 
@@ -383,11 +395,11 @@ export function buildSupportBundleZipArchive(
   }
 
   zipFiles['diagnostics/support-report.txt'] = [
-    strToU8(formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason)),
+    strToU8(formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason, keeperAction)),
     { level: 6 },
   ];
   zipFiles['diagnostics/error-logs.json'] = [
-    strToU8(buildErrorLogsJson(entries, summary, snapshot)),
+    strToU8(buildErrorLogsJson(entries, summary, snapshot, keeperAction)),
     { level: 6 },
   ];
 

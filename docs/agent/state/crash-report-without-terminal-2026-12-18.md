@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — crash report without a terminal, 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 **Job:** fresh-eyes look, Shape 25 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`, from Bea, 2026-12-18 22:29 CST. Shape 25: "A crash report a keeper can produce with no terminal. Done when a keeper can reach it and the file it produces is readable."
 **Chat / branch:** Freebuff chat, branch `freebuff/10d6434243caae03996dc973`.
 **Base:** fresh `origin/main` at `165096d1e103bfa24ef5be7cddfd2383356233c7` (`165096d1e`) when fetched on 2026-12-19 UTC. The job named tip `96d341f3f8` or later; `origin/main` already stood at `165096d1e`. Docs only.
@@ -68,6 +68,7 @@ One tap is one press on a visible button, link, tab or select. Every route start
    - **Steps:** same route; open the TXT or JSON.
    - **Words seen:** log entries show technical messages such as `Periodic memory & storage snapshot`, `Web Share failed for "...": Permission denied`, and `Resource load error on <script>`, with timestamp, level, category and route. There is no "what I was doing" or keeper-note section in the file. The email draft body (from `Open Email Draft`) asks the keeper to fill in `What I was doing when the problem occurred:` in the mail app, not in the report. The crash screen has `Recipient Email (optional):` but no description box; Developer's separate `Manual Diagnostic Event` can add an observed note, but the crash screen does not prompt for one.
    - **Why it fails:** Shape 25 asks the file to say what the keeper was doing. A maintainer gets routes and technical logs, not the keeper's action in plain words.
+   - **Fix (2026-12-19):** `CRASH-REPORT-2` is fixed in the Developer → Logs & Support report area with one optional `What were you doing? (optional)` text box and a short hint. Typed text lands in TXT under `What you were doing:` and in JSON as `whatYouWereDoing`, including the ZIP and logs-only ZIP through the shared builders; blank says `Not given`. Red-first checks `puts the keeper action in the TXT, JSON, ZIP and logs-only ZIP reports, and says Not given when empty` (`src/domain/__tests__/supportBundle.test.ts`) and `puts the typed keeper action in the TXT, JSON and both ZIP report downloads` (`src/components/__tests__/diagnosticsAndSupportPanel.deep.render.test.tsx`) failed on the old code, then passed after the fix.
 
 3. **`CRASH-REPORT-3` — Default bug-report bundle includes full workspace data and photos; diagnostics carry workspace/breeder name and device details. (High)**
    - **Steps:** same route; leave the default checks `Include a copy of my-workspace data (293 animals) so crashes can be reproduced` and `Include photos (1 photos · 313 B) — uncheck if emailing crashes or is too large` checked; tap `Send Bug Report + Data (.ZIP)` or `Download Bug Report + Data (.ZIP)`.
