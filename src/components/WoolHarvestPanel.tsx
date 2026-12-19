@@ -231,9 +231,9 @@ export function WoolHarvestPanel({
       {showWoolForm && onSaveWoolHarvest && (
         <form
           onSubmit={submitWoolHarvest}
-          className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
+          className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <label className="space-y-1">
               <span className="text-[11px] text-[var(--workspace-muted)]">Harvest Date</span>
               <input

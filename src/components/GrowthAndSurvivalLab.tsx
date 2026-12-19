@@ -578,7 +578,7 @@ export function GrowthAndSurvivalLab({
     <section
       ref={sectionRef}
       aria-labelledby={`${baseId}-heading`}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-2 sm:p-6 space-y-5"
     >
       {/* Header + Segmented View Switch */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--workspace-border)] pb-4">
@@ -801,7 +801,7 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {/* Overlay Controls & User-Defined Goal Curve Editor */}
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+            <div className="p-2 sm:p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">Reference Curve Overlays</span>
                 {onSaveTargetWeightCurve && (
