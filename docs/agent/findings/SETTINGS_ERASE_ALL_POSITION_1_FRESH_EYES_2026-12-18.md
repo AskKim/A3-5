@@ -18,6 +18,8 @@ are added. The target state page already has rows in `docs/agent/README.md:53` a
 
 **Result: 2 breaks.**
 
+**Fix status (2026-12-19, fix round on fresh `origin/main` `67c63ec32`).** All 2 breaks are fixed in [`docs/agent/state/settings-erase-all-position-1-2026-12-18.md`](../state/settings-erase-all-position-1-2026-12-18.md). Break 1: the page now says the move changed only placement and records the later `9e2884d3c` plain error wording and `64efe9964` lowercase typed phrase `erase everything` (matched without regard to case), with the current heading and buttons; the recheck line asks for the current copy and lowercase phrase, and both README state rows are corrected. Break 2: the What changed list now names `docs/agent/state/factory-reset-everywhere.md` (Settings location and Files row updated) and `KNOWLEDGE_BASE.md` (regenerated footprint counts). A new chats wire entry records the fix. The read below is kept as written and the break count stays 2.
+
 **Breaks.**
 
 1. **Lines 12-13, 28 and 30 say the FactoryResetPanel wording, confirm step and typed phrase are
