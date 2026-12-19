@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:05 CST — chats (chat: red-main-seven-tests fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-seven-tests.md on fresh origin/main 1f146f031: wrote docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md with 4 breaks: stale in-flight/next-step status (landed in merge 10ef1185f via queue queue-1797286728813-8579059), Files touched says four test files when only three of the four named test files changed (componentsBindingResiduals.test.tsx unchanged), Files touched omits docs/agent/state/red-main-seven-tests.md, docs/README.md and generated KNOWLEDGE_BASE.md, and stale rule-duplication counts (57 sources/1,365 blocks; tip prints 54 sources/1,376 blocks/78 pinned); replayed seven focused files at ce2468e05 (22 failed / 137 passed) and at tip (186 passed), rule-duplication PASS, vitest --changed exit 0; added rows to docs/README.md and docs/agent/README.md.
+- Ref: Seven failing test names, paths and test-side/code-side causes, the three extra red files, fix commit d9b3fd983, scan scope and fix, audit row 7 and README state rows match; chat/branch history and full suite not replayed; target state page not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fresh-eyes read
+
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
 - Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
