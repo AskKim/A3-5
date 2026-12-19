@@ -24,6 +24,7 @@ import {
   addDaysIso,
   formatReadableDate,
   formatWeight,
+  recordDateRefusalMessage,
   resolveSpeciesWeightUnit,
   todayDateIso,
 } from '../../domain/models';
@@ -145,6 +146,7 @@ export function HerdCareJournal({
   // with no weight is a record the growth chart can never place: refuse it here, in words, and
   // leave every typed entry in place. Nothing is written until a number the app can read arrives.
   const [weightRefusal, setWeightRefusal] = useState(false);
+  const [dateRefusal, setDateRefusal] = useState<string | null>(null);
   const weightInputError = getWeightInputError(logWeightInput, effectiveWeightUnit);
   const showLegSubmitLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
   const showLegNotice = useActionNotice({ paused: showLegSubmitLock.isSubmitting });
@@ -212,6 +214,7 @@ export function HerdCareJournal({
             aria-expanded={showLogForm}
             onClick={() => {
               setWeightRefusal(false);
+              setDateRefusal(null);
               setShowLogForm((v) => !v);
             }}
             className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
@@ -229,6 +232,12 @@ export function HerdCareJournal({
       {showLogForm && (
         <form
           onSubmit={(event) => {
+            const dateMessage = recordDateRefusalMessage(logDateIso, activeAnimal.birthDateIso);
+            if (dateMessage) {
+              event.preventDefault();
+              setDateRefusal(dateMessage);
+              return;
+            }
             if (
               logType === 'Weight Check' &&
               (weightInputError !== null ||
@@ -264,7 +273,10 @@ export function HerdCareJournal({
               min={activeAnimal.birthDateIso || undefined}
               max={todayDateIso()}
               value={logDateIso}
-              onChange={(e) => setLogDateIso(e.target.value)}
+              onChange={(e) => {
+                setDateRefusal(null);
+                setLogDateIso(e.target.value);
+              }}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
             />
             <input
@@ -294,11 +306,15 @@ export function HerdCareJournal({
                 </p>
               );
             }
-            if (weightRefusal) {
+            if (weightRefusal || dateRefusal) {
               return (
                 <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  Type a weight in {weightMeta.shortUnit} (for example{' '}
-                  {weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.
+                  {dateRefusal ?? (
+                    <>
+                      Type a weight in {weightMeta.shortUnit} (for example{' '}
+                      {weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.
+                    </>
+                  )}
                 </p>
               );
             }

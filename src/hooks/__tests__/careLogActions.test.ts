@@ -15,10 +15,16 @@ interface HarnessOptions {
   showLegEarned?: boolean;
   failSave?: boolean;
   failDelete?: boolean;
+  birthDateIso?: string;
 }
 
 function createHarness(options: HarnessOptions = {}) {
-  const animal = makeAnimal('animal-1', { weightGrams: 2000, legsCount: 1, _rev: 1 });
+  const animal = makeAnimal('animal-1', {
+    weightGrams: 2000,
+    legsCount: 1,
+    _rev: 1,
+    ...(options.birthDateIso ? { birthDateIso: options.birthDateIso } : {}),
+  });
   const snapshot = makeEmptySnapshot({ animals: [animal], careLogs: [] });
   const savedLogs: CareLog[] = [];
   const savedAnimals: Animal[] = [];
@@ -187,6 +193,71 @@ describe('commitBenchEntryAction', () => {
     );
     expect(h.notify).not.toHaveBeenCalled();
     expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+});
+
+describe('PRE-BIRTH-DATE-CARE-1 — care log and Bench dates', () => {
+  it('addCareLogAction refuses a date before the animal birth and keeps the save untouched', async () => {
+    const h = createHarness({ birthDateIso: '2026-06-01', weightGrams: 1200 });
+
+    const ok = await addCareLogAction(h.deps, { ...h.draft, dateIso: '2026-05-01' });
+
+    expect(ok).toBe(false);
+    expect(h.savedLogs).toHaveLength(0);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.notify).not.toHaveBeenCalled();
+    expect(h.reloadFromAdapter).not.toHaveBeenCalled();
+  });
+
+  it('addCareLogAction refuses a date after today', async () => {
+    const h = createHarness({ birthDateIso: '2026-06-01', weightGrams: 1200 });
+
+    const ok = await addCareLogAction(h.deps, { ...h.draft, dateIso: '2099-01-01' });
+
+    expect(ok).toBe(false);
+    expect(h.savedLogs).toHaveLength(0);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('commitBenchEntryAction refuses a date before the animal birth with a plain reason', async () => {
+    const h = createHarness({ birthDateIso: '2026-06-01' });
+
+    const result = await commitBenchEntryAction(h.deps, {
+      animalId: h.animal.id,
+      dateIso: '2026-05-01',
+      weightGrams: 1200,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      animalId: h.animal.id,
+      summary: [],
+      reason: "That date is before this animal's birth date of 2026-06-01. Pick a later date.",
+    });
+    expect(h.savedLogs).toHaveLength(0);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.notify).not.toHaveBeenCalled();
+  });
+
+  it('commitBenchEntryAction refuses a date after today with a plain reason', async () => {
+    const h = createHarness({ birthDateIso: '2026-06-01' });
+
+    const result = await commitBenchEntryAction(h.deps, {
+      animalId: h.animal.id,
+      dateIso: '2099-01-01',
+      weightGrams: 1200,
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      animalId: h.animal.id,
+      summary: [],
+      reason: 'That date is after today. Pick a past date.',
+    });
+    expect(h.savedLogs).toHaveLength(0);
+    expect(h.savedAnimals).toHaveLength(0);
+    expect(h.notify).not.toHaveBeenCalled();
   });
 });
 

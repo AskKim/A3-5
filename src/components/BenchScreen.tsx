@@ -86,7 +86,7 @@ interface BenchScreenProps {
   settings: WorkspaceSettings;
   onCommitEntry: (
     draft: BenchBatchEntryDraft
-  ) => Promise<{ ok: boolean; animalId: string; summary: string[] }>;
+  ) => Promise<{ ok: boolean; animalId: string; summary: string[]; reason?: string }>;
   onOpenAnimal: (animalId: string) => void;
   onOpenPedigree?: (animalId: string) => void;
   onQuickAddAnimal?: (draft: AnimalSaveDraft) => Promise<string | null>;
@@ -459,7 +459,8 @@ export function BenchScreen({
     if (!result) return;
     if (!result.ok) {
       actionNotice.showError(
-        `Could not save ${currentAnimalName}; your entries are still here, so check your device storage and try again.`
+        result.reason ||
+          `Could not save ${currentAnimalName}; your entries are still here, so check your device storage and try again.`
       );
       return;
     }
@@ -551,6 +552,7 @@ export function BenchScreen({
             <input
               id={`${baseId}-entry-date`}
               type="date"
+              min={activeRow?.animal.birthDateIso}
               value={entryDateIso}
               onChange={(e) => setEntryDateIso(e.target.value || todayDateIso())}
               className="min-h-[38px] px-2.5 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
