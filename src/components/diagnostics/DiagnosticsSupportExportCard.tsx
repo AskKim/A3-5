@@ -93,8 +93,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
         <div className="space-y-1.5 text-xs">
           <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
           <p className="text-[11px] text-[var(--workspace-muted)]">
-            Bug reports contain redacted logs and settings by default. Records and photos are
-            attached only if you tick below.
+            Redacted logs and settings by default. Data and photos attach only if ticked below.
           </p>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -128,20 +127,16 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
         </div>
 
         <div className="space-y-1 text-xs">
-          <label htmlFor="support-keeper-action" className="block font-medium text-[var(--workspace-ink)]">
+          <label className="block font-medium">
             What were you doing?
+            <textarea
+              value={keeperAction}
+              onChange={(e) => setKeeperAction(e.target.value)}
+              placeholder="e.g. add a rabbit"
+              className="mt-1 w-full p-2 rounded-lg border text-xs"
+            />
           </label>
-          <textarea
-            id="support-keeper-action"
-            rows={2}
-            value={keeperAction}
-            onChange={(e) => setKeeperAction(e.target.value)}
-            placeholder="e.g. adding a rabbit"
-            className="w-full p-2 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-          />
-          <p className="text-[11px] text-[var(--workspace-muted)]">
-            Optional. Goes in the report file.
-          </p>
+          <p className="text-[11px] opacity-70">Optional. Goes in report.</p>
         </div>
 
         <div className="space-y-1 text-xs">
