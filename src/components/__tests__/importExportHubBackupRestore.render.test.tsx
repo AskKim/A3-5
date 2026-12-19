@@ -392,7 +392,7 @@ describe('backup downloads', () => {
     const recordBackupExport = vi.fn();
     renderHub({ recordBackupExport });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     // jsdom advertises a low-memory device, so the heavy-archive caution gate runs first.
     const caution = await screen.findByRole('alert').catch(() => null);
@@ -570,6 +570,62 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toMatch(/Willow \(NZR-504\)/);
     expect(region.textContent).toMatch(/Clover/);
     expect(region.textContent).not.toMatch(/Clover \(\)/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it('RESTORE-DROP-LIST-LONG-1: caps a large dropped-animal list and keeps every name one tap away', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    const droppedAnimals = Array.from({ length: 3440 }, (_, index) => ({
+      id: `dropped-${index + 1}`,
+      name: `Dropped Animal ${index + 1}`,
+      registrationNumber: index % 10 === 0 ? `REG-${index + 1}` : '',
+    }));
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'small-herd-backup.json',
+      animalCount: 293,
+      activeAnimalCount: 11,
+      archivedAnimalCount: 282,
+      replaceImpact: {
+        currentAnimalCount: 3440,
+        currentActiveAnimalCount: 128,
+        currentArchivedAnimalCount: 3312,
+        currentPhotoCount: 11,
+        netAnimalDelta: -3147,
+        currentAnimalsNotInIncoming: 3440,
+        droppedAnimals,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'small-herd-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/3440\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
+    expect(region.textContent).toContain('Dropped Animal 2');
+    expect(region.textContent).toContain('Dropped Animal 3');
+    expect(region.textContent).not.toContain('Dropped Animal 4');
+    expect(region.textContent).toMatch(/3437 more/);
+    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
+    const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
+    expect(confirm).toBeTruthy();
+    expect(within(region).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    const summaryHeading = within(region).getByText('Replace Impact Summary');
+    expect(confirm.compareDocumentPosition(summaryHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+    const showAll = within(region).getByRole('button', { name: /Show all 3440 names/i });
+    expect(showAll.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(showAll);
+    expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
+    expect(region.textContent).toContain('Dropped Animal 3440');
+    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
@@ -1112,7 +1168,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ recordBackupExport });
     await enableBackupEncryption('correct horse');
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     await acceptHeavyZipCaution();
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
@@ -1131,7 +1187,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ snapshot });
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 
@@ -1153,7 +1209,7 @@ describe('encrypted exports and archive guards', () => {
     await enableBackupEncryption('correct horse');
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 

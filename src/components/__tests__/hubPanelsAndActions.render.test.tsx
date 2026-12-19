@@ -181,7 +181,7 @@ describe('useHubBackupActions', () => {
     const { container } = renderHub({ section: 'backup' });
 
     // `binder-export` ships hidden, so the shipped archive button is the plain complete archive.
-    fireEvent.click(button(/Complete Archive \(\.ZIP\)/));
+    fireEvent.click(button(/Complete Backup \(\.ZIP\)/));
 
     await waitFor(() => expect(container.textContent).toMatch(/device|memory|caution/i));
     expect(downloaded.binary).toHaveLength(0);

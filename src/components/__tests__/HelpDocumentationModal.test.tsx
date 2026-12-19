@@ -74,6 +74,7 @@ describe('HelpDocumentationModal', () => {
       'weights-and-weigh-ins',
       'breeding-and-kindling',
       'litters-and-kits',
+      'tasks-and-master-task-list',
     ]);
     expect(doc.title).toBe('Backups, Restore and Snapshots');
     expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
@@ -91,6 +92,11 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('"file.sqlite" is a SQLite database from another program, not a backup from this app.');
     expect(doc.markdown).toContain('"short.sqlite" is only 60 bytes, too small to be a complete SQLite backup.');
     expect(doc.markdown).toContain('"cut.sqlite" is cut short: its header names 4096 bytes and the file holds 100.');
+    expect(doc.markdown).toContain('**Complete Backup (.ZIP)**');
+    expect(doc.markdown).toContain('**Photos Folder Backup (.ZIP)**');
+    expect(doc.markdown).toContain('Use Complete Backup (.ZIP) or Timestamped Full Backup (.JSON)');
+    expect(doc.markdown).not.toContain('Complete Archive');
+    expect(doc.markdown).not.toContain('Photos Folder Archive');
   });
 
   it('keeps the weights and weigh-ins doc in the module data', () => {
@@ -182,6 +188,40 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('`Saved N weaned for Briar.`');
     expect(doc.markdown).toContain('`Add weaned kits to the herd`');
     expect(doc.markdown).toContain('does not change a kit\'s `Herd Status`');
+  });
+
+  it('keeps the tasks and the master task list doc in the module data with all its sections', () => {
+    const doc = KEEPER_HELP_DOCS.find((entry) => entry.id === 'tasks-and-master-task-list');
+    expect(doc).toBeTruthy();
+    if (!doc) throw new Error('the tasks and master task list doc is missing');
+
+    expect(doc.title).toBe('Tasks and the Master Task List');
+    expect(doc.markdown.startsWith(`# ${doc.title}\n`)).toBe(true);
+    expect(doc.markdown).toContain('## Where tasks live');
+    expect(doc.markdown).toContain('## Read the list');
+    expect(doc.markdown).toContain('## Tick a task off');
+    expect(doc.markdown).toContain('## Add, delete or clear tasks');
+    expect(doc.markdown).toContain('## Print for the barn');
+    expect(doc.markdown).toContain('The `Open Tasks` tile at the top of the hub opens `Tasks — Rabbit`.');
+    expect(doc.markdown).toContain('This guide uses Rabbit words: Buck, Doe, Kit and Kindling.');
+    expect(doc.markdown).toContain('`Tasks — Rabbit` opens on `Open`.');
+    expect(doc.markdown).toContain('No tasks here — add one above and it joins the hub board.');
+    expect(doc.markdown).toContain('press the circle beside a task.');
+    expect(doc.markdown).toContain('`Done: <title>.`');
+    expect(doc.markdown).toContain(
+      'Could not mark "<title>" done; it was not saved, so try again.'
+    );
+    expect(doc.markdown).toContain('`Record Weaning`');
+    expect(doc.markdown).toContain('`Save Task`');
+    expect(doc.markdown).toContain('`Task saved.`');
+    expect(doc.markdown).toContain('`Delete “<title>”? This cannot be undone.`');
+    expect(doc.markdown).toContain(
+      '`Clear N overdue (outdated) task(s)? It/They will be deleted.`'
+    );
+    expect(doc.markdown).toContain('`Cleared N outdated tasks.`');
+    expect(doc.markdown).toContain('`Breeding Tick Sheet`');
+    expect(doc.markdown).toContain('`Rabbit Breeding Tick Sheet`');
+    expect(doc.markdown).toContain('`Print list`');
   });
 
   it('closes from the close button', () => {

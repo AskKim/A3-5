@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:18 CST — bo
+
+- Did: Fixed the 2026-12-19 reading-cycle walkthrough findings in A3-5 docs (poll list, moved team-page pointers, DECISIONS start pages, lesson 11, MEASURING hidden count, MODULE_FIELD_HOMES legs wording, state page plus README rows) and made the matching edits in AskKim/buffy commit 30fda49
+- Ref: Docs-only; state page docs/agent/state/reading-cycle-walkthrough-2026-12-19.md landed with the fixes; both rule conflicts logged in AskKim/buffy AGENT_CHURN.md and NEEDS_CLARITY.md
+- Do not repeat: Nothing waits; Casey keeps the two rule pages aligned
+
 ### 2026-12-18 19:56 CST — bo
 
 - Did: Moved 14 Buffy-only team pages from A3-5 to AskKim/buffy (buffy commit 4aa2e49): deleted A3-5 copies, rewired live pointers, replaced README rows with pointers, updated decisions.json and verify:decisions for repo-qualified where paths, added state page docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md.
