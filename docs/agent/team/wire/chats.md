@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
 - Do not repeat: Land through Merge Train; Kim recheck the field on a device.
 - Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md, its row in docs/README.md and docs/agent/README.md, and the open defect row TAB-CLOSE-STALE-FALLBACK-1 in that page; no app code or tests changed; landing through the Merge Train.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; this walk used CDP Page.crash instead of closing the shared browser context and could not kill a real phone app. A follow-up job is needed to fix TAB-CLOSE-STALE-FALLBACK-1.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 04:18 CST — chats (chat: red-main-rule-duplication sweep-parity fix round)
+
+- Did: Fix round for docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main 052781baf, commit 952df93bc: all 7 breaks fixed — corrected the title and opening so the two rule files were red on main from ad82a13d3 (16:24:35 UTC) until d9b3fd983 landed in 10ef1185f (22:19:11 UTC), and run 49410923902 on main at ce6dfd4f failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), fixed by 682fc2292 and merged in 1762f1b55; dated the replay to 49d19c81b, the branch base nine first-parent steps before ce6dfd4f, with both files passing 22/22 at ce6dfd4f; ordered the timeline (d9b3fd983 landed 22:19:11 UTC before 656fba085 was committed 23:07:32 UTC) and recorded branch merges d52c8218a and 0e65b621d; recorded landing merge 86c04cec3 (23:21:09 UTC) from queue queue-1797290445157-0e65b62, follow-up merges 1762f1b55 and 4a9d52b06, and the deploy results; changed 37 to 35 moved rule pages (37 in the folder at 49d19c81b after 53e9b2193 and 9c19cb57f); labelled the checks table as the 656fba085 reading and added the fresh tip 052781baf reading (54 rule sources, 1,376 blocks; 60 chain gates, 68 CI commands; 22 passed); noted the LANDED.md bullet now lives in AskKim/buffy agent/team/LANDED.md after a1dc8c987; updated both state README rows and the docs/README.md row label.
+- Ref: Findings page fix status records commit 952df93bc and all 7 breaks fixed; break count stays 7; old wire entries left as history.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fix round
+### 2026-12-19 04:20 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fix job for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main cdd842431: closed all 3 look defects with red-first render tests. NARROW-TASK-PREVIEW-CLOSE-1: task print preview Close preview was 22x38 now 38x44 at 390/360/320 via index.css flex-wrap selector skipping min-w-* controls and mobile close min-h-[44px] min-w-[38px]. NARROW-LINEAGE-320-1: Direct Lineage sire button now wraps inside 226x40 at 320 (right 268 <= 320) via flex-1 wrapper and break-words/whitespace-normal button. NARROW-PREVIEW-TITLE-1: shared PreviewToolbar h2 changed once from truncate to break-words whitespace-normal for the PHONE-WIDTH-PEDIGREE-1 root cause; titles show full width scrollWidth == clientWidth. Red-first 3 failed / 101 skipped, then focused 2 files / 104 passed, tsc PASS, verify:gates PASS, bundle budget PASS both directions; updated state page, both README rows and wire.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/print-preview/PreviewToolbar.tsx; src/index.css; src/components/herd/AnimalProfileView.tsx; src/components/__tests__/printPreviewModes.render.test.tsx; src/components/__tests__/animalProfileView.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three fixes on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
 
