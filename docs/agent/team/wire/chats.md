@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; source docs/agent/state/misc-bridge-2026-12-16.md unchanged.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
 
 - Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
