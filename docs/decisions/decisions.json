@@ -1652,6 +1652,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-19-only-what-an-ai-platform-needs-stays",
+      "decidedOn": "2026-12-19",
+      "decision": "Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there.",
+      "why": "Kim's decision of 2026-12-19: the earlier split kept rules, findings and decisions on A3-5, but the test for staying on A3-5 is now whether an AI platform loading the code needs the file, plus what the build, a check or a poll reads there.",
+      "level": "rule",
+      "status": "active",
+      "where": "AskKim/buffy agent/START_AS_A_NEW_ASSISTANT.md"
     }
   ]
 }
