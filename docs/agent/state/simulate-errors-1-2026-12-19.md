@@ -31,10 +31,10 @@ to look for:
    `version.json` or `status.json`; recovery route: **Developer** shows the unavailable probe.
 7. **Boot error / panic screen** — the real `CrashErrorBoundary` catches a simulated boot panic and
    shows its recovery screen with Reload App, Try Recovering Screen, Purge Caches & Safe Reset and
-   Logs Only.
+   Logs Only (.TXT).
 8. **Unhandled render error** — a simulated render throw is caught by the route’s
    `DevelopmentErrorBoundary`, showing Retry Developer Panel, Back to Settings, All Species Home
-   and Download Crash Logs.
+   and Download Crash Logs (.TXT).
 
 Nothing writes real corruption or changes a keeper record. While any simulation is active a bar
 at the bottom of the screen says **SIMULATED FAULT ACTIVE** and carries the one **Stop all
@@ -47,19 +47,21 @@ Faults live only in memory, so a reload clears every one of them.
   `AskKim/A3-5` on fresh `origin/main`; landed through the Merge Train.
 - **Files:**
   - `src/app/simulatedFaults.ts` — in-memory fault set, `SIMULATED` diagnostic logging through the
-    diagnostics port, global seam bridge `__PEDIGREE_SIMULATED_FAULTS__`, and the DOM marker with
-    the single Stop all simulations button. No `localStorage`/`sessionStorage` writes.
+    diagnostics port, global seam bridge `__PEDIGREE_SIMULATED_FAULTS__` with `saveFault` so the
+    long error messages stay in the non-precached page chunk (the database seam just calls it), and
+    the DOM marker with the single Stop all simulations button. No `localStorage`/`sessionStorage`
+    writes.
   - `src/components/SimulateErrorsPage.tsx` — the eight tiles, result panel with recovery-route
-    buttons, red storage-full alert, and the real crash/error-boundary throws. It has no runtime
-    imports: React, `CrashErrorBoundary` and the diagnostics hook arrive as props, and the lazy
-    page chunk is ignored from the precache in `vite.config.ts`.
+    buttons, red storage-full alert, and the real crash/error-boundary throws. Its only runtime
+    import is `../app/simulatedFaults`; React, `CrashErrorBoundary` and the diagnostics hook arrive
+    as props, and the lazy page chunk is ignored from the precache in `vite.config.ts`.
   - `src/components/AdminScreen.tsx` — the Admin tools door (through the shared `AdminToolCard`)
     and in-place page branch; the Admin route hands in the lazy page, crash boundary and
     diagnostics hook.
   - `src/components/routes/admin.tsx` — guarded loader for the page; the keeper define folds the
     dynamic import out so a keeper build never emits the page chunk.
-  - `src/app/simulatedFaults.ts` — exposes `saveFault` on the global bridge so the long error
-    messages stay in the non-precached page chunk; the database seam just calls it.
+  - `vite.config.ts` — sets `__PEDIGREE_ADMIN_STATUS__` to `active` on dev preview and `hidden` on
+    keeper builds, and ignores `assets/SimulateErrorsPage-*.js` from the precache.
   - Seam hooks: `src/storage/databaseStore.ts` (save did not hold, storage full, ArrayBuffer),
     `src/storage/storageProtection.ts` (offline), `src/storage/pwaUpdateManager.ts` (update-check),
     `src/storage/pedigreeOcrScanner.ts` (OCR). Each hook is inside a compile-time Admin/test guard
