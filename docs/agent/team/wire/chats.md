@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
+- Ref: Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; old wire line 86 open-row list is dated history, rows now all DONE; walk and red-first run not replayed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network S/T fresh-eyes
+
 ### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
 
 - Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
