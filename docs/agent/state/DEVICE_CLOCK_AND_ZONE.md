@@ -21,7 +21,7 @@ clock, so skew did not make an old build read current on this tree. Full record:
 `This device's clock is about 26 minutes off` and `Set this device's date and time to automatic so
 due-date alerts ring on time.` The Admin build stamp says `This device's clock is off, so this
 check cannot confirm the app is current.` Full record:
-[`device-words-and-memo-2026-12-15.md`](device-words-and-memo-2026-12-15.md).
+[`device-words-and-memo-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/device-words-and-memo-2026-12-15.md).
 
 A keeper's phone can be set to another time zone, or to the wrong date. This page lists every date in
 the app that moves when that happens, and every date that stays put.
