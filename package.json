@@ -117,6 +117,7 @@
     "verify:ask": "tsx scripts/verify-ask.ts",
     "verify:field-owners": "tsx scripts/verify-field-owners.ts",
     "verify:ask-index": "tsx scripts/verify-ask-index.ts",
+    "verify:agent-index": "tsx scripts/check-doc-index.ts --gate",
     "verify:wake-cards": "tsx scripts/verify-wake-cards.ts",
     "verify:brief-variety": "tsx scripts/verify-brief-variety.ts",
     "verify:landing-tree": "tsx scripts/verify-landing-tree.ts",

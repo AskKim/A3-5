@@ -81,6 +81,17 @@ const SWEEP_ONLY: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Chain gates CI deliberately does not run, each because another path owns them. `verify:agent-index`
+ * protects docs-only landings (a new state or findings page with no `docs/agent/README.md` row), and
+ * `ci.yml` skips its verify job on a docs-only diff; every landing runs it through the Merge Train's
+ * `verify:gates` instead, which is the path that must fail on a missing row.
+ */
+const MERGE_TRAIN_ONLY: Readonly<Record<string, string>> = {
+  'verify:agent-index':
+    'gated by the Merge Train verify:gates on every landing; ci.yml skips docs-only diffs, where this gate matters',
+};
+
+/**
  * The shipping workflows are the fourth and fifth lists, and they are the ones that put something in
  * someone's hands. `release.yml` ran five gates and `build-android-apk.yml` eight — so every gate
  * added afterwards passed locally and in CI while the thing that ships never ran it. One aggregate
@@ -301,7 +312,9 @@ export function checkSweepParity(root: string = process.cwd()): SweepParityRepor
     );
   }
   for (const gate of chainSet) {
-    if (!ciSet.has(gate)) problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
+    if (!ciSet.has(gate) && !MERGE_TRAIN_ONLY[gate]) {
+      problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
+    }
   }
   for (const gate of ciSet) {
     if (chainSet.has(gate) || BUILD_ONLY[gate]) continue;
