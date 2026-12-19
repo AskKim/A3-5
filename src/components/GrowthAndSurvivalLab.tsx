@@ -325,6 +325,11 @@ export function GrowthAndSurvivalLab({
     weightLogCountByAnimalId,
   ]);
 
+  const growthPickerFilterActive =
+    animalSearch.trim() !== '' ||
+    animalSexFilter !== 'all' ||
+    includeArchivedAnimals;
+
   const toggleAnimalSelection = (animalId: string) => {
     setInspectedPoint(null);
     if (selectedAnimalIds.includes(animalId)) {
@@ -727,7 +732,11 @@ export function GrowthAndSurvivalLab({
               <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
                   <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
-                    No {speciesProfile.name.toLowerCase()} records match this filter.
+                    {animals.length === 0
+                      ? `No ${speciesProfile.name.toLowerCase()}s in your herd yet. Add one in the Herd Registry to compare growth.`
+                      : growthPickerFilterActive
+                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter.`
+                        : `No active ${speciesProfile.name.toLowerCase()} records to compare yet. Turn on Include Archived / Sold / Past Stock or add one in the Herd Registry.`}
                   </div>
                 ) : (
                   candidateAnimals.map((a) => {
@@ -826,7 +835,7 @@ export function GrowthAndSurvivalLab({
                 {!cohortBenchmarkAvailable && (
                   <p className="text-[11px] text-[var(--workspace-muted)]">
                     No cohort data points yet — the cohort average needs at least one weight check
-                    for {speciesProfile.name.toLowerCase()}s.
+                    for {speciesProfile.name.toLowerCase()}s. Log a weight in Herd to see it.
                   </p>
                 )}
               </div>

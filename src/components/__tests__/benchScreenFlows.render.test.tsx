@@ -234,7 +234,8 @@ describe('BenchScreen queue and filters', () => {
 
   it('explains an empty herd and returns to the hub', () => {
     const { onBackToHub } = renderBench({}, []);
-    expect(screen.getByText(/No Rabbit Animals Match This Bench Filter/)).toBeTruthy();
+    expect(screen.getByText('No rabbit records are ready for Bench yet')).toBeTruthy();
+    expect(screen.queryByText(/No Rabbit Animals Match This Bench Filter/)).toBeNull();
     expect(
       screen.getByText(
         /Add active or junior rabbit records in the Herd Registry to start sequential cage-side entry\./
