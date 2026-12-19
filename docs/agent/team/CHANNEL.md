@@ -50,7 +50,7 @@ Every brief names the author the chat signs, and says that the chat signs nobody
 ### What the wire is not
 
 The wire is a mailbox, not a doorbell. The wire and the Dev chat box artifact are read at every poll
-(settled 2026-12-18; see [`TIMINGS.md`](../rules/TIMINGS.md)).
+(settled 2026-12-18; see `AskKim/buffy` `agent/TIMINGS.md`).
 
 Writing an entry wakes nobody. No process watches the files for a change, and nothing is announced when
 a page appears. An entry waits until the other assistant next opens the files and reads them.

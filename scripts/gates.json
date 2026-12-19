@@ -18,7 +18,6 @@
   "verify:extraction",
   "verify:android",
   "verify:windows-installer",
-  "verify:timings",
   "verify:versions",
   "verify:licence",
   "verify:changelog-modules",

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-18 19:29 CST — bo
+
+- Did: Moved the shared timings page out of A3-5: deleted docs/agent/rules/TIMINGS.md and pointed MEMORY_JOGGER.md, CHANNEL.md, the README indexes and the findings link to AskKim/buffy agent/TIMINGS.md; removed verify:timings from scripts, package.json, gates.json, ci.yml, scripts/README.md and its test, updated the state page and regenerated KNOWLEDGE_BASE.md.
+- Ref: A3-5 no longer holds a copy of the shared timings page; workflows are the source of truth for crons.
+- Do not repeat: Nothing; buffy owns the timings page now.
+
 ### 2026-12-18 15:47 CST — bo
 
 - Did: Correction to the 15:01 CST entry: the Lesson 8 and MEMORY_JOGGER edit on branch freebuff/b04dc56fff7214a86da69c9a was pushed after merging fresh origin/main as commit 852bc4545 and landed by the Merge Train as merge 6ceaab355; main was red at b6da6ced7 at the time, and the exact landed commit 852bc4545 is now an ancestor of origin/main.
