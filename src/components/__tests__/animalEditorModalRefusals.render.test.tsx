@@ -205,6 +205,34 @@ describe('AnimalEditorModal refusals', () => {
     expect(screen.queryByText(/negative age/i)).toBeNull();
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and keeps the typed values', async () => {
+    const lateDam = makeAnimal('a-late-doe', {
+      id: 'a-late-doe',
+      name: 'Late Doe',
+      sex: 'Female',
+      tattoo: 'LATE',
+      breed: 'New Zealand',
+      birthDateIso: '2026-06-01',
+      status: 'Active',
+    });
+    const { onSave } = renderEditor({ speciesAnimals: [lateDam] });
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Early Kit' } });
+    const picker = document.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(picker, { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'a-late-doe' } });
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Birth date 2026-05-01 is before its Dam Late Doe (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Early Kit');
+    expect((screen.getByLabelText('Birth month') as HTMLInputElement).value).toBe('05');
+    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('a-late-doe');
+  });
+
   it('prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1)', () => {
     renderEditor({ speciesAnimals: [] });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Kit' } });

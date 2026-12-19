@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 08:38 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed PRE-BIRTH-DATE-PARENT-1 on fresh origin/main c51f61b96: shared parentBirthOrderMessage refuses a birth date before a chosen sire or dam; saveAnimalAction refuses at the store layer with deps.notify and no write; Bench Quick Add and AnimalEditorModal check before saving and show the sentence with typed values kept; CSV/spreadsheet import keeps the rows and adds one warning per bad pair naming the animal, parent and both dates. Chose warning over skipping the row so the keeper keeps the record and sees the exact date to fix. Red-first 5 checks failed on c51f61b96, then 5 focused files / 87 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; repeated field-label/input classes folded into constants and store check inlined so no new chunk joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.
+- Ref: Land the fix, red-first checks, state page, plan row and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
 ### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.
