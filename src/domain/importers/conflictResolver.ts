@@ -301,8 +301,8 @@ export function buildAnimalContradictions(
     contradictions.push({
       field: 'archived',
       label: 'Active vs. Archived',
-      existingDisplay: existing.archived ? 'Archived (Non-Active)' : 'Active Herd',
-      incomingDisplay: incoming.archived ? 'Archived (Non-Active)' : 'Active Herd',
+      existingDisplay: existing.archived ? 'Archived' : 'Active Herd',
+      incomingDisplay: incoming.archived ? 'Archived' : 'Active Herd',
       supportsCombine: false,
       defaultChoice: incoming.archived ? 'incoming' : 'existing',
     });

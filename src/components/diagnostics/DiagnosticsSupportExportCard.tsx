@@ -37,6 +37,7 @@ export type DiagnosticsSupportExportCardProps = Pick<
   | 'heavyBundleGate'
   | 'includeDataInBundle'
   | 'includePhotosInBundle'
+  | 'keeperAction'
   | 'mailtoHref'
   | 'manualCopyBox'
   | 'pendingHeavyBundleAttemptShare'
@@ -46,6 +47,7 @@ export type DiagnosticsSupportExportCardProps = Pick<
   | 'recipientEmailError'
   | 'setIncludeDataInBundle'
   | 'setIncludePhotosInBundle'
+  | 'setKeeperAction'
   | 'setManualCopyBox'
   | 'setPendingHeavyBundleAttemptShare'
   | 'setQuotaWarningGate'
@@ -66,6 +68,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
     heavyBundleGate,
     includeDataInBundle,
     includePhotosInBundle,
+    keeperAction,
     mailtoHref,
     manualCopyBox,
     pendingHeavyBundleAttemptShare,
@@ -75,6 +78,7 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
     recipientEmailError,
     setIncludeDataInBundle,
     setIncludePhotosInBundle,
+    setKeeperAction,
     setManualCopyBox,
     setPendingHeavyBundleAttemptShare,
     setQuotaWarningGate,
@@ -88,16 +92,22 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
       <div className="p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3">
         <div className="space-y-1.5 text-xs">
           <div className="font-semibold">Bug Report Bundle Options &amp; Recipient</div>
+          <p className="text-[11px] text-[var(--workspace-muted)]">
+            Redacted logs and settings by default. Data and photos attach only if ticked below.
+          </p>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={includeDataInBundle}
-              onChange={(e) => setIncludeDataInBundle(e.target.checked)}
+              onChange={(e) => {
+                setIncludeDataInBundle(e.target.checked);
+                if (!e.target.checked) setIncludePhotosInBundle(false);
+              }}
               className="w-4 h-4 accent-[var(--workspace-sage)]"
             />
             <span>
-              Include a copy of my-workspace data ({snapshot.animals.length} animals) so crashes can be
-              reproduced
+              Include a copy of my workspace records and settings ({snapshot.animals.length}{' '}
+              animals)
             </span>
           </label>
           {includeDataInBundle && (
@@ -109,11 +119,23 @@ export function DiagnosticsSupportExportCard(props: DiagnosticsSupportExportCard
                 className="w-4 h-4 accent-[var(--workspace-sage)]"
               />
               <span>
-                Include photos ({(snapshot.animalPhotos ?? []).length} photos ·{' '}
-                {formatByteSizePure(totalPhotoBytes)}) — uncheck if emailing crashes or is too large
+                Include photos ({(snapshot.animalPhotos ?? []).length} ·{' '}
+                {formatByteSizePure(totalPhotoBytes)})
               </span>
             </label>
           )}
+        </div>
+
+        <div className="space-y-1 text-xs">
+          <label className="block font-medium">
+            What were you doing?
+            <textarea
+              value={keeperAction}
+              onChange={(e) => setKeeperAction(e.target.value)}
+              className="mt-1 w-full p-2 rounded-lg border text-xs"
+            />
+          </label>
+          <p className="text-[11px] opacity-70">Optional. Goes in report.</p>
         </div>
 
         <div className="space-y-1 text-xs">

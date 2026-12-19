@@ -133,6 +133,74 @@ describe('support bundle redaction', () => {
     }
   });
 
+  it('ships only redacted diagnostics in the default report ZIP, with no workspace name, breeder name, herd records or photos', () => {
+    const snapshot = hostileSnapshot();
+    snapshot.settings = {
+      ...snapshot.settings,
+      workspaceName: 'Riverbend Warren',
+      breederName: 'Breeder Wren Hollow',
+    };
+    const entry: DiagnosticLogEntry = {
+      ...hostileEntry(),
+      message: 'Restore failed for Riverbend Warren (Breeder Wren Hollow)',
+    };
+    const result = buildSupportBundleZipArchive({
+      entries: [entry],
+      summary: {
+        ...SUMMARY,
+        userAgent:
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36',
+        platformInfo: '1024x659 @1x · 12 cores · 32GB RAM',
+      },
+      snapshot,
+      includeData: false,
+      includePhotos: false,
+    });
+    const files = unzipSync(result.bytes);
+    expect(Object.keys(files).sort()).toEqual([
+      'diagnostics/error-logs.json',
+      'diagnostics/support-report.txt',
+    ]);
+    const report = strFromU8(files['diagnostics/support-report.txt']);
+    const logs = strFromU8(files['diagnostics/error-logs.json']);
+
+    for (const privateValue of [
+      'Riverbend Warren',
+      'Breeder Wren Hollow',
+      'Copper Creek Red Baron',
+      'NZR101',
+      'workspaceName',
+      'breederName',
+      'animalCount',
+      'photoCount',
+      'speciesBreakdown',
+      '1024x659',
+      '12 cores',
+      '32GB RAM',
+      'Mozilla/5.0',
+      'Chrome/158',
+      'pedigree-backup.json',
+      'records/animals.csv',
+      'photos/',
+    ]) {
+      expect(report, `support-report.txt leaked ${privateValue}`).not.toContain(privateValue);
+      expect(logs, `error-logs.json leaked ${privateValue}`).not.toContain(privateValue);
+    }
+
+    expect(report).toContain('Privacy Note:');
+    expect(report).toContain('Chrome 158 on Windows');
+    expect(result.includedData).toBe(false);
+    expect(result.includedPhotos).toBe(false);
+    const parsed = JSON.parse(logs) as {
+      appState?: Record<string, unknown>;
+      summary?: Record<string, unknown>;
+    };
+    expect(parsed.appState?.workspaceName).toBeUndefined();
+    expect(parsed.appState?.breederName).toBeUndefined();
+    expect(parsed.summary?.userAgent).toBeUndefined();
+    expect(parsed.summary?.platformInfo).toBeUndefined();
+  });
+
   it('keeps the evidence: timestamps, route, sizes and header survive redaction', () => {
     const { report, logs } = diagnosticsMembers(false);
 
@@ -156,14 +224,20 @@ describe('support bundle redaction', () => {
     expect(parsed.summary.config.supportEmail).toBe('support@example.org');
   });
 
-  it('redacts the workspace and breeder names carried by the app-state summary', () => {
-    const { logs } = diagnosticsMembers(false);
+  it('leaves workspace and breeder names out of exported diagnostics and app state', () => {
+    const { report, logs } = diagnosticsMembers(false);
     const parsed = JSON.parse(logs) as {
-      appState: { workspaceName: string; breederName: string };
+      appState: Record<string, unknown>;
     };
 
-    expect(parsed.appState.workspaceName).toBe('Riverbend Warren');
-    expect(parsed.appState.breederName).toBe('[email redacted]');
+    expect(parsed.appState).not.toHaveProperty('workspaceName');
+    expect(parsed.appState).not.toHaveProperty('breederName');
+    expect(parsed.appState).not.toHaveProperty('animalCount');
+    expect(parsed.appState).not.toHaveProperty('photoCount');
+    expect(report).not.toContain('Riverbend Warren');
+    expect(logs).not.toContain('Riverbend Warren');
+    expect(report).not.toContain('Copper Creek Red Baron');
+    expect(logs).not.toContain('Copper Creek Red Baron');
   });
 
   it('applies the same rules to the text report and the JSON payload', () => {

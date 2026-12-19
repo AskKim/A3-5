@@ -212,7 +212,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd Records Spreadsheet and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
+      'Two exporter cards leave the hub: Herd and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',

@@ -168,8 +168,8 @@ export class CrashErrorBoundary extends React.Component<
       componentStack: '',
       showDetails: false,
       busy: false,
-      includeData: true,
-      includePhotos: true,
+      includeData: false,
+      includePhotos: false,
       recipientEmail: '',
       feedback: null,
       lastBuiltMailMeta: null,
@@ -177,11 +177,10 @@ export class CrashErrorBoundary extends React.Component<
   }
 
   static getDerivedStateFromError(error: Error): Partial<CrashErrorBoundaryState> {
-    const memoryFault = getDiagnosticsPort().isMemoryLikeError(error);
     return {
       hasError: true,
       error,
-      includePhotos: !memoryFault,
+      includePhotos: false,
       feedback: null,
       lastBuiltMailMeta: null,
     };
@@ -213,7 +212,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not export text logs.',
+        feedback: err instanceof Error ? err.message : 'Export failed.',
       });
     }
   };
@@ -227,9 +226,9 @@ export class CrashErrorBoundary extends React.Component<
       ]);
       this.buildMailtoHrefFn = supportMod.buildSupportMailtoHref;
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const supportSnapshot = this.state.includeData
-        ? await loadBestAvailableSnapshotForSupport(this.state.includePhotos)
-        : { snapshot: null, omissionReason: null };
+      const supportSnapshot = await loadBestAvailableSnapshotForSupport(
+        this.state.includePhotos
+      );
 
       const built = await getDiagnosticsPort().buildSupportBundleZipOffThread({
         entries,
@@ -255,10 +254,10 @@ export class CrashErrorBoundary extends React.Component<
           filename: built.filename,
           bytes: built.bytes,
           mimeType: 'application/zip',
-          title: 'Pedigree Bug Report Bundle',
+          title: 'Bug Report',
           text: `${
-            recipient ? `Bug report logs & data bundle for ${recipient}` : 'Bug report logs & data bundle'
-          }`,
+            built.includedData ? 'Bug report logs & data bundle' : 'Bug report logs'
+          }${recipient ? ` for ${recipient}` : ''}`,
         });
         this.setState({
           busy: false,
@@ -275,7 +274,7 @@ export class CrashErrorBoundary extends React.Component<
           filename: built.filename,
           bytes: built.bytes,
           mimeType: 'application/zip',
-          title: 'Pedigree Bug Report Bundle',
+          title: 'Bug Report',
         });
         this.setState({
           busy: false,
@@ -292,7 +291,7 @@ export class CrashErrorBoundary extends React.Component<
       // Surfaced to user via CrashErrorBoundary state.
       this.setState({
         busy: false,
-        feedback: err instanceof Error ? err.message : 'Could not package bug report bundle.',
+        feedback: err instanceof Error ? err.message : 'Bundle export failed.',
       });
     }
   };
@@ -328,9 +327,7 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className={`text-xs ${CL1}`}>
-                The error was logged locally with device &amp; memory diagnostics. Your saved offline
-                herd database and photos remain safe in browser storage.
-              </p>
+                Your saved offline herd and photos stay safe in browser storage.              </p>
             </div>
           </div>
 
@@ -340,9 +337,7 @@ export class CrashErrorBoundary extends React.Component<
             </div>
             {memoryFault && (
               <p className={`text-[11px] ${CL1}`}>
-                Memory pressure detected — photo inclusion defaults to unchecked below so the
-                diagnostic export stays lightweight.
-              </p>
+                Memory pressure detected — photos stay off.              </p>
             )}
             <button
               type="button"
@@ -413,13 +408,14 @@ export class CrashErrorBoundary extends React.Component<
 
           <div className={`border-t ${CL0} pt-4 space-y-3`}>
             <div className={`text-xs ${CN2}`}>
-              Export Crash Logs &amp; Send Bug Report
-            </div>
+              Crash Logs            </div>
+            <p className="text-[11px] opacity-80">
+              Workspace data and photos are attached only if you tick below.
+            </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label htmlFor="crash-recipient-email" className={`${CL1} shrink-0`}>
-                Recipient Email (optional):
-              </label>
+                Recipient Email:              </label>
               <input
                 id="crash-recipient-email"
                 name="crash-recipient-manual"
@@ -431,9 +427,8 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="Leave blank to add it in your mail app"
-                className={`flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}
-              />
+                placeholder="Optional"
+                className={`flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg ${CN0} border ${CL0} font-mono text-xs`}              />
             </div>
 
             <div className="space-y-1.5 text-xs">
@@ -441,9 +436,17 @@ export class CrashErrorBoundary extends React.Component<
                 <input
                   type="checkbox"
                   checked={includeData}
-                  onChange={(e) => this.setState({ includeData: e.target.checked })}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    this.setState((prev) => ({
+                      includeData: checked,
+                      includePhotos: checked && prev.includePhotos,
+                    }));
+                  }}
                 />
-                <span>Include a copy of my offline herd &amp; breeding data</span>
+                <span>
+                  Include a copy of my offline herd — optional, off by default
+                </span>
               </label>
               {includeData && (
                 <label className={`flex ${CN3} gap-2 cursor-pointer pl-5 ${CL1}`}>
@@ -452,7 +455,9 @@ export class CrashErrorBoundary extends React.Component<
                     checked={includePhotos}
                     onChange={(e) => this.setState({ includePhotos: e.target.checked })}
                   />
-                  <span>Include animal photos (uncheck for smaller email attachment)</span>
+                  <span>
+                    Include animal photos
+                  </span>
                 </label>
               )}
             </div>
