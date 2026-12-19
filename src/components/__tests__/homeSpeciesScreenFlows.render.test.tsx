@@ -666,32 +666,97 @@ describe('HomeSpeciesScreen — empty workspace and calls to action', () => {
   });
 });
 
-describe('HomeSpeciesScreen — livestock order on Home (C17)', () => {
+/** Direct children of the Home flex column in the order a keeper sees them. */
+function visualChildOrder(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.children)
+    .map((element, index) => ({ element: element as HTMLElement, index }))
+    .sort(
+      (a, b) =>
+        Number(a.element.style.order || 0) - Number(b.element.style.order || 0) ||
+        a.index - b.index
+    )
+    .map(({ element }) => element);
+}
+
+describe('HomeSpeciesScreen — All Species header order (ALLSPECIES-HEADER-ORDER-1)', () => {
   for (const width of [390, 1280] as const) {
-    it(`C17 puts Your Livestock before the marketing paragraph and pre-alpha note at ${width} width`, () => {
+    it(`puts page title, notices, species card and Add Species in reading order at ${width} width`, () => {
       stubViewportWidth(width);
-      renderHome();
+      renderHome({
+        snapshot: baseSnapshot({
+          speciesProfiles: [memoRabbit],
+          animals: [
+            makeAnimal('seed-rabbit-1', { name: 'Sample One', species: 'Rabbit' }),
+            makeAnimal('real-rabbit-1', { name: 'Real One', species: 'Rabbit' }),
+          ],
+          cages: [],
+          breedings: [],
+          tasks: [],
+          careLogs: [],
+        }),
+      });
 
+      const title = screen.getByRole('heading', { name: 'Meadowbrook' });
+      const titleSection = title.closest('section') as HTMLElement;
+      const root = titleSection.parentElement as HTMLElement;
+      const notices = screen.getByRole('region', { name: 'Home notices' });
       const livestock = screen
-        .getByRole('heading', { name: 'Your Livestock (3)' })
+        .getByRole('heading', { name: 'Your Livestock (1)' })
         .closest('section') as HTMLElement;
-      const hero = screen
-        .getByText('The Free Pedigree Project — Multi-Species Management System')
-        .closest('section') as HTMLElement;
-      const agenda = screen
-        .getByRole('button', { name: /Week Ahead/ })
-        .closest('section') as HTMLElement;
+      const card = cardFor('Rabbit');
+      const addSpecies = screen.getByRole('button', {
+        name: /Add Species \(Configure Livestock/,
+      });
+      const order = visualChildOrder(root);
 
-      expect(livestock.parentElement?.className).toContain('flex-col');
-      expect(Number(livestock.style.order)).toBeLessThan(Number(hero.style.order));
-      expect(Number(hero.style.order)).toBeLessThan(Number(agenda.style.order));
+      expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(notices));
+      expect(order.indexOf(notices)).toBeLessThan(order.indexOf(livestock));
+      expect(livestock.contains(card)).toBe(true);
+      expect(livestock.contains(addSpecies)).toBe(true);
+      expect(
+        card.compareDocumentPosition(addSpecies) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+      expect(within(notices).getByLabelText('Sample data beside real records')).toBeTruthy();
       expect(screen.getByText(/Pre-alpha:/)).toBeTruthy();
       expect(
         screen.getByText('The Free Pedigree Project — Multi-Species Management System')
       ).toBeTruthy();
-      expect(screen.getByRole('button', { name: /Hide strip/i })).toBeTruthy();
     });
   }
+
+  it('keeps the empty livestock area before Add Species when no species exist', () => {
+    renderHome({
+      snapshot: baseSnapshot({
+        speciesProfiles: [],
+        animals: [],
+        cages: [],
+        breedings: [],
+        tasks: [],
+        careLogs: [],
+      }),
+    });
+
+    const titleSection = screen
+      .getByRole('heading', { name: 'Meadowbrook' })
+      .closest('section') as HTMLElement;
+    const root = titleSection.parentElement as HTMLElement;
+    const notices = screen.getByRole('region', { name: 'Home notices' });
+    const emptyLivestock = screen
+      .getByRole('heading', { name: 'Your Livestock (0)' })
+      .closest('section') as HTMLElement;
+    const addSpecies = screen.getByRole('button', {
+      name: /Add Species \(Configure Livestock/,
+    });
+    const order = visualChildOrder(root);
+
+    expect(order.indexOf(titleSection)).toBeLessThan(order.indexOf(notices));
+    expect(order.indexOf(notices)).toBeLessThan(order.indexOf(emptyLivestock));
+    expect(
+      screen
+        .getByRole('heading', { name: 'Your Livestock (0)' })
+        .compareDocumentPosition(addSpecies) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+  });
 });
 
 describe('HomeSpeciesScreen — sample herd door', () => {
