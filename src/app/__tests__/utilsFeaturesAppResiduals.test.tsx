@@ -420,10 +420,40 @@ describe('useAccessibleDialog residuals', () => {
     );
   });
 
+  function trackFocusWrites(): { target: unknown; options: unknown }[] {
+    const writes: { target: unknown; options: unknown }[] = [];
+    const originalFocus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, 'focus').mockImplementation(function (
+      this: HTMLElement,
+      options?: FocusOptions
+    ) {
+      writes.push({ target: this, options });
+      originalFocus.call(this, options);
+    });
+    return writes;
+  }
+
+  async function waitForFocusWrite(
+    writes: { target: unknown; options: unknown }[],
+    target: HTMLElement
+  ): Promise<void> {
+    await waitFor(() => {
+      const wrote = writes.some(
+        (write) =>
+          write.target === target &&
+          (write.options as FocusOptions | undefined)?.preventScroll === true
+      );
+      expect(wrote).toBe(true);
+    });
+  }
+
   it('focuses the initial target, locks scroll and restores on close', async () => {
+    const writes = trackFocusWrites();
     const onClose = vi.fn();
     const { rerender } = render(<Dialog open onClose={onClose} />);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('First')));
+    const first = screen.getByText('First');
+    await waitForFocusWrite(writes, first);
+    expect(document.activeElement).toBe(first);
     expect(document.body.style.overflow).toBe('hidden');
     rerender(<Dialog open={false} onClose={onClose} />);
     await waitFor(() => expect(document.body.style.overflow).not.toBe('hidden'));
@@ -525,8 +555,11 @@ describe('useAccessibleDialog residuals', () => {
   });
 
   it('focuses the first control when no initial target is named, and leaves focus already inside the dialog', async () => {
+    const writes = trackFocusWrites();
     const firstView = render(<PlainDialog open onClose={() => undefined} />);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('First')));
+    const first = screen.getByText('First');
+    await waitForFocusWrite(writes, first);
+    expect(document.activeElement).toBe(first);
     firstView.unmount();
 
     render(<PlainDialog open onClose={() => undefined} />);
@@ -619,16 +652,20 @@ describe('useAccessibleDialog residuals', () => {
   });
 
   it('restores focus to the trigger that opened the dialog after it closes', async () => {
+    const writes = trackFocusWrites();
     const trigger = document.createElement('button');
     trigger.textContent = 'Open';
     document.body.appendChild(trigger);
     trigger.focus();
 
     const { rerender } = render(<PlainDialog open onClose={() => undefined} />);
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByText('First')));
+    const first = screen.getByText('First');
+    await waitForFocusWrite(writes, first);
+    expect(document.activeElement).toBe(first);
 
     rerender(<PlainDialog open={false} onClose={() => undefined} />);
-    await waitFor(() => expect(document.activeElement).toBe(trigger));
+    await waitForFocusWrite(writes, trigger);
+    expect(document.activeElement).toBe(trigger);
     trigger.remove();
   });
 
