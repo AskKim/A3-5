@@ -271,7 +271,13 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(
         filename,
-        formatSupportReportText(list, sum, snapshot, undefined, runningShellBuildInfo()),
+        formatSupportReportText(
+          list,
+          sum,
+          snapshot,
+          undefined,
+          runningShellBuildInfo()
+        ),
         'text/plain'
       );
       setLastBuiltMailMeta(null);
@@ -286,7 +292,12 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.json`;
       await downloadTextFile(
         filename,
-        buildErrorLogsJson(list, sum, snapshot, runningShellBuildInfo()),
+        buildErrorLogsJson(
+          list,
+          sum,
+          snapshot,
+          runningShellBuildInfo()
+        ),
         'application/json'
       );
       setLastBuiltMailMeta(null);

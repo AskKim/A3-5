@@ -20,7 +20,6 @@ import { buildCompleteBackupZipFiles } from './backupArchive';
 import { formatByteSizePure } from './imageOptimizationSpec';
 import { countOpenTasks, WorkspaceSnapshot, nowIsoUtc } from './models';
 import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
-import { CURRENT_APP_VERSION } from './upgradeGate';
 
 export type DiagnosticLogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
@@ -81,6 +80,10 @@ export interface DiagnosticSummary {
   platformInfo: string;
 }
 
+// Kept literal on purpose: importing upgradeGate here splits it out of the boot chunk and adds
+// a boot chunk; releaseReadiness.test.ts pins this to package.json / CURRENT_APP_VERSION.
+const REPORT_APP_VERSION = '0.1.0-alpha.3';
+
 export interface DiagnosticBuildInfo {
   /** App version the running bundle carries. */
   appVersion: string;
@@ -98,7 +101,7 @@ function compiledBuildCommit(): string {
 function resolveDiagnosticBuildInfo(
   buildInfo?: Partial<DiagnosticBuildInfo>
 ): DiagnosticBuildInfo {
-  const appVersion = buildInfo?.appVersion?.trim() || CURRENT_APP_VERSION;
+  const appVersion = buildInfo?.appVersion?.trim() || REPORT_APP_VERSION;
   const commit = buildInfo?.commit?.trim() || compiledBuildCommit();
   const entry = buildInfo?.entry?.trim() || 'unknown';
   return { appVersion, commit, entry };
