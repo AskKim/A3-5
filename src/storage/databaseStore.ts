@@ -282,6 +282,44 @@ export async function writeDatabaseBytes(
   bytes: Uint8Array,
   reason: string
 ): Promise<DatabaseWriteReceipt> {
+  // Admin simulation only. Vite folds this whole block out of a keeper build: the compiled Admin
+  // status is `hidden` and the mode is `production`, so nothing below reaches the release.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: {
+          isActive?: (id: string) => boolean;
+          record?: (id: string, detail: string) => void;
+        };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    for (const id of ['array-buffer', 'storage-full', 'save-did-not-hold'] as const) {
+      if (!bridge?.isActive?.(id)) continue;
+      bridge.record?.(id, `writeDatabaseBytes(${reason}) refused before writing`);
+      if (id === 'save-did-not-hold') {
+        throw new DatabaseSaveError(
+          'write',
+          lane ?? 'indexeddb',
+          bytes?.byteLength ?? 0,
+          'The save did not hold: simulated IndexedDB write failure. Your last saved records are kept.'
+        );
+      }
+      if (id === 'storage-full') {
+        const error = new Error(
+          'SIMULATED storage full: browser storage quota reached (QuotaExceededError).'
+        ) as Error & { code?: number };
+        error.name = 'QuotaExceededError';
+        error.code = 22;
+        throw error;
+      }
+      throw new RangeError(
+        'ArrayBuffer allocation failed: simulated buffer overrun / out of memory.'
+      );
+    }
+  }
   const finishWrite = beginDatabaseWrite();
   try {
     return await writeDatabaseBytesNow(bytes, reason);

@@ -27,7 +27,7 @@
  */
 
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import { Suspense, lazy, useState } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
@@ -51,6 +51,11 @@ import { LostAndFoundPage } from './LostAndFoundPage';
 // An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
 // and no route, and it leaves the build whole when this Admin route is stubbed.
 import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
+// Admin-only in-place page, like Storage Stress: it leaves the build whole when Admin is stubbed.
+// Lazy-loaded so its page code and the SIMULATED marker stay out of the rescue chunk and precache.
+const SimulateErrorsPage = lazy(() =>
+  import('./SimulateErrorsPage').then((module) => ({ default: module.SimulateErrorsPage }))
+);
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -127,6 +132,7 @@ export function AdminScreen({
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const [showLostAndFound, setShowLostAndFound] = useState(false);
   const [showStorageStress, setShowStorageStress] = useState(false);
+  const [showSimulateErrors, setShowSimulateErrors] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
@@ -181,6 +187,23 @@ export function AdminScreen({
         store={store as StorageStressStorePort}
         onBackToAdmin={() => setShowStorageStress(false)}
       />
+    );
+  }
+
+  if (showSimulateErrors) {
+    return (
+      <Suspense
+        fallback={
+          <p role="status" className="text-xs text-[var(--workspace-muted)]">
+            Opening Simulate errors…
+          </p>
+        }
+      >
+        <SimulateErrorsPage
+          onBackToAdmin={() => setShowSimulateErrors(false)}
+          onOpenRoute={onOpenRoute}
+        />
+      </Suspense>
     );
   }
 
@@ -487,6 +510,23 @@ export function AdminScreen({
             <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
               Write a named amount of fake herd data into its own species, then clear it again, to see
               where this device breaks.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowSimulateErrors(true)}
+            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+          >
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
+              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
+                Simulate errors
+              </span>
+            </div>
+            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+              Make one real error path fail at a time, see the recovery route it should show, and
+              clear every simulated fault with one press or a reload.
             </p>
           </button>
 
