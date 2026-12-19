@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md on fresh origin/main 2e0f7feba: added FIX-1..FIX-3 real GitHub links on docs/README.md, docs/agent/README.md and the AGENT_READING_MAP.md rule table; updated per-assistant-memory-tasks-2026-12-17.md to record Bea and Casey's move replies (box 2026-12-17 10:02 and 10:05 CST); appended Casey's Q3 answer in docs/agent/team/ask/casey.md, recorded it in scratch-todo-and-idle-pages-2026-12-16.md, rebuilt the ask index (bo open 10 to 8), and noted Q2 waits on Bea while Q5 waits on Bo.
+- Ref: docs/README.md, docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, docs/agent/state/per-assistant-memory-tasks-2026-12-17.md, docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md, docs/agent/team/ask/casey.md, docs/agent/team/ask/INDEX.md, docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:ask-index, verify:gates and git diff --check
+- Do not repeat: Do not redo FIX-1..FIX-3, Q1 or Q3; Q2 waits on Bea and Q5 waits on Bo; Q4 work-order staging folder remains open.
+- Chat: shape-17 repeat-questions fix round 2026-12-19
+
 ### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
 
 - Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.
