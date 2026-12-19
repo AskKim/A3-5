@@ -5,7 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-19
 **Job:** one keeper walk. Docs and this findings page only. No source, test, rule, gate, prompt, scorecard, deploy file, workflow or budget changed.
-**Base:** fresh `origin/main` `7048020ad` fetched 2026-12-19 from `AskKim/A3-5`.
+**Base:** fresh `origin/main` `7048020ad` fetched 2026-12-19 from `AskKim/A3-5`; `origin/main` moved to `e7fb0f59c` before landing and this branch merged it (merge `87b5efcea`).
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, build `A4-C-75_` (asset `assets/index-A4-C-75_.js`), built `2026-12-19 17:38` as shown in Settings. The last successful Deploy to GitHub Pages run when the walk started was run `50548791981` from `2ccd948dc` (2026-12-19T22:36:49Z). A later deploy from `a5fcd82a1` started at 22:49:29Z and failed at 22:54:29Z, so the public preview stayed on `A4-C-75_`; the public HTML still named `assets/index-A4-C-75_.js` at the end of the walk.
 
 ## PART 1 — FOR HUMANS
@@ -220,5 +220,6 @@ All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-
 
 ### Checks and landing
 
-- Docs-only change: findings page, one README row in `docs/agent/README.md`, one row in `docs/README.md`, and one `bo` wire entry. No source, test, rule, gate, prompt, scorecard, deploy file, workflow, release or budget file changed.
-- Checks run on the branch are recorded below after verification.
+- Docs-only change: findings page and 14 screenshots, one README row in `docs/agent/README.md`, one row in `docs/README.md`, one `LIVE_DOCS.txt` line, and one `bo` wire entry. No source, test, rule, gate, prompt, scorecard, deploy file, workflow, release or budget file changed by this walk. The branch merged `origin/main` `e7fb0f59c` (merge `87b5efcea`), which carries other chats' source and docs changes.
+- Checks on the branch: `npm run verify:gates` PASS (includes `verify:live-docs`); `npm run verify:agent-index` PASS; `npm run verify:agent-doc-links` PASS; `npm run audit:docs -- --check` PASS; `npm run verify:wire` PASS; `npm run verify:wire-index` PASS. `verify:coverage` skipped (docs-only, CI-owned).
+- **Landing state:** `origin/main` at `e7fb0f59c` has CI success, Preflight CI success and Repo Guardrails success, but CodeQL `Analyze java-kotlin` failed at step `Stage the built PWA into the wrapper` (run `50551472177`, 2026-12-19T23:04:26Z–23:05:56Z). Because `main` is not fully green, this branch was left unmerged and not queued to the Merge Train; it is pushed as `freebuff/a95666745263605b7690dd6b`.
