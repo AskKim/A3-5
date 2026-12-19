@@ -30,7 +30,6 @@ import {
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
   isAnimalArchived,
-  isSampleTestingId,
   normalizeOwnershipType,
   todayDateIso,
 } from '../../domain/models';
@@ -980,10 +979,9 @@ export function AnimalEditorLineageParents({
   currentDamObj: Animal | undefined;
   hasMismatchedCurrentDam: boolean;
   editingSampleAnimal: boolean;
-  sampleManagedIds?: ReadonlySet<string>;
+  sampleManagedIds: ReadonlySet<string>;
 }) {
-  const isSampleParent = (id: string) =>
-    Boolean(id && (isSampleTestingId(id) || sampleManagedIds?.has(id)));
+  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
   const sampleSireSelected = isSampleParent(sireId);
   const sampleDamSelected = isSampleParent(damId);
   const showSampleParentWarning = !editingSampleAnimal && (sampleSireSelected || sampleDamSelected);
