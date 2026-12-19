@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:51 CST — chats (chat: NETWORK-GAIN-LOSS-1-U and V fix)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-U and NETWORK-GAIN-LOSS-1-V in 218732366 on fresh origin/main 95816bdf9: weather location/manual-coordinate handlers only persist settings so the settings-change effect sends one forecast request and sets weatherFailed; a storage event for pedigree_manual_offline_v1 updates the snapshot, notifies listeners and the service worker. Red-first tests failed with 2 forecast calls and manualOffline false, then passed; focused 4 files / 83 tests, tsc 0, 390 x 844 headless Chromium walk 0 page errors.
+- Ref: Plan rows U and V updated in docs/plans/workorder-network-gain-loss-1.yaml; state page docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; README rows updated; no gate, ceiling, budget, prompt or gated file changed.
+- Do not repeat: No other NETWORK-GAIN-LOSS rows fixed; release.yml and live deploy untouched.
+- Chat: NETWORK-GAIN-LOSS-1-U and V fix
+
 ### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
 
 - Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
