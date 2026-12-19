@@ -89,6 +89,8 @@ const SWEEP_ONLY: Readonly<Record<string, string>> = {
 const MERGE_TRAIN_ONLY: Readonly<Record<string, string>> = {
   'verify:agent-index':
     'gated by the Merge Train verify:gates on every landing; ci.yml skips docs-only diffs, where this gate matters',
+  'verify:workflows-catalog':
+    'gated by the Merge Train verify:gates on every landing; ci.yml runs the drift test in verify:coverage only when the diff is not docs-only',
 };
 
 /**
