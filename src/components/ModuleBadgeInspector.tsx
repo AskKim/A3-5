@@ -121,7 +121,7 @@ export function useModuleBadgeEnabled(): readonly [boolean, (next: boolean) => v
 }
 
 /** Dev/audit-only switch: renders hidden `ModuleOwned` panels in place so the inspector can tag them red. */
-export const PREVIEW_HIDDEN_PANELS_STORAGE_KEY = 'pedigree.previewHiddenPanels.v1';
+const PREVIEW_HIDDEN_PANELS_STORAGE_KEY = 'pedigree.previewHiddenPanels.v1';
 
 const previewHiddenListeners = new Set<BadgeListener>();
 let cachedPreviewHidden: boolean | null = null;
@@ -150,14 +150,14 @@ export function setPreviewHiddenPanelsEnabled(enabled: boolean): void {
   for (const listener of previewHiddenListeners) listener();
 }
 
-export function subscribePreviewHiddenPanelsEnabled(listener: BadgeListener): () => void {
+function subscribePreviewHiddenPanelsEnabled(listener: BadgeListener): () => void {
   previewHiddenListeners.add(listener);
   return () => {
     previewHiddenListeners.delete(listener);
   };
 }
 
-export function getPreviewHiddenPanelsEnabled(): boolean {
+function getPreviewHiddenPanelsEnabled(): boolean {
   return readPreviewHiddenPanelsEnabled();
 }
 
@@ -185,7 +185,7 @@ export function useSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId
 }
 
 /** One versioned key for highlighting heavy/tall sections on active screens. */
-export const HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY = 'pedigree.heavyPanels.v1';
+const HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY = 'pedigree.heavyPanels.v1';
 
 const highlightHeavyListeners = new Set<BadgeListener>();
 let cachedHighlightHeavy: boolean | null = null;
@@ -214,14 +214,14 @@ export function setHighlightHeavyPanelsEnabled(enabled: boolean): void {
   for (const listener of highlightHeavyListeners) listener();
 }
 
-export function subscribeHighlightHeavyPanelsEnabled(listener: BadgeListener): () => void {
+function subscribeHighlightHeavyPanelsEnabled(listener: BadgeListener): () => void {
   highlightHeavyListeners.add(listener);
   return () => {
     highlightHeavyListeners.delete(listener);
   };
 }
 
-export function getHighlightHeavyPanelsEnabled(): boolean {
+function getHighlightHeavyPanelsEnabled(): boolean {
   return readHighlightHeavyPanelsEnabled();
 }
 
@@ -239,7 +239,7 @@ export function useHighlightHeavyPanels(): readonly [boolean, (next: boolean) =>
   return [enabled, setEnabled] as const;
 }
 
-export interface ElementOwnershipInfo {
+interface ElementOwnershipInfo {
   /** Nearest heading text or lowercase tag name of the inspected element. */
   readonly elementLabel: string;
   /** Optional `data-module-label` from the nearest `[data-module-owner]` wrapper. */
