@@ -697,10 +697,10 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .flex-wrap.shrink-0,
-  .flex-wrap .flex.shrink-0:not([aria-hidden='true']),
-  .flex-wrap .inline-flex.shrink-0:not([aria-hidden='true']),
-  .flex-wrap button.shrink-0,
-  .flex-wrap a.shrink-0 {
+  .flex-wrap .flex.shrink-0:not([aria-hidden='true']):not([class*='min-w-']),
+  .flex-wrap .inline-flex.shrink-0:not([aria-hidden='true']):not([class*='min-w-']),
+  .flex-wrap button.shrink-0:not([class*='min-w-']),
+  .flex-wrap a.shrink-0:not([class*='min-w-']) {
     flex-shrink: 1;
     max-width: 100%;
     min-width: 0;

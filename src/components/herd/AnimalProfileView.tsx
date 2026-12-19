@@ -898,7 +898,7 @@ export function AnimalProfileView({
                   : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
               }`}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[var(--workspace-muted)]">
                   {isSire
                     ? `Sire (${speciesProfile.maleLabel})`
@@ -909,7 +909,7 @@ export function AnimalProfileView({
                     <button
                       type="button"
                       onClick={() => store.setSelectedAnimalId(parent.id)}
-                      className="font-medium text-sm underline hover:text-[var(--workspace-sage)] truncate block mt-0.5"
+                      className="font-medium text-sm underline hover:text-[var(--workspace-sage)] break-words whitespace-normal text-left block w-full max-w-full mt-0.5"
                     >
                       {parent.name} ({parent.tattoo || 'No ID'})
                       {isAnimalArchived(parent) ? ' [Archived]' : ''}

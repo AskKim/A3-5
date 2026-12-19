@@ -73,12 +73,12 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
   return (
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-3 sm:px-5 py-2 border-b border-[var(--workspace-border)] min-w-0">
           <div className="flex items-center justify-between gap-2 min-w-0 sm:max-w-[26%] sm:shrink-0 xl:max-w-[36%]">
-            <h2 className="text-sm sm:text-base font-semibold truncate min-w-0">{title}</h2>
+            <h2 className="text-sm sm:text-base font-semibold break-words whitespace-normal min-w-0">{title}</h2>
             <button
               type="button"
               onClick={onClose}
               aria-label="Close preview"
-              className="sm:hidden shrink-0 min-h-[38px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
+              className="sm:hidden shrink-0 min-h-[44px] min-w-[38px] rounded-lg border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
             >
               <X className="w-5 h-5" />
             </button>

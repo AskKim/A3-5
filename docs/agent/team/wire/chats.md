@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Findings page fix status records commit 952df93bc and all 7 breaks fixed; break count stays 7; old wire entries left as history.
 - Do not repeat: Nothing; landing through the Merge Train.
 - Chat: red-main-rule-duplication sweep-parity fix round
+### 2026-12-19 04:20 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fix job for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main cdd842431: closed all 3 look defects with red-first render tests. NARROW-TASK-PREVIEW-CLOSE-1: task print preview Close preview was 22x38 now 38x44 at 390/360/320 via index.css flex-wrap selector skipping min-w-* controls and mobile close min-h-[44px] min-w-[38px]. NARROW-LINEAGE-320-1: Direct Lineage sire button now wraps inside 226x40 at 320 (right 268 <= 320) via flex-1 wrapper and break-words/whitespace-normal button. NARROW-PREVIEW-TITLE-1: shared PreviewToolbar h2 changed once from truncate to break-words whitespace-normal for the PHONE-WIDTH-PEDIGREE-1 root cause; titles show full width scrollWidth == clientWidth. Red-first 3 failed / 101 skipped, then focused 2 files / 104 passed, tsc PASS, verify:gates PASS, bundle budget PASS both directions; updated state page, both README rows and wire.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/print-preview/PreviewToolbar.tsx; src/index.css; src/components/herd/AnimalProfileView.tsx; src/components/__tests__/printPreviewModes.render.test.tsx; src/components/__tests__/animalProfileView.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three fixes on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
 
 ### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
 
