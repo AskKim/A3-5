@@ -113,7 +113,7 @@ const normalizeRepoPath = (value: string, label: string): string => {
 const absoluteOf = (root: string, relative: string): string =>
   path.join(root, ...relative.split('/'));
 
-const walkFiles = (
+export const walkFiles = (
   root: string,
   options: { extensions?: string[]; skipAbs?: string; skipDirs?: Set<string>; relativeDir?: string } = {}
 ): string[] => {
@@ -461,18 +461,22 @@ function rewriteMarkdownLinks(
       return line;
     }
     if (fenced) return line;
-    return line
-      .split(/(`[^`]*`)/g)
-      .map((segment) => {
-        if (segment.startsWith('`') && segment.endsWith('`')) return segment;
-        return segment.replace(/(!?\[[^\]\n]*\]\()([^)\n]*)(\))/g, (full, prefix: string, rawDestination: string, suffix: string) => {
-          const next = rewriteDestination(rawDestination, resolver);
-          if (next === null || next === rawDestination) return full;
-          count += 1;
-          return `${prefix}${next}${suffix}`;
-        });
-      })
-      .join('');
+    const codeSpans: string[] = [];
+    const masked = line.replace(/`[^`]*`/g, (span) => {
+      const token = `\u0000CODE${codeSpans.length}\u0000`;
+      codeSpans.push(span);
+      return token;
+    });
+    let rewrittenLine = masked.replace(/(!?\[[^\]\n]*\]\()([^)\n]*)(\))/g, (full, prefix: string, rawDestination: string, suffix: string) => {
+      const next = rewriteDestination(rawDestination, resolver);
+      if (next === null || next === rawDestination) return full;
+      count += 1;
+      return `${prefix}${next}${suffix}`;
+    });
+    for (const [index, span] of codeSpans.entries()) {
+      rewrittenLine = rewrittenLine.replace(`\u0000CODE${index}\u0000`, span);
+    }
+    return rewrittenLine;
   });
   return { text: rewritten.join('\n'), count };
 }
@@ -482,7 +486,7 @@ function relativeBuffyLink(fromNewPath: string, toNewPath: string): string {
   return relative.startsWith('.') ? relative : `./${relative}`;
 }
 
-function rewriteBuffyContent(
+export function rewriteBuffyContent(
   content: string,
   oldPath: string,
   newPath: string,
@@ -509,7 +513,7 @@ function rewriteBuffyContent(
   });
 }
 
-function rewriteA3Content(
+export function rewriteA3Content(
   content: string,
   fromFile: string,
   batchMap: Map<string, string>

@@ -11,7 +11,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Landed:** through the Merge Train on 2026-12-15.
 
 This closes findings 2 and 6 (the Kindling part) of the 2026-12-14 Import / Export keeper walk
-([the walk page](../findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md)).
+([the walk page](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14.md)).
 
 ### What a keeper met before
 

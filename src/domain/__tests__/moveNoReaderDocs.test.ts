@@ -35,7 +35,7 @@ describe('move no-reader docs tool', () => {
         '',
         '[keep finding](../findings/keep-2026-12-14.md#part)',
         '![shot](./shot.png)',
-        '[rule](../rules/RULE.md)',
+        '[`rule`](../rules/RULE.md)',
         '[agent readme](../README.md)',
         '[external](https://example.com/x)',
         '',
@@ -43,7 +43,7 @@ describe('move no-reader docs tool', () => {
       'docs/agent/state/shot.png': 'not really a png',
       'docs/agent/state/new-2026-12-15.md': '# New\n\n[old](./old-2026-12-14.md)\n',
       'docs/agent/findings/keep-2026-12-14.md':
-        '# Keep\n\n[old state](../state/old-2026-12-14.md#history)\n',
+        '# Keep\n\n[`old state`](../state/old-2026-12-14.md#history)\n',
       'docs/agent/rules/RULE.md': '# Rule\n\nNo state page is named here.\n',
       'docs/agent/README.md': [
         '# Agent docs',
