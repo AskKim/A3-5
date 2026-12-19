@@ -15,6 +15,8 @@ on fresh `origin/main` `047965419` (`047965419b7d195293d45e2b4dde8f2faa8d8590`),
 (2026-12-18T19:03:20Z). The source page was not edited; no findings file, README content, code,
 plan or decision was changed.
 
+**Fix status (2026-12-18, fix round on fresh `origin/main` `cec3340e6`, commit `73cbe2ade`).** All 22 breaks are fixed in [`docs/agent/state/findings-second-pass-2-2026-12-18.md`](../state/findings-second-pass-2-2026-12-18.md): the page now says 7 of the 14 findings files were deleted at the tip by `ea885b4aa` and 7 KEEP files remain; the 5 KEEP files now name their plan rows (`PHONE-WIDTH-PEDIGREE-1`, `TAP-TARGETS-44-1`, `ZOOM-REFLOW-390-1`, `CSV-IMPORT-CLICKS-1`, `DOC-REACHABILITY-1` at `docs/plans/workorder-after-tag-tidy.yaml:39,41,43,45,47`); the wrong line refs and paths in `bo.md`, `index.css`, `ZOOM_REFLOW`, `WINDOWS_SHELL`, `JOB_8` and `NEW_KEEPER` are corrected; and both README state rows and both findings rows now repeat the corrected facts. The old wire entry (`chats.md:32-38`, with the stale line at `:294`) is left as written history; a new wire entry notes this fix. The read below is kept as written and the break count stays 22.
+
 **Result: 22 breaks.**
 
 | # | Target line(s) | What the page says | What is true at the tip | Proof |

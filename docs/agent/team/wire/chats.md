@@ -28,6 +28,32 @@ marker, newest first.
 - Ref: Fresh-eyes read of findings-second-pass-3 on fresh origin/main 9de75d811: 21 breaks; target page, findings files, other README rows and code untouched.
 - Do not repeat: Nothing waits; Kim or the owner picks fixes for the 21 breaks.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
+- Ref: Wrote fix-status block in docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
+- Chat: findings second pass 2 fix round
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 5)
+
+- Did: landed plain sentences for rows 25-26 (print preview, iOS share/export); all 26 rows fixed with README rows updated
+- Ref: merge 9de75d811
+- Do not repeat: none
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 5
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 4)
+
+- Did: landed plain sentences for rows 20-24 (calendar import, cold store, Google Calendar, logo, factory reset) with tests and docs
+- Ref: merge cd4cbd498
+- Do not repeat: batch 5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 4
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 3)
+
+- Did: landed plain sentences for rows 13-19 (photos-only restore, missing photo warning, export failures, empty guard, vault, exporters, file checks) with tests and docs
+- Ref: merge 1e49733b8
+- Do not repeat: batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 3
 
 ### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
 

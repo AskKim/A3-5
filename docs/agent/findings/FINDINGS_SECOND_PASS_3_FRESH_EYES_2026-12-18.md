@@ -51,8 +51,8 @@ The breaks are stale/missing findings paths and wrong or out-of-range line refs.
 files are exactly the last 13 in order. The table verdicts are KEEP 10 (rows 1–6, 10–13),
 CARRIED 1 (row 8) and RETIRE 2 (rows 7, 9); this matches the header, the summary paragraph, both
 README rows (`docs/agent/README.md:64`, `docs/README.md:62`, which also say KEEP 10, CARRIED 1,
-RETIRE 2 and the last 13 CHECK files) and the wire entry (`docs/agent/team/wire/chats.md:289-295`,
-Ref line 292). The 11 remaining batch findings paths exist under `docs/agent/findings/`. Verdicts
+RETIRE 2 and the last 13 CHECK files) and the wire entry (`docs/agent/team/wire/chats.md:315-321`,
+Ref line 318). The 11 remaining batch findings paths exist under `docs/agent/findings/`. Verdicts
 match the files at the batch commit: row 8's `CAL-BRED-DUE-1` fixes are in ancestor merge
 `7e4106c74`, the full-file check is carried by owner-register row `device-calendar-final-check`
 at `src/domain/humanAttentionRegister.ts:1130-1150`, the timed-title parser test is
@@ -215,7 +215,7 @@ line 203 was R3-2 and line 204 R3-3.
   `git show --stat 36ea40a9a` has the state page, both READMEs, `chats.md` and `INDEX.md` only.
 - **README rows and wire.** `docs/agent/README.md:64` and `docs/README.md:62` carry the
   state-page rows with the right counts and list the same 13 files; the wire entry is at
-  `docs/agent/team/wire/chats.md:289-295` (Ref line 292). No README row or wire entry repeats any
+  `docs/agent/team/wire/chats.md:315-321` (Ref line 318). No README row or wire entry repeats any
   of the wrong line refs or the claim that the deleted files still exist at the tip. The README
   rows' "no deletion" describes the batch job (`36ea40a9a`), not the later retirement landing.
 
