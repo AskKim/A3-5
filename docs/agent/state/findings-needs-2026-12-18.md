@@ -74,7 +74,7 @@ rechecks, `PHOTO-GALLERY-DIM-1`, `QADD-NIT-1`/`QADD-NIT-2` or the orphan cleanup
   [`TAG_READINESS_2026-12-14.md`](../TAG_READINESS_2026-12-14.md):380, resting on the phone/Safari
   coverage line at `:378-379`.
 - The desktop walk state page
-  [`browser-engines-firefox-webkit-2026-12-16.md`](./browser-engines-firefox-webkit-2026-12-16.md):16-19
+  [`browser-engines-firefox-webkit-2026-12-16.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/browser-engines-firefox-webkit-2026-12-16.md):16-19
   says it is not a phone result and does not close any phone row; `:180-186` records the WebKit
   console message and pale native selects. It has no recheck row.
 - No `decisions.json` row, no owner-register row for these two rechecks (the closest rows are the
