@@ -122,10 +122,10 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 752 TypeScript/TSX/CSS files, 260,969 lines.
-- **Tests:** 865 test files, 256,821 lines, run by Vitest.
+- **Source files:** 752 TypeScript/TSX/CSS files, 260,975 lines.
+- **Tests:** 866 test files, 256,962 lines, run by Vitest.
 - **Module split:** 752 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 669 content-specific modules.
-- **npm scripts:** 132 declared in `package.json`.
+- **npm scripts:** 133 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -134,7 +134,7 @@ claim to be current.
 | `src/storage/` | 48 | 22,716 |
 | `src/hooks/` | 69 | 18,801 |
 | `src/engine/` | 44 | 12,847 |
-| `src/app/` | 60 | 8,395 |
+| `src/app/` | 60 | 8,401 |
 | `src/utils/` | 17 | 4,657 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
@@ -1205,7 +1205,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-132 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+133 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1342,7 +1342,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (24)**
+**Other (25)**
 
 | Script | Command |
 | --- | --- |
@@ -1364,6 +1364,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
 | `npm run check:doc-index` | `tsx scripts/check-doc-index.ts` |
+| `npm run check:generated-files` | `tsx scripts/check-generated-files.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
 | `npm run ask:index` | `tsx scripts/ask-index.ts` |
 | `npm run ask:append` | `tsx scripts/ask-append.ts` |
@@ -1410,7 +1411,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 7 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 8 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
