@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Focused tests 3 files / 52 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
 - Do not repeat: Merge Train landing follows; Litters and Kits, the guides screen and the open wording cases are separate jobs.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:22 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Ran the web half of the Windows tab-close proof on fresh origin/main 0fdb973d4 keeper build at 390x844 then 1280x800 with the shipped Reflow Seed Rabbit fixture restored before each case; all three cases passed at both widths (6 runs, 0 failures) — save A stayed after early close during save B, post-commit close kept counts (careLogs 1 to 2) and the new weigh-in record, and network-off late save survived an offline reopen then an online reopen; wrote docs/agent/state/tab-close-windows-web-half-2026-12-19.md and README rows; no defect opened and no app code changed.
+- Ref: Nothing; the existing workorder-windows-installer TODO for a real Windows run stays open for the shell half.
+- Do not repeat: The Windows Tauri/WebView2 shell is still not run; this proves the web build only.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
