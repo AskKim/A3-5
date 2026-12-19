@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-service-worker-growth-2026-12-15.md on fresh origin/main 3ca77ef6f: wrote docs/agent/findings/RED_MAIN_SERVICE_WORKER_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: stale current tip 1f7e23b5e (main was already d1533fa3a at page commit; docs/agent/README.md row repeats it), false no-count-moved claim and omitted generated KNOWLEDGE_BASE.md (test lines 206,943 to 206,944 in 615f5a4a0; docs/README.md row repeats it), shortened quoted test name lacking 'even when the landing shell is cached', and stale Lands-through-Merge-Train/Run domain unit tests CI step (landed in merge cc361305a via queue queue-1797356091415-cd52025; step later replaced by CI gate). Replayed focused serviceWorker test at 1f7e23b5e (1 failed / 38 passed, line 733) and at tip (48 passed), full-suite replay at 615f5a4a0 gave 2 failed / 8065 passed / 3 skipped of 8070; added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Cause, hashes, test file/line 733, /herd/ repoint, sw.ts SHELL_ROUTES, 749-file/8070-test totals, 3 skipped and both README links match; runs 49600031376/49601127548 and historical merged-tree gates not replayed; docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-service-worker-growth fresh-eyes read
 ### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
