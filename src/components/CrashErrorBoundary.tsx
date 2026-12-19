@@ -297,8 +297,8 @@ export class CrashErrorBoundary extends React.Component<
                 Something interrupted this screen
               </h1>
               <p className="text-xs text-[var(--workspace-muted,#63584a)]">
-                The error was logged locally with device &amp; memory diagnostics. Your saved offline
-                herd database and photos remain safe in browser storage.
+                The error was logged with device &amp; memory details. Your saved offline herd
+                and photos stay safe in browser storage.
               </p>
             </div>
           </div>
@@ -381,7 +381,7 @@ export class CrashErrorBoundary extends React.Component<
 
           <div className="border-t border-[var(--workspace-border,#cfc0a8)] pt-4 space-y-3">
             <div className="text-xs font-semibold">
-              Export Crash Logs &amp; Send Bug Report
+              Crash Logs &amp; Bug Report
             </div>
             <p className="text-[11px] text-[var(--workspace-muted,#63584a)]">
               Workspace data and photos are attached only if you tick the boxes below.
@@ -389,7 +389,7 @@ export class CrashErrorBoundary extends React.Component<
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
               <label htmlFor="crash-recipient-email" className="text-[var(--workspace-muted,#63584a)] shrink-0">
-                Recipient Email (optional):
+                Recipient Email:
               </label>
               <input
                 id="crash-recipient-email"
@@ -402,7 +402,7 @@ export class CrashErrorBoundary extends React.Component<
                 onChange={(e) => {
                   this.setState({ recipientEmail: e.target.value });
                 }}
-                placeholder="Leave blank to add it in your mail app"
+                placeholder="Blank = add in mail app"
                 className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas,#f2e9da)] border border-[var(--workspace-border,#cfc0a8)] font-mono text-xs"
               />
             </div>
