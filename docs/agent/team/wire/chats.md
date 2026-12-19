@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:50 CST — chats (chat: home-banner-calm-1 fix round)
+
+- Did: Did fix round for home-banner-calm-1 fresh-eyes break: state page now says persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after export or expired Snooze 24h) overrides Home's Infinity snooze input, so showDismissibleBanner can return on Home; both state README rows updated, findings fix-status added, break count stays 1.
+- Ref: Ref: docs/agent/state/home-banner-calm-1-2026-12-18.md; docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md; old wire entries left as history; code untouched.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: home-banner-calm-1 fix round
+
 ### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
 
 - Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
