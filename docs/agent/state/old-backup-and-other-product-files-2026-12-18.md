@@ -9,7 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**What the earlier page already covers:** [`legacy-v4-backup-fixture-2026-12-15.md`](./legacy-v4-backup-fixture-2026-12-15.md) proves that the invented legacy Kotlin-demo v4 file restores through the real reader, pre-restore inspector and replace restore (three invented rabbits, one photo, one breeding, one task, with a test). I did not re-import that v4 fixture and did not repeat that proof; this walk moved to files the app cannot open or should not accept.
+**What the earlier page already covers:** [`legacy-v4-backup-fixture-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/legacy-v4-backup-fixture-2026-12-15.md) proves that the invented legacy Kotlin-demo v4 file restores through the real reader, pre-restore inspector and replace restore (three invented rabbits, one photo, one breeding, one task, with a test). I did not re-import that v4 fixture and did not repeat that proof; this walk moved to files the app cannot open or should not accept.
 
 I seeded one fresh Rabbit sample workspace named **Old Backup Walk** (293 animals, 3 breedings, 7 chores, 1 photo) in the keeper build at 390 × 844. I then opened **Import / Export Hub → 02 · Imports** and uploaded eight small invented files from `/tmp/fb61-oldbackup-files/` through the real file inputs. No Kim Evans files, no real vendor exports and no real keeper data were used. After every refusal the hub still read `293 animals · 3 breedings`.
 
