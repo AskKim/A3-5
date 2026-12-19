@@ -102,7 +102,7 @@ function buildCsvDocument(headers: readonly string[], rows: readonly (readonly u
 export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[] = [
   {
     id: 'clean-csv',
-    name: 'Herd Records Spreadsheet',
+    name: 'Herd',
     formatExtension: '.CSV',
     category: 'spreadsheet',
     targetPlatform: 'Excel / Google Sheets / LibreOffice',
