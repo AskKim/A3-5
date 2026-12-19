@@ -164,13 +164,19 @@ function formatBuiltAt(value: unknown): string | null {
  * marker gives the next load a new address that the old worker and HTTP cache cannot answer, so
  * the deployed `index.html`, entry chunk and `build.json` load. The new build's worker installs on
  * that load and takes control on install, so the About panel then shows the deployed build id and
- * time.
+ * time. When the device is offline the installed worker and caches are kept, so the cached app
+ * shell still opens; the panel says so plainly instead of wiping the only copy.
  */
 export const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
 export const RELOAD_BLOCKED_MESSAGE =
   'Could not reload automatically. Use your browser reload button.';
+export const RELOAD_OFFLINE_MESSAGE =
+  'You are offline. The app stays on the copy already installed. Reconnect and reload to update.';
 
 export async function reloadFromNetwork(): Promise<boolean> {
+  // NETWORK-GAIN-LOSS-1-W: never clear the installed worker or caches while offline; they are the
+  // only copy of the app the keeper can open until the network returns.
+  if (isOfflineNow()) return false;
   const cleanup = (async () => {
     try {
       const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
@@ -260,7 +266,7 @@ export function AdminBuildStamp() {
     const started = await reloadFromNetwork();
     if (!started) {
       setReloading(false);
-      setReloadError(RELOAD_BLOCKED_MESSAGE);
+      setReloadError(isOfflineNow() ? RELOAD_OFFLINE_MESSAGE : RELOAD_BLOCKED_MESSAGE);
     }
   };
 

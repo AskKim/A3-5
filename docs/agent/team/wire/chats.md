@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
+- Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
+- Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
 ### 2026-12-18 20:46 CST — chats (chat: c6de48d)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
