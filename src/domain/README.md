@@ -180,7 +180,8 @@ These are re-exported from the module they came out of, so no call site moved.
 | File | Holds |
 | --- | --- |
 | `models/clientRecords.ts` | Client, waitlist and reservation records with their normalisers. |
-| `models/animalEditorGuards.ts` | Refusals and one warning for the add/edit rabbit form: a future birth date, a blank identity, a duplicate tattoo asked about, not blocked. |
+| `models/animalEditorGuards.ts` | Pure editor guards: identity refusal, Grand Champion and show-legs refusals, duplicate-tattoo warning, and the future-birth-date sentence helper. |
+| `models/speciesAgeBounds.ts` | Generous per-species maximum plausible age table and the non-blocking birth-date age warning. |
 | `models/breedingDateRules.ts` | Refusals for the breeding dates: a kindling before its breeding, and a due date before the bred date. |
 | `models/primitives.ts` | Core primitive types, locales, units, and shared record normalisers. |
 | `models/settingsAndSpecies.ts` | Workspace, calendar, weather, and species configuration types. |

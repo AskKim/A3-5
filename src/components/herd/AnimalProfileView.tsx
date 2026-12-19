@@ -42,6 +42,8 @@ import {
   isAnimalAvailableForSale,
   isAnimalCullPending,
   normalizeOwnershipType,
+  speciesAgeWarning,
+  todayDateIso,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
 import { formatPairingLabel } from '../../domain/pairingLabel';
@@ -245,6 +247,12 @@ export function AnimalProfileView({
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
   const cullKind = getCullKind(activeAnimal);
+  const ageWarning = speciesAgeWarning(
+    activeAnimal.birthDateIso,
+    activeAnimal.species,
+    isAnimalArchived(activeAnimal) ? undefined : activeAnimal.status,
+    todayDateIso()
+  );
   // On unless a keeper turns it off in Settings; off keeps the plain inbreeding sentence only.
   const showShowBreederTerms = settings.showShowBreederTerms !== false;
   // The gallery sits below the metrics: at 390 wide its own Inspect button was 1,142 px down, off
@@ -600,6 +608,11 @@ export function AnimalProfileView({
           {' · Birth Date '}
           {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
+        {ageWarning && (
+          <p role="status" className="text-xs text-[var(--workspace-terracotta)]">
+            {ageWarning}
+          </p>
+        )}
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
           <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
           {' · '}

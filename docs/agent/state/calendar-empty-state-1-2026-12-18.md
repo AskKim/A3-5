@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — Settings calendar empty state, 2026-12-18
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-19
 **Defect:** `CALENDAR-EMPTY-STATE-1` (row 1 of `empty-states-and-errors-2026-12-18.md`)
 **Branch:** `freebuff/25408c2473e90dc2a090e31f`, from fresh `origin/main` `5c3731238`.
 
@@ -19,7 +19,7 @@ button. It gave the count only. It did not say why the list was empty or what to
 
 When there are no open dated tasks, the line now reads:
 
-`No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.`
+`No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.`
 
 The disabled `Export 0 Open Tasks (.ICS)` button and its label stay unchanged. When one or more
 open dated tasks exist, the existing count line (`N open dated task(s) available`) stays unchanged.
@@ -31,8 +31,9 @@ changed.
 - Red: `npx vitest run src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx -t
   "CALENDAR-EMPTY-STATE-1"` on the unchanged source — **1 failed | 48 skipped**; the new sentence
   was not rendered.
-- Green: the same focused run after the fix, with the existing zero-task and hidden-tasks cases —
-  **3 passed | 46 skipped**; `npx tsc --noEmit` exited 0.
+- Green: the same focused run after the fix, and still at the current tip — **1 passed | 48 skipped**
+  (49 tests); the `-t "CALENDAR-EMPTY-STATE-1"` filter selects only the new test. `npx tsc --noEmit`
+  exited 0.
 
 ### Browser walk
 
@@ -52,6 +53,8 @@ server at the chat preview hostname, 390 × 844 and 1280 × 900:
   `CALENDAR-EMPTY-STATE-1` render test.
 - This state page and its README rows in `docs/README.md` and `docs/agent/README.md`.
 - `docs/agent/team/wire/chats.md` — `chats` wire entry.
+- `KNOWLEDGE_BASE.md` — generated footprint counts.
+- `docs/agent/team/wire/INDEX.md` — rebuilt wire index.
 
 No `AskKim/Pedigree`, `release.yml`, live deploy, gate, ceiling, budget, prompt or master prompt
 was changed.

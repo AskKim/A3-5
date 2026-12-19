@@ -387,6 +387,28 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
   });
 });
 
+describe('AnimalProfileView — species age warning', () => {
+  it('warns on the record for a Rabbit born in 2001 and mentions active status', () => {
+    renderView({
+      activeAnimal: { ...willow, birthDateIso: '2001-01-01', status: 'Active' },
+    });
+    const warning = screen.getByText(/older than the species maximum age/i);
+    expect(warning.textContent).toContain('Check the birth date or the species.');
+    expect(warning.textContent).toContain('It is Active.');
+  });
+
+  it('does not warn on the record for a 31-year-old horse', () => {
+    const horseProfile = makeSpeciesProfile('Horse');
+    renderView({
+      activeAnimal: { ...willow, species: 'Horse', birthDateIso: '1995-01-01', status: 'Active' },
+      speciesProfile: horseProfile,
+      speciesProfiles: [horseProfile],
+    });
+    expect(screen.queryByText(/older than the species maximum age/i)).toBeNull();
+    expect(screen.queryByText(/negative age/i)).toBeNull();
+  });
+});
+
 describe('AnimalProfileView — header, status and routing actions', () => {
   it('hides the Pedigree Tree door when pedigree is hidden', () => {
     setSandboxModuleOverride('pedigree', 'hidden');
