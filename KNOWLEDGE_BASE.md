@@ -122,20 +122,20 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 748 TypeScript/TSX/CSS files, 259,001 lines.
-- **Tests:** 854 test files, 253,099 lines, run by Vitest.
+- **Source files:** 748 TypeScript/TSX/CSS files, 259,017 lines.
+- **Tests:** 854 test files, 253,221 lines, run by Vitest.
 - **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
 - **npm scripts:** 131 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 310 | 108,616 |
+| `src/components/` | 310 | 108,619 |
 | `src/domain/` | 174 | 76,449 |
-| `src/storage/` | 48 | 22,538 |
+| `src/storage/` | 48 | 22,553 |
 | `src/hooks/` | 69 | 18,801 |
 | `src/engine/` | 44 | 12,846 |
 | `src/app/` | 59 | 8,084 |
-| `src/utils/` | 16 | 4,592 |
+| `src/utils/` | 16 | 4,590 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,565 |
 | `src/native/` | 1 | 1,413 |
@@ -1588,7 +1588,7 @@ usually a scar.
 | 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 | 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
-| 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
+| 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`. |
 | 2026-12-16 | The former orphan field `LitterWeightMilestone.notes` (`breedings.litter_weight_milestones_json[].notes`) belongs to `breeding`, the module that owns the `breedings` table; it is no longer `NONE`. Litter-weigh-in normalization writes or preserves it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan field `Animal.weanedDateIso` (`animals.weaned_date_iso`) belongs to `herd`, the module that owns the `animals` table; it is no longer `NONE`. The weaning outcome writes it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |

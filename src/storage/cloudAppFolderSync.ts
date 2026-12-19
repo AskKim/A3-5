@@ -58,7 +58,7 @@ import {
   checkStorageStatus,
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
-  recordServerDateHeaderSkew,
+  recordAcceptedResponseDateSkew,
   StorageProtectionStatus,
 } from './storageProtection';
 
@@ -309,10 +309,6 @@ async function fetchWithTimeout(
       ...init,
       signal: controller?.signal,
     });
-    const dateHeader = res.headers?.get?.('date');
-    if (dateHeader) {
-      recordServerDateHeaderSkew(dateHeader);
-    }
     return res;
   } finally {
     if (timer !== null) {
@@ -377,6 +373,7 @@ export function createGoogleDriveAppFolderTransport(
       const data = (await res.json()) as {
         files?: Array<{ id?: string; name?: string; size?: string; modifiedTime?: string }>;
       };
+      recordAcceptedResponseDateSkew(res);
       return (data.files ?? [])
         .filter((f): f is { id: string; name: string; size?: string; modifiedTime?: string } =>
           Boolean(f.id && f.name)
@@ -399,7 +396,9 @@ export function createGoogleDriveAppFolderTransport(
         },
       });
       await assertCloudResponseOk('google_drive', res, false);
-      return res.text();
+      const text = await res.text();
+      recordAcceptedResponseDateSkew(res);
+      return text;
     },
 
     async uploadJsonFile(
@@ -427,6 +426,7 @@ export function createGoogleDriveAppFolderTransport(
           size?: string;
           modifiedTime?: string;
         };
+        recordAcceptedResponseDateSkew(res);
         return {
           id: created.id || existingFileId,
           name: created.name || fileName,
@@ -471,6 +471,7 @@ export function createGoogleDriveAppFolderTransport(
         size?: string;
         modifiedTime?: string;
       };
+      recordAcceptedResponseDateSkew(res);
       return {
         id: created.id || fileName,
         name: created.name || fileName,
@@ -489,6 +490,7 @@ export function createGoogleDriveAppFolderTransport(
         },
       });
       await assertCloudResponseOk('google_drive', res, false);
+      recordAcceptedResponseDateSkew(res);
     },
   };
 }
@@ -532,6 +534,7 @@ export function createOneDriveAppRootTransport(
           lastModifiedDateTime?: string;
         }>;
       };
+      recordAcceptedResponseDateSkew(res);
       return (data.value ?? [])
         .filter((f): f is { id: string; name: string; size?: number; lastModifiedDateTime?: string } =>
           Boolean(f.id && f.name)
@@ -556,7 +559,9 @@ export function createOneDriveAppRootTransport(
         },
       });
       await assertCloudResponseOk('onedrive', res, false);
-      return res.text();
+      const text = await res.text();
+      recordAcceptedResponseDateSkew(res);
+      return text;
     },
 
     async uploadJsonFile(
@@ -582,6 +587,7 @@ export function createOneDriveAppRootTransport(
         size?: number;
         lastModifiedDateTime?: string;
       };
+      recordAcceptedResponseDateSkew(res);
       return {
         id: created.id || fileName,
         name: created.name || fileName,
@@ -600,6 +606,7 @@ export function createOneDriveAppRootTransport(
         },
       });
       await assertCloudResponseOk('onedrive', res, false);
+      recordAcceptedResponseDateSkew(res);
     },
   };
 }
@@ -880,6 +887,7 @@ export async function consumeCloudOAuthPkceCallback(
         error: 'OAuth token exchange succeeded without access_token.',
       };
     }
+    recordAcceptedResponseDateSkew(res);
     setCloudSyncMemoryToken(parsed.provider, tokenJson.access_token);
     updatePersistedCloudSyncSettings({ enabled: true, provider: parsed.provider });
     return { handled: true, provider: parsed.provider };

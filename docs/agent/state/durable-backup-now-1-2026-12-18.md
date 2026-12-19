@@ -55,12 +55,16 @@ set, and the page reloaded offline against the stale A cache. Results: 31/31 che
 - **No network:** 0 server hits, 0 external requests, 71/71 responses served from the cached service
   worker, 0 console errors and 0 page errors. No screenshot or backup stayed in the tree.
 
-**Measured budgets.** Boot ceilings did not move: keeper 1,213 KiB (25 chunks / 1,213 KiB), dev
-preview 1,216 KiB (25 chunks / 1,216 KiB). The already-precached AdminScreen chunk grew by 3,072 B
+**Measured budgets.** Boot ceilings did not move: keeper boot cap 1,213 KiB (measured 25 chunks /
+1,213 KiB), dev preview boot cap 1,217 KiB (keeper 1,213 KiB plus the 4 KiB `bootAllowanceKiB`).
+Dev preview measured 25 chunks / 1,216 KiB, under that cap; the boot chunk ceiling is 29 in both
+builds. The already-precached AdminScreen chunk grew by 3,072 B
 (193,348 B to 196,420 B) inside the same 115 chunks / 673 static edges / 136 precache entries, so no
 new chunk or entry joined. Dev preview (base `/A3-5/`) measured 136 entries / 4,923 KiB, +4 KiB over
 the 4,919 KiB base, so the dev preview `precacheKiB` ceiling rose from 4,935 to 4,939 by that
-measured amount. Keeper (base `/`) measured 129 entries / 4,570 KiB unchanged and its ceilings stay
+measured amount at this landing. Later landings raised the scalar to 4,949 (`f4b4ea5e6`) and then to
+4,955 (`567455ab2`), the current tip value; the reason text still repeats the 4,939 sentence.
+Keeper (base `/`) measured 129 entries / 4,570 KiB unchanged and its ceilings stay
 133 entries / 4,639 KiB because Admin is hidden there. Bea's ruling and both `BACKUP-NOW-1` /
 `DURABLE-BACKUP-NOW-1` names are recorded in both build blocks of `scripts/chunk-budget.json`.
 
@@ -84,8 +88,10 @@ this job and `AdminInstallerBuildsPage.tsx` was not changed.
   pass were dropped. No live repository (`AskKim/Pedigree`), gate, boot ceiling or master prompt was
   changed.
 - Durable plan row: D1 `[DONE]` in
-  `docs/plans/workorder-durable-backup-now-1.yaml` (D2 import/restore `[TODO]` after the tag);
-  generated `docs/agent/state/REMAINING_WORK.md` and `src/app/adminPlanRunSummary.ts` refreshed.
+  `docs/plans/workorder-durable-backup-now-1.yaml` (D2 import/restore `[TODO]` after the tag).
+  Generated `docs/agent/state/REMAINING_WORK.md` and `src/app/adminPlanRunSummary.ts` were refreshed
+  by the parallel landing `60d897728`, not by this commit; both rows are current at the tip
+  (`verify:plan-freshness` passes).
   `workorder-mvp-transfer-importers-and-photos.yaml` was restored to main so only one plan row
   carries this work. Ruling recorded in `docs/agent/V3_TAG.md` and both build blocks.
 
@@ -107,8 +113,10 @@ this job and `AdminInstallerBuildsPage.tsx` was not changed.
   landing, kept and passing against the merged handler.
 - `src/app/__tests__/rescuePrecache.test.ts` — added guard that both build blocks record
   `BACKUP-NOW-1`, Bea, 2026-12-17 and Back Up Now in their precache reasons; 5 tests pass.
-- `scripts/chunk-budget.json` — dev preview `precacheKiB` 4,935 to 4,939 (+4 measured); boot
-  ceilings 1,213 KiB keeper / 1,216 KiB dev unchanged; keeper ceilings 133 / 4,639 unchanged;
+- `scripts/chunk-budget.json` — dev preview `precacheKiB` 4,935 to 4,939 at this landing (+4
+  measured), later raised to 4,949 (`f4b4ea5e6`) and 4,955 (`567455ab2`) at the current tip; boot caps
+  1,213 KiB keeper / 1,217 KiB dev unchanged (dev measured 25 chunks / 1,216 KiB, boot chunk cap 29);
+  keeper ceilings 133 / 4,639 unchanged;
   `BACKUP-NOW-1` / `DURABLE-BACKUP-NOW-1` and Bea's ruling in all four precache reason fields.
 
 ### Measurements, checks and generated files
@@ -128,8 +136,9 @@ this job and `AdminInstallerBuildsPage.tsx` was not changed.
   `npm run verify:landing-tree` and `git diff --check` pass before the commit.
 - Generated files refreshed for the new helper/test and plan: `MODULES.md`,
   `EXTRACTION_INVENTORY.md`, `KNOWLEDGE_BASE.md`, `docs/agent/rules/AGENT_READING_MAP.md`,
-  `docs/README.md` and `docs/agent/README.md` index rows, `REMAINING_WORK.md`,
-  `src/app/adminPlanRunSummary.ts`, wire `chats.md`/`INDEX.md`.
+  `docs/README.md` and `docs/agent/README.md` index rows, wire `chats.md`/`INDEX.md`.
+  `REMAINING_WORK.md` and `src/app/adminPlanRunSummary.ts` were refreshed by the parallel landing
+  `60d897728`, not by this commit.
 
 ### Stale two-build offline walk harness
 

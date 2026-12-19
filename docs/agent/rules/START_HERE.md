@@ -1,6 +1,6 @@
 # Start here — a person at a terminal
 
-**For a human at a terminal.** An AI agent reads [`START_AS_A_NEW_ASSISTANT.md`](./START_AS_A_NEW_ASSISTANT.md) for the reading order and the rules; this page is the state of the checkout you are in.
+**For a human at a terminal.** An AI agent reads `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md` for the reading order and the rules; this page is the state of the checkout you are in.
 
 **Last-Edited Timestamp:** 2026-12-17
 

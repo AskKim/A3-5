@@ -29,6 +29,7 @@ import {
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { Mock } from 'vitest';
 import { logDiagnosticEvent } from '../crashLogger';
+import { getRecordedClockSkewMs, resetConnectivityStateForTests } from '../storageProtection';
 
 vi.mock('../crashLogger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../crashLogger')>();
@@ -466,6 +467,22 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
     expect(url).toContain('pageSize=200');
     expect(init?.method).toBe('GET');
     expect(init?.headers).toMatchObject({ Authorization: 'Bearer drive-token' });
+  });
+
+  it('does not record clock skew from an error response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    resetConnectivityStateForTests();
+    try {
+      setCloudSyncMemoryToken('google_drive', 'drive-token');
+      const skewed = new Date(Date.now() + 2 * 60 * 60_000).toUTCString();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('unavailable', { status: 503, headers: { date: skewed } }))
+      );
+      await expect(createGoogleDriveAppFolderTransport().listFiles()).rejects.toBeDefined();
+      expect(getRecordedClockSkewMs()).toBeNull();
+    } finally {
+      resetConnectivityStateForTests();
+    }
   });
 
   it('downloads Google Drive file text through the encoded media URL', async () => {

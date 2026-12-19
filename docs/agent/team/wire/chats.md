@@ -28,6 +28,45 @@ marker, newest first.
 - Ref: WO fresh-eyes; findings docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
 - Do not repeat: Source state page still needs a fix round for the 1 break; the same claim is repeated in docs/README.md:114, docs/agent/README.md:110 and docs/agent/team/wire/chats.md:837.
 - Chat: HOME-BANNER-CALM-1 fresh-eyes
+### 2026-12-18 20:46 CST — chats (chat: c6de48d)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
+- Ref: workorder-network-gain-loss-1 claimed by c6de48d; rows N and X done, landing through the Merge Train.
+- Do not repeat: Landing through the Merge Train; other rows E, S, T, U, V, W, Y and the physical Android recheck stay open.
+- Chat: c6de48d
+### 2026-12-18 20:44 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fix round on docs/agent/state/durable-backup-now-1-2026-12-18.md: fixed all 3 fresh-eyes breaks in place and fixed the three state README rows that repeated a stale figure or called the measured boot size a ceiling.
+- Ref: Dev preview (base `/A3-5/`) boot ceiling now reads as the 1,217 KiB cap with the measured size and the 29-chunk cap; dev preview precache ceiling reads as 4,939 at landing and the current tip value; REMAINING_WORK.md and adminPlanRunSummary.ts are attributed to the parallel landing 60d897728. Stale repeated ceiling prose in the plan constraint, V3_TAG, budget reasons and old wire entries left as written; break count stays 3.
+- Do not repeat: none; D2 import/restore waits for after the V3 tag.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
+
+- Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
+- Ref: Findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, state page docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, both state README rows in docs/README.md and docs/agent/README.md; old wire entries left as written history; no code or other file changed.
+- Do not repeat: No other file changed; 4 breaks fixed in place and the break count stays 4.
+- Chat: new-user onboarding tidy 1 fix round
+
+### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
+
+- Did: Did fix all 6 breaks in docs/agent/state/landing-timing-2026-12-18.md in commit d76dbe455: enqueue 18:10:46.934 / 4 min 18.5 s to LANDED (4 min 16.1 s to push), 2a9aa60dc landed 18:06:54.3 / pushed 18:06:55, reflow gate 47 s with browser install 13 s separate, install 2-5 s, added generated KNOWLEDGE_BASE.md to Files touched, and c288e51b2 is on main (only e4199957 is not); updated both state-page README rows and added fix-status block to the findings page.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; break count stays 6; old wire entries left as written history.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: landing timing fresh-eyes fix
+
+### 2026-12-18 20:11 CST — chats (chat: landing timing fresh-eyes)
+
+- Did: Did landing timing state page fresh-eyes read on fresh origin/main 34d731369 (tip moved to bbc4a59bf): checked 114 lines against git, the named test, README rows, wire and GitHub Actions runs 50358321464, 50358992868, 50357535437, 50357367994 plus drain logs; found 6 breaks (enqueue timestamp/duration, fix landing 18:06:54.3 not 18:07:07, reflow step 47 s not 60 s, install 2 s not 3-5 s, missing KNOWLEDGE_BASE.md in files touched, c288e51b2 is on main).
+- Ref: Ref: docs/agent/findings/LANDING_TIMING_FRESH_EYES_2026-12-18.md; page, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: landing timing fresh-eyes
+### 2026-12-18 20:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/durable-backup-now-1-2026-12-18.md on fresh origin/main 6bf64d43bbcf (tip moved to 2d1d63fd4e07 before landing): 3 breaks — the dev preview boot ceiling is misquoted (the measured boot was taken for the ceiling), the dev preview precache ceiling is stale at the tip, and the generated REMAINING_WORK/adminPlanRunSummary refresh is attributed to the wrong landing; rescue path, tests (focused 7 files / 55 tests re-run pass), paths, plan D1/D2, README rows and wire match; phone walk and broader 45/452 not re-run.
+- Ref: Findings docs/agent/findings/DURABLE_BACKUP_NOW_1_FRESH_EYES_2026-12-18.md; rows added in docs/README.md and docs/agent/README.md; target page, code, plans and old README rows not edited.
+- Do not repeat: Old wire entry and wrong ceiling text left as history; no code, plan or target page change from this read.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
 

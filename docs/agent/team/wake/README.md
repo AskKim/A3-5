@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 Every poll starts with two pages. First the standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md),
 which is the same for every chat. Then the one small wake card that belongs to this chat, kept in
 this folder. The rest of the poll list is in
-[`START_AS_A_NEW_ASSISTANT.md`](../../rules/START_AS_A_NEW_ASSISTANT.md).
+`AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md`.
 
 A wake card holds three lines and nothing else: the main tip the chat last saw with the time, the
 one next step for that chat, and the proof line that closes that step — the check and what it gave.

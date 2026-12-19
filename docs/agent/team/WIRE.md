@@ -16,7 +16,7 @@ the same moment never touch the same file and never collide.
 - **The index:** [`wire/INDEX.md`](./wire/INDEX.md) lists every author file, the date of its newest
   entry, and a one-line gist. It is generated; a check fails when it goes stale.
 
-The plain-words page is [`WIRE_HOWTO.md`](./WIRE_HOWTO.md).
+The plain-words page is `AskKim/buffy` `agent/team/WIRE_HOWTO.md`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

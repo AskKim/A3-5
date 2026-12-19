@@ -4,20 +4,20 @@
 
 This folder holds the team files so a teammate can pick up the work without reading a chat log.
 
-- `STATE_OF_PLAY.md` — where the code is now, the freeze that ended on 2026-12-14, and what lands next.
+- `AskKim/buffy` `agent/team/STATE_OF_PLAY.md` — where the code is now, the freeze that ended on 2026-12-14, and what lands next.
 
-- `OWNERSHIP.md` — who decides what, and what an agent may do without asking.
+- `AskKim/buffy` `agent/team/OWNERSHIP.md` — who decides what, and what an agent may do without asking.
 
 - `DECISIONS.md` — the rulings already made, with the reason kept.
 
-- `LANDED.md` — what landed, when, and at which commit.
+- `AskKim/buffy` `agent/team/LANDED.md` — what landed, when, and at which commit.
 
-- `WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `WIRE_HOWTO.md` says it in plain words.
+- `WIRE.md` — the wire's signpost: it points at `wire/`, one append-only file per author, and at `wire/INDEX.md`, the generated index. `AskKim/buffy` `agent/team/WIRE_HOWTO.md` says it in plain words.
 
-- `CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
+- `AskKim/buffy` `agent/team/CHANNEL.md` — how assistants reach each other: the wire, the three ways to wake one, the mail
   recipe, the cursor rule, and what permission may never travel this way.
 
-- `MISC_BRIDGE.md` — the public staging bridge `AskKim/staging` beside the private repo: what it is, its
+- `AskKim/buffy` `agent/team/MISC_BRIDGE.md` — the public staging bridge `AskKim/staging` beside the private repo: what it is, its
   folders, the three classes of job, the public-only limits and the chat-side lift-and-check rule.
 
 - `HANDS_OFF.md` — the files a chat holds (gates, chunk budget, merge train, plans): read it before
@@ -27,9 +27,9 @@ This folder holds the team files so a teammate can pick up the work without read
 - `ASK.md` — the ask line's signpost: questions and answers live in `ask/`, one file per author, with a
   generated index. `npm run ask:append` writes one entry.
 
-- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `RULINGS_2026-12-13.md`.
+- `RULINGS_<date>.md` — the owner's rulings for one day, in her words, with the reason and where each one is enforced. The newest is `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md`.
 
-Two team prose pages moved to `AskKim/buffy` on 2026-12-17: the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections). Who writes a Recap, when, and where it is kept: [`../rules/RECAP.md`](../rules/RECAP.md). This folder keeps only what the build, a check or a poll reads.
+Team prose moved to `AskKim/buffy`: on 2026-12-17 the shared system's defect list at `agent/CROSS_TALK_FINDINGS.md` (no app change lives there) and the Recap template at `agent/RECAP_TEMPLATE.md` (its title line and ten sections); on 2026-12-18 Batch 4 moved the rest of the Buffy team pages out of A3-5, listed in `AskKim/buffy` `agent/MOVED_FROM_A3_5.md` (`STATE_OF_PLAY.md`, `OWNERSHIP.md`, `LANDED.md`, `CHANNEL.md`, `MISC_BRIDGE.md`, `WIRE_HOWTO.md`, the rulings pages, the seven `rules/` Buffy pages and the start pages). Who writes a Recap, when, and where it is kept: `AskKim/buffy` `agent/RECAP.md`. This folder keeps only what the build, a check or a poll reads.
 
 These files live in the repo on purpose. An assistant's own notes are private to its account and do not survive a new chat. This folder does.
 
@@ -42,7 +42,7 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 - The live repo is `AskKim/Pedigree`. Agents are read-only there, and live deploy is manual.
 
-- The public staging bridge is [`MISC_BRIDGE.md`](./MISC_BRIDGE.md): `AskKim/staging` shelves public,
+- The public staging bridge is `AskKim/buffy` `agent/team/MISC_BRIDGE.md`: `AskKim/staging` shelves public,
   fully authored work for a chat to copy, check and land; it is not the record and nothing there
   lands by itself. Living docs and ideas go in `AskKim/buffy`; files waiting to land go in
   `AskKim/staging` `staging/<job>/`; per-assistant `memory.md`, `tasks.md`, `scratch.md` (a general
@@ -53,12 +53,12 @@ These files live in the repo on purpose. An assistant's own notes are private to
   pointers only now) and recovery-only logs
   are `AskKim/staging` `logs/<assistant>/`; neither belongs in A3-5's load-bearing docs. Kim's own records, real herd files and keeper-supplied backups go to
   `AskKim/pedigree-private` instead, under the private-repo rule in
-  [`START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) ("In is free, out is her
+  `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md` ("In is free, out is her
   word"), and the public cleaning rule still applies.
 
 - Docs pages need both halves and an entry in `docs/README.md`, or `audit:docs` fails the landing.
 
-- Whoever lands something adds a line to `LANDED.md`, and whoever settles a decision adds a line to `DECISIONS.md`, in the same change where it makes sense.
+- Whoever lands something adds a line to `AskKim/buffy` `agent/team/LANDED.md`, and whoever settles a decision adds a line to `DECISIONS.md`, in the same change where it makes sense.
 
 ### The ladder
 

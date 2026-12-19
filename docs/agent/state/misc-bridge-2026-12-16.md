@@ -7,13 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** MISC-BRIDGE-PAGE-2026-12-16
 **Branch:** `docs/misc-bridge-2026-12-16`
 **Base:** `origin/main` at `10664298f`
-**Page:** [`docs/agent/team/MISC_BRIDGE.md`](../team/MISC_BRIDGE.md)
+**Page:** `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 
 ## PART 1 — FOR HUMANS
 
 ### What this page covers
 
-The page at [`docs/agent/team/MISC_BRIDGE.md`](../team/MISC_BRIDGE.md) now documents the bridge repo
+The page at `AskKim/buffy` `agent/team/MISC_BRIDGE.md` now documents the bridge repo
 `AskKim/Misc` for any assistant who arrives later. It states what the bridge is: a second public repo
 that hands finished files to Kim and stages work for a chat to land in `AskKim/A3-5`, with `kim/`
 for files Kim downloads herself and `staging/<job>/` for one job's files plus its `MANIFEST.md`.
@@ -28,9 +28,9 @@ or coming from a keeper.
 
 ### What was linked
 
-- One sentence and a link added to [`docs/agent/team/CHANNEL.md`](../team/CHANNEL.md) PART 2.
+- One sentence and a link added to `AskKim/buffy` `agent/team/CHANNEL.md` PART 2.
 - One sentence and a link added to
-  [`docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`](../rules/START_AS_A_NEW_ASSISTANT.md) PART 1.
+  `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md` PART 1.
 - Neither page was rewritten.
 
 ### No code changed

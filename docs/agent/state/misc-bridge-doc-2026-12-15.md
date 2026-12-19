@@ -8,13 +8,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `docs/misc-bridge-2026-12-15`
 **Base:** fresh `origin/main` at `4601742cf3` (2026-12-16)
 **Source:** Bea's two desk-box entries, 2026-12-15 17:03 and 17:04.
-**Page:** [`docs/agent/team/MISC_BRIDGE.md`](../team/MISC_BRIDGE.md)
+**Page:** `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 
 ## PART 1 — FOR HUMANS
 
 ### The job and what was done
 
-Wrote the staging bridge down for the next assistant in [`MISC_BRIDGE.md`](../team/MISC_BRIDGE.md),
+Wrote the staging bridge down for the next assistant in `AskKim/buffy` `agent/team/MISC_BRIDGE.md`,
 in plain repo voice. It covers the second public repo `AskKim/Misc` and why it is a staging shelf and
 not the record of truth; the `kim/` folder for files the owner downloads herself and
 `staging/<job>/` with a `MANIFEST.md` naming each file and its destination in A3-5; the three
@@ -56,7 +56,7 @@ Queue `docs/misc-bridge-2026-12-15` through the merge train, confirm the commit 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- Page: [`docs/agent/team/MISC_BRIDGE.md`](../team/MISC_BRIDGE.md); link added in
+- Page: `AskKim/buffy` `agent/team/MISC_BRIDGE.md`; link added in
   [`docs/agent/team/README.md`](../team/README.md) PART 1 file list and PART 2 beside the repo rule.
 - Index rows: `docs/README.md` (page row beside `team/README.md` and state row at the top of
   `Read this first`) and `docs/agent/README.md` (top of the `state/` table).

@@ -34,6 +34,7 @@ import {
 } from '../pwaUpdateManager';
 import {
   getConnectivitySnapshot,
+  getRecordedClockSkewMs,
   resetConnectivityStateForTests,
   setManualOfflineMode,
 } from '../storageProtection';
@@ -396,6 +397,22 @@ describe('pwaUpdateManager governor', () => {
       expect(typeof snapshot.clockSkewMs).toBe('number');
       expect(snapshot.clockSkewMs).toBeGreaterThan(0);
       expect(getPwaUpdateState().lastCheckedAtIso).not.toBeNull();
+    });
+
+    it('does not record clock skew from a captive HTML or error response (NETWORK-GAIN-LOSS-1-N)', async () => {
+      const skewed = new Date(Date.now() + 120 * 60_000).toUTCString();
+
+      expect(
+        await checkForPwaUpdateNow({
+          fetchImpl: manifestFetch({ contentType: 'text/html', dateHeader: skewed }),
+        })
+      ).toBe('unavailable');
+      expect(getRecordedClockSkewMs()).toBeNull();
+
+      expect(
+        await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ status: 503, dateHeader: skewed }) })
+      ).toBe('unavailable');
+      expect(getRecordedClockSkewMs()).toBeNull();
     });
 
     it('refuses a schema jump until a verified backup is recorded, then allows it', async () => {

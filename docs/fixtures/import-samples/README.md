@@ -53,5 +53,5 @@ train run it.
 
 Do not replace a sample with a better-looking invented one, and never label one real. A real Evans or
 Everbreed export comes from the vendors named in
-[`docs/agent/team/STATE_OF_PLAY.md`](../../agent/team/STATE_OF_PLAY.md), and it is a file nobody in
+`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`, and it is a file nobody in
 this tree writes.
