@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — scratch to-do files and free-time pages (2026-12-16)
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -15,7 +15,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   two free-time pages exist, their contents need not be memorised, and every poll checks both when
   there is no assigned work.
 - **What is in flight:** the landing through the Merge Train.
-- **What waits on whom:** bea and casey's answers on the ask line; the landing waits on the train.
+- **What waits on whom:** nothing on the scratch to-do question: Casey answered on the ask line on 2026-12-19 that the 2026-12-17 per-assistant move overtook it — the staging `todo/` files are pointers only, so no change is needed beyond keeping the pointers true.
 - **Files touched:** `docs/agent/MEMORY_JOGGER.md`, `docs/agent/rules/WORKING_TOGETHER.md`,
   `docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md`, `docs/README.md`,
   `docs/agent/team/wire/bo.md`, `docs/agent/team/wire/INDEX.md`, `docs/agent/team/ask/bo.md`,
