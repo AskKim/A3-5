@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:07 CST — bo
+
+- Did: Added verify:poll-list (scripts/verify-poll-list.ts, 3-test verifyPollList.test.ts, wired into package.json, scripts/gates.json, ci.yml, scripts/README.md) enforcing lesson 11: MEMORY_JOGGER.md names all 11 poll reads, its A3-5 paths exist, and the archived lesson 11 rule text keeps the list; added state page docs/agent/state/lessons-enforced-2026-12-19.md with the all-lessons enforcement table and red-first proof on scratch copies (exit 1), regenerated KNOWLEDGE_BASE.md, added README rows
+- Ref: verify:poll-list PASS (11 poll reads, 20 paths); verifyPollList.test.ts 3 passed; scratch proof exit 1 for deleted lesson 11 block and deleted jogger wire line
+- Do not repeat: nothing waits; lands through the Merge Train if green
+
 ### 2026-12-19 08:18 CST — bo
 
 - Did: Fixed the 2026-12-19 reading-cycle walkthrough findings in A3-5 docs (poll list, moved team-page pointers, DECISIONS start pages, lesson 11, MEASURING hidden count, MODULE_FIELD_HOMES legs wording, state page plus README rows) and made the matching edits in AskKim/buffy commit 30fda49
