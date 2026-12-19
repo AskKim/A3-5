@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Added .github/workflows/plans-check.yml: daily at 07:37 UTC and workflow_dispatch, contents read only, checks out main and AskKim/staging, sets PLANS_ROOT to the staging plans, and runs npm run verify:plans and npm run verify:plan-freshness so the scripts print the plan file and one-line fix on failure. No auto-commit, auto-fix or write step. Added the workflow to .github/README.md, .github/WORKFLOWS_GUIDE.md, .github/structure.txt and the docs/plans/README.md pointer.
 - Ref: Branch freebuff/cd3b9017c922c4586f23f768; the staging checkout uses the default GITHUB_TOKEN only, and the job prints an explicit unreadable-path error and exits non-zero if AskKim/staging cannot be read.
 - Do not repeat: No secret or wider permission was added. If AskKim/staging is not readable with the default token, the owner must decide whether to make it readable. Do not add verify:plans or verify:plan-freshness back to scripts/gates.json or ci.yml.
+### 2026-12-19 13:46 CST — bo
+
+- Did: Wrote docs/agent/findings/CATALOG_FRESHNESS_2026-12-19.md on fresh origin/main fca51e923: every check and generator for KNOWLEDGE_BASE.md, MODULES.md, EXTRACTION_INVENTORY.md, REMAINING_WORK.md, wire and ask indexes, adminPlanRunSummary.ts, the reading map and agent primers, what runs each today and how often, and six gaps where a page can still go stale with its fix command; added README rows; docs only
+- Ref: npm run verify:gates, npm run audit:docs -- --check and npm run verify:agent-doc-links PASS; base origin/main fca51e923; no workflow, source, prompt, scorecard, deploy file, budget, keep-off list or docs/plans file changed
+- Do not repeat: Nothing waits on Kim; lands through the Merge Train if green
 
 ### 2026-12-19 12:03 CST — bo
 
