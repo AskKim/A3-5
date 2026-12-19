@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed CRASH-REPORT-3: default bug report ZIP has data and photos off with plain labels; diagnostics remove workspace/breeder names, herd counts and species counts, redact known names from log text, keep only a Browser / OS label plus heap/storage numbers and a Privacy Note; red-first checks failed then passed, focused 16 files / 268 tests passed, tsc 0, build 0.
+- Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
+- Chat: freebuff/10d6434243caae03996dc973
 ### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.

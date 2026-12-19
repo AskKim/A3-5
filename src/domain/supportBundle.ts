@@ -18,7 +18,7 @@
 import { strToU8, zipSync, Zippable } from 'fflate';
 import { buildCompleteBackupZipFiles } from './backupArchive';
 import { formatByteSizePure } from './imageOptimizationSpec';
-import { countOpenTasks, WorkspaceSnapshot, nowIsoUtc } from './models';
+import { WorkspaceSnapshot, nowIsoUtc } from './models';
 import { exportWorkspaceBackupJson, formatTimestampedBackupSlug } from './syncAndExports';
 
 export type DiagnosticLogLevel = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
@@ -113,57 +113,47 @@ export interface SupportBundleBuildResult {
 }
 
 interface CompactAppStateSummary {
-  workspaceName: string;
-  breederName: string;
   themeMode: string;
   preferredUnit: string;
   defaultSpecies: string;
   pinnedLandingSpecies: string;
   defaultGenerations: number;
   imageOptimizationPreset: string;
-  speciesCount: number;
-  animalCount: number;
-  photoCount: number;
-  totalPhotoStoredBytes: number;
-  breedingCount: number;
-  openTaskCount: number;
-  cageCount: number;
-  careLogCount: number;
-  showCount: number;
-  speciesBreakdown: Array<{ name: string; animals: number; breedings: number }>;
+}
+
+interface ExportedMemorySample {
+  usedHeapBytes: number | null;
+  heapLimitBytes: number | null;
+  heapPercent: number | null;
+  storageUsageBytes?: number;
+  storageQuotaBytes?: number;
+}
+
+interface ExportedDiagnosticSummary {
+  totalEntries: number;
+  errorCount: number;
+  memoryWarningCount: number;
+  crashCount: number;
+  oldestEntryIso: string | null;
+  newestEntryIso: string | null;
+  currentMemory: ExportedMemorySample;
+  config: DiagnosticConfig;
+  sessionId: string;
+  browser: string;
 }
 
 function buildCompactAppStateSummary(
   snapshot?: WorkspaceSnapshot | null
 ): CompactAppStateSummary | null {
   if (!snapshot) return null;
-  const photos = snapshot.animalPhotos ?? [];
+  const s = snapshot.settings;
   return {
-    workspaceName: snapshot.settings.workspaceName,
-    breederName: snapshot.settings.breederName,
-    themeMode: snapshot.settings.themeMode,
-    preferredUnit: snapshot.settings.preferredUnit,
-    defaultSpecies: snapshot.settings.defaultSpecies,
-    pinnedLandingSpecies: snapshot.settings.pinnedLandingSpecies || '(Home Screen)',
-    defaultGenerations: snapshot.settings.defaultGenerations,
-    imageOptimizationPreset: snapshot.settings.imageOptimizationPreset || 'balanced',
-    speciesCount: snapshot.speciesProfiles.length,
-    animalCount: snapshot.animals.length,
-    photoCount: photos.length,
-    totalPhotoStoredBytes: photos.reduce((sum, p) => sum + (p.storedBytes || 0), 0),
-    breedingCount: snapshot.breedings.length,
-    openTaskCount: countOpenTasks(snapshot.tasks),
-    cageCount: snapshot.cages.length,
-    careLogCount: snapshot.careLogs.length,
-    showCount: snapshot.shows.length,
-    speciesBreakdown: snapshot.speciesProfiles.map((sp) => {
-      const key = sp.name.trim().toLowerCase();
-      return {
-        name: sp.name,
-        animals: snapshot.animals.filter((a) => a.species.trim().toLowerCase() === key).length,
-        breedings: snapshot.breedings.filter((b) => b.species.trim().toLowerCase() === key).length,
-      };
-    }),
+    themeMode: s.themeMode,
+    preferredUnit: s.preferredUnit,
+    defaultSpecies: s.defaultSpecies,
+    pinnedLandingSpecies: s.pinnedLandingSpecies || '(Home Screen)',
+    defaultGenerations: s.defaultGenerations,
+    imageOptimizationPreset: s.imageOptimizationPreset || 'balanced',
   };
 }
 
@@ -211,33 +201,74 @@ export function redactSensitiveText(input: string): string {
     .replace(SECRET_PATTERN, (_match, key: string, separator: string) => `${key}${separator}[secret redacted]`);
 }
 
-/** Redacts the free-text fields of one log entry, leaving ids, levels, timing and sizes alone. */
-export function redactDiagnosticEntry(entry: DiagnosticLogEntry): DiagnosticLogEntry {
-  return {
-    ...entry,
-    route: redactSensitiveText(entry.route),
-    message: redactSensitiveText(entry.message),
-    ...(entry.stack ? { stack: redactSensitiveText(entry.stack) } : {}),
-    ...(entry.componentStack
-      ? { componentStack: redactSensitiveText(entry.componentStack) }
-      : {}),
-    ...(entry.details ? { details: redactSensitiveText(entry.details) } : {}),
-  };
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-function redactAppState(appState: CompactAppStateSummary | null): CompactAppStateSummary | null {
-  if (!appState) return null;
-  return {
-    ...appState,
-    workspaceName: redactSensitiveText(appState.workspaceName),
-    breederName: redactSensitiveText(appState.breederName),
-    defaultSpecies: redactSensitiveText(appState.defaultSpecies),
-    pinnedLandingSpecies: redactSensitiveText(appState.pinnedLandingSpecies),
-    speciesBreakdown: appState.speciesBreakdown.map((species) => ({
-      ...species,
-      name: redactSensitiveText(species.name),
-    })),
+/** Redacts device data and any workspace/breeder names quoted by an exported log. */
+function redactTextForSupportExport(input: string, names: string[]): string {
+  let out = redactSensitiveText(input);
+  for (const raw of names) {
+    const name = raw.trim();
+    if (name.length > 1) out = out.replace(new RegExp(escapeRegExp(name), 'gi'), '[name redacted]');
+  }
+  return out;
+}
+
+/**
+ * Short browser/OS label for the report header. The full User-Agent, screen size, CPU cores and
+ * RAM class are device fingerprints, not needed to read a crash, so they stay in the app only.
+ */
+export function describeBrowserForSupport(userAgent: string): string {
+  const raw = (userAgent || '').trim();
+  if (!raw) return 'Unknown browser';
+  if (/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/.test(raw) && !/(?:Mozilla|AppleWebKit|Gecko)/i.test(raw)) return raw;
+  const b = raw.match(/\b(Edg|OPR|Chrome|CriOS|Firefox)\/(\d+)/);
+  const safari = raw.match(/\bVersion\/(\d+)[^\n]*Safari/);
+  const browser = b
+    ? `${({ Edg: 'Edge', OPR: 'Opera', CriOS: 'Chrome' } as Record<string, string>)[b[1]] || b[1]} ${b[2]}`
+    : safari
+      ? `Safari ${safari[1]}`
+      : 'Unknown browser';
+  const os = /Android/.test(raw)
+    ? 'Android'
+    : /iPhone|iPad|iPod/.test(raw)
+      ? 'iOS'
+      : /Windows/.test(raw)
+        ? 'Windows'
+        : /Mac OS X|Macintosh/.test(raw)
+          ? 'macOS'
+          : /CrOS/.test(raw)
+            ? 'ChromeOS'
+            : /Linux/.test(raw)
+              ? 'Linux'
+              : '';
+  return os ? `${browser} on ${os}` : browser;
+}
+
+/** Redacts the free-text fields of one log entry, leaving ids, levels, timing and sizes alone. */
+export function redactDiagnosticEntry(
+  entry: DiagnosticLogEntry,
+  privateNames: string[] = []
+): DiagnosticLogEntry {
+  const out = { ...entry } as Record<string, unknown>;
+  for (const key of ['route', 'message', 'stack', 'componentStack', 'details']) {
+    const value = out[key];
+    if (typeof value === 'string') out[key] = redactTextForSupportExport(value, privateNames);
+  }
+  return out as unknown as DiagnosticLogEntry;
+}
+
+function buildExportedSummary(summary: DiagnosticSummary): ExportedDiagnosticSummary {
+  const { userAgent, platformInfo: _platformInfo, currentMemory: m, ...rest } = summary;
+  const currentMemory: ExportedMemorySample = {
+    usedHeapBytes: m.usedHeapBytes,
+    heapLimitBytes: m.heapLimitBytes,
+    heapPercent: m.heapPercent,
+    ...(m.storageUsageBytes !== undefined && { storageUsageBytes: m.storageUsageBytes }),
+    ...(m.storageQuotaBytes !== undefined && { storageQuotaBytes: m.storageQuotaBytes }),
   };
+  return { ...rest, currentMemory, browser: describeBrowserForSupport(userAgent) };
 }
 
 /**
@@ -253,17 +284,25 @@ function buildRedactedContext(
   snapshot?: WorkspaceSnapshot | null
 ): {
   entries: DiagnosticLogEntry[];
-  summary: DiagnosticSummary;
+  summary: ExportedDiagnosticSummary;
   appState: CompactAppStateSummary | null;
 } {
+  const privateNames = snapshot
+    ? [snapshot.settings.workspaceName, snapshot.settings.breederName]
+    : [];
+  const state = buildCompactAppStateSummary(snapshot);
   return {
-    entries: entries.slice(0, MAX_BUNDLE_LOG_ENTRIES).map(redactDiagnosticEntry),
-    summary: {
-      ...summary,
-      userAgent: redactSensitiveText(summary.userAgent),
-      platformInfo: redactSensitiveText(summary.platformInfo),
-    },
-    appState: redactAppState(buildCompactAppStateSummary(snapshot)),
+    entries: entries
+      .slice(0, MAX_BUNDLE_LOG_ENTRIES)
+      .map((entry) => redactDiagnosticEntry(entry, privateNames)),
+    summary: buildExportedSummary(summary),
+    appState: state
+      ? {
+          ...state,
+          defaultSpecies: redactTextForSupportExport(state.defaultSpecies, privateNames),
+          pinnedLandingSpecies: redactTextForSupportExport(state.pinnedLandingSpecies, privateNames),
+        }
+      : null,
   };
 }
 
@@ -292,12 +331,13 @@ export function formatSupportReportText(
     '====================================================================',
     'Pedigree — Crash & Diagnostic Support Report',
     '====================================================================',
+    'Privacy Note:       Redacted logs/settings/browser/memory only; no workspace or breeder name,',
+    '                    herd records or photos. Workspace data is copied only if you tick the box.',
     `Generated UTC:      ${nowIsoUtc()}`,
     `App Version:        ${build.appVersion}`,
     `Build Stamp:        commit=${build.commit} · entry=${build.entry}`,
     `Active Session:     ${summary.sessionId}`,
-    `Platform / Screen:  ${summary.platformInfo}`,
-    `Browser User-Agent: ${summary.userAgent}`,
+    `Browser / OS:       ${summary.browser}`,
     `Retention Window:   ${summary.config.retentionDays} days (Verbose: ${
       summary.config.verboseEnabled ? 'ON' : 'OFF'
     })`,
@@ -310,9 +350,7 @@ export function formatSupportReportText(
     ...(appState
       ? [
           '--------------------------------------------------------------------',
-          `App State:          Workspace="${appState.workspaceName}" · Theme=${appState.themeMode} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
-          `Totals:             ${appState.speciesCount} species · ${appState.animalCount} animals · ${appState.photoCount} photos (${formatByteSizePure(appState.totalPhotoStoredBytes)}) · ${appState.breedingCount} breedings · ${appState.openTaskCount} open chores`,
-          `Species Counts:     ${appState.speciesBreakdown.map((s) => `${s.name}: ${s.animals}`).join(' | ')}`,
+          `App State:          Theme=${appState.themeMode} · Units=${appState.preferredUnit} · Default=${appState.defaultSpecies} (${appState.defaultGenerations}-Gen)`,
         ]
       : []),
     ...(omissionReason
@@ -424,7 +462,13 @@ export function buildSupportBundleZipArchive(
 
   zipFiles['diagnostics/support-report.txt'] = [
     strToU8(
-      formatSupportReportText(entries, summary, snapshot, snapshotOmissionReason, buildInfo)
+      formatSupportReportText(
+        entries,
+        summary,
+        snapshot,
+        includeData ? snapshotOmissionReason : null,
+        buildInfo
+      )
     ),
     { level: 6 },
   ];
@@ -484,7 +528,7 @@ export function buildSupportMailtoHref(params: {
         ]),
     '',
     '--- Device & Diagnostic Summary ---',
-    `Platform / Screen: ${summary.platformInfo}`,
+    `Browser / OS: ${describeBrowserForSupport(summary.userAgent)}`,
     `Errors / Fatal: ${summary.errorCount}`,
     `Memory Warnings: ${summary.memoryWarningCount}`,
     `JS Heap: ${

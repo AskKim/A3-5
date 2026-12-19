@@ -96,8 +96,8 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const logViewerId = `${basePanelId}-log-viewer`;
   const nativeDiagDescId = `${basePanelId}-native-wrapper-diagnostics-desc`;
 
-  const [includeDataInBundle, setIncludeDataInBundle] = useState(true);
-  const [includePhotosInBundle, setIncludePhotosInBundle] = useState(true);
+  const [includeDataInBundle, setIncludeDataInBundle] = useState(false);
+  const [includePhotosInBundle, setIncludePhotosInBundle] = useState(false);
   const [recipientEmail, setRecipientEmail] = useState(() => config.supportEmail);
   const [recipientEmailError, setRecipientEmailError] = useState<string | null>(null);
   const actionLock = useAsyncSubmitLock();

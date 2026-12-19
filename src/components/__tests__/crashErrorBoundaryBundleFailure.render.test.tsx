@@ -196,7 +196,43 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     expect(mocks.markCleanSessionExit).toHaveBeenCalledTimes(1);
   });
 
-  it('says why photos start unchecked when the crash looks like memory pressure', () => {
+  it('starts with no data or photos attached and says so beside each box', async () => {
+    const boundary = renderBoundary(<Thrower />);
+
+    const dataBox = screen.getByRole('checkbox', {
+      name: /Include a copy of my offline herd/i,
+    }) as HTMLInputElement;
+    expect(dataBox.checked).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /Include animal photos/ })).toBeNull();
+    expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/ })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Send Bug Report \+ Data/ })).toBeNull();
+    expect(screen.getByText(/optional, off by default/i)).toBeTruthy();
+    expect(screen.getByText(/Workspace data and photos are attached only if you tick/i)).toBeTruthy();
+
+    mocks.buildSupportBundleZipOffThread.mockResolvedValue({
+      filename: 'pedigree-error-logs-test.zip',
+      bytes: new Uint8Array([1, 2, 3]),
+      logCount: 2,
+      animalCount: 0,
+      includedData: false,
+      includedPhotos: false,
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Download \.ZIP/ }));
+    });
+
+    await waitFor(() => expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalled());
+    expect(mocks.buildSupportBundleZipOffThread).toHaveBeenCalledWith(
+      expect.objectContaining({ includeData: false, includePhotos: false })
+    );
+    await waitFor(() =>
+      expect(boundary.current?.state.feedback).toBe(
+        'Exported pedigree-error-logs-test.zip (2 logs).'
+      )
+    );
+  });
+
+  it('keeps photos off by default when the crash looks like memory pressure', () => {
     mocks.isMemoryLikeError.mockReturnValue(true);
 
     render(
@@ -206,12 +242,19 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     );
 
     expect(screen.getByText(/Memory pressure detected/)).toBeTruthy();
+    const dataBox = screen.getByRole('checkbox', {
+      name: /Include a copy of my offline herd/i,
+    }) as HTMLInputElement;
+    expect(dataBox.checked).toBe(false);
+    fireEvent.click(dataBox);
     const photos = screen.getByRole('checkbox', {
       name: /Include animal photos/,
     }) as HTMLInputElement;
     expect(photos.checked).toBe(false);
     fireEvent.click(photos);
     expect(photos.checked).toBe(true);
+    fireEvent.click(dataBox);
+    expect(screen.queryByRole('checkbox', { name: /Include animal photos/ })).toBeNull();
   });
 
   it('names the exported bundle and offers an addressed email draft', async () => {
@@ -269,6 +312,9 @@ describe('CrashErrorBoundary — recovery controls and a successful export', () 
     fireEvent.change(screen.getByLabelText(/Recipient Email/), {
       target: { value: 'owner@example.test' },
     });
+    fireEvent.click(
+      screen.getByRole('checkbox', { name: /Include a copy of my offline herd/i })
+    );
 
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \+ Data/ }));
