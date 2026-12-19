@@ -30,7 +30,7 @@ below records this job's earlier state.
   if the rule has a testable shape.
 - **How someone can see this.** Open the archived log (9 numbered lessons, ending at lesson 9);
   search `docs/` for `lesson 11`; read the log's `docs/README.md` row, which says "Nine lessons". The
-  earlier note is [`brief-variety-2026-12-15.md`](./brief-variety-2026-12-15.md).
+  earlier note is [`brief-variety-2026-12-15.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/brief-variety-2026-12-15.md).
 - **Human decision needed.** Name which lesson "Lesson 11" means (the log's last lesson is lesson 9),
   or land Bea's lessons log or the missing lessons 10 and 11.
 
