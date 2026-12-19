@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Land through the merge train; no Windows dispatch by this chat.
 - Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
 - Chat: freebuff-2faf252bdbbd7633b3ee3af6
+### 2026-12-18 22:32 CST — chats (chat: help-doc-1 fresh-eyes read)
+
+- Did: Did fresh-eyes read of docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md on fresh origin/main 165096d1e: 52 lines checked; wrote docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md with 2 breaks (line 39 says no door, but four gated doors into the modal exist in staying screens and are hidden while documentation is off; line 18 says the modal shows only its one calm notice, but the modal also shows the header subtitle, a caution line and a footer note), added both README rows; doc text, folded C1 ruling, hidden state, commits, focused 3 files / 49 tests, tsc 0, gates PASS and audit 0 findings in 4,928 files at the tip match; state page, code and old wire entries untouched.
+- Ref: Ref: docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/state/one-thing-two-names-2026-12-18.md:100; docs/agent/team/wire/chats.md:38-43; old wire entries left as history; docs only.
+- Do not repeat: Open: the 2 breaks wait for a fix round on the state page; box entry 20:57/20:58 timestamps are not in this repo.
+- Chat: help-doc-1 fresh-eyes read
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
