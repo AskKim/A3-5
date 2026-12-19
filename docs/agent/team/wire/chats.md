@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 22:50 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Walked the keeper build 165096d1e at 390 x 844 and 1280 x 900: Settings -> Developer -> Logs & Support reaches TXT/JSON/ZIP exports in 5 taps online and offline; opened the files and recorded 5 defects (CRASH-REPORT-1 no build/version, -2 no keeper action, -3 default data/photos in ZIP, -4 route-error screen has no export, -5 wiped-storage recovery dialog blocks app with no export).
+- Ref: Docs-only state page docs/agent/state/crash-report-without-terminal-2026-12-18.md with one row in each README and this wire entry; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to decide fixes for CRASH-REPORT-1..5 and the Admin/Developer address observations.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
 - Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
