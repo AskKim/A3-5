@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
+- Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
+- Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
 ### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
