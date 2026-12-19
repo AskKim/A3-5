@@ -18,6 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 09:18 CST — bo
+
+- Did: Audited every tracked Markdown page under docs/ on fresh origin/main f8ad84cae: 698 checked, 116 have a real reader and 582 have none. Wrote docs/agent/findings/docs-no-reader-2026-12-19.md with all 582 rows grouped by folder (434 state pages kept, 96 findings pages kept, 45 proposed moves to AskKim/buffy, 7 other keeps), added the README rows, and moved, deleted or rewired nothing.
+- Ref: npm run audit:docs -- --check, npm run verify:agent-doc-links and npm run verify:gates PASS; base origin/main f8ad84cae20d15bbd78aad43f378cf5eafb385b3; this is report only.
+- Do not repeat: Do not move or rewire from this findings page without a separate move job and wire record; state and findings pages stay on A3-5 by the 2026-12-16 decision, and prompts stay untouched.
+### 2026-12-19 09:07 CST — bo
+
+- Did: Added verify:poll-list (scripts/verify-poll-list.ts, 3-test verifyPollList.test.ts, wired into package.json, scripts/gates.json, ci.yml, scripts/README.md) enforcing lesson 11: MEMORY_JOGGER.md names all 11 poll reads, its A3-5 paths exist, and the archived lesson 11 rule text keeps the list; added state page docs/agent/state/lessons-enforced-2026-12-19.md with the all-lessons enforcement table and red-first proof on scratch copies (exit 1), regenerated KNOWLEDGE_BASE.md, added README rows
+- Ref: verify:poll-list PASS (11 poll reads, 20 paths); verifyPollList.test.ts 3 passed; scratch proof exit 1 for deleted lesson 11 block and deleted jogger wire line
+- Do not repeat: nothing waits; lands through the Merge Train if green
+
 ### 2026-12-19 08:18 CST — bo
 
 - Did: Fixed the 2026-12-19 reading-cycle walkthrough findings in A3-5 docs (poll list, moved team-page pointers, DECISIONS start pages, lesson 11, MEASURING hidden count, MODULE_FIELD_HOMES legs wording, state page plus README rows) and made the matching edits in AskKim/buffy commit 30fda49
