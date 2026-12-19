@@ -34,6 +34,13 @@ marker, newest first.
 - Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
 - Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
 - Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 02:58 CST — chats (chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md on fresh origin/main 706e2db3f: all 68 lines (48 non-blank) checked; wrote docs/agent/findings/HERD_BREED_MENU_NAV_OVERLAP_1_FRESH_EYES_2026-12-18.md with 2 breaks: line 9 Files changed omits generated docs/agent/team/wire/INDEX.md changed by af348a12e, and lines 47/67 say the full herdRegistry test file had 49 passed while at the tip it has 50 tests and passes 50 after later commit dde8b9d4d added the BREED-VARIETY-DASH-1 test; HerdScreen class and diff, MobileBottomNav, test name/assertions, Shape 22 geometry, viewport table, fixture names, commits af348a12e/57e7eb4e9/162dfccb2, landing 27082c5c3, gates 58, README rows and wire entry match; old red-first/Playwright walk, tsc, build, gates and landed browser looks not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 2 breaks for a later fix round; base 9a98/165096, landing 27082c5c3 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes
+
 ### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
 
 - Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.
