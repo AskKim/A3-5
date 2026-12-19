@@ -97,6 +97,7 @@
     "check:offline-deep-links": "tsx scripts/verify-offline-deep-links.ts",
     "check:doc-claims": "tsx scripts/check-doc-claims.ts",
     "check:doc-index": "tsx scripts/check-doc-index.ts",
+    "check:generated-files": "tsx scripts/check-generated-files.ts",
     "check:worker-update": "tsx scripts/check-worker-update.ts",
     "verify:sweep-hygiene": "tsx scripts/verify-sweep-hygiene.ts",
     "verify:pages-publication": "tsx scripts/verify-pages-publication.ts",

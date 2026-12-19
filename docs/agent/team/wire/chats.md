@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 07:15 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
+
+- Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Monitor workflow, script, tests and clean dry run pass; no file write or auto-fix built; no existing workflow, prompt, deploy file, budget or AskKim/Pedigree changed
+- Do not repeat: Landing through the Merge Train follows; dispatch Generated Files Check once by hand after landing to confirm the rolling issue.
+- Chat: freebuff/428ccc20a08209cd302fc9bc
+
 ### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
 - Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
