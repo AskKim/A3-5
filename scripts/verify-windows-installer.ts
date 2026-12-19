@@ -20,10 +20,11 @@
  *   - check `msedgewebview2.exe` `ProductVersion` against the pinned version;
  *   - check the Microsoft Authenticode signature with `Get-AuthenticodeSignature`;
  *   - keep one `portable.marker` and one WebView2 pin block;
- *   - upload the assembled portable folder, not an inner zip, so the GitHub artifact download is one zip.
+ *   - upload the assembled portable folder, not an inner zip, so the GitHub artifact download is one zip;
+ *   - unset an empty `TAURI_CONFIG` before the build and branch on it, so tauri-build never parses an empty JSON value.
  * The admin-test caller may differ only by its admin-test config, `dev-pages-repo: AskKim/A3-5`,
  * portable names, artifact names and its own label. The keeper caller must never name
- * `DEV_PAGES_REPO`. Both Windows and Android must call `reusable-platform-setup.yml`, and every
+ * `DEV_PAGES_REPO` or pass `tauri-config`. Both Windows and Android must call `reusable-platform-setup.yml`, and every
  * action in these build workflows must be pinned to a 40-character commit SHA; the Tauri CLI must
  * be pinned to an exact version.
  *
@@ -218,6 +219,25 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
     if (!windows.includes('cargo install tauri-cli --version "=2.13.1" --locked')) {
       problems.push(`${WINDOWS_REUSABLE} must pin the Tauri CLI to --version "${TAURI_CLI_VERSION}"`);
     }
+    const emptyGuardAt = windows.indexOf('[string]::IsNullOrWhiteSpace($env:TAURI_CONFIG)');
+    const removeConfigAt = windows.indexOf('Remove-Item Env:TAURI_CONFIG');
+    const configBranchAt = windows.indexOf('if ($env:TAURI_CONFIG)');
+    const configBuildAt = windows.indexOf('cargo tauri build --bundles nsis,msi --config $env:TAURI_CONFIG');
+    const plainBuildAt = windows.indexOf('cargo tauri build --bundles nsis,msi\n');
+    if (emptyGuardAt === -1 || removeConfigAt === -1) {
+      problems.push(
+        `${WINDOWS_REUSABLE} must unset an empty TAURI_CONFIG (IsNullOrWhiteSpace + Remove-Item Env:TAURI_CONFIG) before cargo tauri build`
+      );
+    } else if ((configBuildAt !== -1 && emptyGuardAt > configBuildAt) || emptyGuardAt > removeConfigAt) {
+      problems.push(`${WINDOWS_REUSABLE} must remove an empty TAURI_CONFIG before cargo tauri build`);
+    }
+    if (configBranchAt === -1 || configBuildAt === -1 || plainBuildAt === -1) {
+      problems.push(
+        `${WINDOWS_REUSABLE} must pass --config $env:TAURI_CONFIG only when TAURI_CONFIG is non-empty`
+      );
+    } else if (configBranchAt > configBuildAt || configBranchAt > plainBuildAt) {
+      problems.push(`${WINDOWS_REUSABLE} must branch on TAURI_CONFIG before cargo tauri build`);
+    }
     if (windows.includes('cargo install tauri-cli --version "^2"')) {
       problems.push(`${WINDOWS_REUSABLE} must not use the moving Tauri CLI range "^2"`);
     }
@@ -264,6 +284,11 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
     if (keeperCode.includes('tauri.admin-test.conf.json')) {
       problems.push(`${KEEPER_CALLER} must not use the admin-test Tauri config`);
     }
+    if (/^\s+tauri-config:/m.test(keeperCode)) {
+      problems.push(
+        `${KEEPER_CALLER} must not pass tauri-config; an empty TAURI_CONFIG reaches cargo and fails JSON parsing`
+      );
+    }
     for (const artifact of ADMIN_ARTIFACTS) {
       if (keeperCode.includes(artifact)) {
         problems.push(`${KEEPER_CALLER} must not use the admin-test artifact name "${artifact}"`);
@@ -304,7 +329,7 @@ export function checkWindowsInstallerWorkflows(root: string = process.cwd()): Wi
   return {
     problems,
     summary:
-      '[verify:windows-installer] PASS — both Windows callers use one shared workflow, the WebView2 159.0.4402.55 pin verifies SHA-256 before extraction and checks runtime version and Microsoft signature, the portable folder uploads as a folder so the artifact download is one zip, and Android and Windows share the platform setup.',
+      '[verify:windows-installer] PASS — both Windows callers use one shared workflow, the WebView2 159.0.4402.55 pin verifies SHA-256 before extraction and checks runtime version and Microsoft signature, the portable folder uploads as a folder so the artifact download is one zip, an empty TAURI_CONFIG is removed before the build, and Android and Windows share the platform setup.',
   };
 }
 

@@ -389,6 +389,26 @@ describe('HerdScreen registry list', () => {
     expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
   });
 
+  it('HERD-BREED-MENU-NAV-OVERLAP-1: opens the breed menu upward on phones and keeps desktop below the control', () => {
+    const lop = makeAnimal('a-lop', {
+      name: 'Lop Doe',
+      sex: 'Female',
+      status: 'Active',
+      tattoo: 'L-7',
+      breed: 'Holland Lop',
+      birthDateIso: '2025-02-02',
+    });
+    renderHerd({
+      roster: [willow, cedar, pip, hazel, lop],
+      settings: { speciesHerdView: { Rabbit: 'by-breed' } },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'All breeds (4)' }));
+    const listbox = screen.getByRole('listbox', { name: 'Breed filter' });
+    expect(listbox.className).toContain('max-sm:bottom-full');
+    expect(listbox.className).toContain('max-sm:mb-1');
+    expect(listbox.className).toContain('sm:mt-1');
+  });
+
   it('HERD-NOBREED-FILTER-1: adds a No breed option with its Active count and lists only no-breed animals', () => {
     const lop = makeAnimal('a-lop', {
       name: 'Lop Doe',

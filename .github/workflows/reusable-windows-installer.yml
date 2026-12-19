@@ -123,6 +123,9 @@ jobs:
         env:
           TAURI_CONFIG: ${{ inputs.tauri-config }}
         run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_CONFIG)) {
+            Remove-Item Env:TAURI_CONFIG -ErrorAction SilentlyContinue
+          }
           if ($env:TAURI_CONFIG) {
             cargo tauri build --bundles nsis,msi --config $env:TAURI_CONFIG
           } else {

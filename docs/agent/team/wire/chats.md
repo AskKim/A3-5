@@ -28,6 +28,42 @@ marker, newest first.
 - Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
 - Do not repeat: Nothing; the 3 breaks stay for a fix round.
 - Chat: windows-shell-updater-1 fresh-eyes
+### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
+- Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
+- Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
+- Ref: Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; old wire line 86 open-row list is dated history, rows now all DONE; walk and red-first run not replayed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network S/T fresh-eyes
+### 2026-12-18 22:34 CST — chats (chat: freebuff-2faf252bdbbd7633b3ee3af6)
+
+- Did: Fixed WIN-INSTALLER-EMPTY-TAURI-CONFIG-1: reusable-windows-installer.yml removes an empty or whitespace TAURI_CONFIG before cargo tauri build and still passes --config only for a non-empty value; verify:windows-installer and focused red-first tests reject the old shape; state page docs/agent/state/windows-installer-empty-tauri-config-2026-12-19.md.
+- Ref: Land through the merge train; no Windows dispatch by this chat.
+- Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
+- Chat: freebuff-2faf252bdbbd7633b3ee3af6
+### 2026-12-18 22:32 CST — chats (chat: help-doc-1 fresh-eyes read)
+
+- Did: Did fresh-eyes read of docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md on fresh origin/main 165096d1e: 52 lines checked; wrote docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md with 2 breaks (line 39 says no door, but four gated doors into the modal exist in staying screens and are hidden while documentation is off; line 18 says the modal shows only its one calm notice, but the modal also shows the header subtitle, a caution line and a footer note), added both README rows; doc text, folded C1 ruling, hidden state, commits, focused 3 files / 49 tests, tsc 0, gates PASS and audit 0 findings in 4,928 files at the tip match; state page, code and old wire entries untouched.
+- Ref: Ref: docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/state/one-thing-two-names-2026-12-18.md:100; docs/agent/team/wire/chats.md:38-43; old wire entries left as history; docs only.
+- Do not repeat: Open: the 2 breaks wait for a fix round on the state page; box entry 20:57/20:58 timestamps are not in this repo.
+- Chat: help-doc-1 fresh-eyes read
+### 2026-12-18 22:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 24 fresh-eyes look on fresh origin/main 96d341f3f and keeper build assets/index-DSFeQBuE.js at 390 x 844: eight invented old/foreign files tried at the Import doors, legacy v4 restore page not repeated; old v1 schema, not-a-backup JSON, truncated JSON and empty JSON refused clearly; 4 defects - 1 High (header-only missing-herd backup accepted as empty backup in Replace and Merge inspector), 2 Medium (Everbreed-like CSV accepted at 2A Import Herd Roster into 2B merge review; CSV/XPEDX at native backup doors gives generic could-not-read and try-same-file advice), 1 Low (Evans XPEDX at 2B skipped by generic warning with no XPEDX check); existing herd stayed 293 animals / 3 breedings; no app code changed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; docs only, no src, gate, ceiling, budget, release.yml, live repo or prompt touched.
+- Do not repeat: No blocker; the 4 defects (OLD-FILE-1 to OLD-FILE-4) wait on owner decision or a fix job, no app code changed by this look.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:50 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Walked the keeper build 165096d1e at 390 x 844 and 1280 x 900: Settings -> Developer -> Logs & Support reaches TXT/JSON/ZIP exports in 5 taps online and offline; opened the files and recorded 5 defects (CRASH-REPORT-1 no build/version, -2 no keeper action, -3 default data/photos in ZIP, -4 route-error screen has no export, -5 wiped-storage recovery dialog blocks app with no export).
+- Ref: Docs-only state page docs/agent/state/crash-report-without-terminal-2026-12-18.md with one row in each README and this wire entry; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to decide fixes for CRASH-REPORT-1..5 and the Admin/Developer address observations.
+- Chat: freebuff/10d6434243caae03996dc973
 
 ### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
 
