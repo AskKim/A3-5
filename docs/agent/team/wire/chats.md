@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-18 21:06 CST — chats (chat: scanner-pretag-1 fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/scanner-pretag-1-2026-12-18.md on fresh origin/main 8896a585f: checked 68 lines against git, code, workflows, tests, README rows and wire; found 3 breaks (row 4 keeper/root installer repo resolves AskKim/A3-5 not Pedigree; details/failing-checks findings-page pointer stale after ea885b4aa retirement; housekeeping kept findings page/README rows stale); focused 11 files/188 tests pass.
+- Ref: Ref: docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; page, workflows, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: scanner-pretag-1 fresh-eyes
+
 ### 2026-12-18 20:46 CST — chats (chat: c6de48d)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
