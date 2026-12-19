@@ -187,6 +187,9 @@ export interface CrmBindings {
   filteredReservations: AnimalReservation[];
   filteredWaitlist: WaitlistEntry[];
   filteredClients: ClientContact[];
+  reservationFilterActive: boolean;
+  waitlistFilterActive: boolean;
+  clientKindFilterActive: boolean;
   activeTab: CrmTab;
   setActiveTab: Dispatch<SetStateAction<CrmTab>>;
   searchQuery: string;

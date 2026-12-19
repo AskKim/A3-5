@@ -596,3 +596,28 @@ describe('EconomicsLedgerScreen youth project tab', () => {
     expect(mileageTab.getAttribute('aria-selected')).toBe('true');
   });
 });
+
+describe('EconomicsLedgerScreen empty states', () => {
+  it('gives empty ledger and margin panels their own no-filter sentence', () => {
+    renderEconomics({ ledgerEntries: [] });
+    expect(
+      screen.getByText(
+        'No ledger entries yet. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.'
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Per Litter (0)' }));
+    expect(
+      screen.getByText(
+        'No breeding or litter records in this date window yet. Log a breeding in Breeding Record to see its margin.'
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Per Animal (0)' }));
+    expect(
+      screen.getByText(
+        'No animal has revenue or expenses in this window yet. Link a ledger entry to an animal or record a sale or purchase in Herd to see its margin.'
+      )
+    ).toBeTruthy();
+  });
+});

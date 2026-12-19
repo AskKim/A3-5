@@ -167,11 +167,22 @@ describe('MileageTaxPanel empty state', () => {
     expect(screen.getAllByText('$0.00').length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/Deduction Breakdown by Business Purpose/)).toBeNull();
     expect(screen.getByText('Contemporaneous Trip Ledger (0)')).toBeTruthy();
-    expect(screen.getByText(/No mileage logs match the current filter/)).toBeTruthy();
+    expect(
+      screen.getByText(
+        'No mileage logs yet. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/No mileage logs match the current filter/)).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: /Log First Business Trip/ }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.getByText('Log Business Mileage Trip')).toBeTruthy();
+  });
+
+  it('mentions a filter only when logs exist and the filter hides them', () => {
+    renderPanel({ mileageLogs: defaultLogs() });
+    fireEvent.change(screen.getByLabelText('Search mileage trips'), { target: { value: 'zzz' } });
+    expect(screen.getByText('No mileage logs match the current filter.')).toBeTruthy();
   });
 });
 
