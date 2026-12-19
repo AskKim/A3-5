@@ -218,7 +218,7 @@ describe('ReportsScreen', () => {
     const [filename, contents, mime] = vi.mocked(downloadTextFile).mock.calls[0];
     expect(filename).toMatch(/\.csv$/);
     expect(mime).toBe('text/csv');
-    expect(contents).toContain('Ear Tattoo / ID');
+    expect(contents).toContain('ID');
   });
 
   it('says so when a CSV download fails, and clears the warning on a later attempt', async () => {
@@ -350,7 +350,7 @@ describe('BenchScreen', () => {
       new RegExp(`0 / ${queueCount} logged this session`)
     );
 
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '4.8' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4.8' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     expect(onCommitEntry).toHaveBeenCalled();
   });

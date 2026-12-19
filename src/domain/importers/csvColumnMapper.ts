@@ -81,7 +81,7 @@ export const CSV_TARGET_FIELD_OPTIONS: readonly CsvTargetFieldOption[] = [
   },
   {
     key: 'birthDateIso',
-    label: 'Birth Date (DOB)',
+    label: 'Birth Date',
     group: 'identity',
     aliases: ['dob', 'birthdate', 'dateofbirth', 'born', 'whelped', 'kindled'],
   },

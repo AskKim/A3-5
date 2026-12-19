@@ -294,7 +294,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(computeBackupContentFingerprint(deleted)).not.toBe(computeBackupContentFingerprint(first));
   });
 
-  it('sends a keeper to the Import / Export Hub for the .ZIP button, not to Settings', () => {
+  it('sends a keeper to the Import/Export for the .ZIP button, not to Settings', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({
       animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
@@ -302,9 +302,9 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
 
     const never = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(never.level).toBe('never_backed_up');
-    // The .ZIP button lives on the Import / Export Hub, so the sentence must name that screen
+    // The .ZIP button lives on the Import/Export, so the sentence must name that screen
     // and the button a keeper presses there. Settings has no .ZIP button.
-    expect(never.detail).toContain('Import / Export Hub → Complete Archive (.ZIP)');
+    expect(never.detail).toContain('Import/Export → Complete Archive (.ZIP)');
     expect(never.detail).not.toContain('Settings');
   });
 
@@ -317,7 +317,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const never = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(never.level).toBe('never_backed_up');
     expect(never.detailOnHub).toContain('Complete Archive (.ZIP)');
-    expect(never.detailOnHub).not.toContain('Import / Export Hub');
+    expect(never.detailOnHub).not.toContain('Import/Export');
     expect(never.detailOnHub).not.toContain('Settings');
     expect(never.detailOnHub).not.toContain('→');
   });
@@ -334,16 +334,16 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.detail).toContain(
-      'Import / Export Hub → Complete Archive (.ZIP)'
+      'Import/Export → Complete Archive (.ZIP)'
     );
-    expect(status.detailOnHub).toContain('No external backup has been exported yet.');
+    expect(status.detailOnHub).toContain('No external backup has been saved yet.');
     expect(status.detailOnHub).toContain('Complete Archive (.ZIP)');
-    expect(status.detailOnHub).not.toContain('Import / Export Hub');
+    expect(status.detailOnHub).not.toContain('Import/Export');
     expect(status.detailOnHub).not.toContain('Settings');
     expect(status.detailOnHub).not.toContain('→');
   });
 
-  it('says a backup was restored, not Never exported, after a file restore', () => {
+  it('says a backup was restored, not Never backed up, after a file restore', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({
       settings: makeSettings({
@@ -361,7 +361,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(status.lastExportLabel).toBe(
       'Restored from pedigree-full-backup-2026-06-14-195032.json'
     );
-    expect(status.lastExportLabel).not.toContain('Never exported');
+    expect(status.lastExportLabel).not.toContain('Never backed up');
     expect(status.level).toBe('up_to_date');
     expect(status.headline).toBe('Backup restored');
     expect(status.lastExportRelative).toBe('5m ago');
@@ -393,7 +393,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.lastExportLabel).toContain('Restored');
     expect(status.lastExportLabel).toContain('(.ZIP)');
-    expect(status.lastExportLabel).not.toContain('Never exported');
+    expect(status.lastExportLabel).not.toContain('Never backed up');
     expect(status.level).toBe('up_to_date');
   });
 
@@ -409,18 +409,18 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.headline).toBe('Restored from a local snapshot');
-    expect(status.detail).toContain('No external backup has been exported yet');
+    expect(status.detail).toContain('No external backup has been saved yet');
     expect(status.lastExportLabel).toContain('Restored from local snapshot');
-    expect(status.lastExportLabel).not.toContain('Never exported');
+    expect(status.lastExportLabel).not.toContain('Never backed up');
   });
 
-  it('still says Never exported when there is neither a backup nor a restore', () => {
+  it('still says Never backed up when there is neither a backup nor a restore', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({ animals: [makeAnimal('real-1')] });
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
-    expect(status.lastExportLabel).toBe('Never exported');
-    expect(status.headline).toBe('No external backup exported yet');
+    expect(status.lastExportLabel).toBe('Never backed up');
+    expect(status.headline).toBe('No external backup saved yet');
   });
 
   it('formats readable relative and local timestamps safely', () => {

@@ -52,7 +52,7 @@ describe('AnimalEditorModal', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'Willow Renamed' },
     });
-    fireEvent.click(screen.getByRole('button', { name: `Save this ${speciesProfile.name.toLowerCase()}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Save ${speciesProfile.name}` }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     const [draft] = onSave.mock.calls[0];
@@ -91,7 +91,7 @@ describe('AnimalEditorModal', () => {
 
   it('keeps Save Rabbit in the footer outside the scrolling form body', () => {
     renderEditor(null);
-    const save = screen.getByRole('button', { name: `Save this ${speciesProfile.name.toLowerCase()}` });
+    const save = screen.getByRole('button', { name: `Save ${speciesProfile.name}` });
     // The fields scroll; the save footer stays put and is never scrolled out of reach.
     expect(save.closest('.overflow-y-auto')).toBeNull();
     const form = save.closest('form');
@@ -150,7 +150,7 @@ describe('AnimalEditorModal', () => {
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'New Kit' },
     });
-    fireEvent.click(screen.getByRole('button', { name: `Save this ${speciesProfile.name.toLowerCase()}` }));
+    fireEvent.click(screen.getByRole('button', { name: `Save ${speciesProfile.name}` }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].name).toBe('New Kit');

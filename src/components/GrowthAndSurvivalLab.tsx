@@ -768,7 +768,7 @@ export function GrowthAndSurvivalLab({
                               {a.tattoo ? `${a.tattoo} · ` : ''}
                               {formatSexForSpecies(a.sex, speciesProfile)}
                               {' · '}
-                              {a.birthDateIso ? `DOB ${formatReadableDate(a.birthDateIso)}` : 'No DOB'}
+                              {a.birthDateIso ? `Birth Date ${formatReadableDate(a.birthDateIso)}` : 'No Birth Date'}
                             </div>
                           </div>
                         </div>

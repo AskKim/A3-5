@@ -548,7 +548,7 @@ export function HomeSpeciesScreen({
           </div>
           <p className="text-sm text-[var(--workspace-muted)]">
             Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily chore route.
+            reorder cards to match your daily task route.
           </p>
           {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
             <button
@@ -591,7 +591,7 @@ export function HomeSpeciesScreen({
               {tasksEnabled && (
                 <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
                   <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Chores
+                    Open Tasks
                   </span>
                   <span className="font-mono text-xs font-semibold tabular-nums">
                     {openTasks}
@@ -718,8 +718,8 @@ export function HomeSpeciesScreen({
               {agenda.items.length === 0 ? (
                 <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
                   {agendaHorizonDays === 7
-                    ? 'No chores or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a chore in Tasks.'
-                    : 'No chores or expected births scheduled within the next 14 days. Add a chore in Tasks to see it here.'}
+                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
+                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
@@ -1041,7 +1041,7 @@ export function HomeSpeciesScreen({
                           onClick={() => onOpenSpecies(sp.name, 'breeding')}
                           className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                         >
-                          View Breeding
+                          View Breeding Record
                         </button>
                       </div>
                     </div>
@@ -1203,7 +1203,7 @@ export function HomeSpeciesScreen({
                           />
                           <div className="min-w-0">
                             <div className="font-medium text-[var(--workspace-ink)]">
-                              Memo Pad Notes
+                              Memo Pad
                             </div>
                             <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                               {memoAlert.previewText}
@@ -1216,7 +1216,7 @@ export function HomeSpeciesScreen({
                             onClick={() => onOpenSpecies(sp.name, 'memo')}
                             className="min-h-[28px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                           >
-                            Open Pad
+                            Open Memo Pad
                           </button>
                           <button
                             type="button"
@@ -1255,7 +1255,7 @@ export function HomeSpeciesScreen({
               className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
             >
               <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Open Import / Export Hub (Backups, Restore &amp; Sync)
+              Open Import/Export (Backups, Restore &amp; Sync)
             </button>
           )}
         </div>

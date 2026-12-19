@@ -553,7 +553,7 @@ describe('AnimalEditorModal residual arms', () => {
     fireEvent.change(year, { target: { value: '2025' } });
     expect([month.value, day.value, year.value]).toEqual(['01', '02', '2025']);
 
-    const weight = screen.getByLabelText('Weight in pounds and ounces') as HTMLInputElement;
+    const weight = screen.getByLabelText('Weight') as HTMLInputElement;
     fireEvent.change(weight, { target: { value: '4.5' } });
     expect(weight.value).toBe('4.5');
   });

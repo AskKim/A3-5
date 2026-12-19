@@ -872,7 +872,7 @@ export class ConcurrentEditConflictError extends Error {
 
 const MERGEABLE_ANIMAL_FIELDS: Array<{ field: keyof Animal; label: string }> = [
   { field: 'name', label: 'Name' },
-  { field: 'tattoo', label: 'Tattoo / Ear ID' },
+  { field: 'tattoo', label: 'ID' },
   { field: 'breed', label: 'Breed' },
   { field: 'variety', label: 'Variety / Color' },
   { field: 'sex', label: 'Sex' },
@@ -880,7 +880,7 @@ const MERGEABLE_ANIMAL_FIELDS: Array<{ field: keyof Animal; label: string }> = [
   { field: 'archived', label: 'Archived' },
   { field: 'needsAttention', label: 'Needs Attention' },
   { field: 'ignoredConflicts', label: 'Ignored Conflicts' },
-  { field: 'birthDateIso', label: 'Date of Birth' },
+  { field: 'birthDateIso', label: 'Birth Date' },
   { field: 'weightGrams', label: 'Weight' },
   { field: 'genotypeRaw', label: 'Genotype' },
   { field: 'genotype', label: 'Parsed Genotype' },

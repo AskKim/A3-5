@@ -302,7 +302,7 @@ export function TasksScreen({
             Tasks — {speciesProfile.name}
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
-            {openCount} open · {doneCount} done. Overdue chores first; tick one off or link it to an
+            {openCount} open · {doneCount} done. Overdue tasks first; tick one off or link it to an
             animal.
           </p>
         </div>
@@ -311,8 +311,8 @@ export function TasksScreen({
       {inactiveLinkedOpenCount > 0 && (
         <p className="text-[11px] text-[var(--workspace-muted)]">
           {inactiveLinkedOpenCount === 1
-            ? '1 open chore belongs to a sold or archived animal. It stays listed; close or delete it here.'
-            : `${inactiveLinkedOpenCount} open chores belong to sold or archived animals. They stay listed; close or delete them here.`}
+            ? '1 open task belongs to a sold or archived animal. It stays listed; close or delete it here.'
+            : `${inactiveLinkedOpenCount} open tasks belong to sold or archived animals. They stay listed; close or delete them here.`}
         </p>
       )}
 
@@ -344,21 +344,21 @@ export function TasksScreen({
           disabled={outdatedTasks.length === 0 || clearOverdueBusy}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] disabled:opacity-50"
         >
-          Clear overdue tasks
+          Clear outdated and overdue tasks
         </button>
         <button
           type="button"
           onClick={() => setShowForm((open) => !open)}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
         >
-          {showForm ? 'Cancel' : 'Add a chore'}
+          {showForm ? 'Cancel' : 'Add Task'}
         </button>
       </div>
 
       {clearOverdueConfirmOpen && (
         <div
           role="group"
-          aria-label="Confirm clear overdue tasks"
+          aria-label="Confirm clear outdated and overdue tasks"
           className="rounded-xl border border-[var(--workspace-terracotta)]/40 bg-[var(--workspace-canvas)] p-3 space-y-2"
         >
           <p role="alert" className="text-xs font-semibold text-[var(--workspace-ink)]">
@@ -434,8 +434,8 @@ export function TasksScreen({
         {visible.length === 0 ? (
           <p className="p-5 text-sm text-[var(--workspace-muted)]">
             {filter === 'done'
-              ? 'No chores are ticked off yet.'
-              : 'No chores here — add one above and it joins the hub board.'}
+              ? 'No tasks are ticked off yet.'
+              : 'No tasks here — add one above and it joins the hub board.'}
           </p>
         ) : (
           visible.map((baseTask) => {

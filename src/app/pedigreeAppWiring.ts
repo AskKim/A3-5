@@ -480,7 +480,7 @@ export function wrapPedigreeEncryptedZip(
     payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
     readmeTitle: 'The Free Pedigree Project — Passphrase-Encrypted Backup',
     restoreHint:
-      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
+      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
     originalFileNameLabel,
   });
 }

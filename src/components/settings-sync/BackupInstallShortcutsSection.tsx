@@ -76,11 +76,11 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
     { key: 'H', label: 'All Species Home', route: 'home' },
     { key: 'D', label: 'Species Dashboard', route: 'dashboard' },
     { key: 'R', label: 'Herd Registry', route: 'herd' },
-    { key: 'B', label: 'Breeding Lab', route: 'breeding' },
+    { key: 'B', label: 'Breeding Record', route: 'breeding' },
     { key: 'P', label: 'Pedigree Explorer', route: 'pedigree' },
     { key: 'G', label: "Judge's Notebook", route: 'judge' },
     { key: 'O', label: 'Reports', route: 'reports' },
-    { key: 'I', label: 'Import/Export Hub', route: 'importExport' },
+    { key: 'I', label: 'Import/Export', route: 'importExport' },
     { key: 'S', label: 'Settings', route: 'settings' },
     { key: '?', label: 'Shortcuts Help' },
   ];
@@ -184,7 +184,7 @@ export function BackupInstallShortcutsSection(props: BackupInstallShortcutsSecti
                           className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-95"
                         >
                           <ArrowLeftRight className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Open Backup &amp; Export Hub</span>
+                          <span>Open Import/Export</span>
                         </button>
                       )}
                       {isAppRouteEnabled('healthReference') && onOpenHealthReference && (

@@ -332,8 +332,8 @@ describe('generateBlankPedigreeHtml', () => {
       profile
     );
     expect(plain).not.toContain('Meadowbrook Rabbitry');
-    expect(plain).toContain('Doe');
-    expect(plain).toContain('Buck');
+    expect(plain).toContain('dam Name:');
+    expect(plain).toContain('sire Name:');
     const deeper = generateBlankPedigreeHtml(settings, { generations: 6 }, profile);
     expect(deeper.length).toBeGreaterThan(plain.length);
   });

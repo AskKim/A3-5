@@ -502,7 +502,7 @@ export function SpeciesMemoScreen({
           {confirmClear && (
             <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[var(--workspace-ink)] font-medium">
-                Clear all notes in the {targetName} Memo Pad?
+                Clear all entries in the {targetName} Memo Pad?
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -528,7 +528,7 @@ export function SpeciesMemoScreen({
         {viewMode === 'edit' ? (
           <div className="p-3 sm:p-4 space-y-2">
             <label htmlFor="species-memo-textarea" className="sr-only">
-              {targetName} Memo Pad Notes
+              {targetName} Memo Pad
             </label>
             <textarea
               id="species-memo-textarea"
@@ -547,7 +547,7 @@ export function SpeciesMemoScreen({
           <div className="p-4 sm:p-6 min-h-[340px]">
             {blocks.length === 0 ? (
               <p className="text-sm text-[var(--workspace-muted)] italic">
-                Nothing written in {targetName} Memo Pad yet. Switch to Write to add notes.
+                Nothing written in {targetName} Memo Pad yet. Switch to Write to add an entry.
               </p>
             ) : (
               <div className="space-y-2 text-sm leading-relaxed text-[var(--workspace-ink)] break-words">
@@ -626,7 +626,7 @@ export function SpeciesMemoScreen({
       <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
         <p className="leading-relaxed line-clamp-2">
-          Notes are saved on this device. Keep your own backup copy
+                      Memo Pad entries are saved on this device. Keep your own backup copy
           {onOpenBackupHub ? (
             <>
               {': '}
@@ -638,7 +638,7 @@ export function SpeciesMemoScreen({
                 }}
                 className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
               >
-                Open Backup Hub
+                Open Import/Export
               </button>
               .
             </>

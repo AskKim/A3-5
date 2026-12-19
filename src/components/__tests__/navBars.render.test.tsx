@@ -69,7 +69,7 @@ describe('nav bars — one track per rendered button', () => {
       within(phone)
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
-    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']);
     expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 
@@ -84,7 +84,7 @@ describe('nav bars — one track per rendered button', () => {
     expect(nav.className).not.toContain('lg:gap-5');
     expect(nav.className).toContain('xl:gap-5');
 
-    for (const label of ['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']) {
+    for (const label of ['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).not.toContain('hidden');
     }
@@ -151,7 +151,7 @@ describe('nav bars — the active parent', () => {
     const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
     const breedingLink = within(desktop)
       .getAllByRole('link')
-      .find((link) => link.textContent === 'Breeding');
+      .find((link) => link.textContent === 'Breeding Record');
     expect(breedingLink?.getAttribute('aria-current')).toBe('page');
     unmount();
 
@@ -159,7 +159,7 @@ describe('nav bars — the active parent', () => {
     const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
     const breedingButton = within(phone)
       .getAllByRole('button')
-      .find((button) => button.textContent === 'Breeding');
+      .find((button) => button.textContent === 'Breeding Record');
     expect(breedingButton?.getAttribute('aria-current')).toBe('page');
   });
 

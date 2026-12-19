@@ -335,14 +335,14 @@ export function generateBreedingCertificateHtml(
     // blank "Unmarked" or "not set" line for a field the delete cleared.
     const metaRows = deleted
       ? [
-          row('Tattoo / ID', (animal?.tattoo || '').trim()),
+          row('ID', (animal?.tattoo || '').trim()),
           row('Breed &amp; Variety', breedText),
           row('Reg # / GC #', numberText),
           row('Breeder', breederText),
           row('Owner', ownerText),
         ].join('')
       : [
-          row('Tattoo / ID', (animal?.tattoo || '').trim() || 'Unmarked'),
+          row('ID', (animal?.tattoo || '').trim() || 'Unmarked'),
           row('Breed &amp; Variety', breedText || '—'),
           row('Reg # / GC #', numberText || 'Unregistered'),
           row('Breeder', breederText || 'not set'),
@@ -467,11 +467,11 @@ export function generateBreedingCertificateHtml(
         <div class="fact-val">${escapeSafeHtml(serviceFeeDisplay)}</div>
       </div>
       <div>
-        <div class="fact-label">Offspring Outcome</div>
+        <div class="fact-label">Kindling Outcome</div>
         <div class="fact-val">${
           breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
             ? `${breeding.liveCount} Live · ${breeding.stillbornCount} Stillborn · ${breeding.weanedCount} Weaned`
-            : 'Awaiting Litter Outcome'
+            : 'Awaiting Kindling'
         }</div>
       </div>
       <div>
