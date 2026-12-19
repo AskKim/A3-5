@@ -29,7 +29,7 @@ describe('the animal form refuses what a rabbit cannot be', () => {
       "That date is before this animal's birth date of 2026-06-01. Pick a later date."
     );
     expect(recordDateRefusalMessage('2026-12-20', '2026-06-01', '2026-12-19')).toBe(
-      'That date is after today. Pick a past date.'
+      'That date is after today.'
     );
     expect(recordDateRefusalMessage('2026-06-01', '2026-06-01', '2026-12-19')).toBeNull();
     expect(recordDateRefusalMessage('2026-12-19', '2026-06-01', '2026-12-19')).toBeNull();

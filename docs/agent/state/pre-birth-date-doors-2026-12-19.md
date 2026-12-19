@@ -73,7 +73,7 @@ Result: **1 test file failed, 10 tests failed (10), exit 1**. Observed values:
 
 **What changed:** the store now refuses the save, not only the browser date box.
 
-- `src/domain/models/helpers.ts` holds one shared pure guard, `recordDateRefusalMessage(recordDateIso, birthDateIso, todayIso = todayDateIso())`. It returns `That date is before this animal's birth date of YYYY-MM-DD. Pick a later date.` for a date before birth, `That date is after today. Pick a past date.` for a date after today, and `null` for a good date; blank or malformed dates fall back to today.
+- `src/domain/models/helpers.ts` holds one shared pure guard, `recordDateRefusalMessage(recordDateIso, birthDateIso, todayIso = todayDateIso())`. It returns `That date is before this animal's birth date of YYYY-MM-DD. Pick a later date.` for a date before birth, `That date is after today.` for a date after today, and `null` for a good date; blank or malformed dates fall back to today.
 - `addCareLogAction` (`src/hooks/workspaceStore/useCareLogActions.ts`) finds the animal, calls the guard, and returns `false` without saving a log or animal, writing outbox ops, reloading or notifying when the date is refused.
 - `commitBenchEntryAction` calls the same guard and returns `{ ok: false, animalId, summary: [], reason }` without building or saving the Bench plan.
 - `HerdCareJournal` (`src/components/herd/HerdCareJournal.tsx`) checks the date in the form `onSubmit` (so a bypassed date box is caught), shows the sentence in the inline `role="alert"` refusal beside the form action, and leaves the typed weight and entry date in place. The cancel path still leaves fields untouched.

@@ -253,7 +253,7 @@ describe('PRE-BIRTH-DATE-CARE-1 — care log and Bench dates', () => {
       ok: false,
       animalId: h.animal.id,
       summary: [],
-      reason: 'That date is after today. Pick a past date.',
+      reason: 'That date is after today.',
     });
     expect(h.savedLogs).toHaveLength(0);
     expect(h.savedAnimals).toHaveLength(0);

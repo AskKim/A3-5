@@ -309,12 +309,8 @@ export function HerdCareJournal({
             if (weightRefusal || dateRefusal) {
               return (
                 <p id="care-log-weight-error" role="alert" className="text-[11px] text-[var(--workspace-danger)]">
-                  {dateRefusal ?? (
-                    <>
-                      Type a weight in {weightMeta.shortUnit} (for example{' '}
-                      {weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.
-                    </>
-                  )}
+                  {dateRefusal ||
+                    `Type a weight in ${weightMeta.shortUnit} (for example ${weightMeta.placeholder.replace('e.g. ', '')}). Nothing saved.`}
                 </p>
               );
             }

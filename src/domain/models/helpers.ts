@@ -195,7 +195,7 @@ export function recordDateRefusalMessage(
     return `That date is before this animal's birth date of ${birthDateIso}. Pick a later date.`;
   }
   if (record > todayIso) {
-    return 'That date is after today. Pick a past date.';
+    return 'That date is after today.';
   }
   return null;
 }
