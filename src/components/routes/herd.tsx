@@ -26,6 +26,7 @@ export const herdRoute = {
     activeSpeciesData,
     deviceCapability,
     openHealthReference,
+    openHubDoor,
     navigate,
     requestedHerdWithdrawalNonce,
     onConsumeWithdrawalFocus,
@@ -49,6 +50,7 @@ export const herdRoute = {
         openELegs: () => navigate('e-legs'),
         isConstrainedDevice: deviceCapability.assessment.shouldApplyLowMemoryHandling,
         openHealthReference,
+        openImportExportHub: openHubDoor,
       })}
     />
   ),

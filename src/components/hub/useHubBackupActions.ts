@@ -403,8 +403,8 @@ export function useHubBackupActions({
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
-            ? 'Could not build the complete archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
-            : 'Could not build the complete archive (.ZIP). Try again, or use Timestamped Backup (.JSON).'
+            ? 'Could not build the complete archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
+            : 'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
         );
       } finally {
         setZipExportBusy(null);
@@ -464,8 +464,8 @@ export function useHubBackupActions({
         // Surfaced to user via setBackupError.
         setBackupError(
           heavyZipGate.requiresConfirmation
-            ? 'Could not build the photos-only archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
-            : 'Could not build the photos-only archive (.ZIP). Try again, or use Timestamped Backup (.JSON).'
+            ? 'Could not build the photos-only archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
+            : 'Could not build the photos-only archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
         );
       } finally {
         setZipExportBusy(null);

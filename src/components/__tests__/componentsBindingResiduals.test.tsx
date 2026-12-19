@@ -464,10 +464,25 @@ describe('useHubBackupActions — archive arms', () => {
     const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
     const message = calls[calls.length - 1][0] as string;
     expect(message).toBe(
-      'Could not build the complete archive (.ZIP); this device or browser is older or low-memory, so use Timestamped Backup (.JSON) instead.'
+      'Could not build the complete archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
     );
     expect(message).not.toContain('disk full');
-    expect(message).toContain('Timestamped Backup');
+    expect(message).toContain('Timestamped Full Backup (.JSON)');
+  });
+
+  it('names the Timestamped Full Backup (.JSON) button when the complete archive fails', async () => {
+    ports.buildCompleteBackupZipToOpfsTmpOffThread.mockRejectedValueOnce(new Error('disk full'));
+    const params = makeBackupParams();
+    const { result } = renderHook(() => useHubBackupActions(params));
+
+    await result.current.handleDownloadCompleteZip(true);
+
+    const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
+    const message = calls[calls.length - 1][0] as string;
+    expect(message).toBe(
+      'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
+    );
+    expect(message).not.toContain('Timestamped Backup (');
   });
 
   it('refuses a photos-only archive when the vault holds no photos', async () => {

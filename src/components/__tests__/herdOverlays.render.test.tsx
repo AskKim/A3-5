@@ -45,6 +45,7 @@ vi.mock('../AnimalEditorModal', () => ({
     onQuickAddRefresh?: () => void;
     onArchive?: (animal: Animal) => Promise<void> | void;
     onRememberWeightUnit?: (unit: string) => Promise<void> | void;
+    onOpenRecoveryBackups?: () => void;
   }) => {
     if (modalProbe.throwAnimal) throw new Error('animal editor crashed');
     return (
@@ -83,6 +84,9 @@ vi.mock('../AnimalEditorModal', () => ({
       </button>
       <button type="button" onClick={() => props.onDelete({ id: 'deleted-1' } as Animal)}>
         delete-animal
+      </button>
+      <button type="button" onClick={() => props.onOpenRecoveryBackups?.()}>
+        open-recovery-backups
       </button>
       <button type="button" onClick={props.onClose}>
         close-animal-editor
@@ -493,6 +497,17 @@ describe('HerdOverlays — the lazy dialogs it opens', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'close-animal-editor' }));
     expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the animal editor and opens Recovery & Backups from the editor alert', async () => {
+    const onOpenImportExportHub = vi.fn();
+    const props = herdOverlayProps({ showAnimalModal: true, onOpenImportExportHub });
+    render(<HerdOverlays {...props} />);
+
+    expect(await screen.findByRole('dialog', { name: 'Animal Editor Stub' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'open-recovery-backups' }));
+    expect(props.setShowAnimalModal).toHaveBeenCalledWith(false);
+    expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
   });
 
   it('hands the herd dialogs the real OPFS support and the loaded cold-store bundles', async () => {
