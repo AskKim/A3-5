@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 00:36 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/weight-units-entry-1-2026-12-18.md on fresh origin/main 91910f3fd (53 lines, 45 non-blank): 2 breaks — (1) Files touched and Judgement calls point at docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md, deleted by findings retirement ea885b4aa; (2) claim c1f11ce, plan workorder-weight-units-entry-1 in AskKim/A3-5 and 'plan file deleted, claim released' name records absent at the tip and in git history (docs/plans/claims holds only README and workorder-android-sign-in-return.json). Settings five units and note, Use main setting, four weightInput helpers, text keyboards, comboboxNav grouping, favicon exclusion, budget ceilings, PHONE_TEST_LIST.md Step 11, landing 647713479/41d8e97ea, follow-up 2d9b30e4e, state README rows and old wire entry match; test counts, build/budget and browser checks not re-run. Page, code, plans and old wire not edited; findings page, both README findings rows and wire index added; state rows already existed.
+- Ref: docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md. Page not edited; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: fix round; Kim runs Step 11 on a real phone.
+- Chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes
+
 ### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
 - Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
