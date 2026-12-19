@@ -48,6 +48,12 @@ marker, newest first.
 - Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
 - Chat: freebuff/61d61a3395ed8dab67342250
 
+### 2026-12-18 20:51 CST — chats (chat: NETWORK-GAIN-LOSS-1-U and V fix)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-U and NETWORK-GAIN-LOSS-1-V in 218732366 on fresh origin/main 95816bdf9: weather location/manual-coordinate handlers only persist settings so the settings-change effect sends one forecast request and sets weatherFailed; a storage event for pedigree_manual_offline_v1 updates the snapshot, notifies listeners and the service worker. Red-first tests failed with 2 forecast calls and manualOffline false, then passed; focused 4 files / 83 tests, tsc 0, 390 x 844 headless Chromium walk 0 page errors.
+- Ref: Plan rows U and V updated in docs/plans/workorder-network-gain-loss-1.yaml; state page docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; README rows updated; no gate, ceiling, budget, prompt or gated file changed.
+- Do not repeat: No other NETWORK-GAIN-LOSS rows fixed; release.yml and live deploy untouched.
+- Chat: NETWORK-GAIN-LOSS-1-U and V fix
 ### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
 
 - Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.

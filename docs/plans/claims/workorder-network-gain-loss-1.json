@@ -1,0 +1,9 @@
+{
+  "plan": "workorder-network-gain-loss-1",
+  "label": "c10d643",
+  "claimedAt": "2026-12-19T02:39:49Z",
+  "heartbeatAt": "2026-12-19T03:11:46Z",
+  "branch": "freebuff/10d6434243caae03996dc973",
+  "baseSha": "95816bdf90859bd2a95fec1b9e007585322cd24b",
+  "kind": "chat"
+}

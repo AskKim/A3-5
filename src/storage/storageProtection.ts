@@ -852,6 +852,13 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
       window.addEventListener('online', handleBrowserOnline);
       window.addEventListener('offline', handleBrowserOffline);
+      // NETWORK-GAIN-LOSS-1-V: another tab toggled Manual Offline Mode. The `storage` event is
+      // the only notice this tab gets, so follow it, tell the worker and wake the subscribers.
+      window.onstorage = (event) => {
+        if (event.key === MANUAL_OFFLINE_STORAGE_KEY) {
+          setManualOfflineMode(event.newValue === 'true');
+        }
+      };
     }
 
     window.addEventListener('online', sync);
