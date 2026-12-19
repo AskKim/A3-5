@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: Findings status block in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; docs/agent/state/red-main-seven-tests.md; docs only; no code, plan, workflow or unrelated page changed.
 - Do not repeat: Nothing; landing through the Merge Train.
 - Chat: red-main-seven-tests fix round
+### 2026-12-19 03:23 CST — chats (chat: windows installer code defects recheck fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 7410aa499, fix commit 4796f70a1: all 3 breaks fixed — opening/Defect 7 now give the checked-on-launch and waiting-version update-line text set in b160b10e8 instead of the removed In-app update sentence; the recheck basis says the plan has no claimed_by and no claim file and chat label c61d61a was not recorded as a claim; vaultSnapshot ignores key/data, writes no file, and creates the empty bridge-storage folder if missing (fs::create_dir_all at lib.rs:371). Findings fix-status added, break count stays 3; old wire entries left as written history; target page, findings page and chats wire changed; no code, plan, workflow or other page edited.
+- Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fix round
 
 ### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
 
