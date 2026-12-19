@@ -1832,7 +1832,7 @@ points of headroom. Four areas gain; four numbers hold.
 | `src/hooks/**` | 85/70/78/87 | 89/76/84/89 | all four clear two points: 90.05 / 77.15 / 85.00 / 90.05 |
 | scripts shard | 10/10/10/11 | 17/16/18/17 | 19.90/18.67/20.20/19.95 measured; the plan caps a scripts raise at measured minus 2 |
 | Whole repo | 87/75/82/89 | unchanged | C8 may not move a global threshold |
-| `src/engine/**` | 85/75/90/88 | unchanged | `handoff-v4-package-shell-and-gate-split` P4 owns the post-split floor set |
+| `src/engine/**` | 85/75/90/88 | unchanged | `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml` P4 owns the post-split floor set |
 
 ##### How to re-measure
 

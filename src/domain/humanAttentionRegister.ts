@@ -238,7 +238,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The extraction milestone starts with the licence already chosen.',
         tier: 'soft',
         evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
-        plan: 'docs/plans/handoff-v4-engine-extraction.yaml',
       },
       {
         id: 'decision-v4-start',
@@ -378,7 +377,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
           { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
         ],
-        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
       {
         id: 'decision-w7-helper-bodies',
@@ -397,7 +395,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
           { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
         ],
-        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
       {
         id: 'decision-first-run-device-card',
@@ -989,7 +986,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'A sign-in started from the Windows shell and a sign-in started from the Android app both return to the app, and the calendar or cloud folder connects on each.',
         tier: 'hard',
-        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
+        note: 'Held by the Phase 1 row in `AskKim/staging/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
         evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
       },
     ],
@@ -1063,7 +1060,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The V4 extraction writes into two repositories that do not exist yet: `engine` and `starter`. The plan stops at C2/C5 until you create them and give their URLs.',
         action:
-          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `docs/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
+          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
         doneWhen: 'Both repositories exist with their URLs recorded in the plan.',
         tier: 'hard',
         note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',

@@ -31,6 +31,7 @@ import {
   summarisePlans,
   type PlanSummaryClaimInput,
   type PlanSummaryInput,
+  type PlanSummaryRow,
 } from '@domain/planSummary';
 
 const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
@@ -58,8 +59,14 @@ function readInputs(): { plans: PlanSummaryInput[]; claims: PlanSummaryClaimInpu
   return { plans, claims };
 }
 
+type SummaryRow = Pick<
+  PlanSummaryRow,
+  'name' | 'title' | 'targetRelease' | 'blockedByMilestone' | 'openSteps' | 'claimedBy' | 'claimState'
+>;
+
 describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
   const { plans, claims } = readInputs();
+  const rows: readonly SummaryRow[] = ADMIN_PLAN_RUN_SUMMARY.rows;
   // The newest heartbeat puts every claim at age zero, so the quiet window cannot colour the run.
   const now = claims.reduce((newest, claim) => {
     const record = claim.raw as { heartbeatAt?: string; claimedAt?: string };
@@ -80,11 +87,11 @@ describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
     // pinned clock; it is checked against the committed rows instead.
     expect(ADMIN_PLAN_RUN_SUMMARY.gatedPlans).toBe(fresh.gatedPlans);
     expect(ADMIN_PLAN_RUN_SUMMARY.gatedPlans).toBe(
-      ADMIN_PLAN_RUN_SUMMARY.rows.filter((row) => row.blockedByMilestone).length
+      rows.filter((row) => row.blockedByMilestone).length
     );
     expect(ADMIN_PLAN_RUN_SUMMARY.claimProblems).toEqual(fresh.claimProblems);
     expect(
-      ADMIN_PLAN_RUN_SUMMARY.rows.map((row) => ({
+      rows.map((row) => ({
         name: row.name,
         title: row.title,
         targetRelease: row.targetRelease,
@@ -108,7 +115,7 @@ describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
     // `String()` keeps the comparison honest when the generated rows are all one literal state:
     // a queue with no live claim narrows `claimState` to `"free"`, and a direct comparison with
     // `"claimed"` then fails to typecheck on a tree that has nothing wrong with it.
-    const claimedRows = ADMIN_PLAN_RUN_SUMMARY.rows.filter(
+    const claimedRows = rows.filter(
       (row) => String(row.claimState) === 'claimed'
     );
     expect(ADMIN_PLAN_RUN_SUMMARY.claimedNow).toBe(claimedRows.length);
@@ -119,11 +126,11 @@ describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
     // quiet window by the time this test runs, so `fresh` cannot reproduce it. The row still names
     // its claimer, and the queue comparison above already pins `claimedBy`.
     const known = new Set([...fresh.rows.map((row) => row.claimState), 'quiet']);
-    for (const row of ADMIN_PLAN_RUN_SUMMARY.rows) expect(known.has(row.claimState)).toBe(true);
+    for (const row of rows) expect(known.has(row.claimState)).toBe(true);
   });
 
   it('counts the plans a chat can take from its own rows', () => {
-    const takeable = ADMIN_PLAN_RUN_SUMMARY.rows.filter(
+    const takeable = rows.filter(
       (row) => String(row.claimState) === 'free' || String(row.claimState) === 'quiet'
     ).length;
     expect(ADMIN_PLAN_RUN_SUMMARY.freePlans).toBe(takeable);
@@ -140,7 +147,7 @@ describe.skipIf(plansRoot === null)('ADMIN_PLAN_RUN_SUMMARY', () => {
 
   it('names a real plan file on every row', () => {
     const names = new Set(plans.map((plan) => plan.fileName.replace(/\.yaml$/, '')));
-    for (const row of ADMIN_PLAN_RUN_SUMMARY.rows) expect(names.has(row.name)).toBe(true);
-    expect(ADMIN_PLAN_RUN_SUMMARY.rows.length).toBe(names.size);
+    for (const row of rows) expect(names.has(row.name)).toBe(true);
+    expect(rows.length).toBe(names.size);
   });
 });

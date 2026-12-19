@@ -450,6 +450,6 @@ migrations and quota paths, the prerender and chunk graph, and the screens' empt
 
 1. Layer 1, boot and entry — cold boot, deep link, empty storage; `src/main.tsx`, `src/App.tsx`, `src/domain/bootEntryLocks.ts` (report only, never edit).
 2. Findings 1 and 2 are fixed in this round (see the dated blocks above); nothing else was touched.
-3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `docs/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
+3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `AskKim/staging/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
 4. Storage's three React imports (finding 4) stay open; they are the first cut before an engine package can load alone.
 5. `isValidYmdIso` is still written twice (`src/domain/models/helpers.ts:1541`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here.
