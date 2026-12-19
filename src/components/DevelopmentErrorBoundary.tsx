@@ -16,6 +16,7 @@ import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 
 import React from 'react';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { RouteChunkError } from '../utils/lazyRoute';
+import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile } from '../utils/webFileActions';
 
 interface DevelopmentErrorBoundaryProps {
@@ -85,7 +86,13 @@ export class DevelopmentErrorBoundary extends React.Component<
         import('../domain/syncAndExports'),
       ]);
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const report = formatSupportReportText(entries, summary, null);
+      const report = formatSupportReportText(
+        entries,
+        summary,
+        null,
+        undefined,
+        runningShellBuildInfo()
+      );
       const filename = `pedigree-development-fault-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(filename, report, 'text/plain');
       this.setState({

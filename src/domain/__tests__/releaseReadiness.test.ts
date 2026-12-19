@@ -77,6 +77,13 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       'utf8'
     );
     expect(appConfigSource).toContain(`appVersion: overrides?.appVersion ?? '${pkg.version}'`);
+    // Support bundle reports carry the same literal rather than importing upgradeGate, which
+    // would split it into a new boot chunk; pin it here as well.
+    const supportBundleSource = fs.readFileSync(
+      path.join(ROOT_DIR, 'src/domain/supportBundle.ts'),
+      'utf8'
+    );
+    expect(supportBundleSource).toContain(`const REPORT_APP_VERSION = '${pkg.version}'`);
     expect(fastlaneChangelog).toContain(`v${pkg.version}`);
     expect(fastlaneChangelog.length).toBeLessThanOrEqual(500);
     expect((parsedVersion?.releaseNotes || '').length).toBeGreaterThan(20);
