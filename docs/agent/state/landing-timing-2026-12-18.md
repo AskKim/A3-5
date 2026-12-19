@@ -5,12 +5,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-One test-only landing on 2026-12-18 took about **4 min 15 s** from enqueue to the Merge Train's
+One test-only landing on 2026-12-18 took about **4 min 18.5 s** from enqueue to the Merge Train's
 LANDED line. The longest single steps were the CI unit suite (**207 s**), the deploy's domain unit
 tests (**225 s**) and the Merge Train's own wait/check block before it pushes `main`.
 
 The one-line answer: **the slow phases are the unit suites (207 s in CI, 225 s in deploy) and the
-Merge Train batch check (about 4 min 15 s from enqueue to merge); install, typecheck, build and
+Merge Train batch check (about 4 min 18.5 s from enqueue to LANDED); install, typecheck, build and
 bundle checks are each seconds.**
 
 A Merge Train bug found during this job also blocked every non-docs landing for about 90 minutes:
@@ -27,13 +27,13 @@ landed first; this test landing ran on the fixed script.
 - Commit `c288e51b2`; queue branch `queue-1797617446934-c6b3037`, tip `c6b303737`.
 - Landing merge commit `d1e5ba9bf` on `main`; auto-commit tip `010a83582` (CI run id below).
 - Fix prerequisite: `2a9aa60dc` (keeper release build ignores `DEV_PAGES_REPO`; reuse only keeper
-  release `dist/`), landed on `main` at 2026-12-18 18:07:07 UTC.
+  release `dist/`), landed on `main` at 2026-12-18 18:06:54.3 UTC (main push 18:06:55 UTC).
 - Local checks before queueing: focused vitest 5/5, `verify:gates` PASS, `gen-preflight` PASS,
   `verify:landing-tree` PASS, `git diff --check` PASS.
 
 ### Enqueue to merged (UTC, 2026-12-18)
 
-- Enqueued `queue-1797617446934-c6b3037` at **18:10:49.934** (branch timestamp
+- Enqueued `queue-1797617446934-c6b3037` at **18:10:46.934** (branch timestamp
   `1797617446934` ms).
 - Queue-triggered run `50357535437` created 18:10:51, cancelled 18:11:37 before a job started
   (concurrency group; the run already in progress drained the queue).
@@ -43,7 +43,7 @@ landed first; this test landing ran on the fixed script.
 - Train log for this branch: `Processing queue-1797617446934-c6b3037...` at 18:11:11.7;
   `LANDED queue-1797617446934-c6b3037 (c6b3037) -> main (010a835)` at **18:15:05.48**.
 - Main push event for `010a83582`: **18:15:03**.
-- **Enqueue to merged: 4 min 15.5 s** (to LANDED line; 4 min 13 s to main push event).
+- **Enqueue to merged: 4 min 18.5 s** (to LANDED line; 4 min 16.1 s to main push event).
 
 ### CI on main `010a83582` — run `50358321464`
 
@@ -62,7 +62,8 @@ Key steps (Actions step timestamps):
 - Gate steps from known-red check to layer/engine checks: 18:19:43→18:20:11 = **28 s**.
 - TypeScript typecheck (lint): 18:20:11→18:20:15 = **4 s**.
 - Build production bundle (root path): 18:20:16→18:20:17 = **1 s**.
-- Crawl-surface check: 1 s; reflow-browser gate: 60 s; Pages subpath build: 1 s.
+- Crawl-surface check: 1 s; install headless browser for reflow: 13 s; reflow-browser gate: 47 s;
+  Pages subpath build: 1 s.
 - Build & Size job: install 5 s; keeper build 3 s; `verify:audit-budget --build` 4 s; both
   bundle-budget directions 5 s.
 
@@ -84,9 +85,9 @@ subpath build 3 s; Deploy to GitHub Pages 6 s.
 
 1. Deploy domain unit tests: 225 s.
 2. CI unit suite: 207 s.
-3. Merge Train enqueue→merge: 4 min 15 s (batch wait, checkout/install and combined gates/build).
+3. Merge Train enqueue→LANDED: 4 min 18.5 s (batch wait, checkout/install and combined gates/build).
 4. CI full verify job: 315 s; deploy build job: 263 s.
-5. Install (3–5 s), typecheck (4–7 s), build (1–3 s), bundle and size checks (5 s) are short.
+5. Install (2–5 s), typecheck (4–7 s), build (1–3 s), bundle and size checks (5 s) are short.
 
 ### Root cause and fix that unblocked this job
 
@@ -102,13 +103,14 @@ is kept with its commit.
 ### Files touched by this landing
 
 - `src/utils/__tests__/virtualWindow.test.ts` (test case; commit `c288e51b2`, landed as `c6b303737`).
+- `KNOWLEDGE_BASE.md` (generated; changed by `c288e51b2`, `c6b303737` and `010a83582`).
 - `docs/agent/state/landing-timing-2026-12-18.md`, `docs/README.md`, `docs/agent/README.md`,
   `docs/agent/team/wire/chats.md`, `docs/agent/team/wire/INDEX.md` (this docs landing).
 - No gate, ceiling, budget, threshold, workflow or live repo file was changed by this job.
 
 ### Housekeeping
 
-- `failed-1797612132455-c288e51` and `failed-1797615146642-e419995` kept (their commits are not on
-  `main` as the original queue tips; `c288e51b2` content landed in `c6b303737`); local branch
+- `failed-1797612132455-c288e51` and `failed-1797615146642-e419995` kept (`c288e51b2` is on
+  `main` as an ancestor of `c6b303737`; only `e4199957` is not on `main`); local branch
   `freebuff/c28480b9ba4f73a97210e672` kept; temporary `/tmp` logs and `dist/` removed; no worktrees;
   other chats' branches and plans untouched.
