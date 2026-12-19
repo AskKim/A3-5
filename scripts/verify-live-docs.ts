@@ -19,6 +19,7 @@
  * The list file is the allowlist; the scan only gives the failure a truthful reason. No file is
  * moved, written or bundled. `--root <dir>` reads another tree for a deliberate-failure proof.
  */
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -59,9 +60,26 @@ export function pendingTier2Pages(root: string, pages: Set<string>): Set<string>
   const auditText = fs.readFileSync(auditPath, 'utf8');
   const audited = new Set<string>();
   for (const match of auditText.matchAll(/^\| `(docs\/[^`]+\.md)` \|/gm)) audited.add(match[1]);
+  let tracked: Set<string> | null = null;
+  try {
+    const output = execFileSync('git', ['-C', root, 'ls-files', '--', 'docs'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+    tracked = new Set(output.split(/\r?\n/).filter((line) => line !== ''));
+  } catch {
+    tracked = null;
+  }
   for (const page of pages) {
-    if (audited.has(page)) pending.add(page);
-    else if (POST_AUDIT_TIER2_PAGES.has(page)) pending.add(page);
+    if (tracked !== null) {
+      const inMoveTarget =
+        page.startsWith('docs/agent/state/') ||
+        page.startsWith('docs/agent/findings/') ||
+        page === 'docs/agent/TAG_READINESS_2026-12-14.md';
+      if (tracked.has(page) && (inMoveTarget || POST_AUDIT_TIER2_PAGES.has(page))) pending.add(page);
+    } else if (audited.has(page) || POST_AUDIT_TIER2_PAGES.has(page)) {
+      pending.add(page);
+    }
   }
   return pending;
 }
