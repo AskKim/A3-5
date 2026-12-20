@@ -30,7 +30,8 @@
  * `verify:chunks` prints its own `  - label: measured exceeds the ceiling — biggest file: …` lines,
  * and each direction's failure is re-printed here with the direction in front of the first of them,
  * because `summariseBudgetFailure` (the train's one-line quarantine reason) keeps exactly one line
- * and a number without its direction is the ambiguity `docs/agent/state/BUDGET_DIRECTIONS.md` records.
+ * and a number without its direction is the ambiguity
+ * `AskKim/buffy` `agent/archive/state/BUDGET_DIRECTIONS.md` records.
  *
  * Exit codes: 0 under every ceiling in both directions, 1 over one (or a build failed), 2 the
  * environment is wrong.

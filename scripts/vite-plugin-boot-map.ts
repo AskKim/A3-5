@@ -8,7 +8,7 @@
  *
  * Build-only companion of `verify:hidden-boot`. Writes `node_modules/.cache/pedigree/boot-map.json`:
  *
- *   { "builtAt": "...", "chunks": { "assets/genetics-abc123.js": ["src/domain/genetics/engine.ts"] } }
+ *   { "builtAt": "...", "chunks": { "assets/genetics-abc123.js": ["src/domain/geneticsEngine.ts"] } }
  *
  * Why the rollup hook and not the output files: a built chunk carries no source paths, only the name
  * rolldown gave its seed module, so a chunk that merged several modules is unattributable from

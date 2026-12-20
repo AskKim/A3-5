@@ -2,10 +2,9 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: `npm run plans:sync -- --check-main` runs this for you when `origin/main` is
- * ahead, so the normal route is to read its report and merge. Run `npm run pre-merge:check` on its
- * own to check main without syncing, or `npm run pre-merge:check -- --merged` to check the tree a
- * merge would actually land (your commit and main together) — that is the tree an inherited red
+ * PART 1 — FOR HUMANS: Run `npm run pre-merge:check` when `origin/main` is ahead, so the normal
+ * route is to read its report and merge. Add `-- --merged` to check the tree a merge would actually
+ * land (your commit and main together) — that is the tree an inherited red
  * lives in. It is an opt-in diagnostic; the Merge Train's own `verify:gates` run covers every tree
  * that reaches `main`. It checks out the fetched main commit in a throwaway worktree and runs every
  * gate against it, so a gate that is already red because another chat landed it red is named
@@ -57,9 +56,8 @@
  *
  * Exit codes: 0 `origin/main` is green, 1 `origin/main` is already red (the merge will carry it) or
  * `--merged` produced a conflict, 2 the check could not be evaluated (fetch failed, no `node_modules`,
- * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. `plans:sync
- * --check-main` runs this with `--no-fetch` when a merge is pending and exits 2 itself when this
- * exits 2.
+ * worktree refused) — a skip is not a pass, and the caller must not read 2 as green. Run the script
+ * with `--no-fetch` to skip the fetch when a merge is pending.
  */
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';

@@ -491,7 +491,7 @@ check('README documents the wrapper build path', () => {
   const readme = read('android-wrapper/README.md');
   if (readme === null) return 'missing android-wrapper/README.md';
   if (!readme.includes('./gradlew')) return 'android-wrapper/README.md must document ./gradlew';
-  return readme.includes('stage-web-assets.sh') ? null : 'android-wrapper/README.md must document scripts/stage-web-assets.sh';
+  return readme.includes('stage-web-assets.sh') ? null : 'android-wrapper/README.md must document android-wrapper/scripts/stage-web-assets.sh';
 });
 
 if (failures.length > 0) {
