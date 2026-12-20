@@ -19,10 +19,12 @@ here replaces the rules it points at — it says which rule lives where, and wha
 
 ## Reply shape — read the brief's first line
 
-- `AR:` brief → `DONE` / `OPEN` / `NEED` only; no owner block.
-- `WO:` brief → `ALIGNED` on line 1, the work order name, `complete`.
+The full rule is [`ASSISTANT_ROUND.md`](./ASSISTANT_ROUND.md); if the two pages ever disagree, that one wins.
+
+- `AR:` brief → `ALIGNED` on line 1, the work order name, `complete`; the rest of the owner block is dropped.
+- `WO:` brief → the content report the brief asks for; the owner block is dropped.
 - any other brief → the full owner block (`ALIGNED`, `PLANS:`, `EXISTING INCOMPLETE:`, `STATUS:`, `NOW:`, `Need from you:`).
-- **Self-check:** if the reply would start with `ALIGNED` on an `AR:` brief, or with a closing block, it is wrong.
+- **Self-check:** if the reply would drop `ALIGNED` from an `AR:` brief, or start with a closing block on a brief without a trigger, it is wrong.
 - **Vary briefs:** vary the shape of work each brief asks for — never every brief a findings page — or chats stop reading them. Full rule: [`ASSISTANT_ROUND.md` § *Vary what briefs ask for*](./ASSISTANT_ROUND.md#vary-what-briefs-ask-for).
 
 ## 1. Read these three, in this order
