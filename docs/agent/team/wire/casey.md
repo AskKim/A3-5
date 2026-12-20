@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:26 CST — casey
+
+- Did: docs: D4 cut round rebased onto origin/main 7178641c5 — removed 7 pages (five dated state pages, REFACTOR_PLAN_WORKSPACE_STORE.md, retired wake card c4912ab.md) with copies kept in AskKim/buffy agent/archive/state/, repointed 5 rule State page links and 2 REFACTOR links to those buffy paths, replaced PLAN_LIFECYCLE.md with a short retired notice, reduced START_HERE.md to the AGENT_READING_MAP.md §1 pointer, shortened every state and findings row in docs/agent/README.md, fixed POLL_LIST.md item 3 and wake/README.md, let verify:wake-cards pass with zero cards, fixed the docs/plans/ lines in HANDS_OFF.md and platforms/freebuff.md and regenerated FREEBUFF.md; measured 67,760 B saved in docs (67,942 B with the 182 B script cut; tree base `/`, direction down, all modules); new tip 31c798705.
+- Ref: Claimed no plan; checks on this branch: npm test 853 files / 9,654 passed, verify:gates PASS, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:agent-index PASS, verify:live-docs PASS, verify:wake-cards PASS, verify:wire PASS, verify:wire-index PASS, verify:poll-list PASS, verify:landing-tree PASS, git diff --check clean.
+- Do not repeat: Kim: nothing; held pages SWEEP_RULED_OUT_AND_PHASES.md and PLATFORM_RULES_FINDINGS.md stay in place (PLATFORM_RULES_FINDINGS byte figures were refreshed by regen:agent-config), and COVERAGE.md and R3/R4 review page claims stay untouched.
+
 ### 2026-12-20 15:47 CST — casey
 
 - Did: Added Nora (Buffy E) as the eighth team seat at the owner's word: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists nora at the end; added the new wire/nora.md opening entry and ask/nora.md empty page; rebuilt the wire and ask indexes; updated ASK.md, the team README counts, wake README, docs/README author links, and the teamWire/teamAsk/teamWake comment headers; updated both roster test assertions.

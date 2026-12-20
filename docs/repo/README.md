@@ -13,7 +13,7 @@ files. They are load-bearing and do not leave `AskKim/A3-5`.
 The rules folder stays where agents load it from: `docs/agent/rules/`. Do not move it under
 `docs/repo/` or any other folder. This page is a signpost, not a move.
 
-**Where the documents sit.** The tree has 158 Markdown pages under `docs/` (119 under
+**Where the documents sit.** The tree has 167 Markdown pages under `docs/` (122 under
 `docs/agent/` and 14 under `docs/app/`). 33 are app docs: 14 live under `docs/app/`
 (`docs/app/README.md` and the 13 Admin pages under `docs/app/admin/`), and 19 are the app docs the
 old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs/THREAT_MODEL.md`,
@@ -21,9 +21,9 @@ old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs
 `docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 40 are the rules pages in
 `docs/agent/rules/`. This README is the repo-admin signpost; the remaining pages are the other
 repo-admin pages named below and agent process pages. These counts are measured from the tree with
-`find docs -name '*.md'`. `docs/agent/state/` now holds only reader-held pages (14 at this writing),
+`find docs -name '*.md'`. `docs/agent/state/` now holds only reader-held pages (15 at this writing),
 and the other state pages moved to `AskKim/buffy` `agent/archive/state/`. `docs/agent/LIVE_DOCS.txt`
-and the instruction files outside `docs/` are listed below but are not in the 158-page count.
+and the instruction files outside `docs/` are listed below but are not in the 167-page count.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
