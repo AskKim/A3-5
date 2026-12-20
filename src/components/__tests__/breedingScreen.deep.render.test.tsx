@@ -494,6 +494,39 @@ describe('BreedingScreen pairing logger', () => {
     ).toBeTruthy();
   });
 
+  it('never shows the dead no-Master-Task-List sentence when no tasks are generated', () => {
+    const noTaskProfile = {
+      ...profile,
+      weanDaysAfterBirth: 0,
+      rebreedDaysAfterBirth: 0,
+      milestones: [],
+    };
+    const activeData = activeDataFrom(
+      makeEmptySnapshot({
+        speciesProfiles: [noTaskProfile],
+        animals: [sire, dam, rivalBuck, rivalDoe],
+        breedings: [],
+        tasks: [],
+      }),
+      noTaskProfile.name
+    );
+    renderScreen({ activeData });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
+    fireEvent.change(screen.getByLabelText('Breeding Date'), {
+      target: { value: '2026-05-01' },
+    });
+    expect(
+      screen.queryByText('No Master Task List tasks are set up for this species yet.')
+    ).toBeNull();
+    expect(screen.queryByText(/No Master Task List/)).toBeNull();
+    expect(screen.queryByText('To preview the tasks, .')).toBeNull();
+  });
+
   it('keeps the quick-typed parent fields neutral until a name is typed, then marks needs attention', () => {
     renderScreen();
     fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
