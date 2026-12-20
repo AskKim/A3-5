@@ -8,6 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `f5b4aff89` fetched from `AskKim/A3-5`.
 **Build stamp walked:** public preview `https://askkim.github.io/A3-5/`, Settings showed `v0.1.0-alpha.3 · build HM1EDT_P · f5b4aff8 · built 2026-12-19 20:11 · up to date`, entry script `assets/index-HM1EDT_P.js`. The first load served a cached older build (`A new version is ready. Reload to update. Running build CwfEQK05 (55d313d6). Server build HM1EDT_P (f5b4aff8), built 2026-12-19 20:11.`); I pressed `Reload` and walked the findings below on `HM1EDT_P` (`f5b4aff8`).
 
+**State today (2026-12-20):** Still real — finding 1 is fixed by `a2ce583c5` (`All` ages default and scoped Herd counts); most other findings remain, including the `Restore to Active` no-op on Active rows (finding 3), the bulk-delete confirm with no warning (finding 4) and no for-sale control (finding 5).
+
 ## PART 1 — FOR HUMANS
 
 I walked the Herd screen and one animal card as a rabbit keeper with about forty animals, on a phone held upright (390 × 844 with touch emulation) and then one pass on a desktop (1280 × 900), on the public preview. I used the built-in sample herd (`Explore with a sample herd`, `293 demo animals · 327 demo records across 1 species`). The sample herd is much larger than my own forty-animal herd: it holds `Active (11)` and `Archived (282)` at the start (`293` in all). I added and removed my own test rabbits through the Herd form so the sample records stayed intact.

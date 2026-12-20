@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `7678cf1ff`, merged through `0887baa05` before landing.
 **Job:** sweep every file an agent or tool reads at boot for retired commands and moved pages.
 
+**State today (2026-12-20):** Still real in part — `docs/agent/rules/LANDING.md` lines 21, 132, 147, 359 and 375 still name `plans:sync`, `verify:plans` and `plans:claim`, none of which is in `package.json`; the three names this sweep fixed stay fixed.
+
 ## PART 1 — FOR HUMANS
 
 Three stale names sat in files an agent reads at boot. All three are fixed.
