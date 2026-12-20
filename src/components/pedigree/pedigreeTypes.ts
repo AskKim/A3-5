@@ -80,6 +80,30 @@ export function clampTreeZoom(value: number): number {
 }
 
 /**
+ * Viewport width (px) below which the chart stacks one generation per row instead of drawing the
+ * sideways-positioned canvas. The sideways 1074 px canvas does not fit a phone window, and a fit
+ * there draws card text at about 4 px, so a phone reads the same cards in a single top-to-bottom
+ * column: one labelled generation per row, cards in two columns, Sire and Dam marked on each card.
+ */
+export const STACKED_TREE_VIEWPORT_MAX_WIDTH = 640;
+
+export function resolveStackedTreeLayout(viewportWidth: number): boolean {
+  return viewportWidth < STACKED_TREE_VIEWPORT_MAX_WIDTH;
+}
+
+/**
+ * The plain heading over a generation in the stacked phone tree. Gen 0 is the subject; the words for
+ * the rest follow the printed certificate's own columns.
+ */
+export function pedigreeGenerationLabel(generation: number): string {
+  if (generation <= 0) return 'Subject (Gen 0)';
+  if (generation === 1) return 'Parents (Gen 1)';
+  if (generation === 2) return 'Grandparents (Gen 2)';
+  if (generation === 3) return 'Great-Grandparents (Gen 3)';
+  return `${generation}th Generation (Gen ${generation})`;
+}
+
+/**
  * The zoom the tree opens at. A phone or a tablet opens at the drawn size so the box words are
  * readable, and pans for the rest of the chart; 1024 px and wider keeps the fitted view (the whole
  * chart when it fits). The explicit `Fit` button still fits the whole chart at any width.

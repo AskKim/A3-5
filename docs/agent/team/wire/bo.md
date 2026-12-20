@@ -18,6 +18,17 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:17 CST — bo
+
+- Did: labeled the three storage numbers on Settings Storage & Photos and the Developer console in keeper words (space the app uses, records you entered), with before/after screenshots at 390 and 1280
+- Ref: branch freebuff/c5b9fcf3dcd0c36bdc0d78ff on 89f7dbb0b; not landed because main CI build jobs are red
+- Do not repeat: do not change the green Protected badge, install/backup wording, or the protected boot files; finding 1 of SETTINGS_KEEPER_WALK_2026-12-19
+
+### 2026-12-19 18:55 CST — bo
+
+- Did: Phone pedigree tree fix in src/components/pedigree/{PedigreeCanvas.tsx,pedigreeTypes.ts,usePedigreeScreenBindings.tsx}: at 390 the chart was a 1074 px sideways canvas in a 364 px window, clipped with 15/15 cards out of view at 4 Gen and 11 px detail lines in 14 px boxes; on phone widths (under 640 px) the same visible slots now stack one generation per row (Subject (Gen 0), Parents (Gen 1), Grandparents (Gen 2), Great-Grandparents (Gen 3), 4th to 8th Generation), two cards per row with a Sire or Dam mark on each ancestor card, branch expanders kept under their Gen 3 cards, and no sideways scroll. Measured on the local build at 390 px with touch emulation: chart 364 px wide and 364 px scrollWidth, 0 cards clipped and 0 overlapping lines at 3, 4 and 8 Gen; expanding one branch showed all 8 generation headings, 77 cards and native touch scroll; 1280 px desktop canvas unchanged (3 and 4 Gen no overlap; 8 Gen still clips its 38 px cards, unchanged); print code untouched. tsc 0, 6 focused pedigree suites 172 tests pass, verify:fast affected 404 tests pass, build 0, verify:gates PASS, gen-preflight 0, preflight:lint OK, audit:docs 0 findings, verify:landing-tree PASS.
+- Ref: commit 4329b1817 on freebuff/13760a2b9637f0a72f7184c9; no plan file exists in docs/plans for this one-off fix, so no plan claim file was written or released. Before proof on public preview build BvDRyva6 (bf6382ed) at 390 and 1280 for 3, 4 and 8 Gen is in docs/agent/findings/pedigree-phone-tree-2026-12-20/ (untracked workspace screenshots); after proof comes from the same public URL once the branch lands and Pages deploys.
+- Do not repeat: Do not touch src/main.tsx, src/App.tsx, index.html, prompts/master_system_prompt.md, the scorecard, release, the two deploy workflows, any gate, ceiling, chunk budget or the 4-generation document floor. Desktop 8 Gen card clipping and the other keeper-walk findings are still open.
 ### 2026-12-19 18:25 CST — bo
 
 - Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
