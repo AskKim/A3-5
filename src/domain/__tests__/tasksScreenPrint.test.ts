@@ -130,8 +130,8 @@ describe('tasks screen print page', () => {
     expect(doc.html).toContain('Rabbit &mdash; Tasks (Open)');
     expect(doc.html).toContain('1 task');
     expect(doc.html.match(/class="tick-box"/g)).toHaveLength(1);
-    expect(doc.html).toContain('background: #ffffff');
-    expect(doc.html).toContain('color: #000000');
+    expect(doc.html).toContain('background:#ffffff');
+    expect(doc.html).toContain('color:#000000');
     expect(doc.html).not.toContain('<nav');
     expect(doc.html).not.toContain('<button');
   });

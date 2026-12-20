@@ -129,14 +129,7 @@ export function buildTasksScreenPrintFileName(
 
 /** One printed row: tick box, title, due date, category, priority and animal. */
 function renderTasksScreenPrintRow(row: TasksScreenPrintRow): string {
-  return `<tr class="task-row" data-task-id="${escapeSafeHtml(row.id)}">
-      <td class="tick-cell"><span class="tick-box" aria-hidden="true"></span></td>
-      <td class="title-cell">${escapeSafeHtml(row.title)}</td>
-      <td class="due-cell">${escapeSafeHtml(row.dueLabel)}</td>
-      <td class="category-cell">${escapeSafeHtml(String(row.category || ''))}</td>
-      <td class="priority-cell">${escapeSafeHtml(String(row.priority || ''))}</td>
-      <td class="animal-cell">${escapeSafeHtml(row.animalName)}</td>
-    </tr>`;
+  return `<tr class="task-row" data-task-id="${escapeSafeHtml(row.id)}"><td class="tick-cell"><span class="tick-box" aria-hidden="true"></span></td><td class="title-cell">${escapeSafeHtml(row.title)}</td><td class="due-cell">${escapeSafeHtml(row.dueLabel)}</td><td class="category-cell">${escapeSafeHtml(String(row.category || ''))}</td><td class="priority-cell">${escapeSafeHtml(String(row.priority || ''))}</td><td class="animal-cell">${escapeSafeHtml(row.animalName)}</td></tr>`;
 }
 
 /**
@@ -157,70 +150,39 @@ export function buildTasksScreenPrintHtml(input: TasksScreenPrintInput): TasksSc
 
   const rowsHtml =
     rows.length > 0
-      ? rows.map(renderTasksScreenPrintRow).join('\n')
+      ? rows.map(renderTasksScreenPrintRow).join('')
       : `<tr><td colspan="6" class="empty-note">No tasks to print.</td></tr>`;
 
   const html = renderHtmlDocument({
     title: `${speciesName} Tasks - ${workspaceName}`,
-    styles: `
-  @page { size: letter portrait; margin: ${TASKS_SCREEN_PRINT_MARGIN_MM}mm; }
-  :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
-  body { margin: 0; padding: 0; font-family: Helvetica, Arial, sans-serif; }
-  .tasks-sheet { width: ${TASKS_SCREEN_PRINT_SHEET_WIDTH_PX}px; max-width: 100%; margin: 0 auto; background: #ffffff; color: #000000; }
-  .sheet-header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid #000000; padding-bottom: 6px; margin-bottom: 10px; }
-  .workspace-name { font-size: 18px; font-weight: bold; margin: 0; line-height: 1.2; }
-  .sheet-subject { font-size: 12px; margin: 2px 0 0; }
-  .sheet-stamp { font-size: 10.5px; text-align: right; line-height: 1.35; white-space: nowrap; }
-  table.tasks-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  table.tasks-table thead { display: table-header-group; }
-  table.tasks-table th { font-size: 9.5px; font-weight: bold; letter-spacing: 0.06em; text-transform: uppercase; text-align: left; border-bottom: 1px solid #000000; padding: 0 6px 3px 0; }
-  table.tasks-table tr { break-inside: avoid; page-break-inside: avoid; }
-  table.tasks-table td { border-bottom: 1px solid #000000; vertical-align: top; font-size: 11.5px; padding: 6px 6px 6px 0; overflow-wrap: anywhere; }
-  .tick-cell { width: 34px; padding-left: 2px; }
-  .tick-box { display: block; width: 18px; height: 18px; border: 1.5px solid #000000; margin-top: 1px; }
-  .title-cell { font-weight: bold; line-height: 1.25; }
-  .due-cell { width: 112px; font-size: 10.5px; font-variant-numeric: tabular-nums; }
-  .category-cell { width: 84px; font-size: 10.5px; }
-  .priority-cell { width: 68px; font-size: 10.5px; }
-  .animal-cell { width: 112px; font-size: 10.5px; }
-  .empty-note { font-size: 12px; padding: 8px 0; border-bottom: 0; }
-  .sheet-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
-`,
+    styles: `@page{size: letter portrait;margin: ${TASKS_SCREEN_PRINT_MARGIN_MM}mm}
+:root,html,body{color-scheme:light only;background:#ffffff;color:#000000}
+body{margin:0;font-family:Helvetica,Arial,sans-serif}
+.tasks-sheet{width:${TASKS_SCREEN_PRINT_SHEET_WIDTH_PX}px;max-width:100%;margin:0 auto;background:#ffffff;color:#000000}
+.sheet-header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #000;padding-bottom:6px;margin-bottom:10px}
+.workspace-name{font-size:18px;font-weight:bold;margin:0;line-height:1.2}
+.sheet-subject{font-size:12px;margin:2px 0 0}
+.sheet-stamp{font-size:10.5px;text-align:right;line-height:1.35;white-space:nowrap}
+.tasks-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.tasks-table thead{display:table-header-group}
+.tasks-table th{font-size:9.5px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;text-align:left;border-bottom:1px solid #000;padding:0 6px 3px 0}
+.tasks-table tr{break-inside:avoid;page-break-inside:avoid}
+.tasks-table td{border-bottom:1px solid #000;vertical-align:top;font-size:11.5px;padding:6px 6px 6px 0;overflow-wrap:anywhere}
+.tick-cell{width:34px;padding-left:2px}
+.tick-box{display:block;width:18px;height:18px;border:1.5px solid #000;margin-top:1px}
+.title-cell{font-weight:bold;line-height:1.25}
+.due-cell{width:112px;font-size:10.5px;font-variant-numeric:tabular-nums}
+.category-cell{width:84px;font-size:10.5px}
+.priority-cell{width:68px;font-size:10.5px}
+.animal-cell{width:112px;font-size:10.5px}
+.empty-note{font-size:12px;padding:8px 0;border-bottom:0}
+.sheet-footer{border-top:1px solid #000;margin-top:12px;padding-top:4px;font-size:9.5px}`,
     metaTags: [
       '<meta name="color-scheme" content="light only" />',
       '<meta name="workspace-page-orientation" content="portrait" />',
       `<meta name="workspace-print-sheet" content="${TASKS_SCREEN_PRINT_SHEET_WIDTH_PX}" />`,
     ],
-    body: `<div class="pedigree-frame tasks-sheet">
-    <header class="sheet-header">
-      <div>
-        <h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1>
-        <p class="sheet-subject">${subject}</p>
-      </div>
-      <div class="sheet-stamp">
-        <div>Printed ${escapeSafeHtml(printedLabel)}</div>
-        <div>${escapeSafeHtml(countLabel)}</div>
-      </div>
-    </header>
-    <table class="tasks-table">
-      <thead>
-        <tr>
-          <th scope="col" class="tick-cell">Done</th>
-          <th scope="col">Task</th>
-          <th scope="col" class="due-cell">Due</th>
-          <th scope="col" class="category-cell">Category</th>
-          <th scope="col" class="priority-cell">Priority</th>
-          <th scope="col" class="animal-cell">Animal</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${rowsHtml}
-      </tbody>
-    </table>
-    <footer class="sheet-footer">Printed from ${escapeSafeHtml(appName)} on ${escapeSafeHtml(
-      printedLabel
-    )}.</footer>
-  </div>`,
+    body: `<div class="pedigree-frame tasks-sheet"><header class="sheet-header"><div><h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1><p class="sheet-subject">${subject}</p></div><div class="sheet-stamp"><div>Printed ${escapeSafeHtml(printedLabel)}</div><div>${escapeSafeHtml(countLabel)}</div></div></header><table class="tasks-table"><thead><tr><th scope="col" class="tick-cell">Done</th><th scope="col">Task</th><th scope="col" class="due-cell">Due</th><th scope="col" class="category-cell">Category</th><th scope="col" class="priority-cell">Priority</th><th scope="col" class="animal-cell">Animal</th></tr></thead><tbody>${rowsHtml}</tbody></table><footer class="sheet-footer">Printed from ${escapeSafeHtml(appName)} on ${escapeSafeHtml(printedLabel)}.</footer></div>`,
   });
 
   return {
