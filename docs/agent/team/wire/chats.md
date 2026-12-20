@@ -267,6 +267,12 @@ marker, newest first.
 - Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS in both directions, verify:wire/index and merge-train landing follow.
 - Do not repeat: Do not repeat the move or helper edits; landing follows.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 22:23 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Fixed IMPORTER-FLOWS-RED-1: universalPedigreeImporterFlows expected a Retired imported animal to be archived, which is stale after 95ec99ceb made Retired stay in the herd until archived. Flipped that one expectation to false with the rule comment; no app behavior changed.
+- Ref: Focused file 9/9 passed and domain suite 260 files / 2538 tests passed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
 
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 
