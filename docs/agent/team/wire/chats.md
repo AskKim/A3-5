@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:29 CST — chats (chat: freebuff/59d68623bdfd720654cc8b4f)
+
+- Did: Wrote report-only remote branch triage docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md on fresh origin/main 8603d41d8 after fetching every remote branch: 340 remote branch refs at measurement (339 non-main); 170 merged into main (103 other plus 67 queue-*/freebuff/*/failed-* landed leftovers on 66 commits), 53 stale with unique work older than 7 days, 116 with unique work newer than 7 days, and 25 cross-cutting odd refs (main protected, 5 names with !, 2 malformed ids, 4 merge-only tips, shared-commit duplicates); no ref over GitHub's ref length limit; added rows to docs/agent/README.md and docs/README.md and a LIVE_DOCS.txt line; no branch deleted, renamed or pushed and no code, test, gate, ceiling, prompt or deploy file changed.
+- Ref: Page docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md; checks verify:agent-doc-links, verify:doc-index/agent-index, audit:docs -- --check and verify:gates.
+- Do not repeat: Kim decides which branches, if any, to delete; no branch is deleted without her word.
+- Chat: freebuff/59d68623bdfd720654cc8b4f
+
 ### 2026-12-20 08:36 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
 - Did: Added the reusable GoogleSignInNotice in src/components/ActionNotice.tsx (warm terracotta warning box; wording Google sign-in is not ready yet / Connecting may not finish. The rest of the app works without it.) and showed it in the Settings Calendar Integration panel, the Add to Google Calendar dialog hosted by ShellModals/CalendarIntegrationModals, and the Google Drive AppFolder cloud sync panel; no button disabled and no sign-in function changed. Trimmed redundant sign-in copy in the same blocks so the unchanged precache ceiling held.
