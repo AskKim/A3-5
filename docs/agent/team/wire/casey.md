@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:34 CST — casey
+
+- Did: Completed the T2 zero-behavior cuts on fresh origin/main 5b22843a4: removed six dead declarations (four unused architecture-scan constants plus the stale header, start-here required, pushGuard remoteUrlForGuard), removed the two tracked hidden-boot-eager JS chunks and their .gitignore exceptions, corrected the fixture README and reworded the historical WIRE.md mention; kept walkNonTestTsFiles, the test-held exports and boot-map.json.
+- Ref: branch freebuff/t2-zero-behavior-cuts; docs/agent/findings/CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md; audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check pass; npm test has pre-existing UI failures in adminQuickAdd (3) and one parallel-run sampleDataNudges failure that passes alone, all on origin/main.
+- Do not repeat: Held and untouched pending Kim: shared merge-integrity extraction, shared team log and plain-text helper extraction, hidden-boot-allowlist.json; no test, workflow or deploy file changed. The adminQuickAdd failures come from origin/main fc3b65880 and are unrelated to T2.
+
 ### 2026-12-20 14:54 CST — casey
 
 - Did: Reviewed the T2 scripts lib and fixtures chunk read-only on fresh origin/main 108fb6c05: 22 production lib files and 7 fixture files (29 files; six lib tests read for holder evidence); wrote CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md with 3 duplicate groups in chunk plus the root plainTextProblems reimplementation still present, 9 exact duplicate function bodies, 33 function/const and 30 type exports with 0 importers, 6 dead declarations, 0 live broken references, token-cost measurements and 3 unread fixture files plus a stale fixture README block.

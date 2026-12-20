@@ -1,9 +1,6 @@
 node_modules/
 build/
 dist/
-# The hidden-boot fixture is a committed made-up build; keep its assets out of the dist/ ignore.
-!scripts/fixtures/hidden-boot-eager/dist/
-!scripts/fixtures/hidden-boot-eager/dist/assets/
 coverage/
 # TypeScript incremental build cache (written by the compiler, never a source)
 tsconfig.tsbuildinfo

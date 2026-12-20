@@ -11,7 +11,7 @@
  * The wire's shape (`docs/agent/team/wire/`).
  *
  * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md` — plus
- * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to one shared
+ * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to the historical
  * `docs/agent/team/WIRE.md` produced four or five merge collisions a day, so the file is now split.
  *
  * An entry is a heading `### YYYY-MM-DD HH:MM CST|CDT — <author>` and three lines, the wire's own

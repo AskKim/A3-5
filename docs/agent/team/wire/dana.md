@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:45 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 9 (.md plans): in AskKim/staging plans/workorder-v4-prep-piece-5-route-descriptors.md open step 5 L25 cut 'five' from the skipped cleanup file count, keeping the skip job sentence, commit 3d30fba (staging merge 9e3639e). Skipped job-13-qr-handoff-2026-12-16.md and two-device-handoff-2026-12-19.md (state pages; measured proof and scope counts stay), workorder-keeper-walk-fix-batch.md (3 pages and 26 findings are job scope, kept), workorder-network-gain-loss-1-e-offline-banner.md (already moved to plans/completed and marked DONE; not touched), and windows-installer-rebuild-2026-12-18.md (open steps 4-5 have no removable bare figure; DONE steps untouched). No empty commits. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 15:37 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 8: in AskKim/staging plans/workorder-w2-unused-exports-cleanup.md (the existing .md file) cut the 9, 108, 25, 23, 8, 15 and 2 export/import/item counts from the three open cleanup steps, commit a842646. Skipped workorder-windows-installer.yaml (open TODO rows hold phase IDs, dates, row/file names and acceptance measurements only), workorder-android-sign-in-return.yaml (A16 is a phone model, no tree figure) and workorder-agent-struggle-ledger.yaml (open C2 row has dates, version and a process count only). Did not touch handoff-opfs-sahpool-hardening.yaml. No empty commits. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 15:32 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 7: in AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml cut 'three transfer shapes' and 'the four importers, in two halves' from open rows T1 L9 and T2 L11, commit a39612e (staging main merge 1b14f7a). Skipped plans/workorder-network-gain-loss-1.yaml because its only open TODO row L55 has case IDs, Chromium version and viewport only. Skipped plans/workorder-unlanded-branches-2026-12-20.yaml because its open TODO rows hold branch IDs, row IDs, dates and paths, with no bare tree figure. No empty commits. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:26 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 correction and round 6: restored the QADD-NIT-2 pixel measurements (475 px header, 330 px panel, 463 px before 68a48a74c) in AskKim/staging plans/workorder-after-tag-tidy.yaml, commit e035245; restored the CodeQL 6 (AskKim/A3-5), 3 dependency and 1 historical alert counts with job sentences in plans/workorder-scanner-posttag.md, commit 395699e; left plans/workorder-test-signals-and-fixtures.yaml D1 unchanged because it has no bare figure, empty commit cb7eba0; cut 'all five team files' to 'all the team files' in plans/workorder-unreachable-screens.yaml V1 row, commit 8830152. All pushed to staging main on 2026-12-20. A3-5 carries only this wire record.

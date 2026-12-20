@@ -73,8 +73,3 @@ export function assertPushAllowedInTestOrProbe(
     );
   }
 }
-
-/** Resolve `origin` to its URL so the test guard can inspect it before any network write. */
-export function remoteUrlForGuard(remote: string, originUrl: string): string {
-  return remote === 'origin' ? originUrl : remote;
-}

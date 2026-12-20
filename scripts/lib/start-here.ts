@@ -58,14 +58,6 @@ export interface StartHereState {
   readonly install: InstallState;
 }
 
-/** A source this command cannot read is a broken checkout, not a quiet zero. */
-export function required<T>(value: T | null | undefined, what: string): T {
-  if (value === null || value === undefined) {
-    throw new Error(`${what} is missing — this command reads it instead of guessing`);
-  }
-  return value;
-}
-
 /**
  * The three files the reading map puts first, in its own order. It reads §1 of
  * `docs/agent/rules/AGENT_READING_MAP.md`, so a new first file edits the map, not this command.
