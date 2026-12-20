@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 11:22 CST — dana
+
+- Did: Added verify:done-plan-paths (scripts/verify-done-plan-paths.ts): reads the [DONE] rows of AskKim/staging plans/ and fails when a repo path a row names is not in this tree, naming plan, line, row and path. Ran on today's staging plans at daef977ed: 40 missing paths in 137 [DONE] rows, including row S1 of handoff-opfs-sahpool-hardening.yaml naming src/engine/storage/sqliteOpfsVfsAdapter.ts. Commit 6a569da was ready and pushed at 2026-12-20 17:17 UTC; merge ed76faad0 landed at 2026-12-20 17:18 UTC, wait 1 minute. Not wired into scripts/gates.json yet; preflight manifest lists it in coverage.excludedGates.
+- Ref: IDLE-SHAPE-16-1
+- Do not repeat: Nothing. Wiring needs AskKim/staging plans/ in the gate job, then an entry in scripts/gates.json, CI and the full-sweep table; the existing missing paths need correcting or exemptions first.
+
 ### 2026-12-20 11:02 CST — dana
 
 - Did: Shape 19 done-without-check sweep: checked 137 [DONE] rows in 14 AskKim/staging plan files and 0 [DONE] rows in docs/agent/state/ against origin/main; found 5 rows with no check: OPFS S1, S2, S4 (adapter, probe, lease and tests absent) and plan-tooling B1, B2 (freshness gate and scripts retired); no keeper can hit those 5 today; Android runtime and real Windows runs remain open elsewhere; findings page and README rows landed in merge d3043e676.
