@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Job 17 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`) asks for repeat questions that an agent asked that a
+Job 17 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md` asks for repeat questions that an agent asked that a
 file should have answered. The job is done when each question has a file, and `AGENTS.md` links
 it.
 
@@ -23,9 +23,9 @@ existing answer on the ask log.
 | 2 | When a chat takes over work, does the entry sign the assistant name or the account? | `docs/agent/team/WIRE_HOWTO.md` § *Who signs where*, `docs/agent/team/CHANNEL.md` | Link only: `AGENTS.md` |
 | 3 | Does re-recording a red ceiling need Bea's word, or a measured number, base, direction and reason? | `docs/agent/rules/MEASURING.md` § *Who may re-record*, `docs/agent/team/RULINGS_2026-12-13.md` § *Ceilings* | Link only: `AGENTS.md` |
 | 4 | Is the 2,007 KiB of dev-only weight a target, or does the derived ceiling end that line of work? | `docs/agent/rules/MEASURING.md` § *When a ceiling is red* (new paragraph); `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST | Answer added to `MEASURING.md`; link in `AGENTS.md` |
-| 5 | Reports `Filter: All · 2 rows` on a species with 3 rabbits: relabel, or make the roster include non-active animals? | `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was wrong* / § *The new words* | Pointer only: job 12 state and findings pages |
+| 5 | Reports `Filter: All · 2 rows` on a species with 3 rabbits: relabel, or make the roster include non-active animals? | `AskKim/buffy` `agent/archive/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was wrong* / § *The new words* | Pointer only: job 12 state and findings pages |
 | 6 | Should the two 8–9.5-second saves on a 41,074-row workspace become a defect for a later fix? | `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after...* / § *What changed* | Pointer only: job 8 state and findings pages |
-| 7 | Pedigree chart button still reads bare `ARBA Reg (15)` — fix or retire the decision row? | `docs/agent/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed* | Pointer only: job 19 state and findings pages |
+| 7 | Pedigree chart button still reads bare `ARBA Reg (15)` — fix or retire the decision row? | `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed* | Pointer only: job 19 state and findings pages |
 | 8 | If a module is hidden, where do its fields and buttons go? | `docs/agent/rules/MODULE_FIELD_HOMES.md` (three homes); `docs/agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it* | Link only: `AGENTS.md` |
 | 9 | A hidden module came back on again — what keeps it off, and how does one come off the list? | `docs/agent/state/MODULE_KEEP_OFF.md` § *The list* / § *Defect KOFF-1* | Link only: `AGENTS.md` |
 | 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
@@ -91,19 +91,19 @@ the ask/bo answer and linked back to both ask entries; `AGENTS.md` links `MEASUR
 
 **5. Reports roster wording on an active-only roster.**
 Question, from `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` § *What needs a decision
-from Bo or Kim*, repeated in `docs/agent/state/job-12-counts-after-stress-2026-12-16.md` PART 1
+from Bo or Kim*, repeated in `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md` PART 1
 ("What waits on Bo or Kim"): "Reports roster wording: `Filter: All · 2 rows` on a species with 3
 rabbits reads as all rabbits, but `rosterReport` shows active animals only (Keeper Three, Retired,
 is not listed). Decide whether the label should say Active only or the roster should include the
 non-active statuses."
-Answered in `docs/agent/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was
+Answered in `AskKim/buffy` `agent/archive/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was
 wrong* / § *The new words*: the roster is active-only by its own description and metric; the
 header now names the scope (`Sex & Age: All · Active (2) · Active hides 1 retired. · 2 rows`).
 Fix commit `0fb77bcf3` is on main.
 Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both job 12 pages.
 
 **6. Two slow saves on the loaded workspace.**
-Question, from `docs/agent/state/job-8-network-and-full-storage-2026-12-16.md` § *What needs a
+Question, from `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` § *What needs a
 decision*: "Whether the two 8–9.5-second saves on a 41,074-row workspace should become a
 defect/owner row for a later fix." Also open in
 `docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` § *What was not proven / left
@@ -115,13 +115,13 @@ loaded store, click to success toast* / § *What changed*: one verified bundle w
 Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both job 8 pages.
 
 **7. Pedigree chart ARBA badge wording.**
-Question, from `docs/agent/state/done-without-check-2026-12-16.md` PART 1: "1 item a keeper could
+Question, from `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md` PART 1: "1 item a keeper could
 still hit: the Pedigree chart button still reads bare `ARBA Reg (15)`" — the decision row
 `2026-12-14-arba-reg-badge-names-the-thing` says the chart badge reads `15 things to fix in the
 3-gen tree` and never a bare `ARBA Reg (15)`; fix with a red-first test or retire the row.
 Repeated in `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` § *The one keeper-reachable
 gap, in code*.
-Answered in `docs/agent/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed*: the
+Answered in `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed*: the
 badge now reads `<count> things to fix in the 3-gen tree`, test at
 `pedigreeScreenModes.render.test.tsx:465`; fix commit `29566336e` on main.
 Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both job 19 pages.
@@ -165,12 +165,12 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
 - `AGENTS.md`: §1 "Repeat Questions" bullet linking this page and the five standing answer files;
   equal bytes trimmed from prose in §1, §5.3 and §8 to stay under the 23,000-byte check line.
 - `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` and
-  `docs/agent/state/job-12-counts-after-stress-2026-12-16.md`: pointer to the roster wording fix.
-- `docs/agent/state/job-8-network-and-full-storage-2026-12-16.md` and
+  `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md`: pointer to the roster wording fix.
+- `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` and
   `docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md`: pointer to the slow-save fix.
 - `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` and
-  `docs/agent/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
-- `docs/agent/state/IDLE_WORK.md`: job 17 marked done with its proof line.
+  `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
+- `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: job 17 marked done with its proof line.
 - `docs/agent/team/wire/bo.md`: one entry signed `bo`, and the rebuilt wire index.
 
 ### Checks

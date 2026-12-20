@@ -6,8 +6,8 @@
  * PART 1 — FOR HUMANS: The work `.github/workflows/generated-files-check.yml` does every day on
  * fresh `main`. It runs the check modes for the generated files and catalogs — `verify:wire-index`,
  * `verify:ask-index`, `verify:knowledge-base`, `verify:modules`, `verify:inventory`,
- * `verify:remaining-work`, `verify:agent-config`, `verify:changelog-modules` and the drift tests for
- * `adminWorkflowsCatalog.test.ts` and `adminPlanRunSummary.test.ts`. When a check fails, it updates
+ * `verify:agent-config`, `verify:changelog-modules` and the drift test for
+ * `adminWorkflowsCatalog.test.ts`. (The plans checks left with the plans queue: `PLANS-RUN-DROP-1`.) When a check fails, it updates
  * one rolling GitHub issue labelled `generated-files-check` and lists each stale file, the command
  * that fixes it and the tree SHA. When everything is clean, the same issue gets a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
@@ -88,14 +88,6 @@ export const GENERATED_CHECKS: readonly GeneratedCheckSpec[] = [
     fix: 'npm run verify:inventory -- --write',
   },
   {
-    id: 'verify:remaining-work',
-    command: 'npm run verify:remaining-work',
-    bin: 'npm',
-    args: ['run', '--silent', 'verify:remaining-work'],
-    files: ['docs/agent/state/REMAINING_WORK.md'],
-    fix: 'npm run plans:index -- --write',
-  },
-  {
     id: 'verify:agent-config',
     command: 'npm run verify:agent-config',
     bin: 'npm',
@@ -130,14 +122,6 @@ export const GENERATED_CHECKS: readonly GeneratedCheckSpec[] = [
     args: ['vitest', 'run', 'src/app/__tests__/adminWorkflowsCatalog.test.ts'],
     files: ['src/app/adminWorkflows.ts'],
     fix: 'npm run workflows:write',
-  },
-  {
-    id: 'adminPlanRunSummary.test.ts',
-    command: 'npx vitest run src/app/__tests__/adminPlanRunSummary.test.ts',
-    bin: 'npx',
-    args: ['vitest', 'run', 'src/app/__tests__/adminPlanRunSummary.test.ts'],
-    files: ['src/app/adminPlanRunSummary.ts'],
-    fix: 'npm run plan-run-summary -- --write',
   },
 ];
 

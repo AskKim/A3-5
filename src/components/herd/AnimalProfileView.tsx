@@ -102,6 +102,8 @@ export interface AnimalProfileViewProps {
   logFecalEggCount: string;
   logMedicationName: string;
   logNotes: string;
+  editingCareLogId?: string | null;
+  onEditCareLog?: (log: CareLog) => void;
   onRecordShowLeg: () => Promise<ShowLegRecordResult>;
   logTitle: string;
   logType: CareLogType;
@@ -194,6 +196,8 @@ export function AnimalProfileView({
   logFecalEggCount,
   logMedicationName,
   logNotes,
+  editingCareLogId = null,
+  onEditCareLog,
   onRecordShowLeg,
   logTitle,
   logType,
@@ -1368,6 +1372,8 @@ export function AnimalProfileView({
       setLogNotes={setLogNotes}
       logMedicationName={logMedicationName}
       setLogMedicationName={setLogMedicationName}
+      editingCareLogId={editingCareLogId}
+      onEditCareLog={onEditCareLog}
       logDosage={logDosage}
       setLogDosage={setLogDosage}
       logAdministrationRoute={logAdministrationRoute}

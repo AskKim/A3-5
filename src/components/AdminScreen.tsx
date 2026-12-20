@@ -20,7 +20,8 @@
  *   chart and the live switch list together. Nothing module-related stays behind as a second
  *   entry point on this page, so there is one heading and one place to edit a module.
  *
- * - The run page (`RunPage`) opens in place for the same reason: it reports the plan queue from
+ * - The run page (`RunPage`) opens in place for the same reason: it says where the plan queue went
+ *   when the plans left this repo, and it holds no count of its own.
  *   committed, test-checked data, and it is read-only, so it earns no route of its own.
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
@@ -35,7 +36,6 @@ import type { ComponentType } from 'react';
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
-import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
@@ -350,9 +350,9 @@ export function AdminScreen({
       </section>
 
       {/*
-        The project state card. Every number here is read from data the repo already generates —
-        the plan snapshot from `npm run plan-run-summary` (a test fails when it drifts) and the
-        owner register — so this page never holds a count of its own.
+        The project state card. Its numbers come from the owner register, which the repo generates,
+        so this page never holds a count of its own. The plan counts left with the plans queue
+        (2026-12-19).
       */}
       <section className="space-y-3" aria-labelledby="admin-project-state-title">
         <div className="flex items-center gap-2">
@@ -364,50 +364,6 @@ export function AdminScreen({
             Project state
           </h2>
         </div>
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              label: 'Free',
-              value: ADMIN_PLAN_RUN_SUMMARY.freePlans,
-              detail: 'Open plans no chat holds right now.',
-            },
-            {
-              label: 'Claimed',
-              value: ADMIN_PLAN_RUN_SUMMARY.claimedNow,
-              detail: 'Held by a chat whose heartbeat is inside 8 hours.',
-            },
-            {
-              label: 'Gated',
-              value: ADMIN_PLAN_RUN_SUMMARY.gatedPlans,
-              detail: `Aimed past ${ADMIN_PLAN_RUN_SUMMARY.milestone}.`,
-            },
-            {
-              label: 'Done today',
-              value: ADMIN_PLAN_RUN_SUMMARY.finishedToday,
-              detail: 'Plan files deleted since midnight.',
-            },
-          ].map((tile) => (
-            <div key={tile.label} className={CARD_CLASS}>
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                {tile.label}
-              </span>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--workspace-ink)]">
-                {tile.value}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-                {tile.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans)} open plan file
-          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans) === 1 ? '' : 's'} in{' '}
-          <code className="font-mono">docs/plans/</code>. These counts are rebuilt from those files
-          and their claim files by <code className="font-mono">npm run plan-run-summary</code>, and a
-          test fails when they drift, so this page cannot describe a queue that moved. The Run page
-          holds the same numbers plus every plan row.
-        </p>
         <div className="grid gap-3 lg:grid-cols-2">
           <div className={CARD_CLASS}>
             <h3 className="mb-2 font-display text-sm font-bold text-[var(--workspace-ink)]">
@@ -507,7 +463,7 @@ export function AdminScreen({
           />
           <AdminToolCard
             label="Run page"
-            blurb="How many plans wait, how many are claimed right now, and how many are not waiting on the next release — with a pointer to the decision table."
+            blurb="Where the plan counts and the plan list went when the plans moved to staging, with the owner register beside it."
             icon={ClipboardList}
             onClick={() => setShowRunPage(true)}
           />
