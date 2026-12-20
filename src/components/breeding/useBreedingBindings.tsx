@@ -77,7 +77,7 @@ import {
 
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 
-import { useSpeciesReset } from '../../utils/useSpeciesReset';
+import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
 

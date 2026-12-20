@@ -36,7 +36,7 @@ import {
 } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncKeyedLock } from '../utils/useAsyncSubmitLock';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { DialogShell } from './DialogShell';
 import { FacilityPenCard } from './facility/FacilityPenCard';
 import type { PendingCageAssignConfirm } from './facility/FacilityPenAssignment';

@@ -122,9 +122,9 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 753 TypeScript/TSX/CSS files, 262,003 lines.
+- **Source files:** 754 TypeScript/TSX/CSS files, 262,018 lines.
 - **Tests:** 868 test files, 258,756 lines, run by Vitest.
-- **Module split:** 753 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 670 content-specific modules.
+- **Module split:** 754 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
 - **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
@@ -132,10 +132,10 @@ claim to be current.
 | `src/components/` | 313 | 110,806 |
 | `src/domain/` | 175 | 76,657 |
 | `src/storage/` | 48 | 22,755 |
-| `src/hooks/` | 69 | 18,925 |
+| `src/hooks/` | 70 | 18,800 |
 | `src/engine/` | 44 | 12,847 |
 | `src/app/` | 59 | 8,176 |
-| `src/utils/` | 17 | 4,666 |
+| `src/utils/` | 17 | 4,806 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,586 |
 | `src/native/` | 1 | 1,413 |
@@ -157,10 +157,10 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | App composition (`src/app/`) | 59 | 7.8% |
 | Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 69 | 9.2% |
-| UI screens (`src/components/`) | 313 | 41.6% |
+| State hooks (`src/hooks/`) | 70 | 9.3% |
+| UI screens (`src/components/`) | 313 | 41.5% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 753 | 100% |
+| **Total** | 754 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

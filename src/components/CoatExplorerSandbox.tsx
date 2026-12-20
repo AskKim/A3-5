@@ -22,7 +22,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import React, { useId, useMemo, useState } from 'react';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import {
   buildPresetGenotypeWithConfirmations,
   getGeneticsSpecForSpecies,

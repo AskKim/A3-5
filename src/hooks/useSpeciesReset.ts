@@ -6,7 +6,8 @@
  * selections the same way instead of each carrying a slightly different copy.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Species-switch reset trigger (`src/utils/useSpeciesReset.ts`). Ten screens used to hand-copy the
+ * Species-switch reset trigger (`src/hooks/useSpeciesReset.ts` — Pedigree content-layer glue kept out
+ * of the V4 engine split). Ten screens used to hand-copy the
  * same effect with a different field list each; three suppressed the dependency warning. The hook
  * owns only the trigger, so screens keep their own field list and no suppression is needed.
  */

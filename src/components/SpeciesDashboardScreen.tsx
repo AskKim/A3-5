@@ -29,7 +29,7 @@ import React, { ComponentProps, useEffect, useId, useMemo, useState } from 'reac
 import { isAppRouteEnabled } from '@app/ModuleHider';
 
 import { lazyNamedRoute } from '../utils/lazyRoute';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import {
