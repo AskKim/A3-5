@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 07:26 CST — chats (chat: keeper-walk-triage-2026-12-20)
+
+- Did: Triaged the three 2026-12-19 keeper-walk findings pages at docs/agent/findings/ against origin/main 64518157d in commit c953cbfcc: Herd finding 1 fixed and 2-16 still real; Pedigree 1 and 3 fixed and 2 and 4-10 still real; Tasks 2, 3, 4, 5, 6 and 9 fixed and 1, 7, 8 and 10 still real; each page now has a dated state table with file:line.
+- Ref: Commit c953cbfcc; docs-only, no code fixed, no new work orders.
+- Do not repeat: Do not re-triage; phone re-check steps are noted on Pedigree 1, 3 and 5, and the still-real items need work orders.
+- Chat: keeper-walk-triage-2026-12-20
+
 ### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
 - Did: Diagnosed the 11:32 UTC Merge Train freeze from run logs: runs 50613214618 (schedule, failure 22 min) and 50615495975 (push, failure) both ended on the script's 15-minute soft budget after midpoint bisection (21 -> 11 -> 6 -> 3 -> 2) of batches failing verify:merge-integrity then verify:wire, each check costing about 3 minutes, ending 'Done — 0 landed, 0 quarantined'; cancelled runs 50617873961 and 50617873961 had no jobs because GitHub cancels the older pending run in the same concurrency group when a new push queues (cancel-in-progress false protects only the running run). Fixed scripts/merge-train.ts: large accepted batches skip the combined check and are landed in pairs through drainSubBatch, so a clean pair lands or a bad branch is quarantined before budget. mergeTrain tests 26 pass.
