@@ -48,6 +48,8 @@ const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
 const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:merge-integrity']);
 /** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
 const BUILD_GATES = new Set(['verify:audit-budget']);
+/** Code/type/extraction gates skipped only when `--docs-only` is passed for strictly non-bundled doc diffs. */
+const CODE_ONLY_GATES = new Set(['lint', 'verify:engine', 'verify:extraction']);
 const WORKERS = 4;
 const COVERAGE_NOTICE =
   '\n[verify:gates] PASS — every gate in this half is green.\n' +
@@ -179,8 +181,13 @@ async function main(): Promise<void> {
   }
 
   const skipBuild = process.argv.includes('--skip-build');
-  const skipped = skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : [];
-  const gates = skipBuild ? allGates.filter((entry) => !BUILD_GATES.has(parseEntry(entry).command)) : allGates;
+  const docsOnly = process.argv.includes('--docs-only');
+  const skipped = [
+    ...(skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : []),
+    ...(docsOnly ? allGates.filter((entry) => CODE_ONLY_GATES.has(parseEntry(entry).command)) : []),
+  ];
+  const skippedSet = new Set(skipped);
+  const gates = skippedSet.size > 0 ? allGates.filter((entry) => !skippedSet.has(entry)) : allGates;
 
   const packageScripts = readPackageScripts(ROOT);
   const results = new Map<string, GateResult>();

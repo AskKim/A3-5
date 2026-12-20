@@ -244,6 +244,21 @@ async function mergeTrainStatuses(repo: string, sha: string): Promise<TrainStatu
   }
 }
 
+function queuePosition(branch: string): { position: number; total: number } | null {
+  const out = git(['ls-remote', '--heads', 'origin', 'queue-*']);
+  if (!out) return null;
+  const branches = out
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => (line.split(/\s+/)[1] ?? '').replace(/^refs\/heads\//, ''))
+    .filter((name) => name.startsWith('queue-'))
+    .sort((a, b) => a.localeCompare(b));
+  const idx = branches.indexOf(branch);
+  if (idx === -1) return null;
+  return { position: idx + 1, total: branches.length };
+}
+
 async function main(): Promise<void> {
   const repo = detectRepo();
   const dryRun = has('--dry-run');
@@ -309,7 +324,8 @@ async function main(): Promise<void> {
     git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
     if (fastForwardable(sha, 'origin/main')) {
       const mergeSha = git(['rev-parse', '--short', 'origin/main']);
-      console.log(`[land] LANDED ${mergeSha} on ${MAIN}`);
+      const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+      console.log(`[land] LANDED ${mergeSha} on ${MAIN} (${elapsedSec}s)`);
       return;
     }
     const statuses = await mergeTrainStatuses(repo, sha);
@@ -319,7 +335,10 @@ async function main(): Promise<void> {
       const detail = status?.description ? `${status.description} ` : '';
       fail(1, `${detail}(preserved branch: ${failedBranch})`);
     }
-    console.log(`[land] waiting for merge-train on ${branch}...`);
+    const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+    const pos = queuePosition(branch);
+    const posLabel = pos ? ` (position ${pos.position}/${pos.total}, ${elapsedSec}s)` : ` (${elapsedSec}s)`;
+    console.log(`[land] waiting for merge-train on ${branch}${posLabel}...`);
     await sleep(POLL_INTERVAL_MS);
   }
   fail(1, `timed out after ${Math.round(timeoutMs / 1000)}s waiting for ${branch} to land on ${MAIN}`);
