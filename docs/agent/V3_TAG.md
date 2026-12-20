@@ -3,13 +3,14 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-18
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
-The V3 tag is a much narrower MVP than V3 was planned to be. The importers and the exporters will not be
-near it, and several other things will not be either. That is Kim's decision of 2026-12-14, and this page
-is the one the team works from.
+The V3 tag is a much narrower MVP than V3 was planned to be. Several things will not be near it,
+including the Evans and Everbreed importers, which move to after V3 and before V4. CSV import and CSV
+export are in it and must work fully. That is Kim's decision of 2026-12-14, and this page is the one the
+team works from.
 
 Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
 history means the team's own record — the chat box and the reports of the run. The tree may not hold a
@@ -28,12 +29,13 @@ to be kept short, and no such import is claimed until a real export file from th
 
 ### What must work for the tag
 
-Two things make the tag. It promises nothing else.
+Kim's gate is the live row `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`: **CSV import works
+fully, a friend imports their own herd through the CSV path, uses the app for a day without a dead end,
+and gets their data out and in whole.** CSV in and CSV out work fully at V3. *Kim's word.*
 
-1. **CSV import works.** *Kim's word.*
-2. **Reading records back out of the calendar works.** *Kim's word.* The calendar here is the month grid
-   on the Breeding page, which shows breedings and their due dates from the records. Kim said so on
-   2026-12-14. It is not the Calendar screen, which stays hidden and off (last item below).
+Reading records back out of the Breeding page's month grid is one of the keeper actions inside that
+day-without-a-dead-end test, not a separate bar. The Calendar screen is not part of it and stays hidden
+and off (last item below).
 
 **Her own files are not a bar for this tag, and they moved.** A third must-work stood here — her real
 records loading into a very basic subset of the data. Kim corrected it herself at 14:44 on 2026-12-14:
@@ -55,10 +57,14 @@ the V3 tag is **Back Up Now**, landed under `DURABLE-BACKUP-NOW-1` / `BACKUP-NOW
 one press on the Admin rescue screen writes a full workspace backup file from local data with no
 network, through the existing full-backup builder and local save, reachable offline from Herd and
 Settings after a failed refresh. It adds no new backup format. Import/restore waits after the tag.
-The boot ceilings stay unchanged (1,213 KiB keeper, 1,216 KiB dev); only the dev-preview precache
-ceiling rose, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling recorded in both build
-blocks. Kim's note that the future Admin installer-builds page may link the rescue entry and the
-backup is recorded, not built in this job.
+The boot ceilings stay unchanged: 1,213 KiB keeper, and 1,217 KiB dev preview (the same 1,213 KiB
+plus the recorded 4 KiB allowance in `scripts/lib/chunk-budget-dev-preview.ts`). Back Up Now raised
+only the dev-preview precache ceiling, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling
+recorded in both build blocks; later landings have taken that ceiling to 4,955 KiB in
+`scripts/chunk-budget.json`. The keeper precache ceiling stays 4,639 KiB. The plan row D1 of
+`AskKim/staging/plans/workorder-durable-backup-now-1.yaml` is DONE; D2 waits after the tag. Kim's note
+that the future Admin installer-builds page may link the rescue entry and the backup is recorded, not
+built in this job.
 
 ### The device bar: not perfect on every device
 
@@ -66,6 +72,11 @@ The PWA has run on a Samsung Galaxy A16 and an iPhone 15 since 2026-12-13. *Team
 no dated page for that run.*
 
 The data loss and the database failures seen then must be gone. The bar is unchanged.
+
+**Offline handling fixes are a firm tag block.** Kim will do one phone check covering them and the
+OAuth callback row (`OAUTH-CALLBACK-CROSSTALK-1`, the quick check in `AskKim/buffy`
+`agent/PHONE_TEST_LIST.md`). That phone check has not happened yet, and this page does not claim it has.
+*Kim's word, 2026-12-19.*
 
 On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported it fully done: open the app, add
 a sire and a dam, log a breeding, read Bred and Due on the calendar, add kits with both parents, check
@@ -87,8 +98,10 @@ survived a close and reopen on that phone. Kim's 2026-12-16 report records that 
 installed iPhone copy survives time, an update and a tab close. That does not prove the database
 failures seen on 2026-12-13 are gone on either phone, because the short chain did not run the
 Storage Stress steps in `AskKim/buffy` `agent/PHONE_TEST_LIST.md`, and it does not prove the rest
-of the iPhone 15 checks, which are detailed only in Bea's record, not in the repo. The bar is not met
-on this record, a desktop run is not a phone, and the tag call stays Kim's.
+of the iPhone 15 checks, which are detailed only in Bea's record, not in the repo. The offline handling
+fixes are a firm tag block, and Kim's one phone check over them and the OAuth callback row has not
+happened yet. The bar is not met on this record, a desktop run is not a phone, and the tag call stays
+Kim's.
 
 ### The testing to the end
 
@@ -115,9 +128,16 @@ plus the destructive tests and the database tests. *Kim's word.*
   gives the way out: free some space, or export a backup first. *Team history; the sentence is in
   `src/hooks/useWorkspaceStore.ts`.*
 
+- **Landed on 2026-12-19.** The three full-storage fixes from the offline and near-full-storage walk:
+  the animal editor's save-failure alert has its own **Open Recovery & Backups** button, the editor
+  alert and the backup error alert scroll into view, and the ZIP fallback names **Timestamped Full
+  Backup (.JSON)**. The minor console-only `FULL-STORAGE-CRASHLOG-1` stays open. *`AskKim/buffy`
+  `agent/archive/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md`; fix commit `d7c68fc85`.*
+
 - **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
-  *Code and `SAVE_FAILURE_VISIBILITY.md` — retired 2026-12-18; see docs/agent/state/findings-retirement-landed-2026-12-18.md.* The wording "Not
-  saved. Open the warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
+  *Code; the 2026-12-18 retirement record is in `AskKim/buffy`
+  `agent/archive/state/findings-retirement-landed-2026-12-18.md`.* The wording "Not saved. Open the
+  warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
   the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
@@ -133,33 +153,37 @@ plus the destructive tests and the database tests. *Kim's word.*
 
 A run works from this page and stops where it says unconfirmed.
 
-- **The acceptance line is the two must-works.** CSV import, and reading records back out of the
-  calendar. Anything else is outside the tag, including the importers and the exporters. Her own files
-  are not part of it: they are Evans files, and the Evans work is after V3 (Kim, 2026-12-14 14:44). No
-  run waits on them.
+- **The acceptance line is Kim's gate in the live row `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`:**
+  CSV import works fully, a friend imports their own herd through the CSV path, uses the app for a day
+  without a dead end, and gets their data out and in whole. CSV in and CSV out work fully at V3.
+  Anything else is outside the tag, including the Evans and Everbreed imports, which move after V3 and
+  before V4. Her own files are not part of it: they are Evans files, and the Evans work is after V3
+  (Kim, 2026-12-14 14:44). No run waits on them.
 - **The one durable action before the tag is Back Up Now.** Bea's ruling at 2026-12-17 18:04 CST, on
   Kim's tag bar line, puts one local-only full-workspace backup button in the Admin rescue screen
   (`src/components/AdminScreen.tsx`, using `src/app/backupNowAction.ts`), reachable offline from
   Herd and Settings through the always-cached rescue area. It hydrates the snapshot, merges the
   OPFS cold-store bundles when readable, blocks an empty export over a non-empty live herd, records
   the export and calls the existing full-backup builder with no new format and no network. Import
-  and restore wait for after the tag. The durable plan row is D1 of
-  `AskKim/staging/plans/workorder-durable-backup-now-1.yaml` (D2 waits after the tag); Kim's note about a
-  future installer-builds page linking the rescue entry and backup is recorded, not built.
+  and restore wait for after the tag. D1 of `AskKim/staging/plans/workorder-durable-backup-now-1.yaml`
+  is DONE; D2 waits after the tag. Kim's note about a future installer-builds page linking the rescue
+  entry and backup is recorded, not built.
 - **No Evans and no Everbreed import is promised for this release.** The row is
   `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`, `level: rule`, `status: active`, in
   `docs/decisions/decisions.json`. The hidden `.HTM` reader was removed on 2026-12-15, so `evans-importer` is no
   longer a module id or on the keep-off list; `npm run verify:keep-off` still fails if any listed module comes
   back on, and a `.XPEDX` reader and exporter remain post-V3 work.
-- **The calendar line is the month grid on the Breeding page,** per Kim on 2026-12-14, and it is a bar.
-  Test the grid there. The Calendar screen is not this line and stays hidden and off.
+- **The calendar read-back is a keeper action in the day-without-a-dead-end test, not a separate bar.**
+  The month grid on the Breeding page shows breedings and their due dates. The Calendar screen stays
+  hidden and off by the keep-off decision.
 - **A quoted figure carries its command and base** ([`MEASURING.md`](./rules/MEASURING.md)). The 392 MB
   and 9.0 s figures now carry their build, base and browser in
   [`ONE_OWNER_STORE.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/ONE_OWNER_STORE.md) — the preview build, base `/A3-5/`, one desktop
   browser — but no `npm run` prints them. Quote them as that desktop measurement, and do not use them as
   a target or compare them with another run until a command exists.
-- **The wording line is not a pass.** The save-failure notice shows, and that is proved. "Not saved.
-  Open the warning." is unconfirmed wording, so no page may say Kim approved it.
+- **The wording line is not Kim's approval.** The save-failure notice shows, and that is proved. "Not
+  saved. Open the warning." is settled by Bea as team wording on 2026-12-14, not Kim's approval, so no
+  page may say Kim approved it.
 - **The device test is not done.** On 2026-12-15 Kim ran the short chain on the Galaxy A16 and reported
   it fully done, and a different set of checks ran on the iPhone 15 after the overnight patch made it
   stable. Kim said at 12:44 CST on 2026-12-15 that the most recent iPhone 15 crash was a failed
@@ -167,5 +191,7 @@ A run works from this page and stops where it says unconfirmed.
   record and is not in the repo yet. One fixed crash is not a proven data-loss pass on the iPhone 15.
   The short chain did not run
   the database (Storage Stress) steps, and no repo record proves the 2026-12-13 data-loss or database
-  failures gone on both phones. Until that is recorded, no run may call the device bar met, and a
-  desktop browser is not a phone.
+  failures gone on both phones. Offline handling fixes are a firm tag block, and Kim will do one
+  phone check covering them and the OAuth callback row (`OAUTH-CALLBACK-CROSSTALK-1` in `AskKim/buffy`
+  `agent/PHONE_TEST_LIST.md`); that phone check has not happened yet. Until that is recorded, no run
+  may call the device bar met, and a desktop browser is not a phone.
