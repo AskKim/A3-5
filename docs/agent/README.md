@@ -86,6 +86,7 @@ rewritten; a newer report is a new page.
 | [`PEDIGREE_EXPRESS_PLAN.md`](./rules/PEDIGREE_EXPRESS_PLAN.md) | Kim's plan for the core copy, the second and much lighter app: its five preconditions, the fork-and-strip start, the V5–V6 window, the go/no-go that bins it, and the line that "lean" is the AI Studio workaround and not this product. |
 | [`PEDIGREE_FROM_BACKUP.md`](./rules/PEDIGREE_FROM_BACKUP.md) | The engine-with-no-browser proof: `npm run pedigree:from-backup` prints a four-generation tree from a backup file, and what that does and does not prove. |
 | [`PLAN_LIFECYCLE.md`](./rules/PLAN_LIFECYCLE.md) | Plan-claim lifetimes, parent/child claims, labels and reconcile. |
+| [`POLL_LIST.md`](./rules/POLL_LIST.md) | The poll read list from lesson 11: the pages read at every poll or wake, and the `npm run verify:poll-list` check that holds the list and its A3-5 paths. |
 | [`PLATFORM_RULES_FINDINGS.md`](./rules/PLATFORM_RULES_FINDINGS.md) | what each assistant platform loads and the cap it enforces, the ten rule primers and their sizes, the Freebuff mechanics, and what is left to fix. |
 | [`PLATFORM_SHELLS.md`](./rules/PLATFORM_SHELLS.md) | the browser, Android WebView, Apple and desktop shells and the `@engine/bridge/*` contract each one implements. |
 | [`REFACTOR_PLAN_WORKSPACE_STORE.md`](./rules/REFACTOR_PLAN_WORKSPACE_STORE.md) | plan only: the store's seams in order, what each cut buys, what could break, and why the 13-file list is stale. |

@@ -75,6 +75,7 @@ docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCL
 docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/POLL_LIST.md — check: verify:poll-list reads it; docs/agent/MEMORY_JOGGER.md points to it
 docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md names it
 docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
