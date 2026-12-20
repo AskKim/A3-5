@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:10 CST — dana
+
+- Did: keep-off page `docs/agent/state/MODULE_KEEP_OFF.md`: the `cages` and `growth` rows now send a reader to the ruling pages where they now live, `AskKim/buffy` `agent/archive/state/`. `verify:keep-off` still PASS with 11 modules.
+- Ref: KEEP-OFF-PATHS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 18:08 CST — dana
 
 - Did: plans:index -- --write and plan-run-summary -- --write run against AskKim/staging plans/ (17 plan files). REMAINING_WORK.md is back to 17 plans and 74 open rows, and adminPlanRunSummary.ts is back to 17 total, 17 free, 6 gated, 11 not blocked.
