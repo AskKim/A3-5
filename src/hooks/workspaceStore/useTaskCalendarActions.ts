@@ -117,6 +117,7 @@ function exportTasksToCalendarAction(
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
 const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
+const GOOGLE_CALENDAR_UNREACHABLE_PREFIX = 'Could not reach Google Calendar —';
 
 async function connectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps,
@@ -259,13 +260,13 @@ export async function confirmGoogleCalendarSyncAction(
       fallbackPrefix:
         result.createdCount > 0
           ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
-          : 'Could not reach Google Calendar —',
+          : GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } catch {
     // Fallback: failed Google Calendar sync drops back to offline ICS download.
     setPendingCalendarSync(null);
     downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
-      fallbackPrefix: 'Could not reach Google Calendar —',
+      fallbackPrefix: GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } finally {
     deps.setGoogleSyncBusy(false);

@@ -25,7 +25,7 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { runMutation } from './slicePorts';
+import { runMutation, storageNotReadyError } from './slicePorts';
 
 /** The one persistence call these actions need; the store's full `StorageAdapter` satisfies it. */
 interface SettingsAdapterPort {
@@ -67,7 +67,7 @@ export async function updateSettingsInternalAction(
       updatedAt: ts,
     };
     const adapter = deps.adapterRef.current;
-    if (!adapter) throw new Error('Storage adapter is not ready');
+    if (!adapter) throw storageNotReadyError();
     await adapter.saveSettings(updated);
     const ops = diffEntityFieldsToOperations({
       entityType: 'settings',
