@@ -18,6 +18,7 @@ import {
   findMatchingPreferredWikiSource,
   findMatchingRestrictedWikiSource,
   getHealthWikiLinksForSpecies,
+  HEALTH_REFERENCE_SPECIES_ALIASES,
   HEALTH_WIKI_REFERENCES,
   INITIAL_UNVERIFIED_GRACE_DAYS,
   isHealthWikiSourcePreferred,
@@ -35,6 +36,7 @@ import {
   VetDocFileEntry,
 } from '../healthReference';
 import { sanitizeSafeExternalHttpUrl } from '../inputSanitization';
+import { getGeneticsSpecForSpecies } from '../genetics/speciesSpecs';
 import {
   APP_LOCALE,
   APP_LOCALE_METADATA,
@@ -96,6 +98,44 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
     expect(unmatchedSpecies.speciesMatches).toHaveLength(0);
     expect(unmatchedSpecies.generalReferences.length).toBeGreaterThan(0);
     expect(unmatchedSpecies.otherSpeciesReferences.length).toBeGreaterThan(0);
+  });
+
+  it('matches species tags only on whole species names or aliases, never on word fragments', () => {
+    // Cat must not match Cattle; Cattle must not match Cat (shared letters only).
+    const cat = getHealthWikiLinksForSpecies('Cat');
+    expect(cat.speciesMatches.map((r) => r.id)).toEqual(['wiki-cat-vin']);
+    expect(cat.speciesMatches.some((r) => r.id === 'wiki-cattle-merck')).toBe(false);
+
+    const cattle = getHealthWikiLinksForSpecies('Cattle');
+    expect(cattle.speciesMatches.map((r) => r.id)).toEqual(['wiki-cattle-merck']);
+    expect(cattle.speciesMatches.some((r) => r.id === 'wiki-cat-vin')).toBe(false);
+
+    // Pig must match the Swine / Pig tag and must not match Guinea Pig (cavy).
+    const pig = getHealthWikiLinksForSpecies('Pig');
+    expect(pig.speciesMatches.map((r) => r.id)).toEqual(['wiki-swine-merck']);
+    expect(pig.speciesMatches.some((r) => r.id === 'wiki-cavy-merck')).toBe(false);
+
+    // Cavy/Guinea Pig match the Guinea Pig manual and never the Swine manual.
+    const cavy = getHealthWikiLinksForSpecies('Cavy');
+    expect(cavy.speciesMatches.map((r) => r.id)).toEqual(['wiki-cavy-merck']);
+    const guineaPig = getHealthWikiLinksForSpecies('Guinea Pig');
+    expect(guineaPig.speciesMatches.map((r) => r.id)).toEqual(['wiki-cavy-merck']);
+
+    // Multi-word alias tags and custom names stay connected to their own species.
+    const swine = getHealthWikiLinksForSpecies('Swine');
+    expect(swine.speciesMatches.map((r) => r.id)).toEqual(['wiki-swine-merck']);
+    const cow = getHealthWikiLinksForSpecies('Cow');
+    expect(cow.speciesMatches.map((r) => r.id)).toEqual(['wiki-cattle-merck']);
+    const feline = getHealthWikiLinksForSpecies('Feline');
+    expect(feline.speciesMatches.map((r) => r.id)).toEqual(['wiki-cat-vin']);
+  });
+
+  it('keeps the species alias table equal to the genetics spec aliases for every preset', () => {
+    for (const preset of PREDEFINED_SPECIES_PRESETS) {
+      expect(HEALTH_REFERENCE_SPECIES_ALIASES[preset.name]).toEqual(
+        getGeneticsSpecForSpecies(preset.name)?.aliases
+      );
+    }
   });
 
   it('normalizes reminder interval days and VetDocsFolderMeta defensively', () => {
