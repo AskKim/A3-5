@@ -38,8 +38,6 @@ import {
   HeartPulse,
   Info,
   Settings,
-  ShieldCheck,
-  Terminal,
   X,
 } from 'lucide-react';
 
@@ -49,6 +47,10 @@ import { BackControl } from '../BackControl';
 
 import type { SettingsSyncBindings } from './useSettingsSyncBindings';
 import { SETTINGS_SECTION_IDS } from './settingsSyncTypes';
+
+/** One shared class string for the Developer and Admin troubleshooting buttons, kept in warning colours. */
+const TROUBLESHOOTING_BUTTON_CLASS =
+  'min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)] text-xs font-semibold text-[var(--workspace-ink)]';
 
 export type SettingsOverviewPanelProps = Pick<
   SettingsSyncBindings,
@@ -242,11 +244,11 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
                   Tools for troubleshooting
                 </div>
-                <p className="flex items-start gap-1.5 text-xs text-[var(--workspace-muted)] leading-relaxed">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5" aria-hidden="true" />
+                <p className="flex items-start gap-1.5 text-xs text-[var(--workspace-muted)]">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
                   <span>
-                    These are for someone helping you. They can repair or reset the app and erase
-                    records in this browser. Do not open them to change your usual settings.
+                    For someone helping you. These can reset the app and erase records in this browser.
+                    Do not use them for your usual settings.
                   </span>
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -254,11 +256,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                     <button
                       type="button"
                       onClick={onOpenDevelopment}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)]/40 hover:bg-[var(--workspace-terracotta-tint)]/70 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+                      className={TROUBLESHOOTING_BUTTON_CLASS}
                       title="Open Development Developer & Diagnostic Console"
                     >
-                      <Terminal className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
-                      <span>Developer</span>
+                      Developer
                     </button>
                   )}
 
@@ -266,11 +267,10 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                     <button
                       type="button"
                       onClick={onOpenAdmin}
-                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)]/40 hover:bg-[var(--workspace-terracotta-tint)]/70 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+                      className={TROUBLESHOOTING_BUTTON_CLASS}
                       title="Open Admin: module reference chart and operator tools"
                     >
-                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
-                      <span>Admin</span>
+                      Admin
                     </button>
                   )}
                 </div>
