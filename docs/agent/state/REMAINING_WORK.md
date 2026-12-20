@@ -3,6 +3,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Remaining work — every open plan, its open rows and its state
 
+**Last-Edited Timestamp:** 2026-12-19
+
 ## PART 1 — FOR HUMANS
 
 This page is the queue. `docs/plans/*.yaml` is the ledger — one file per plan, claimed by whichever
@@ -42,7 +44,7 @@ wins for the work and this page is the bug — fix the page.
 `src/domain/humanAttentionRegister.ts`, the single owner queue with an explicit `hard`/`soft` tier.
 §5 is now a pointer to that file. Do not decide an owner row inside a coding run.
 
-**Post-tag handoff recorded 2026-12-17 — `NETWORK-GAIN-LOSS-1-E`:** Bea ruled at 17:02 to keep the offline banner as it is through the tag (boot-locked `src/App.tsx`, no boot-lock exception while the tag is close). The `workorder-after-tag-tidy` plan now carries a `[TODO]` row, now the first work row after its START GATE row, to add the missing plain "No connection" sentence and Retry only if a measured boot check fits the current ceiling (25 boot chunks / 1,213 KiB = 1,242,112 B) without raising it; red-first test and a 390 x 844 offline/online walk. Source: `docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md`.
+**Post-tag handoff recorded 2026-12-17 — `NETWORK-GAIN-LOSS-1-E`:** Bea ruled at 17:02 to keep the offline banner as it is through the tag (boot-locked `src/App.tsx`, no boot-lock exception while the tag is close). The `workorder-after-tag-tidy` plan in `AskKim/staging` (`plans/workorder-after-tag-tidy.yaml`) now carries a `[TODO]` row, now the first work row after its START GATE row, to add the missing plain "No connection" sentence and Retry only if a measured boot check fits the current ceiling (29 boot chunks / 1,213 KiB = 1,242,112 B) without raising it; red-first test and a 390 x 844 offline/online walk. Source: the old `docs/agent/findings/NETWORK_GAIN_LOSS_2026-12-17.md` page was retired on 2026-12-18; the row and ruling live in `AskKim/staging` `plans/workorder-after-tag-tidy.yaml`.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

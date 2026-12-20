@@ -21,7 +21,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     tracked Markdown link sources on fresh `main`, resolves non-image links with fences and inline
     code skipped, checks mentions in `docs/README.md`, `docs/agent/README.md` and
     `docs/agent/MEMORY_JOGGER.md`, and derives live chat labels from `- Chat:` lines in
-    `docs/agent/team/wire/chats.md` and `label` fields in `docs/plans/claims/*.json`. It updates
+    `docs/agent/team/wire/chats.md`. It updates
     one rolling GitHub issue labelled `orphan-docs-retired-cards` (marker
     `<!-- orphan-docs-retired-cards -->`), clean or with findings. It never edits a repository
     file, pushes to `main` or opens a pull request.
@@ -68,7 +68,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   `orphan-docs-retired-cards`, marker `<!-- orphan-docs-retired-cards -->`) and exits 0 on
   findings. `--dry-run` scans, prints the issue text and leaves the issue alone.
 - Added `src/domain/__tests__/orphanDocsRetiredCards.test.ts`: fence/code/image link parsing,
-  simulated orphan and retired-card run, live-label derivation from wire and claims, clean run,
+  simulated orphan and retired-card run, live-label derivation from the wire chats file, clean run,
   dry run and summary lines.
 - Regenerated `src/app/adminWorkflows.ts` with `npm run workflows:write` and `KNOWLEDGE_BASE.md`
   with `npm run knowledge:write`, and added the workflow line to `.github/structure.txt`.
