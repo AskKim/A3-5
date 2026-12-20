@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Keeper walk, 2026-12-15: Shows, awards and legs, from the herd with no address
 
-**Last-Edited Timestamp:** 2026-12-15
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -210,10 +210,27 @@ says `Grand Champion #GC-20418 (1 leg)`. Both are promises the screen does not k
 5. **Fixed `56b6e153e` — `Add certificate` offers only shows the animal is entered in and never enters it in another show.** `ELegsScreen` filters both the upload picker and the first default to shows whose `enteredAnimalIds` or results include the animal; with none, the button is disabled and the row says `Enter this animal in a show before adding a certificate.` Saving keeps the show's string unchanged. Proof: tests in `src/components/__tests__/eLegsScreen.render.test.tsx` (`offers only shows the animal is entered in...`, `does not let an animal in no show add a certificate`, red first, then green), plus the upload flow tests in `src/components/__tests__/componentsScreenResiduals.test.tsx`; browser showed only the entered Heartland show in the picker (`390-elegs-entered-only-show.png`, `1280-elegs-entered-only-show.png`) and a disabled button with the sentence on the unentered animal (`390-elegs-no-show-refusal.png`, `1280-elegs-no-show-refusal.png`); focused suite, tsc, build, chunks and gates green. **Register row: `decision-shows-elegs-door-and-certificate-entry`.** Landed `cdc3c0287`.
 6. **Fixed `56b6e153e` — Shows and E-Legs now update the address bar and survive a reload.** `shows` and `e-legs` are in `DEEP_LINKABLE_ROUTE_NAMES`, with matching `ROUTE_DESCRIPTIONS`, prerender copy, sitemap rows, Android `DEEP_LINKABLE_ROUTES` mirror, and quoted-key parsing in the reflow route readers; navigating writes `/shows/` and `/e-legs/`. Proof: tests in `src/domain/__tests__/deepLinkRoutes.test.ts`, `src/domain/__tests__/routePaths.test.ts`, `src/app/__tests__/routeHeadMetadata.test.ts` and `src/hooks/__tests__/workspaceStoreIntegration.test.tsx` failed first (4 failures) then passed; in the browser Herd → E-Legs moved the URL to `/e-legs/` and reload stayed on E-Legs, and `/shows/` loaded directly; focused suite 215 passed across 16 files on the merged tree (`origin/main` `41338ace9`, then `ad351e1b0`), tsc, build, chunks and gates green. **Register row: `decision-shows-module-routes-address`.** Landed `cdc3c0287`.
 7. **Fixed `56b6e153e` — results for a show dated after today are refused beside the Event Date field, while an upcoming show with no results still saves.** `SHOW_RESULTS_FUTURE_DATE_MESSAGE` and `showResultsAfterTodayMessage` in `src/domain/showResults.ts` return `Results cannot be saved for a show dated after today.`; `ShowsScreen` validates clean results against `today` and `SpeciesShowFieldsGrid` shows the sentence with `role="alert"`, `aria-invalid` and `aria-describedby`. Proof: tests in `src/domain/__tests__/showResults.test.ts` and `src/components/__tests__/showsScreen.render.test.tsx` (future date with BOB refused, upcoming no-results show saved) failed first, then passed; screenshots `390-shows-future-results-refusal.png` and `1280-shows-future-results-refusal.png`; focused suite, tsc, build, chunks and gates green. Landed `cdc3c0287`.
-8. **Open, low–medium — a show with no animals saves with no marker.** `County Fair Empty` saved
-   normally, had no `0 entered` line and looked like any show card minus animal rows; a keeper
-   cannot see at a glance that the show has no string. `Location / Fairgrounds` is also optional
-   without an asterisk and the card silently drops a blank place.
+8. **Fixed 2026-12-20 — an empty show is refused, `Location` is required and marked, and no
+   show-form field is dropped in silence.** `validateShowDraft` in `src/components/ShowsScreen.tsx`
+   now refuses a show with no animals with the sentence `Add at least one animal to the show string
+   to save.` and refuses a blank or spaces-only location with `Add a show location to save.`, both
+   in the editor's `role="alert"` beside the fields while the dialog stays open. This matches how
+   the rest of the app treats a contentless record: it refuses it with one plain sentence and keeps
+   the form open (blank or spaces-only Show Name, blank Task title, blank animal name, and
+   `nothing to save` in the calendar import) rather than storing an empty shell. Existing stored
+   shows with no animals (from older data or imports) now carry the plain line `No animals entered
+   in this show.` in the list. `SpeciesShowFieldsGrid` marks every field the app enforces: `Show
+   Name *`, `Location / Fairgrounds *`, `Sanctioning Body *`, `Event Date *` and `Show String * (0
+   entered)`; `Entry Deadline` and `General Show Notes` stay unstarred and optional. `Location` and
+   `Sanctioning Body` inputs now carry `required`, and the location is saved as typed (trimmed)
+   instead of being dropped. Proof: focused tests in
+   `src/components/__tests__/showsScreen.render.test.tsx` (empty show refusal, blank-location
+   refusal, required-field labels and existing empty-show line failed first, then passed);
+   `npx tsc --noEmit`, `npm run verify:gates` and `npm run build` green; browser look at 390 × 844
+   and 1280 × 900 in `docs/agent/state/shows-empty-and-location-fix-2026-12-20`
+   (`390-shows-empty-show-refusal.png`, `390-shows-blank-location-refusal.png`,
+   `1280-shows-empty-show-refusal.png`, `1280-shows-blank-location-refusal.png`). No delete path,
+   results table, certificate page, dependency, gate, ceiling, prompt or deploy file changed.
 9. **Open, low — award names are codes only, and certificate counts mean two things.** `BOB`,
    `BOS`, `BIS`, `GCH`, `BOV`, `BOSV`, `RIS` are never expanded; the intro lists only four of them;
    after uploading a certificate photo the header says `1 certificate in the vault` while the

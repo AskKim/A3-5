@@ -187,6 +187,12 @@ export function SpeciesShowsList({
                             </p>
                           )}
 
+                          {mergedIds.length === 0 && (
+                            <p className="text-[11px] text-[var(--workspace-muted)]">
+                              No animals entered in this show.
+                            </p>
+                          )}
+
                           {mergedIds.length > 0 && (
                             <div className="space-y-1.5 pt-0.5">
                               {mergedIds.map((animalId) => {

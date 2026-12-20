@@ -156,6 +156,9 @@ describe('ShowsScreen show editor', () => {
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: '  Spring Classic  ' },
     });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
+    });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
 
@@ -191,6 +194,9 @@ describe('ShowsScreen show editor', () => {
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: '   ' },
     });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
+    });
     tickAnimalCheckbox('Rosie');
     fireEvent.click(within(dialog).getByRole('button', { name: 'BOB' }));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -199,6 +205,61 @@ describe('ShowsScreen show editor', () => {
     expect(alert.textContent).toContain('Add a show name to save.');
     expect(onSaveShow).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('refuses a show with no animals and says to add one', async () => {
+    const animal = animalFixture('animal-empty-show', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'County Fair Empty' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Shelbyville, IL' },
+    });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add at least one animal to the show string to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('refuses a blank location and says so instead of dropping it', async () => {
+    const animal = animalFixture('animal-blank-location', 'Rosie');
+    const { onSaveShow } = renderShows({ animals: [animal] });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+    const location = within(dialog).getByLabelText('Location / Fairgrounds *') as HTMLInputElement;
+    expect(location.required).toBe(true);
+    fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
+      target: { value: 'Heartland Classic' },
+    });
+    fireEvent.change(location, { target: { value: '   ' } });
+    tickAnimalCheckbox('Rosie');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
+
+    const alert = await within(dialog).findByRole('alert');
+    expect(alert.textContent).toContain('Add a show location to save.');
+    expect(onSaveShow).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog', { name: 'Add Show & Results' })).toBeTruthy();
+  });
+
+  it('marks the required show-form fields with an asterisk', () => {
+    renderShows({ animals: [animalFixture('animal-labels', 'Rosie')] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+
+    expect(within(dialog).getByText('Show Name *')).toBeTruthy();
+    expect(within(dialog).getByText('Location / Fairgrounds *')).toBeTruthy();
+    expect(within(dialog).getByText('Sanctioning Body *')).toBeTruthy();
+    expect(within(dialog).getByText('Event Date *')).toBeTruthy();
+    expect(within(dialog).getByText('Show String * (0 entered)')).toBeTruthy();
+    expect(within(dialog).getByText('Entry Deadline')).toBeTruthy();
+    expect(within(dialog).getByText('General Show Notes')).toBeTruthy();
   });
 
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
@@ -212,6 +273,9 @@ describe('ShowsScreen show editor', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Fall Double Open' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     tickAnimalCheckbox('Hazel');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Save Show' }));
@@ -313,6 +377,9 @@ function openShowEditorFor(animalName: string): HTMLElement {
   const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
   fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
     target: { value: 'E-Leg Classic' },
+  });
+  fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+    target: { value: 'Springfield, IL' },
   });
   tickAnimalCheckbox(animalName);
   return dialog;
@@ -530,6 +597,7 @@ describe('ShowsScreen deleting a show', () => {
     const storedShow = showFixture({ id: 'show-delete-empty', name: 'County Fair Empty' });
     const { onDeleteShow } = renderShows({ shows: [storedShow] });
 
+    expect(screen.getByText('No animals entered in this show.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Remove County Fair Empty' }));
 
     expect(onDeleteShow).toHaveBeenCalledWith('show-delete-empty');
@@ -546,6 +614,9 @@ describe('ShowsScreen future show dates', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Future Classic' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 5) },
@@ -567,6 +638,9 @@ describe('ShowsScreen future show dates', () => {
     const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
     fireEvent.change(within(dialog).getByLabelText('Show Name *'), {
       target: { value: 'Spring Preview' },
+    });
+    fireEvent.change(within(dialog).getByLabelText('Location / Fairgrounds *'), {
+      target: { value: 'Springfield, IL' },
     });
     fireEvent.change(within(dialog).getByLabelText('Event Date *'), {
       target: { value: addDaysIso(todayDateIso(), 30) },
