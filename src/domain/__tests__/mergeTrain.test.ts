@@ -1015,6 +1015,9 @@ describe('merge-train FIFO queue drainer', () => {
     expect(needsExtractionCheck(['package.json'])).toBe(true);
     expect(needsExtractionCheck(['tsconfig.engine.json'])).toBe(true);
     expect(needsExtractionCheck(['scripts/rehearse-engine-extraction.ts'])).toBe(true);
+    expect(needsExtractionCheck(['scripts/lib/extractionRehearsal.ts'])).toBe(true);
+    expect(needsExtractionCheck(['scripts/lib/extraction-packages.ts'])).toBe(true);
+    expect(needsExtractionCheck(['scripts/lib/framework-paths.ts'])).toBe(true);
     expect(needsExtractionCheck([])).toBe(true);
   });
 
