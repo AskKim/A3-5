@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:00 CST — chats (chat: freebuff-windows-updater-doc-tidy)
+
+- Did: Retired the last doc-reading test and the still-open drumbeat around the Windows shell updater: dropped the windowsShellUpdater.test.ts case that read docs/agent/state/windows-shell-updater-1-2026-12-18.md (all other cases kept, including the UPDATER_RELEASE.md guard), reworded desktop-wrapper/UPDATER_RELEASE.md to a real-Windows checklist with what each run checks and what is next (no still-open proof wording), dropped the matching README line, removed the state page and its rows in docs/README.md and docs/agent/README.md and its docs/agent/LIVE_DOCS.txt line from A3-5, and moved the page unchanged in words (relative links adjusted) to AskKim/buffy agent/archive/state/windows-shell-updater-1-2026-12-18.md (buffy commit 39144e53).
+- Ref: Land through the merge train; updater test file, tsc, audit:docs, doc-links, live-docs, agent-index, wire, wire-index, decisions, gates and git diff --check green; no workflow, deploy, updater code, ceiling or bundle change.
+- Do not repeat: Nothing; buffy archive copy keeps its history words as requested.
+- Chat: freebuff-windows-updater-doc-tidy
+
 ### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
 
 - Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
