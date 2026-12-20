@@ -428,7 +428,7 @@ export function completePreBirthTasksForBreeding(
   return tasks
     .filter(
       (t) =>
-        !t.completed &&
+        isTaskOpen(t) &&
         t.linkedBreedingId === breeding.id &&
         rules.some((r) => t.category === r.category && t.title.toLowerCase().startsWith(`${r.label.toLowerCase()}:`))
     )

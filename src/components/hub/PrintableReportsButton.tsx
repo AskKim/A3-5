@@ -12,8 +12,9 @@
  * this file's export with `() => null` in a keeper build. `HubHeader` also wraps it in `ModuleOwned`,
  * which nulls it at runtime in `npm run dev` and in the tests, where the module word is read live.
  *
- * The check that keeps it honest is `src/components/__tests__/hiddenModuleDoors.render.test.tsx`: it
- * fails while any button on the Import / Export Hub names a module whose status is `'hidden'`.
+ * The check that keeps it honest is `src/components/__tests__/backupExportSurfaces.render.test.tsx`:
+ * its `ImportExportHubScreen framework-module gating` test mounts the real Import / Export Hub and
+ * asserts the Printable Reports button is absent while the `reports` module is hidden.
  *
  * If `reports` ever returns to `'active'`, this button returns with it and opens the real screen; the
  * door and the screen are switched by the same word.
