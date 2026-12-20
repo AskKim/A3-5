@@ -108,7 +108,7 @@ The application must execute reliably across diverse host environments, and reac
 - **Look At The Changed UI Before Landing (Required):** work that changes what the end user sees ends with the agent loading the app in a browser and looking at the changed route with its own eyes — at a phone width and a desktop width, console open — before the work lands. Tests miss what a page looks like. Record what was seen and what was fixed or left. The look comes before the landing, never after it.
 
 ### 5.4 Close An Order On Its Goal, Not On Its Rows
-- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above, and the file, its claim and the queue line are §1 with [`PLAN_LIFECYCLE.md`](docs/agent/rules/PLAN_LIFECYCLE.md).
+- **Sign-off is the goal in the app:** a work order or plan is finished only after its goal is checked in the running app, never because its rows are ticked. When every row is done and the goal still does not hold, the order is not done: reopen it and fix it, or say in the report exactly what is left. The closing report names what was seen that proves the goal holds — the look is §5.3 above.
 
 ### 5.5 The Core Copy (Second, Lighter App) Waits For Its Preconditions
 - **Preconditions, all five:** engine out and settled; plugins settled; modules settled; database settled; main app at MVP, including import/export and the QR module. Then fork, strip, and drive down memory and the device/browser requirement.
@@ -133,7 +133,7 @@ consequences.
 
 ### Generated files, ids and merges
 
-Renders, merge hooks and claim pairs — procedure and fold-in rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
+Renders and merge hooks — procedure and fold-in rules: [`docs/AGENT_RULES_GENERATED_FILES.md`](docs/AGENT_RULES_GENERATED_FILES.md).
 
 ## 7. Chat Title Status Line (Required)
 

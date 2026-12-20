@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:28 CST — dana
+
+- Did: PLAN-TOOL-FIX-1 batch 1: AGENTS.md drops the stale claim/queue pointer and claim pairs; start and resume backlog prompts point work plans at AskKim/staging/plans/; regen refreshed generated size rows and the decision pin was updated.
+- Ref: PLAN-TOOL-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:50 CST — dana
 
 - Did: fresh-eyes follow-up on docs/agent/state/REMAINING_WORK.md: replaced the old queue and generated-provenance blocks with a historical note, marked retired claim/sync/freshness tools retired in place, removed the dead plan commands, pointed docs/plans to suggestions-backlog.md, and marked the old queue survey as a 2026-12-12 historical snapshot; current-behaviour text kept.
