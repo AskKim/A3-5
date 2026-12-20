@@ -128,6 +128,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   const deviceCapability = useDeviceCapability();
   const connectivity = useConnectivityStatus();
   const isOnline = connectivity.isEffectivelyOnline;
+  const manualOffline = connectivity.reason === "manual_offline";
+  const unreachable = connectivity.reason === "captive_or_unreachable";
   const { canPromptInstall, isInstalled, isIos, promptInstall } =
     usePWAInstall();
   const {
@@ -805,18 +807,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 type="button"
                 onClick={() => setRoute(ROUTES.development)}
                 title={
-                  connectivity.reason === "manual_offline"
+                  manualOffline
                     ? "Manual Offline — manage in Development"
-                    : connectivity.reason === "captive_or_unreachable"
+                    : unreachable
                       ? "Network probe could not reach origin — click to probe in Development"
                       : "Operating in offline workspace mode — click to inspect connectivity"
                 }
                 className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
               >
                 <WifiOff className="w-3.5 h-3.5" aria-hidden />
-                {connectivity.reason === "manual_offline"
+                {manualOffline
                   ? "Manual Offline — work saved here"
-                  : connectivity.reason === "captive_or_unreachable"
+                  : unreachable
                     ? "No Internet"
                     : "Offline Ready"}
               </button>
@@ -955,14 +957,22 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
                       aria-hidden="true"
                     />
-                    <span className="truncate">
-                      {connectivity.reason === "manual_offline"
+                    <span className="min-w-0">
+                      {manualOffline
                         ? "Manual Offline — network held, work saved here."
-                        : connectivity.reason === "captive_or_unreachable"
+                        : unreachable
                           ? "Unreachable or captive Wi-Fi — saving locally."
-                          : "Offline Workspace Mode — all records saved locally on device."}
+                          : "No connection. Everything you save stays on this device."}
                     </span>
                   </span>
+                  <button
+                    type="button"
+                    aria-label="Check the connection again"
+                    onClick={() => void connectivity.probeNow()}
+                    className={APP_ALERT_BUTTON}
+                  >
+                    Try again
+                  </button>
                 </div>
               )}
 
