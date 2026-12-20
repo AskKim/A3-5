@@ -173,7 +173,7 @@ I started from a fresh visitor profile, named the farm `Willow Bend Rabbitry`, k
 
 ### Screenshots
 
-All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-5/` (build `A4-C-75_`) and sit in `docs/agent/findings/pedigree-keeper-walk-2026-12-19/`.
+All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-5/` (build `A4-C-75_`) and sat in `docs/agent/findings/pedigree-keeper-walk-2026-12-19/`. That folder was removed on 2026-12-20 to clear history images (see `docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md`), so the files listed below are no longer in this tree.
 
 | File | What it shows |
 | --- | --- |

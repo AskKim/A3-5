@@ -51,8 +51,8 @@ the parent off, the chat is still doing that work, just in a second file.
 ## Labels
 
 A chat claims as `c` plus the first six hex characters of its chat id (`c76027a`) — the same six hex
-as its `freebuff/<chat id>` branch, so a chat claim maps to exactly one branch. `plans:claim` accepts
-the label, the six hex or the 32-hex id (the older spelling) and normalises them all to that form; a
+as its `freebuff/<chat id>` branch, so a chat claim maps to exactly one branch. The retired `plans:claim` accepted
+the label, the six hex or the 32-hex id (the older spelling) and normalised them all to that form; a
 full 24-hex chat id is not accepted as `--mine` and fails. On a `freebuff/<chat id>` branch it refuses
 a `c<hex6>` that is not the branch it is running on; on any other branch it skips that check and
 records the current branch name, so `release` then rejects the claim (script gap).

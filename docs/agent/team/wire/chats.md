@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:46 CST — chats (chat: docs-cleanup-stale-names-2026-12-20)
+
+- Did: Fixed six stale names in docs on fresh origin/main: retired plans:claim/sync/index/list claims, docs/plans/claims and docs/plans/handoff-* paths, scripts/remaining-work.ts and verify:remaining-work, BREED_SPELLING_F10-4.md, and two deleted walk screenshot folders; wrote the true current facts (plans in AskKim/staging read-only, claims on the wire, screenshot folders removed 2026-12-20) and regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Docs-only cleanup; no source, tests, prompts/master_system_prompt.md, scorecard or deploy files changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: docs-cleanup-stale-names-2026-12-20
+
 ### 2026-12-20 13:29 CST — chats (chat: freebuff/59d68623bdfd720654cc8b4f)
 
 - Did: Wrote report-only remote branch triage docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md on fresh origin/main 8603d41d8 after fetching every remote branch: 340 remote branch refs at measurement (339 non-main); 170 merged into main (103 other plus 67 queue-*/freebuff/*/failed-* landed leftovers on 66 commits), 53 stale with unique work older than 7 days, 116 with unique work newer than 7 days, and 25 cross-cutting odd refs (main protected, 5 names with !, 2 malformed ids, 4 merge-only tips, shared-commit duplicates); no ref over GitHub's ref length limit; added rows to docs/agent/README.md and docs/README.md and a LIVE_DOCS.txt line; no branch deleted, renamed or pushed and no code, test, gate, ceiling, prompt or deploy file changed.
