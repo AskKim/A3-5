@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Branch:** `job-13-qr-handoff`
 **Base:** fresh `origin/main` at `11d57db238726788d189c5d000b06bce0378dc2c` (`11d57db23`), fetched 2026-12-16;
 **Merge bases:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged before the first queue; after quarantine, `origin/main` `d4e760e19` merged into the branch keeping both sides of `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` and rebuilding the index; `d4e760e19` is red (`Test, Typecheck & Build` and `build` failed), so the branch is held unlanded
-**Findings page:** [`../app/admin/QR_HANDOFF_2026-12-16.md`](../app/admin/QR_HANDOFF_2026-12-16.md)
+**Findings page:** [`../../app/admin/QR_HANDOFF_2026-12-16.md`](../../app/admin/QR_HANDOFF_2026-12-16.md)
 **Images:** [`./job-13-qr-handoff-2026-12-16/`](./job-13-qr-handoff-2026-12-16/)
 
 ## PART 1 — FOR HUMANS
