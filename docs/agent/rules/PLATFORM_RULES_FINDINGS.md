@@ -94,9 +94,9 @@ They are not primers in the pinned-sentence sense: `verify-agent-config` lists t
 count of "ten primers" means the full copies above; a count of instruction files
 means fourteen.
 
-`prompts/master_system_prompt.md` (12,725 bytes) is binding but is not a primer: no platform loads it
-by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **38,804 bytes**
-(≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **46,919 bytes**. There is still
+`prompts/master_system_prompt.md` (12,861 bytes) is binding but is not a primer: no platform loads it
+by itself. The standard three-file route is `AGENTS.md` + `GEMINI.md` + that prompt = **38,940 bytes**
+(≈10k tokens); a Freebuff session that also opens `FREEBUFF.md` spends **47,055 bytes**. There is still
 no `.agents/` directory in the repository and there has never been one, so neither platform's `.agents/`
 route finds anything here today — and the two would treat one very differently if it were added, because
 Antigravity reads it and AI Studio does not (measured, below). `.aider.conf.yml` already reads `AGENTS.md`
