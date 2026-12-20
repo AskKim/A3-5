@@ -165,10 +165,10 @@ Every test in each file below is type 2; the proof names a representative test, 
 
 ### Files that could be deleted whole
 
-3 files, **9 tests saved**:
+3 files, **9 tests saved**. All three files were deleted on 2026-12-20 in commit `3e8084da3` (the review itself changed nothing):
 
-- `src/hooks/__tests__/slicePorts.test.ts` — 4 tests saved.
-- `src/hooks/__tests__/syncStateSlice.test.ts` — 3 tests saved.
-- `src/hooks/workspaceStore/__tests__/storeFacades.test.ts` — 2 tests saved.
+- the `slicePorts` tests — 4 tests saved.
+- the `syncStateSlice` tests — 3 tests saved.
+- the `storeFacades` tests — 2 tests saved.
 
-**Total saved: 9 tests in 3 files.** No fixes in this round.
+**Total saved: 9 tests in 3 files.** No fixes in the read-only review round; the deletion landed separately in `3e8084da3`.

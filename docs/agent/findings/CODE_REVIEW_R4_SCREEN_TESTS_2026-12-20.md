@@ -301,33 +301,9 @@ Every test in each file below is type 2; the proof names a representative test, 
 
 ### Files that could be deleted whole
 
-23 files, **83 tests saved**:
+23 files, **83 tests saved**. All 23 files were deleted on 2026-12-20 in commit `524e1a19f` (merge `1e3cd175d`); the review itself changed nothing. The Done section below lists each file and where its protection lives now.
 
-- `src/components/__tests__/backControl.render.test.tsx` — 4 tests saved.
-- `src/components/__tests__/coloredGenotypeDisplay.render.test.tsx` — 8 tests saved.
-- `src/components/__tests__/exporterModuleMap.test.ts` — 1 tests saved.
-- `src/components/__tests__/facilityPenCard.render.test.tsx` — 12 tests saved.
-- `src/components/__tests__/geneticsScreen.render.test.tsx` — 3 tests saved.
-- `src/components/__tests__/growthHiddenModule.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/herdBulkActionBar.test.tsx` — 10 tests saved.
-- `src/components/__tests__/herdCarrierFilter.test.tsx` — 5 tests saved.
-- `src/components/__tests__/herdLightboxes.render.test.tsx` — 3 tests saved.
-- `src/components/__tests__/herdScreenStoreProps.test.ts` — 8 tests saved.
-- `src/components/__tests__/hiddenModuleDoors.render.test.tsx` — 1 tests saved.
-- `src/components/__tests__/judgeClubModal.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/judgeClubsTab.render.test.tsx` — 3 tests saved.
-- `src/components/__tests__/judgeContractsTab.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/judgeExpenseModal.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/judgeExpensesTab.render.test.tsx` — 3 tests saved.
-- `src/components/__tests__/judgePrintPreviews.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/judgeShowsTab.render.test.tsx` — 3 tests saved.
-- `src/components/__tests__/navigationLandmarks.test.tsx` — 2 tests saved.
-- `src/components/__tests__/phoneTapAndContrastFix.test.tsx` — 2 tests saved.
-- `src/components/__tests__/restoreResultCard.render.test.tsx` — 2 tests saved.
-- `src/components/__tests__/settingsEraseAllPosition.test.tsx` — 1 tests saved.
-- `src/components/__tests__/weightFieldLayout.test.tsx` — 2 tests saved.
-
-**Total saved: 83 tests in 23 files.** No fixes in the read-only review round.
+**Total saved: 83 tests in 23 files.** No fixes in the read-only review round; the deletion landed in `524e1a19f`.
 
 ### Done — deletion pass, 2026-12-20
 
