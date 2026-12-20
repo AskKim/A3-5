@@ -122,17 +122,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 750 TypeScript/TSX/CSS files, 261,542 lines.
-- **Tests:** 866 test files, 258,233 lines, run by Vitest.
-- **Module split:** 750 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 667 content-specific modules.
+- **Source files:** 751 TypeScript/TSX/CSS files, 261,692 lines.
+- **Tests:** 866 test files, 258,361 lines, run by Vitest.
+- **Module split:** 751 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 668 content-specific modules.
 - **npm scripts:** 125 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 110,662 |
-| `src/domain/` | 173 | 76,371 |
+| `src/components/` | 312 | 110,716 |
+| `src/domain/` | 174 | 76,456 |
 | `src/storage/` | 48 | 22,744 |
-| `src/hooks/` | 69 | 18,914 |
+| `src/hooks/` | 69 | 18,925 |
 | `src/engine/` | 44 | 12,847 |
 | `src/app/` | 59 | 8,176 |
 | `src/utils/` | 17 | 4,657 |
@@ -153,14 +153,14 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | Engine foundation (`src/engine/`) | 44 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 2.9% |
 | Reusable utilities (`src/utils/`) | 17 | 2.3% |
-| Domain engines (`src/domain/`) | 173 | 23.1% |
+| Domain engines (`src/domain/`) | 174 | 23.2% |
 | App composition (`src/app/`) | 59 | 7.9% |
 | Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 69 | 9.2% |
-| UI screens (`src/components/`) | 312 | 41.6% |
+| UI screens (`src/components/`) | 312 | 41.5% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 750 | 100% |
+| **Total** | 751 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).

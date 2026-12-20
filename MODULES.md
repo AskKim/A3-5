@@ -5,13 +5,13 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 750
+- **Total Non-Test Source Modules:** 751
 - **Reusable Framework (non-content-specific):** 83 (11.1%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 667 (88.9%)
-  - Domain Engines (`src/domain/`): 173
+- **Content-Specific Modules:** 668 (88.9%)
+  - Domain Engines (`src/domain/`): 174
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
@@ -134,9 +134,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (667)
+## 2. Content-Specific Modules (668)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (173)
+### Domain Engines & Compatibility Facades (`src/domain/`) (174)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -223,6 +223,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/lostAndFound.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/mileageTaxLog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
