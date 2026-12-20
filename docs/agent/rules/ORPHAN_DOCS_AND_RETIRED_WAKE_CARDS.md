@@ -10,8 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 `.github/workflows/orphan-docs-retired-cards.yml` runs every Sunday at 02:41 UTC. It finds two
 kinds of loose ends on fresh `main`. First, tracked `docs/**/*.md` pages that no other tracked
 Markdown page links to and that no index names. Second, wake cards in `docs/agent/team/wake/`
-whose chat label is retired — not used by any chat in the wire `chats.md` file or held by any plan
-claim.
+whose chat label is retired — not used by any chat in the wire `chats.md` file.
 
 It reports to one rolling GitHub issue labelled `orphan-docs-retired-cards`. Each finding names
 its path and why it is listed. When there are no orphans and no retired cards, it updates the same
@@ -40,8 +39,7 @@ the retired card on a branch, and land through the Merge Train. The weekly full 
 - Retired-card rule: a card in `docs/agent/team/wake/` (not `README.md` or `TEMPLATE.md`) is
   retired when its heading label, or the file stem when the heading is missing, is not a live chat
   label. Live labels are derived from both the `(chat: ...)` heading labels and `- Chat:` labels in
-  `docs/agent/team/wire/chats.md` and the `label` field of `docs/plans/claims/*.json`; nothing is
-  hardcoded.
+  `docs/agent/team/wire/chats.md`; nothing is hardcoded.
 - Permissions: the workflow sets `contents: read` at the top and the `report` job adds
   `issues: write`. It authenticates with the default `GITHUB_TOKEN` only and uses no secrets. It
   never pushes `main`, writes a branch or opens a pull request.
