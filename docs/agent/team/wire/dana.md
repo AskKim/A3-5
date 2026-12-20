@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 21:48 CST — dana
+
+- Did: orphan-docs-retired-cards.ts now derives live chat labels only from docs/agent/team/wire/chats.md; removed the retired docs/plans/claims/*.json read, CLAIM_FILE, claim message text and test expectation, and fixed the rule and state pages.
+- Ref: PLANS-RUN-DROP-2
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:32 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: fixed the boot chunk ceiling, moved the workorder plan and retired finding pointers to their current homes, and added Last-Edited Timestamp 2026-12-19; left the retired plan-tool and old queue wording for the reply.
