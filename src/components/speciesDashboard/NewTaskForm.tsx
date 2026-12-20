@@ -22,6 +22,8 @@ import {
   type TaskPriority,
 } from '../../domain/models';
 
+const TASK_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+
 export interface NewTaskFormProps {
   speciesProfile: SpeciesProfile;
   activeAnimals: Animal[];
@@ -63,61 +65,71 @@ export function NewTaskForm({
                       className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input
-                          type="text"
-                          required
-                          aria-label="Task title"
-                          placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
-                          value={taskTitle}
-                          onChange={(e) => setTaskTitle(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <input
-                          type="date"
-                          aria-label="Task due date"
-                          value={taskDueIso}
-                          onChange={(e) => setTaskDueIso(e.target.value)}
-                          className="min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
-                        />
+                        <label className={TASK_FIELD_LABEL_CLASS}>
+                          Task title
+                          <input
+                            type="text"
+                            required
+                            placeholder={`e.g. Check water line or ${speciesProfile.femaleLabel.toLowerCase()} condition`}
+                            value={taskTitle}
+                            onChange={(e) => setTaskTitle(e.target.value)}
+                            className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          />
+                        </label>
+                        <label className={TASK_FIELD_LABEL_CLASS}>
+                          Task due date
+                          <input
+                            type="date"
+                            value={taskDueIso}
+                            onChange={(e) => setTaskDueIso(e.target.value)}
+                            className="block w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
+                          />
+                        </label>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select
-                          aria-label="Task category"
-                          value={taskCategory}
-                          onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_CATEGORIES.map((c) => (
-                            <option key={c} value={c}>
-                              {c}
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Task priority"
-                          value={taskPriority}
-                          onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          {TASK_PRIORITIES.map((p) => (
-                            <option key={p} value={p}>
-                              {p} Priority
-                            </option>
-                          ))}
-                        </select>
-                        <select
-                          aria-label="Linked animal"
-                          value={taskAnimalId}
-                          onChange={(e) => setTaskAnimalId(e.target.value)}
-                          className="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
-                        >
-                          <option value="">No linked animal</option>
-                          {activeAnimals.map((a) => (
-                            <option key={a.id} value={a.id}>
-                              {a.name} ({a.tattoo})
-                            </option>
-                          ))}
-                        </select>
+                        <label className={TASK_FIELD_LABEL_CLASS}>
+                          Task category
+                          <select
+                            value={taskCategory}
+                            onChange={(e) => setTaskCategory(e.target.value as TaskCategory)}
+                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          >
+                            {TASK_CATEGORIES.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className={TASK_FIELD_LABEL_CLASS}>
+                          Task priority
+                          <select
+                            value={taskPriority}
+                            onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
+                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          >
+                            {TASK_PRIORITIES.map((p) => (
+                              <option key={p} value={p}>
+                                {p} Priority
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                        <label className={TASK_FIELD_LABEL_CLASS}>
+                          Linked animal
+                          <select
+                            value={taskAnimalId}
+                            onChange={(e) => setTaskAnimalId(e.target.value)}
+                            className="block w-full min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
+                          >
+                            <option value="">No linked animal</option>
+                            {activeAnimals.map((a) => (
+                              <option key={a.id} value={a.id}>
+                                {a.name} ({a.tattoo})
+                              </option>
+                            ))}
+                          </select>
+                        </label>
                       </div>
                       <div className="flex justify-end gap-2">
                         <button
