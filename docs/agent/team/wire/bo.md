@@ -18,6 +18,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 16:46 CST — bo
+
+- Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.
+- Ref: Commit 07c5bc17f on branch freebuff/4e111c73885c7eb75a6d60ac; landed through the Merge Train.
+- Do not repeat: Nothing; the other keeper first-hour findings are untouched.
 ### 2026-12-19 17:24 CST — bo
 
 - Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
