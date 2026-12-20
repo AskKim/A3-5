@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:09 CST — chats (chat: tier2-move-batch-1)
+
+- Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state on fresh main e8a5b9dbd (TIER2-MOVE-BATCH-1, from Bea 2026-12-19 10:05pm CST, dry run then same selection): 0 moved, 14 skipped (all protected, 0 unknown: 5 keep pages ARCHIVE.md, MEMORY_MAP.md, MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md; 7 rule or check read pages doc-index-check, nightly-upkeep, orphan-docs-retired-cards, owner-register-digest, repeat-questions, starter-csv-template-2a, weekly-doc-sweep; 2 handoff pages job-13-qr-handoff and two-device-handoff). The Tier 2 state move is already complete: buffy agent/archive/state holds 432 pages and the map has 428 state rows.
+- Ref: No page changed in A3-5 or buffy; wire entry only. No link broken or left unfixed.
+- Do not repeat: Nothing waits; the 2 handoff state pages stay for Bo's handoff move and no safe state page is left to move.
+- Chat: tier2-move-batch-1
+
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
 - Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
