@@ -664,8 +664,6 @@ export function stripAnimalNamePrefix(name: string, prefix?: string): string {
 }
 
 /** Alias of `applyAnimalNamePrefix`, kept for older callers. */
-export const applySpeciesNamePrefix = applyAnimalNamePrefix;
-
 /**
  * Resolves the effective display/input weight unit for a given species, honoring any
  * per-species override before falling back to the workspace-wide default `settings.preferredUnit`.
@@ -1008,7 +1006,7 @@ export function assertSchemaNotFromFuture(
  * (Kim's decision of 2026-12-14), so such a file is refused whole instead of read with guessed
  * fields: a v1 or v2 payload predates the record shapes these readers know.
  */
-export const OLDEST_READABLE_BACKUP_SCHEMA_VERSION = 3;
+const OLDEST_READABLE_BACKUP_SCHEMA_VERSION = 3;
 
 /**
  * Refuses a backup older than `oldest` in one sentence that names the reason. The future guard

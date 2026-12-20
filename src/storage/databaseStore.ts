@@ -50,7 +50,7 @@ export { subscribeDatabaseChange, resetDatabaseChangeForTests } from './database
 export type { DatabaseChangeEvent, DatabaseLane } from './databaseChange';
 
 /** The OPFS folder this module owns; it never touches a sibling folder. */
-export const DATABASE_OPFS_NAMESPACE = 'db';
+const DATABASE_OPFS_NAMESPACE = 'db';
 
 /** The one database file inside `/db`. */
 export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
@@ -59,7 +59,7 @@ export const DATABASE_FILE_NAME = 'pedigree_master.sqlite';
  * The last complete image, kept beside the file on a browser whose OPFS write truncates in place.
  * It is read only when the primary is missing its tail, so a kill mid-save shows the old rows.
  */
-export const DATABASE_PREVIOUS_FILE_NAME = `${DATABASE_FILE_NAME}.previous`;
+const DATABASE_PREVIOUS_FILE_NAME = `${DATABASE_FILE_NAME}.previous`;
 
 /** The one-time migration's record, so a second open changes nothing. */
 export const DATABASE_MIGRATION_MARKER = 'migration.json';

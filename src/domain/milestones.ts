@@ -102,7 +102,7 @@ export const ALPHA_3_MILESTONES: ReleaseMilestone = {
 /**
  * Candidates shelved for Alpha 4 (V4). Not a commitment: this release does not exist yet.
  */
-export const ALPHA_4_MILESTONES: ReleaseMilestone = {
+const ALPHA_4_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.4',
   label: 'Alpha 4',
   summary:
@@ -175,7 +175,7 @@ export const ALPHA_4_MILESTONES: ReleaseMilestone = {
 /**
  * Possibilities shelved for Alpha 5 (V5). Deliberately unproven and uncommitted.
  */
-export const ALPHA_5_MILESTONES: ReleaseMilestone = {
+const ALPHA_5_MILESTONES: ReleaseMilestone = {
   version: '0.1.0-alpha.5',
   label: 'Alpha 5',
   summary:

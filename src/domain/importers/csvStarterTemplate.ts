@@ -15,7 +15,7 @@ import { slugifySegment } from '@engine/primitives/sanitization';
 import { escapeCsvCell, UTF8_BOM } from '../csvExport';
 import { resolveSpeciesProfile, SpeciesProfile } from '../models';
 
-export const STARTER_CSV_TEMPLATE_HEADERS = [
+const STARTER_CSV_TEMPLATE_HEADERS = [
   'Name',
   'Ear_ID',
   'Sex',

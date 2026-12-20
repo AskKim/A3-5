@@ -14,7 +14,7 @@
  */
 
 /** Compare key for a breed spelling: trimmed, lowercase, matching every herd grouping. */
-export function breedSpellingKey(breed: string | undefined): string {
+function breedSpellingKey(breed: string | undefined): string {
   return (breed || '').trim().toLowerCase();
 }
 

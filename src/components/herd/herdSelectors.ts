@@ -66,7 +66,7 @@ function analyzeCarrierLineageOnce(
  * and the breed chips use it, so the three scopes partition the herd and Active can never quietly
  * keep an animal that another scope also shows.
  */
-export function animalInHerdScope(
+function animalInHerdScope(
   animal: Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>,
   scope: HerdStatusFilter
 ): boolean {

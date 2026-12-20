@@ -65,7 +65,7 @@ import type { ReportBody, ReportBodyHelpers, ReportContext } from './reportGener
  *
  * @param showsModuleVisible The caller's answer; `undefined` means "keep the columns"
  */
-export function isShowsModuleVisible(showsModuleVisible: boolean | undefined): boolean {
+function isShowsModuleVisible(showsModuleVisible: boolean | undefined): boolean {
   return showsModuleVisible !== false;
 }
 

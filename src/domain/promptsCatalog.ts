@@ -38,7 +38,7 @@ export const PROMPTS_MOVED_DOCUMENTATION_NOTE =
  * schema document is not offered as executable instructions, and the audit
  * reports under `reports/` are output rather than prompts.
  */
-export const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
+const PROMPTS_CATALOG_NON_PROMPT_SEGMENTS: readonly string[] = [
   'read',
   'templates',
   'scripts',

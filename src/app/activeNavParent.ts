@@ -14,7 +14,7 @@
  * `src/app/` off `src/hooks/`, and a nav parent is a plain string pair. The generic resolver keeps
  * callers' route unions intact.
  */
-export const ACTIVE_NAV_PARENT: Readonly<Record<string, string>> = Object.freeze({
+const ACTIVE_NAV_PARENT: Readonly<Record<string, string>> = Object.freeze({
   growth: 'breeding',
 });
 

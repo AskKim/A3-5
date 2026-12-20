@@ -20,7 +20,7 @@
 import { Animal, resolveCrossbreedSettings, type SpeciesProfile } from './models';
 
 /** Generations of pedigree the outcross ancestor must clear before the animal is pure again. */
-export const PEDIGREE_WINDOW_DEPTH = 3;
+const PEDIGREE_WINDOW_DEPTH = 3;
 
 /** One breed's slice of an animal, as a share of the whole (0..1). */
 export interface CrossbreedPart {
@@ -164,7 +164,7 @@ export function describeCrossbreed(
  * The same split for any pedigree node, including an unsaved draft animal that the editor is still
  * filling in. `nodes` must contain the draft itself.
  */
-export function describeCrossbreedNode(
+function describeCrossbreedNode(
   animal: CrossbreedNode,
   nodes: CrossbreedNode[],
   depth: number = PEDIGREE_WINDOW_DEPTH
@@ -220,11 +220,6 @@ export function describeCrossbreedNode(
 }
 
 /** `New Zealand 3/4 · Rex 1/4`, or `''` when the animal is not a cross inside the window. */
-export function formatCrossbreedSummary(summary: CrossbreedSummary): string {
-  if (!summary.isCross || summary.parts.length < 2) return '';
-  return summary.parts.map((part) => `${part.breed} ${part.label || '1'}`).join(' · ');
-}
-
 /**
  * True when the animal's outcross ancestor has left the three-generation pedigree, so it registers
  * as its breed and the cross name is dropped.

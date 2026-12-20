@@ -18,13 +18,6 @@ import { parseAndroidMajorVersion, parseIosMajorVersion } from './deviceCapabili
  * The browser-engine floor versions the compatibility assessment compares against, exported so the
  * numbers have one name instead of living only inside the `if` comparisons `verify-browser-floor.ts` parses.
  */
-export const GENERIC_BROWSER_WARN_FLOORS = Object.freeze({
-  ios: 15,
-  safari: 15,
-  chrome: 95,
-  firefox: 102,
-  android: 10,
-});
 export type OptionalBrowserFeatureKey =
   | 'wasm'
   | 'worker'

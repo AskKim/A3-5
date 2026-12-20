@@ -30,7 +30,7 @@ export interface RollingBackupStoragePort {
   deleteRollingSnapshotBackup: typeof deleteRollingSnapshotBackup;
 }
 
-export const ROLLING_BACKUP_STORAGE_PORT: RollingBackupStoragePort = {
+const ROLLING_BACKUP_STORAGE_PORT: RollingBackupStoragePort = {
   loadRollingSnapshotBackup,
   deleteRollingSnapshotBackup,
 };

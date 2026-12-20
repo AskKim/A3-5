@@ -28,13 +28,13 @@ import {
 import { computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
-export const TASKS_SCREEN_PRINT_APP_NAME = 'The Free Pedigree Project';
+const TASKS_SCREEN_PRINT_APP_NAME = 'The Free Pedigree Project';
 
 /** The page margin in millimetres; the same 10 mm the tick sheet and task list use. */
-export const TASKS_SCREEN_PRINT_MARGIN_MM = 10;
+const TASKS_SCREEN_PRINT_MARGIN_MM = 10;
 
 /** The sheet width the print stylesheet locks; the same 740 px the other sheets use. */
-export const TASKS_SCREEN_PRINT_SHEET_WIDTH_PX = 740;
+const TASKS_SCREEN_PRINT_SHEET_WIDTH_PX = 740;
 
 /** One printed line: the task's values as the screen shows them. */
 export interface TasksScreenPrintRow {
@@ -117,7 +117,7 @@ export function buildTasksScreenPrintRows(
 }
 
 /** File name for the printed list, e.g. `meadowbrook-rabbitry-rabbit-tasks-2026-12-20.htm`. */
-export function buildTasksScreenPrintFileName(
+function buildTasksScreenPrintFileName(
   workspaceName: string | undefined,
   speciesName: string,
   printedOnIso: string

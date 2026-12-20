@@ -97,7 +97,7 @@ export function parseCurrencyInputToCents(input: string): number {
   return Math.round(num * 100);
 }
 
-export function formatCentsToInput(cents: number | undefined): string {
+function formatCentsToInput(cents: number | undefined): string {
   if (typeof cents !== 'number' || !Number.isFinite(cents) || cents <= 0) return '';
   return (cents / 100).toFixed(2);
 }
