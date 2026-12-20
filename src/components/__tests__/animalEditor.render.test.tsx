@@ -171,11 +171,11 @@ describe('AnimalEditorModal', () => {
 
     // The overlay scrolls the whole sheet as a page body when the viewport is narrow or short
     // (browser zoom), so the form is never squeezed into a tiny inner scroll slot.
-    expect(dialog.className).toContain('add-animal-dialog-overlay');
-    expect(panel?.className).toContain('add-animal-dialog-panel');
-    expect(form?.className).toContain('add-animal-dialog-form');
-    expect(form?.querySelector('.add-animal-dialog-body')).not.toBeNull();
-    expect(footer?.className).toContain('add-animal-dialog-footer');
+    expect(dialog.className).toContain('aad-ov');
+    expect(panel?.className).toContain('aad-p');
+    expect(form?.className).toContain('aad-f');
+    expect(form?.querySelector('.aad-b')).not.toBeNull();
+    expect(footer?.className).toContain('aad-foot');
 
     // Every control stays inside the one dialog container, and the footer follows the form body.
     for (const control of [
@@ -194,14 +194,14 @@ describe('AnimalEditorModal', () => {
 
     // The stylesheet carries the container-only rules the render relies on.
     const css = fs.readFileSync('src/index.css', 'utf8');
-    expect(css).toContain('.add-animal-dialog-overlay');
-    expect(css).toContain('.add-animal-dialog-panel');
+    expect(css).toContain('.aad-ov');
+    expect(css).toContain('.aad-p');
     expect(css).toContain('max-height: none');
     expect(css).toContain('overflow: visible');
     expect(css).toContain('align-items: flex-start');
     expect(css).toContain('grid-template-columns: minmax(0, 1fr)');
-    expect(css).toContain('.add-animal-dialog-date-row');
-    expect(css).toContain('.add-animal-dialog-footer-actions');
+    expect(css).toContain('.aad-date');
+    expect(css).toContain('.aad-act');
   });
 
   it('opens the add form with focus on Animal Name, not Close modal', async () => {

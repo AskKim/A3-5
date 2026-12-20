@@ -133,7 +133,7 @@ At 400% (`add-animal-390-400.png`, `-400-details.png`, `-400-parents.png`, `-400
 
 | Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | Sheet and form body | dialog middle | sheet is 82 × 2670 px and the form body is 2286 px tall with `overflow-y: visible`; the overlay scrolls 2686 px in the 211 px viewport as a page body. No 48 px slot, no footer overlap. |
+| 400% | Sheet and form body | dialog middle | sheet is 82 × 2702 px and the form body is 2318 px tall with `overflow-y: visible`; the overlay scrolls 2718 px in the 211 px viewport as a page body. No 48 px slot, no footer overlap. |
 | 400% | `Buck`, `Doe`, `Unknown` sex segmented buttons | `Sex` row | single column, full-width rows at 44 px height; labels wrap where needed and stay inside the viewport. |
 | 400% | `Herd Status` select | after `Sex` | 64 px wide, 44 px tall; the selected status text can still be cut inside the native select. |
 | 400% | `Owned`, `Reference`, `Outside` ownership segmented buttons | `Ownership Classification` row | single column, full-width rows at 44 px height; labels are no longer truncated inside the button. |
@@ -142,7 +142,7 @@ At 400% (`add-animal-390-400.png`, `-400-details.png`, `-400-parents.png`, `-400
 | 400% | `Sire (Buck)` and `Dam (Doe)` selects | `Parents (Rabbit Only)` row | 64 px wide, 44 px tall; the selected option text is still cut inside the native select. |
 | 400% | `More details (optional) — ownership, cost and cull` and `… — genetics, registry numbers and notes` summaries | form body | wrap to several lines inside their 64 px cards; no text is cut by the card. |
 | 400% | `+ Select Photo(s)` button | `Attach Animal Photos` section | wraps to two lines with its icon and keeps a 44 px target. |
-| 400% | `Cancel` and `Save Rabbit` buttons | dialog footer, after the form | stack as two full-width rows below the form (footer at y=2540 in the 2670 px sheet); both are inside the 98 px viewport and sit over no form content. |
+| 400% | `Cancel` and `Save Rabbit` buttons | dialog footer, after the form | stack as two full-width rows below the form (footer at y=2572 in the 2702 px sheet); both are inside the 98 px viewport and sit over no form content. |
 
 Also seen at 400%: the dialog title and species note take the first screen and wrap one word per line; `Include Archived (282)` wraps mid-word (`Archive` / `d (282)`); input placeholders and long selected texts are cut by their boxes; `documentElement.scrollWidth` stays at 98. Every visible interactive control measures at least 44 × 44 px, and no control box passes the left or right viewport edge.
 

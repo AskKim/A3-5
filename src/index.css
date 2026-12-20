@@ -775,72 +775,70 @@ body:has([data-g]) [aria-label='Settings'] {
 }
 
 /*
- * Add animal dialog at phone zoom. Browser zoom on a 390 wide phone leaves 195 CSS px at 200%
- * and 98 CSS px at 400%; the 90vh sheet cap then leaves the form only a sliver between its
- * header and footer. At those sizes the sheet grows to its content and the overlay scrolls the
- * whole dialog as a page body. Container-scoped rules stack the wide rows and keep every
- * control's 44 px touch target. Desktop and 100% phone sizes are unchanged.
+ * Add animal dialog at phone zoom. At 200% and 400% browser zoom on a 390 wide phone the 90vh
+ * sheet cap leaves the form a 48 px slot between its wrapped header and footer. At narrow or short
+ * viewports the sheet grows to its content and the overlay scrolls the whole dialog as a page body;
+ * container-scoped rules stack wide rows and keep every control's 44 px touch target.
  */
 @media (max-width: 24rem), (max-height: 34rem) {
-  .add-animal-dialog-overlay {
+  .aad-ov {
     align-items: flex-start;
   }
 
-  .add-animal-dialog-panel {
+  .aad-p {
     max-height: none;
     overflow: visible;
   }
 
-  .add-animal-dialog-panel .add-animal-dialog-form {
-    flex: 0 0 auto;
-  }
-
-  .add-animal-dialog-panel .add-animal-dialog-form > div {
-    flex: 0 0 auto;
+  .aad-p .aad-f,
+  .aad-p .aad-f > div,
+  .aad-p .aad-b {
+    flex: none;
     min-height: 0;
-  }
-
-  .add-animal-dialog-panel .add-animal-dialog-body {
-    flex: 0 0 auto;
     overflow-y: visible;
   }
 }
 
 @media (max-width: 24rem) {
-  .add-animal-dialog-panel .add-animal-dialog-header,
-  .add-animal-dialog-panel .add-animal-dialog-body,
-  .add-animal-dialog-panel .add-animal-dialog-footer {
+  .aad-p .aad-h,
+  .aad-p .aad-b,
+  .aad-p .aad-foot {
     padding: 0.75rem 0.5rem;
   }
 
-  .add-animal-dialog-panel .add-animal-dialog-date-row {
+  .aad-p .aad-date {
     flex-wrap: wrap;
     gap: 0.25rem;
   }
 
-  .add-animal-dialog-panel [role='group'][aria-labelledby$='-sex-label'],
-  .add-animal-dialog-panel [role='group'][aria-labelledby$='-ownership-label'] {
+  .aad-p [role='group'][aria-labelledby$='-sex-label'],
+  .aad-p [role='group'][aria-labelledby$='-ownership-label'] {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .add-animal-dialog-panel [role='group'][aria-label^='Weight,'] {
+  .aad-p [role='group'][aria-label^='Weight,'] {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
 }
 
 @media (max-width: 12rem) {
-  .add-animal-dialog-panel .add-animal-dialog-title {
+  .aad-p .aad-title {
     flex: 0 0 100%;
   }
 
-  .add-animal-dialog-panel label {
+  .aad-p label {
     max-width: 100%;
     flex-wrap: wrap;
     overflow-wrap: anywhere;
   }
 
-  .add-animal-dialog-panel button {
+  .aad-p summary {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p button {
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -851,23 +849,11 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-right: 0.35rem;
   }
 
-  .add-animal-dialog-panel summary {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
-
-  .add-animal-dialog-panel input:not([type='checkbox']):not([type='radio']),
-  .add-animal-dialog-panel select,
-  .add-animal-dialog-panel textarea {
-    padding-left: 0.35rem;
-    padding-right: 0.35rem;
-  }
-
-  .add-animal-dialog-panel .add-animal-dialog-footer-actions {
+  .aad-p .aad-act {
     width: 100%;
   }
 
-  .add-animal-dialog-panel .add-animal-dialog-footer-actions > button {
+  .aad-p .aad-act > button {
     flex: 1 1 100%;
   }
 }
