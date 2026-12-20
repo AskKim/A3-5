@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
 - Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
 - Chat: freebuff-full-storage-close
+### 2026-12-19 19:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes check of docs/agent/V3_TAG.md. Fixed the scope to the live row 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (CSV in and CSV out fully at V3; a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; Evans and Everbreed after V3 and before V4), fixed the boot ceilings to 1,213 KiB keeper (base `/`) and 1,217 KiB dev preview (base `/A3-5/`), dev preview precache to 4,955 KiB (base `/A3-5/`), pointed the retired wording record at the buffy archive, aligned the wording line to Bea team ruling and not Kim approval, added the 2026-12-19 firm offline-fix tag block with Kim one phone check over them and the OAuth callback row and said it has not happened, fixed the same stale scope in ALPHA_3_RELEASE_READINESS PART 1 and both README descriptions, and wrote docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 is not landed: regenerated against staging 28fd5fc it reads 17 plans, 74 open rows, Admin 17 total / 17 free / 0 claimed / 6 gated / 11 not blocked; the open count fell from 78 to 74 because W2, W4 and W7 in workorder-spaghetti-shape-residuals and F1 in workorder-test-signals-and-fixtures were marked done in the staging plans, not lost work.
+- Ref: Findings docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 cannot stay on main because the merge train post-merge script runs plan-run-summary --write and plans:index --write with no staging checkout, falls back to empty docs/plans and rewrites both files to 0; fdaff58cb was reverted by 914907d45 and Dana logged it in buffy 21fe74b. Needs the train to check out staging with PLANS_ROOT or stop the rewrite.
+- Do not repeat: No plan row, source, test, gate, workflow, deploy file, ceiling or bundle value changed. Do not re-land packet 3 against the current train until the rewrite is fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
