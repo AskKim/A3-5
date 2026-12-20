@@ -115,7 +115,7 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--workspace-ink)]">
                           <HardDrive className="w-4 h-4 text-[var(--workspace-slate)]" aria-hidden="true" />
-                          <span>On-Device Storage Quota</span>
+                          <span>Space the app uses in this browser</span>
                           {storageStatus.persisted ? (
                             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[var(--workspace-sage-tint)] text-[var(--workspace-sage)] border border-[var(--workspace-sage)]/40">
                               Protected
@@ -128,10 +128,14 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                         </span>
                         <span className="font-mono tabular-nums text-[11px] text-[var(--workspace-muted)]">
                           {storageStatus.quotaBytes > 0
-                            ? `${formatByteSizePure(storageStatus.usageBytes)} / ${formatByteSizePure(storageStatus.quotaBytes)} (${storageStatus.percentUsed}%)`
+                            ? `${formatByteSizePure(storageStatus.usageBytes)} of ${formatByteSizePure(storageStatus.quotaBytes)} the browser allows (${storageStatus.percentUsed}%)`
                             : `${formatByteSizePure(storageStatus.usageBytes)} used`}
                         </span>
                       </div>
+
+                      <p className="text-[11px] text-[var(--workspace-muted)]">
+                        Counts the app&apos;s own files, copies and snapshots. Your records alone are smaller.
+                      </p>
 
                       {storageStatus.quotaBytes > 0 && (
                         <div

@@ -12,7 +12,7 @@
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
-import { listBreedingLitterKits } from '../../domain/animalConflicts';
+import { listBreedingLitterKits, survivorCountForLitter } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
@@ -150,7 +150,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               {windowedBreedings.map((b, localIdx) => {
                 const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
                 const existingKits = listBreedingLitterKits(b, animals);
-                const weanedTarget = Math.min(16, Math.max(0, Math.round(b.weanedCount || 0)));
+                const weanedTarget = Math.min(16, survivorCountForLitter(b.liveCount, b.weanedCount));
                 const missingKits = Math.max(0, weanedTarget - existingKits.length);
                 const weanedResult = weanedKitsResultByBreedingId[b.id];
                 const kindlingResult = kindlingKitsResultByBreedingId[b.id];

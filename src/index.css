@@ -825,4 +825,76 @@ html.pedigree-low-power .backdrop-blur-md {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+
+  /* With the print preview open, print media carries only its sheet: hide the app shell and the
+     modal chrome, and show the preview document at full page width with no frame. */
+  body.print-preview-open #root *:not(.print-preview-dialog):not(.print-preview-dialog *):not(:has(.print-preview-dialog)) {
+    display: none !important;
+  }
+
+  body.print-preview-open #root,
+  body.print-preview-open #root *:has(.print-preview-dialog) {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  body.print-preview-open #root *:has(.print-preview-dialog) {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-dialog {
+    position: static !important;
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-dialog > div {
+    background: #ffffff !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-panel > *:not(.print-preview-stage) {
+    display: none !important;
+  }
+
+  body.print-preview-open .print-preview-stage {
+    display: block !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  body.print-preview-open .print-preview-stage > div {
+    width: auto !important;
+    height: auto !important;
+  }
+
+  body.print-preview-open .print-preview-stage iframe {
+    display: block !important;
+    width: 100% !important;
+    height: 100vh !important;
+    transform: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
 }

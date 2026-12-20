@@ -28,6 +28,43 @@ marker, newest first.
 - Ref: No plan file claimed; defect fix for compound pounds-and-ounces weight entry.
 - Do not repeat: Nothing waits.
 - Chat: weight compound fix
+### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
+
+- Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
+- Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
+- Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
+- Chat: tasks-care-breeding-keeper-walk
+### 2026-12-19 19:41 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved 1 reader-free state page (docs/agent/state/delete-restore-counts-2026-12-19.md) to AskKim/buffy agent/archive/state/ as Batch 25 with the move tool; removed its two docs index rows and left 19 protected or guarded state pages in A3-5 (REMAINING_WORK.md stays this round). docs/repo/README.md page counts stay as main has them.
+- Ref: Land Batch 25 through the Merge Train after focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:decisions, verify:gates and git diff --check.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 20:00 CST — chats (chat: freebuff-windows-updater-doc-tidy)
+
+- Did: Retired the last doc-reading test and the still-open drumbeat around the Windows shell updater: dropped the windowsShellUpdater.test.ts case that read docs/agent/state/windows-shell-updater-1-2026-12-18.md (all other cases kept, including the UPDATER_RELEASE.md guard), reworded desktop-wrapper/UPDATER_RELEASE.md to a real-Windows checklist with what each run checks and what is next (no still-open proof wording), dropped the matching README line, removed the state page and its rows in docs/README.md and docs/agent/README.md and its docs/agent/LIVE_DOCS.txt line from A3-5, and moved the page unchanged in words (relative links adjusted) to AskKim/buffy agent/archive/state/windows-shell-updater-1-2026-12-18.md (buffy commit 39144e53).
+- Ref: Land through the merge train; updater test file, tsc, audit:docs, doc-links, live-docs, agent-index, wire, wire-index, decisions, gates and git diff --check green; no workflow, deploy, updater code, ceiling or bundle change.
+- Do not repeat: Nothing; the copy in AskKim/buffy keeps its history words as requested.
+- Chat: freebuff-windows-updater-doc-tidy
+### 2026-12-19 19:49 CST — chats (chat: docs/app move)
+
+- Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
+- Ref: Land the docs/app move through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: docs/app move
+
+### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
+
+- Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
+- Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
+- Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
+- Chat: freebuff-full-storage-close
+### 2026-12-19 19:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes check of docs/agent/V3_TAG.md. Fixed the scope to the live row 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (CSV in and CSV out fully at V3; a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; Evans and Everbreed after V3 and before V4), fixed the boot ceilings to 1,213 KiB keeper (base `/`) and 1,217 KiB dev preview (base `/A3-5/`), dev preview precache to 4,955 KiB (base `/A3-5/`), pointed the retired wording record at the buffy archive, aligned the wording line to Bea team ruling and not Kim approval, added the 2026-12-19 firm offline-fix tag block with Kim one phone check over them and the OAuth callback row and said it has not happened, fixed the same stale scope in ALPHA_3_RELEASE_READINESS PART 1 and both README descriptions, and wrote docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 is not landed: regenerated against staging 28fd5fc it reads 17 plans, 74 open rows, Admin 17 total / 17 free / 0 claimed / 6 gated / 11 not blocked; the open count fell from 78 to 74 because W2, W4 and W7 in workorder-spaghetti-shape-residuals and F1 in workorder-test-signals-and-fixtures were marked done in the staging plans, not lost work.
+- Ref: Findings docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 cannot stay on main because the merge train post-merge script runs plan-run-summary --write and plans:index --write with no staging checkout, falls back to empty docs/plans and rewrites both files to 0; fdaff58cb was reverted by 914907d45 and Dana logged it in buffy 21fe74b. Needs the train to check out staging with PLANS_ROOT or stop the rewrite.
+- Do not repeat: No plan row, source, test, gate, workflow, deploy file, ceiling or bundle value changed. Do not re-land packet 3 against the current train until the rewrite is fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 

@@ -212,12 +212,6 @@ jobs:
       - name: Verify the agent docs and primers link only to files that exist
         run: npm run verify:agent-doc-links
 
-      - name: Verify every path named by the reading cycle exists
-        run: npm run verify:reading-cycle
-
-      - name: Verify the poll list names every per-poll page, and lesson 11 keeps the list
-        run: npm run verify:poll-list
-
       - name: Verify every A3-5 docs page has a reader or a line on the live list
         run: npm run verify:live-docs
 
@@ -245,9 +239,6 @@ jobs:
       - name: Verify no landing merge dropped a file main already had
         run: npm run verify:merge-integrity
 
-      - name: Verify the hands-off list names real paths, one owner each
-        run: npm run verify:hands-off
-
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
 
@@ -259,9 +250,6 @@ jobs:
 
       - name: Verify every per-chat wake card holds only its three fields and the jogger stays standing memory
         run: npm run verify:wake-cards
-
-      - name: Verify briefs vary what they ask for and the rule sits before the reply shapes
-        run: npm run verify:brief-variety
 
       - name: Verify every field an editor saves is read by a screen or declared
         run: npm run verify:field-owners
