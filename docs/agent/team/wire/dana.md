@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 16:25 CST — dana
+
+- Did: DOC-CLAIMS-COUNT-1: fixed docs/agent/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md: replaced the bare 1080 source count with the command and read commit 4a1348227, result 0 claims PASS; marked the job line as the page own work because no wire entry backs Bea approval; one commit, docs only.
+- Ref: DOC-CLAIMS-COUNT-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 16:08 CST — dana
 
 - Did: PLAN-ORDER-FIX-1: cut retired plans:claim/plans:sync clauses where still present (all 8 next_action lines were already clean after earlier rounds), set M1 re-count in handoff-v4-engine-extraction.yaml to 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20; one staging commit 13944e6.

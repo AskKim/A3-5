@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — stale doc claims fixed (2026-12-20)
 
 **Last-Edited Timestamp:** 2026-12-20
-**Job:** DOC-CLAIMS-STALE-PATHS-1, from Bea on 2026-12-20: clear the stale path claims `check:doc-claims` found on fresh `main`.
+**Job:** DOC-CLAIMS-STALE-PATHS-1, this page's own work on 2026-12-20: clear the stale path claims `check:doc-claims` found on fresh `main`.
 **Base:** fresh `origin/main` `d63e56399` in `AskKim/A3-5`.
 
 ## PART 1 — FOR HUMANS
@@ -38,7 +38,7 @@ ceiling, budget or master prompt changed.
 
 **Checks.**
 
-- `npm run check:doc-claims`: PASS — 1080 source(s) read, every claim backed.
+- `npm run check:doc-claims` on `4a1348227`: PASS — 0 claims, every claim backed.
 - `npm run audit:docs -- --check`: PASS.
 - `npm run verify:agent-doc-links`: PASS.
 - `git diff --check`: clean.
