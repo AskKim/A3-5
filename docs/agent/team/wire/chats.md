@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
+
+- Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
+- Ref: Land this change through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff-tasks-print
+
 ### 2026-12-19 20:42 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Fixed docs/repo/README.md counts from the tree: 146 docs pages = 33 app docs (14 under docs/app/ + 19 listed app docs) + 72 repo-admin pages (including 40 rules pages) + 40 agent process pages + 1 signpost; added the reader-held state sentence (14 state pages; other state pages on AskKim/buffy agent/archive/state/) and removed the stale windows-shell-updater row. Rewired stale state paths to buffy in repeat-questions, doc-index-check, orphan-docs-retired-cards, owner-register-digest, weekly-doc-sweep, NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK, and ask/casey; left historical wire, audit and findings mentions alone.
