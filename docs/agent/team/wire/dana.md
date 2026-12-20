@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 16:08 CST — dana
+
+- Did: PLAN-ORDER-FIX-1: cut retired plans:claim/plans:sync clauses where still present (all 8 next_action lines were already clean after earlier rounds), set M1 re-count in handoff-v4-engine-extraction.yaml to 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20; one staging commit 13944e6.
+- Ref: PLAN-ORDER-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:51 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 final correction: restored 'two-line JSDoc' and 'the two-line comment' in AskKim/staging plans/handoff-v4-post-extraction-launch-readiness.yaml X6 row L17, keeping the rest of the row as it was, commit 6e86df1. This closes the job: 20 Dana staging commits from 2decedb to 6e86df1, 18 distinct plan rows or steps changed (21 row edits including restorations and this correction), plus one empty commit cb7eba0. A3-5 carries only this wire record.
