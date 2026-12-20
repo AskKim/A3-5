@@ -307,7 +307,7 @@ describe('ExternalImporterPanel', () => {
     expect(text).toContain('Came in: 5 animal rows from a 6-row file.');
     expect(text).toContain('Left out: 1 row — no animal name or ear tag, so it was skipped.');
     expect(text).toContain(
-      'Refused: 1 row — the preview warning names its line, and it is not in the 6-row file total above.'
+      'Refused: 1 row — not in the 6-row file total above (named in the preview warning).'
     );
   });
 
