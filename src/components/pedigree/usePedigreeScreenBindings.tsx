@@ -966,7 +966,7 @@ export function usePedigreeScreenBindings({
   const layoutConfig = useMemo(
     () =>
       drawnGenerations >= 7
-        ? { colWidth: 158, cardWidth: 138, cardHeight: 38, rowPitch: 44, compact: true }
+        ? { colWidth: 198, cardWidth: 170, cardHeight: 68, rowPitch: 76, compact: true }
         : drawnGenerations === 6
         ? { colWidth: 174, cardWidth: 150, cardHeight: 44, rowPitch: 50, compact: true }
         : drawnGenerations === 5

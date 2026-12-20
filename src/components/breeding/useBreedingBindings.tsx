@@ -525,7 +525,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const addWeanedKitsToHerd = useCallback(
     async (rec: BreedingRecord) => {
       const existingKits = listBreedingLitterKits(rec, animals);
-      const target = Math.min(16, Math.max(0, Math.round(rec.weanedCount || 0)));
+      const target = Math.min(16, survivorCountForLitter(rec.liveCount, rec.weanedCount));
       if (target <= existingKits.length) return;
       setWeanedKitBusyId(rec.id);
       try {
