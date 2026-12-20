@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 21:32 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: fixed the boot chunk ceiling, moved the workorder plan and retired finding pointers to their current homes, and added Last-Edited Timestamp 2026-12-19; left the retired plan-tool and old queue wording for the reply.
+- Ref: REMAINING-WORK-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:13 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/MEMORY_MAP.md: fixed pedigree floor and request note, CDP range, settle time, CSV count and tree wording, CSV shelf instruction, run command build step, seed size, dev preview command and Last-Edited Timestamp 2026-12-19.
