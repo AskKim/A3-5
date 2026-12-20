@@ -17,7 +17,7 @@ The awareness check is a short daily pass, not a read. On-demand pages are read 
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This page lists the eight groups. The lines to read each slot are the tables in `WARM_POINTERS.md`; this page and that sheet change together. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
+This page lists the eight groups. The lines to read each slot are the tables in `AskKim/buffy` `agent/team/WARM_POINTERS.md`; this page and that sheet change together. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
 
 ### Day 1 morning — the core
 
