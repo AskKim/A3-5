@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:08 CST — dana
+
+- Did: plans:index -- --write and plan-run-summary -- --write run against AskKim/staging plans/ (17 plan files). REMAINING_WORK.md is back to 17 plans and 74 open rows, and adminPlanRunSummary.ts is back to 17 total, 17 free, 6 gated, 11 not blocked.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-19 17:51 CST — dana
 
 - Did: corrected the reply-shape block in docs/agent/rules/AGENT_READING_MAP.md so AR: keeps ALIGNED and WO: takes the content report, matching ASSISTANT_ROUND.md; added the line that the full rule page wins. Docs only.
