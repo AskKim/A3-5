@@ -25,16 +25,6 @@ delete its line. Nobody has to ask: if the row is yours and your branch is done,
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-`npm run verify:hands-off` (`scripts/verify-hands-off.ts`, in `scripts/gates.json` and CI) reads this
-table and fails, naming the row and the fault, when:
-
-- a row is not four cells, or has no owner, no until, or no reason;
-- an until is not a readable time, a date or `until the branch lands`;
-- a row names a path that does not exist, or a folder that does not exist (a folder claim ends in `/`);
-- the same path appears in two rows;
-- a timed claim ended more than a day ago and the row was never removed, because a stale claim is the
-  failure this file exists to prevent.
-
-The gate is advisory in the same way this file is: it reads and reports, and it never writes a row or
-removes one. `--file <path>` reads another copy, so a deliberate bad row can be shown failing without
-touching this file.
+This table is kept by hand; there is no automated gate for it now. Keep each row to the four cells,
+give it a readable until, name a path that exists, and remove the row when the claim ends. A stale
+claim is still the failure this file exists to prevent.
