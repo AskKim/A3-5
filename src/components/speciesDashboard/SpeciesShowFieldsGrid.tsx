@@ -88,11 +88,12 @@ export function SpeciesShowFieldsGrid({
                     htmlFor={`${baseId}-modal-show-location`}
                     className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
-                    Location / Fairgrounds
+                    Location / Fairgrounds *
                   </label>
                   <input
                     id={`${baseId}-modal-show-location`}
                     type="text"
+                    required
                     placeholder="City, State"
                     value={showLocation}
                     onChange={(e) => setShowLocation(e.target.value)}
@@ -104,10 +105,11 @@ export function SpeciesShowFieldsGrid({
                     htmlFor={`${baseId}-modal-show-sanction`}
                     className="block text-[var(--workspace-muted)] font-medium mb-1"
                   >
-                    Sanctioning Body
+                    Sanctioning Body *
                   </label>
                   <select
                     id={`${baseId}-modal-show-sanction`}
+                    required
                     value={showSanction}
                     onChange={(e) => setShowSanction(e.target.value)}
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
@@ -186,7 +188,7 @@ export function SpeciesShowFieldsGrid({
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-semibold text-[var(--workspace-ink)]">
-                    Show String ({showAnimalIds.length} entered)
+                    Show String * ({showAnimalIds.length} entered)
                   </span>
                   {animals.length > activeAnimals.length && (
                     <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--workspace-muted)] cursor-pointer">

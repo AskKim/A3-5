@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:58 CST — chats (chat: shows-empty-location-fix-2026-12-20)
+
+- Did: Fixed finding 8 of docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md (shows form): empty show now refused with Add at least one animal to the show string to save., blank/whitespace Location refused with Add a show location to save., required fields starred (Show Name, Location, Sanctioning Body, Event Date, Show String) and existing empty shows marked No animals entered in this show.; removed remaining-work from SITE_FIELD_GUIDE line 354; screenshots at 390 and 1280 under docs/agent/state/shows-empty-and-location-fix-2026-12-20; focused shows test, tsc, verify:gates green.
+- Ref: Empty show refuses and Location is required; landing through the Merge Train; no delete, results, certificate, dependency, gate, ceiling, prompt or deploy file changed.
+- Do not repeat: Nothing waits; merge train landing only.
+- Chat: shows-empty-location-fix-2026-12-20
+
 ### 2026-12-20 13:46 CST — chats (chat: docs-cleanup-stale-names-2026-12-20)
 
 - Did: Fixed six stale names in docs on fresh origin/main: retired plans:claim/sync/index/list claims, docs/plans/claims and docs/plans/handoff-* paths, scripts/remaining-work.ts and verify:remaining-work, BREED_SPELLING_F10-4.md, and two deleted walk screenshot folders; wrote the true current facts (plans in AskKim/staging read-only, claims on the wire, screenshot folders removed 2026-12-20) and regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.

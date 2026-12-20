@@ -405,6 +405,16 @@ export function ShowsScreen({
       setShowDateError(null);
       return false;
     }
+    if (!showLocation.trim()) {
+      setShowFormError('Add a show location to save.');
+      setShowDateError(null);
+      return false;
+    }
+    if (showAnimalIds.length === 0) {
+      setShowFormError('Add at least one animal to the show string to save.');
+      setShowDateError(null);
+      return false;
+    }
     if (!showDateIso) {
       setShowFormError('Pick the show date first.');
       setShowDateError(null);
