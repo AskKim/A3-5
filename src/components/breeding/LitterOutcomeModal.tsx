@@ -18,7 +18,7 @@ import {
   kindlingBeforeBreedingError,
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
-import { survivorCountForLitter } from '../../domain/animalConflicts';
+import { litterKitCountMessage, type LitterKitCountResult } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -59,6 +59,7 @@ export type LitterOutcomeModalProps = Pick<
   | 'onGoToHerd'
   | 'outExistingLitterKitCount'
   | 'outFostered'
+  | 'outKitCount'
   | 'outKitInheritance'
   | 'outLive'
   | 'outAddKitsToHerd'
@@ -107,7 +108,7 @@ export type LitterOutcomeModalProps = Pick<
 >;
 
 export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
-  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
+  const { onGoToHerd, outAddKitsToHerd, setAddKitsToHerd, baseId, closeOutcomeModal, editingRecord, effectiveWeightUnit, hasLitterTattooConflict, idLabels, litterTattooConflicts, notes, outBirthIso, outConflictError, outExistingLitterKitCount, outFostered, outKitCount, outKitInheritance, outLive, outMilestones, outNotes, outOffspringDrafts, outOverrideInput, outRegisterCount, outShiftPostBirthTasks, outStatus, outStillborn, outUltrasoundDateIso, outUltrasoundFetalCount, outUltrasoundProjectedDueIso, outUltrasoundResult, outWeaned, outWeanedDateIso, outcomeDialogRef, outcomeMissedCleanupCount, outcomeStalePostBirth, outcomeSubmitLock, setBreedingCertPreview, setOutBirthIso, setOutConflictError, setOutFostered, setOutLive, setOutMilestones, setOutNotes, setOutOffspringDrafts, setOutOverrideInput, setOutShiftPostBirthTasks, setOutStatus, setOutStillborn, setOutUltrasoundDateIso, setOutUltrasoundFetalCount, setOutUltrasoundProjectedDueIso, setOutUltrasoundResult, setOutWeaned, setOutWeanedDateIso, speciesProfile, status, submitOutcome, syncOffspringDraftCount, weightInputMeta } = props;
   // A numeric box should let the keeper type straight over the old number on a tap.
   const selectAllOnFocus = (event: FocusEvent<HTMLInputElement>) => {
     event.currentTarget.select();
@@ -149,10 +150,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const usDueDateMessage = dueBeforeBredError(bredDateIso, outUltrasoundProjectedDueIso);
   const weaningDateMessage = weaningBeforeKindlingError(outBirthIso, outWeanedDateIso);
   const weaningDateErrorId = `${baseId}-out-weaned-date-error`;
-  const offeredKitsForCopy = Math.min(
-    16,
-    survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
-  );
+  const offeredKitsForCopy = Math.min(16, outKitCount.recordCount ?? 0);
+  const kitCountPrompt = outKitCount.needsAnswer
+    ? litterKitCountMessage(outKitCount as LitterKitCountResult, speciesProfile.offspringLabel.toLowerCase() || 'kit')
+    : null;
   const keptKitsForCopy = Math.min(outExistingLitterKitCount, offeredKitsForCopy);
   const addedKitsForCopy = Math.max(0, offeredKitsForCopy - outExistingLitterKitCount);
   const birthDateErrorId = `${baseId}-out-birth-error`;
@@ -755,21 +756,30 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     : 'Add these kits to the herd as animals'}
                 </span>
               </label>
-              <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
-                {outAddKitsToHerd
-                  ? outExistingLitterKitCount > 0
-                    ? keptKitsForCopy === 0
-                      ? 'No kit records will be changed. The counts are kept on the litter.'
-                      : addedKitsForCopy > 0
-                        ? `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated and ${addedKitsForCopy} added.`
-                        : `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated.`
-                    : `${offeredKitsForCopy} kit record${
-                        offeredKitsForCopy === 1 ? '' : 's'
-                      } will be added to your herd.`
-                  : outExistingLitterKitCount > 0
-                    ? 'No animal records will be changed. The counts are kept on the litter.'
-                    : 'No animal records will be added. The counts are kept on the litter.'}
-              </p>
+              {kitCountPrompt ? (
+                <p
+                  role="alert"
+                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-terracotta)]"
+                >
+                  {kitCountPrompt}
+                </p>
+              ) : (
+                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                  {outAddKitsToHerd
+                    ? outExistingLitterKitCount > 0
+                      ? keptKitsForCopy === 0
+                        ? 'No kit records will be changed. The counts are kept on the litter.'
+                        : addedKitsForCopy > 0
+                          ? `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated and ${addedKitsForCopy} added.`
+                          : `${keptKitsForCopy} kit record${keptKitsForCopy === 1 ? '' : 's'} in your herd will be updated.`
+                      : `${offeredKitsForCopy} kit record${
+                          offeredKitsForCopy === 1 ? '' : 's'
+                        } will be added to your herd.`
+                    : outExistingLitterKitCount > 0
+                      ? 'No animal records will be changed. The counts are kept on the litter.'
+                      : 'No animal records will be added. The counts are kept on the litter.'}
+                </p>
+              )}
               {outExistingLitterKitCount > 0 && (
                 <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
                   {outExistingLitterKitCount} kit record{outExistingLitterKitCount === 1 ? '' : 's'}{' '}

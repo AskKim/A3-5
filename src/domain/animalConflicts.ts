@@ -248,12 +248,90 @@ export function buildStillbornLitterNotes(sireName: string, damName: string): st
   return `Auto-registered stillborn from ${sireName} × ${damName} litter.`;
 }
 
+export interface LitterKitCountInput {
+  /** Total born before stillbirths, as entered in the litter outcome form. */
+  bornCount: number;
+  stillbornCount: number;
+  weanedCount: number;
+  /** Signed foster count: negative is fostered out, positive is fostered in. */
+  fosteredCount?: number;
+  /** Litter kit records already marked Deceased. */
+  diedCount?: number;
+}
+
+export interface LitterKitCountResult {
+  bornCount: number;
+  stillbornCount: number;
+  liveBornCount: number;
+  weanedCount: number;
+  fosteredOutCount: number;
+  diedCount: number;
+  /** Live-born kits that remain in this herd: live born minus fostered out. */
+  expectedKitCount: number;
+  /** When true, the counts do not add up and no record count may be chosen. */
+  needsAnswer: boolean;
+  unaccountedCount: number;
+  overCount: number;
+  /** The number of kit records to hold, or null when the keeper must answer first. */
+  recordCount: number | null;
+}
+
+const countValue = (raw: number | undefined): number =>
+  Math.max(0, Math.round(Number(raw) || 0));
+
+/** Counts a litter's own records already marked Deceased, never including stillborn records. */
+export function countDiedLitterKits(kits: Animal[]): number {
+  return kits.filter((kit) => kit.status === 'Deceased').length;
+}
+
 /**
- * The number of animals a kindling offers: the live count. Stillborn young are never included,
- * and a weaned count never changes how many kits the kindling created.
+ * Decides how many kit records a litter holds. A stillborn kit is never a kit record; a live kit that
+ * is still nursing is one, a kit that died keeps its Deceased record, and a kit fostered out does not
+ * belong to this herd. Once a weaning count is entered, weaned plus died must equal the live kits
+ * that remain here; otherwise the result asks what happened to the missing kit and chooses no count.
  */
-export function survivorCountForLitter(liveBorn: number, _weanedCount: number): number {
-  return Math.max(0, Math.round(Number(liveBorn) || 0));
+export function survivorCountForLitter(input: LitterKitCountInput): LitterKitCountResult {
+  const bornCount = countValue(input.bornCount);
+  const stillbornCount = countValue(input.stillbornCount);
+  const liveBornCount = Math.max(0, bornCount - stillbornCount);
+  const weanedCount = countValue(input.weanedCount);
+  const fosteredRaw = Math.round(Number(input.fosteredCount) || 0);
+  const fosteredOutCount = Math.max(0, -fosteredRaw);
+  const diedCount = countValue(input.diedCount);
+  const expectedKitCount = Math.max(0, liveBornCount - fosteredOutCount);
+  let unaccountedCount = 0;
+  let overCount = 0;
+  if (weanedCount === 0) {
+    if (diedCount > expectedKitCount) overCount = diedCount - expectedKitCount;
+  } else {
+    const accounted = weanedCount + diedCount;
+    if (accounted > expectedKitCount) overCount = accounted - expectedKitCount;
+    else if (accounted < expectedKitCount) unaccountedCount = expectedKitCount - accounted;
+  }
+  const needsAnswer = unaccountedCount > 0 || overCount > 0;
+  return {
+    bornCount,
+    stillbornCount,
+    liveBornCount,
+    weanedCount,
+    fosteredOutCount,
+    diedCount,
+    expectedKitCount,
+    needsAnswer,
+    unaccountedCount,
+    overCount,
+    recordCount: needsAnswer ? null : expectedKitCount,
+  };
+}
+
+/** Plain words for a litter whose counts do not add up. */
+export function litterKitCountMessage(result: LitterKitCountResult, youngSingular = 'kit'): string {
+  if (result.overCount > 0) {
+    return `More ${youngSingular}s are weaned or died than were born alive. Check the counts before saving.`;
+  }
+  const one = result.unaccountedCount === 1;
+  const young = one ? youngSingular : `${youngSingular}s`;
+  return `${result.liveBornCount} live born, ${result.weanedCount} weaned, ${result.diedCount} died and ${result.fosteredOutCount} fostered out leaves ${result.unaccountedCount} ${young} not accounted for. What happened to the missing ${young}? Record the death, record the foster-out, or set Weaned to 0 if still nursing.`;
 }
 
 /**

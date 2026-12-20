@@ -27,8 +27,10 @@ import type {
   UltrasoundResult,
 } from '../../domain/models';
 import {
+  countDiedLitterKits,
   listBreedingLitterKits,
   listBreedingStillbornRecords,
+  litterKitCountMessage,
   planLitterKitRecords,
   planLitterStillbornRecords,
   survivorCountForLitter,
@@ -153,7 +155,7 @@ interface BreedingOutcomePatch {
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   registerJuniorCount: number;
-  /** Total kit records to hold, based on the live-born count rather than the weaning count. */
+  /** Total kit records to hold, as decided by survivorCountForLitter. */
   registerWeanedKitCount?: number;
   offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
   shiftPostBirthTasksToActualDate?: boolean;
@@ -196,19 +198,30 @@ export async function updateBreedingOutcomeAction(
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      // The live-born count is the ceiling: a stillborn kit never becomes an animal, and a count
-      // field that drifted must not invent one or drop the whole litter. A weaned count never
-      // reduces it, so marking kits weaned never changes how many kits the kindling created.
-      const survivorCeiling = survivorCountForLitter(patch.liveCount, patch.weanedCount);
-      const askedFor = requestedDrafts
-        ? requestedDrafts.length
-        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
-      const effectiveCount = Math.min(16, survivorCeiling, askedFor);
       const existingKits = listBreedingLitterKits(
         existing,
         currentSnapshot.animals,
         patch.actualBirthDateIso
       );
+      // One rule decides the kit record count: live born minus stillborn, then the keeper's
+      // weaning, death and foster-out records must account for every kit that remains here.
+      const litterCount = survivorCountForLitter({
+        bornCount: patch.liveCount,
+        stillbornCount: patch.stillbornCount,
+        weanedCount: patch.weanedCount,
+        fosteredCount: patch.fosteredCount,
+        diedCount: countDiedLitterKits(existingKits),
+      });
+      if (litterCount.needsAnswer) {
+        deps.notify(
+          litterKitCountMessage(litterCount, sp.offspringLabel.toLowerCase() || 'kit')
+        );
+        return false;
+      }
+      const askedFor = requestedDrafts
+        ? requestedDrafts.length
+        : Math.max(0, patch.registerWeanedKitCount ?? patch.registerJuniorCount);
+      const effectiveCount = Math.min(16, litterCount.recordCount ?? 0, askedFor);
       const existingStillborn = listBreedingStillbornRecords(
         existing,
         currentSnapshot.animals,

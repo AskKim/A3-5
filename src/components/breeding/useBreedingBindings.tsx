@@ -16,9 +16,11 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { parseMoneyToCents } from '../AnimalEditorModal';
 
 import {
+  countDiedLitterKits,
   findLitterOffspringTattooConflicts,
   isOverrideConfirmationValid,
   listBreedingLitterKits,
+  litterKitCountMessage,
   LitterOffspringDraft,
   survivorCountForLitter,
 } from '../../domain/animalConflicts';
@@ -514,6 +516,11 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     () => (editingRecord ? listBreedingLitterKits(editingRecord, animals).length : 0),
     [editingRecord, animals]
   );
+  const existingLitterDiedKitCount = useMemo(
+    () =>
+      editingRecord ? countDiedLitterKits(listBreedingLitterKits(editingRecord, animals)) : 0,
+    [editingRecord, animals]
+  );
 
   const outKitInheritance = useMemo(() => {
     if (!editingRecord) return '';
@@ -525,7 +532,15 @@ export function useBreedingBindings(props: BreedingScreenProps) {
   const addWeanedKitsToHerd = useCallback(
     async (rec: BreedingRecord) => {
       const existingKits = listBreedingLitterKits(rec, animals);
-      const target = Math.min(16, survivorCountForLitter(rec.liveCount, rec.weanedCount));
+      const kitCount = survivorCountForLitter({
+        bornCount: rec.liveCount,
+        stillbornCount: rec.stillbornCount,
+        weanedCount: rec.weanedCount,
+        fosteredCount: rec.fosteredCount,
+        diedCount: countDiedLitterKits(existingKits),
+      });
+      if (kitCount.recordCount === null) return;
+      const target = Math.min(16, kitCount.recordCount);
       if (target <= existingKits.length) return;
       setWeanedKitBusyId(rec.id);
       try {
@@ -832,7 +847,14 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutWeaned(String(rec.weanedCount || 0));
     setOutWeanedDateIso(rec.weanedDateIso || '');
     const existingKits = listBreedingLitterKits(rec, animals);
-    const offeredKits = survivorCountForLitter(rec.liveCount, rec.weanedCount);
+    const kitCount = survivorCountForLitter({
+      bornCount: rec.liveCount,
+      stillbornCount: rec.stillbornCount,
+      weanedCount: rec.weanedCount,
+      fosteredCount: rec.fosteredCount,
+      diedCount: countDiedLitterKits(existingKits),
+    });
+    const offeredKits = kitCount.recordCount ?? kitCount.expectedKitCount;
     setOutRegisterCount(String(offeredKits));
     setOutUltrasoundDateIso(rec.ultrasoundDateIso || '');
     setOutUltrasoundResult(normalizeUltrasoundResult(rec.ultrasoundResult));
@@ -865,33 +887,73 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutShiftPostBirthTasks(true);
   };
 
-  /** Live-born input that also keeps the kit records in step with the survivor count. */
+  const outKitCount = useMemo(
+    () =>
+      survivorCountForLitter({
+        bornCount: Number(outLive) || 0,
+        stillbornCount: Number(outStillborn) || 0,
+        weanedCount: Number(outWeaned) || 0,
+        fosteredCount: Number(outFostered) || 0,
+        diedCount: existingLitterDiedKitCount,
+      }),
+    [outLive, outStillborn, outWeaned, outFostered, existingLitterDiedKitCount]
+  );
+
+  const countOutKits = (overrides: {
+    live?: string;
+    stillborn?: string;
+    fostered?: string;
+    weaned?: string;
+  }) =>
+    survivorCountForLitter({
+      bornCount: Number(overrides.live ?? outLive) || 0,
+      stillbornCount: Number(overrides.stillborn ?? outStillborn) || 0,
+      weanedCount: Number(overrides.weaned ?? outWeaned) || 0,
+      fosteredCount: Number(overrides.fostered ?? outFostered) || 0,
+      diedCount: existingLitterDiedKitCount,
+    });
+
+  const syncDraftsFor = (nextLive: string, nextStillborn: string, nextFostered: string, nextWeaned: string) => {
+    if (!outAddKitsToHerd) return;
+    const result = countOutKits({
+      live: nextLive,
+      stillborn: nextStillborn,
+      fostered: nextFostered,
+      weaned: nextWeaned,
+    });
+    syncOffspringDraftCount(String(result.recordCount ?? result.expectedKitCount));
+  };
+
+  /** Live-born input that also keeps the kit records in step with the litter count. */
   const syncOutLiveAndDrafts = (rawValue: string) => {
     setOutLive(rawValue);
-    if (outAddKitsToHerd) {
-      syncOffspringDraftCount(
-        String(survivorCountForLitter(Number(rawValue) || 0, Number(outWeaned) || 0))
-      );
-    }
+    syncDraftsFor(rawValue, outStillborn, outFostered, outWeaned);
   };
 
-  /** Weaned input: once entered it names the survivors, so the offered kits follow it. */
+  /** Stillborn input changes the live-born count, so the kit records follow it too. */
+  const syncOutStillbornAndDrafts = (rawValue: string) => {
+    setOutStillborn(rawValue);
+    syncDraftsFor(outLive, rawValue, outFostered, outWeaned);
+  };
+
+  /** Fostered input: a negative number is one fostered out, so it leaves this herd. */
+  const syncOutFosteredAndDrafts = (rawValue: string) => {
+    setOutFostered(rawValue);
+    syncDraftsFor(outLive, outStillborn, rawValue, outWeaned);
+  };
+
+  /** Weaned input: once entered the records must account for every live kit in this herd. */
   const syncOutWeanedAndDrafts = (rawValue: string) => {
     setOutWeaned(rawValue);
-    if (outAddKitsToHerd) {
-      syncOffspringDraftCount(
-        String(survivorCountForLitter(Number(outLive) || 0, Number(rawValue) || 0))
-      );
-    }
+    syncDraftsFor(outLive, outStillborn, outFostered, rawValue);
   };
 
-  /** The checkbox: on offers one kit per survivor; off keeps the counts only. */
+  /** The checkbox: on offers one record per kit; off keeps the counts only. */
   const setAddKitsToHerd = (next: boolean) => {
     setOutAddKitsToHerd(next);
+    const result = countOutKits({});
     syncOffspringDraftCount(
-      next
-        ? String(survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0))
-        : '0'
+      next ? String(result.recordCount ?? result.expectedKitCount) : '0'
     );
   };
 
@@ -953,13 +1015,12 @@ export function useBreedingBindings(props: BreedingScreenProps) {
       setOutConflictError(weaningDateError);
       return;
     }
+    const kitCount = countOutKits({});
+    if (kitCount.needsAnswer) return;
     await outcomeSubmitLock.runLocked(async () => {
-      // The ticked box means one animal per survivor (weaned count when entered, otherwise live).
-      // Stillborn young never become animals here unless the species setting opts in on the store side.
-      const survivorKits = Math.min(
-        16,
-        survivorCountForLitter(Number(outLive) || 0, Number(outWeaned) || 0)
-      );
+      // The ticked box means one animal per kit the single litter count rule decides. Stillborn
+      // young never become animals here unless the species setting opts in on the store side.
+      const survivorKits = Math.min(16, kitCount.recordCount ?? 0);
       const regCount = outAddKitsToHerd ? survivorKits : 0;
       const normalizedOutMilestones: LitterWeightMilestone[] = outMilestones
         .map((row): LitterWeightMilestone | null => {
@@ -1094,6 +1155,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     onUpdateOutcome,
     onUpdateSettings,
     openOutcomeModal,
+    outKitCount,
     outAddKitsToHerd,
     setAddKitsToHerd,
     outBirthIso,
@@ -1143,7 +1205,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setNotes,
     setOutBirthIso,
     setOutConflictError,
-    setOutFostered,
+    setOutFostered: syncOutFosteredAndDrafts,
     setOutLive: syncOutLiveAndDrafts,
     setOutMilestones,
     setOutNotes,
@@ -1151,7 +1213,7 @@ export function useBreedingBindings(props: BreedingScreenProps) {
     setOutOverrideInput,
     setOutShiftPostBirthTasks,
     setOutStatus,
-    setOutStillborn,
+    setOutStillborn: syncOutStillbornAndDrafts,
     setOutUltrasoundDateIso,
     setOutUltrasoundFetalCount,
     setOutUltrasoundProjectedDueIso,

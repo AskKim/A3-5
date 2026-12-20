@@ -12,7 +12,12 @@
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
-import { listBreedingLitterKits, survivorCountForLitter } from '../../domain/animalConflicts';
+import {
+  countDiedLitterKits,
+  listBreedingLitterKits,
+  litterKitCountMessage,
+  survivorCountForLitter,
+} from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
@@ -150,8 +155,20 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               {windowedBreedings.map((b, localIdx) => {
                 const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
                 const existingKits = listBreedingLitterKits(b, animals);
-                const weanedTarget = Math.min(16, survivorCountForLitter(b.liveCount, b.weanedCount));
-                const missingKits = Math.max(0, weanedTarget - existingKits.length);
+                const litterCount = survivorCountForLitter({
+                  bornCount: b.liveCount,
+                  stillbornCount: b.stillbornCount,
+                  weanedCount: b.weanedCount,
+                  fosteredCount: b.fosteredCount,
+                  diedCount: countDiedLitterKits(existingKits),
+                });
+                const weanedTarget =
+                  litterCount.recordCount === null
+                    ? existingKits.length
+                    : Math.min(16, litterCount.recordCount);
+                const missingKits = litterCount.needsAnswer
+                  ? 0
+                  : Math.max(0, weanedTarget - existingKits.length);
                 const weanedResult = weanedKitsResultByBreedingId[b.id];
                 const kindlingResult = kindlingKitsResultByBreedingId[b.id];
                 return (
@@ -221,6 +238,17 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             >
                               Go to the Herd page
                             </button>
+                          )}
+                        </div>
+                      )}
+                      {litterCount.needsAnswer && (
+                        <div
+                          role="alert"
+                          className="rounded-lg border border-[var(--workspace-terracotta)]/70 bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                        >
+                          {litterKitCountMessage(
+                            litterCount,
+                            speciesProfile.offspringLabel.toLowerCase() || 'kit'
                           )}
                         </div>
                       )}

@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeWorkspaceAnimalConflicts,
   applyImportConflictAttentionFlags,
+  countDiedLitterKits,
   findAllSpeciesDuplicateTattooPeers,
   findLitterOffspringTattooConflicts,
   findOffspringRequiringParentSex,
   findSameSexDuplicateTattooCollisions,
   getConflictSortPriority,
   isOverrideConfirmationValid,
+  litterKitCountMessage,
   mergeConcurrentAnimalEdit,
+  survivorCountForLitter,
 } from '../animalConflicts';
 import { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } from '../dataHealthCheck';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
@@ -295,5 +298,76 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
     });
     expect(conflictRes.status).toBe('conflict');
     expect(conflictRes.conflictingFields.map((f) => f.field)).toEqual(['notes']);
+  });
+});
+
+describe('survivorCountForLitter — one rule for kit records', () => {
+  it('turns 12 born with 2 stillborn into 10 kits, never 12 (fails live-only)', () => {
+    const result = survivorCountForLitter({
+      bornCount: 12,
+      stillbornCount: 2,
+      weanedCount: 0,
+      fosteredCount: 0,
+      diedCount: 0,
+    });
+    expect(result.liveBornCount).toBe(10);
+    expect(result.recordCount).toBe(10);
+    expect(result.recordCount).not.toBe(12);
+    expect(result.needsAnswer).toBe(false);
+  });
+
+  it('does not choose 5 kits for 6 live born with 5 weaned and no death or foster-out (fails min(live, weaned))', () => {
+    const result = survivorCountForLitter({
+      bornCount: 6,
+      stillbornCount: 0,
+      weanedCount: 5,
+      fosteredCount: 0,
+      diedCount: 0,
+    });
+    expect(result.recordCount).toBeNull();
+    expect(result.recordCount).not.toBe(5);
+    expect(result.recordCount).not.toBe(6);
+    expect(result.unaccountedCount).toBe(1);
+    expect(result.needsAnswer).toBe(true);
+    expect(litterKitCountMessage(result)).toContain('What happened to the missing kit?');
+  });
+
+  it('holds the died, fostered-out and still-nursing cases', () => {
+    expect(
+      survivorCountForLitter({
+        bornCount: 6,
+        stillbornCount: 0,
+        weanedCount: 5,
+        fosteredCount: 0,
+        diedCount: 1,
+      })
+    ).toMatchObject({ recordCount: 6, needsAnswer: false });
+    expect(
+      survivorCountForLitter({
+        bornCount: 6,
+        stillbornCount: 0,
+        weanedCount: 5,
+        fosteredCount: -1,
+        diedCount: 0,
+      })
+    ).toMatchObject({ recordCount: 5, needsAnswer: false });
+    expect(
+      survivorCountForLitter({
+        bornCount: 6,
+        stillbornCount: 0,
+        weanedCount: 0,
+        fosteredCount: 0,
+        diedCount: 0,
+      })
+    ).toMatchObject({ recordCount: 6, needsAnswer: false });
+  });
+
+  it('counts only Deceased litter records as died kits', () => {
+    const kits = [
+      makeAnimal('kit-1', { status: 'Kit' }),
+      makeAnimal('kit-2', { status: 'Deceased' }),
+      makeAnimal('kit-3', { status: 'Sold' }),
+    ];
+    expect(countDiedLitterKits(kits)).toBe(1);
   });
 });
