@@ -42,6 +42,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: PLANS-RUN-DROP-2
 - Do not repeat: Nothing.
 
+### 2026-12-19 21:37 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/job-13-qr-handoff-2026-12-16.md: fixed the landing record (landed as merge commit `5083bc545`, not held unlanded), the image count (13 files now after cleanup `cba13e83d` deleted 7 seller screenshots), the stale open decisions (card wording fixed in `7c470ae21`; three scope questions wait for Kim, no decision needed today), and added the 2026-12-19 timestamp.
+- Ref: JOB-13-QR-HANDOFF-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:32 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: fixed the boot chunk ceiling, moved the workorder plan and retired finding pointers to their current homes, and added Last-Edited Timestamp 2026-12-19; left the retired plan-tool and old queue wording for the reply.

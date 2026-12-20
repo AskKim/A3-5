@@ -3,11 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State page — idle job 13, the QR handoff, 2026-12-16
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-19
 **Chat:** Freebuff (this chat)
 **Branch:** `job-13-qr-handoff`
 **Base:** fresh `origin/main` at `11d57db238726788d189c5d000b06bce0378dc2c` (`11d57db23`), fetched 2026-12-16;
-**Merge bases:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged before the first queue; after quarantine, `origin/main` `d4e760e19` merged into the branch keeping both sides of `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` and rebuilding the index; `d4e760e19` is red (`Test, Typecheck & Build` and `build` failed), so the branch is held unlanded
+**Merge bases:** fresh `origin/main` at `17cf3c13d` (green 12/12) merged before the first queue; after quarantine, `origin/main` `d4e760e19` merged into the branch keeping both sides of `docs/README.md`, `docs/agent/team/wire/bo.md` and `INDEX.md` and rebuilding the index; `d4e760e19` was red (`Test, Typecheck & Build` and `build` failed), so the branch was held; after main went green the branch merged `origin/main` again (`bcc6b3f6f`) and landed as `5083bc545`
 **Findings page:** [`../../app/admin/QR_HANDOFF_2026-12-16.md`](../../app/admin/QR_HANDOFF_2026-12-16.md)
 **Images:** [`./job-13-qr-handoff-2026-12-16/`](./job-13-qr-handoff-2026-12-16/)
 
@@ -54,17 +54,21 @@ phone shows.* Look and record only — **no code, copy, gate, ceiling, count or 
   hidden). The cards were made on `npm run build:audit` with the browser-local override
   `{"pedigree-cards":"active"}`. The keeper bundle still contains the builder through the shared
   exporter registry, so the same override exposes it there too.
-- **Needs a decision from Bo or Kim:** (1) whether a share card should print a QR that opens
-  nothing on a buyer's phone; (2) whether to enforce `PEDIGREE_QR_GENERATIONS = 3` on this QR or
-  retire the rule; (3) whether a pedigree QR should be reachable in the keeper build; (4) whether
-  buyer-facing wording should say a scanned QR is only a link and carries no pedigree data.
+- **Open with Kim — no decision needed today:** the QR module is not in the V3 tag. Three scope
+  questions wait for Kim when the QR module is next worked on: (a) whether a share card should
+  print a QR that opens nothing on a buyer's phone; (b) whether to enforce
+  `PEDIGREE_QR_GENERATIONS = 3` on this QR or retire the rule; (c) whether a pedigree QR should
+  be reachable in the keeper build. Buyer-facing card wording is fixed (`7c470ae21`): the card
+  now says the QR is a link into the app on the device that made the card, not a copy of the
+  pedigree, and that the `.HTML` file carries the pedigree.
 
 ### Files changed
 
 - Added `docs/app/admin/QR_HANDOFF_2026-12-16.md`.
-- Added this state page and 20 fresh files (3 QR PNGs, 2 QR-card screenshots, 8 buyer
-  screenshots, 7 seller/keeper screenshots) under
-  `docs/agent/state/job-13-qr-handoff-2026-12-16/`.
+- Added this state page and 20 fresh image files under
+  `docs/agent/state/job-13-qr-handoff-2026-12-16/`. The screenshot cleanup (`cba13e83d`) later
+  deleted the 7 unreferenced seller 1280 screenshots; 13 image files remain (3 QR PNGs, 3 buyer
+  card screenshots, 5 buyer screenshots, 2 keeper screenshots).
 - Added two rows to `docs/README.md` (findings page and this state page).
 - Appended one wire entry signed `bo` with `npm run wire:append -- --author bo ...` and ran
   `npm run wire:index`.
@@ -108,14 +112,18 @@ phone shows.* Look and record only — **no code, copy, gate, ceiling, count or 
   `bo` + rebuilt `INDEX.md`), `9fe75f210` (base/direction wording in the wire entry), `0f128a76f`
   (merge fresh green `origin/main` `17cf3c13d`, both README rows and bo wire entries kept),
   `ef33a2db6` (merge-base and landing notes), `a3d66decd` (merge `origin/main` `d4e760e19`
-  keeping both sides and rebuilding the index after quarantine), plus this hold record.
-- **Landing:** **not landed — held on branch `job-13-qr-handoff`.** The first queue
+  keeping both sides and rebuilding the index after quarantine), `37cf9cfa3` (hold record),
+  `bcc6b3f6f` (merge fresh `origin/main` after the red tip cleared), and `5083bc545` (Merge
+  Train landing on `main`).
+- **Landing:** **landed on `main` as merge commit `5083bc545`** (2026-12-16 11:10 UTC), merging
+  `queue-1797419364357-bcc6b3f` at branch tip `bcc6b3f6f`. The first queue
   `queue-1797415219629-ef33a2d` (at `ef33a2d`) was pushed after a fresh fetch on green
   `origin/main` `17cf3c13d` (12/12 checks `success`) and was quarantined by the Merge Train for
   conflicts in `docs/README.md`, `docs/agent/team/wire/bo.md` and `docs/agent/team/wire/INDEX.md`
   as main advanced to `d4e760e19` (`failed-1797415219629-ef33a2d` preserved). Kept both sides,
   rebuilt the index, merged `d4e760e19` (`a3d66decd`), then took a fresh fetch and checked
-  `origin/main`: `d4e760e19` is red (12 checks: 8 `success`, `build` failure in Deploy to GitHub
+  `origin/main`: `d4e760e19` was red (12 checks: 8 `success`, `build` failure in Deploy to GitHub
   Pages run 49770540479 step 5 `Run domain unit tests` with 5 failing test files, and
   `Test, Typecheck & Build` failure; deploy skipped). Per the landing rule (train only on green
-  main) the second queue was NOT made; the branch is left ready and unlanded.
+  main) the second queue was NOT made then; after main went green the branch merged `origin/main`
+  again (`bcc6b3f6f`) and the queue landed as `5083bc545`.
