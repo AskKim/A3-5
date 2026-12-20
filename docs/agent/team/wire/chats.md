@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 19:41 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved 1 reader-free state page (docs/agent/state/delete-restore-counts-2026-12-19.md) to AskKim/buffy agent/archive/state/ as Batch 25 with the move tool; removed its two docs index rows and left 19 protected or guarded state pages in A3-5 (REMAINING_WORK.md stays this round). docs/repo/README.md page counts stay as main has them.
+- Ref: Land Batch 25 through the Merge Train after focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:decisions, verify:gates and git diff --check.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
 
 - Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
