@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: No gate, ceiling, prompt or deploy file changed. Duplicate queue refs sharing one commit can be removed safely while keeping one ref.
 - Do not repeat: Owner call on queue- (changes master_system_prompt.md) and on the kindling branch tip that raises a chunk budget ceiling; dispatching the workflow on a temporary branch runs the fixed script without touching main.
 - Chat: freebuff/34d88a4bc156a32c0b8a650b
+### 2026-12-20 05:26 CST — chats (chat: lessons-enforced-2026-12-20)
+
+- Did: Enforced two lessons from docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (moved out of docs/agent/ earlier): added docs/agent/rules/POLL_LIST.md for lesson 11 with scripts/verify-poll-list.ts wired as verify:poll-list in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md, plus a jogger pointer, index rows, LIVE_DOCS line, reading-map row and regenerated KNOWLEDGE_BASE.md; added one unenforced line to docs/agent/rules/ASSISTANT_ROUND.md for the vary-briefs rule because briefs are not stored in the repo.
+- Ref: Red-first scratch copies failed exit 1 (lost rulings read, gone docs/agent/state/IDLE_WORK.md path, jogger without pointer) and the real tree passes verify:poll-list exit 0; lint, audit:docs -- --check, verify:sweep-parity, verify:live-docs, verify:rule-duplication, verify:agent-doc-links, verify:agent-config, verify:agent-index, verify:knowledge-base, verify:wake-cards, verify:landing-tree, preflight:lint, verify:dual-audience, verify:silent-catches, verify:sweep-hygiene, verify:workflows-catalog, verify:structure, verify:decisions, verify:human-register, verify:pages-publication, verify:engine and verify:layers PASS on main tip a346bcc56; a full verify:gates run exceeded the five-minute shell locally.
+- Do not repeat: No prose-only gate for the vary-briefs rule; briefs are not stored in the repo, so no check can see the shape of work they ask for.
+- Chat: lessons-enforced-2026-12-20
 
 ### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 

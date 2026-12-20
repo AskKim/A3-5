@@ -46,6 +46,7 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - First five minutes: `AskKim/buffy` `agent/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
 - When closing a row, read `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
+- The poll read list (lesson 11), checked by `npm run verify:poll-list`: `docs/agent/rules/POLL_LIST.md`
 - You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/staging` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/staging` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - If something feels cold after a reset, say so plainly in your next reply instead of guessing past it, patch your own `memory.md`, `tasks.md` or `scratch.md` so the gap does not come back, then recheck your timings (poll, watchers, timers), because a cold start is when they drift. `AskKim/buffy` `agent/TIMINGS.md`
