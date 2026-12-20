@@ -5,6 +5,7 @@
 # test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
 # another platform AI or a live reader uses it).
 
+docs/repo/README.md — live reader: signpost for the load-bearing repo-admin pages and where docs pages sit
 docs/AGENT_RULES_GENERATED_FILES.md — rule: AGENTS.md §6 names it
 docs/DEPLOY_WHAT_PUBLISHES_WHAT.md — rule: AGENTS.md §8 names it
 docs/FULL_SWEEP_SKILL.md — rule: AGENTS.md Full sweep names it
