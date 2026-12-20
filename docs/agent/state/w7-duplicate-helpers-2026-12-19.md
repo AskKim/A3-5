@@ -101,7 +101,7 @@ scanner remains the command to list their files and line numbers.
 - `npx tsc --noEmit`: pass.
 - `npm run verify:gates`: pass.
 - `npm run verify:bundle-budget`: pass in both directions with no ceiling or budget changed — dev
-  preview (base `/A3-5/`) 114 chunks / 663 static edges / 133 precache entries / 4953 KiB, boot 23
+  preview (base `/A3-5/`) 114 chunks / 663 static edges / 133 precache entries / 4954 KiB, boot 23
   chunks / 1217 KiB; keeper (base `/`) 106 chunks / 617 static edges / 126 precache entries / 4602
   KiB, boot 23 chunks / 1213 KiB.
 - `npm run scan:duplicate-helpers`: 85 non-test names after edits (91 before); with
