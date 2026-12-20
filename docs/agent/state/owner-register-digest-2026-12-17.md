@@ -31,9 +31,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     GitHub.
   - Rule page: [`docs/agent/rules/OWNER_REGISTER_DIGEST.md`](../rules/OWNER_REGISTER_DIGEST.md).
 - **Proof.** A local `--dry-run` on fresh `main` ran both checks and printed the issue text:
-  `verify:human-register` PASS — 66 open rows across 5 sections (12 hard, 54 soft), 104 evidence
-  anchors, 0 tracked plans, 9 workflow-read names; `owner:queue` PASS — 66 open of 66 rows (12
-  hard, 54 soft). The issue text lists all 66 open rows under `### Hard (12)` and `### Soft (54)`
+  `verify:human-register` on `a7053e2db` on 2026-12-20: PASS — 67 open rows across 5 sections
+  (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; `owner:queue`
+  on `a7053e2db` on 2026-12-20: 67 open of 67 rows (12 hard, 55 soft). The issue text lists all
+  67 open rows under `### Hard (12)` and `### Soft (55)`
   with ids and one-line asks, and reports the clean result. The test file proves the simulated
   drifted-anchor issue text, the simulated closed-plan issue text (both with the flagged row and
   the open-row lists) and the clean case.
