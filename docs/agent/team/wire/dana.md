@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 21:50 CST — dana
+
+- Did: fresh-eyes follow-up on docs/agent/state/REMAINING_WORK.md: replaced the old queue and generated-provenance blocks with a historical note, marked retired claim/sync/freshness tools retired in place, removed the dead plan commands, pointed docs/plans to suggestions-backlog.md, and marked the old queue survey as a 2026-12-12 historical snapshot; current-behaviour text kept.
+- Ref: REMAINING-WORK-READ-2
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:32 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: fixed the boot chunk ceiling, moved the workorder plan and retired finding pointers to their current homes, and added Last-Edited Timestamp 2026-12-19; left the retired plan-tool and old queue wording for the reply.
