@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:48 CST — chats (chat: reports-list-rows-zoom-fix-2026-12-20)
+
+- Did: Fixed the Reports screen report list rows at 390 wide at 200% and 400% zoom in commit 9b375a013: rows wrap, report names and descriptions stay readable with no truncation, keep a target of at least 44 x 44 px, and the page does not scroll sideways; added a red-first render test at 195 and 98 px, updated ZOOM_REFLOW_2026-12-20.md Reports rows and screenshots, focused reports tests 20/20, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base `/A3-5/` (dev preview) with 22 bytes headroom, browser walk at 390 wide at 100/200/400 in the all-modules audit build (base `/`) shows 0 clipped, 0 offscreen and 0 overlap.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen report list rows; header link, Settings, Species and filter selects, date inputs, search box and fixed bottom nav remain out of scope for later turns.
+- Chat: reports-list-rows-zoom-fix-2026-12-20
+
 ### 2026-12-20 15:24 CST — chats (chat: pedigree-ancestor-card-zoom-fix-2026-12-20)
 
 - Did: Fixed the Pedigree Gen 1-3 ancestor cards at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): at max-width 24rem the stacked tree grid becomes one readable column per generation, ancestor names and ID lines wrap instead of truncating, and each name button keeps a 44x44 px target; at max-width 12rem tree/card padding shrinks and the Sire/Dam mark sits above the full-width name button. Added a red-first focused render test at 195 px and 98 px, re-walked 390 wide at 100%, 200% and 400% (14/14 ancestor names and IDs visible at 200% and 400%, 0 clipped, 0 offscreen, 0 overlap, docWidth 195/98), updated the Pedigree rows of the finding page and replaced the screenshots under docs/agent/state/zoom-reflow-2026-12-20/ with after-fix shots (added 100% control shots). Commit c26997141.
