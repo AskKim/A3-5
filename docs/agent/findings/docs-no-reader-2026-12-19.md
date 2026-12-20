@@ -123,8 +123,8 @@ These do **not** count as a reader:
   `KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md`,
   `NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md`,
   `OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md` and `QR_HANDOFF_2026-12-16.md`; and these state
-  pages: `docs/agent/state/calendar-import-bred-due-2026-12-17.md` and
-  `docs/agent/state/screenshot-cleanup-2026-12-16.md`.
+  pages: `docs/app/admin/calendar-import-bred-due-2026-12-17.md` and
+  `docs/app/admin/screenshot-cleanup-2026-12-16.md`.
 - `src/domain/humanAttentionRegister.ts` also reads `docs/THREAT_MODEL.md`,
   `docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`, `docs/agent/reports/FRONT_END_CRAWL.md`,
   `docs/agent/reports/WALK_FINDINGS.md` and `docs/archive/agent/PR_REVIEW_27_AND_31.md`.
@@ -406,7 +406,7 @@ are kept by the 2026-12-16 decision; the other keeps name the pointer that holds
 | `docs/agent/state/ONE_OWNER_STORE.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/RED_TESTS.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/TWO_TABS_FIX.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
-| `docs/agent/state/V4_ENGINE_SHAPE_SURVEY.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
+| `docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/a11y-names-2026-12-15.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/add-animal-focus-2026-12-17.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/admin-header-button-2026-12-15.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
@@ -784,7 +784,7 @@ are kept by the 2026-12-16 decision; the other keeps name the pointer that holds
 | `docs/agent/state/shows-awards-legs-fixes-2026-12-15.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/simulate-errors-1-2026-12-19.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/spaghetti-w3-copied-prop-shapes.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
-| `docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
+| `docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/species-age-bounds-1-2026-12-19.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/staging-repo-rename-2026-12-17.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
 | `docs/agent/state/stale-proof-flags-2026-12-16.md` | Keep — state page; stays on A3-5 by the 2026-12-16 decision. |
