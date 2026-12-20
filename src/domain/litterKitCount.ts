@@ -2,8 +2,14 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * One rule for how many kit records a litter holds, kept in its own module so the breeding screen
- * and the save path share it without adding to the boot bundle.
+ * PART 1 — FOR HUMANS: One rule decides how many kit records a litter holds: stillborn kits are
+ * never records, still-nursing kits are, died kits keep their Deceased record, fostered-out kits
+ * do not count, and counts that leave a kit unaccounted for ask what happened instead of guessing.
+ * PART 2 — FOR AI / DEVELOPERS:
+ *
+ * `survivorCountForLitter` and `litterKitCount` return the record count or `null` with the
+ * missing-kit prompt; `litterKitCountMessage` words that prompt. Kept out of `animalConflicts.ts`
+ * and lazy-loaded by the save action so it stays off the boot bundle.
  */
 
 import type { Animal } from './models';
