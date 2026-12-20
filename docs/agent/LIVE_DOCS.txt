@@ -125,6 +125,7 @@ docs/agent/team/ask/casey.md — check: verify:ask reads it (INDEX is checked by
 docs/agent/team/ask/dana.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/ask/frank.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/ask/jamie.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
+docs/agent/team/ask/nora.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
@@ -137,6 +138,7 @@ docs/agent/team/wire/chats.md — check: verify:wire reads it (INDEX is checked 
 docs/agent/team/wire/dana.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/frank.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/jamie.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
+docs/agent/team/wire/nora.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/terry.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/app/README.md — rule: docs/app/README.md states Kim's 2026-12-19 ruling and is the index of app-read documents
 docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md — poll: docs/agent/MEMORY_JOGGER.md and docs/agent/rules/READING_CYCLE.md read it

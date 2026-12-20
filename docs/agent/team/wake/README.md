@@ -31,7 +31,7 @@ per-chat state or loses its one pointer line.
 one-file-per-writer homes, so the team folder stays the one place a chat's own record lives. One
 file per chat means two chats never edit the same card. The label is the chat's own id or title in
 lowercase slug form (`[a-z0-9][a-z0-9-]*`); it is not the wire's free-text `- Chat:` label copied word
-for word, and it may not be one of the seven people's names.
+for word, and it may not be one of the eight people's names.
 
 **Card shape.** Heading plus exactly three single-line fields, in this order:
 
