@@ -55,7 +55,7 @@ rewritten; a newer report is a new page.
 | [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not. |
 | [`AskKim/staging/plans/job-13-qr-handoff-2026-12-16.md`](https://github.com/AskKim/staging/blob/main/plans/job-13-qr-handoff-2026-12-16.md) | Moved to the staging plans home; work orders and handoffs live there. QR images stay in A3-5. |
 
-| [`READING_CYCLE.md`](./rules/READING_CYCLE.md) | The reading cycle: eight warm-read groups over four days with each page's current path, the on-demand list, the daily awareness check, and the queue rule with the two Central slot times. |
+| [`READING_CYCLE.md`](./rules/READING_CYCLE.md) | The reading cycle: pointer passes over eight groups in four days, with the pointer sheet on `AskKim/buffy` `agent/team/WARM_POINTERS.md`, each page's current path, the on-demand list, the daily awareness check, and the queue rule with the two Central slot times. |
 
 ### rules/ — the detail behind a one-line rule
 
