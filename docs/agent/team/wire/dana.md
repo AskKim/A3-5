@@ -29,6 +29,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: fresh-eyes read of the two-device handoff page, now at AskKim/staging plans/two-device-handoff-2026-12-19.md after the concurrent move (19e554cda removed the A3-5 copy): updated the stale UI names to Kim's ruling (Complete Backup (.ZIP), .JSON/.ZIP backups) and the 2026-12-20 timestamp; staging commit 80f14a5. A3-5 carries only this wire record.
 - Ref: TWO-DEVICE-HANDOFF-READ-1
 - Do not repeat: Nothing.
+### 2026-12-20 02:02 CST — dana
+
+- Did: Fresh-eyes read of docs/agent/state/starter-csv-template-2a-2026-12-19.md: every claim checked true against the tree (base 86384190d, shared button and download helper, 2A and 2B rendering, notice and filename, render test, both screenshots and their dimensions); no page edits needed.
+- Ref: STARTER-CSV-READ-1
+- Do not repeat: Branch and landing-time check counts are records, not re-run; two wording calls (landing line and no-new-file line) are on the Dev chat box for Bea.
 
 ### 2026-12-20 01:16 CST — dana
 
