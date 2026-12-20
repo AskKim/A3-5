@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:53 CST — casey
+
+- Did: Reviewed the T1 scripts root chunk read-only on fresh origin/main eb5de244a: 149 root files (126 TS, 9 MJS, 2 SH, 1 PY, 10 JSON, 1 README) and 39,473 lines; wrote CODE_REVIEW_T1_SCRIPTS_2026-12-20.md with 21 exact duplicate groups, 8 runnable scripts with no production caller (3 unheld leftovers), 40 of 138 runnable scripts without a direct package entry, 17 stale references over 16 targets, and token-cost measurements (431,918 estimated tokens; median import closure figures).
+- Ref: docs/agent/findings/CODE_REVIEW_T1_SCRIPTS_2026-12-20.md; report-only; no script, workflow, package.json, source, test, deploy file or other review page changed; no files deleted.
+- Do not repeat: Kim: confirm archiving the three unheld leftovers (generate-tier-sample-sets.ts plus its manifest, edge-case-probe.ts and edge-case-probe-3.ts; about 2,557 lines with manifest) and the follow-up duplicate-helper cuts; the Tier 2 mover move-no-reader-docs.ts stays while its test and live-docs allowance hold it.
+
 ### 2026-12-20 13:19 CST — casey
 
 - Did: Reviewed R5 screens chunk read-only on fresh origin/main 8603d41d8: src/screens is absent, so read the 117 root files of src/components (116 production + 1 README, 0 tests, 56,376 lines); wrote CODE_REVIEW_R5_SCREENS_2026-12-20.md with a measured optimization table and three highest-value cuts, 6 duplicate groups, 1 test-only candidate (PWAInstallButton.tsx), 7 stale or contradictory statements and 7 screen code/doc disagreements.
