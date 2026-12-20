@@ -47,6 +47,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildNpmCommand, type ProcessCommand } from './lib/processCommand';
 
 export const ISSUE_MARKER = '<!-- doc-index-check -->';
 export const ISSUE_LABEL = 'doc-index-check';
@@ -325,19 +326,24 @@ export function runCheck(options: RunCheckOptions): DocIndexReport {
 
   if (options.auditOutput !== undefined) {
     const audit = parseAuditDocsGaps(options.auditOutput);
+    const auditTail = options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400);
     if ((options.auditStatus ?? 0) !== 0) {
       findings.push({
         kind: 'tool-error',
         path: 'scripts/audit-docs.ts',
-        message: `\`npm run audit:docs\` exited ${options.auditStatus ?? 1}; its output ends: ${options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400)}`,
+        message:
+          auditTail === ''
+            ? `\`npm run audit:docs\` could not be started (no output, status ${options.auditStatus ?? 1}).`
+            : `\`npm run audit:docs\` exited ${options.auditStatus ?? 1}; its output ends: ${auditTail}`,
       });
     } else if (!audit.hasSummary) {
       findings.push({
         kind: 'tool-error',
         path: 'scripts/audit-docs.ts',
         message:
-          '`npm run audit:docs` printed no summary line, so its index gaps could not be read: ' +
-          options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400),
+          auditTail === ''
+            ? '`npm run audit:docs` produced no output, so its index gaps could not be read.'
+            : '`npm run audit:docs` printed no summary line, so its index gaps could not be read: ' + auditTail,
       });
     }
     for (const page of audit.gaps) {
@@ -458,8 +464,16 @@ interface GhResult {
   out: string;
 }
 
-function runCmd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): GhResult {
-  const result = spawnSync(cmd, args, { cwd, encoding: 'utf8', env });
+/**
+ * The `audit:docs` command for this platform. Windows cannot start `npm` directly: it needs
+ * `npm.cmd` through a shell. POSIX keeps bare `npm` with no shell. `gh` calls stay shell-free.
+ */
+export function buildAuditDocsCommand(platform: NodeJS.Platform = process.platform): ProcessCommand {
+  return buildNpmCommand(['run', '--silent', 'audit:docs'], platform);
+}
+
+function runCmd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, shell = false): GhResult {
+  const result = spawnSync(cmd, args, { cwd, encoding: 'utf8', env, shell });
   return {
     status: result.status ?? 1,
     out: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim(),
@@ -557,7 +571,8 @@ function main(): void {
   const checkedAt = process.env.DOC_INDEX_CHECK_DATE ?? new Date().toISOString().slice(0, 10);
   const head = runCmd('git', ['rev-parse', 'HEAD'], root, process.env);
   const baseTip = head.status === 0 ? head.out.slice(0, 9) : '';
-  const audit = runCmd('npm', ['run', '--silent', 'audit:docs'], root, process.env);
+  const auditCommand = buildAuditDocsCommand();
+  const audit = runCmd(auditCommand.command, auditCommand.args, root, process.env, auditCommand.shell);
   const report = runCheck({
     root,
     checkedAt,
