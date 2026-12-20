@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 14:54 CST — casey
+
+- Did: Reviewed the T2 scripts lib and fixtures chunk read-only on fresh origin/main 108fb6c05: 22 production lib files and 7 fixture files (29 files; six lib tests read for holder evidence); wrote CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md with 3 duplicate groups in chunk plus the root plainTextProblems reimplementation still present, 9 exact duplicate function bodies, 33 function/const and 30 type exports with 0 importers, 6 dead declarations, 0 live broken references, token-cost measurements and 3 unread fixture files plus a stale fixture README block.
+- Ref: docs/agent/findings/CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md; report-only; no script, workflow, package.json, source, test, deploy file or other review page changed; no files deleted.
+- Do not repeat: Kim: confirm the follow-up cuts (shared merge-integrity helpers, six dead declarations, shared team log and plain-text helpers) and leave the fixture allowlist alone until its done-plan record is updated; verify-wire plainTextProblems remains the one T1-named root copy.
+
 ### 2026-12-20 13:53 CST — casey
 
 - Did: Reviewed the T1 scripts root chunk read-only on fresh origin/main eb5de244a: 149 root files (126 TS, 9 MJS, 2 SH, 1 PY, 10 JSON, 1 README) and 39,473 lines; wrote CODE_REVIEW_T1_SCRIPTS_2026-12-20.md with 21 exact duplicate groups, 8 runnable scripts with no production caller (3 unheld leftovers), 40 of 138 runnable scripts without a direct package entry, 17 stale references over 16 targets, and token-cost measurements (431,918 estimated tokens; median import closure figures).
