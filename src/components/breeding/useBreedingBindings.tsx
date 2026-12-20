@@ -19,10 +19,9 @@ import {
   findLitterOffspringTattooConflicts,
   isOverrideConfirmationValid,
   listBreedingLitterKits,
-  litterKitCount,
-  litterKitCountMessage,
   LitterOffspringDraft,
 } from '../../domain/animalConflicts';
+import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
 
 import {
   dueBeforeBredError,

@@ -18,7 +18,7 @@ import {
   kindlingBeforeBreedingError,
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
-import { litterKitCountMessage } from '../../domain/animalConflicts';
+import { litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,

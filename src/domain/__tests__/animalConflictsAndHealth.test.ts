@@ -2,17 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeWorkspaceAnimalConflicts,
   applyImportConflictAttentionFlags,
-  countDiedLitterKits,
   findAllSpeciesDuplicateTattooPeers,
   findLitterOffspringTattooConflicts,
   findOffspringRequiringParentSex,
   findSameSexDuplicateTattooCollisions,
   getConflictSortPriority,
   isOverrideConfirmationValid,
-  litterKitCountMessage,
   mergeConcurrentAnimalEdit,
-  survivorCountForLitter,
 } from '../animalConflicts';
+import {
+  countDiedLitterKits,
+  litterKitCountMessage,
+  survivorCountForLitter,
+} from '../litterKitCount';
 import { analyzeWorkspaceDataHealth, repairWorkspaceDataHealth } from '../dataHealthCheck';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 

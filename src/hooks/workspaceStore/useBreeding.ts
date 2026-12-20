@@ -29,8 +29,6 @@ import type {
 import {
   listBreedingLitterKits,
   listBreedingStillbornRecords,
-  litterKitCount,
-  litterKitCountMessage,
   planLitterKitRecords,
   planLitterStillbornRecords,
   type LitterOffspringDraft,
@@ -204,6 +202,7 @@ export async function updateBreedingOutcomeAction(
       );
       // One rule decides the kit record count: live born minus stillborn, then the keeper's
       // weaning, death and foster-out records must account for every kit that remains here.
+      const { litterKitCount, litterKitCountMessage } = await import('../../domain/litterKitCount');
       const litterCount = litterKitCount(
         patch.liveCount,
         patch.stillbornCount,

@@ -12,11 +12,8 @@
 import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
-import {
-  listBreedingLitterKits,
-  litterKitCount,
-  litterKitCountMessage,
-} from '../../domain/animalConflicts';
+import { listBreedingLitterKits } from '../../domain/animalConflicts';
+import { litterKitCount, litterKitCountMessage } from '../../domain/litterKitCount';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BREEDING_STATUSES,
