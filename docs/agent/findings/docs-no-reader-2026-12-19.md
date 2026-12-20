@@ -92,7 +92,7 @@ These do **not** count as a reader:
   and checks every A3-5 path it names. That covers the other 38 `docs/agent/rules/*.md` pages,
   `docs/agent/MEMORY_JOGGER.md`, `docs/agent/team/DECISIONS.md`, `docs/agent/team/README.md`,
   `docs/agent/team/ASK.md`, `docs/agent/team/HANDS_OFF.md`, `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`,
-  `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/FRIEND_READY_FLOOR.md`.
+  `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 - `scripts/verify-contract-changelog.ts:21` reads `docs/contracts/store-contract.md`.
 - `scripts/audit-docs.ts:262–264` reads `docs/WIRING_GUIDE.md` for its section headings;
   `scripts/audit-docs.ts:170–189` reads `docs/README.md` and `docs/agent/README.md` as indexes.
@@ -144,7 +144,7 @@ These do **not** count as a reader:
 - `docs/agent/rules/READING_CYCLE.md`: the eight warm-read groups and the on-demand list name
   every rule page in the cycle, `docs/agent/MEMORY_JOGGER.md`, `docs/agent/team/README.md`,
   `docs/agent/team/DECISIONS.md`, `docs/agent/team/ASK.md`, `docs/agent/team/HANDS_OFF.md`,
-  `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`, `docs/agent/state/FRIEND_READY_FLOOR.md` and
+  `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`, `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md` and
   `docs/agent/state/REMAINING_WORK.md`; `verify:reading-cycle` checks every A3-5 path.
 - `docs/agent/MEMORY_JOGGER.md`: the poll list tells an assistant to read the jogger, the wake card,
   the wire/ask indexes, `REMAINING_WORK.md`, `FRIEND_READY_FLOOR.md` (“When closing a row, read”)

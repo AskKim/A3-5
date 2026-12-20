@@ -152,8 +152,8 @@ A quiet claim is a claim whose heartbeat is older than the 8-hour window, so `ve
    `handoff-coverage-gaps-10.yaml` after a sibling merge kept its older side; after a merge, check
    `git ls-files docs/plans` before reading the ledger.
 
-`npm run verify:plan-freshness` checks open `[TODO]`/`[WIP]` rows against `scripts/chunk-budget.json`
-and verifies named paths.
+`npm run verify:plan-freshness` was retired on 2026-12-19 with the A3-5 plan queue; plan rows and
+their checks live with the plans in `AskKim/staging` `plans/`.
 
 ---
 

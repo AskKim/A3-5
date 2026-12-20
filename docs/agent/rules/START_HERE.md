@@ -41,7 +41,7 @@ than editing this one.
 | --- | --- |
 | Reading order | `docs/agent/rules/AGENT_READING_MAP.md` §1 |
 | Branch, this tree, `main`, working tree | git |
-| Plans open / claimed / quiet / free | `docs/plans/*.yaml`, `docs/plans/claims/*.json`, `src/domain/planClaims.ts` |
+| Plans open / claimed / quiet / free | no plan line is printed since 2026-12-19: plans live in `AskKim/staging` `plans/` |
 | Owner rows | `src/domain/humanAttentionRegister.ts` |
 | Gate count and outcome | `scripts/gates.json`, then `npm run verify:gates` (`--no-gates` skips it and says so) |
 | Coverage floors and last run | `vitest.config.ts`, `coverage/vitest-report.json` when present |

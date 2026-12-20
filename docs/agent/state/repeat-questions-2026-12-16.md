@@ -20,7 +20,7 @@ existing answer on the ask log.
 | # | Question in brief | Answering file | Change |
 | --- | --- | --- | --- |
 | 1 | Does the jogger already carry the three wake-card fields, or is a separate card file needed? | `docs/agent/team/wake/README.md` (card shape) | Link only: `AGENTS.md` |
-| 2 | When a chat takes over work, does the entry sign the assistant name or the account? | `docs/agent/team/WIRE_HOWTO.md` § *Who signs where*, `docs/agent/team/CHANNEL.md` | Link only: `AGENTS.md` |
+| 2 | When a chat takes over work, does the entry sign the assistant name or the account? | `AskKim/buffy` `agent/team/WIRE_HOWTO.md` § *Who signs where*, `AskKim/buffy` `agent/team/CHANNEL.md` | Link only: `AGENTS.md` |
 | 3 | Does re-recording a red ceiling need Bea's word, or a measured number, base, direction and reason? | `docs/agent/rules/MEASURING.md` § *Who may re-record*, `docs/agent/team/RULINGS_2026-12-13.md` § *Ceilings* | Link only: `AGENTS.md` |
 | 4 | Is the 2,007 KiB of dev-only weight a target, or does the derived ceiling end that line of work? | `docs/agent/rules/MEASURING.md` § *When a ceiling is red* (new paragraph); `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST | Answer added to `MEASURING.md`; link in `AGENTS.md` |
 | 5 | Reports `Filter: All · 2 rows` on a species with 3 rabbits: relabel, or make the roster include non-active animals? | `AskKim/buffy` `agent/archive/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was wrong* / § *The new words* | Pointer only: job 12 state and findings pages |
@@ -31,7 +31,7 @@ existing answer on the ask log.
 | 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
 
 A new paragraph in `AGENTS.md` §1 links this page and the standing answer files: `wake/README.md`,
-`WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
+`AskKim/buffy` `agent/team/WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
 some wordy prose in `AGENTS.md` so the file stays under its 23,000-byte check line.
 
 Nothing else changed: no code, test, on-screen copy, scorecard, deploy file, budget, ceiling,
@@ -59,11 +59,11 @@ Question, from `docs/agent/team/ask/bo.md` 2026-12-13 09:08 CST: "When a chat ta
 another chat started, does the entry name the assistant that typed it or the account it runs on?"
 Repeated in practice in `docs/agent/team/wire/bea.md` 2026-12-14 22:19 CST, where a person's entry
 signed with a chat label had to be re-signed without it.
-Answered in `docs/agent/team/WIRE_HOWTO.md` § *Who signs where* and
-`docs/agent/team/CHANNEL.md` § *Who writes where (2026-12-14)*: the assistant that typed the words
+Answered in `AskKim/buffy` `agent/team/WIRE_HOWTO.md` § *Who signs where* and
+`AskKim/buffy` `agent/team/CHANNEL.md` § *Who writes where (2026-12-14)*: the assistant that typed the words
 signs by alias; a chat signs its own free-text label in `chats.md`; a person's entry ends at their
 own name and carries no chat label. Also `docs/agent/team/ask/bea.md` 2026-12-13 17:39 CST.
-Change: **link only** — `AGENTS.md` §1 now links `docs/agent/team/WIRE_HOWTO.md`.
+Change: **link only** — `AGENTS.md` §1 now links `AskKim/buffy` `agent/team/WIRE_HOWTO.md`.
 
 **3. Who may re-record a red ceiling.**
 Question, from `docs/agent/team/ask/bo.md` 2026-12-13 12:08 CST: "does a re-record need your word,
@@ -90,8 +90,8 @@ Change: **answer added** — one paragraph at the end of `docs/agent/rules/MEASU
 the ask/bo answer and linked back to both ask entries; `AGENTS.md` links `MEASURING.md`.
 
 **5. Reports roster wording on an active-only roster.**
-Question, from `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` § *What needs a decision
-from Bo or Kim*, repeated in `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md` PART 1
+Question, from `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md` PART 1
+(retired on 2026-12-20), repeated there:
 ("What waits on Bo or Kim"): "Reports roster wording: `Filter: All · 2 rows` on a species with 3
 rabbits reads as all rabbits, but `rosterReport` shows active animals only (Keeper Three, Retired,
 is not listed). Decide whether the label should say Active only or the roster should include the
@@ -106,7 +106,7 @@ Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both 
 Question, from `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` § *What needs a
 decision*: "Whether the two 8–9.5-second saves on a 41,074-row workspace should become a
 defect/owner row for a later fix." Also open in
-`docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` § *What was not proven / left
+`AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` § *What was not proven / left
 open*.
 Answered in `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after, same
 loaded store, click to success toast* / § *What changed*: one verified bundle write per save;
@@ -119,7 +119,7 @@ Question, from `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16
 still hit: the Pedigree chart button still reads bare `ARBA Reg (15)`" — the decision row
 `2026-12-14-arba-reg-badge-names-the-thing` says the chart badge reads `15 things to fix in the
 3-gen tree` and never a bare `ARBA Reg (15)`; fix with a red-first test or retire the row.
-Repeated in `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` § *The one keeper-reachable
+Repeated in `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md` § *The one keeper-reachable
 gap, in code*.
 Answered in `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed*: the
 badge now reads `<count> things to fix in the 3-gen tree`, test at
@@ -164,12 +164,12 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
 - `docs/agent/rules/MEASURING.md`: one paragraph in § *When a ceiling is red* (question 4).
 - `AGENTS.md`: §1 "Repeat Questions" bullet linking this page and the five standing answer files;
   equal bytes trimmed from prose in §1, §5.3 and §8 to stay under the 23,000-byte check line.
-- `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` and
-  `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md`: pointer to the roster wording fix.
-- `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` and
-  `docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md`: pointer to the slow-save fix.
-- `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` and
-  `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
+- `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md` and its retired
+  A3-5 findings copy `COUNTS_AFTER_STRESS_2026-12-16.md` (retired 2026-12-20): pointer to the roster wording fix.
+- `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` and its retired
+  A3-5 findings copy `JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` (retired 2026-12-20): pointer to the slow-save fix.
+- `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md` and its retired
+  A3-5 findings copy `DONE_WITHOUT_CHECK_2026-12-16.md` (retired 2026-12-20): pointer to the ARBA badge wording fix.
 - `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: job 17 marked done with its proof line.
 - `docs/agent/team/wire/bo.md`: one entry signed `bo`, and the rebuilt wire index.
 

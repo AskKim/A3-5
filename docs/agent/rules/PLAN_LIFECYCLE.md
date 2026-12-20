@@ -15,11 +15,11 @@ Moved out of `GEMINI.md` on 2026-12-02 to keep the file Gemini / AI Studio auto-
 request small; the rules are unchanged. What an agent must do every turn — emit the `PLANS:` line,
 claim before starting, touch on later runs, release when finishing, sync at block boundaries, land
 the block — stays in [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDER_PROTOCOL.md#startup-check-incomplete-plan--work-notice) and the claim
-bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
+bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those rules.
 
-**The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
-workorder-<topic> --mine <label>`, plus `npm run plans:claim -- list` (a legacy `handoff-<topic>` or
-`plan-<topic>` file takes its own name).
+**The commands themselves:** the `plans:claim` tools (claim, touch, release, reconcile and list, for
+`workorder-<topic>` plans and legacy `handoff-<topic>` or `plan-<topic>` files) were retired on
+2026-12-19 when the plan queue moved to `AskKim/staging` `plans/`.
 
 ## Quiet claims versus live claims
 
