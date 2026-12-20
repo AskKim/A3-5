@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:19 CST — casey
+
+- Did: Reviewed R5 screens chunk read-only on fresh origin/main 8603d41d8: src/screens is absent, so read the 117 root files of src/components (116 production + 1 README, 0 tests, 56,376 lines); wrote CODE_REVIEW_R5_SCREENS_2026-12-20.md with a measured optimization table and three highest-value cuts, 6 duplicate groups, 1 test-only candidate (PWAInstallButton.tsx), 7 stale or contradictory statements and 7 screen code/doc disagreements.
+- Ref: docs/agent/findings/CODE_REVIEW_R5_SCREENS_2026-12-20.md; report-only; no source, test, workflow, deploy setting or other review page changed.
+- Do not repeat: Kim: confirm removal of PWAInstallButton.tsx and its test-only coverage, and which side of the 14 doc/code conflicts to fix next; if removed, the file leaves A3-5 for AskKim/staging or AskKim/buffy and does not come back.
+
 ### 2026-12-20 12:24 CST — casey
 
 - Did: Deleted the 23 dead screen test files named on the R4 findings page on fresh origin/main d684bb458 in commit 524e1a19f, after moving the five one-line assertions into staying tests in commit b1556818f; updated the R4 page done table (23 of 23 files deleted with the commit shas), pointed the Printable Reports door rule in decisions.json at backupExportSurfaces, regenerated KNOWLEDGE_BASE.md, and ran the full suite (852 test files passed, 1 skipped; 9639 tests passed, 5 skipped, 0 failed).
