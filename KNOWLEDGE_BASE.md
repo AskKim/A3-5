@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 758 TypeScript/TSX/CSS files, 262,568 lines.
 - **Tests:** 873 test files, 260,137 lines, run by Vitest.
 - **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
-- **npm scripts:** 128 declared in `package.json`.
+- **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1203,11 +1203,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-128 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (76)**
+**Verification gates (77)**
 
 | Script | Command |
 | --- | --- |
