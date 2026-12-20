@@ -1415,12 +1415,13 @@ export function AnimalEditorModal({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <div role="group" aria-labelledby={`${baseId}-birth-date-label`}>
-                <span
+                <label
                   id={`${baseId}-birth-date-label`}
+                  htmlFor={`${baseId}-birth-date`}
                   className={FIELD_LABEL_CLASS}
                 >
                   Birth Date
-                </span>
+                </label>
                 <div className="flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
                   <input
                     id={`${baseId}-birth-date`}
