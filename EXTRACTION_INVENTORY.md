@@ -885,7 +885,7 @@ All legacy browser/worker storage modules are classified `pedigree-domain` in Ph
 - `src/utils/useAccessibleDialog.ts` — `extractable-ui-util` — Accessible modal focus trap and Escape-key hook.
 - `src/utils/useActionNotice.ts` — `extractable-ui-util` — Placed success/error notice hook with a readable minimum, dismiss, scroll/busy pause, and sticky errors.
 - `src/utils/useAsyncSubmitLock.ts` — `extractable-ui-util` — Re-entrancy guard hook for async form submissions.
-- `src/utils/useSpeciesReset.ts` — `extractable-ui-util` — Species-switch reset trigger hook: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed.
+- `src/utils/useKeyboardInset.ts` — `extractable-ui-util` — Publishes covered viewport height as `--kb-inset` on `<html>` so form-bearing sheets shrink above the on-screen keyboard.
 - `src/utils/useVirtualWindow.ts` — `extractable-ui-util` — ES2018 scroll window virtualizer hook for large lists and tables.
 - `src/utils/perfTiming.ts` — `extractable-ui-util` — Bounded labelled timing recorder for long operations.
 - `src/utils/webFileActions.ts` — `extractable-ui-util` — Bridge-agnostic browser/native binary download and share helpers configured via `configureWebFileBridge`.

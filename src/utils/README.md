@@ -21,7 +21,7 @@ into storage or the domain to get its work done.
 | `useAccessibleDialog.ts` | Shared modal behaviour: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |
 | `useAsyncSubmitLock.ts` | Synchronous ref-based double-submit guard plus `useAsyncKeyedLock` for per-row actions, with `try/finally` release. |
-| `useSpeciesReset.ts` | Species-switch reset trigger: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed. |
+| `useKeyboardInset.ts` | Publishes how much of the viewport the on-screen keyboard covers as `--kb-inset` on `<html>`, so form-bearing sheets shrink above it instead of hiding the field being typed in. |
 | `useVirtualWindow.ts` | Zero-dependency scroll-window virtualizer for long lists and tables. |
 | `webFileActions.ts` | Browser download/upload wrappers: share-first export, object-URL cleanup, blob reading, native bridge hooks for a wrapper shell. |
 | `webPdfActions.ts` | Raster → baseline JPEG conversion on an offscreen canvas and pure PDF byte download, with no PDF library and no network. |

@@ -108,7 +108,7 @@ import {
   useLastRouteMemory,
 } from '../../hooks/useLastRouteMemory';
 import { routeDocumentTitle, useRouteChrome } from '../../hooks/useRouteChrome';
-import { keyboardInsetFor, useKeyboardInset } from '../../hooks/useKeyboardInset';
+import { keyboardInsetFor, useKeyboardInset } from '../../utils/useKeyboardInset';
 import {
   clearSandboxModuleOverrides,
   getEffectiveModuleStatus,

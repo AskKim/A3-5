@@ -5,17 +5,17 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 753
+- **Total Non-Test Source Modules:** 754
 - **Reusable Framework (non-content-specific):** 83 (11.0%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 670 (89.0%)
+- **Content-Specific Modules:** 671 (89.0%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
-  - State Store Hook (`src/hooks/`): 69
+  - State Store Hook (`src/hooks/`): 70
   - UI Screens & Modals (`src/components/`): 313
   - Root Entry & Styles (`src/`): 5
 
@@ -127,14 +127,14 @@ npx tsx scripts/list-modules.ts --check
 | `src/utils/useAccessibleDialog.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useActionNotice.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useAsyncSubmitLock.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
-| `src/utils/useSpeciesReset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
+| `src/utils/useKeyboardInset.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/useVirtualWindow.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webFileActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 | `src/utils/webPdfActions.ts` | Content-free browser/React helper or hook extractable alongside engine packages. |
 
 ---
 
-## 2. Content-Specific Modules (670)
+## 2. Content-Specific Modules (671)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
@@ -439,13 +439,14 @@ npx tsx scripts/list-modules.ts --check
 | --- | --- |
 | `src/native/pedigreeBridge.ts` | Content-specific native Android/iOS WebView container bridge (`pedigreeNative`), consumed via `@engine/bridge` contracts. |
 
-### Content-Specific State Controller Hook (`src/hooks/`) (69)
+### Content-Specific State Controller Hook (`src/hooks/`) (70)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/hooks/useKeyboardInset.ts` | Content-specific application state hook. |
 | `src/hooks/useLastRouteMemory.ts` | Content-specific application state hook. |
 | `src/hooks/useRouteChrome.ts` | Content-specific application state hook. |
+| `src/hooks/useSpeciesReset.ts` | Content-specific application state hook. |
 | `src/hooks/useWorkspaceStore.ts` | Content-specific Zustand/React workspace state store orchestrating species isolation, breeding chore cascades, and persistence. |
 | `src/hooks/workspaceStore/backupImportController.ts` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/backupReminder.ts` | Content-specific application state hook. |

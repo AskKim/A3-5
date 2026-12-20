@@ -44,7 +44,7 @@ import {
   FeedTagCaptureResult,
 } from '../../app/ports/feedTagOcr';
 import { useAccessibleDialog } from '../../utils/useAccessibleDialog';
-import { useSpeciesReset } from '../../utils/useSpeciesReset';
+import { useSpeciesReset } from '../../hooks/useSpeciesReset';
 import { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { copyTextWithFallback, downloadTextFile } from '../../utils/webFileActions';
 

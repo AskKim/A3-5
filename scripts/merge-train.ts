@@ -59,7 +59,7 @@ export interface DrainOptions {
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
   /** Override the fast per-branch check commands after merge+commit. */
-  runChecks?: (cwd: string) => { ok: boolean; detail: string };
+  runChecks?: (cwd: string, context?: { docsOnly?: boolean }) => { ok: boolean; detail: string };
   /** Override the per-drain build check commands (audit-budget + bundle-budget). */
   runBuildChecks?: (cwd: string) => { ok: boolean; detail: string };
   /** Skip `npm run prepare` / `npm ci` when testing in a synthetic repo without full npm setup. */
@@ -68,6 +68,8 @@ export interface DrainOptions {
   skipRulesLoad?: boolean;
   /** Override the post-landing Pages publish (used by tests; defaults to GitHub REST API when token is set). */
   publishPages?: (update: PagesPublishUpdate) => Promise<void>;
+  /** Soft wall-clock budget (ms) before deferring remaining queue branches cleanly (0 disables). */
+  maxDurationMs?: number;
 }
 
 export interface PagesPublishUpdate {
@@ -441,7 +443,12 @@ function fileHash(filePath: string): string {
   return createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
-function listQueueBranches(cwd: string): string[] {
+interface QueueEntry {
+  branch: string;
+  sha: string;
+}
+
+function listQueueEntries(cwd: string): QueueEntry[] {
   const out = gitOrThrow(cwd, ['ls-remote', '--heads', 'origin', 'queue-*']);
   if (!out) return [];
   return out
@@ -449,11 +456,15 @@ function listQueueBranches(cwd: string): string[] {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line) => {
-      const ref = line.split(/\s+/)[1] ?? '';
-      return ref.replace(/^refs\/heads\//, '');
+      const [sha = '', ref = ''] = line.split(/\s+/);
+      return { branch: ref.replace(/^refs\/heads\//, ''), sha };
     })
-    .filter((name) => name.startsWith('queue-'))
-    .sort((a, b) => a.localeCompare(b));
+    .filter((entry) => entry.branch.startsWith('queue-') && entry.sha.length > 0)
+    .sort((a, b) => a.branch.localeCompare(b.branch));
+}
+
+function listQueueBranches(cwd: string): string[] {
+  return listQueueEntries(cwd).map((entry) => entry.branch);
 }
 
 function failedBranchName(queueBranch: string): string {
@@ -531,10 +542,12 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
   return { ok: true, detail: 'all checks passed' };
 }
 
-function defaultRunFastChecks(cwd: string): { ok: boolean; detail: string } {
+function defaultRunFastChecks(cwd: string, context?: { docsOnly?: boolean }): { ok: boolean; detail: string } {
+  const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
+  if (context?.docsOnly) gateArgs.push('--docs-only');
   return runCheckSteps(cwd, [
     // Fast static gates per branch; `verify:audit-budget -- --build` is deferred to once per drain.
-    { label: 'verify:gates', cmd: 'npm', args: ['run', 'verify:gates', '--', '--skip-build'] },
+    { label: 'verify:gates', cmd: 'npm', args: gateArgs },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
   ]);
@@ -813,8 +826,16 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           ),
         };
       }
-      gitOrThrow(cwd, ['checkout', '--ours', '--', ...remainingUnmerged]);
-      gitOrThrow(cwd, ['add', ...remainingUnmerged]);
+      for (const relPath of remainingUnmerged) {
+        if (git(cwd, ['cat-file', '-e', `HEAD:${relPath}`]).status === 0) {
+          gitOrThrow(cwd, ['checkout', '--ours', '--', relPath]);
+          gitOrThrow(cwd, ['add', '--', relPath]);
+        } else {
+          // File was deleted on `main` (`ours`) while modified on the incoming branch: keep it
+          // deleted so `post-git-merge.sh` regenerates only active derived outputs.
+          gitOrThrow(cwd, ['rm', '-f', '--', relPath]);
+        }
+      }
     }
 
     const markerFiles = hasConflictMarkersInTree(cwd);
@@ -954,16 +975,17 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
     }
 
-    const fastResult = runFastChecks(cwd);
-    if (!fastResult.ok) {
-      return failBatchOrFallback(fastResult.detail);
-    }
-
     const changedFiles = gitOrThrow(cwd, ['diff', '--name-only', 'origin/main..HEAD'])
       .split('\n')
       .map((l) => l.trim())
       .filter(Boolean);
     const docsOnly = changedFiles.length > 0 && changedFiles.every((file) => isNonBundlePath(file));
+
+    const fastResult = runFastChecks(cwd, { docsOnly });
+    if (!fastResult.ok) {
+      return failBatchOrFallback(fastResult.detail);
+    }
+
     let buildResult: { ok: boolean; detail: string };
     if (docsOnly) {
       console.log('[merge-train] Skipping build checks (docs-only diff)');
@@ -1084,6 +1106,11 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
   };
 
+  const defaultMaxMs = Number(process.env.MERGE_TRAIN_MAX_MS ?? 15 * 60_000);
+  const maxDurationMs = options.maxDurationMs ?? (Number.isFinite(defaultMaxMs) ? defaultMaxMs : 15 * 60_000);
+  const deadlineMs = maxDurationMs > 0 ? Date.now() + maxDurationMs : 0;
+  const budgetExceeded = (): boolean => deadlineMs > 0 && Date.now() >= deadlineMs;
+
   try {
     if (!options.skipNpmInstall) {
       const prep = runCmd('npm', ['run', 'prepare'], cwd);
@@ -1094,8 +1121,29 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
     // Re-query once after draining so items enqueued mid-run are also drained before exit.
     for (let pass = 0; pass < 2; pass++) {
-      const branches = listQueueBranches(cwd).filter((b) => !seenBranches.has(b));
-      if (branches.length === 0) break;
+      if (budgetExceeded()) {
+        console.warn('[merge-train] Soft time budget reached; deferring remaining queue branches to the next run.');
+        break;
+      }
+      const entries = listQueueEntries(cwd).filter((e) => !seenBranches.has(e.branch));
+      if (entries.length === 0) break;
+
+      // Deduplicate branches pointing at the exact same commit SHA so we never merge/check duplicates.
+      const primaryBySha = new Map<string, string>();
+      const primaryBranches: string[] = [];
+      const duplicatesByPrimary = new Map<string, QueueEntry[]>();
+      for (const entry of entries) {
+        const existingPrimary = primaryBySha.get(entry.sha);
+        if (existingPrimary) {
+          const list = duplicatesByPrimary.get(existingPrimary) ?? [];
+          list.push(entry);
+          duplicatesByPrimary.set(existingPrimary, list);
+          seenBranches.add(entry.branch);
+        } else {
+          primaryBySha.set(entry.sha, entry.branch);
+          primaryBranches.push(entry.branch);
+        }
+      }
 
       gitOrThrow(cwd, ['fetch', 'origin', 'main']);
       gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
@@ -1107,7 +1155,43 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         passResults.set(result.branch, result);
       };
 
-      for (const branch of branches) {
+      const drainSubBatch = async (items: readonly AcceptedBranch[]): Promise<void> => {
+        if (items.length === 0) return;
+        if (budgetExceeded()) {
+          console.warn(
+            `[merge-train] Soft time budget reached; deferring ${items.length} branch(es) to the next run.`
+          );
+          return;
+        }
+        gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+        gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+        resetTo('origin/main');
+        let subGoodMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const subAccepted: AcceptedBranch[] = [];
+
+        for (const item of items) {
+          const attempt = await tryMergeBranch(item.branch, subGoodMain);
+          if (attempt.kind === 'done') {
+            recordPassResult(attempt.result);
+          } else {
+            subAccepted.push(attempt.item);
+            subGoodMain = attempt.candidateSha;
+          }
+        }
+        if (subAccepted.length === 0) return;
+
+        const subNeedsFallback = await finalizeAcceptedBatch(subAccepted, recordPassResult);
+        if (subNeedsFallback && subAccepted.length > 1) {
+          const mid = Math.ceil(subAccepted.length / 2);
+          console.warn(
+            `[merge-train] Bisecting ${subAccepted.length} branches into [${mid}, ${subAccepted.length - mid}].`
+          );
+          await drainSubBatch(subAccepted.slice(0, mid));
+          await drainSubBatch(subAccepted.slice(mid));
+        }
+      };
+
+      for (const branch of primaryBranches) {
         seenBranches.add(branch);
         const attempt = await tryMergeBranch(branch, lastGoodLocalMain);
         if (attempt.kind === 'done') {
@@ -1119,24 +1203,52 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
 
       const needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
-      if (needsFallback) {
-        for (const item of accepted) {
-          gitOrThrow(cwd, ['fetch', 'origin', 'main']);
-          gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
-          resetTo('origin/main');
-          const baseSha = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
-          const singleAttempt = await tryMergeBranch(item.branch, baseSha);
-          if (singleAttempt.kind === 'done') {
-            recordPassResult(singleAttempt.result);
+      if (needsFallback && accepted.length > 1) {
+        const mid = Math.ceil(accepted.length / 2);
+        console.warn(
+          `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
+        );
+        await drainSubBatch(accepted.slice(0, mid));
+        await drainSubBatch(accepted.slice(mid));
+      }
+
+      // Mirror each resolved primary's outcome onto any duplicate-SHA queue branches and delete them.
+      for (const [primary, dups] of duplicatesByPrimary.entries()) {
+        const primaryRes = passResults.get(primary);
+        if (!primaryRes || primaryRes.outcome === 'unverified') continue;
+        for (const dup of dups) {
+          try {
+            gitOrThrow(cwd, ['push', 'origin', '--delete', dup.branch]);
+          } catch (err) {
+            console.warn(
+              `[merge-train] WARN: could not delete duplicate ${dup.branch}: ${
+                err instanceof Error ? err.message : String(err)
+              }`
+            );
+          }
+          if (primaryRes.outcome === 'landed' || primaryRes.outcome === 'already-landed') {
+            recordPassResult({
+              branch: dup.branch,
+              incomingSha: dup.sha,
+              outcome: 'already-landed',
+              landedSha: primaryRes.landedSha,
+              reason: `duplicate SHA of ${primary}`,
+            });
           } else {
-            await finalizeAcceptedBatch([singleAttempt.item], recordPassResult);
+            recordPassResult({
+              branch: dup.branch,
+              incomingSha: dup.sha,
+              outcome: 'quarantined',
+              failedBranch: primaryRes.failedBranch,
+              reason: primaryRes.reason,
+            });
           }
         }
       }
 
       // Preserve exact FIFO branch order in `summary.processed`.
-      for (const branch of branches) {
-        const res = passResults.get(branch);
+      for (const entry of entries) {
+        const res = passResults.get(entry.branch);
         if (res) processed.push(res);
       }
     }
