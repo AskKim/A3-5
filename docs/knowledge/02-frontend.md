@@ -66,7 +66,7 @@ folders. The grouping is:
 
 | Area | Screens and panels |
 | --- | --- |
-| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
+| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PwaInstallBanner`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
 | Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
 | Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ColdStoreModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
 | Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
