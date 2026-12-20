@@ -51,6 +51,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `bench.ts` | The fast-entry queue behind the bench screen. |
 | `bodyConditionScale.ts` | Body-condition score scale labels: new scores 1–9, old untagged scores 1–5, the quiet old-scale note, and formatting that never renumbers a stored value. |
 | `animalConflicts.ts` | Import clashes — duplicate tattoos, contradictory records — flagged instead of overwritten. |
+| `litterKitCount.ts` | One rule for how many kit records a litter holds, the missing-kit prompt, and counting Deceased litter records. |
 | `animalUsage.ts` | Every place an animal is used — breedings, pedigrees, litters, shows, care records, photos — counted exactly before a delete, plus the stub left in its place so no pedigree breaks. |
 | `crossbreedFractions.ts` | The crossbreed split and the pedigree window — how much of an animal is one breed, when the outside ancestor drops off the three-generation pedigree, and which parent pairs the crossbreed rule refuses with a warning. |
 | `breedSpelling.ts` | One herd, one spelling per breed key: adopts the herd's existing spelling for the same trimmed-lowercase breed text on save, without adding an alias table. |
@@ -113,6 +114,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `taskListPrint.ts` | The paper copy of a species task list: open chores only, soonest due first, each with a wide tick box and a blank writing line; overdue chores say "3 days late" in words. Letter portrait at today's row size: a short list is one sheet, a longer one breaks onto more sheets with the header and `Page 2 of 3` repeated, and past three pages the preview tells the keeper to split the job. |
 | `stockSheetPrint.ts` | The tick sheet for the animals a keeper ticks in the herd: one portrait Letter page, twelve animals, each line a tick box, the animal as the keeper's naming setting shows it, its number, its birth date, a twelve-character show-class blank and one short note rule. A larger selection prints the first twelve and says so. The field list is one constant, ready for a later "choose which fields show". |
 | `breedingTickSheetPrint.ts` | The tick sheet of recent breedings for the Tasks screen: one portrait Letter page, one line per breeding from the last 35 or 60 days, each a tick box, the sire, the dam, the bred date and the due date. Row height is one rule: a full page of rows reaches the bottom of the page, a short list keeps a comfortable height and stops, and a long list never squeezes below the minimum. |
+| `tasksScreenPrint.ts` | The paper copy of the tasks the Tasks screen is showing: the same filtered and sorted rows, in order, each a tick box, title, due date, category, priority and linked animal. Letter portrait, black ink on white; rows never split across a page and the table header repeats on each printed page. |
 | `alternativeCertificates.ts` | Printable certificates for cases the standard form does not cover. |
 | `shareablePedigreeCard.ts` | A stand-alone pedigree card as one file. |
 | `qrCode.ts` | Offline QR generation and the record-transfer links inside them. |

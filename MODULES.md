@@ -5,18 +5,18 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 750
-- **Reusable Framework (non-content-specific):** 83 (11.1%)
+- **Total Non-Test Source Modules:** 753
+- **Reusable Framework (non-content-specific):** 83 (11.0%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 667 (88.9%)
-  - Domain Engines (`src/domain/`): 173
+- **Content-Specific Modules:** 670 (89.0%)
+  - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
-  - UI Screens & Modals (`src/components/`): 312
+  - UI Screens & Modals (`src/components/`): 313
   - Root Entry & Styles (`src/`): 5
 
 ```bash
@@ -134,9 +134,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (667)
+## 2. Content-Specific Modules (670)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (173)
+### Domain Engines & Compatibility Facades (`src/domain/`) (175)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -223,6 +223,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/inputSanitization.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/journal.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/judgeNotebook.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/litterKitCount.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/lostAndFound.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/mileageTaxLog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/milestones.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -309,6 +310,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/syncRetention.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskListPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/taskMaster.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/tasksScreenPrint.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/themePalette.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/upgradeGate.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -511,7 +513,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/hooks/workspaceStore/vaultSlice.tsx` | Content-specific application state hook. |
 | `src/hooks/workspaceStore/workspaceRoutes.ts` | Content-specific application state hook. |
 
-### Content-Specific UI Screens & Modals (`src/components/`) (312)
+### Content-Specific UI Screens & Modals (`src/components/`) (313)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -820,6 +822,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/components/StorageWarningBanner.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SuggestionsBacklogScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/SyncConflictHarnessPanel.tsx` | Content-specific React screen, panel, or modal component. |
+| `src/components/tasks/TasksPrintButton.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/TasksScreen.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UiItemSwitchesSection.tsx` | Content-specific React screen, panel, or modal component. |
 | `src/components/UnifiedBackupVaultPanel.tsx` | Content-specific React screen, panel, or modal component. |

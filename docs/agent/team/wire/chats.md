@@ -22,6 +22,19 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
+
+- Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
+- Ref: Land this change through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff-tasks-print
+### 2026-12-19 21:32 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Shape 15 standing checks audit landed as docs/agent/findings/STANDING_CHECKS_2026-12-20.md, with rows in both indexes: sorted 107 checks from scripts/gates.json (56), package verify/check entries outside gates (24) and workflow-only checks (27); 88 prove a fact, 11 prove only a path or name exists, 8 prove neither. Most expensive measured check is verify:merge-integrity at 179s; three least proof for cost: verify:merge-integrity (replace with a cheaper fact check on the landing merge), repo-ops reusable-build-hygiene (remove: baseline 0, advisory, no check), repo-ops reusable-repo-health (keep: report-only external facts no local gate sees). No check changed; check:doc-claims reports 18 stale claims on base.
+- Ref: Read the standing-checks audit page and act on its three recommendations, one at a time; fix or retire the 18 stale doc claims separately.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
 - Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
