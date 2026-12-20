@@ -1,9 +1,8 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Runs fast pre-checks on every `queue-*` branch in parallel the moment an
-#   agent pushes it, so broken branches are flagged in ~30 seconds and never stall or poison clean
-#   batches waiting on the single-writer Merge Train.
+# PART 1 — FOR HUMANS: Runs parallel pre-checks on pushed `queue-*` branches so broken ones are
+#   flagged early without stalling the Merge Train.
 # PART 2 — FOR AI / DEVELOPERS: Parallel speculative preflight for `queue-*` branches.
 #   - Zero global lock: concurrency is scoped per-branch so N concurrent agents validate in parallel.
 #   - Merges `origin/main` locally into a throwaway commit, runs `post-git-merge.sh` + fast
