@@ -160,13 +160,13 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
+    humans: 'Copies `main` to a Dev repo (creating it if needed; defaults `dry_run: true`, `create_backup: true`) and keeps only the two newest backups after a successful push.',
   },
   {
     file: '.github/workflows/queue-preflight.yml',
     name: 'Queue Preflight (parallel queue-* check)',
     group: 'Repository ops & promotion',
-    humans: 'Runs fast pre-checks on every `queue-*` branch in parallel the moment an agent pushes it, so broken branches are flagged in ~30 seconds and never stall or poison clean batches waiting on the single-writer Merge Train.',
+    humans: 'Runs parallel pre-checks on pushed `queue-*` branches so broken ones are flagged early without stalling the Merge Train.',
   },
   {
     file: '.github/workflows/repo-ops.yml',
