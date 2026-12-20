@@ -17,6 +17,7 @@ export function buildHerdStoreStub(
 ): HerdScreenStore {
   return {
     addCareLog: vi.fn(async () => true),
+    updateCareLog: vi.fn(async () => true),
     addOptimizedAnimalPhotos: vi.fn(async () => 0),
     archiveAnimals: vi.fn(async () => undefined),
     coldStoreBundles: [],

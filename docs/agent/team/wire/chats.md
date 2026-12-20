@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:41 CST — chats (chat: freebuff/11b5c723b75f836bbf5e4da8)
+
+- Did: Added Edit to existing tasks on the Tasks screen and to existing care journal entries on the animal page. Both reuse the same forms filled from the record and save over the same id; the care journal gained an updateCareLog store action so it keeps its place and id. Browser proof at 390x844 touch and 1280x900 on the sample herd: task count 6 open / 2 done before and after edit, care count 1 entry before and after edit, row text changed and stayed after leaving and returning, and delete still worked.
+- Ref: Land freebuff/11b5c723b75f836bbf5e4da8 through the Merge Train; tsc, targeted tests, build, verify:gates and verify:chunks are green.
+- Do not repeat: Nothing. The named findings file docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md is not on origin/main, so the gap was confirmed in the browser instead.
+- Chat: freebuff/11b5c723b75f836bbf5e4da8
+
 ### 2026-12-19 19:49 CST — chats (chat: docs/app move)
 
 - Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.

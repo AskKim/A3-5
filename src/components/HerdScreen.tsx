@@ -104,7 +104,11 @@ import {
   UltrasoundResult,
   type WeightUnit,
 } from '../domain/models';
-import { getWeightInputMeta, parseWeightInputToGrams } from '../domain/models/weightInput';
+import {
+  formatWeightInputValue,
+  getWeightInputMeta,
+  parseWeightInputToGrams,
+} from '../domain/models/weightInput';
 import {
   buildPetBirthCertificateFileName,
   generatePetBirthCertificateHtml,
@@ -675,6 +679,7 @@ export function HerdScreen({
 
   // Quick Cage-Side Care/Weight Log state
   const [showLogForm, setShowLogForm] = useState(false);
+  const [editingCareLogId, setEditingCareLogId] = useState<string | null>(null);
   const [logType, setLogType] = useState<CareLogType>('Weight Check');
   const [logTitle, setLogTitle] = useState('');
   const [logDateIso, setLogDateIso] = useState(todayDateIso());
@@ -1002,6 +1007,7 @@ export function HerdScreen({
   };
 
   const resetLogFields = () => {
+    setEditingCareLogId(null);
     setLogType('Weight Check');
     setLogDateIso(todayDateIso());
     setLogTitle('');
@@ -1024,6 +1030,34 @@ export function HerdScreen({
     resetLogFields();
   }, [speciesProfile.id, selectedAnimalId]);
 
+  useEffect(() => {
+    if (!showLogForm) setEditingCareLogId(null);
+  }, [showLogForm]);
+
+  const startEditCareLog = (log: CareLog) => {
+    setEditingCareLogId(log.id);
+    setLogType(log.type);
+    setLogDateIso(log.dateIso);
+    setLogTitle(log.title || '');
+    setLogWeightUnit(effectiveWeightUnit);
+    setLogWeightInput(
+      log.weightGrams > 0 ? formatWeightInputValue(log.weightGrams, effectiveWeightUnit) : ''
+    );
+    setLogNotes(log.notes || '');
+    setLogMedicationName(log.medicationName || '');
+    setLogDosage(log.dosage || '');
+    setLogAdministrationRoute(log.administrationRoute || '');
+    setLogWithdrawalDays((log.withdrawalDays ?? 0) > 0 ? String(log.withdrawalDays) : '');
+    setLogBodyConditionScore((log.bodyConditionScore ?? 0) > 0 ? String(log.bodyConditionScore) : '');
+    setLogFamachaScore((log.famachaScore ?? 0) > 0 ? String(log.famachaScore) : '');
+    setLogFecalEggCount((log.fecalEggCount ?? 0) > 0 ? String(log.fecalEggCount) : '');
+    setLogUltrasoundResult(log.ultrasoundResult || '');
+    setLogUltrasoundFetalCount(
+      (log.ultrasoundFetalCount ?? 0) > 0 ? String(log.ultrasoundFetalCount) : ''
+    );
+    setShowLogForm(true);
+  };
+
   const safeNonNegNumber = (raw: string, roundInt = false, max = Number.MAX_SAFE_INTEGER): number => {
     const num = Number(raw);
     if (!Number.isFinite(num) || num <= 0) return 0;
@@ -1043,15 +1077,17 @@ export function HerdScreen({
       const isHealthScore = logType === 'Health Score / BCS';
       const isScan = logType === 'Ultrasound' || logType === 'Palpation';
       const parsedWeight = parseWeightInputToGrams(logWeightInput, logWeightUnit);
-
-      const saved = await store.addCareLog({
+      const previousLog = editingCareLogId
+        ? careLogs.find((log) => log.id === editingCareLogId)
+        : undefined;
+      const draft = {
         species: speciesProfile.name,
         animalId: activeAnimal.id,
         dateIso: effectiveDate,
         type: logType,
         title: logTitle.trim() || logType,
         weightGrams: Number.isFinite(parsedWeight) && parsedWeight > 0 ? parsedWeight : 0,
-        showLegEarned: false,
+        showLegEarned: previousLog?.showLegEarned ?? false,
         medicationName: logType === 'Health / Vet' ? logMedicationName.trim() : '',
         dosage: logType === 'Health / Vet' ? logDosage.trim() : '',
         administrationRoute: logType === 'Health / Vet' ? logAdministrationRoute.trim() : '',
@@ -1064,7 +1100,10 @@ export function HerdScreen({
         ultrasoundResult: isScan ? logUltrasoundResult : '',
         ultrasoundFetalCount: isScan ? safeNonNegNumber(logUltrasoundFetalCount, true, 100) : 0,
         notes: logNotes.trim(),
-      });
+      };
+      const saved = previousLog
+        ? await store.updateCareLog({ ...draft, id: previousLog.id })
+        : await store.addCareLog(draft);
       if (saved !== false) {
         resetLogFields();
         setShowLogForm(false);
@@ -1258,6 +1297,8 @@ export function HerdScreen({
             logFecalEggCount,
             logMedicationName,
             logNotes,
+            editingCareLogId,
+            onEditCareLog: startEditCareLog,
             onRecordShowLeg: recordShowLeg,
             logTitle,
             logType,
