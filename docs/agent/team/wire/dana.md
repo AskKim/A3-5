@@ -18,6 +18,29 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:43 CST — dana
+
+- Did: SHOWS-FIX-1: rewrote finding 8 Task title precedent sentence in docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md to match src/components/TasksScreen.tsx:294-297 and src/components/speciesDashboard/NewTaskForm.tsx:69-75, and added full path src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx; docs only, one commit.
+- Ref: SHOWS-FIX-1
+- Do not repeat: Nothing.
+### 2026-12-20 17:48 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / KINDLE-CHORE: no re-land was needed; the kindling-chore closer and dev preview precache raise are already on main. Main carries 697ca0bba + b09321cb7 (closeKindlingCheckChoresLazy.ts, useBreeding.ts closer calls, breeding.test.ts tests), merged as f110a7ab3 at 2026-12-20 18:22:07 UTC, and e0cd1ca3e (dev preview precache 4956 KiB) merged as c0c3660c0 at 16:22:39 UTC; a later main raise carries the dev preview (base /A3-5/) precache at 4957 KiB and boot stays 1213 KiB. Re-proved on main tip 5e565c65b at 23:49 UTC: focus breeding.test.ts 50/50 pass, npm run verify:gates PASS, npm run verify:bundle-budget PASS with dev preview (base /A3-5/) precache 134 entries / 4957 KiB against its 4957 KiB ceiling and boot 1216 KiB dev; keeper (base /) under every ceiling. Commit ready and pushed: none (no code push needed); merge landed: 18:22:07 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for KINDLE-CHORE; note main also carries 8078c5876 (visible labels on task and care-entry fields), merged 17:36:08 UTC, before VISIBLE-LABELS starts.
+
+### 2026-12-20 17:25 CST — dana
+
+- Did: OAUTH-PATHS-1: expanded 15 shorthand paths to repo-root paths in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md (Android Kotlin, cloudAppFolderSync, googleCalendarClient, nativeOAuth, pedigreeAppWiring, workflow files); line numbers unchanged, docs only, one commit.
+- Ref: OAUTH-PATHS-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 17:19 CST — dana
+
+- Did: OWNER-REGISTER-FIX-1: fixed stale open-row counts in docs/agent/state/owner-register-digest-2026-12-17.md by quoting verify:human-register and owner:queue on commit a7053e2db on 2026-12-20: 67 open rows (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; labels Hard (12) and Soft (55); docs only, one commit.
+- Ref: OWNER-REGISTER-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 16:50 CST — dana
 
 - Did: OAUTH-SETUP-FIX-1: fixed repo-checkable breaks in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md: Android state page now points at AskKim/buffy agent/archive/state (moved e8d682415), deepLinkRoutes 30-31 with settings at line 31, resolveGoogleCalendarClientId full path line 332-335, CalendarSection placeholder line 406, local proof names commit fecb0f3e3; docs only, one commit.

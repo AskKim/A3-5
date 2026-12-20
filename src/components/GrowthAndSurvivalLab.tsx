@@ -108,6 +108,30 @@ interface InspectedSeasonPoint {
   avg8WeekGrams: number | null;
 }
 
+/** Resolve a pointer tap inside overlapping 44 px chart targets to the nearest point. */
+function nearestChartHit<T extends { leftPct: number; topPct: number }>(
+  clientX: number,
+  clientY: number,
+  rect: DOMRect,
+  hits: readonly T[]
+): T | null {
+  if (rect.width === 0 || rect.height === 0) return null;
+  let best: T | null = null;
+  let bestDistance = 22 * 22;
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  for (const hit of hits) {
+    const dx = (hit.leftPct / 100) * rect.width - x;
+    const dy = (hit.topPct / 100) * rect.height - y;
+    const distance = dx * dx + dy * dy;
+    if (distance <= bestDistance) {
+      best = hit;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export function GrowthAndSurvivalLab({
   activeData,
   settings,
@@ -544,6 +568,46 @@ export function GrowthAndSurvivalLab({
     [chartModel.series]
   );
 
+  // Touch targets for the plotted points are HTML buttons laid over the SVG so each stays 44 x 44
+  // CSS pixels at every chart width. The SVG circles keep their drawn radius and position.
+  const growthHitPoints = useMemo(
+    () =>
+      plottedSeries.flatMap((s) => {
+        const plotPts =
+          chartMode === 'weight'
+            ? s.points.map((pt) => ({ pt, val: pt.weightGrams }))
+            : s.points
+                .filter((pt) => pt.segmentAdgGramsPerDay !== null)
+                .map((pt) => ({ pt, val: pt.segmentAdgGramsPerDay ?? 0 }));
+        return plotPts.map(({ pt, val }) => {
+          const cx = chartGeom.xOfAge(pt.ageDays);
+          const cy = chartGeom.yOfVal(val);
+          const info: InspectedChartPoint = {
+            animalId: s.animal.id,
+            animalName: s.animal.name,
+            color: s.color,
+            ageDays: pt.ageDays,
+            dateIso: pt.dateIso,
+            weightGrams: pt.weightGrams,
+            segmentAdgGramsPerDay: pt.segmentAdgGramsPerDay,
+            label: pt.label,
+            source: pt.source,
+          };
+          return {
+            key: `${s.animal.id}-${pt.ageDays}-${pt.dateIso}`,
+            label: `${s.animal.name} at ${pt.ageDays} days: ${formatWeight(
+              pt.weightGrams,
+              unit
+            )}`,
+            leftPct: (cx / chartGeom.width) * 100,
+            topPct: (cy / chartGeom.height) * 100,
+            info,
+          };
+        });
+      }),
+    [plottedSeries, chartMode, chartGeom, unit]
+  );
+
   const parentSummaries: ParentSurvivalPerformanceSummary[] =
     survivalRole === 'dam' ? survivalEval.damSummaries : survivalEval.sireSummaries;
   const roleLabel =
@@ -584,6 +648,51 @@ export function GrowthAndSurvivalLab({
       yPct,
     };
   }, [survivalEval.seasonalSummaries]);
+
+  const seasonHitPoints = useMemo(
+    () =>
+      seasonChartGeom.seasons.flatMap((s, idx) => {
+        const x = seasonChartGeom.xAt(idx);
+        const info: InspectedSeasonPoint = {
+          seasonKey: s.seasonKey,
+          littersBornCount: s.littersBornCount,
+          missedCount: s.missedCount,
+          liveBirthRatePct: s.liveBirthRatePct,
+          weaningSurvivalRatePct: s.weaningSurvivalRatePct,
+          avg3WeekGrams: s.avg3WeekGrams,
+          avg6WeekGrams: s.avg6WeekGrams,
+          avg8WeekGrams: s.avg8WeekGrams,
+        };
+        const hits: Array<{
+          key: string;
+          label: string;
+          leftPct: number;
+          topPct: number;
+          info: InspectedSeasonPoint;
+        }> = [];
+        if (s.liveBirthRatePct !== null) {
+          hits.push({
+            key: `${s.seasonKey}-live`,
+            label: `${s.seasonKey} live birth rate ${s.liveBirthRatePct}%`,
+            leftPct: (x / seasonChartGeom.width) * 100,
+            topPct: (seasonChartGeom.yPct(s.liveBirthRatePct) / seasonChartGeom.height) * 100,
+            info,
+          });
+        }
+        if (s.weaningSurvivalRatePct !== null) {
+          hits.push({
+            key: `${s.seasonKey}-weaning`,
+            label: `${s.seasonKey} weaning survival rate ${s.weaningSurvivalRatePct}%`,
+            leftPct: (x / seasonChartGeom.width) * 100,
+            topPct:
+              (seasonChartGeom.yPct(s.weaningSurvivalRatePct) / seasonChartGeom.height) * 100,
+            info,
+          });
+        }
+        return hits;
+      }),
+    [seasonChartGeom]
+  );
 
   return (
     <section
@@ -1055,6 +1164,7 @@ export function GrowthAndSurvivalLab({
                   </p>
                 </div>
               ) : (
+                <div className="relative">
                 <svg
                   viewBox={`0 0 ${chartGeom.width} ${chartGeom.height}`}
                   role="img"
@@ -1256,17 +1366,6 @@ export function GrowthAndSurvivalLab({
                           const isActive =
                             inspectedPoint?.animalId === s.animal.id &&
                             inspectedPoint.ageDays === pt.ageDays;
-                          const info: InspectedChartPoint = {
-                            animalId: s.animal.id,
-                            animalName: s.animal.name,
-                            color: s.color,
-                            ageDays: pt.ageDays,
-                            dateIso: pt.dateIso,
-                            weightGrams: pt.weightGrams,
-                            segmentAdgGramsPerDay: pt.segmentAdgGramsPerDay,
-                            label: pt.label,
-                            source: pt.source,
-                          };
                           return (
                             <circle
                               key={`${s.animal.id}-${pt.ageDays}-${pt.dateIso}`}
@@ -1276,22 +1375,8 @@ export function GrowthAndSurvivalLab({
                               fill={s.color}
                               stroke="var(--workspace-surface)"
                               strokeWidth="1.5"
-                              tabIndex={0}
-                              role="button"
-                              aria-label={`${s.animal.name} at ${pt.ageDays} days: ${formatWeight(
-                                pt.weightGrams,
-                                unit
-                              )}`}
-                              className="cursor-pointer outline-none"
-                              onMouseEnter={() => setInspectedPoint(info)}
-                              onFocus={() => setInspectedPoint(info)}
-                              onClick={() => setInspectedPoint(info)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  setInspectedPoint(info);
-                                }
-                              }}
+                              aria-hidden="true"
+                              className="pointer-events-none"
                             />
                           );
                         })}
@@ -1299,6 +1384,47 @@ export function GrowthAndSurvivalLab({
                     );
                   })}
                 </svg>
+                {growthHitPoints.map((hit) => (
+                  <button
+                    key={`hit-${hit.key}`}
+                    type="button"
+                    aria-label={hit.label}
+                    style={{ left: `${hit.leftPct}%`, top: `${hit.topPct}%` }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full border-0 bg-transparent p-0"
+                    onMouseEnter={(e) => {
+                      const wrapper = e.currentTarget.parentElement;
+                      const nearest = wrapper
+                        ? nearestChartHit(
+                            e.clientX,
+                            e.clientY,
+                            wrapper.getBoundingClientRect(),
+                            growthHitPoints
+                          )
+                        : null;
+                      setInspectedPoint((nearest ?? hit).info);
+                    }}
+                    onFocus={() => setInspectedPoint(hit.info)}
+                    onClick={(e) => {
+                      const wrapper = e.currentTarget.parentElement;
+                      const nearest = wrapper
+                        ? nearestChartHit(
+                            e.clientX,
+                            e.clientY,
+                            wrapper.getBoundingClientRect(),
+                            growthHitPoints
+                          )
+                        : null;
+                      setInspectedPoint((nearest ?? hit).info);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setInspectedPoint(hit.info);
+                      }
+                    }}
+                  />
+                ))}
+                </div>
               )}
 
               {/* Point Inspection Readout */}
@@ -1530,6 +1656,7 @@ export function GrowthAndSurvivalLab({
                 survival trends.
               </div>
             ) : (
+              <div className="relative">
               <svg
                 viewBox={`0 0 ${seasonChartGeom.width} ${seasonChartGeom.height}`}
                 role="img"
@@ -1604,16 +1731,6 @@ export function GrowthAndSurvivalLab({
 
                 {seasonChartGeom.seasons.map((s, idx) => {
                   const x = seasonChartGeom.xAt(idx);
-                  const pointData: InspectedSeasonPoint = {
-                    seasonKey: s.seasonKey,
-                    littersBornCount: s.littersBornCount,
-                    missedCount: s.missedCount,
-                    liveBirthRatePct: s.liveBirthRatePct,
-                    weaningSurvivalRatePct: s.weaningSurvivalRatePct,
-                    avg3WeekGrams: s.avg3WeekGrams,
-                    avg6WeekGrams: s.avg6WeekGrams,
-                    avg8WeekGrams: s.avg8WeekGrams,
-                  };
                   return (
                     <g key={s.seasonKey}>
                       <text
@@ -1634,19 +1751,8 @@ export function GrowthAndSurvivalLab({
                           fill="#2d5a3d"
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
-                          tabIndex={0}
-                          role="button"
-                          aria-label={`${s.seasonKey} live birth rate ${s.liveBirthRatePct}%`}
-                          className="cursor-pointer outline-none"
-                          onMouseEnter={() => setInspectedSeason(pointData)}
-                          onFocus={() => setInspectedSeason(pointData)}
-                          onClick={() => setInspectedSeason(pointData)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setInspectedSeason(pointData);
-                            }
-                          }}
+                          aria-hidden="true"
+                          className="pointer-events-none"
                         />
                       )}
                       {s.weaningSurvivalRatePct !== null && (
@@ -1657,25 +1763,55 @@ export function GrowthAndSurvivalLab({
                           fill="#b85d3b"
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
-                          tabIndex={0}
-                          role="button"
-                          aria-label={`${s.seasonKey} weaning survival rate ${s.weaningSurvivalRatePct}%`}
-                          className="cursor-pointer outline-none"
-                          onMouseEnter={() => setInspectedSeason(pointData)}
-                          onFocus={() => setInspectedSeason(pointData)}
-                          onClick={() => setInspectedSeason(pointData)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setInspectedSeason(pointData);
-                            }
-                          }}
+                          aria-hidden="true"
+                          className="pointer-events-none"
                         />
                       )}
                     </g>
                   );
                 })}
               </svg>
+              {seasonHitPoints.map((hit) => (
+                <button
+                  key={`hit-${hit.key}`}
+                  type="button"
+                  aria-label={hit.label}
+                  style={{ left: `${hit.leftPct}%`, top: `${hit.topPct}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full border-0 bg-transparent p-0"
+                  onMouseEnter={(e) => {
+                    const wrapper = e.currentTarget.parentElement;
+                    const nearest = wrapper
+                      ? nearestChartHit(
+                          e.clientX,
+                          e.clientY,
+                          wrapper.getBoundingClientRect(),
+                          seasonHitPoints
+                        )
+                      : null;
+                    setInspectedSeason((nearest ?? hit).info);
+                  }}
+                  onFocus={() => setInspectedSeason(hit.info)}
+                  onClick={(e) => {
+                    const wrapper = e.currentTarget.parentElement;
+                    const nearest = wrapper
+                      ? nearestChartHit(
+                          e.clientX,
+                          e.clientY,
+                          wrapper.getBoundingClientRect(),
+                          seasonHitPoints
+                        )
+                      : null;
+                    setInspectedSeason((nearest ?? hit).info);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setInspectedSeason(hit.info);
+                    }
+                  }}
+                />
+              ))}
+              </div>
             )}
 
             {inspectedSeason && (

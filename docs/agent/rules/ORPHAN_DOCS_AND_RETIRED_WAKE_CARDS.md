@@ -48,4 +48,4 @@ the retired card on a branch, and land through the Merge Train. The weekly full 
   place, and opens a new issue only when no open issue matches that search. Every run updates the
   issue, clean or not. Exit code stays 0 on a finding, so `main` never goes red.
 - Tests: `src/domain/__tests__/orphanDocsRetiredCards.test.ts`.
-- State page: [`docs/agent/state/orphan-docs-retired-cards-2026-12-17.md`](../state/orphan-docs-retired-cards-2026-12-17.md).
+- State page: `AskKim/buffy` `agent/archive/state/orphan-docs-retired-cards-2026-12-17.md`.

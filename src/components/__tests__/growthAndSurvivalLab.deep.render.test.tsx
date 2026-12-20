@@ -236,7 +236,7 @@ describe('GrowthAndSurvivalLab growth tab', () => {
 
     const chart = screen.getByRole('img', { name: 'Rabbit Comparative Weight at Age chart' });
     expect(chart).toBeTruthy();
-    const table = chart.closest('div')?.parentElement?.querySelector('table');
+    const table = screen.getByRole('table', { name: 'Comparative average daily gain summary' });
     expect(table).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Bella')).toBeTruthy();
     expect(within(table as HTMLElement).getByText('Thumper')).toBeTruthy();
@@ -720,6 +720,35 @@ describe('GrowthAndSurvivalLab survival tab', () => {
     )?.[1];
     fireEvent.mouseEnter(thumperPoint);
     expect(screen.getByText(new RegExp(`Day ${thumperDays} ·`))).toBeTruthy();
+  });
+
+  it('lays 44 px touch targets over the drawn points without resizing the dots', () => {
+    const { container } = renderLab();
+
+    const growthPoint = screen.getAllByRole('button', { name: /^Bella at 31 days/ })[0];
+    expect(growthPoint.className).toContain('min-h-[44px]');
+    expect(growthPoint.className).toContain('min-w-[44px]');
+    const growthDots = container.querySelectorAll(
+      'svg[aria-label="Rabbit Comparative Weight at Age chart"] circle'
+    );
+    expect(growthDots.length).toBeGreaterThan(0);
+    expect(Array.from(growthDots).every((dot) => dot.getAttribute('aria-hidden') === 'true')).toBe(
+      true
+    );
+    expect(Array.from(growthDots).some((dot) => dot.getAttribute('r') === '4.2')).toBe(true);
+
+    fireEvent.click(screen.getByRole('tab', { name: /Litter Survival & Parent Curves/ }));
+    const seasonPoint = screen.getByRole('button', { name: 'Spring 2026 live birth rate 87.5%' });
+    expect(seasonPoint.className).toContain('min-h-[44px]');
+    expect(seasonPoint.className).toContain('min-w-[44px]');
+    const seasonDots = container.querySelectorAll(
+      'svg[aria-label="Rabbit seasonal litter survival curves"] circle'
+    );
+    expect(seasonDots.length).toBeGreaterThan(0);
+    expect(Array.from(seasonDots).every((dot) => dot.getAttribute('aria-hidden') === 'true')).toBe(
+      true
+    );
+    expect(Array.from(seasonDots).every((dot) => dot.getAttribute('r') === '4.5')).toBe(true);
   });
 
   it('switches the ranking drilldown to a second dam', () => {

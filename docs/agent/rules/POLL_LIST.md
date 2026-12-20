@@ -23,7 +23,7 @@ At every poll or wake, read:
 1. `docs/agent/MEMORY_JOGGER.md` first.
 2. All four per-assistant files in your own `AskKim/buffy` `agent/per-assistant/<your name>/` folder:
    `memory.md`, `tasks.md`, `scratch.md`, `self.md`.
-3. Your own wake card under `docs/agent/team/wake/`, if one exists for your seat.
+3. Your own wake card under `docs/agent/team/wake/`, only when this chat has one: a wake card exists only when a chat has one, so a chat with no card skips this read.
 4. `AskKim/buffy` `agent/team/WT_POINTERS.md`, the one-line-per-rule pointer sheet.
 5. `docs/agent/team/wire/INDEX.md` and your own wire file
    `docs/agent/team/wire/<author>.md`.

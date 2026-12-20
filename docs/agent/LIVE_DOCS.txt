@@ -89,7 +89,6 @@ docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_C
 docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/POLL_LIST.md — check: verify:poll-list reads it; docs/agent/MEMORY_JOGGER.md points to it
 docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md names it
-docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -105,14 +104,9 @@ docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/stag
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
-docs/agent/state/doc-index-check-2026-12-17.md — rule: docs/agent/rules/DOC_INDEX_ROWS.md names it
-docs/agent/state/nightly-upkeep-2026-12-16.md — rule: docs/agent/rules/NIGHTLY_UPKEEP.md names it
-docs/agent/state/orphan-docs-retired-cards-2026-12-17.md — rule: docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md names it
-docs/agent/state/owner-register-digest-2026-12-17.md — rule: docs/agent/rules/OWNER_REGISTER_DIGEST.md names it
 docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
-docs/agent/state/weekly-doc-sweep-2026-12-17.md — rule: docs/agent/rules/WEEKLY_DOC_SWEEP.md names it
 docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/DECISIONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -129,7 +123,6 @@ docs/agent/team/ask/nora.md — check: verify:ask reads it (INDEX is checked by 
 docs/agent/team/ask/terry.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/wake/README.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wake/TEMPLATE.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
-docs/agent/team/wake/c4912ab.md — check: verify:wake-cards reads it along with scripts/lib/teamWake.ts
 docs/agent/team/wire/INDEX.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/bea.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/bo.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
@@ -170,3 +163,4 @@ docs/agent/state/IMPORT-RECEIPT-TOTAL-2026-12-20.md — live reader: dated state
 docs/agent/state/EMPTY-STATES-2026-12-20.md — live reader: dated state page for EMPTY-STATES-1 with each file's old and new sentence/prop, red-first proof and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/BREED-PICKER-SR-2026-12-20.md — live reader: dated state page for BREED-PICKER-SR-1 with before/after Add Rabbit accessibility tree, red-first proof and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/POLL-LIST-GATE-GAP-2026-12-20.md — live reader: dated state page for POLL-LIST-GATE-GAP-1 with page item and gate list counts before/after, red proof and check results; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/TAP-TARGETS-44-2026-12-20.md — live reader: dated state page for TAP-TARGETS-44-1 with the before/after 390 px touch list, no remaining under-44 controls, dot-preserving Growth chart fix and check results; indexed in docs/agent/README.md and docs/README.md

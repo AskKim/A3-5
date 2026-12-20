@@ -42,4 +42,4 @@ Merge Train. The nightly slice and its separate issue are described in
   label or the marker. A new issue is opened only when no open issue matches that search. Every run
   updates the issue, clean or not. Exit code stays 0 on a finding, so `main` never goes red.
 - Tests: `src/domain/__tests__/weeklyDocSweep.test.ts`.
-- State page: [`docs/agent/state/weekly-doc-sweep-2026-12-17.md`](../state/weekly-doc-sweep-2026-12-17.md).
+- State page: `AskKim/buffy` `agent/archive/state/weekly-doc-sweep-2026-12-17.md`.
