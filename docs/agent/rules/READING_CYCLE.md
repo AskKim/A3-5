@@ -119,7 +119,7 @@ never becomes a pile of forced reading. Read one only when the task touches it.
 - `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md`
 - `docs/agent/rules/OFFLINE_DEEP_LINKS.md`
 - `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md` (kept on the closing-a-row step, as before)
-- the work-order files in `docs/plans/`
+- the work-order and handoff files in `AskKim/staging` `plans/` (read-only copies)
 - `docs/agent/state/REMAINING_WORK.md`
 
 ### Awareness check
