@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:51 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 final correction: restored 'two-line JSDoc' and 'the two-line comment' in AskKim/staging plans/handoff-v4-post-extraction-launch-readiness.yaml X6 row L17, keeping the rest of the row as it was, commit 6e86df1. This closes the job: 20 Dana staging commits from 2decedb to 6e86df1, 18 distinct plan rows or steps changed (21 row edits including restorations and this correction), plus one empty commit cb7eba0. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:45 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 9 (.md plans): in AskKim/staging plans/workorder-v4-prep-piece-5-route-descriptors.md open step 5 L25 cut 'five' from the skipped cleanup file count, keeping the skip job sentence, commit 3d30fba (staging merge 9e3639e). Skipped job-13-qr-handoff-2026-12-16.md and two-device-handoff-2026-12-19.md (state pages; measured proof and scope counts stay), workorder-keeper-walk-fix-batch.md (3 pages and 26 findings are job scope, kept), workorder-network-gain-loss-1-e-offline-banner.md (already moved to plans/completed and marked DONE; not touched), and windows-installer-rebuild-2026-12-18.md (open steps 4-5 have no removable bare figure; DONE steps untouched). No empty commits. A3-5 carries only this wire record.
