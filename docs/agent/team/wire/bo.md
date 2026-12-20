@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
 - Ref: No test, gate or assertion was weakened: expected keys now match buildHerdScreenProps, including the new optional key
 - Do not repeat: Nothing waits; land through the Merge Train on top of origin/main 5c13a949b
+### 2026-12-19 18:28 CST — bo
+
+- Did: Fixed PEDIGREE_KEEPER_WALK_2026-12-19 finding 1 (print printed the app screen): print media with the print preview open now hides the app shell and modal chrome and shows only the pedigree sheet at 390 and 1280; proof screenshots in docs/agent/findings/pedigree-print-fix-2026-12-19/; checks and landing after this entry.
+- Ref: workorder-pedigree-print, claim c01d9bc released
+- Do not repeat: none.
 
 ### 2026-12-19 16:46 CST — bo
 
