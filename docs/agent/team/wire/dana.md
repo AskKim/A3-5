@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:43 CST — dana
+
+- Did: SHOWS-FIX-1: rewrote finding 8 Task title precedent sentence in docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md to match src/components/TasksScreen.tsx:294-297 and src/components/speciesDashboard/NewTaskForm.tsx:69-75, and added full path src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx; docs only, one commit.
+- Ref: SHOWS-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 17:25 CST — dana
 
 - Did: OAUTH-PATHS-1: expanded 15 shorthand paths to repo-root paths in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md (Android Kotlin, cloudAppFolderSync, googleCalendarClient, nativeOAuth, pedigreeAppWiring, workflow files); line numbers unchanged, docs only, one commit.

@@ -214,12 +214,13 @@ says `Grand Champion #GC-20418 (1 leg)`. Both are promises the screen does not k
    show-form field is dropped in silence.** `validateShowDraft` in `src/components/ShowsScreen.tsx`
    now refuses a show with no animals with the sentence `Add at least one animal to the show string
    to save.` and refuses a blank or spaces-only location with `Add a show location to save.`, both
-   in the editor's `role="alert"` beside the fields while the dialog stays open. This matches how
+   in the editor's `role="alert"` beside the fields while the dialog stays open. This mostly matches how
    the rest of the app treats a contentless record: it refuses it with one plain sentence and keeps
-   the form open (blank or spaces-only Show Name, blank Task title, blank animal name, and
-   `nothing to save` in the calendar import) rather than storing an empty shell. Existing stored
+   the form open (blank or spaces-only Show Name, blank animal name, and `nothing to save` in the
+   calendar import). A blank Task title only gets the browser's `required` check, and a spaces-only
+   Task title returns without a message, rather than storing an empty shell. Existing stored
    shows with no animals (from older data or imports) now carry the plain line `No animals entered
-   in this show.` in the list. `SpeciesShowFieldsGrid` marks every field the app enforces: `Show
+   in this show.` in the list. `src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx` marks every field the app enforces: `Show
    Name *`, `Location / Fairgrounds *`, `Sanctioning Body *`, `Event Date *` and `Show String * (0
    entered)`; `Entry Deadline` and `General Show Notes` stay unstarred and optional. `Location` and
    `Sanctioning Body` inputs now carry `required`, and the location is saved as typed (trimmed)
