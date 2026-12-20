@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: Indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; report only; land through the merge train.
 - Do not repeat: Do not remove or move any listed image or T6 file until the decisions in the page are taken.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:51 CST — chats (chat: freebuff/7d49ad68c5c8d5bc4b277790)
+
+- Did: Handled TRAIN-BLOCK-QUEUE-BRANCH-1: the retired-animal importer test change in commit bce1a5b5d3 was already on main as 862ad0f7c, and its other edits touched files the plans drop removed. Dropped that stale branch; no test was kept from it. Landed only this wire entry as a harmless commit through the Merge Train.
+- Ref: Unblock the Merge Train for the next queue drain. queue-1797740646689-bce1a5b5d was quarantined to failed-1797740646689-bce1a5b5d and can be deleted.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/7d49ad68c5c8d5bc4b277790
 
 ### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
 
