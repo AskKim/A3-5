@@ -629,22 +629,32 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
   const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const repo = process.env.GITHUB_REPOSITORY ?? '';
   if (!token || !repo) return;
-  const response = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      state: update.state,
-      context: update.context,
-      description: update.description.slice(0, 140),
-    }),
-  });
-  if (!response.ok) {
-    console.warn(`[merge-train] WARN: failed to set commit status on ${update.sha}: HTTP ${response.status}`);
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/statuses/${update.sha}`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        state: update.state,
+        context: update.context,
+        description: update.description.slice(0, 140),
+      }),
+    });
+    if (!response.ok) {
+      console.warn(`[merge-train] WARN: failed to set commit status on ${update.sha}: HTTP ${response.status}`);
+    }
+  } catch (err) {
+    // A commit status is a report, never the landing itself. A network blip posting it (run
+    // 50620868675: `FATAL: fetch failed` right after a quarantine push) must not abort the drain.
+    console.warn(
+      `[merge-train] WARN: failed to set commit status on ${update.sha}: ${
+        err instanceof Error ? err.message : String(err)
+      }`
+    );
   }
 }
 
