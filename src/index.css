@@ -478,13 +478,15 @@ body:has([data-g]) [aria-label='Settings'] {
    * bottom bar and the content wrapper take the bare inset. Both resolve to 0 in portrait and on
    * every platform without a notch, so nothing shifts where there is nothing to clear.
    */
-  .safe-area-inline {
+  .safe-area-inline,
+  .safe-area-header {
     padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
     padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
   }
 
   @media (min-width: 640px) {
-    .safe-area-inline {
+    .safe-area-inline,
+    .safe-area-header {
       padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
       padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
     }
@@ -494,18 +496,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .safe-area-edges {
     padding-left: env(safe-area-inset-left, 0px);
     padding-right: env(safe-area-inset-right, 0px);
-  }
-
-  .safe-area-header {
-    padding-left: calc(0.75rem + env(safe-area-inset-left, 0px));
-    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
-  }
-
-  @media (min-width: 640px) {
-    .safe-area-header {
-      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
-      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
-    }
   }
 
   /*
@@ -535,24 +525,6 @@ body:has([data-g]) [aria-label='Settings'] {
       touch-action: none;
     }
 
-    /*
-     * 44px touch floor. WCAG 2.5.8 asks for 24px, Apple and Android's guidance for 44px, and the
-     * two controls a 320px sweep measured short were ordinary chips and a wordmark link that state
-     * a 34–40px minimum. Restating 44px in ~550 tags would be the same fix 550 times and would
-     * drift again; `[class]` out-specifies the `min-h-[34px]` utility those tags carry, exactly as
-     * the 16px field floor above does for `text-xs`. Anchors that are inline (prose links) ignore
-     * `min-height`, so only block and flex links grow, which is the intent: the wordmark, not a
-     * sentence's inline link.
-     */
-    button[class],
-    [role='button'][class],
-    [role='tab'][class],
-    [role='option'][class],
-    [role='menuitem'][class],
-    summary[class],
-    a[href][class] {
-      min-height: 44px;
-    }
   }
 
   /*

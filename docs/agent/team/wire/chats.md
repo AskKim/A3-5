@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 16:29 CST — chats (chat: css-headroom-zoom-fix-2026-12-20)
+
+- Did: Freed bytes from src/index.css with no visible change in commit 54eb46946: removed the layered @media (hover:none) button[class] / role / summary / a[href] min-height:44px rule already covered by the unlayered same-selector rule which sets min-width and min-height 44px, and merged the duplicate .safe-area-header padding-left and padding-right rules (base and min-width 640px) into the matching .safe-area-inline rules; on base /A3-5/ (dev preview) precache is 5,075,562 B of 5,075,968 B, 406 B headroom, freeing 405 B from 5,075,967 B; proved with before/after audit-build screenshots (base /, all modules) of Pedigree, Add animal, Shows and Reports at 390 wide at 100% and 200%: 17 of 18 PNGs byte-identical and add-animal-100-mid differs only by 18 pixels with max channel delta 2 at the bottom edge, while a baseline recapture differed there by 16 pixels max delta 3, so no visible change; focused CSS-touching render tests 82/82, npx tsc --noEmit clean, npm run verify:gates PASS, dev-preview verify-chunk-graph PASS.
+- Ref: Commit 54eb46946, branch freebuff/bef8eb512895b3440fb924a3; dev preview budget stays at 5,075,968 B ceiling on base /A3-5/ (dev preview) with 406 B headroom for the next zoom fixes.
+- Do not repeat: Do not raise or re-record the precache ceiling; next zoom fixes can use the 406 B headroom on base /A3-5/ (dev preview); Pedigree, Add animal, Shows and Reports unchanged on screen.
+- Chat: css-headroom-zoom-fix-2026-12-20
+
 ### 2026-12-20 16:10 CST — chats (chat: shows-action-zoom-fix-2026-12-20)
 
 - Did: Fixed the Shows screen show card action columns and Add Show button at 390 wide at 200% and 400% zoom in commit 1a9c0ecbe: at max-width 24rem the show card padding is 6 px, the show row wraps, the action column takes full width under the show title, and all four action buttons and Add Show use flex-wrap with tighter padding so every label is readable and inside a 44 x 44 px or bigger target; added a red-first render test at 195 and 98 px, focused shows tests 32/32, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base /A3-5/ (dev preview) at 5,075,967 B of 5,075,968 B (1 byte headroom), browser walk at 390 wide at 100/200/400 in the all-modules audit build (base /) shows all 8 action buttons and Add Show readable with 0 clipped, 0 outside, 0 small, 0 offscreen and 0 overlap; updated ZOOM_REFLOW_2026-12-20.md Shows rows and screenshots.
