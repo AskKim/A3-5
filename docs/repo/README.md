@@ -13,18 +13,18 @@ files. They are load-bearing and do not leave `AskKim/A3-5`.
 The rules folder stays where agents load it from: `docs/agent/rules/`. Do not move it under
 `docs/repo/` or any other folder. This page is a signpost, not a move.
 
-**Where the documents sit.** The tree has 147 Markdown pages under `docs/` (100 under
+**Where the documents sit.** The tree has 146 Markdown pages under `docs/` (99 under
 `docs/agent/` and 14 under `docs/app/`). 33 are app docs: 14 live under `docs/app/`
 (`docs/app/README.md` and the 13 Admin pages under `docs/app/admin/`), and 19 are the app docs the
 old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs/THREAT_MODEL.md`,
 `docs/contracts/store-contract.md`, `docs/fixtures/import-samples/README.md`,
-`docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 73 are the repo-admin pages
+`docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 72 are the repo-admin pages
 named below (including the 40 pages in `docs/agent/rules/`). This README is the repo-admin
 signpost. The remaining 40 are agent process pages. These groups are counted from the tree with
-`find docs -name '*.md'`: 33 app docs + 73 repo-admin pages + 40 agent process pages + this README =
-147. `docs/agent/state/` now holds only reader-held pages (15 at this writing), and the other state
+`find docs -name '*.md'`: 33 app docs + 72 repo-admin pages + 40 agent process pages + this README =
+146. `docs/agent/state/` now holds only reader-held pages (14 at this writing), and the other state
 pages moved to `AskKim/buffy` `agent/archive/state/`. `docs/agent/LIVE_DOCS.txt` and the
-instruction files outside `docs/` are listed below but are not in the 147-page count.
+instruction files outside `docs/` are listed below but are not in the 146-page count.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -45,7 +45,6 @@ One line per page: its path, its reader, and why it stays.
 | `docs/agent/state/owner-register-digest-2026-12-17.md` | `docs/agent/rules/OWNER_REGISTER_DIGEST.md` | The job state page named by the owner-register digest rule. |
 | `docs/agent/state/weekly-doc-sweep-2026-12-17.md` | `docs/agent/rules/WEEKLY_DOC_SWEEP.md` | The job state page named by the weekly doc sweep rule. |
 | `docs/agent/state/repeat-questions-2026-12-16.md` | `AGENTS.md` §1 | The standing repeat-question answers that `AGENTS.md` links by path. |
-| `docs/agent/state/windows-shell-updater-1-2026-12-18.md` | `src/domain/__tests__/windowsShellUpdater.test.ts` | The test reads this state page and asserts the open real-Windows proof record. |
 | `docs/README.md` | `scripts/audit-docs.ts` and `scripts/check-doc-index.ts` | The docs index read by `audit:docs`; a missing docs row fails the checks. |
 | `docs/AGENT_RULES_GENERATED_FILES.md` | `AGENTS.md` §6 | The generated-files map named by the canonical rules. |
 | `docs/DEPLOY_WHAT_PUBLISHES_WHAT.md` | `AGENTS.md` §8 | The deployment map named by the landing rules. |
