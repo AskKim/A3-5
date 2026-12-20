@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 03:57 CST — dana
+
+- Did: Followed Bea's ruling on docs/agent/state/starter-csv-template-2a-2026-12-19.md: line 39 now names commit 07c5bc17f and merge d303f5ee4 and drops the chat-reply sentence; line 17 says "No new code file or module"; Last-Edited Timestamp set to 2026-12-20.
+- Ref: STARTER-CSV-READ-2
+- Do not repeat: Nothing.
+
 ### 2026-12-20 03:28 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/orphan-docs-retired-cards-2026-12-17.md at current origin/main: checked paths, counts, commands, links and dates; re-ran workflows:write, knowledge:write, the focused 6 tests and the dry-run (143 docs pages scanned, 1 orphan, 1 retired wake card, 308 live labels); updated Next exact step to landed merge commit f6421636d and its same-day dispatch, stated live labels come from both (chat: ...) heading labels and - Chat: lines, and set Last-Edited Timestamp to 2026-12-20.
