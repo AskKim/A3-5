@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
+
+- Did: Diagnosed the 2026-12-20 Merge Train stall: 300 land-queue runs (push 70 success, 48 failure, 175 cancelled pending, 2 pending; schedule only 5 runs in about 20 hours); drains froze main with FATAL on an over-long failed-* ref (run 50600202934, GH005), FATAL on a vanished queue branch (run 50602144101), and a 15-minute budget exit landing 1 and deferring 12 (run 50598500759). Fixed scripts/merge-train.ts only: shortest-name primary for duplicate SHAs, safe refusal when the failed-* name would exceed GitHub's ref length limit, skip a branch deleted mid-drain. Wrote docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md and indexed it in both READMEs and LIVE_DOCS.
+- Ref: No workflow, gate, budget, prompt or scorecard changed; verify:gates, verify:landing-tree, verify:workflows-catalog and the 26 mergeTrain tests pass.
+- Do not repeat: Landing this fix through the same train; owner may need to delete any remaining 244-character queue-* branch that cannot be quarantined.
+- Chat: freebuff/34d88a4bc156a32c0b8a650b
+
 ### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
 
 - Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
