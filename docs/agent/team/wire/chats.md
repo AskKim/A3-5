@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
+
+- Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
+- Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
+- Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
+- Chat: tasks-care-breeding-keeper-walk
 ### 2026-12-19 19:49 CST — chats (chat: docs/app move)
 
 - Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
