@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
+
+- Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
+- Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
+- Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
+- Chat: tasks-care-breeding-keeper-walk
+
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
