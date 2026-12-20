@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 12:24 CST — casey
+
+- Did: Deleted the 23 dead screen test files named on the R4 findings page on fresh origin/main d684bb458 in commit 524e1a19f, after moving the five one-line assertions into staying tests in commit b1556818f; updated the R4 page done table (23 of 23 files deleted with the commit shas), pointed the Printable Reports door rule in decisions.json at backupExportSurfaces, regenerated KNOWLEDGE_BASE.md, and ran the full suite (852 test files passed, 1 skipped; 9639 tests passed, 5 skipped, 0 failed).
+- Ref: Land the R4 screen-test deletions through the merge train; moves commit b1556818f, deletes commit 524e1a19f and this docs update; npm test, verify:gates, audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index and git diff --check.
+- Do not repeat: The 23 files are deleted; do not restore them. Two source comments in PrintableReportsButton.tsx and woolHiddenModule.render.test.tsx still name hiddenModuleDoors.render.test.tsx and were left alone by scope.
+
 ### 2026-12-20 12:13 CST — casey
 
 - Did: Reviewed every test file under src/components and src/screens for the optimization review on fresh origin/main ac46a1d01 and wrote docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md: 251 files, 2,853 declared tests (2,872 table rows with loop cases), 228 files earn their place, 23 files earn nothing (83 tests saved, deletable whole), 0 broken or blind files; the updated page adds the 23-file deletion done table; this docs landing changes no source or test file.
