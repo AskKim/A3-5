@@ -77,6 +77,15 @@ export function ExternalImporterPanel(props: ExternalImporterPanelProps) {
               importReceipt.rowsLeftOutByDateWindow
             )}
           </p>
+          {importReceipt.rowsRefused > 0 && (
+            <p className="text-[var(--workspace-muted)]">
+              {`Refused: ${importReceipt.rowsRefused} ${importReceipt.rowsRefused === 1 ? 'row' : 'rows'} — the preview warning${
+                importReceipt.rowsRefused === 1
+                  ? ' names its line, and it is'
+                  : 's name their lines, and they are'
+              } not in the ${importReceipt.fileRows}-row file total above.`}
+            </p>
+          )}
           {importReceipt.sampleRemovedNote && (
             <p className="text-[var(--workspace-muted)]">{importReceipt.sampleRemovedNote}</p>
           )}

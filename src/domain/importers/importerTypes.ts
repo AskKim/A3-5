@@ -67,6 +67,8 @@ export interface DetectedTableDiagnostic {
   rowCount: number;
   /** Animals this table produced; 0 means no row carried a name or a tag. */
   animalsRead?: number;
+  /** Rows the reader refused, which are named in the preview warnings and not in rowCount. */
+  refusedRowCount?: number;
   headers: string[];
   matchedColumns: string[];
   unmappedColumns: string[];

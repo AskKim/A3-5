@@ -139,6 +139,7 @@ export interface ExternalImportReceipt {
   platformName: string;
   fileRows: number;
   rowsRead: number;
+  rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
@@ -166,6 +167,14 @@ function countImportRowsRead(preview: PlatformImportPreview): number {
   return tables.length > 0
     ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
     : preview.animals.length;
+}
+
+/** Rows the reader refused; their lines are in the preview warnings and not in fileRows. */
+function countRefusedImportRows(preview: PlatformImportPreview): number {
+  return preview.diagnostics.reduce(
+    (total, table) => total + (table.refusedRowCount ?? 0),
+    0
+  );
 }
 
 /** Rows in a table that named no animal and were left behind by the reader, not date-window rows. */
@@ -816,6 +825,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         platformName: applied?.platformName?.trim() || preview.platformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
+        rowsRefused: countRefusedImportRows(preview),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
