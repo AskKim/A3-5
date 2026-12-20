@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md; base e9fe87d2e; prior W2 commits 3ef813998 and 7d183e563; no app code, tests, package.json, gates, ceilings, budget, prompts, deploy files or AskKim/Pedigree touched.
 - Do not repeat: Kim picks delete or un-export for the 117 safe candidates and confirms the 25 keep items; the W2 plan row lives in AskKim/staging and was not edited.
 - Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-20 07:26 CST — chats (chat: keeper-walk-triage-2026-12-20)
+
+- Did: Triaged the three 2026-12-19 keeper-walk findings pages at docs/agent/findings/ against origin/main 64518157d in commit c953cbfcc: Herd finding 1 fixed and 2-16 still real; Pedigree 1 and 3 fixed and 2 and 4-10 still real; Tasks 2, 3, 4, 5, 6 and 9 fixed and 1, 7, 8 and 10 still real; each page now has a dated state table with file:line.
+- Ref: Commit c953cbfcc; docs-only, no code fixed, no new work orders.
+- Do not repeat: Do not re-triage; phone re-check steps are noted on Pedigree 1, 3 and 5, and the still-real items need work orders.
+- Chat: keeper-walk-triage-2026-12-20
 
 ### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
