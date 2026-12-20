@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 02:29 CST — dana
+
+- Did: fresh-eyes read of the two-device handoff page, now at AskKim/staging plans/two-device-handoff-2026-12-19.md after the concurrent move (19e554cda removed the A3-5 copy): updated the stale UI names to Kim's ruling (Complete Backup (.ZIP), .JSON/.ZIP backups) and the 2026-12-20 timestamp; staging commit 80f14a5. A3-5 carries only this wire record.
+- Ref: TWO-DEVICE-HANDOFF-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 01:16 CST — dana
 
 - Did: Fresh-eyes read of docs/agent/state/weekly-doc-sweep-2026-12-17.md: checked counts, paths, commands, workflow slot and dates against the tree; confirmed the workflow, script, tests, rule and rows are present and the slot is clear; corrected the next step to the landed merge 38a6e8623 and the 2026-12-17 dispatch, and updated Last-Edited to 2026-12-20.
