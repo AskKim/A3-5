@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 11:47 CST — dana
+
+- Did: Landed IDLE-SHAPE-READ-1 findings page (docs/agent/findings/IDLE_SHAPE_READ_1_2026-12-20.md): read-only check of 92 open work-order rows in AskKim/staging plans/, 19 with a stale path or retired command. Commit ready 2026-12-20T17:28:54Z, pushed 2026-12-20T17:47:19Z, merge landed 2026-12-20T17:47:29Z, wait 0 min (10 s).
+- Ref: Ref IDLE-SHAPE-READ-1; commit 566104bda on origin/main; totals open rows checked 92, bad rows 19.
+- Do not repeat: Nothing.
+
 ### 2026-12-20 11:22 CST — dana
 
 - Did: Added verify:done-plan-paths (scripts/verify-done-plan-paths.ts): reads the [DONE] rows of AskKim/staging plans/ and fails when a repo path a row names is not in this tree, naming plan, line, row and path. Ran on today's staging plans at daef977ed: 40 missing paths in 137 [DONE] rows, including row S1 of handoff-opfs-sahpool-hardening.yaml naming src/engine/storage/sqliteOpfsVfsAdapter.ts. Commit 6a569da was ready and pushed at 2026-12-20 17:17 UTC; merge ed76faad0 landed at 2026-12-20 17:18 UTC, wait 1 minute. Not wired into scripts/gates.json yet; preflight manifest lists it in coverage.excludedGates.
