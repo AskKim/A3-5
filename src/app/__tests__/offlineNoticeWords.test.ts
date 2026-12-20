@@ -11,10 +11,11 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The strings live in `src/App.tsx`, which is boot-locked, so this reads the source instead of
- * rendering the shell. Every manual-offline word is written as
- * `connectivity.reason === "manual_offline" ? "<words>"`, in source order: the pill's `title`, the
- * pill's label, the sentence bar. A word that stops naming the state, or a pill that stops carrying
- * any meaning, fails here rather than shipping as two accounts of one condition.
+ * rendering the shell. Every manual-offline word is written as a ternary on the state test — either
+ * `connectivity.reason === "manual_offline" ? "<words>"` or, since `bed0d2fd6` hoisted the
+ * predicate, `manualOffline ? "<words>"` — in source order: the pill's `title`, the pill's label,
+ * the sentence bar. A word that stops naming the state, or a pill that stops carrying any meaning,
+ * fails here rather than shipping as two accounts of one condition.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -24,7 +25,11 @@ const ROOT_DIR = process.cwd();
 
 function manualOfflineWords(): string[] {
   const source = fs.readFileSync(path.join(ROOT_DIR, 'src/App.tsx'), 'utf8');
-  return [...source.matchAll(/connectivity\.reason === "manual_offline"[\s\S]{0,80}?\?\s*"([^"]+)"/g)].map(
+  return [
+    ...source.matchAll(
+      /(?:connectivity\.reason === "manual_offline"|\bmanualOffline)[\s\S]{0,80}?\?\s*"([^"]+)"/g
+    ),
+  ].map(
     (match) => match[1]!
   );
 }

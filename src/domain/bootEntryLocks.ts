@@ -26,6 +26,10 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // with no visual or behavior change, to bring the keeper boot closure back under its ceiling.
   // Keeper boot after the relock: 23 chunks / 1,212 KiB against the unchanged 29 chunks / 1,213 KiB
   // ceiling. The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': 'd8efe1ff9772d0779ac79042ad2c57dad5eb66d5cf38454a5010491612a08a61',
+  // Re-pinned 2026-12-20 for `bed0d2fd6` (fix(offline-banner): add no-connection sentence and Try
+  // again): that intended change added the plain offline sentence and Try again button, and hoisted
+  // the manual-offline and unreachable predicates. The lock itself is unchanged — same three files,
+  // still enforced; only the bytes moved.
+  'src/App.tsx': 'dc4b95579d8e50b122de76f03f8d8f590479f7d6651e03c363986781d8999e8a',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };

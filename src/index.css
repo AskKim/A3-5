@@ -795,8 +795,9 @@ body:has([data-g]) [aria-label='Settings'] {
 }
 
 @media (max-width: 12rem) {
-  .aad-p .aad-title {
-    flex: 0 0 100%;
+  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
+  .aad-t {
+    flex: 0 0 100% !important;
   }
 
   .aad-p label {
@@ -818,11 +819,11 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-inline: 0.35rem;
   }
 
-  .aad-p .aad-act {
+  .aad-act {
     width: 100%;
   }
 
-  .aad-p .aad-act > button {
+  .aad-act > button {
     flex: 1 1 100%;
   }
 }
