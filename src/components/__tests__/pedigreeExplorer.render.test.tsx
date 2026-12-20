@@ -13,6 +13,7 @@
  * unrelated male candidate, and three empty Gen-2 slots that carry Link buttons.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -401,6 +402,69 @@ describe('PedigreeScreen lazy Gen 4+ branches', () => {
     ).toBeTruthy();
     expect(screen.getByText(/cards rendered/)).toBeTruthy();
   });
+});
+
+describe('PedigreeScreen high-zoom ancestor cards', () => {
+  it.each([195, 98])(
+    'keeps every ancestor card readable with a 44 px target in a %i px container',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      stubViewportWidth(width);
+      try {
+        renderPedigree({ generations: 4 });
+
+        const viewport = document.querySelector('.pedigree-stacked-viewport');
+        expect(viewport).not.toBeNull();
+
+        const ancestorSections = Array.from(viewport!.querySelectorAll('section')).filter(
+          (section) => section.getAttribute('aria-label') !== 'Subject (Gen 0)'
+        );
+        expect(ancestorSections.length).toBe(3);
+        for (const section of ancestorSections) {
+          expect(section.querySelector('.ped-grid.ped-anc')).not.toBeNull();
+        }
+
+        const ancestorCards = Array.from(
+          viewport!.querySelectorAll<HTMLElement>(
+            '[data-pedigree-generation]:not([data-pedigree-generation="0"])'
+          )
+        );
+        expect(ancestorCards.length).toBe(14);
+        for (const card of ancestorCards) {
+          expect(card.className).toContain('ped-card');
+        }
+        const knownAncestorCards = ancestorCards.filter((card) => card.querySelector('button.ped-name'));
+        expect(knownAncestorCards.length).toBeGreaterThan(0);
+        for (const card of knownAncestorCards) {
+          const top = card.querySelector('.ped-top');
+          expect(top).not.toBeNull();
+          expect(top?.querySelector('.ped-rel')).not.toBeNull();
+          expect(top?.querySelector('button.ped-name')).not.toBeNull();
+          expect(card.querySelector('.ped-id')).not.toBeNull();
+        }
+
+        // The stylesheet turns the side-by-side grid into one readable column and lets the
+        // ancestor name and ID wrap instead of being clipped at 195 px and 98 px.
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        const start = css.indexOf('Pedigree stacked tree at high zoom');
+        expect(start).toBeGreaterThan(-1);
+        const zoomCss = css.slice(start);
+        expect(zoomCss).toContain('.ped-t .ped-anc');
+        expect(zoomCss).toContain('grid-template-columns: minmax(0, 1fr)');
+        expect(zoomCss).toContain('.ped-t .ped-name');
+        expect(zoomCss).toContain('min-width: 44px');
+        expect(zoomCss).toContain('white-space: normal');
+        expect(zoomCss).toContain('overflow-wrap: anywhere');
+        expect(zoomCss).toContain('.ped-t .ped-id');
+        expect(zoomCss).toContain('.ped-t .ped-rel');
+        expect(zoomCss).toContain('flex: 0 0 100%');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+        window.matchMedia = originalMatchMedia;
+      }
+    }
+  );
 });
 
 describe('PedigreeScreen parent assignment dialog', () => {

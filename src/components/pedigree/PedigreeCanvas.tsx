@@ -162,7 +162,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         data-arba-blocked={hasRegBlocker ? 'true' : undefined}
         data-pedigree-generation={slot.generation}
         style={style}
-        className={`${
+        className={`ped-card ${
           stacked ? 'relative flex flex-col gap-1' : 'absolute flex flex-col justify-between'
         } rounded-xl border ${
           compact ? 'px-2 py-1' : 'px-3 py-2'
@@ -211,9 +211,9 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               : '';
           return (
             <>
-              <div className="flex items-center justify-between gap-1 min-w-0">
+              <div className="ped-top flex items-center justify-between gap-1 min-w-0">
                 {(stacked || !compact) && relationLabel && (
-                  <span className={`shrink-0 text-[9.5px] font-semibold ${relationClass}`}>
+                  <span className={`ped-rel shrink-0 text-[9.5px] font-semibold ${relationClass}`}>
                     {relationLabel}
                   </span>
                 )}
@@ -230,7 +230,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       inline: 'nearest',
                     })
                   }
-                  className={`font-semibold text-left truncate hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
+                  className={`ped-name font-semibold text-left truncate hover:underline rounded inline-flex items-center min-h-[24px] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--workspace-sage)] ${
                     compact ? 'text-[10.5px] leading-tight' : 'text-xs'
                   }`}
                   title={
@@ -280,7 +280,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
 
               {!compact ? (
                 <>
-                  <div className="text-[11px] text-[var(--workspace-muted)] font-mono truncate">
+                  <div className="ped-id text-[11px] text-[var(--workspace-muted)] font-mono truncate">
                     {a.tattoo || 'No ID'} · {a.variety || a.breed || 'No variety'}
                     {a.weightGrams > 0
                       ? ` · ${formatWeight(a.weightGrams, resolveSpeciesWeightUnit(speciesProfile, settings))}`
@@ -332,7 +332,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 </>
               ) : (
                 <>
-                  <div className="text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
+                  <div className="ped-id text-[9.5px] text-[var(--workspace-muted)] font-mono truncate leading-tight">
                     {a.tattoo || formatSexForSpecies(a.sex, speciesProfile)}
                     {drawnGenerations === 5 && (a.variety || a.breed)
                       ? ` · ${a.variety || a.breed}`
@@ -667,7 +667,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           }
           className={
             stackedTree
-              ? 'pedigree-stacked-viewport p-3'
+              ? 'ped-t pedigree-stacked-viewport p-3'
               : 'pedigree-pinch-viewport h-[56dvh] min-h-[300px] sm:h-[66vh] sm:min-h-[420px] overflow-auto p-3 sm:p-4'
           }
         >
@@ -687,7 +687,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                       {generationSlots.length} {generationSlots.length === 1 ? 'card' : 'cards'}
                     </span>
                   </div>
-                  <div className={generation === 0 ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2'}>
+                  <div className={`ped-grid grid gap-2 ${generation === 0 ? 'grid-cols-1' : 'ped-anc grid-cols-2'}`}>
                     {generationSlots.map((slot) => {
                       const summary =
                         drawnGenerations >= 4
