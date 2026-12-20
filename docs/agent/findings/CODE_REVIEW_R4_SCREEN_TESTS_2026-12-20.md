@@ -331,7 +331,7 @@ Every test in each file below is type 2; the proof names a representative test, 
 
 ### Done — deletion pass, 2026-12-20
 
-Landed on `origin/main` `d684bb458` on this branch: **23 of 23 files deleted** in commit `524e1a19fb333c01f0f42aa0bf0d598f93db79b8`; the five one-line assertions moved into staying tests in commit `b1556818f9df593dd6ff8e915341bd3c4552ae1b`, and the remaining protections were already covered. The moves and the deletes are separate commits so either can be dropped alone. Full test suite after the deletes: 852 test files passed, 1 skipped; 9639 tests passed, 5 skipped, 0 failed; no deleted file was restored. All 23 source files were byte-identical to the review base `ac46a1d01` before deletion.
+Landed on `main` in merge `1e3cd175d` (branch `queue-1797792299562-4f39e9359`), cut from `origin/main` `8a96a2002`: **23 of 23 files deleted** in commit `524e1a19fb333c01f0f42aa0bf0d598f93db79b8`; the five one-line assertions moved into staying tests in commit `b1556818f9df593dd6ff8e915341bd3c4552ae1b`, and the remaining protections were already covered. The moves and the deletes are separate commits so either can be dropped alone. Full unit suite on this branch: 853 test files passed, 1 failed (`src/domain/__tests__/openTaskRule.test.ts`, a pre-existing failure on `src/domain/taskMaster.ts:427` that also fails on clean `origin/main`); 9647 tests passed, 1 failed, 1 skipped; no deleted file was restored. All 23 source files were byte-identical to the review base `ac46a1d01` before deletion.
 
 | File | Deleted | Where its protection lives now |
 | --- | --- | --- |
