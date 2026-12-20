@@ -460,7 +460,15 @@ gains one `<url>`, and `verify:reflow`'s `SWEPT_ROUTES` pin fails until the new 
 bundle, memory or precache budget moves either way, because the prerendered pages are kept out of the
 precache. Recorded as `2026-12-12-only-deep-linkable-routes-get-a-page` in `docs/decisions/decisions.json`.
 The address-bar half of oddity #2 is separate and fixed at `b05342aa` (row R3 of the same order).
-3. Oddity #4, the wool/IAGARB panel on a rabbit page — **the 2026-12-12 answer ("leave it across all breeds\nfor now") was superseded on 2026-12-15 by WOOL-HIDE-1.** `wool` is now a real `CONTENT_MODULE_IDS`\nentry in `src/app/moduleHiderIds.ts` (line 106) and `MODULE_STATUS` sets it `HIDDEN` (line 209).\n`src/components/herd/AnimalProfileView.tsx:1398-1408` mounts `WoolHarvestPanel` inside\n`ModuleOwned moduleId="wool"`, and `MODULE_MOUNTED_PANELS.wool` (`src/app/moduleHiderIds.ts:470-475`)\nstubs the panel out of the keeper build. The decision is `2026-12-15-wool-panel-moves-into-wool-module`\nin `docs/decisions/decisions.json`; the older `2026-12-12-wool-panel-stays-global-until-its-own-module`\nrow is marked `superseded`. The stale comment in `src/components/WoolHarvestPanel.tsx:10-11` still names\n`isWoolModuleEnabledForSpecies`, and that function still exists nowhere in the repo.
+3. Oddity #4, the wool/IAGARB panel on a rabbit page — **the 2026-12-12 answer ("leave it across all breeds
+for now") was superseded on 2026-12-15 by WOOL-HIDE-1.** `wool` is now a real `CONTENT_MODULE_IDS`
+entry in `src/app/moduleHiderIds.ts` (line 106) and `MODULE_STATUS` sets it `HIDDEN` (line 209).
+`src/components/herd/AnimalProfileView.tsx:1398-1408` mounts `WoolHarvestPanel` inside
+`ModuleOwned moduleId="wool"`, and `MODULE_MOUNTED_PANELS.wool` (`src/app/moduleHiderIds.ts:470-475`)
+stubs the panel out of the keeper build. The decision is `2026-12-15-wool-panel-moves-into-wool-module`
+in `docs/decisions/decisions.json`; the older `2026-12-12-wool-panel-stays-global-until-its-own-module`
+row is marked `superseded`. The stale comment in `src/components/WoolHarvestPanel.tsx:10-11` still names
+`isWoolModuleEnabledForSpecies`, and that function still exists nowhere in the repo.
 
 This pass added the field guide, the index row for it, and the work order above. Nothing else changed.
 
