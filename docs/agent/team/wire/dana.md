@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 02:02 CST — dana
+
+- Did: Fresh-eyes read of docs/agent/state/starter-csv-template-2a-2026-12-19.md: every claim checked true against the tree (base 86384190d, shared button and download helper, 2A and 2B rendering, notice and filename, render test, both screenshots and their dimensions); no page edits needed.
+- Ref: STARTER-CSV-READ-1
+- Do not repeat: Branch and landing-time check counts are records, not re-run; two wording calls (landing line and no-new-file line) are on the Dev chat box for Bea.
+
 ### 2026-12-20 01:16 CST — dana
 
 - Did: Fresh-eyes read of docs/agent/state/weekly-doc-sweep-2026-12-17.md: checked counts, paths, commands, workflow slot and dates against the tree; confirmed the workflow, script, tests, rule and rows are present and the slot is clear; corrected the next step to the landed merge 38a6e8623 and the 2026-12-17 dispatch, and updated Last-Edited to 2026-12-20.
