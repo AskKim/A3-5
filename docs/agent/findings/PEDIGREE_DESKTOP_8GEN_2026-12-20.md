@@ -51,18 +51,18 @@ All in `docs/agent/findings/pedigree-desktop-8gen-2026-12-20/`, taken from the b
 
 | File | What it shows |
 | --- | --- |
-| [before-3gen-1280.png](./pedigree-desktop-8gen-2026-12-20/before-3gen-1280.png) | Before fix, 3 Gen at 1280 × 900. |
-| [after-3gen-1280.png](./pedigree-desktop-8gen-2026-12-20/after-3gen-1280.png) | After fix, 3 Gen at 1280 × 900. |
-| [before-3gen-1920.png](./pedigree-desktop-8gen-2026-12-20/before-3gen-1920.png) | Before fix, 3 Gen at 1920 × 1080. |
-| [after-3gen-1920.png](./pedigree-desktop-8gen-2026-12-20/after-3gen-1920.png) | After fix, 3 Gen at 1920 × 1080. |
-| [before-4gen-1280.png](./pedigree-desktop-8gen-2026-12-20/before-4gen-1280.png) | Before fix, 4 Gen at 1280 × 900. |
-| [after-4gen-1280.png](./pedigree-desktop-8gen-2026-12-20/after-4gen-1280.png) | After fix, 4 Gen at 1280 × 900. |
-| [before-4gen-1920.png](./pedigree-desktop-8gen-2026-12-20/before-4gen-1920.png) | Before fix, 4 Gen at 1920 × 1080. |
-| [after-4gen-1920.png](./pedigree-desktop-8gen-2026-12-20/after-4gen-1920.png) | After fix, 4 Gen at 1920 × 1080. |
-| [before-8gen-1280.png](./pedigree-desktop-8gen-2026-12-20/before-8gen-1280.png) | Before fix, 8 Gen at 1280 × 900: all 15 cards clipped at 138 × 38. |
-| [after-8gen-1280.png](./pedigree-desktop-8gen-2026-12-20/after-8gen-1280.png) | After fix, 8 Gen at 1280 × 900: 170 × 68 cards, no clipping. |
-| [before-8gen-1920.png](./pedigree-desktop-8gen-2026-12-20/before-8gen-1920.png) | Before fix, 8 Gen at 1920 × 1080: all 15 cards clipped. |
-| [after-8gen-1920.png](./pedigree-desktop-8gen-2026-12-20/after-8gen-1920.png) | After fix, 8 Gen at 1920 × 1080: 170 × 68 cards, no clipping. |
+| `before-3gen-1280.png` | Before fix, 3 Gen at 1280 × 900. |
+| `after-3gen-1280.png` | After fix, 3 Gen at 1280 × 900. |
+| `before-3gen-1920.png` | Before fix, 3 Gen at 1920 × 1080. |
+| `after-3gen-1920.png` | After fix, 3 Gen at 1920 × 1080. |
+| `before-4gen-1280.png` | Before fix, 4 Gen at 1280 × 900. |
+| `after-4gen-1280.png` | After fix, 4 Gen at 1280 × 900. |
+| `before-4gen-1920.png` | Before fix, 4 Gen at 1920 × 1080. |
+| `after-4gen-1920.png` | After fix, 4 Gen at 1920 × 1080. |
+| `before-8gen-1280.png` | Before fix, 8 Gen at 1280 × 900: all 15 cards clipped at 138 × 38. |
+| `after-8gen-1280.png` | After fix, 8 Gen at 1280 × 900: 170 × 68 cards, no clipping. |
+| `before-8gen-1920.png` | Before fix, 8 Gen at 1920 × 1080: all 15 cards clipped. |
+| `after-8gen-1920.png` | After fix, 8 Gen at 1920 × 1080: 170 × 68 cards, no clipping. |
 
 ## Checks
 
