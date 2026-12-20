@@ -15,6 +15,8 @@
  *    `@engine/*` event/storage primitives or assembled in `@app/*`.
  */
 
+import type { IDiagnosticSink, IEngineEventBus } from '@engine/primitives';
+
 export interface FeatureMetadata {
   /** Unique kebab-case feature identifier (e.g. 'backup-vault', 'document-export') */
   readonly id: string;
@@ -33,6 +35,10 @@ export interface FeatureLifecycleContext {
   config?: Record<string, unknown>;
   /** Signal for background teardown or memory cleanup */
   signal?: AbortSignal;
+  /** Optional structured diagnostic sink provided by the composition root */
+  readonly diagnostics?: IDiagnosticSink;
+  /** Optional typed pub/sub event bus for cross-feature communication */
+  readonly eventBus?: IEngineEventBus;
 }
 
 export interface IFeatureModule<TConfig = Record<string, unknown>, TState = unknown> {

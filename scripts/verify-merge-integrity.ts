@@ -33,7 +33,10 @@ const ref = REFS.find(
   (candidate) =>
     spawnSync('git', ['rev-parse', '--verify', '--quiet', `${candidate}^{commit}`], { cwd: ROOT }).status === 0
 );
-const { problems, notes } = analyzeMergeIntegrity({ root: ROOT, ref, config });
+const sinceFlagIdx = process.argv.indexOf('--since');
+const sinceFromArg = sinceFlagIdx !== -1 ? process.argv[sinceFlagIdx + 1]?.trim() : undefined;
+const since = sinceFromArg || process.env.MERGE_INTEGRITY_SINCE?.trim() || undefined;
+const { problems, notes } = analyzeMergeIntegrity({ root: ROOT, ref, since, config });
 
 for (const note of notes) process.stdout.write(`[verify:merge-integrity] ${note}\n`);
 if (problems.length > 0) {

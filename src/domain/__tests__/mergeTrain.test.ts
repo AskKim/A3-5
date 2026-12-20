@@ -26,6 +26,7 @@ import {
   type PagesPublishUpdate,
   drainQueue,
   isNonBundlePath,
+  needsExtractionCheck,
   retryTransient,
   summariseRun,
 } from '../../../scripts/merge-train';
@@ -1003,5 +1004,70 @@ describe('merge-train FIFO queue drainer', () => {
     expect(summary.landed).toBe(1);
     expect(summary.quarantined).toBe(0);
     expect(git(fx.bare, ['show', 'main:src/keep.ts'])).toContain('keep = 1');
+  });
+
+  it('skips verify:extraction only when no extractable layer or config files changed', () => {
+    expect(needsExtractionCheck(['src/components/HerdScreen.tsx', 'src/domain/models.ts', 'scripts/land.ts'])).toBe(false);
+    expect(needsExtractionCheck(['src/hooks/useWorkspaceStore.ts', 'src/app/AppShell.tsx'])).toBe(false);
+    expect(needsExtractionCheck(['src/engine/storage/adapter.ts'])).toBe(true);
+    expect(needsExtractionCheck(['src/features/sync/peer.ts'])).toBe(true);
+    expect(needsExtractionCheck(['src/utils/useKeyboardInset.ts'])).toBe(true);
+    expect(needsExtractionCheck(['package.json'])).toBe(true);
+    expect(needsExtractionCheck(['tsconfig.engine.json'])).toBe(true);
+    expect(needsExtractionCheck(['scripts/rehearse-engine-extraction.ts'])).toBe(true);
+    expect(needsExtractionCheck([])).toBe(true);
+  });
+
+  it('drains clean branches ahead of preflight-failing branches so clean batches land in one check', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'pf-bad', baseSha]);
+    writeFileSync(join(fx.dev, 'src/pf-bad.ts'), 'export const bad = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'pf bad']);
+    const badSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${badSha}:refs/heads/queue-1000-${badSha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'pf-good-1', baseSha]);
+    writeFileSync(join(fx.dev, 'src/pf-good-1.ts'), 'export const g1 = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'pf good 1']);
+    const good1Sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${good1Sha}:refs/heads/queue-2000-${good1Sha.slice(0, 7)}`]);
+
+    git(fx.dev, ['checkout', '-q', '-b', 'pf-good-2', baseSha]);
+    writeFileSync(join(fx.dev, 'src/pf-good-2.ts'), 'export const g2 = 2;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'pf good 2']);
+    const good2Sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${good2Sha}:refs/heads/queue-3000-${good2Sha.slice(0, 7)}`]);
+
+    let checkRuns = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      getPreflightState: async (sha) => (sha === badSha ? 'failure' : 'success'),
+      runChecks: (cwd) => {
+        checkRuns += 1;
+        if (existsSync(join(cwd, 'src/pf-bad.ts'))) {
+          return { ok: false, detail: 'verify:gates: FAIL lint' };
+        }
+        return { ok: true, detail: 'ok' };
+      },
+      runBuildChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    // Only 2 check runs total: 1 combined clean batch [good1, good2] + 1 isolated bad branch!
+    expect(checkRuns).toBe(2);
+    expect(summary.landed).toBe(2);
+    expect(summary.quarantined).toBe(1);
+    expect(git(fx.bare, ['show', 'main:src/pf-good-1.ts'])).toContain('g1 = 1');
+    expect(git(fx.bare, ['show', 'main:src/pf-good-2.ts'])).toContain('g2 = 2');
+    expect(() => git(fx.bare, ['show', 'main:src/pf-bad.ts'])).toThrow();
   });
 });
