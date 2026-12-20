@@ -249,11 +249,6 @@ export function checkWakeCards(options: WakeCheckOptions): WakeCheckResult {
       problems.push(...parsed.problems);
       if (parsed.card !== null) cards.push(parsed.card);
     }
-    if (cards.length === 0) {
-      problems.push(
-        `${wakeLabel}/ holds no real wake card — add one per live chat from TEMPLATE.md, named by its chat label`
-      );
-    }
   }
 
   if (!fs.existsSync(joggerFile)) {

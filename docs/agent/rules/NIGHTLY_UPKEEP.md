@@ -38,4 +38,4 @@ fix it on a branch and land through the Merge Train.
   screenshots are never touched; deletions go only to the pull request.
 - One-time cleanup: commit `c2f32db0c`; backup branch
   `backup/screenshots-before-cleanup-2026-12-16`.
-- State page: [`docs/agent/state/nightly-upkeep-2026-12-16.md`](../state/nightly-upkeep-2026-12-16.md).
+- State page: `AskKim/buffy` `agent/archive/state/nightly-upkeep-2026-12-16.md`.
