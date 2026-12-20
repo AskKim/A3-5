@@ -46,7 +46,7 @@ export function generateGenericId(): string {
   return `op-${Date.now().toString(16)}-${randomHexToken(8)}`;
 }
 
-export function nowIsoUtcGeneric(): string {
+function nowIsoUtcGeneric(): string {
   return new Date().toISOString();
 }
 

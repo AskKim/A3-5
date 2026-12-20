@@ -163,7 +163,7 @@ export function isCalendarImportDateUnreadable(dateIso: string): boolean {
 }
 
 /** Moves an ISO calendar day by whole months, clamping the day to the target month. */
-export function shiftIsoDateByMonths(dateIso: string, months: number): string {
+function shiftIsoDateByMonths(dateIso: string, months: number): string {
   const parts = parseIsoDateParts(dateIso);
   if (!parts) return '';
   const [year, month, day] = parts;
@@ -190,12 +190,6 @@ export function calendarImportDateWindowPreset(
 }
 
 /** Counts entries that carry a non-empty date that is not a real calendar day. */
-export function countCalendarImportEventsWithUnreadableDate(
-  events: readonly CalendarImportEventInput[]
-): number {
-  return events.filter((event) => isCalendarImportDateUnreadable(event.dateIso)).length;
-}
-
 /** True only for a valid dated entry inside both inclusive window edges. */
 export function isCalendarImportDateInWindow(
   dateIso: string,
@@ -402,7 +396,7 @@ export function parseCalendarEventTitle(
  * Whether the entry's date is the bred date or a due date. `Due - Daisy x Buck` says the pairing is
  * already counted from the other end, so the bred date is worked back by the species' gestation.
  */
-export function calendarTitleDateKind(summary: string): 'bred' | 'due' {
+function calendarTitleDateKind(summary: string): 'bred' | 'due' {
   const text = summary.trim();
   if (/^due\b/i.test(text)) return 'due';
   const parenPair = parseParentheticalPairing(text);

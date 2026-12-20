@@ -87,7 +87,7 @@ export interface DialogScrollCueState {
 }
 
 /** Decides which edge cues a scroll body shows, with a one-pixel tolerance for subpixel scroll positions. */
-export function dialogScrollCueState(
+function dialogScrollCueState(
   scrollTop: number,
   clientHeight: number,
   scrollHeight: number

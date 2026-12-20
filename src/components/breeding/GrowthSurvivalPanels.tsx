@@ -470,7 +470,7 @@ export function SurvivalParentPerformancePanel({
 }
 
 /** The 3/6/8-week weight milestones of one litter, or a muted note when it has none. */
-export function SurvivalLitterMilestoneBadges({
+function SurvivalLitterMilestoneBadges({
   litter,
   unit,
 }: {

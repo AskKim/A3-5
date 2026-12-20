@@ -153,7 +153,7 @@ function animalTablesReadByRow(preview: PlatformImportPreview) {
 }
 
 /** Every data row in the file's animal table; falls back to the animal count when rows are not counted. */
-export function countImportFileRows(preview: PlatformImportPreview): number {
+function countImportFileRows(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + table.rowCount, 0)
@@ -161,7 +161,7 @@ export function countImportFileRows(preview: PlatformImportPreview): number {
 }
 
 /** Animal rows the reader took from the file. */
-export function countImportRowsRead(preview: PlatformImportPreview): number {
+function countImportRowsRead(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
@@ -169,7 +169,7 @@ export function countImportRowsRead(preview: PlatformImportPreview): number {
 }
 
 /** Rows in a table that named no animal and were left behind by the reader, not date-window rows. */
-export function countSkippedImportRows(preview: PlatformImportPreview): number {
+function countSkippedImportRows(preview: PlatformImportPreview): number {
   return Math.max(
     0,
     countImportFileRows(preview) -

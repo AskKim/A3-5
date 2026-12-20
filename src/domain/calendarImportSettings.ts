@@ -54,7 +54,7 @@ export const DEFAULT_CALENDAR_IMPORT_SETTINGS: CalendarImportSettings = {
 };
 
 /** The pattern every code satisfies after normalisation. */
-export const SPECIES_CALENDAR_CODE_PATTERN = /^[A-Z0-9]{2,3}$/;
+const SPECIES_CALENDAR_CODE_PATTERN = /^[A-Z0-9]{2,3}$/;
 
 /**
  * Normalises a typed code. Case, spaces and punctuation are dropped so `rab`, ` Rab ` and `R.A.B`
@@ -69,7 +69,7 @@ export function normalizeSpeciesCalendarCode(raw: unknown): string {
 }
 
 /** Trims a species name the way the settings map keys it. */
-export function normalizeSpeciesCodeKey(raw: unknown): string {
+function normalizeSpeciesCodeKey(raw: unknown): string {
   return String(raw ?? '').trim();
 }
 

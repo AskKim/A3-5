@@ -87,7 +87,7 @@ const count = (value: string | undefined) => Math.max(0, Math.round(Number(value
  * Parses the kindling CSV. `animalIndex` is the whole herd; dam and sire are matched by name
  * first, then by ear ID / tattoo, and a row with either missing parent is refused, never dropped.
  */
-export function parseKindlingCsv(
+function parseKindlingCsv(
   raw: string,
   animals: Animal[]
 ): { rows: KindlingImportRow[]; skipped: KindlingImportSkip[] } {
@@ -176,7 +176,7 @@ export function parseKindlingCsv(
 }
 
 /** True when this exact pairing, on this exact bred date, is already on record. */
-export function isSameLitter(
+function isSameLitter(
   row: Pick<KindlingImportRow, 'damId' | 'sireId' | 'bredDateIso'>,
   existing: Pick<BreedingRecord, 'damId' | 'sireId' | 'bredDateIso'>
 ): boolean {

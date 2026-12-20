@@ -804,7 +804,7 @@ export interface PedigreeSheetPlan {
 }
 
 /** Formats an ancestor for a printed sheet label. */
-export function formatPedigreeSheetAncestor(
+function formatPedigreeSheetAncestor(
   animal: Animal | null | undefined,
   roleFallback: string
 ): string {

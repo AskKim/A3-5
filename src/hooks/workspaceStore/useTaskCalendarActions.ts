@@ -204,7 +204,7 @@ async function refreshGoogleCalendarsAction(
   }
 }
 
-export async function confirmGoogleCalendarSyncAction(
+async function confirmGoogleCalendarSyncAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { snapshot, pendingCalendarSync, setPendingCalendarSync, notify } = deps;
@@ -328,7 +328,7 @@ async function toggleTaskCompletedAction(
   });
 }
 
-export async function rescheduleTaskAction(
+async function rescheduleTaskAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask,
   nextDates: { startDateIso?: string; dueDateIso: string }

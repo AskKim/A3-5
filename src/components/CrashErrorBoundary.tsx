@@ -76,7 +76,7 @@ interface SupportSnapshotResult {
 }
 
 /** Recovery-screen report: shared builder, running build stamp and logs only unless a snapshot is passed. */
-export async function runRecoveryReportAction(
+async function runRecoveryReportAction(
   filenamePrefix = 'pedigree-route-error',
   keeperAction: string | null = readKeeperAction(),
   snapshot: WorkspaceSnapshot | null = null,

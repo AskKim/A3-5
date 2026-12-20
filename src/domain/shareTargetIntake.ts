@@ -334,6 +334,3 @@ export async function intakeSharedFiles(
 }
 
 /** Convenience for a worker that keys slots against its own registration scope. */
-export function inboxKeyForSlot(slot: number, baseUrl: string): string {
-  return shareInboxKey(slot, baseUrl);
-}

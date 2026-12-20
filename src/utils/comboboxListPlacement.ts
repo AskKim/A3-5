@@ -9,13 +9,13 @@
  */
 
 /** One option row on a touch phone (WCAG 44 px target). */
-export const COMBOBOX_LIST_ROW_HEIGHT_PX = 44;
+const COMBOBOX_LIST_ROW_HEIGHT_PX = 44;
 /** About five rows at a time; the rest scroll inside the list. */
-export const COMBOBOX_LIST_MAX_ROWS = 5;
+const COMBOBOX_LIST_MAX_ROWS = 5;
 /** Five 44 px rows plus the list's top and bottom border. */
 export const COMBOBOX_LIST_MAX_HEIGHT_PX = COMBOBOX_LIST_ROW_HEIGHT_PX * COMBOBOX_LIST_MAX_ROWS + 2;
 /** Gap between the field row and the list. */
-export const COMBOBOX_LIST_GAP_PX = 4;
+const COMBOBOX_LIST_GAP_PX = 4;
 
 export interface ComboboxListPlacementInput {
   fieldTop: number;

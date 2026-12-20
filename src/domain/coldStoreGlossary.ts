@@ -21,10 +21,10 @@
  */
 
 /** A path the cold-store scan reads: our source, our scripts, our docs. */
-export const COLD_STORE_SCAN_PREFIXES = ['src/', 'scripts/', 'docs/'] as const;
+const COLD_STORE_SCAN_PREFIXES = ['src/', 'scripts/', 'docs/'] as const;
 
 /** Root-level documents that describe storage, so the rule covers them too. */
-export const COLD_STORE_SCAN_ROOT_FILES = [
+const COLD_STORE_SCAN_ROOT_FILES = [
   'ARCHITECTURE.md',
   'EXTRACTION_INVENTORY.md',
   'KNOWLEDGE_BASE.md',
@@ -37,7 +37,7 @@ export const COLD_STORE_SCAN_ROOT_FILES = [
  * Paths the rule does not read: historical snapshots, the third-party OCR file, and this rule's own
  * source, which has to spell the shapes it forbids.
  */
-export const COLD_STORE_EXEMPT_PREFIXES = [
+const COLD_STORE_EXEMPT_PREFIXES = [
   'docs/archive/',
   'public/ocr/',
   'src/domain/coldStoreGlossary.ts',

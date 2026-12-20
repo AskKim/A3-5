@@ -26,7 +26,7 @@ import { formatReadableDate } from '../../domain/models';
 import { computeAnimalShowSummary, formatLegCount, mergeEnteredAnimalIdsWithResults } from '../../domain/showResults';
 
 /** One plain sentence naming every typed record a show delete would lose, or null when it holds none. */
-export function showDeleteLossMessage(show: ShowEvent): string | null {
+function showDeleteLossMessage(show: ShowEvent): string | null {
   const results = show.results ?? [];
   const placements = results.filter((r) => r.classPlacement.trim().length > 0).length;
   const awards = results.reduce((n, r) => n + r.awards.length, 0);

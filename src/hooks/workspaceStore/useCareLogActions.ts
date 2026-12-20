@@ -162,7 +162,7 @@ export async function addCareLogAction(
   });
 }
 
-export async function updateCareLogAction(
+async function updateCareLogAction(
   deps: CareLogActionDeps,
   draft: Omit<CareLog, 'createdAt' | 'updatedAt'>
 ): Promise<boolean> {

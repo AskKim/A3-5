@@ -17,7 +17,7 @@ import { WEIGHT_UNIT_OPTIONS, type WeightUnit } from '../domain/models';
 import { convertWeightInputUnit } from '../domain/models/weightInput';
 
 /** Group label for a weight box and its unit control: "Weight, 4.5 pounds". */
-export function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
+function weightFieldGroupLabel(input: string, unit: WeightUnit): string {
   const spoken =
     unit === 'lbs' ? 'pounds' : unit === 'kg' ? 'kilograms' : unit === 'grams' ? 'grams' : 'pounds and ounces';
   return `Weight, ${input.trim() || '0'} ${spoken}`;

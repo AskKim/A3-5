@@ -27,7 +27,7 @@ import {
 } from '@engine/storage';
 import type { IFeatureModule } from '../featureModule.interface';
 
-export const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
+const PORTABLE_VAULT_FORMAT = 'engine-portable-vault-v1' as const;
 
 /** The only archive entry this vault format reads or writes. */
 const PORTABLE_VAULT_ENTRY = 'vault-backup.json';

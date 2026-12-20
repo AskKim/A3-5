@@ -86,7 +86,7 @@ export function summarizeDomOwnership(root: ParentNode | null): OwnershipInvento
 }
 
 export const HEAVY_SECTION_NODE_THRESHOLD = 150;
-export const HEAVY_SECTION_HEIGHT_THRESHOLD = 600;
+const HEAVY_SECTION_HEIGHT_THRESHOLD = 600;
 
 export interface HeavySectionRow {
   readonly label: string;

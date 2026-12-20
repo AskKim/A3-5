@@ -12,8 +12,8 @@ import { bytesToUtf8String } from '@engine/binaryEncoding';
 import { detectDelimiter } from '@engine/codecs/archiveAndCsvUtils';
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-export const DEFAULT_MAX_CSV_BYTES = 50 * 1024 * 1024;
-export const DEFAULT_MAX_CSV_ROWS = 200_000;
+const DEFAULT_MAX_CSV_BYTES = 50 * 1024 * 1024;
+const DEFAULT_MAX_CSV_ROWS = 200_000;
 
 export interface ParsedCsvTable {
   headers: string[];

@@ -66,14 +66,14 @@ export const MAX_TREE_ZOOM = 2.0;
  * Viewport width (px) below which the tree opens at its drawn size: phones and tablets. 1024 px is the
  * same line the offline notice uses, so the two screens agree on where a small screen starts.
  */
-export const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
+const READABLE_TREE_VIEWPORT_MAX_WIDTH = 1024;
 
 /**
  * The zoom a small screen opens at: the chart at its drawn size. Box words are drawn at 10.5 px or
  * less, so a chart fitted into a 390 px screen draws them at about 3.7 px and no keeper can read one
  * name; a 768 px tablet fits them at about 8 px, which is no better.
  */
-export const READABLE_TREE_ZOOM = 1;
+const READABLE_TREE_ZOOM = 1;
 
 export function clampTreeZoom(value: number): number {
   return Math.min(MAX_TREE_ZOOM, Math.max(MIN_TREE_ZOOM, value));
@@ -85,7 +85,7 @@ export function clampTreeZoom(value: number): number {
  * there draws card text at about 4 px, so a phone reads the same cards in a single top-to-bottom
  * column: one labelled generation per row, cards in two columns, Sire and Dam marked on each card.
  */
-export const STACKED_TREE_VIEWPORT_MAX_WIDTH = 640;
+const STACKED_TREE_VIEWPORT_MAX_WIDTH = 640;
 
 export function resolveStackedTreeLayout(viewportWidth: number): boolean {
   return viewportWidth < STACKED_TREE_VIEWPORT_MAX_WIDTH;

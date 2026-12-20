@@ -435,7 +435,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
 /** What a bulk delete says: what moved, what cleared, what still links, what stays, where backups are. */
-export function describeDeletedAnimals(
+function describeDeletedAnimals(
   snap: WorkspaceSnapshot,
   doomed: readonly Animal[],
   ids: ReadonlySet<string>
