@@ -81,6 +81,7 @@ export type HerdScreenStore = Pick<
   | 'setPrimaryAnimalPhoto'
   | 'setSelectedAnimalId'
   | 'updateAnimalPhotoCaption'
+  | 'updateCareLog'
   | 'updateSettings'
 >;
 

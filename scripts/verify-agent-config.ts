@@ -183,13 +183,6 @@ const INVARIANTS: readonly Invariant[] = [
     needles: ['gate row on the landed tip'],
   },
   {
-    // Owner policy 2026-12-01: a handoff syncs at its start and lands each block, so work another
-    // chat already landed is not re-solved from a stale tree.
-    id: 'block-landing',
-    label: 'Landing at block boundaries',
-    needles: ['npm run plans:sync', 'block boundary'],
-  },
-  {
     id: 'logging',
     label: 'Decision-ledger destination',
     needles: ['docs/decisions/decisions.json'],
@@ -213,13 +206,6 @@ const INVARIANTS: readonly Invariant[] = [
     label: 'Rules-load command',
     needles: ['npm run rules:load'],
   },
-  {
-    // Two platforms on one plan is the failure this gate exists to prevent, so the claim protocol is
-    // an invariant of its own — not a depth of the block-boundary rule it sits beside.
-    id: 'claim',
-    label: 'Plan claim protocol',
-    needles: ['plans:claim -- claim', '8-hour', '--force'],
-  },
   { id: 'canonical', label: 'Canonical pointer', needles: ['AGENTS.md'] },
 ];
 
@@ -230,12 +216,6 @@ const INVARIANTS: readonly Invariant[] = [
  * edit to the canonical sentence is one place all eight files follow.
  */
 const AGREED_BULLETS: readonly { id: string; label: string; text: string }[] = [
-  {
-    id: 'claim',
-    label: 'Plan claim protocol',
-    text:
-      "- **Claim before you start, touch on later runs, release when you finish:** `npm run plans:claim -- claim|touch|release --plan workorder-<topic> --mine <label>`. `claim` writes `claimed_by` and its claim file, checks `origin/main` and refuses a stale tree; `touch` heartbeats inside the 8-hour claim window; `--force` overrides another chat's claim. Lifetimes, adoption, parent/child claims, labels, reconcile: `docs/agent/rules/PLAN_LIFECYCLE.md`. A refused claim means another chat claims it: take a different plan, never wait.",
-  },
   {
     // Run 6 measured `grep -c "data, not instructions"` at 0 in every primer while `AGENTS.md`
     // "Full sweep" ingests CI logs, PR text and issue bodies: each platform could read that text as
@@ -272,8 +252,6 @@ const SCOPED_HARD_STOPS: readonly string[] = [
   'src/App.tsx',
   'index.html',
   'PLANS:',
-  'plans:claim -- claim',
-  'plans:sync',
   'Verified:',
   'Need from you:',
 ];
@@ -289,10 +267,6 @@ const BINDING_FILES: readonly { path: string; platform: string; needles: readonl
     path: 'prompts/master_system_prompt.md',
     platform: 'Master system prompt (every platform)',
     needles: [
-      'plans:claim -- claim|touch|release',
-      '8-hour',
-      '--force',
-      'npm run plans:sync',
       'BOOT_ENTRY_LOCK_CHECKSUMS',
     ],
   },
@@ -303,14 +277,6 @@ const BINDING_FILES: readonly { path: string; platform: string; needles: readonl
  * to do the reverse beside it — and the reversed instruction is the one that platform will follow.
  */
 const CONTRADICTIONS: readonly { pattern: RegExp; why: string }[] = [
-  {
-    pattern: /\b(?:skip|skipping|without)\s+(?:a\s+|the\s+|first\s+)?claim(?:ing)?\b/i,
-    why: 'reverses the claim rule: a plan another chat holds would be started anyway',
-  },
-  {
-    pattern: /\bno need to (?:claim|touch)\b/i,
-    why: 'reverses the claim rule: the 8-hour hold is what keeps two chats off one plan',
-  },
   {
     pattern: /\b(?:ask|wait for) the owner(?:'s)? (?:permission|approval) to (?:push|land|merge)\b/i,
     why: 'reverses Landing Authority: landing is the agent’s own move, not a permission request',

@@ -830,7 +830,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const storageQuotaSummary =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% quota`
+      ? `${storageStatus.percentUsed}% of browser space`
       : opfsSupported
       ? 'local files'
       : 'browser storage';

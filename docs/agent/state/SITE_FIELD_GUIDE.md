@@ -1,5 +1,7 @@
 # Site Field Guide — The Free Pedigree Project (A3-5 copy)
 
+**Last-Edited Timestamp:** 2026-12-19
+
 **Written 2026-12-12. This is a snapshot. Re-check every row against `main` before you rely on it.** Route
 names, module switches (`MODULE_STATUS`) and screen copy change by one-word edits, so a guide older than
 a few days can be wrong in a way that looks authoritative.
@@ -42,7 +44,7 @@ you click around. Part 2 is the developer half: layers, the data layer, the doma
 | `android-wrapper/` | Thin Kotlin/AndroidX `WebView` shell. Serves `dist/` at `https://appassets.androidplatform.net/` via `WebViewAssetLoader`; bridges print, backup vault, files, reminders, back button. **No** screens, genetics or schema of its own. `MainActivity.kt` lives here. |
 | `apple-wrapper/`, `ios-wrapper/` | `WKWebView` contracts and a Swift blueprint: `nativeStorage` / `pedigreeNative` message handlers routed to `NativeBridgeStorageAdapter`. Blueprints, not shipped apps. |
 | `desktop-wrapper/` | Electron/Tauri contract over `DesktopBridgeAdapter`. Blueprint. |
-| `docs/` | Specs (`PRODUCT_CHARTER`, `BARN_UX_SPEC`, `LOSSLESS_IMPORTS_SPEC`, `BACKUP_RECOVERY_SPEC`, `ALPHA_TO_BETA_SPEC`, `SPECIES_AND_SHARING_SPEC`), contracts, `decisions/decisions.json` ledger, `plans/`, `knowledge/01–10` (the real knowledge base), `agent/` (operating docs), `screenshots/`. |
+| `docs/` | Contracts, `decisions/decisions.json` ledger, `plans/`, `knowledge/01–10` (the real knowledge base), `agent/` (operating docs), `screenshots/`, `repo/`, `app/`, `fixtures/`. The long specs (`PRODUCT_CHARTER`, `BARN_UX_SPEC`, `LOSSLESS_IMPORTS_SPEC`, `BACKUP_RECOVERY_SPEC`, `ALPHA_TO_BETA_SPEC`, `SPECIES_AND_SHARING_SPEC`) now live in `AskKim/buffy`. |
 | `prompts/` | The owner's protected prompt corpus, including `master_system_prompt.md` (`DO_NOT_REMOVE_WITHOUT_CONFIRMATION`) and `preflight/`. Read-only for agents. |
 | `scripts/` | Every gate, the prerenderer, site identity, the prompt-manifest builder, plan/claim tooling, the merge-train lander. `scripts/README.md` lists the gates. |
 | `public/` | Icons, self-hosted fonts, `version.json`, `status.json`, install screenshots, iOS splash plates, the vendored OCR engine (`ocr/`, ~6.8 MiB, fetched on first scan). |
@@ -57,7 +59,7 @@ you click around. Part 2 is the developer half: layers, the data layer, the doma
 | Layer | Alias | Holds | May import |
 | --- | --- | --- | --- |
 | Engine | `@engine/*` → `src/engine/` | Storage adapter contracts and implementations, bridges, primitives (crypto, QR, sanitisation, generic sync/registries), codecs, render HTML shell | Only itself. Zero livestock words. |
-| Features | `@features/*` → `src/features/` | `csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`, reminders | No sibling features, no React, no domain |
+| Features | `@features/*` → `src/features/` | `csv-importer`, `csv-exporter`, `backup-vault`, `document-export`, `ics-calendar`, `ocr-parser`, reminders, `viewport` | No sibling features, no React, no domain |
 | Domain | `@domain/*` → `src/domain/` | Livestock/pedigree rules: models, COI, genetics, calendars, tasks, analyses, importers, exporters, PDF, reports, registries | `@engine/*`, never DOM, storage, hooks or components |
 | App | `@app/*` → `src/app/` | Composition root: `pedigreeAppWiring`, `PlatformBridgeContext`, `ModuleHider`, module ids, admin catalogue, animal profile schema, route head metadata | Everything below it |
 | Rest | `src/storage/` (browser SQLite/OPFS/OCR/crash/updates), `src/hooks/` (the one store), `src/components/` (screens), `src/utils/*` (browser edge), `src/native/` (bridge verbs) | — | — |
@@ -86,7 +88,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | Element | What it is | Notes |
 | --- | --- | --- |
 | Header (3 zones) | Wordmark (link to home), `PrimaryNav`, right-hand actions | Sticky, safe-area aware, `min-h-14`. |
-| Primary nav | `All Species`, `Dashboard`, `Herd`, `Breeding`, `Pedigree`, `Reports` | Real anchors to `/<slug>/`; `Reports` is not rendered because its module is hidden. Hidden at `<md`. |
+| Primary nav | `All Species`, `Dashboard`, `Herd`, `Bench`, `Breeding Record`, `Growth`, `Pedigree`, `Memo`, `Reports` | Real anchors to `/<slug>/`; filtered by `isAppRouteEnabled`, so hidden `Growth` and `Reports` do not render; `Bench` and `Memo` show only from `xl`. Hidden at `<md`. |
 | Header actions | Offline pill (when offline), dev-only reload button (`import.meta.env.DEV` + admin on), shortcuts help (`?`), Settings/Back, More menu under `sm` | Settings button becomes **Back** while Settings is open (`store.goBack()`). |
 | `MobileBottomNav` | Phone bottom bar | Duplicates the primary destinations. |
 | `RouteHeading` | Supplies the single page `<h1>` for `home`, `dashboard`, `herd`, `breeding`, `pedigree` (routes that render no heading of their own) | Other routes own their `<h1>`. |
@@ -94,7 +96,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | Keyboard shortcuts | `h` home, `d` dashboard, `r` herd, `k` bench, `b` breeding, `p` pedigree, `f` feed, `e` economics, `c` crm, `j` journal, `g` judge, `o` reports, `i` import/export, `s` settings, `?` help | Ignored while typing, in a dialog or when a picker is open. A shortcut for a hidden module does nothing (no toast). |
 | Global banners | Offline mode, PWA update (notify/auto/pinned), install prompt, backup canary, cloud-quota circuit breaker, unbacked-edits reminder, vet-docs reminder | Each has its own dismiss/snooze action. |
 | Back handling | Native bridge `registerBackHandler` priorities 10 (app modals) / 5 (route dialogs); browser history entries are pushed per open modal | — |
-| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Hide Module Helper, Run (read-only plan counts, rules and sources), Docs (Pre-release verification, Agent expectations). |
+| Admin room | Reached from **Settings → Admin** (a button, not a nav item) | Admin tools cards: Prompts directory, Suggestion backlog, Workflows, Human attention, Lost & Found, Storage Stress, Simulate errors, Installer builds, Run page. Separate sections: Hide Module Helper; Docs (Project documentation, Pre-release verification, Agent expectations). |
 | Hidden module gate | `isAppRouteEnabled(route)` guards the route render, nav, shortcuts, deep links, hub cards and stub-mounted panels | One switch in `src/app/moduleHiderIds.ts` (`MODULE_STATUS`). |
 
 ---
@@ -104,9 +106,9 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 `?route=<id>` is the alias every in-app action and QR code uses. The address bar is rewritten to
 `/<slug>/`; the only slug that differs from its id is `importExport` → `import-export`.
 
-**Deep-linkable** (accepted from a `?route=` link and published at its own path): `dashboard`, `herd`,
-`bench`, `breeding`, `growth`, `pedigree`, `economics`, `reports`, `memo`, `journal`, `importExport`,
-`settings`. Everything else is in-app only.
+**Deep-linkable** (15 ids in `DEEP_LINKABLE_ROUTE_NAMES`, accepted from a `?route=` link and published at its own path when the module is visible): `dashboard`, `herd`,
+`bench`, `breeding`, `growth`, `tasks`, `shows`, `e-legs`, `pedigree`, `economics`, `reports`, `memo`, `journal`, `importExport`,
+`settings`. Everything else is in-app only. Hidden names (`growth`, `shows`, `e-legs`, `economics`, `reports`, `journal`) stay refused until their module is on.
 
 | Route | Screen (label) | Purpose | Main controls | Reads / writes | Module |
 | --- | --- | --- | --- | --- | --- |
@@ -115,11 +117,11 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | `herd` | Herd | Animal list + full animal page | Status filters (Active/Archived/Bucks/Does/Juniors/Sample), sort menu, breed view, Bench, Add Animal, batch select → batch print; animal page: Pedigree Tree, .HTM/PDF, Birth Cert, Edit, Weight, photos, sire/dam, kits, show honors, care journal, wool | Reads animals, photos, care logs, shows, weights; writes animal create/edit, status, species move, photos, weight/care logs | `herd` |
 | `bench` | Bench Mode | Rapid sequential entry | Animal picker, weight/BCS/trim entry, next animal | Writes care/weight logs | `bench` |
 | `breeding` | Breeding | Pairing logger, COI, kindling ledger | Sire/dam pickers (or quick-type), date, status, chore-cascade preview, Log Breeding; ledger rows with COI, Log Kindling/Counts, Breeding Cert; links to Growth lab and Breeding Calendar | Reads animals, breeding records, settings; writes breedings, kindling counts, tasks | `breeding` |
-| `growth` | Growth & Survival Lab | Weight trends, gain, survival | Weight target curves, litter survival | Reads weights/care logs/breedings | `growth` (owned by `breeding`) |
+| `growth` | Growth & Survival Lab | Weight trends, gain, survival | Weight target curves, litter survival | Reads weights/care logs/breedings | `growth` — **hidden** (owned by `breeding`) |
 | `genetics` | Genetics Lab | Coat/colour lab | Loci, allele inference, Punnett sandbox | Reads genotypes | `genetics` — **hidden** |
 | `tasks` | Tasks | Master Task List | Open/Done/All filters, Add chore, tick off, link to animal | Reads/writes tasks | `tasks` |
-| `shows` | Shows & Events | Show strings and results | Add Show, entry form, remark cards, results, placements, E-Legs | Reads/writes shows, entries, results; reconciles `Animal.legsCount` | `shows` |
-| `e-legs` | E-Legs | Show leg certificate vault | Certificate view/upload per animal | Reads/writes show leg documents | `e-legs` |
+| `shows` | Shows & Events | Show strings and results | Add Show, entry form, remark cards, results, placements, E-Legs | Reads/writes shows, entries, results; reconciles `Animal.legsCount` | `shows` — **hidden** |
+| `e-legs` | E-Legs | Show leg certificate vault | Certificate view/upload per animal | Reads/writes show leg documents | `e-legs` — **hidden** |
 | `calendar` | Calendar | Month calendar of chores and breedings | Month grid, task add, show link | Reads/writes tasks, breedings | `calendar` — **hidden** |
 | `pedigree` | Pedigree | 3–8 generation tree and COI | Subject picker, 3–8 Gen, Export .HTM/Print PDF, Blank Template, Dim Unique, ARBA Reg, Fit, zoom, pan | Reads animals + parentage, computes COI and completeness; writes nothing | `pedigree` |
 | `feed` | Feed Ledger | Feed stock and lots | Batches, allocations, expiry | Reads/writes feed batches/allocations | `feed` — **hidden** |
@@ -130,8 +132,8 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 | `journal` | Personal Journal | Dated barn journal | Entries by date | Reads/writes journal entries | `journal` — **hidden** |
 | `judge` | Judge's Notebook | Judge assignments and expenses | Clubs, assignments, mileage/expenses | Reads/writes judge clubs/assignments/expenses | `judge` — **hidden** |
 | `importExport` | Import / Export Hub | Backups, restore, sync, importers, exporters | Section tabs, .ZIP/.JSON/.CSV/.SQLITE downloads, vault restore, encryption passphrase, backup sync folder, imports, exporters | Reads whole snapshot + storage status; writes via restore/import orchestrators | `importExport` |
-| `settings` | Settings | Preferences and self-rescue | Quick launchers (Import/Export, Help Guides, Developer, Admin, About); 6 accordion sections: Farm & Identity, Species & Units, Appearance, Calendar & Alarms, Storage & Photos, Backup & Shortcuts; Save | Reads/writes workspace settings, species profiles, theme, photo preset, calendar settings | shell |
-| `development` | Development | Developer console | Storage/OPFS/quota, runtime & sync, logs & support, maintenance & resets | Read-only telemetry + guarded resets | shell |
+| `settings` | Settings | Preferences and self-rescue | Quick launchers (Import/Export, Health Library, Help Guides, Developer, Admin, About; hidden modules drop theirs); 6 collapsible sections: Farm & Breeder Details, Species & Pedigree Standards, Appearance & Custom Color Studio, Calendar Integration & Task Alarms, Device Storage, Photos & Memory, Backup, Sync, Install & Shortcuts; Save | Reads/writes workspace settings, species profiles, theme, photo preset, calendar settings | shell |
+| `development` | Development | Developer console | Storage/OPFS/quota, runtime & sync, logs & support, maintenance & resets | Read-only telemetry + guarded resets | `development` |
 | `prompts` | Prompts Directory | The prompt corpus | Filter, View Source, Refresh | Reads `/prompts/**` via the generated manifest | `prompts` (under `admin`) |
 | `suggestions` | Suggestions Backlog | The owner's idea pad | Add/edit suggestion | Reads/writes the captured-ideas store (IndexedDB + OPFS mirror) | `suggestions` (under `admin`) |
 | `admin` | Admin | Owner's tool room | Cards to the four tools + docs | Reads registries | `admin` |
@@ -144,16 +146,16 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
   `needsGettingStarted` is true, `App` renders `GettingStartedView` instead of any route (Import/Export
   stays open so an import can finish setup). Three steps: workspace name → species (each row shows the
   sample-herd size it can load) → start mode ("Start with a sample herd" preselected, empty, or import).
-- **Home** after setup: "Sample data: 315 records across 1 species", the barn name as `<h1>`
+- **Home** after setup: "Sample data: 327 records across 1 species", the barn name as `<h1>`
   (`<workspace> — All Species`), pre-alpha warning, counts (Species / Gestations / Open Chores /
-  Startup), Workspace Agenda for 7 days with an `.ICS` export, the species card (SAMPLE · 315, open
+  Startup), Workspace Agenda for 7 days with an `.ICS` export, the species card (Sample · 327, open
   hub, due-soon link, due-task links, Clear Alert / Ignore Permanently), Add Species, Import hub, and the
   keyboard-shortcut footer.
 - **Dashboard**: pulse strip plus sortable blocks. Seen with the sample herd: Herd 293 (11 active),
   Kindlings 2 active, Open Chores 5, Cages/Shows 7/1; Master Task List (List/Gantt, Open/Done, Add
   Chore, due dates and priorities, "Record Kindling", "Missed / False"); Upcoming Kindlings & Active
   Pairings with COI; Cages & Pens board (Board/List/Expand, sections, occupancy, unregistered pen labels,
-  assign); per-species actions at the bottom (Pin as Startup, Edit Schedule, Delete Testing Data,
+  assign); per-species actions at the bottom (Pin as Startup, Edit Schedule, Delete Sample Data,
   Backup .ZIP, Migrate All Stock, Delete All Records).
 - **Empty herd**: with no animals at all, the list says "No rabbit in your herd yet. Add the first one
   to start." and offers Register First Rabbit. Since 2026-12-12 a filtered result keeps the old
@@ -164,7 +166,7 @@ stale chunk hash, route-level error boundary) and by a `ModuleBadge` wrapper tha
 - **Animal page** (opened from a row): header actions Back/Move to Archived/Move Species; identity line;
   Pedigree Tree, .HTM / PDF, Birth Cert, Edit; weight, Wright COI with band, completeness; registration /
   GC numbers, show legs; photos with auto-optimise; direct lineage (sire/dam with archived flags) and the
-  recorded-kits list; Show Honors + GC progress; Weights/Show legs/Care journal; wool/IAGARB panel; notes.
+  recorded-kits list; Show Honors + GC progress; Weights/Show legs/Care journal; notes (the wool/IAGARB panel and E-Legs door leave while their modules are hidden).
 - **Breeding**: pairing logger (Sire/Dam with "Or type new", "Include Archived (282)"), breeding date,
   initial status, "Auto-cascade Master Task List chores" with a chore preview, Log Rabbit Breeding; links
   to Growth & Survival Lab and Breeding Calendar; ledger with filter statuses and COI per pairing.
@@ -225,8 +227,8 @@ gate list run by `npm run verify:gates`, with `npm run build` when imports chang
 `animal_reservations`, `wool_harvests`, `mileage_logs`, `journal_entries`, `judge_clubs`,
 `judge_assignments`, `judge_expenses`.
 
-The Development console describes the snapshot as "all 20 snapshot stores" — it counts entity slices,
-not raw tables. Every row is species-scoped (except workspace/settings-level tables), carries a UUID v4
+The Development console's record count sums seven collections (animals, photos, breedings, cages,
+tasks, care logs, shows), not the 23 raw tables. Every row is species-scoped (except workspace/settings-level tables), carries a UUID v4
 `id` and an ISO-8601 UTC `updatedAt`; sync adds `_rev`.
 
 ### 4.3 Snapshot, store, writes
@@ -291,16 +293,16 @@ one of these; a component doing maths inline is a rule violation.
 | `formatTags.ts`, `namingPolicy.ts`, `inputSanitization.ts`, `imageOptimizationSpec.ts`, `themePalette.ts`, `importedAnimalCompleteness.ts`, `supportBundle.ts`, `shareTargetInbox.ts`/`shareTargetIntake.ts` | Identifier labels, name prefixes, text limits/escaping, photo presets, per-species colours, what an imported record still lacks, diagnostic archive, OS share-sheet inbox | Various |
 | `importers/` | `registry.ts` (HerdBoss two-file, spreadsheet/JSON), `csvColumnMapper`, `csvStarterTemplate`, `conflictResolver`, `pdfScanExtractor`, `pedigreeOcrParser` (15-slot 3-gen draft); no Evans reader, and a `.XPEDX` reader/exporter are post-V3 work | Import files |
 | `exporters/`, `reportGenerators/`, `reportCatalog.ts`, `pdf/` | Writer side of the hub, report packs, dependency-free PDF assembly | Snapshot |
-| `improvementRegistry` / `bootEntryLocks.ts` | Registry of protected invariants and the SHA-256 boot-file locks | — |
+| `bootEntryLocks.ts` | The SHA-256 boot-file locks (`BOOT_ENTRY_LOCK_CHECKSUMS`) | — |
 
 ---
 
 ## 6. Sample and seed data
 
-- `src/domain/sampleData.ts` builds the sample herd; `sampleSeedSnapshot.ts` (lazy) is the only door to
-  it; `sampleDataPurge.ts` removes it.
+- `src/domain/sampleData.ts` builds the sample herd; `src/storage/sampleSeedSnapshot.ts` (lazy) is the
+  adapter's door to it for an explicit sample reset; `sampleDataPurge.ts` removes it.
 - Keeper-facing entry points: Getting Started step 3 ("Start with a sample herd", recommended), Home's
-  species card and "Remove sample data", Dashboard's "Delete Testing Data (315)", Settings.
+  species card and "Remove sample data", Dashboard's "Delete Sample Data (<records breakdown>)", Settings.
 - Sizes quoted by the UI: Rabbit 293 animals / 327 records, Goat 293 / 326, Sheep 324 / 358, Swine /
   Pig 324 / 358, Cattle 293 / 326, Guinea Pig 324 / 357, Chinchilla 293 / 325, Ferret 324 / 357,
   Alpaca 324 / 358, Dog 324 / 359, Cat 324 / 359.
@@ -315,8 +317,8 @@ one of these; a component doing maths inline is a rule violation.
 
 ## 7. SEO and prerender
 
-- `scripts/prerender.ts` writes a real `<route>/index.html` for each of the 11 deep-linkable screens
-  (`importExport` as `import-export/`) before `vite-plugin-pwa` globs `dist/`. Pages carry their own
+- `scripts/prerender.ts` writes a real `<route>/index.html` for each visible screen in the 15-name
+  deep-link list (`importExport` as `import-export/`; hidden screens are pruned) before `vite-plugin-pwa` globs `dist/`. Pages carry their own
   canonical, title, one-sentence description, a no-JS content floor, anchors and `WebPage` /
   `BreadcrumbList` / `WebApplication` JSON-LD with unique `@id`s, plus soft-404 wiring.
 - `src/app/routeHeadMetadata.ts` holds the same sentences so a client-side route change rewrites
@@ -325,9 +327,10 @@ one of these; a component doing maths inline is a rule violation.
   `sitemap.xml`, `404.html`, `BingSiteAuth.xml`, the IndexNow key and `llms.txt`; base comes from
   `package.json#homepage` or a CLI `--base`.
 - The service worker (`src/sw.ts`, `injectManifest`): share-target POST handler (150 MB/file, 300 MB
-  total), precache of `dist/`, CacheFirst OCR route, navigation fallback with a denylist. Admin, the
-  developer console, the OCR engine, install screenshots, splash plates and the prerendered pages are
-  deliberately **not** precached; there is no runtime cache for Admin.
+  total), precache of `dist/`, CacheFirst OCR route, navigation fallback with a denylist. The OCR engine,
+  install screenshots, splash plates and the prerendered pages are deliberately **not** precached.
+  Admin and the developer console are precached since ADMIN-DEV-BULLETPROOF-1 (2026-12-17) so the rescue
+  screens open offline; the dev-preview-only Simulate errors page stays out of the precache.
 - The PWA manifest declares short cuts (`?route=dashboard|herd|importExport`), `file_handlers` for
   `.json/.zip/.sqlite`, a POST `share_target`, `launch_handler: navigate-existing`, screenshots and
   maskable icons.
@@ -348,9 +351,9 @@ Run these from the repo root on Node 22 (`npm ci` first).
 | `npm run lint` | `tsc --noEmit` — the type gate. |
 | `npm run test` | `vitest run`. |
 | `npm run verify:fast` | The inner loop: typecheck + changed tests + `verify:gates`. |
-| `npm run verify:gates` | The gate runner (`scripts/gates.json`): naming, layers, engine, extraction, inventory, structure, readmes, modules, module-hidability, decisions, plans, remaining-work, knowledge base, contract, changelog-modules, versions, licence, android, dual-audience, a11y, contrast, reflow, silent catches, memory, facades, human register, merge integrity, sweep parity, agent config, rule duplication, agent doc links, site identity, indexability, pages publication. This is the required check for a docs-only change. |
+| `npm run verify:gates` | The gate runner (`scripts/gates.json`): lint, naming, keep-off, fixtures, active adapter, docs audit, inventory, readmes, structure, layers, engine, boot shims, framework manifest, extraction, android, windows installer, versions, licence, changelog-modules, dual audience, knowledge base, contract, remaining-work, facades, a11y, contrast, browser floor, reflow, human register, agent config, rule duplication, agent doc links, live docs, silent catches, merge integrity, memory, wire/ask/wake cards, workflows catalogue, field owners, landing tree, sweep parity/hygiene, pages publication, decisions, import gates and audit budget. This is the required check for a docs-only change. |
 | `npm run verify:coverage` | Full suite with coverage floors + `verify-zero-coverage`. CI-owned. |
-| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_GATES_ROOTLESS.md`](../rules/BROWSER_EVIDENCE.md); a `BLOCKED` line is not a pass). |
+| `npm run verify:build` | `build` + `verify:chunks` + `verify:hidden-omission` + `verify:reflow-browser` (the last needs Chromium: run `npx playwright install chromium` first and follow [`BROWSER_EVIDENCE.md`](../rules/BROWSER_EVIDENCE.md); a `BLOCKED` line is not a pass). |
 | `npm run verify:chunks` / `verify:bundle-budget` | Boot chunk count, largest chunk, precache size, data-chunk ceilings, no duplicate precache URL, no new chunk cycle (`scripts/chunk-budget.json`). |
 | `npm run verify:hidden-omission` / `verify:hidden-builds` | A hidden module's screen chunk and payload really left `dist/`. |
 | `npm run verify:layers` / `verify:engine` / `verify:extraction` | Import direction and layer purity; `src/engine`+`features`+`utils` compile with the app layers absent. |
@@ -379,19 +382,19 @@ config reads) or the page answers 403/"sign-in required".
 link and hub cards at runtime, and stubs the screen (and its payloads) out of a production build.** The
 dev server still compiles and serves hidden code.
 
-Active: `csv-importer`, `csv-exporter`, `pedigree-print`, `backup-vault`, `ics-calendar`, `importExport`,
-`admin`, `prompts`, `suggestions`, `hider-helper`, `hide-module`, `workflows`, `dashboard`, `herd`,
-`bench`, `breeding`, `growth`, `pedigree`, `memo`, `tasks`, `shows`, `e-legs`.
+Active (keeper build): `csv-importer`, `csv-exporter`, `pedigree-print`, `backup-vault`, `ics-calendar`, `importExport`,
+`prompts`, `suggestions`, `hider-helper`, `hide-module`, `workflows`, `development`, `dashboard`, `herd`,
+`bench`, `breeding`, `pedigree`, `memo`, `tasks`. `admin` is active only in the owner's dev preview build; the keeper build ships it `hidden`.
 
 Hidden: `herdboss`, `pedigree-cards`, `cage-cards`, `binder-export`, `report-dto`,
-`ocr-parser`, `p2p-sync`, `cloud-sync`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`,
-`genetics`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`.
+`ocr-parser`, `p2p-sync`, `cloud-sync`, `admin` (keeper), `documentation`, `growth`, `feed`, `economics`, `crm`, `reports`, `journal`, `judge`,
+`genetics`, `shows`, `e-legs`, `calendar`, `healthReference`, `binder`, `qr-codes`, `youth-4h-books`, `youth-ffa-books`, `wool`, `cages`.
 
 Follow-the-owner: `prompts`, `suggestions`, `hider-helper`, `workflows` follow `admin`; `growth` follows
-`breeding`. `home`, `settings` and `development` are shell routes with no module status.
+`breeding`. `home` and `settings` are shell routes with no module status.
 
 Consequence for anyone reading screenshots or copy: a visible screen can still mention a hidden module
-(the Reports nav item is absent; the wool panel is still mounted in the animal page). That is the switch
+(the Reports nav item is absent; the wool panel leaves the animal page with its hidden module). That is the switch
 working. Copy that names a hidden module's switch is a bug: the Breeding form no longer says "Turn on the
 Economics module", because no keeper can reach that switch.
 
@@ -402,13 +405,13 @@ Economics module", because no keeper can reach that switch.
 | # | What happened | Status |
 | --- | --- | --- |
 | 1 | Every `?route=<name>` load shows a banner: "A link asked for **Herd**, which cannot be opened from a link alone, so the app opened its usual first screen." — while the Herd screen is what actually rendered. The same banner appears on Dashboard, Bench, Breeding, Growth, Pedigree, Memo, Import/Export and Settings. | **fixed at `b05342aa`** (2026-12-12); was **seen** on all 9 screens. Cause was in code: `useStartupHydration` ran `explainUnavailableRouteHint()` on every boot and stored its answer as a notice, so a route that *was* accepted still got the "cannot be opened" sentence. It is now computed only when nothing resolved, and a link to a hidden module still says "switched off on this device". Seen after the fix, at 1440 px and 390 px with the console open: `?route=herd` renders Herd with no banner; `?route=crm` still says "A link asked for Client CRM, which is switched off on this device, so the app opened its usual first screen." |
-| 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 12 ids are deep-linkable. Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/tasks/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/workflows/`. | **fixed at `b05342aa`** for the address bar; was **seen** for `/admin/`, **guessed** for the rest. The history rewrite no longer writes `/tasks/`, `/admin/`, `/shows/`, `/e-legs/`, `/development/`, `/prompts/`, `/suggestions/`, `/workflows/`, `/hider-helper/`, `/genetics/` or `/calendar/`; a screen with no published page keeps the address already in the bar, so a reload returns to that page. Seen: Dashboard → Open Chores shows Tasks with `/dashboard/` in the bar, and a reload returns to the Dashboard; `/admin/` reloaded says "A link asked for Admin, which cannot be opened from a link alone, so the app opened its usual first screen." Every route still does not get its own page (owner answer 2). |
+| 2 | The shell rewrites the address bar to `/<route>/` for **every** route, but only 15 ids are deep-linkable now (the 12 from 2026-12-12 plus `tasks`, `shows` and `e-legs`). Opening `/admin/` directly lands on Home with no message at all (not even the banner). Same exposure for `/development/`, `/prompts/`, `/workflows/`. | **fixed at `b05342aa`** for the address bar; was **seen** for `/admin/`, **guessed** for the rest. The history rewrite no longer writes `/admin/`, `/development/`, `/prompts/`, `/suggestions/`, `/workflows/`, `/hider-helper/`, `/genetics/`, `/calendar/`, `/feed/`, `/economics/`, `/crm/`, `/reports/`, `/journal/` or `/judge/`; a screen with no published page keeps the address already in the bar, so a reload returns to that page. `tasks`, `shows` and `e-legs` now have paths in the allowlist while their modules are on. Seen: Dashboard → Open Chores shows Tasks with `/dashboard/` in the bar, and a reload returns to the Dashboard; `/admin/` reloaded says "A link asked for Admin, which cannot be opened from a link alone, so the app opened its usual first screen." Every route still does not get its own page (owner answer 2). |
 | 3 | Installing on a phone: several screens a breeder might expect — Feed, Money, CRM, Reports, Journal, Judge, Genetics, Calendar — are absent from the build by default. A `?route=reports` link says "switched off on this device". | **seen** (nav, shortcuts, notices); matches `MODULE_STATUS`. |
-| 4 | The Rabbit animal page carries a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **seen. Settled 2026-12-12: wool stays on every breed for now.** Checked: no wool module exists today — no id in `FRAMEWORK_MODULE_IDS` / `CONTENT_MODULE_IDS` / `MODULE_STATUS` (`src/app/moduleHiderIds.ts:52`, `:77`, `:122`), zero `wool` matches anywhere in `src/app/`, `MODULES.md` lists only `src/domain/woolFiber.ts` (line 272) and `src/components/WoolHarvestPanel.tsx` (line 723) as files, and the panel is mounted unconditionally in `src/components/herd/AnimalProfileView.tsx:1249-1257`. The comment in `WoolHarvestPanel.tsx:10-11` naming `isWoolModuleEnabledForSpecies` is stale: no such function exists in the repo. Gating by species or breed is a later cleanup once wool has its own module id; the decision is `2026-12-12-wool-panel-stays-global-until-its-own-module` in `docs/decisions/decisions.json`. |
+| 4 | The Rabbit animal page carried a "Wool / Fiber Harvests & IAGARB Scoring" panel, and the pedigree print styles include "IAGARB German Angora". | **settled 2026-12-15 (WOOL-HIDE-1), superseding the 2026-12-12 answer:** `wool` is now its own module id, hidden by default in `MODULE_STATUS` (`src/app/moduleHiderIds.ts`, line 106 in `CONTENT_MODULE_IDS` and line 209 `wool: HIDDEN`). The animal profile wraps `WoolHarvestPanel` in `ModuleOwned moduleId="wool"` (`src/components/herd/AnimalProfileView.tsx:1398-1408`), and `MODULE_MOUNTED_PANELS.wool` (`src/app/moduleHiderIds.ts:470-475`) stubs `src/components/WoolHarvestPanel.tsx` out of the keeper build, so the panel is not global any more. `docs/decisions/decisions.json` records `2026-12-15-wool-panel-moves-into-wool-module` and marks the old `2026-12-12-wool-panel-stays-global-until-its-own-module` row `superseded`. The stale comment in `WoolHarvestPanel.tsx:10-11` still names `isWoolModuleEnabledForSpecies`, which does not exist in the repo. |
 | 5 | The Import/Export hub warns "Downloads can fail inside the dev preview frame." In this sandbox the browser runs in a managed frame, so a download test there proves nothing. | **seen** in copy; **guessed** as the reason no download was attempted. |
 | 6 | Vite refuses a second dev server for the same project (`vite:command-lock` in `configureServer`). | **seen** (error text). |
 | 7 | `npm run dev` printed the HMR/config-loader warnings about imports without file extensions in `scripts/prerender.ts`, `scripts/siteIdentity.ts` and `src/domain/routePaths.ts`. Harmless today; it is a future-major-Vite warning. | **seen** in the dev log. |
-| 8 | Home says "Sample data: 315 records", Dashboard says "316 records" in one place (Development telemetry) and the hub card says "SAMPLE · 315". Record counts differ by screen and by whether chore/breeding rows are included. | **seen** (three different numbers on three screens). Not proven wrong, but a reader should not treat any one count as canonical. |
+| 8 | Sample counts once differed by screen ("Sample data: 315 records" on Home, "316 records" in Development telemetry, "SAMPLE · 315" on the hub card). **Re-checked 2026-12-19:** all four readouts use the same Rabbit sample count now — Home says "Sample data: 327 records", the species card says "Sample · 327", Dashboard's Delete Sample Data breakdown totals 327, and Development telemetry sums 327 (293 animals + 1 photo + 3 breedings + 13 cages + 7 tasks + 8 care logs + 2 shows). | **was seen** on 2026-12-12; **checked in code** on 2026-12-19 and no longer differs. |
 | 9 | The top-right Settings button turns into **Back** while Settings is open, and pressing `s` again does not return to it — the same button is the only way back. | **seen**; documented intent in `App`. |
 | 10 | Keyboard shortcut `i` (Import/Export) changes the path to `/import-export/` while the previous screen's `<h1>` is still on screen for a moment (lazy route load). No error, just a slow first compile in dev. | **seen** (dev-only cost). |
 | 11 | Console was clean (no errors, no failed requests) while walking Home, Getting Started, Herd, animal page, Breeding, Pedigree, print preview, Tasks, Shows, Import/Export, Settings, Development, Admin, Prompts. | **seen** — errors array empty on every route visited. |
@@ -417,7 +420,7 @@ Economics module", because no keeper can reach that switch.
 
 - `?route=crm` (and any non-deep-linkable id) is refused on purpose: a screen that needs a selected
   record must not open half-empty. The allowlist is `src/domain/deepLinkRoutes.ts`.
-- Admin and the developer console are not precached, so opening Admin offline lands on Home.
+- Admin and the developer console are precached since ADMIN-DEV-BULLETPROOF-1 (2026-12-17), so an installed copy can open the rescue screens offline; `admin` still ships hidden in the keeper build.
 - The dev server serves hidden modules; only a production build omits them (`verify:hidden-omission`).
 - `import/` and `old/` are blocked from resolution, serving and bundling.
 
@@ -447,35 +450,25 @@ the same defect (the notice describes a link the app just refused, which reads a
 destination). The work order `workorder-route-notice-and-address-bar` carried both this and the
 address-bar half of oddity #2, and was deleted when it landed.
 2. Oddity #2, the address bar keeping routes no reload can restore — **answered 2026-12-12: no, not every
-route gets its own URL.** Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` get an address and a prerendered
-page; the rest stay in-app only. It is the current soft choice, not a permanent one, and the reason is
+route gets its own URL.** Only the routes in `DEEP_LINKABLE_ROUTE_NAMES` (15 names at this snapshot) get an address and a prerendered
+page while their module is visible; the rest stay in-app only. It is the current soft choice, not a permanent one, and the reason is
 weight: the site stays small and light, which matters more than page count at dogfood scope. The flip is
 one list plus its compile-checked rows, not a rewrite — add the route name to
 `src/domain/deepLinkRoutes.ts`, and the typecheck demands a row in `PRERENDERED_PAGE_COPY`
-(`scripts/prerender.ts:56`) and `ROUTE_DESCRIPTIONS` (`src/app/routeHeadMetadata.ts`), `public/sitemap.xml`
+(`scripts/prerender.ts:57`) and `ROUTE_DESCRIPTIONS` (`src/app/routeHeadMetadata.ts`), `public/sitemap.xml`
 gains one `<url>`, and `verify:reflow`'s `SWEPT_ROUTES` pin fails until the new screen is measured. No
 bundle, memory or precache budget moves either way, because the prerendered pages are kept out of the
 precache. Recorded as `2026-12-12-only-deep-linkable-routes-get-a-page` in `docs/decisions/decisions.json`.
 The address-bar half of oddity #2 is separate and fixed at `b05342aa` (row R3 of the same order).
-3. Oddity #4, the wool/IAGARB panel on a rabbit page — **answered 2026-12-12: leave it across all breeds
-for now, clean it up later.** The owner asked for the wool-module claim to be checked, not assumed, so it
-was checked: **no wool module exists today.** Evidence: no `wool` id in `FRAMEWORK_MODULE_IDS`,
-`CONTENT_MODULE_IDS` or `MODULE_STATUS` (`src/app/moduleHiderIds.ts:52`, `:77`, `:122`); zero `wool`
-matches in all of `src/app/` (so no switch, no registry row, no toggle); `MODULES.md` names only two wool
-files as files (`src/domain/woolFiber.ts`, line 272, and `src/components/WoolHarvestPanel.tsx`, line 723),
-never as a module; the store carries `saveWoolHarvest` / `deleteWoolHarvest` as plain collection actions
-(`src/hooks/workspaceStore/collectionLogActions.ts`); the schema has a `wool_harvests` table in the shared
-DDL (`src/storage/sqliteSchema.ts:439`, with `iagarb_score_json` at line 449) and no wool-specific
-migration in `src/storage/webSqliteSchema.ts`; and the panel is mounted unconditionally in
-`src/components/herd/AnimalProfileView.tsx:1249-1257`, passed down unconditionally from
-`src/components/HerdScreen.tsx:1072`. One dead comment claims a gate that is not built:
-`src/components/WoolHarvestPanel.tsx:10-11` says the panel mounts "ONLY when
-`isWoolModuleEnabledForSpecies(speciesProfile)` is true", and that function exists nowhere in the repo —
-the only match for its name is that comment. Because no module exists, the question is settled: wool and
-IAGARB stay across all breeds for now, and gating it is a later cleanup once wool has its own module.
-Recorded in `docs/decisions/decisions.json` as
-`2026-12-12-wool-panel-stays-global-until-its-own-module` (`soft`), with the cleanup line in
-`ROADMAP.md` under "Deferred past this version".
+3. Oddity #4, the wool/IAGARB panel on a rabbit page — **the 2026-12-12 answer ("leave it across all breeds
+for now") was superseded on 2026-12-15 by WOOL-HIDE-1.** `wool` is now a real `CONTENT_MODULE_IDS`
+entry in `src/app/moduleHiderIds.ts` (line 106) and `MODULE_STATUS` sets it `HIDDEN` (line 209).
+`src/components/herd/AnimalProfileView.tsx:1398-1408` mounts `WoolHarvestPanel` inside
+`ModuleOwned moduleId="wool"`, and `MODULE_MOUNTED_PANELS.wool` (`src/app/moduleHiderIds.ts:470-475`)
+stubs the panel out of the keeper build. The decision is `2026-12-15-wool-panel-moves-into-wool-module`
+in `docs/decisions/decisions.json`; the older `2026-12-12-wool-panel-stays-global-until-its-own-module`
+row is marked `superseded`. The stale comment in `src/components/WoolHarvestPanel.tsx:10-11` still names
+`isWoolModuleEnabledForSpecies`, and that function still exists nowhere in the repo.
 
 This pass added the field guide, the index row for it, and the work order above. Nothing else changed.
 

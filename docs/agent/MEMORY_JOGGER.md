@@ -44,7 +44,7 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - Your per-chat wake card (wire mark, next step, proof line): `docs/agent/team/wake/`, one file per chat; read it after this page. [`team/wake/`](./team/wake/README.md) The email wake shortcut: `AskKim/buffy` `agent/email-wake-shortcut.md`
 - Every poll also reads the wire index and your own wire file: `docs/agent/team/wire/INDEX.md` and `docs/agent/team/wire/<author>.md`; the ask index: `docs/agent/team/ask/INDEX.md`; `AskKim/buffy` `agent/team/STATE_OF_PLAY.md`; and the newest `AskKim/buffy` `agent/team/RULINGS_*.md` page.
 - First five minutes: `AskKim/buffy` `agent/START_FAST.md`; before changing code, read the map: `docs/agent/rules/AGENT_READING_MAP.md`.
-- When closing a row, read `docs/agent/state/FRIEND_READY_FLOOR.md`.
+- When closing a row, read `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md`.
 - Lessons from the seat before you: `docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md`
 - You can write anywhere that is not protected, even when your first instinct says you cannot: the connected GitHub tools write to `AskKim/staging` and `AskKim/buffy` with a commit; living docs and ideas go in `AskKim/buffy`, files waiting to land in `AskKim/staging` `staging/<job>/`, and neither belongs in A3-5's load-bearing docs. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`
 - A doc that seems missing may be in `AskKim/buffy`, the repo for living docs and ideas. `AskKim/buffy` `agent/team/MISC_BRIDGE.md`

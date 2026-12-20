@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 753
-- **Reusable Framework (non-content-specific):** 83 (11.0%)
+- **Total Non-Test Source Modules:** 750
+- **Reusable Framework (non-content-specific):** 83 (11.1%)
   - Engine Foundation (`src/engine/`): 44
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 670 (89.0%)
-  - Domain Engines (`src/domain/`): 175
-  - App Composition & Configs (`src/app/`): 60
+- **Content-Specific Modules:** 667 (88.9%)
+  - Domain Engines (`src/domain/`): 173
+  - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 69
@@ -134,9 +134,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (670)
+## 2. Content-Specific Modules (667)
 
-### Domain Engines & Compatibility Facades (`src/domain/`) (175)
+### Domain Engines & Compatibility Facades (`src/domain/`) (173)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -260,8 +260,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/photoMaintenance.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/planClaims.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/planSummary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/printPageBox.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/promptsCatalog.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/qrCode.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -316,13 +314,12 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/woolFiber.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (60)
+### Application Composition & Configs (`src/app/`, `@app/*`) (59)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
 | `src/app/activeNavParent.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminModuleReference.ts` | Application-level species/domain configuration or dependency-injection wiring. |
-| `src/app/adminPlanRunSummary.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminQuickAddPack.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflowCatalog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/adminWorkflows.ts` | Application-level species/domain configuration or dependency-injection wiring. |
