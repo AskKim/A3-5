@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import { BoundedPhotoDataCache } from '../../storage/photoHydration';
-import type { SliceCorePorts } from '../workspaceStore/slicePorts';
+import { createSliceCorePorts, type SliceCorePorts } from '../workspaceStore/slicePorts';
 import {
   analyzePhotoStorageFootprintAction,
   pruneOrphanAnimalPhotosAction,
@@ -114,6 +114,7 @@ describe('scanDatabaseHealthAction', () => {
 describe('analyzePhotoStorageFootprintAction', () => {
   it('returns null when no snapshot is loaded', async () => {
     const { deps } = createDeps(null);
+    expect(createSliceCorePorts(deps)).toBe(deps);
     await expect(analyzePhotoStorageFootprintAction(deps)).resolves.toBeNull();
   });
 
