@@ -1747,16 +1747,6 @@ export function HerdScreen({
               {hiddenFromActiveLabel}
             </p>
           )}
-          {statusFilter === 'Archived' && (
-            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5">
-              Archived includes retired, sold, deceased, and archived records.
-            </p>
-          )}
-          {filterKey === 'Sample' && (
-            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5">
-              Showing sample records only — press Sample only again to show your herd.
-            </p>
-          )}
 
           {/* Carrier Trait Screening & Finder Strip */}
           <ModuleOwned moduleId="genetics" label="Herd Carrier Filter">

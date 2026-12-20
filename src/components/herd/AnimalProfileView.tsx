@@ -989,7 +989,7 @@ export function AnimalProfileView({
         {doeBreedings.length === 0 ? (
           <p className="text-xs text-[var(--workspace-muted)]">
             {offspring.length > 0
-              ? `No breeding event recorded for ${activeAnimal.name} yet — ${offspring.length} ${speciesProfile.offspringLabel.toLowerCase()}${offspring.length === 1 ? ' is' : 's are'} linked by parent fields.`
+              ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
               : `No breeding recorded for ${activeAnimal.name} yet.`}
           </p>
         ) : (
@@ -1062,9 +1062,6 @@ export function AnimalProfileView({
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono">
               <span>
                 Shows: <strong>{activeAnimalShowSummary.showsEntered}</strong>
-                {activeAnimalShowSummary.showsEntered === 0 && activeAnimalShowSummary.effectiveLegs > 0
-                  ? ' (legs recorded outside show entries)'
-                  : ''}
                 {activeAnimalShowSummary.awardsSummaryText
                   ? ` · Awards: ${activeAnimalShowSummary.awardsSummaryText}`
                   : ''}

@@ -99,6 +99,15 @@ export interface HerdCareJournalProps {
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
 }
 
+function CareField({ t, children }: { t: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1">
+      <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">{t}</span>
+      {children}
+    </label>
+  );
+}
+
 export function HerdCareJournal({
   activeAnimal,
   activeAnimalLogs,
@@ -264,8 +273,7 @@ export function HerdCareJournal({
           className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <label className="block space-y-1">
-              <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Entry type</span>
+            <CareField t="Entry type">
               <select
                 aria-label="Care or weight log entry type"
                 value={logType}
@@ -278,12 +286,11 @@ export function HerdCareJournal({
                   </option>
                 ))}
               </select>
-            </label>
+            </CareField>
             {/* A weight or care note cannot predate the animal: the browser blocks a date before
                 birth instead of storing a weigh-in the growth chart can never place. It cannot be
                 in the future either, because the form records what already happened. */}
-            <label className="block space-y-1">
-              <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Date</span>
+            <CareField t="Date">
               <input
                 type="date"
                 aria-label="Entry date"
@@ -296,7 +303,7 @@ export function HerdCareJournal({
                 }}
                 className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
               />
-            </label>
+            </CareField>
             <div className="space-y-1">
               <label
                 htmlFor="care-log-weight"
@@ -352,8 +359,7 @@ export function HerdCareJournal({
             );
           })()}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <label className="block space-y-1">
-              <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Summary</span>
+            <CareField t="Summary">
               <input
                 type="text"
                 aria-label="Short summary"
@@ -362,7 +368,7 @@ export function HerdCareJournal({
                 onChange={(e) => setLogTitle(e.target.value)}
                 className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               />
-            </label>
+            </CareField>
             {showsEnabled && !editingCareLogId && (
               <div className="flex flex-wrap items-center gap-2 px-2">
                 <button
@@ -399,8 +405,7 @@ export function HerdCareJournal({
           {showsEnabled && !editingCareLogId && (
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
-          <label className="block space-y-1">
-            <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Notes</span>
+          <CareField t="Notes">
             <input
               type="text"
               aria-label="Optional notes"
@@ -409,7 +414,7 @@ export function HerdCareJournal({
               onChange={(e) => setLogNotes(e.target.value)}
               className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
-          </label>
+          </CareField>
 
           {logType === 'Health / Vet' && (
             <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">

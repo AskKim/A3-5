@@ -365,11 +365,7 @@ export async function archiveAnimalsAction(
     }
 
     if (updatedBatch.length === 0) {
-      deps.notify(
-        archived
-          ? 'Selected animals are already in Archived.'
-          : 'Selected animals are already in Active herd.'
-      );
+      deps.notify(`Already in ${archived ? 'Archived' : 'Active herd'}.`);
       return;
     }
 

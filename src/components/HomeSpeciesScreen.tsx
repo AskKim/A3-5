@@ -561,11 +561,6 @@ export function HomeSpeciesScreen({
             Choose a livestock species below to open its isolated workspace hub, manage records, or
             reorder cards to match your daily task route.
           </p>
-          {isAppRouteEnabled('pedigree') && (
-            <p className="text-xs text-[var(--workspace-muted)]">
-              Pedigree draws a family tree from the parents already recorded in your herd.
-            </p>
-          )}
           {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
             <button
               type="button"

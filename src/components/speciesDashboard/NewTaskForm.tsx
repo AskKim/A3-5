@@ -11,7 +11,7 @@
  * category and priority a breeder last picked. Every prop name mirrors the variable the JSX used, so
  * the markup is byte-for-byte the panel that used to sit inline.
  */
-import type { FormEvent, Dispatch, SetStateAction } from 'react';
+import type { FormEvent, Dispatch, SetStateAction, ReactNode } from 'react';
 import { Loader2 } from 'lucide-react';
 import {
   TASK_CATEGORIES,
@@ -40,6 +40,15 @@ export interface NewTaskFormProps {
   onCancel: () => void;
 }
 
+function TaskField({ t, children }: { t: string; children: ReactNode }) {
+  return (
+    <label className="block space-y-1">
+      <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">{t}</span>
+      {children}
+    </label>
+  );
+}
+
 export function NewTaskForm({
   speciesProfile,
   activeAnimals,
@@ -63,8 +72,7 @@ export function NewTaskForm({
                       className="border-t border-b border-[var(--workspace-border)] py-4 space-y-3"
                     >
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <label className="block space-y-1">
-                          <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Task</span>
+                        <TaskField t="Task">
                           <input
                             type="text"
                             required
@@ -74,9 +82,8 @@ export function NewTaskForm({
                             onChange={(e) => setTaskTitle(e.target.value)}
                             className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs"
                           />
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Due date</span>
+                        </TaskField>
+                        <TaskField t="Due date">
                           <input
                             type="date"
                             aria-label="Task due date"
@@ -84,11 +91,10 @@ export function NewTaskForm({
                             onChange={(e) => setTaskDueIso(e.target.value)}
                             className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-mono"
                           />
-                        </label>
+                        </TaskField>
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <label className="block space-y-1">
-                          <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Category</span>
+                        <TaskField t="Category">
                           <select
                             aria-label="Task category"
                             value={taskCategory}
@@ -101,9 +107,8 @@ export function NewTaskForm({
                               </option>
                             ))}
                           </select>
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Priority</span>
+                        </TaskField>
+                        <TaskField t="Priority">
                           <select
                             aria-label="Task priority"
                             value={taskPriority}
@@ -116,9 +121,8 @@ export function NewTaskForm({
                               </option>
                             ))}
                           </select>
-                        </label>
-                        <label className="block space-y-1">
-                          <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">Linked animal</span>
+                        </TaskField>
+                        <TaskField t="Linked animal">
                           <select
                             aria-label="Linked animal"
                             value={taskAnimalId}
@@ -132,7 +136,7 @@ export function NewTaskForm({
                               </option>
                             ))}
                           </select>
-                        </label>
+                        </TaskField>
                       </div>
                       <div className="flex justify-end gap-2">
                         <button

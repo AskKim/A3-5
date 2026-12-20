@@ -758,25 +758,17 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                 })}
               </svg>
 
-              {(() => {
-                const colXByGen = new Map<number, number>();
-                for (const { x, slot } of nodeCoords.values()) {
-                  if (!colXByGen.has(slot.generation)) {
-                    colXByGen.set(slot.generation, x);
-                  }
-                }
-                return Array.from(colXByGen.entries())
-                  .sort((a, b) => a[0] - b[0])
-                  .map(([gen, x]) => (
-                    <div
-                      key={`gen-hdr-${gen}`}
-                      style={{ left: `${x}px`, top: '2px', width: `${cardWidth}px` }}
-                      className="absolute text-[10px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)] truncate pointer-events-none"
-                    >
-                      {pedigreeGenerationLabel(gen)}
-                    </div>
-                  ));
-              })()}
+              {Array.from(new Map(Array.from(nodeCoords.values()).map(({ x, slot }) => [slot.generation, x])))
+                .sort((a, b) => a[0] - b[0])
+                .map(([gen, x]) => (
+                  <div
+                    key={gen}
+                    style={{ left: x, top: 2, width: cardWidth }}
+                    className="absolute text-[10px] font-semibold uppercase text-[var(--workspace-muted)] truncate pointer-events-none"
+                  >
+                    {pedigreeGenerationLabel(gen)}
+                  </div>
+                ))}
 
               {Array.from(nodeCoords.values()).map(({ x, y, slot }) =>
                 renderCard(slot, false, {

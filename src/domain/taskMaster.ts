@@ -430,7 +430,7 @@ export function completePreBirthTasksForBreeding(
       (t) =>
         !t.completed &&
         t.linkedBreedingId === breeding.id &&
-        rules.some((r) => t.category === r.category && t.title.trim().toLowerCase().startsWith(`${r.label.trim().toLowerCase()}:`))
+        rules.some((r) => t.category === r.category && t.title.toLowerCase().startsWith(`${r.label.toLowerCase()}:`))
     )
     .map((t) => ({ ...t, completed: true, _rev: Math.max(0, Math.floor(t._rev || 0)) + 1, updatedAt: timestampIso }));
 }

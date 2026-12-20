@@ -351,7 +351,7 @@ describe('archiveAnimalsAction status transitions', () => {
     await archiveAnimalsAction(deps, ['a1'], false);
 
     expect(deps.adapter.saveAnimalsBatch).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Selected animals are already in Active herd.');
+    expect(deps.notify).toHaveBeenCalledWith('Already in Active herd.');
   });
 
   it('does nothing when the snapshot ref is empty', async () => {

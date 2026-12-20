@@ -129,23 +129,10 @@ export interface HerdBreedOption {
  * adds the no-breed group separately with `countHerdNoBreedAnimals`.
  */
 function normalizeHerdBreedLabel(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  if (!trimmed.includes('×')) return trimmed;
-  const parts = trimmed
-    .replace(/[()]/g, '')
-    .split(/\s*×\s*/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  const seen = new Set<string>();
-  const unique: string[] = [];
-  for (const part of parts) {
-    const key = part.toLowerCase();
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(part);
-  }
-  return unique.join(' × ');
+  const t = raw.trim();
+  if (!t.includes('×')) return t;
+  const parts = t.replace(/[()]/g, '').split('×').map((p) => p.trim()).filter(Boolean);
+  return parts.filter((p, i) => parts.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i).join(' × ');
 }
 
 export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
