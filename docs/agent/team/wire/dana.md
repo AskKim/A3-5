@@ -30,6 +30,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: MEMORY-MAP-READ-1
 - Do not repeat: Nothing.
 
+### 2026-12-19 21:08 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/ARCHIVE.md and docs/agent/state/doc-index-check-2026-12-17.md: fixed ARCHIVE's decision row id (`2026-12-19-only-what-an-ai-platform-needs-stays`) and Tier 2 archive counts (432 state pages, 100 findings pages), fixed the doc-index-check cron list (`*/30` gone; `*/5` and `37 10 * * *` added), and added the 2026-12-19 timestamp to the doc-index-check page.
+- Ref: ARCHIVE-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:05 CST — dana
 
 - Did: retired the plan claim and plan sync lines from the agent rule files and the agent-config gate (PLANS-RUN-DROP-1).
