@@ -428,7 +428,7 @@
             "prompts/master_system_prompt.md",
             "handoff-*.yaml",
             "not a stopping point",
-            "re-scan `docs/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` after every closure",
+            "re-scan `AskKim/staging/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` after every closure",
             "List **every** open work-order file (`workorder-*` and legacy `handoff-*`)",
             "never `Complete: [Task Name]`",
             "docs/decisions/decisions.json",

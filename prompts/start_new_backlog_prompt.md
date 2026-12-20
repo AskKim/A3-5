@@ -10,9 +10,9 @@
 ## Objectives
 
 1. **Check for Existing Open Work (Precheck)**
-   - Inspect `docs/plans/` for an active plan file: `docs/plans/active-backlog-plan.md` (or any other active `.md` plan in `docs/plans/` excluding `docs/plans/suggestions-backlog.md`) whose steps still contain `[WIP]` or `[TODO]`.
-   - Inspect `docs/plans/` for open work orders: any `workorder-*.yaml` or legacy `handoff-*.yaml` whose `status:` block still contains `[WIP]` or `[TODO]`.
-   - **If any open work order is found (scan every `workorder-*.yaml` and legacy `handoff-*.yaml`, not just the first):** Do **not** start a new backlog item and do **not** overwrite the work order. Continue the first open work order's `next_action` until every step is `[DONE]`, then re-scan `docs/plans/` and continue the next open one — a finished file is not a finished directory, and a second open work order reported as complete is how pending work gets lost.
+   - Inspect `AskKim/staging/plans/` for an active plan file: `AskKim/staging/plans/active-backlog-plan.md` (or any other active `.md` plan in `AskKim/staging/plans/` excluding `docs/plans/suggestions-backlog.md`) whose steps still contain `[WIP]` or `[TODO]`.
+   - Inspect `AskKim/staging/plans/` for open work orders: any `workorder-*.yaml` or legacy `handoff-*.yaml` whose `status:` block still contains `[WIP]` or `[TODO]`.
+   - **If any open work order is found (scan every `workorder-*.yaml` and legacy `handoff-*.yaml`, not just the first):** Do **not** start a new backlog item and do **not** overwrite the work order. Continue the first open work order's `next_action` until every step is `[DONE]`, then re-scan `AskKim/staging/plans/` and continue the next open one — a finished file is not a finished directory, and a second open work order reported as complete is how pending work gets lost.
    - **If an active plan file is found:** Do **not** overwrite it. Stop this workflow immediately and read/execute `prompts/resume_backlog_plan_prompt.md` instead.
    - **Only when neither exists** — no active plan and no open step in **any** `workorder-*.yaml` or legacy `handoff-*.yaml` — may a new backlog entry be started. The backlog is a deliberate one-at-a-time scratch pad, not a queue to drain in parallel.
    - **Scope (not a global rule):** this precheck guards *picking a new backlog entry* in this workflow only. It is the owner's own intake discipline, and it is **not** a project-wide permission gate: an agent asked to fix, repair, test, document or maintain an existing feature does not wait for this backlog to empty or for every handoff to close before starting. Open work orders and active plans are records of in-flight work, not a lock on unrelated tasks — read them to avoid clobbering that work, never as "nothing may start until these are done".
@@ -24,7 +24,7 @@
    - Open `docs/plans/suggestions-backlog.md` and select the first (highest-priority) remaining entry. The file is intentionally kept near-empty between releases: it holds one worked item at a time, not a wish list.
 
 4. **Develop Implementation Plan**
-   - Draft a concrete implementation plan at `docs/plans/active-backlog-plan.md` for the selected backlog entry.
+   - Draft a concrete implementation plan at `AskKim/staging/plans/active-backlog-plan.md` for the selected backlog entry.
    - If any architectural blocks or ambiguities arise that cannot be resolved using `prompts/master_system_prompt.md` or industry best practices, ask concise clarifying questions (using the platform's interactive question tool if available).
    - Do **not** pause for plan confirmation before proceeding when no unresolvable blocks exist.
 
@@ -42,6 +42,6 @@
 7. **Finalize & Clean Up**
    - Once all objectives and verification checks pass:
      - Record any settled cross-cutting decision (especially anything affecting bootability, loading, storage, or memory) as a `soft`, `rule` or `gated` row in `docs/decisions/decisions.json`, then `npm run verify:decisions`; prompt guardrails are `gated` rows in the same ledger.
-     - Delete `docs/plans/active-backlog-plan.md`.
+     - Delete `AskKim/staging/plans/active-backlog-plan.md`.
      - Remove the completed item(s) from `docs/plans/suggestions-backlog.md` (updating remaining counts/numbering cleanly).
      - Land the work on `main` yourself (§8 Landing Authority) and confirm it against `origin/main`, then close with the `STATUS:` line and the `Need from you:` last line from `AGENTS.md` §7–§8, reporting the landed SHA — never `Complete: [Task Name]`.
