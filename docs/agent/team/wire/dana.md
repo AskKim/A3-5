@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:26 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 correction and round 6: restored the QADD-NIT-2 pixel measurements (475 px header, 330 px panel, 463 px before 68a48a74c) in AskKim/staging plans/workorder-after-tag-tidy.yaml, commit e035245; restored the CodeQL 6 (AskKim/A3-5), 3 dependency and 1 historical alert counts with job sentences in plans/workorder-scanner-posttag.md, commit 395699e; left plans/workorder-test-signals-and-fixtures.yaml D1 unchanged because it has no bare figure, empty commit cb7eba0; cut 'all five team files' to 'all the team files' in plans/workorder-unreachable-screens.yaml V1 row, commit 8830152. All pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:19 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 5: in AskKim/staging plans/handoff-v4-package-shell-and-gate-split.yaml P3 row L7 cut the Prep Sets 1-5 range, commit 4364c07; in plans/handoff-v4-post-extraction-launch-readiness.yaml X5 row L16 cut the four-file and three-file counts and X6 row L17 cut the two-line JSDoc counts, commit 9342575; in plans/workorder-durable-backup-now-1.yaml D2 row L10 stated the restore job plainly with no figures, commit 2932bcf. All three pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
