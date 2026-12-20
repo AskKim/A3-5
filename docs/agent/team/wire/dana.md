@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 12:39 CST — dana
+
+- Did: Landed DONE-PATHS-ALLOWLIST-1: added scripts/done-plan-paths-allowlist.json with 33 entries (29 moved, 4 retired) and taught scripts/verify-done-plan-paths.ts to accept exact planFile, row and path matches with moved, retired or renamed reasons and currentPath. On AskKim/staging plans (18 plan files, 137 [DONE] rows), the check now reports 7 missing path citations (6 distinct unnamed paths) and exits 1: the five approved unnamed paths, the repeated docs/agent/MEASURE_ONCE.md in row A3, and src/engine/storage/sqliteOpfsVfsAdapter.ts in row S1. Commit 11cc431c7 ready and pushed 2026-12-20 18:36:52 UTC; merge 4ff55a5f5 landed 2026-12-20 18:37:32 UTC; wait 0.7 minutes (40 seconds). Not wired into scripts/gates.json.
+- Ref: DONE-PATHS-ALLOWLIST-1
+- Do not repeat: Wiring into scripts/gates.json needs the remaining unnamed missing paths resolved or approved, so the check exits 0, and AskKim/staging plans/ available to the gate job.
+
 ### 2026-12-20 12:14 CST — dana
 
 - Did: Landed row R4-REVIEW-PAGE from failed-1797756519502-53f94caad as commit da07e92d4, merged on main by 602ab1018. Commit ready and pushed 2026-12-20 18:11:26 UTC; merge landed 2026-12-20 18:11:54 UTC; wait 0.5 minutes (28 seconds). Dev preview (base /A3-5/) precache unchanged at 4957 KiB (136 entries); no budget raised. One page summary word changed from archive to offloaded-animal to pass the cold-store naming gate.
