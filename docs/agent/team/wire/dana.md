@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 00:09 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/owner-register-digest-2026-12-17.md at current origin/main: updated Proof counts to current (66 open rows, 12 hard, 54 soft, 104 evidence anchors, 0 tracked plans; issue headings Hard 12 and Soft 54), replaced the stale Next exact step with landing merge commit `1cb4d3ae4` and the 2026-12-17 hand dispatch, and updated Last-Edited Timestamp to 2026-12-20.
+- Ref: OWNER-REGISTER-DIGEST-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 23:48 CST — dana
 
 - Did: PLANS-RUN-DROP-3: removed retired plans:claim line from rules:load output and replaced the deleted adminPlanRunSummary test path; dropped the stale adminPlanRunSummary merge=ours attribute and regenerated-path regex that blocked the Merge Train.
