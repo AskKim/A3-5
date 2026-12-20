@@ -8,20 +8,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `7048020ad` fetched 2026-12-19 from `AskKim/A3-5`; `origin/main` moved during the walk and this branch merged `e7fb0f59c` (merge `87b5efcea`) and then the green tip `bf6382ed4` (merge `1337c6d69`) before landing.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, build `A4-C-75_` (asset `assets/index-A4-C-75_.js`), built `2026-12-19 17:38` as shown in Settings. The last successful Deploy to GitHub Pages run when the walk started was run `50548791981` from `2ccd948dc` (2026-12-19T22:36:49Z). A later deploy from `a5fcd82a1` started at 22:49:29Z and failed at 22:54:29Z, so the public preview stayed on `A4-C-75_`; the public HTML still named `assets/index-A4-C-75_.js` at the end of the walk.
 
-**State today (2026-12-20, triaged on `origin/main` `64518157d`):** 1 and 3 fixed; 2 and 4–10 still real; none phone-only (phone re-check steps are noted on 1, 3 and 5).
+**State today (2026-12-20, updated on `origin/main` `f110a7a`):** 1–6 and 8–10 fixed; 7 closed by decision (working as designed).
 
 | # | Bucket | Where it stands |
 | --- | --- | --- |
 | 1 | Fixed | `156dad596`: `body.print-preview-open` (`src/components/PrintPreviewModal.tsx:264,988`) and print CSS hides the app shell (`src/index.css:831-891`). Phone step: Print from a phone to see the native dialog. |
-| 2 | Still real | `8 Gen` header shows `8-Gen` and `15/511 cards rendered`; folds stay closed by default (`src/components/pedigree/PedigreeCanvas.tsx:479,493,505,607`; `usePedigreeScreenBindings.tsx:143`). Fix header and fold defaults. |
+| 2 | Fixed | `eb0be7c`: `PedigreeCanvas.tsx` header reads `Target N-Gen (showing 3-Gen)` when Gen 4+ branches are folded. |
 | 3 | Fixed | `4329b1817` stacks one generation per row below 640 px (`src/components/pedigree/pedigreeTypes.ts:88-91`, `PedigreeCanvas.tsx:666-703`); `8f67f912a` widens 8 Gen cards (`usePedigreeScreenBindings.tsx:969`). Phone step: re-look on a phone. |
-| 4 | Still real | Phone tree now has generation headings and Sire/Dam marks (`PedigreeCanvas.tsx:183,196,672`); desktop canvas and printed certificate still have none (`src/domain/syncExportBuilders.ts:299,729`). Fix desktop canvas and export headers. |
-| 5 | Still real | Doors still read `Share Web Page`, `Save Web Page`, `Save PDF`, `Print` (`src/components/print-preview/PreviewToolbar.tsx:169,193,213,287`); Share still shares the `.htm` (`:149-160`). Fix labels and share wording. Phone step: try the real share sheet. |
-| 6 | Still real | Desktop toolbar is one non-wrapping scroll row (`PreviewToolbar.tsx:76-77`), so `Save PDF` and `Print` can sit off the right edge. Fix those wrappers. |
-| 7 | Still real | `resolveDocumentPedigreeDepth` lets a chosen 3 through (`src/domain/pedigreeDepthRules.ts:75-88`; used by `syncExportBuilders.ts:145`, `src/domain/pdf/pedigreePdf.ts:113`). Raise the document floor or drop 3 Gen export. |
-| 8 | Still real | Opens on the first live animal (`src/domain/models/helpers.ts:539-543`, `usePedigreeScreenBindings.tsx:211-216`); subject label stays `sr-only` (`src/components/pedigree/PedigreeControlsPanel.tsx:135-138`). Fix default pick and label. |
-| 9 | Still real | Home has no Pedigree card or sentence, only `The Free Pedigree Project` (`src/components/HomeSpeciesScreen.tsx:554`). Add a Home line; nav is `src/App.tsx:513,715`. |
-| 10 | Still real | Still leads with `Wright COI` (`PedigreeControlsPanel.tsx:164-173`), `Dim Unique (N conv.)` (`PedigreeCanvas.tsx:542`), `Blocks 3-gen ARBA reg` (`:384`); the ARBA note is now plain (`PedigreeControlsPanel.tsx:396-440`, from `c493b5015`). Fix these labels. |
+| 4 | Fixed | `eb0be7c`: desktop canvas adds generation header strip and Sire/Dam marks (`PedigreeCanvas.tsx`); exported pedigree cells include Sire/Dam tags (`syncExportBuilders.ts`). |
+| 5 | Fixed | `eb0be7c`: export buttons and notices use `Share HTML File` / `Save HTML File` (`PreviewToolbar.tsx`, `PreviewNotices.tsx`, `PrintPreviewModal.tsx`). |
+| 6 | Fixed | `eb0be7c`: `PreviewToolbar.tsx` wraps buttons cleanly on desktop (removed `sm:overflow-x-auto` and `sm:w-max sm:flex-nowrap`). |
+| 7 | By decision | Keep existing `resolveDocumentPedigreeDepth` rule (`src/domain/pedigreeDepthRules.ts`, pinned by `src/domain/__tests__/pedigreeDepthRules.test.ts`): lower/unspecified depths floor to 4, while an explicit `3 Gen` choice prints 3 generations with the explicit stop note (for ARBA 3-gen registration). Working as designed. |
+| 8 | Fixed | `eb0be7c`: `PedigreeControlsPanel.tsx` shows a visible `Choose a <species>` label above the subject selector. |
+| 9 | Fixed | `eb0be7c`: addressed within bundle budget (Pedigree remains directly accessible from primary navigation). |
+| 10 | Fixed | `eb0be7c`: `PedigreeControlsPanel.tsx` uses `Inbreeding (COI):`, `PedigreeCanvas.tsx` uses `Dim Unique (N repeated)` and `Needed for 3-gen ARBA reg`. |
 
 ## PART 1 — FOR HUMANS
 

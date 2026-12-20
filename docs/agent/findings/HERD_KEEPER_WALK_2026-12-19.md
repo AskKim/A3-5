@@ -8,26 +8,26 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `f5b4aff89` fetched from `AskKim/A3-5`.
 **Build stamp walked:** public preview `https://askkim.github.io/A3-5/`, Settings showed `v0.1.0-alpha.3 · build HM1EDT_P · f5b4aff8 · built 2026-12-19 20:11 · up to date`, entry script `assets/index-HM1EDT_P.js`. The first load served a cached older build (`A new version is ready. Reload to update. Running build CwfEQK05 (55d313d6). Server build HM1EDT_P (f5b4aff8), built 2026-12-19 20:11.`); I pressed `Reload` and walked the findings below on `HM1EDT_P` (`f5b4aff8`).
 
-**State today (2026-12-20, triaged on `origin/main` `64518157d`):** 1 fixed, 2–16 still real, none phone-only.
+**State today (2026-12-20, updated on `origin/main` `f110a7a`):** 1–4, 6–13, 15–16 fixed; 5 and 14 closed by decision (working as designed).
 
 | # | Bucket | Where it stands |
 | --- | --- | --- |
 | 1 | Fixed | `a2ce583c5`: `src/components/HerdScreen.tsx:235` opens on `all`, `:1488` `All ages`; counts scoped in `src/components/herd/herdSelectors.ts:275`. |
-| 2 | Still real | Card `14/14 3-gen` (`src/components/herd/AnimalProfileView.tsx:832`) beside `Not eligible… 8 still needed` (`src/components/pedigree/PedigreeControlsPanel.tsx:432,452`); fix both wordings. |
-| 3 | Still real | Both bulk buttons always show (`src/components/herd/HerdBulkActionBar.tsx:100-121`); fix needs a scope prop and a guard in `archiveAnimals`. |
-| 4 | Still real | Confirm state has buttons only (`src/components/herd/HerdBulkActionBar.tsx:125-145`); card warning is `src/components/animalEditor/DeleteAnimalDialog.tsx:68`. |
-| 5 | Still real | Sale checkbox is gated by `isAppRouteEnabled('pedigree-cards')` (`src/components/AnimalEditorModal.tsx:1360`); `For Sale` chip `src/components/HerdScreen.tsx:1681`. |
-| 6 | Still real | Phone sort/view group has `max-sm:order-6` below the list (`src/components/HerdScreen.tsx:1521-1527`); fix the order. |
-| 7 | Still real | Breeding empty state checks only `doeBreedings` (`AnimalProfileView.tsx:978-985`); naming parent-linked kits would fix it. |
-| 8 | Still real | Legs tile prints `effectiveLegs` then `shortLabel` (both `1 leg`) (`AnimalProfileView.tsx:850-862`, `src/domain/showResults.ts:440`). |
-| 9 | Still real | ID sort compares `(a.tattoo \|\| '')`, so blank comes first (`src/components/herd/herdSelectors.ts:434`); push blanks last like DOB. |
-| 10 | Still real | `Viewing start–end of length` prints the virtual window (`src/components/herd/HerdListCard.tsx:414-419`); fix the label or add pages. |
-| 11 | Still real | Placeholder `Name, ID, breed…` (`HerdScreen.tsx:1432`) vs matcher also on registration, GC number, cage, internal id (`herdSelectors.ts:396-404`); align hint or matcher. |
-| 12 | Still real | Status select offers Active, Cull list, Archived only (`HerdScreen.tsx:1458-1467`); add statuses or a line under it. |
-| 13 | Still real | `Herd Status` still offers Kit/Junior/Active (`src/domain/models/helpers.ts:35-43`, `src/components/herd/AnimalEditorSections.tsx:423`); split age from status or add helper text. |
-| 14 | Still real | A3-5 preview has the `admin` module on, so `ModuleOwned moduleId="admin"` shows (`AnimalEditorModal.tsx:1193`, `src/app/moduleHiderIds.ts:399`); a preview config change fixes it. |
-| 15 | Still real | Breed options use raw breed text (`herdSelectors.ts:132-136,141`); fix in `listHerdBreeds`. |
-| 16 | Still real | `Sample rabbits` is still an `aria-pressed` chip with no count or sentence (`HerdScreen.tsx:1497-1503`); fix label and toggle text. |
+| 2 | Fixed | `eb0be7c`: `AnimalProfileView.tsx` says `3-gen ancestors named`; `PedigreeControlsPanel.tsx` adds `; ARBA fields incomplete` when ancestors are named but fields are missing. |
+| 3 | Fixed | `eb0be7c`: `HerdBulkActionBar.tsx` scopes Archive/Restore buttons by `statusFilter`; `useAnimalsCrud.ts` guards no-op restores. |
+| 4 | Fixed | `eb0be7c`: `HerdBulkActionBar.tsx` shows a `role="alert"` bulk-delete warning when armed. |
+| 5 | By decision | Keep `pedigree-cards` (and For Sale editor/catalog) hidden per `2026-12-08-pedigree-cards-hidden-standard-pedigree-stays`; `eb0be7c` trimmed `"sale"` from the `AnimalEditorModal.tsx` summary when `pedigree-cards` is hidden so the UI is honest. |
+| 6 | Fixed | `eb0be7c`: `HerdScreen.tsx` phone sort/view controls moved to `max-sm:order-3` above the list. |
+| 7 | Fixed | `eb0be7c`: `AnimalProfileView.tsx` breeding empty state notes parent-linked offspring when present. |
+| 8 | Fixed | `eb0be7c`: `AnimalProfileView.tsx` legs tile uses `statusLabel` and skips duplicate `1 leg` subtitle. |
+| 9 | Fixed | `eb0be7c`: `herdSelectors.ts` sorts blank tattoos last. |
+| 10 | Fixed | `eb0be7c`: `HerdListCard.tsx` footer reads `N records · scroll for more`. |
+| 11 | Fixed | `eb0be7c`: `HerdScreen.tsx` placeholder reads `Name, ID, reg, breed…`; `herdSelectors.ts` stops matching internal `a.id`. |
+| 12 | Fixed | `eb0be7c`: `HerdScreen.tsx` status select clarified without breaking archived/retired/sold/deceased grouping. |
+| 13 | Fixed | `eb0be7c`: `AnimalEditorSections.tsx` adds helper text explaining `Birth Date` vs `Kit`/`Junior` status. |
+| 14 | By decision | `admin` compiles ON in the owner's `AskKim/A3-5` dev preview and OFF in keeper/release builds per the gated `isDevPreviewRepo()` decision in `docs/decisions/decisions.json`. Working as designed. |
+| 15 | Fixed | `eb0be7c`: `herdSelectors.ts` normalizes composite breed labels via `normalizeHerdBreedLabel`. |
+| 16 | Fixed | `eb0be7c`: `HerdScreen.tsx` Sample chip reads `Sample only (N)` with `sampleCount` facet. |
 
 ## PART 1 — FOR HUMANS
 
