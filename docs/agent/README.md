@@ -47,7 +47,6 @@ rewritten; a newer report is a new page.
 
 
 
-| [`FRIEND_READY_FLOOR.md`](./state/FRIEND_READY_FLOOR.md) | The short list of defects that would waste a dogfooder's time: 10 musts before the V3 tag and 22 can-waits, each with the screen, how bad, and the walk finding or unproven proof it comes from. |
 | [`MODULE_KEEP_OFF.md`](./state/MODULE_KEEP_OFF.md) | The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates). |
 | [`REMAINING_WORK.md`](./state/REMAINING_WORK.md) | the plan-level queue index: every open plan and its state in one table, the ledger corrections, and a pointer to the owner queue in `src/domain/humanAttentionRegister.ts`. |
 | [`repeat-questions-2026-12-16.md`](./state/repeat-questions-2026-12-16.md) | Repeat questions — idle-work job 17 (2026-12-16): ten real repeat questions from the ask files, wire, state and findings pages, each with its answering file and heading; nine needed only a link or pointer and one added a dated answer paragraph to `MEASURING.md`; `AGENTS.md` links the page and the standing answer files. |
