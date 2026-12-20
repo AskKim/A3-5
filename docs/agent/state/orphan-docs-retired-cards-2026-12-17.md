@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Chat and plan.** One job on branch `ci/orphan-docs-retired-cards-2026-12-17`, cut from fresh
   `origin/main`. No plan file or claim owns this job.
 - **What is built.** The seventh offload candidate from
-  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offload-candidates-2026-12-17.md:
+  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see AskKim/buffy agent/archive/state/offload-candidates-2026-12-17.md:
   a weekly GitHub job that lists orphan `docs/**/*.md` pages and wake cards whose chat label is
   retired.
   - Workflow: `.github/workflows/orphan-docs-retired-cards.yml` (`Orphan Docs and Retired Wake

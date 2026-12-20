@@ -86,7 +86,7 @@ docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE
 docs/agent/state/ARCHIVE.md — live reader: archive signpost named by the no-reader-docs plan Tier 2; tells readers where moved pages went
 docs/agent/state/MEMORY_MAP.md — rule: docs/agent/rules/MEASURING.md names it
 docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/app/moduleHiderIds.ts read it
-docs/agent/state/REMAINING_WORK.md — check: verify:remaining-work and scripts/remaining-work.ts read it
+docs/agent/state/REMAINING_WORK.md — no render: the plans live in `AskKim/staging`, so the page reads 0 (`PLANS-RUN-DROP-1`, 2026-12-19)
 docs/agent/state/SITE_FIELD_GUIDE.md — rule: docs/agent/rules/ARCHITECTURE_PASS.md says to re-check it
 docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)

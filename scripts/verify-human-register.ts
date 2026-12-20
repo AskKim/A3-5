@@ -44,10 +44,8 @@ import {
   HUMAN_REGISTER_SOFT_ITEM_IDS,
 } from '../src/domain/humanAttentionRegister';
 import { collectWorkflowReadNames, rowNames } from './lib/workflow-names';
-import { findPlansRoot } from './lib/plans-root';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
-const plansRoot = findPlansRoot(ROOT);
 const OPEN_STEP_PATTERN = /\[(TODO|WIP)\]/;
 const WORKFLOW_DIR = path.join(ROOT, '.github', 'workflows');
 
@@ -95,11 +93,7 @@ function checkEvidence(ownerId: string, relativePath: string, anchor: string): v
 }
 
 function checkPlan(ownerId: string, relativePath: string): boolean {
-  let full = path.join(ROOT, relativePath);
-  if (relativePath.startsWith('docs/plans/')) {
-    if (!plansRoot) return false;
-    full = path.join(plansRoot.root, relativePath.slice('docs/plans/'.length));
-  }
+  const full = path.join(ROOT, relativePath);
   if (!fs.existsSync(full)) {
     problems.push(
       `${ownerId}: tracked plan is gone — ${relativePath}. It was probably finished; rewrite or remove the row.`
