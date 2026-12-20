@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:45 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 9 (.md plans): in AskKim/staging plans/workorder-v4-prep-piece-5-route-descriptors.md open step 5 L25 cut 'five' from the skipped cleanup file count, keeping the skip job sentence, commit 3d30fba (staging merge 9e3639e). Skipped job-13-qr-handoff-2026-12-16.md and two-device-handoff-2026-12-19.md (state pages; measured proof and scope counts stay), workorder-keeper-walk-fix-batch.md (3 pages and 26 findings are job scope, kept), workorder-network-gain-loss-1-e-offline-banner.md (already moved to plans/completed and marked DONE; not touched), and windows-installer-rebuild-2026-12-18.md (open steps 4-5 have no removable bare figure; DONE steps untouched). No empty commits. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:37 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 8: in AskKim/staging plans/workorder-w2-unused-exports-cleanup.md (the existing .md file) cut the 9, 108, 25, 23, 8, 15 and 2 export/import/item counts from the three open cleanup steps, commit a842646. Skipped workorder-windows-installer.yaml (open TODO rows hold phase IDs, dates, row/file names and acceptance measurements only), workorder-android-sign-in-return.yaml (A16 is a phone model, no tree figure) and workorder-agent-struggle-ledger.yaml (open C2 row has dates, version and a process count only). Did not touch handoff-opfs-sahpool-hardening.yaml. No empty commits. A3-5 carries only this wire record.
