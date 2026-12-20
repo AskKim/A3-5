@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
+
+- Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
+- Ref: f00c82acc; exact precache base /A3-5/ (dev preview) 5,075,938 B of 5,075,968 B (30 B headroom), CSS +376 B paid inside this change; base / (keeper) 4,714,949 B of 4,750,336 B (35,387 B headroom).
+- Do not repeat: Do not re-fix header or bottom nav at 200%/400% or shorten nav labels; Species and filter selects, date inputs, search boxes and page-card controls remain out of scope.
+- Chat: zoom-reflow-6 app frame
+
 ### 2026-12-20 16:29 CST — chats (chat: css-headroom-zoom-fix-2026-12-20)
 
 - Did: Freed bytes from src/index.css with no visible change in commit 54eb46946: removed the layered @media (hover:none) button[class] / role / summary / a[href] min-height:44px rule already covered by the unlayered same-selector rule which sets min-width and min-height 44px, and merged the duplicate .safe-area-header padding-left and padding-right rules (base and min-width 640px) into the matching .safe-area-inline rules; on base /A3-5/ (dev preview) precache is 5,075,562 B of 5,075,968 B, 406 B headroom, freeing 405 B from 5,075,967 B; proved with before/after audit-build screenshots (base /, all modules) of Pedigree, Add animal, Shows and Reports at 390 wide at 100% and 200%: 17 of 18 PNGs byte-identical and add-animal-100-mid differs only by 18 pixels with max channel delta 2 at the bottom edge, while a baseline recapture differed there by 16 pixels max delta 3, so no visible change; focused CSS-touching render tests 82/82, npx tsc --noEmit clean, npm run verify:gates PASS, dev-preview verify-chunk-graph PASS.
