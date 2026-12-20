@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:08 CST — chats (chat: branch-triage-2026-12-19)
+
+- Did: Wrote the 2026-12-19 branch triage report in AskKim/staging staging/branch-triage-2026-12-19/ with the counts per label and the C and D branch names. Ported the unlanded OAuth redirect base fix onto fresh main with its tests; two findings pages cover the unlanded due-date shared check and the healthReference backlog test.
+- Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
+- Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
+- Chat: branch-triage-2026-12-19
+
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
 - Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
