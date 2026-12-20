@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:17 CST — bo
+
+- Did: labeled the three storage numbers on Settings Storage & Photos and the Developer console in keeper words (space the app uses, records you entered), with before/after screenshots at 390 and 1280
+- Ref: branch freebuff/c5b9fcf3dcd0c36bdc0d78ff on 89f7dbb0b; not landed because main CI build jobs are red
+- Do not repeat: do not change the green Protected badge, install/backup wording, or the protected boot files; finding 1 of SETTINGS_KEEPER_WALK_2026-12-19
+
 ### 2026-12-19 18:25 CST — bo
 
 - Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
