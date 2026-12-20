@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:51 CST — chats (chat: freebuff/7d49ad68c5c8d5bc4b277790)
+
+- Did: Handled TRAIN-BLOCK-QUEUE-BRANCH-1: the retired-animal importer test change in commit bce1a5b5d3 was already on main as 862ad0f7c, and its other edits touched files the plans drop removed. Dropped that stale branch; no test was kept from it. Landed only this wire entry as a harmless commit through the Merge Train.
+- Ref: Unblock the Merge Train for the next queue drain. queue-1797740646689-bce1a5b5d was quarantined to failed-1797740646689-bce1a5b5d and can be deleted.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/7d49ad68c5c8d5bc4b277790
+
 ### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
 
 - Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
