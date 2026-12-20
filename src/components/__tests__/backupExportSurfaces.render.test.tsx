@@ -356,6 +356,7 @@ describe('ImportExportHubScreen framework-module gating', () => {
 
     expect(screen.queryByRole('tab', { name: /03 · Exporters/i })).toBeNull();
     expect(screen.queryByRole('heading', { name: /Exporters \(Non-Native Formats\)/i })).toBeNull();
+    expect(screen.queryByRole('button', { name: /Printable Reports/i })).toBeNull();
     // The other workspaces are untouched, so the hub still has somewhere to land.
     expect(screen.getByRole('tab', { name: /01 · System Backup/i })).toBeTruthy();
   });

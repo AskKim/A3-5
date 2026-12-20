@@ -331,7 +331,7 @@ Every test in each file below is type 2; the proof names a representative test, 
 
 ### Done — deletion pass, 2026-12-20
 
-All 23 files are deleted on fresh `origin/main` `ac46a1d01`. Five one-line assertions moved into staying tests; the remaining protections were already covered. The moves and the deletes are separate commits so either can be dropped alone. Full test suite after the deletes: 9588 tests passed, 0 failed; no deleted file was restored.
+Landed on `origin/main` `d684bb458` on this branch: **23 of 23 files deleted** in commit `524e1a19fb333c01f0f42aa0bf0d598f93db79b8`; the five one-line assertions moved into staying tests in commit `b1556818f9df593dd6ff8e915341bd3c4552ae1b`, and the remaining protections were already covered. The moves and the deletes are separate commits so either can be dropped alone. Full test suite after the deletes: 852 test files passed, 1 skipped; 9639 tests passed, 5 skipped, 0 failed; no deleted file was restored. All 23 source files were byte-identical to the review base `ac46a1d01` before deletion.
 
 | File | Deleted | Where its protection lives now |
 | --- | --- | --- |

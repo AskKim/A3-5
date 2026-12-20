@@ -260,6 +260,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     openSection('Appearance');
     expect(screen.getByText('Theme Palette Presets')).toBeTruthy();
     expect(screen.queryByText('Workspace Palette Presets')).toBeNull();
+    expect(screen.getByTestId('settings-factory-reset').compareDocumentPosition(document.querySelector('[id$="-section-backup_install_shortcuts"]') as Element) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('flattens the species settings and moves display options to their own homes', () => {
