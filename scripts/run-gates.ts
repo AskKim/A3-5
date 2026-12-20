@@ -32,6 +32,7 @@
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildNodeCliCommand, buildNpmCommand } from './lib/processCommand';
@@ -44,13 +45,13 @@ interface GateResult {
 
 const ROOT = process.cwd();
 const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
-/** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
+/** Heavy gates started first at the front of the worker pool so they overlap with the fast gates. */
 const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:merge-integrity']);
 /** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
 const BUILD_GATES = new Set(['verify:audit-budget']);
 /** Code/type/extraction gates skipped only when `--docs-only` is passed for strictly non-bundled doc diffs. */
 const CODE_ONLY_GATES = new Set(['lint', 'verify:engine', 'verify:extraction']);
-const WORKERS = 4;
+const WORKERS = Math.min(8, Math.max(4, Number(process.env.GATES_WORKERS) || availableParallelism()));
 const COVERAGE_NOTICE =
   '\n[verify:gates] PASS — every gate in this half is green.\n' +
   '[verify:gates] Coverage floor NOT run by this command: this half alone is not a full verification; ' +
@@ -182,9 +183,13 @@ async function main(): Promise<void> {
 
   const skipBuild = process.argv.includes('--skip-build');
   const docsOnly = process.argv.includes('--docs-only');
+  const skipExtraction = process.argv.includes('--skip-extraction');
   const skipped = [
     ...(skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : []),
     ...(docsOnly ? allGates.filter((entry) => CODE_ONLY_GATES.has(parseEntry(entry).command)) : []),
+    ...(skipExtraction && !docsOnly
+      ? allGates.filter((entry) => parseEntry(entry).command === 'verify:extraction')
+      : []),
   ];
   const skippedSet = new Set(skipped);
   const gates = skippedSet.size > 0 ? allGates.filter((entry) => !skippedSet.has(entry)) : allGates;
@@ -193,19 +198,14 @@ async function main(): Promise<void> {
   const results = new Map<string, GateResult>();
   const first = gates.filter((entry) => WAVE_ONE.has(parseEntry(entry).command));
   const rest = gates.filter((entry) => !first.includes(entry));
-
-  await Promise.all(
-    first.map(async (entry) => {
-      results.set(entry, await runGate(entry, packageScripts));
-    })
-  );
+  const orderedQueue = [...first, ...rest];
 
   let cursor = 0;
-  const workerCount = Math.min(WORKERS, Math.max(1, rest.length));
+  const workerCount = Math.min(WORKERS, Math.max(1, orderedQueue.length));
   await Promise.all(
     Array.from({ length: workerCount }, async () => {
-      while (cursor < rest.length) {
-        const entry = rest[cursor];
+      while (cursor < orderedQueue.length) {
+        const entry = orderedQueue[cursor];
         cursor += 1;
         results.set(entry, await runGate(entry, packageScripts));
       }

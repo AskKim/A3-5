@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: 6 focused files / 227 tests and npx tsc --noEmit pass on fresh main; /Pedigree/ build with a test client ID exits 0, points at /Pedigree/assets/index-BXZf5Q2x.js and inlines the ID 2 times; docs checks pass; verify:gates timed out locally at 295 s.
 - Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live.
 - Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-20 07:32 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: W2 read-only unused-export look on fresh origin/main e9fe87d2e: AST scan found 142 runtime exports read nowhere outside their own file across 80 files (9 plain delete, 108 un-export only, 25 keep for dynamic import or string-title evidence); full suite exit 0 with 873 passed and 1 skipped test file, 9,685 passed and 5 skipped tests; all 117 hypothetical safe deletions remove 426 statements, 370 lines, 104 functions and 460 branches (373, 331, 90 and 369 covered), every area floor stays clear and no file falls to zero coverage; wrote the full per-symbol report and landed docs only, no code deleted.
+- Ref: docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md; base e9fe87d2e; prior W2 commits 3ef813998 and 7d183e563; no app code, tests, package.json, gates, ceilings, budget, prompts, deploy files or AskKim/Pedigree touched.
+- Do not repeat: Kim picks delete or un-export for the 117 safe candidates and confirms the 25 keep items; the W2 plan row lives in AskKim/staging and was not edited.
+- Chat: freebuff/61d61a3395ed8dab67342250
 
 ### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 

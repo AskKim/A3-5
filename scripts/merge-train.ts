@@ -64,7 +64,7 @@ export interface DrainOptions {
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
   /** Override the fast per-branch check commands after merge+commit. */
-  runChecks?: (cwd: string, context?: { docsOnly?: boolean }) => { ok: boolean; detail: string };
+  runChecks?: (cwd: string, context?: { docsOnly?: boolean; skipExtraction?: boolean }) => { ok: boolean; detail: string };
   /** Override the per-drain build check commands (audit-budget + bundle-budget). */
   runBuildChecks?: (cwd: string) => { ok: boolean; detail: string };
   /** Skip `npm run prepare` / `npm ci` when testing in a synthetic repo without full npm setup. */
@@ -75,6 +75,8 @@ export interface DrainOptions {
   publishPages?: (update: PagesPublishUpdate) => Promise<void>;
   /** Soft wall-clock budget (ms) before deferring remaining queue branches cleanly (0 disables). */
   maxDurationMs?: number;
+  /** Optional override to read `queue-preflight` status for a SHA (`success` | `failure` | `unknown`). */
+  getPreflightState?: (sha: string) => Promise<'success' | 'failure' | 'unknown'>;
 }
 
 export interface PagesPublishUpdate {
@@ -521,11 +523,12 @@ interface CheckStep {
   label: string;
   cmd: string;
   args: string[];
+  env?: Record<string, string>;
 }
 
 function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
   for (const step of steps) {
-    const res = runCmd(step.cmd, step.args, cwd);
+    const res = runCmd(step.cmd, step.args, cwd, step.env);
     if (res.status !== 0) {
       const combined = `${res.stdout}\n${res.stderr}`;
       // The bundle gate prints the count line first and the ceiling line after it, so the generic
@@ -553,12 +556,41 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
   return { ok: true, detail: 'all checks passed' };
 }
 
-function defaultRunFastChecks(cwd: string, context?: { docsOnly?: boolean }): { ok: boolean; detail: string } {
+/**
+ * Returns true when any changed file can affect `verify:extraction` (the isolated `src/engine` +
+ * `src/features` + `src/utils` compile & test rehearsal). Changes solely in `src/components/`,
+ * `src/domain/`, `src/hooks/`, `src/app/`, `src/storage/`, `docs/`, `.github/`, or unrelated
+ * `scripts/` cannot break the isolated extraction rehearsal, saving ~25-30s per batch.
+ */
+export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
+  if (changedFiles.length === 0) return true;
+  return changedFiles.some((file) => {
+    const normalized = file.replace(/\\/g, '/').replace(/^\.\//, '');
+    return (
+      normalized.startsWith('src/engine/') ||
+      normalized.startsWith('src/features/') ||
+      normalized.startsWith('src/utils/') ||
+      normalized === 'package.json' ||
+      normalized === 'package-lock.json' ||
+      /^tsconfig.*\.json$/.test(normalized) ||
+      /^vitest.*\.config\./.test(normalized) ||
+      normalized === 'scripts/rehearse-engine-extraction.ts'
+    );
+  });
+}
+
+function defaultRunFastChecks(
+  cwd: string,
+  context?: { docsOnly?: boolean; skipExtraction?: boolean }
+): { ok: boolean; detail: string } {
   const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
   if (context?.docsOnly) gateArgs.push('--docs-only');
+  else if (context?.skipExtraction) gateArgs.push('--skip-extraction');
   return runCheckSteps(cwd, [
-    // Fast static gates per branch; `verify:audit-budget -- --build` is deferred to once per drain.
-    { label: 'verify:gates', cmd: 'npm', args: gateArgs },
+    // Fast static gates per batch; `verify:audit-budget -- --build` is deferred to once per drain.
+    // `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in `origin/main..HEAD`
+    // (dropping `verify:merge-integrity` from ~285s of full Dec-2 history rescan to <1s).
+    { label: 'verify:gates', cmd: 'npm', args: gateArgs, env: { MERGE_INTEGRITY_SINCE: 'origin/main' } },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
   ]);
@@ -666,6 +698,30 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
         err instanceof Error ? err.message : String(err)
       }`
     );
+  }
+}
+
+async function defaultGetPreflightState(sha: string): Promise<'success' | 'failure' | 'unknown'> {
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const repo = process.env.GITHUB_REPOSITORY ?? '';
+  if (!token || !repo) return 'unknown';
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/commits/${sha}/statuses`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+    if (!response.ok) return 'unknown';
+    const statuses = (await response.json()) as Array<{ context?: string; state?: string }>;
+    const latest = statuses.find((s) => s.context === 'queue-preflight');
+    if (latest?.state === 'success') return 'success';
+    if (latest?.state === 'failure' || latest?.state === 'error') return 'failure';
+    return 'unknown';
+  } catch {
+    // Preflight lookup is an advisory ordering hint; falling back to unknown preserves normal FIFO draining.
+    return 'unknown';
   }
 }
 
@@ -1036,8 +1092,12 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       .map((l) => l.trim())
       .filter(Boolean);
     const docsOnly = changedFiles.length > 0 && changedFiles.every((file) => isNonBundlePath(file));
+    const skipExtraction = !docsOnly && !needsExtractionCheck(changedFiles);
+    if (skipExtraction) {
+      console.log('[merge-train] Skipping verify:extraction (no engine/features/utils changes)');
+    }
 
-    const fastResult = runFastChecks(cwd, { docsOnly });
+    const fastResult = runFastChecks(cwd, { docsOnly, skipExtraction });
     if (!fastResult.ok) {
       return failBatchOrFallback(fastResult.detail);
     }
@@ -1164,8 +1224,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
   };
 
-  const defaultMaxMs = Number(process.env.MERGE_TRAIN_MAX_MS ?? 15 * 60_000);
-  const maxDurationMs = options.maxDurationMs ?? (Number.isFinite(defaultMaxMs) ? defaultMaxMs : 15 * 60_000);
+  const defaultMaxMs = Number(process.env.MERGE_TRAIN_MAX_MS ?? 22 * 60_000);
+  const maxDurationMs = options.maxDurationMs ?? (Number.isFinite(defaultMaxMs) ? defaultMaxMs : 22 * 60_000);
   const deadlineMs = maxDurationMs > 0 ? Date.now() + maxDurationMs : 0;
   const budgetExceeded = (): boolean => deadlineMs > 0 && Date.now() >= deadlineMs;
 
@@ -1177,8 +1237,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
     }
 
-    // Re-query once after draining so items enqueued mid-run are also drained before exit.
-    for (let pass = 0; pass < 2; pass++) {
+    // Re-query while warm so items enqueued mid-run drain in the same VM without another cold start.
+    for (let pass = 0; pass < 5; pass++) {
       if (budgetExceeded()) {
         console.warn('[merge-train] Soft time budget reached; deferring remaining queue branches to the next run.');
         break;
@@ -1212,11 +1272,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       }
 
-      gitOrThrow(cwd, ['fetch', 'origin', 'main']);
-      gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
-      resetTo('origin/main');
-      let lastGoodLocalMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
-      const accepted: AcceptedBranch[] = [];
       const passResults = new Map<string, DrainItemResult>();
       const recordPassResult = (result: DrainItemResult): void => {
         passResults.set(result.branch, result);
@@ -1258,47 +1313,71 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       };
 
-      for (const branch of primaryBranches) {
-        seenBranches.add(branch);
-        const attempt = await tryMergeBranch(branch, lastGoodLocalMain);
-        if (attempt.kind === 'done') {
-          recordPassResult(attempt.result);
-        } else if (attempt.kind === 'accepted') {
-          accepted.push(attempt.item);
-          lastGoodLocalMain = attempt.candidateSha;
-        }
+      const getPreflightState = options.getPreflightState ?? defaultGetPreflightState;
+      const shaByBranch = new Map(entries.map((entry) => [entry.branch, entry.sha]));
+      const preflightStates = new Map<string, 'success' | 'failure' | 'unknown'>();
+      await Promise.all(
+        primaryBranches.map(async (branch) => {
+          const sha = shaByBranch.get(branch) ?? '';
+          preflightStates.set(branch, sha ? await getPreflightState(sha) : 'unknown');
+        })
+      );
+      const cleanPrimary = primaryBranches.filter((b) => preflightStates.get(b) !== 'failure');
+      const failedPrimary = primaryBranches.filter((b) => preflightStates.get(b) === 'failure');
+      if (failedPrimary.length > 0 && cleanPrimary.length > 0) {
+        console.log(
+          `[merge-train] Deferring ${failedPrimary.length} preflight-failing branch(es) behind ${cleanPrimary.length} clean branch(es) so they cannot poison the clean batch.`
+        );
       }
 
-      // A combined check of a large batch takes about 3 minutes (verify:merge-integrity alone takes
-      // 179s), and midpoint bisection multiplies that by the depth of the split. On 2026-12-20 a
-      // 21-branch batch spent the whole 15-minute soft budget on the 21 -> 11 -> 6 -> 3 -> 2 path,
-      // reached the budget at two single branches, and ended "0 landed, 0 quarantined" (runs
-      // 50613214618 and 50615495975). A pair resolves in at most three checks (pair fails, single
-      // fails, single passes), so splitting a large failing batch into pairs guarantees that a
-      // clean pair still lands or a bad branch is quarantined before the budget runs out. Small
-      // batches still try the combined check first, because when it passes all their branches land
-      // in one check.
-      const TRY_COMBINED_MAX_BRANCHES = 6;
-      const PAIR_SIZE = 2;
-      let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
-      if (!needsFallback) {
-        needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
-      }
-      if (needsFallback && accepted.length > PAIR_SIZE) {
-        console.warn(
-          `[merge-train] ${accepted.length} accepted branches would not finish as one failing batch; landing them in pairs so a clean pair still lands this run.`
-        );
-        for (let index = 0; index < accepted.length; index += PAIR_SIZE) {
-          await drainSubBatch(accepted.slice(index, index + PAIR_SIZE));
+      const drainBranchGroup = async (group: readonly string[]): Promise<void> => {
+        if (group.length === 0 || budgetExceeded()) return;
+        gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+        gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+        resetTo('origin/main');
+        let groupGoodMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const accepted: AcceptedBranch[] = [];
+
+        for (const branch of group) {
+          seenBranches.add(branch);
+          const attempt = await tryMergeBranch(branch, groupGoodMain);
+          if (attempt.kind === 'done') {
+            recordPassResult(attempt.result);
+          } else if (attempt.kind === 'accepted') {
+            accepted.push(attempt.item);
+            groupGoodMain = attempt.candidateSha;
+          }
         }
-      } else if (needsFallback && accepted.length === PAIR_SIZE) {
-        const mid = 1;
-        console.warn(
-          `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
-        );
-        await drainSubBatch(accepted.slice(0, mid));
-        await drainSubBatch(accepted.slice(mid));
-      }
+        if (accepted.length === 0) return;
+
+        // With parallel queue-preflight + incremental verify:merge-integrity + path-filtered
+        // verify:extraction, a clean batch check takes ~25-45s. Try up to 16 clean branches
+        // together first; on failure (or >16), drain in chunks of 6 with bisect fallback.
+        const TRY_COMBINED_MAX_BRANCHES = 16;
+        const CHUNK_SIZE = 6;
+        let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
+        if (!needsFallback) {
+          needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
+        }
+        if (needsFallback && accepted.length > CHUNK_SIZE) {
+          console.warn(
+            `[merge-train] Draining ${accepted.length} accepted branches in chunks of ${CHUNK_SIZE} with bisect fallback.`
+          );
+          for (let index = 0; index < accepted.length; index += CHUNK_SIZE) {
+            await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE));
+          }
+        } else if (needsFallback && accepted.length > 1) {
+          const mid = Math.ceil(accepted.length / 2);
+          console.warn(
+            `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
+          );
+          await drainSubBatch(accepted.slice(0, mid));
+          await drainSubBatch(accepted.slice(mid));
+        }
+      };
+
+      await drainBranchGroup(cleanPrimary);
+      await drainBranchGroup(failedPrimary);
 
       // Mirror each resolved primary's outcome onto any duplicate-SHA queue branches and delete them.
       for (const [primary, dups] of duplicatesByPrimary.entries()) {

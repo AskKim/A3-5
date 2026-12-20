@@ -1,0 +1,126 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs fast pre-checks on every `queue-*` branch in parallel the moment an
+#   agent pushes it, so broken branches are flagged in ~30 seconds and never stall or poison clean
+#   batches waiting on the single-writer Merge Train.
+# PART 2 — FOR AI / DEVELOPERS: Parallel speculative preflight for `queue-*` branches.
+#   - Zero global lock: concurrency is scoped per-branch so N concurrent agents validate in parallel.
+#   - Merges `origin/main` locally into a throwaway commit, runs `post-git-merge.sh` + fast
+#     `verify:gates -- --skip-build` (with `MERGE_INTEGRITY_SINCE=origin/main`), and posts a
+#     `queue-preflight` commit status (`success` or `failure`) on `github.sha`.
+#   - `scripts/merge-train.ts` reads `queue-preflight` statuses to drain clean branches ahead of
+#     preflight-failing ones so a broken branch never poisons a multi-branch batch.
+#   - Never pushes to `main` and never deletes branches.
+
+name: Queue Preflight (parallel queue-* check)
+
+on:
+  push:
+    branches:
+      - "queue-*"
+
+concurrency:
+  group: queue-preflight-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  statuses: write
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate queue branch name
+        id: check
+        shell: bash
+        run: |
+          if echo "${GITHUB_REF_NAME}" | grep -Eq '^queue-[0-9]+-[0-9a-fA-F]+(-[0-9]+)?$'; then
+            echo "valid=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Ignoring non-standard queue branch: ${GITHUB_REF_NAME}"
+            echo "valid=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout queue branch
+        if: ${{ steps.check.outputs.valid == 'true' }}
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        if: ${{ steps.check.outputs.valid == 'true' }}
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: 'npm'
+
+      - name: Cache node_modules
+        if: ${{ steps.check.outputs.valid == 'true' }}
+        id: cache-node-modules
+        uses: actions/cache@v6
+        with:
+          path: node_modules
+          key: ${{ runner.os }}-node-modules-${{ hashFiles('.nvmrc') }}-${{ hashFiles('package-lock.json') }}
+          save-always: true
+
+      - name: Install dependencies
+        if: ${{ steps.check.outputs.valid == 'true' && steps.cache-node-modules.outputs.cache-hit != 'true' }}
+        run: npm ci --no-audit --no-fund
+
+      - name: Speculative merge with origin/main and run fast gates
+        if: ${{ steps.check.outputs.valid == 'true' }}
+        id: run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          post_status() {
+            local state="$1"
+            local desc="$2"
+            gh api "repos/${REPO}/statuses/${SHA}" \
+              -f state="$state" \
+              -f context="queue-preflight" \
+              -f description="${desc:0:140}" >/dev/null 2>&1 || true
+          }
+
+          git config user.name "queue-preflight[bot]"
+          git config user.email "queue-preflight[bot]@users.noreply.github.com"
+          git fetch origin main --quiet
+
+          if ! git merge --no-edit --no-ff origin/main >/tmp/preflight-merge.log 2>&1; then
+            post_status "failure" "preflight: merge conflict with origin/main"
+            cat /tmp/preflight-merge.log
+            exit 1
+          fi
+
+          if [ -f scripts/post-git-merge.sh ]; then
+            if ! sh scripts/post-git-merge.sh >/tmp/preflight-regen.log 2>&1; then
+              post_status "failure" "preflight: post-git-merge.sh failed"
+              cat /tmp/preflight-regen.log
+              exit 1
+            fi
+          fi
+
+          CHANGED=$(git diff --name-only origin/main..HEAD)
+          FLAGS="--skip-build"
+          if [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -Evq '^(docs/|\.cursor/|\.roo/|\.windsurfrules$|\.clinerules$|\.roorules$|\.github/copilot-instructions\.md$|[^/]+\.md$)'; then
+            FLAGS="--skip-build --docs-only"
+          elif [ -n "$CHANGED" ] && ! echo "$CHANGED" | grep -Eq '^(src/engine/|src/features/|src/utils/|package\.json$|package-lock\.json$|tsconfig.*\.json$|vitest.*\.config\.|scripts/rehearse-engine-extraction\.ts$)'; then
+            FLAGS="--skip-build --skip-extraction"
+          fi
+
+          if MERGE_INTEGRITY_SINCE=origin/main npm run verify:gates -- $FLAGS >/tmp/preflight-gates.log 2>&1; then
+            post_status "success" "preflight passed ($FLAGS)"
+            echo "Queue preflight passed ($FLAGS)."
+          else
+            FIRST_FAIL=$(grep -m1 -E 'FAIL|error|Error:' /tmp/preflight-gates.log || echo "verify:gates failed")
+            post_status "failure" "preflight: ${FIRST_FAIL}"
+            tail -n 60 /tmp/preflight-gates.log
+            exit 1
+          fi
