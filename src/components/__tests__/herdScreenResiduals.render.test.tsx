@@ -269,6 +269,17 @@ describe('HerdScreen — cage-side care log', () => {
     );
   });
 
+  it('reads compound 4 lb 8 oz in the care journal and saves 2,041 g', async () => {
+    const harness = renderHerd({ selectedAnimalId: willow.id });
+    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4 lb 8 oz' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Entry' }));
+    await waitFor(() => expect(harness.addCareLog).toHaveBeenCalledTimes(1));
+    expect(harness.addCareLog).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Weight Check', weightGrams: 2041 })
+    );
+  });
+
   it('reads "7lb" as seven pounds, shows what it understood, and refuses "-1"', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 

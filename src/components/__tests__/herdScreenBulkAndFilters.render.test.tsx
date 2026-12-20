@@ -258,7 +258,9 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect((status as HTMLSelectElement).value).toBe('Active');
     expect(screen.getByRole('option', { name: 'Active (5)' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Archived (1)' })).toBeTruthy();
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+    expect((screen.getByLabelText('Age') as HTMLSelectElement).value).toBe('all');
+    expect(screen.getByRole('option', { name: 'All ages' })).toBeTruthy();
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Sage', 'Clover']);
 
     expect(screen.getByRole('option', { name: 'Does (4)' })).toBeTruthy();
     expect(screen.getByRole('option', { name: 'Bucks (1)' })).toBeTruthy();
@@ -281,10 +283,10 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(rowNames()).toEqual(['Hazel']);
 
     fireEvent.change(status, { target: { value: 'Active' } });
-    expect(rowNames()).toEqual(['Willow', 'Sage']);
+    expect(rowNames()).toEqual(['Willow', 'Pip', 'Sage', 'Clover']);
 
     fireEvent.change(sex, { target: { value: 'all' } });
-    expect(rowNames()).toHaveLength(3);
+    expect(rowNames()).toHaveLength(5);
 
     fireEvent.click(screen.getByRole('button', { name: 'Withdrawal (1)' }));
     expect(rowNames()).toEqual(['Cedar']);
@@ -315,7 +317,7 @@ describe('HerdScreen filter tabs and live counts', () => {
     expect(screen.getByText('No rabbit records match this filter.')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Search “zzz”' }));
-    expect(rowNames()).toHaveLength(3);
+    expect(rowNames()).toHaveLength(5);
   });
 
   it('keeps the three dropdowns in one compact block and the age choices add up to Active', () => {
@@ -340,7 +342,7 @@ describe('HerdScreen filter tabs and live counts', () => {
 });
 
 describe('HERD-FILTER-ROW-1 compact herd filter row', () => {
-  it('uses compact sex and age dropdowns, defaults to All and Adults, and removes the Flags label', () => {
+  it('uses compact sex and age dropdowns, defaults to All and All ages, and removes the Flags label', () => {
     renderHerd();
 
     const sex = screen.getByLabelText('Sex') as HTMLSelectElement;
@@ -351,8 +353,9 @@ describe('HERD-FILTER-ROW-1 compact herd filter row', () => {
       'Bucks (1)',
       'Does (4)',
     ]);
-    expect(age.value).toBe('Adult');
+    expect(age.value).toBe('all');
     expect([...age.options].map((option) => option.textContent)).toEqual([
+      'All ages',
       'Adults (3)',
       'Juniors (2)',
       'Kits (0)',
@@ -360,15 +363,19 @@ describe('HERD-FILTER-ROW-1 compact herd filter row', () => {
     expect(screen.queryByText('Flags')).toBeNull();
     expect(screen.queryByText('Sex')).toBeNull();
     expect(screen.queryByText('Age')).toBeNull();
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Sage', 'Clover']);
 
     fireEvent.change(sex, { target: { value: 'Male' } });
     expect(rowNames()).toEqual(['Cedar']);
     fireEvent.change(sex, { target: { value: 'all' } });
     fireEvent.change(age, { target: { value: 'Junior' } });
     expect(rowNames()).toEqual(['Pip', 'Clover']);
+    expect(screen.getByRole('option', { name: 'Active (2)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Bucks (0)' })).toBeTruthy();
+    expect(screen.getByRole('option', { name: 'Does (2)' })).toBeTruthy();
     fireEvent.change(age, { target: { value: 'Kit' } });
     expect(rowNames()).toEqual([]);
+    expect(screen.getByRole('option', { name: 'Active (0)' })).toBeTruthy();
   });
 
   it('shows a compact Sample rabbits control only when sample rabbits exist', () => {
@@ -403,14 +410,14 @@ describe('HerdScreen sort orders', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Sage', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Clover', 'Pip', 'Sage', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
     // Both A-9 rows tie on tattoo, so the name orders them.
-    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar', 'Clover', 'Pip']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Sage', 'Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Clover', 'Pip', 'Sage', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'conflicts_first' } });
     // Both duplicate-tattoo records sort ahead of the clean ones, then tie-break by name.
@@ -425,9 +432,9 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('selects every shown row, reports the count and clears the selection', () => {
     renderHerd();
 
-    fireEvent.click(screen.getByLabelText('Select All Shown (3)'));
-    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Batch Print (3)' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Select All Shown (5)'));
+    expect(screen.getByText('5 Rabbits selected')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Batch Print (5)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.queryByText('5 Rabbits selected')).toBeNull();
@@ -495,13 +502,13 @@ describe('HerdScreen multi-select bulk actions', () => {
   it('clears every shown row when the select-all box is unticked', () => {
     renderHerd();
 
-    const selectAll = screen.getByLabelText('Select All Shown (3)') as HTMLInputElement;
+    const selectAll = screen.getByLabelText('Select All Shown (5)') as HTMLInputElement;
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(true);
 
     fireEvent.click(selectAll);
     expect(selectAll.checked).toBe(false);
-    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
+    expect(screen.queryByText('5 Rabbits selected')).toBeNull();
   });
 });
 
@@ -823,7 +830,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.change(status, { target: { value: 'Archived' } });
     expect(rowNames()).toEqual(['Hazel']);
     fireEvent.change(status, { target: { value: 'Active' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip', 'Sage', 'Clover']);
 
     const sex = screen.getByLabelText('Sex');
     fireEvent.change(sex, { target: { value: 'Male' } });

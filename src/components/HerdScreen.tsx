@@ -33,11 +33,12 @@ import {
 import {
   HERD_AGE_BRACKETS,
   HerdAgeGroup,
+  HerdAgeFilter,
   buildCarrierAnalysisById,
   buildFullCarrierAnalysisById,
-  animalInHerdScope,
   buildVisibleCoiByAnimalId,
   countHerdFilterTabCounts,
+  countHerdVisibleFacets,
   countHerdNoBreedAnimals,
   filterAndSortHerdAnimals,
   HERD_NO_BREED_FILTER,
@@ -231,7 +232,7 @@ export function HerdScreen({
   const herdViewMode = resolveSpeciesHerdView(settings, speciesProfile.name);
   const [breedFilter, setBreedFilter] = useState('');
   const [sexFilter, setSexFilter] = useState<'all' | 'Male' | 'Female'>('all');
-  const [ageFilter, setAgeFilter] = useState<HerdAgeGroup>(HERD_AGE_BRACKETS[0].key);
+  const [ageFilter, setAgeFilter] = useState<HerdAgeFilter>('all');
   const [breedMenuOpen, setBreedMenuOpen] = useState(false);
   const breedMenuRef = useRef<HTMLDivElement | null>(null);
   const breedMenuButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -295,7 +296,7 @@ export function HerdScreen({
     setCarrierTraitQuery('');
     setBreedFilter('');
     setSexFilter('all');
-    setAgeFilter('Adult');
+    setAgeFilter('all');
     setBreedMenuOpen(false);
   });
 
@@ -702,23 +703,13 @@ export function HerdScreen({
     [careLogs, todayIso]
   );
 
-  // Live filter tab counts (single O(n) pass)
+  // Whole-herd status totals for the sentence that names what the Active scope leaves out.
   const {
-    maleCount,
-    femaleCount,
-    kitCount,
-    juniorCount,
-    adultCount,
-    activeCount,
-    cullCount,
-    forSaleCount,
     archivedCount,
     retiredCount,
     soldCount,
     deceasedCount,
-    needsAttentionCount,
-    needsFixCount,
-    withdrawalCount,
+    cullCount: wholeHerdCullCount,
   } = useMemo(
     () =>
       countHerdFilterTabCounts(
@@ -744,12 +735,12 @@ export function HerdScreen({
     const parts = [
       retiredCount ? `${retiredCount} retired` : '',
       archivedOnlyCount ? `${archivedOnlyCount} archived` : '',
-      cullCount ? `${cullCount} cull-pending` : '',
+      wholeHerdCullCount ? `${wholeHerdCullCount} cull-pending` : '',
       soldCount ? `${soldCount} sold` : '',
       deceasedCount ? `${deceasedCount} deceased` : '',
     ].filter(Boolean);
     return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
-  }, [statusFilter, archivedCount, retiredCount, cullCount, soldCount, deceasedCount]);
+  }, [statusFilter, archivedCount, retiredCount, wholeHerdCullCount, soldCount, deceasedCount]);
 
   const speciesGeneticsSpec = useMemo(
     () => getGeneticsSpecForSpecies(speciesProfile.name),
@@ -812,16 +803,75 @@ export function HerdScreen({
     ]
   );
 
-  // The breed counts follow the status scope, so each chip matches what the list can show (for
-  // example Active only) instead of counting archived animals the keeper cannot see.
-  const statusScopedAnimals = useMemo(
-    () => animals.filter((a) => animalInHerdScope(a, statusFilter)),
-    [animals, statusFilter]
+  // Every count beside a filter follows the other active filters, so the count the keeper reads
+  // beside the chosen option matches the rows in the list and the footer.
+  const facetInputs = useMemo(
+    () => ({
+      animals,
+      sampleManagedIds,
+      query,
+      statusFilter,
+      filterKey,
+      sortBy: 'default' as const,
+      breedFilter,
+      sexFilter,
+      ageFilter,
+      speciesProfile,
+      todayIso,
+      hasCarrierFilter,
+      carrierFilterMode,
+      carrierTraitQuery,
+      fullCarrierAnalysisById,
+      conflictsByAnimalId,
+      withdrawalByAnimalId,
+    }),
+    [
+      animals,
+      sampleManagedIds,
+      query,
+      statusFilter,
+      filterKey,
+      breedFilter,
+      sexFilter,
+      ageFilter,
+      speciesProfile,
+      todayIso,
+      hasCarrierFilter,
+      carrierFilterMode,
+      carrierTraitQuery,
+      fullCarrierAnalysisById,
+      conflictsByAnimalId,
+      withdrawalByAnimalId,
+    ]
   );
-  const herdBreeds = useMemo(() => listHerdBreeds(statusScopedAnimals), [statusScopedAnimals]);
+  const {
+    activeCount,
+    cullCount,
+    archivedCount: archivedOptionCount,
+    maleCount,
+    femaleCount,
+    kitCount,
+    juniorCount,
+    adultCount,
+    forSaleCount,
+    withdrawalCount,
+    needsAttentionCount,
+    needsFixCount,
+    conflictsCount,
+  } = useMemo(() => countHerdVisibleFacets(facetInputs), [facetInputs]);
+  // The breed counts follow every other active filter, so each chip counts the rows it can show.
+  const breedScopedAnimals = useMemo(
+    () =>
+      filterAndSortHerdAnimals({
+        ...facetInputs,
+        breedFilter: '',
+      }),
+    [facetInputs]
+  );
+  const herdBreeds = useMemo(() => listHerdBreeds(breedScopedAnimals), [breedScopedAnimals]);
   const noBreedCount = useMemo(
-    () => countHerdNoBreedAnimals(statusScopedAnimals),
-    [statusScopedAnimals]
+    () => countHerdNoBreedAnimals(breedScopedAnimals),
+    [breedScopedAnimals]
   );
   // The picker needs at least two groups to choose between: named breeds plus the no-breed group.
   const breedGroupCount = herdBreeds.length + (noBreedCount > 0 ? 1 : 0);
@@ -834,7 +884,7 @@ export function HerdScreen({
       : selectedBreedGroup
         ? `${selectedBreedGroup.breed} (${selectedBreedGroup.count})`
         : breedFilter
-    : `All breeds (${statusScopedAnimals.length})`;
+    : `All breeds (${breedScopedAnimals.length})`;
   const ageCountByGroup: Record<HerdAgeGroup, number> = {
     Adult: adultCount,
     Junior: juniorCount,
@@ -1412,7 +1462,7 @@ export function HerdScreen({
                   {cullCount > 0 || statusFilter === 'Cull' ? (
                     <option value="Cull">Cull list ({cullCount})</option>
                   ) : null}
-                  <option value="Archived">Archived ({archivedCount})</option>
+                  <option value="Archived">Archived ({archivedOptionCount})</option>
                 </select>
                 {/* Sex and age are unlabelled compact dropdowns: the closed value names the
                     current choice, and the counts still follow the selected status scope. */}
@@ -1433,9 +1483,10 @@ export function HerdScreen({
                   id="herd-age-select"
                   aria-label="Age"
                   value={ageFilter}
-                  onChange={(e) => setAgeFilter(e.target.value as HerdAgeGroup)}
+                  onChange={(e) => setAgeFilter(e.target.value as HerdAgeFilter)}
                   className="min-h-[32px] max-sm:min-h-[44px] max-w-full px-2 py-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[11px] font-medium shrink-0"
                 >
+                  <option value="all">All ages</option>
                   {HERD_AGE_BRACKETS.map((bracket) => (
                     <option key={bracket.key} value={bracket.key}>
                       {`${bracket.label} (${ageCountByGroup[bracket.key]})`}
@@ -1459,8 +1510,8 @@ export function HerdScreen({
                     ...(needsFixCount > 0 || filterKey === 'NeedsFix'
                       ? ([['NeedsFix', `Needs Fix (${needsFixCount})`]] as const)
                       : []),
-                    ...(conflictedAnimalCount > 0 || filterKey === 'Conflicts'
-                      ? ([['Conflicts', `Conflicts (${conflictedAnimalCount})`]] as const)
+                    ...(conflictsCount > 0 || filterKey === 'Conflicts'
+                      ? ([['Conflicts', `Conflicts (${conflictsCount})`]] as const)
                       : []),
                   ] as const
                 ).map(([key, label]) => (
@@ -1577,7 +1628,7 @@ export function HerdScreen({
                               : 'hover:bg-[var(--workspace-subtle)]'
                           }`}
                         >
-                          All breeds ({statusScopedAnimals.length})
+                          All breeds ({breedScopedAnimals.length})
                         </button>
                         {herdBreeds.map((group) => (
                           <button
