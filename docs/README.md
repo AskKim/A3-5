@@ -283,7 +283,6 @@ Claims and plan files live with the plans in `AskKim/staging` `plans/`.
 | File | Regenerate with |
 | --- | --- |
 | `../MODULES.md` | `npx tsx scripts/list-modules.ts --write` |
-| `../src/app/adminPlanRunSummary.ts` | `npm run plan-run-summary` (its staleness test re-runs it on every gate run) |
 | `../dist/robots.txt`, `../dist/sitemap.xml` | `npm run build` (values come from `package.json#homepage`) |
 
 `npm run verify` re-renders the generated documents from their sources and reports every line that
