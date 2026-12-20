@@ -63,6 +63,12 @@ marker, newest first.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/7d49ad68c5c8d5bc4b277790
 
+### 2026-12-19 21:36 CST — chats (chat: freebuff-memory-map-check)
+
+- Did: Wrote docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md on fresh origin/main 0887baa05 (initial read d403a01f2; concurrent 10ea1c524 fixed the pedigree floor, npm run build, CSV count, settle/CDP range, seed size and timestamp while the read was open): five-check table (no dead paths, no false state/findings home claim, MEASURING.md still names the page), remaining breaks worst first (after-first-pass pedigree table and ten-photo reading have no named script, seed, command or raw output and measure-pedigree-cap.mjs exists unnamed needing /tmp/mm-ped-390-before; Commit 1a93771e8 is not docs-only over later e3d204ed6; two reductions intro lists three outcomes; clean-checkout claim omits npx playwright install chromium and scripts/setup-browser-libs.sh; missing SPDX lines; page-update rule and LIVE_DOCS reason unenforced); page untouched, findings row in both READMEs, LIVE_DOCS line and wire entry added.
+- Ref: Findings page docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md; docs/agent/state/MEMORY_MAP.md itself is not fixed in this landing (10ea1c524 changed it while this read was open).
+- Do not repeat: Do not fix docs/agent/state/MEMORY_MAP.md in this landing; a later fix round should take the unnamed second-pass script/seed/raw output first, then the wrong commit/base pair and the clean-checkout browser setup. Leave docs/repo/README.md, docs/agent/state/REMAINING_WORK.md and docs/plans/ to their owners.
+- Chat: freebuff-memory-map-check
 ### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
 
 - Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
