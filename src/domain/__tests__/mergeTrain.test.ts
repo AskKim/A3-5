@@ -765,7 +765,7 @@ describe('merge-train FIFO queue drainer', () => {
     expect(isNonBundlePath('docs\\agent\\README.md')).toBe(true);
     expect(isNonBundlePath('README.md')).toBe(true);
     expect(isNonBundlePath('.github/copilot-instructions.md')).toBe(true);
-    expect(isNonBundlePath('src/app/adminPlanRunSummary.ts')).toBe(false);
+    expect(isNonBundlePath('src/app/adminWorkflows.ts')).toBe(false);
     expect(isNonBundlePath('prompts/master_system_prompt.md')).toBe(false);
     expect(isNonBundlePath('scripts/merge-train.ts')).toBe(false);
     expect(isNonBundlePath('package.json')).toBe(false);
