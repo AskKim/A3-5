@@ -23,7 +23,6 @@
  *   npm run land -- --dry-run        # print what would be enqueued; change nothing
  *   npm run land                     # enqueue HEAD and poll until it lands or is quarantined
  *   npm run land -- --no-wait        # enqueue and return
- *   npm run land -- --branch <name>  # enqueue under this name instead of queue-<ts>-<sha>
  *   npm run land -- --sha <sha> --repo <owner/name> --timeout <ms>
  *
  * Token: `GH_TOKEN`/`GITHUB_TOKEN` (or `gh auth`) is used to read the `merge-train` commit status;
@@ -34,6 +33,11 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  assertPushAllowedInTestOrProbe,
+  buildQueueBranchName,
+  isValidQueueBranchName,
+} from './lib/pushGuard.ts';
 
 const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
@@ -162,8 +166,18 @@ function fastForwardable(from: string, to: string): boolean {
  * markers this script has already checked.
  */
 function pushBranch(repo: string, branch: string, sha: string): void {
+  if (!isValidQueueBranchName(branch)) {
+    fail(2, `refusing to push malformed queue branch name "${branch}" — expected queue-<digits>-<sha>.`);
+  }
   const secret = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
   const remote = secret ? `https://x-access-token:${secret}@github.com/${repo}.git` : 'origin';
+  const remoteUrl = remote === 'origin' ? git(['remote', 'get-url', 'origin']) || 'origin' : remote;
+  try {
+    assertPushAllowedInTestOrProbe(remoteUrl);
+  } catch (error) {
+    // fail(2) exits with the guard's message, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   try {
     execFileSync('git', ['push', '--quiet', '--no-verify', remote, `${sha}:refs/heads/${branch}`], {
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -260,6 +274,12 @@ function queuePosition(branch: string): { position: number; total: number } | nu
 }
 
 async function main(): Promise<void> {
+  try {
+    assertPushAllowedInTestOrProbe(git(['remote', 'get-url', 'origin']) || 'origin');
+  } catch (error) {
+    // fail(2) exits with the guard's message, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   const repo = detectRepo();
   const dryRun = has('--dry-run');
   const noWait = has('--no-wait');
@@ -293,7 +313,18 @@ async function main(): Promise<void> {
   void artifacts;
 
   // No `/` in the name, for the reason in the header: `branches: ["*"]` does not match it.
-  const branch = flag('--branch') ?? `queue-${Date.now()}-${sha.slice(0, 7)}`;
+  // The name is built here and nowhere else; `--branch` is refused so no caller can choose a
+  // name that sorts ahead of other chats or falls outside queue-<digits>-<sha>.
+  if (has('--branch')) {
+    fail(2, '--branch is not supported: npm run land builds queue-<digits>-<shortsha> itself.');
+  }
+  let branch: string;
+  try {
+    branch = buildQueueBranchName(sha);
+  } catch (error) {
+    // fail(2) exits with the builder's reason, so this catch records the refusal and never swallows it.
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
   const failedBranch = branch.replace(/^queue-/, 'failed-');
 
   if (dryRun) {
