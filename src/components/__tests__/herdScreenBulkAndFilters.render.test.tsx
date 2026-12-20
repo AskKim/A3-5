@@ -789,6 +789,12 @@ describe('HerdScreen carrier and genotype surfaces', () => {
     expect(screen.queryByText('Genetics, Carrier Disclosures & Allele Inference')).toBeNull();
     expect(screen.queryByText('No loci entered yet')).toBeNull();
   });
+
+  it('offers the carrier filter modes once the genetics module is on', () => {
+    setSandboxModuleOverride('genetics', 'active');
+    renderHerd();
+    expect((screen.getByLabelText('Carrier disclosure filter mode') as HTMLSelectElement).options).toHaveLength(6);
+  });
 });
 
 describe('HerdScreen first screen at phone width (C1)', () => {
