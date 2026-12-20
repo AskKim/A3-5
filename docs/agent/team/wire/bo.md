@@ -24,6 +24,28 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: Settings list shows everyday launchers first and the helper tools apart at the end; Developer and Admin screens unchanged.
 - Do not repeat: none
 
+### 2026-12-19 18:17 CST — bo
+
+- Did: labeled the three storage numbers on Settings Storage & Photos and the Developer console in keeper words (space the app uses, records you entered), with before/after screenshots at 390 and 1280
+- Ref: branch freebuff/c5b9fcf3dcd0c36bdc0d78ff on 89f7dbb0b; not landed because main CI build jobs are red
+- Do not repeat: do not change the green Protected badge, install/backup wording, or the protected boot files; finding 1 of SETTINGS_KEEPER_WALK_2026-12-19
+
+### 2026-12-19 18:25 CST — bo
+
+- Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
+- Ref: No test, gate or assertion was weakened: expected keys now match buildHerdScreenProps, including the new optional key
+- Do not repeat: Nothing waits; land through the Merge Train on top of origin/main 5c13a949b
+### 2026-12-19 18:28 CST — bo
+
+- Did: Fixed PEDIGREE_KEEPER_WALK_2026-12-19 finding 1 (print printed the app screen): print media with the print preview open now hides the app shell and modal chrome and shows only the pedigree sheet at 390 and 1280; proof screenshots in docs/agent/findings/pedigree-print-fix-2026-12-19/; checks and landing after this entry.
+- Ref: workorder-pedigree-print, claim c01d9bc released
+- Do not repeat: none.
+
+### 2026-12-19 16:46 CST — bo
+
+- Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.
+- Ref: Commit 07c5bc17f on branch freebuff/4e111c73885c7eb75a6d60ac; landed through the Merge Train.
+- Do not repeat: Nothing; the other keeper first-hour findings are untouched.
 ### 2026-12-19 17:24 CST — bo
 
 - Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper

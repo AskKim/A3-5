@@ -23,6 +23,11 @@ import type {
 import { AnimalPhoto, WorkspaceSnapshot } from '../../domain/models';
 import { DeviceCapabilityController } from '../../app/ports/deviceCapabilityDetector';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
+import { StarterCsvTemplateButton } from '../external-importer/ArchiveStagingSection';
+import {
+  describeExternalImportFailure,
+  downloadStarterCsvTemplateFile,
+} from '../external-importer/useExternalImporterBindings';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel } from './HubHeader';
@@ -174,6 +179,22 @@ export function HubImportsPanel({
   // only on a change keeps a section switch from stealing focus.
   const [ownExportStaged, setOwnExportStaged] = useState(false);
   const [showAllDroppedAnimals, setShowAllDroppedAnimals] = useState(false);
+  const [starterTemplateNotice, setStarterTemplateNotice] = useState<string | null>(null);
+  const [starterTemplateError, setStarterTemplateError] = useState<string | null>(null);
+
+  // The same download and notice as 2B, beside the Import Herd (.CSV) door that takes the sheet.
+  const handleDownloadStarterCsvTemplate = async () => {
+    setStarterTemplateError(null);
+    setStarterTemplateNotice(null);
+    try {
+      setStarterTemplateNotice(
+        await downloadStarterCsvTemplateFile('', activeSpeciesName, snapshot)
+      );
+    } catch (err: unknown) {
+      // The keeper reads this failure in the 2A alert sentence below; nothing else is logged here.
+      setStarterTemplateError(describeExternalImportFailure('template', '', err));
+    }
+  };
   const importAlertRef = useRef<HTMLDivElement | null>(null);
   const lastImportErrorRef = useRef<string | null>(importError);
   useEffect(() => {
@@ -422,18 +443,45 @@ export function HubImportsPanel({
                   e.target.value = '';
                 }}
               />
-              <button
-                type="button"
-                disabled={restoreCommitLock.isSubmitting}
-                onClick={() => nativeCsvFileRef.current?.click()}
-                className={HUB_CLASS_1}
-              >
-                <Upload className={HUB_CLASS_4} aria-hidden="true" />
-                <span>Import Herd (.CSV)</span>
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:col-span-2">
+                <button
+                  type="button"
+                  disabled={restoreCommitLock.isSubmitting}
+                  onClick={() => nativeCsvFileRef.current?.click()}
+                  className={HUB_CLASS_1}
+                >
+                  <Upload className={HUB_CLASS_4} aria-hidden="true" />
+                  <span>Import Herd (.CSV)</span>
+                </button>
+                <StarterCsvTemplateButton
+                  onDownload={() => {
+                    void handleDownloadStarterCsvTemplate();
+                  }}
+                  className={HUB_CLASS_1}
+                />
+              </div>
             </>
           )}
         </div>
+
+        {starterTemplateError && (
+          <div
+            role="alert"
+            className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)]"
+          >
+            {starterTemplateError}
+          </div>
+        )}
+
+        {starterTemplateNotice && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="p-3 rounded-xl bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/60 text-xs font-medium text-[var(--workspace-ink)]"
+          >
+            {starterTemplateNotice}
+          </div>
+        )}
 
         {csvImportEnabled && (
           <p className={HUB_CLASS_5}>

@@ -261,8 +261,10 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
   useEffect(() => {
     isMountedRef.current = true;
+    document.body.classList.add('print-preview-open');
     return () => {
       isMountedRef.current = false;
+      document.body.classList.remove('print-preview-open');
       if (wheelSyncTimerRef.current !== null) {
         window.clearTimeout(wheelSyncTimerRef.current);
       }
@@ -983,9 +985,9 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       dialogRef={dialogRef}
       ariaLabel={title}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="print-preview-dialog fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />
