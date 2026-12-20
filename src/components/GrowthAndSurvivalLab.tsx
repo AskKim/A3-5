@@ -39,6 +39,7 @@ import {
 import {
   addDaysIso,
   Animal,
+  chartXAt,
   WorkspaceSettings,
   BreedingRecord,
   formatReadableDate,
@@ -568,10 +569,20 @@ export function GrowthAndSurvivalLab({
     const plotW = width - padL - padR;
     const plotH = height - padT - padB;
     const count = Math.max(1, seasons.length);
-    const xAt = (idx: number) =>
-      count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
     const yPct = (pct: number) => padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
-    return { seasons, width, height, padL, padR, padT, padB, plotW, plotH, xAt, yPct };
+    return {
+      seasons,
+      width,
+      height,
+      padL,
+      padR,
+      padT,
+      padB,
+      plotW,
+      plotH,
+      xAt: (idx: number) => chartXAt(count, idx, padL, plotW),
+      yPct,
+    };
   }, [survivalEval.seasonalSummaries]);
 
   return (

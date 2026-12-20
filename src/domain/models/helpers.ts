@@ -1620,3 +1620,16 @@ export function selectOpenTasks<T extends WorkspaceTask>(
 export function countOpenTasks(tasks: readonly WorkspaceTask[], query: OpenTaskQuery = {}): number {
   return selectOpenTasks(tasks, query).length;
 }
+
+/** Parses a dollar amount typed by a keeper into whole cents; blank or invalid reads as zero. */
+export function parseDollarsToCents(raw: string): number {
+  const cleaned = raw.replace(/[^0-9.-]/g, '').trim();
+  const num = Number.parseFloat(cleaned);
+  if (!Number.isFinite(num) || num <= 0) return 0;
+  return Math.round(num * 100);
+}
+
+/** Horizontal plot position for point `idx`, centered when there is only one point. */
+export function chartXAt(count: number, idx: number, padLeft: number, plotWidth: number): number {
+  return count === 1 ? padLeft + plotWidth / 2 : padLeft + (idx / (count - 1)) * plotWidth;
+}

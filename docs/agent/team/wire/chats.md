@@ -369,6 +369,12 @@ marker, newest first.
 - Ref: Focused file 9/9 passed and domain suite 260 files / 2538 tests passed.
 - Do not repeat: Nothing waits.
 - Chat: freebuff/ea90f3d152c4bb4908bfb4f8
+### 2026-12-19 09:53 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: W7 cleanup on fresh origin/main 83d64df86: added npm run scan:duplicate-helpers (91 non-test helper names before, 361 with tests) and merged safe duplicates parseDollarsToCents, isValidYmdIso, chartXAt (was xAt), sha256HexPure/rotr, engine toUint8Array and detectDelimiter into existing homes with exports kept; focused 9 files / 114 tests, tsc, gates and bundle budget pass both directions with no ceiling changed (dev preview base /A3-5/ 115 chunks / 674 edges / 4953 KiB, boot 25 / 1216 KiB; keeper base / 107 / 628 / 4587 KiB, boot 25 / 1212 KiB); plan row W7 DONE, state page w7-duplicate-helpers-2026-12-19.md and README rows updated; 85 names left with reasons including readKeeperAction/escapeRegExp/openSaveFailureWarning for chunk or layer boundaries.
+- Ref: Land through the Merge Train; no ceiling, gate, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
 
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 

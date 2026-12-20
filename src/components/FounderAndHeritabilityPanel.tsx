@@ -16,6 +16,7 @@ import {
   Animal,
   BreedingRecord,
   CareLog,
+  chartXAt,
   formatWeight,
   SpeciesProfile,
   WeightUnit,
@@ -128,18 +129,16 @@ export function FounderAndHeritabilityPanel({
       ...cohorts.map((c) => c.meanCoiPercent || 0)
     );
 
-    const xAt = (idx: number) =>
-      cohorts.length === 1 ? padL + plotW / 2 : padL + (idx / (cohorts.length - 1)) * plotW;
     const yFe = (val: number) => padT + plotH - (Math.min(maxFe, val) / maxFe) * plotH;
     const yCoi = (val: number) => padT + plotH - (Math.min(maxCoi, val) / maxCoi) * plotH;
     const yH2 = (val: number) => padT + plotH - Math.min(1, Math.max(0, val)) * plotH;
 
-    const fePoints = cohorts.map((c, i) => `${xAt(i).toFixed(1)},${yFe(c.meanEffectiveFoundersFe).toFixed(1)}`).join(' ');
-    const coiPoints = cohorts.map((c, i) => `${xAt(i).toFixed(1)},${yCoi(c.meanCoiPercent).toFixed(1)}`).join(' ');
+    const fePoints = cohorts.map((c, i) => `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yFe(c.meanEffectiveFoundersFe).toFixed(1)}`).join(' ');
+    const coiPoints = cohorts.map((c, i) => `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yCoi(c.meanCoiPercent).toFixed(1)}`).join(' ');
     const h2Coords = cohorts
       .map((c, i) =>
         c.cumulativeWeightH2 !== null
-          ? `${xAt(i).toFixed(1)},${yH2(c.cumulativeWeightH2).toFixed(1)}`
+          ? `${chartXAt(cohorts.length, i, padL, plotW).toFixed(1)},${yH2(c.cumulativeWeightH2).toFixed(1)}`
           : null
       )
       .filter((pt): pt is string => pt !== null);
@@ -224,7 +223,7 @@ export function FounderAndHeritabilityPanel({
             )}
 
             {cohorts.map((c, i) => {
-              const x = xAt(i);
+              const x = chartXAt(cohorts.length, i, padL, plotW);
               return (
                 <g key={c.year}>
                   <circle cx={x} cy={yFe(c.meanEffectiveFoundersFe)} r="3.5" fill="var(--workspace-sage)" />

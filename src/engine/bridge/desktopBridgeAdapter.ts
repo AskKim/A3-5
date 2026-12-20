@@ -12,7 +12,7 @@
  * at runtime without adding any `electron` or `@tauri-apps/*` package dependencies.
  */
 
-import { bytesToBase64Pure } from '../binaryEncoding';
+import { bytesToBase64Pure, toUint8Array } from '../binaryEncoding';
 import type {
   NativeStorageBridgeOperation,
   NativeStorageBridgeResult,
@@ -66,10 +66,6 @@ export interface DesktopBridgeDelegates {
   ) => Promise<NativeStorageBridgeResult>;
   openExternalUrl?: (url: string) => Promise<boolean>;
   subscribeBackPressed?: (handler: () => void) => () => void;
-}
-
-function toUint8Array(input: Uint8Array | ArrayBuffer): Uint8Array {
-  return input instanceof Uint8Array ? input : new Uint8Array(input);
 }
 
 function getTauriInvokeFn(

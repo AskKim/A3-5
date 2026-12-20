@@ -42,6 +42,7 @@ import {
   MileageLog,
   MileageTripPurpose,
   normalizeCurrencyCode,
+  parseDollarsToCents,
   todayDateIso,
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -122,12 +123,6 @@ function logToFormState(log: MileageLog): MileageFormState {
     taxDeductible: log.taxDeductible !== false,
     notes: log.notes || '',
   };
-}
-
-function parseDollarsToCents(raw: string): number {
-  const num = Number.parseFloat(raw.replace(/[^0-9.-]/g, '').trim());
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
 }
 
 export function MileageTaxPanel({

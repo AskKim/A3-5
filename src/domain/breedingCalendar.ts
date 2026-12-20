@@ -19,18 +19,14 @@ import {
   Animal,
   WorkspaceTask,
   BreedingRecord,
+  isValidYmdIso,
   ShowEvent,
   SpeciesProfile,
   TemperatureUnit,
   todayDateIso,
 } from './models';
 
-export function isValidYmdIso(iso: string | undefined): iso is string {
-  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return false;
-  const [y, m, d] = iso.trim().split('-').map(Number);
-  const dt = new Date(Date.UTC(y, m - 1, d));
-  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
-}
+export { isValidYmdIso };
 
 // Reference astronomical New Moon: 2000-01-06T18:14:00Z
 const EPOCH_NEW_MOON_UTC_MS = Date.UTC(2000, 0, 6, 18, 14, 0);
