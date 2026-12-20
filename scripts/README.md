@@ -5,7 +5,9 @@ edit source. Several commands write, each behind an explicit flag; the most used
 `list-modules.ts --write`, `verify-dual-audience.ts --write-allowlist` and
 `verify-chunk-graph.ts --write-budget` (keeper numbers) and `verify-chunk-graph.ts --write-dev-preview-budget` (the dev preview block alone, refused unless the build is the dev preview and was built for the deploy's own `--base /<repo>/`), and the rest are marked in the table below.
 
-Four scripts here are not gates. `pedigree-from-backup.mjs` prints one animal's four-generation
+Five scripts here are not gates. `scan-duplicate-helpers.ts` re-runs the W7 scan for helper names
+that two or more files define with different bodies (`npm run scan:duplicate-helpers`; add
+`-- --with-tests` to include tests, `-- --details` to print bodies). `pedigree-from-backup.mjs` prints one animal's four-generation
 pedigree from a backup file with no browser (`npm run pedigree:from-backup`, plain words in
 [`docs/agent/rules/PEDIGREE_FROM_BACKUP.md`](../docs/agent/rules/PEDIGREE_FROM_BACKUP.md)). `reachability.ts` is a
 report-only probe: give it a page, a selector and a width, and it says whether a keeper can reach that

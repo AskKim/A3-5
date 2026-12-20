@@ -29,6 +29,9 @@ describe('cleanWorkspacePersonName', () => {
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   addDaysIso,
+  chartXAt,
+  isValidYmdIso,
+  parseDollarsToCents,
   isSampleRecordAnimal,
   applyAnimalNamePrefix,
   formatBreedingStatusForSpecies,
@@ -438,5 +441,32 @@ describe('promoting an aged kit', () => {
 
     const unknown = promoteAgedKits([kit({ species: 'Alpaca' })], [rabbit], '2026-12-12');
     expect(unknown.promoted).toEqual([]);
+  });
+});
+
+describe('shared W7 helpers — money, dates and chart x positions', () => {
+  it('parses dollar text into cents and treats blank, invalid and non-positive values as zero', () => {
+    expect(parseDollarsToCents('$12.50')).toBe(1250);
+    expect(parseDollarsToCents(' 0.99 ')).toBe(99);
+    expect(parseDollarsToCents('12.345')).toBe(1235);
+    expect(parseDollarsToCents('')).toBe(0);
+    expect(parseDollarsToCents('abc')).toBe(0);
+    expect(parseDollarsToCents('-5')).toBe(0);
+  });
+
+  it('accepts only real YYYY-MM-DD calendar days after trimming', () => {
+    expect(isValidYmdIso('2026-02-28')).toBe(true);
+    expect(isValidYmdIso(' 2026-12-19 ')).toBe(true);
+    expect(isValidYmdIso('2026-02-29')).toBe(false);
+    expect(isValidYmdIso('2026-13-01')).toBe(false);
+    expect(isValidYmdIso('')).toBe(false);
+    expect(isValidYmdIso(undefined)).toBe(false);
+  });
+
+  it('spaces chart points evenly and centers a single point', () => {
+    expect(chartXAt(1, 0, 42, 556)).toBe(42 + 278);
+    expect(chartXAt(3, 0, 42, 556)).toBe(42);
+    expect(chartXAt(3, 1, 42, 556)).toBe(42 + 278);
+    expect(chartXAt(3, 2, 42, 556)).toBe(42 + 556);
   });
 });

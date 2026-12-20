@@ -391,7 +391,7 @@ export interface ParsedDelimitedTable {
  * Detects whether the sample text uses `,`, `;`, `\t`, or `|`, inspecting the first few lines
  * so a single-line title preamble doesn't skew delimiter detection.
  */
-function detectDelimiter(sampleText: string): string {
+export function detectDelimiter(sampleText: string): string {
   const lines = sampleText.split('\n').slice(0, 6);
   const scoreLine = (line: string) => {
     let inQuotes = false;

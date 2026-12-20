@@ -52,6 +52,7 @@
     "verify:engine-name": "tsx scripts/verify-engine-name.ts",
     "lint:code": "oxlint --config .oxlintrc.json src scripts",
     "audit:long-functions": "tsx scripts/count-long-functions.ts",
+    "scan:duplicate-helpers": "tsx scripts/scan-duplicate-helpers.ts",
     "verify": "npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json",
     "verify:gates": "tsx scripts/run-gates.ts",
     "verify:test-baseline": "tsx scripts/verify-test-baseline.ts",
