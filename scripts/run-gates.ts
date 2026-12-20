@@ -7,7 +7,7 @@
  * A list written as a single `&&` chain can only run one gate at a time, so thirty-four gates that
  * each read the repo and exit cost a serial minute where four workers cost a fraction of it. This
  * runner reads the same list from `scripts/gates.json`, starts the three gates the rest is read
- * against first (the typecheck, the engine typecheck and the merge-integrity history check), then
+ * against first (the typecheck, the engine typecheck and the landing-merge check), then
  * runs everything else through four workers. Results are printed in list order, so a failure reads
  * where the gate sits in the chain instead of where its process happened to finish.
  *
@@ -24,7 +24,7 @@
  *   - adding a gate is one entry in `scripts/gates.json`, not an edit to a shell chain only one
  *     process can walk.
  *
- * Execution order is not report order: wave 1 (`lint`, `verify:engine`, `verify:merge-integrity`)
+ * Execution order is not report order: wave 1 (`lint`, `verify:engine`, `verify:landing-merge`)
  * runs concurrently first, and wave 2 is a bounded four-worker pool over the remaining entries. Exit
  * 0 only when every gate exited 0; a failing gate prints `[verify:gates] FAIL <entry>` with its own
  * output and the run exits 1, so a red half can never be read as green.
@@ -45,8 +45,8 @@ interface GateResult {
 
 const ROOT = process.cwd();
 const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
-/** Heavy gates started first at the front of the worker pool so they overlap with the fast gates. */
-const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:merge-integrity']);
+/** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
+const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:landing-merge']);
 /** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
 const BUILD_GATES = new Set(['verify:audit-budget']);
 /** Code/type/extraction gates skipped only when `--docs-only` is passed for strictly non-bundled doc diffs. */

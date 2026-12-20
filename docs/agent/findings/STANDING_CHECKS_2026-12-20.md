@@ -9,7 +9,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-**107 standing checks are sorted:** 56 entries in `scripts/gates.json`, 24 other `verify:*` or `check:*` entries in `package.json`, and 27 checks that run only in `.github/workflows/`. The three sources share many checks; each check appears once in the tables below.
+**Update — landing-merge check.** After this audit, `verify:merge-integrity` left the per-landing gate path and `verify:landing-merge` now runs on every landing instead. It compares only the landing merge commit with its two parents, not full history. It measured **3.8s** locally beside the old **179.2s**. It proves the same fact on each landing: the landing merge did not delete a file a parent still had and did not restore an older copy over a newer one. The full-history check stays available for a deep audit as `npm run verify:merge-integrity`.
+
+**108 standing checks are sorted:** 56 entries in `scripts/gates.json`, 25 other `verify:*` or `check:*` entries in `package.json`, and 27 checks that run only in `.github/workflows/`. The three sources share many checks; each check appears once in the tables below.
 
 Each row is marked one of three ways:
 
@@ -21,7 +23,8 @@ Each row is marked one of three ways:
 
 | Check | Cost | Class | What it protects |
 | --- | ---: | --- | --- |
-| `verify:merge-integrity` | 179s | proves a fact | Landing merges did not drop files `main` already had. |
+| `verify:landing-merge` | 3.8s | proves a fact | The landing merge kept every file and newer copy its parents had. |
+| `verify:merge-integrity` (deep audit, not per landing) | 179s | proves a fact | Every merge since `cutoff` kept files `main` already had. |
 | `verify:test-baseline` | over 116s locally without `--results`; seconds in CI with `--results` | proves a fact | Whole unit suite against the known-red list. |
 | `verify:coverage` | roughly 2 minutes or more | proves a fact | Whole unit suite plus changed-file coverage floor. |
 | `verify:hidden-builds` | roughly 3 to 5 minutes, manual | proves a fact | Four hidden-module production builds. |
@@ -36,8 +39,7 @@ Each row is marked one of three ways:
 
 **Three that prove least for their cost:**
 
-1. **`verify:merge-integrity` — replace with a fact check.** It costs 179s, the largest single gate, and proves only one process fact: no landing merge deleted a file `main` already had. Replace the full-history scan with a cheap check on the landing merge itself: compare the merged tree with both parents and fail on a deleted file or older copy. Keep the fact; drop the scan cost.
-   - **Next step:** a cheap landing-merge check would compare the merged tree with each of its two parents and fail when a merge deletes a path either parent had, or keeps an older copy of a path the other parent changed. It would run on the landing merge alone, not over full history, so it would name only the merge that caused the loss.
+1. **`verify:merge-integrity` — replaced on the landing path by `verify:landing-merge`.** It cost 179s, the largest single gate, and proves only one process fact: no landing merge deleted a file `main` already had or restored an older copy. The per-landing check now compares the landing merge itself with both parents and fails on a deleted file or older copy. The fact stays on every landing; the scan cost is gone from the gate path.
 2. **`reusable-build-hygiene.yml` in `repo-ops.yml` — remove.** It runs weekly, builds the app and most of its assertions are off: `baseline-kb` is 0, so the size diff is disabled, and `size-diff-advisory` is true. It only warms a cache, prints measurements and prunes expired artifacts. That is maintenance, not a standing check.
 3. **`reusable-repo-health.yml` in `repo-ops.yml` — keep and say why.** It is a report-only weekly digest, but it covers external facts no local gate can prove: live site probes, external doc links, the Pages source branch and outdated packages. Turning network probes into blocking gates would make landings flaky; keep it as a weekly issue and keep it out of merge gating.
 
@@ -48,14 +50,14 @@ The weekly repo-health digest stays in `repo-ops.yml`. It covers live site probe
 - `check:doc-claims` is currently red on fresh `main` with 18 stale claims, including removed plans commands and moved paths. It is path/name-only, costs 3.4s, and runs only in the nightly slice and weekly report; it cannot block a landing. Fix or retire the claims separately.
 - `check:doc-index` prints clean on the tree but exits 1 when `REPO` and `GITHUB_REPOSITORY` are missing because it tries to publish a rolling issue. The merge gate uses `verify:agent-index` instead.
 - Several cheap checks prove paths or names only, but cost under 2s each (`verify:agent-doc-links`, `verify:agent-index`, `verify:live-docs`, `verify:readmes`, `verify:structure`, `verify:boot-shims`, `verify:framework-manifest`, `verify:fixtures`). They are not cost problems; they simply must not be read as proof that the linked page or named item is true.
-- No check was removed or changed in this round. This page is the deliverable.
+- The original audit changed no check. The follow-up change above replaced the per-landing history scan with the cheap landing-merge check while keeping the deep audit available.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Counts and method
 
 - `scripts/gates.json`: 56 entries; each gate also exists as a `package.json` script.
-- `package.json`: 77 `verify:*` and `check:*` entries; 53 are in the gates list, 24 are package-only.
+- `package.json`: 78 `verify:*` and `check:*` entries; 53 are in the gates list, 25 are package-only (including the deep `verify:merge-integrity`).
 - `.github/workflows/`: 53 YAML files. Active standing check jobs not already listed in the two tables above add 27 checks. Release, deploy, manual build/export/unzip/promote, branch-cleanup actions and unwired reusable templates are not checks and are listed under "Workflow map" below.
 - Costs were measured on this checkout with warm `node_modules` using `npm run --silent` sequentially, rounded to 0.1s. Browser, build and CI workflow costs are estimates because they need Chromium, multiple Vite builds or GitHub runners. The gate run took 118.3s serially without `verify:merge-integrity`, which alone took 179.2s.
 
@@ -100,7 +102,7 @@ The weekly repo-health digest stays in `repo-ops.yml`. It covers live site probe
 | `verify:agent-doc-links` | Relative Markdown links and fragments resolve in agent docs, primers, knowledge and decisions. | A dead doc link or missing heading. | 0.4s | proves a path or name exists only |
 | `verify:live-docs` | Every docs page is named on the live list or has a live reader. | An unlisted docs page ships. | 1.2s | proves a path or name exists only |
 | `verify:silent-catches` | Every catch has a comment naming its reason class. | An error is swallowed with no written reason. | 0.8s | proves a fact |
-| `verify:merge-integrity` | Landing merges kept every file and newer copy `main` already had. | A merge silently deletes files `main` gained. | 179.2s | proves a fact |
+| `verify:landing-merge` | The landing merge kept every file and newer copy its two parents had, deleting no file a parent had and restoring no older copy over a newer one. | A landing merge silently deletes files `main` gained or keeps an old copy of a changed file. | 3.8s | proves a fact |
 | `verify:memory` | Source follows the memory budget for photos, database copies and re-reads. | A full photo or second database copy stays in memory. | 2.0s | proves a fact |
 | `verify:wire` | Wire entries have time, author, gist, claim and wait fields; author files are plain text; freshness, chat labels and size base/direction hold. | A malformed, misattributed or stale wire entry. | 0.3s | proves a fact |
 | `verify:wire-index` | Wire `INDEX.md` matches the author files. | The wire index is stale or hand-edited. | 0.3s | proves a fact |
@@ -120,12 +122,13 @@ The weekly repo-health digest stays in `repo-ops.yml`. It covers live site probe
 | `verify:import-empty-review` | Unit test: an empty review list gets the sentence that fits it. | Wrong empty review wording. | 0.8s | proves a fact |
 | `verify:audit-budget -- --build` | Builds the release and all-modules bundles and bounds total JavaScript and dev-only weight. | Bundle weight creeps past its ceiling. | 4.9s warm | proves a fact |
 
-### B. Package-only `verify:*` and `check:*` entries (24)
+### B. Package-only `verify:*` and `check:*` entries (25)
 
 | Check | What it actually asserts | Break it would catch | Cost | Class |
 | --- | --- | --- | ---: | --- |
 | `verify:cold-store` | Part of `verify:naming`: old storage wording is not used for the cold store. | The glossary regression returns. | 1.2s | proves a fact |
 | `verify:engine-name` | Part of `verify:naming`: no file name uses `core`. | The retired `core` file name returns. | 0.4s | proves a fact |
+| `verify:merge-integrity` | Deep audit over every merge since `cutoff`: landing merges kept every file and newer copy `main` had, `mustExist` paths exist, `allowedDrops` are live, and renders keep merge drivers. | A merge silently deletes files `main` gained or reverts a one-side change. | 179.2s | proves a fact |
 | `verify:gates` | Runs the 56 gates in four parallel workers and fails if any gate is red; coverage is not included. | Nothing itself; it orchestrates the gate rows above. | about 90s parallel | proves neither |
 | `verify:test-baseline` | Whole unit suite passes against `known-red-tests.json`; new red rows are refused; CI reads `--results`. | A new failing test is hidden or a known-red row is abused. | over 116s locally; seconds in CI | proves a fact |
 | `verify:fast` | Composite: `tsc --noEmit`, changed Vitest files and `verify:gates`. | Local quick regression. | roughly 1 to 2 minutes | proves a fact |

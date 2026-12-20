@@ -128,6 +128,7 @@
     "owner:queue": "tsx scripts/print-owner-queue.ts",
     "verify:human-register": "tsx scripts/verify-human-register.ts",
     "verify:merge-integrity": "tsx scripts/verify-merge-integrity.ts",
+    "verify:landing-merge": "tsx scripts/verify-landing-merge.ts",
     "verify:audit-budget": "tsx scripts/verify-audit-budget.ts",
     "verify:import-field-label": "vitest run src/domain/__tests__/pedigreeCellMeta.test.ts",
     "verify:import-plain-sentences": "vitest run src/components/__tests__/importRestorePlainSentences.test.tsx",

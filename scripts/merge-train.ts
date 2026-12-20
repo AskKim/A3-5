@@ -1011,7 +1011,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       };
     }
 
-    // Commit merge M first so verify:merge-integrity Leg 4 sees exact single-side blobs on M.
+    // Commit merge M first so verify:landing-merge sees exact single-side blobs on M and its parents.
     const commitRes = git(cwd, ['commit', '--no-edit', '--no-verify']);
     if (commitRes.status !== 0) {
       git(cwd, ['merge', '--abort']);
