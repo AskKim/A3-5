@@ -86,7 +86,7 @@ Nothing was moved, deleted, renamed or taken out of a ceiling.
 
 `npx vitest run` on focused docs/plan-summary tests, `npx tsc --noEmit`,
 `npm run audit:docs -- --check`, `npm run verify:agent-doc-links`, `npm run verify:live-docs`,
-`npm run verify:agent-index`, `npm run verify:remaining-work` (with no staging sibling it checks the
-0/0 tree; packet 3's 17/74 cannot pass this check without staging, which is part of the blocker),
+`npm run verify:agent-index`, `npm run verify:remaining-work` (retired on 2026-12-19 with the A3-5 plan queue; at this
+landing it checked the 0/0 tree, and packet 3's 17/74 could not pass without staging, which is part of the blocker),
 `npm run verify:wire`, `npm run verify:wire-index`, `npm run verify:decisions`, `npm run verify:gates`,
 and `git diff --check`.

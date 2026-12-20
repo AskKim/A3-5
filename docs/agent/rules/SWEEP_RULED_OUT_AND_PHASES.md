@@ -289,8 +289,9 @@ and one settings bug were reproduced; the fixes are IMP-602 and IMP-603.
    speciesCodes: { rabbit: 'RAB' } })` + `withSpeciesCalendarCode(·, 'Rabbit', '')` left
    `{ rabbit: 'RAB' }` and now yields `{}`.
 
-Re-prove all four with `npx vitest run src/domain/__tests__/planClaims.test.ts
-src/domain/__tests__/calendarImportSettings.test.ts` (50 tests) and `npm run verify:plans`.
+Re-prove the calendar half with `npx vitest run src/domain/__tests__/calendarImportSettings.test.ts`;
+the plan-claim half, its `planClaims.test.ts` suite and `npm run verify:plans` were retired on
+2026-12-19 with the A3-5 plan queue.
 
 Ruled out at the same commit, by calling the functions rather than reading them:
 `normalizeSpeciesCalendarCode` maps `rab`, ` R.A.B ` → `RAB`, keeps `12`/`42`, and returns `''` for

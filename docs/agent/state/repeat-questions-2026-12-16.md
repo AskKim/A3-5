@@ -31,7 +31,7 @@ existing answer on the ask log.
 | 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
 
 A new paragraph in `AGENTS.md` §1 links this page and the standing answer files: `wake/README.md`,
-`WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
+`AskKim/buffy` `agent/team/WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
 some wordy prose in `AGENTS.md` so the file stays under its 23,000-byte check line.
 
 Nothing else changed: no code, test, on-screen copy, scorecard, deploy file, budget, ceiling,

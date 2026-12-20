@@ -13,7 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ### The rule this inventory uses
 
-`docs/agent/rules/WORKING_TOGETHER.md` rule 8 says: "A file stays on dev only if the app's build, a
+`AskKim/buffy` `agent/WORKING_TOGETHER.md` rule 8 says: "A file stays on dev only if the app's build, a
 check, or a poll needs it there. Everything else that is team material — living docs, ideas, audits
 and prose — belongs in `AskKim/buffy`." `docs/agent/MEMORY_JOGGER.md` repeats it for every poll.
 
@@ -27,13 +27,13 @@ The second row says rules, findings, decisions, state pages, the wire and ask fi
 jogger and the start page stay in `AskKim/A3-5`. It also says the wire and ask move to buffy later,
 after the current rebuild settles. That later move is not part of this list.
 
-`docs/agent/team/MISC_BRIDGE.md` says `AskKim/buffy` is the public home for living,
+`AskKim/buffy` `agent/team/MISC_BRIDGE.md` says `AskKim/buffy` is the public home for living,
 non-load-bearing docs, ideas, agent working docs and audit reports.
 
 **Not candidates (stay by rule):** `docs/agent/rules/`, `docs/agent/findings/` (including the
 `KEEPER_WALK_*` and `JOB_*` walk findings), `docs/agent/state/`, `docs/decisions/`, the wire and ask
 folders and wake cards, `docs/agent/MEMORY_JOGGER.md`, and the start pages
-`docs/agent/rules/START_FAST.md` and `docs/agent/rules/START_AS_A_NEW_ASSISTANT.md`.
+`AskKim/buffy` `agent/START_FAST.md` and `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTANT.md`.
 
 **Check-read docs outside this list stay:** `docs/knowledge/` (`verify:knowledge-base`),
 `docs/agent/platforms/` (`regen-agent-config`, `verify-agent-config`),

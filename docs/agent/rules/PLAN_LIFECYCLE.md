@@ -15,7 +15,7 @@ Moved out of `GEMINI.md` on 2026-12-02 to keep the file Gemini / AI Studio auto-
 request small; the rules are unchanged. What an agent must do every turn — emit the `PLANS:` line,
 claim before starting, touch on later runs, release when finishing, sync at block boundaries, land
 the block — stays in [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDER_PROTOCOL.md#startup-check-incomplete-plan--work-notice) and the claim
-bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
+bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those rules.
 
 **The commands themselves:** none in A3-5; live plans are read-only copies in
 `AskKim/staging/plans/`.
