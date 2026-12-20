@@ -22,12 +22,31 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 07:07 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Finished the 2026-12-19 09:01 CST Google OAuth redirect look job on fresh main 64518157d: confirmed the OAUTH-REDIRECT-BASE-1 fix and its tests are already on main as commit 75e8141e9 (ported from the quarantined queue branches), wrote docs/agent/state/google-oauth-redirect-setup-2026-12-19.md with copy-ready Google console values and proof, added README rows and this entry.
+- Ref: 6 focused files / 227 tests and npx tsc --noEmit pass on fresh main; /Pedigree/ build with a test client ID exits 0, points at /Pedigree/assets/index-BXZf5Q2x.js and inlines the ID 2 times; docs checks pass; verify:gates timed out locally at 295 s.
+- Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live.
+- Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-20 07:32 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: W2 read-only unused-export look on fresh origin/main e9fe87d2e: AST scan found 142 runtime exports read nowhere outside their own file across 80 files (9 plain delete, 108 un-export only, 25 keep for dynamic import or string-title evidence); full suite exit 0 with 873 passed and 1 skipped test file, 9,685 passed and 5 skipped tests; all 117 hypothetical safe deletions remove 426 statements, 370 lines, 104 functions and 460 branches (373, 331, 90 and 369 covered), every area floor stays clear and no file falls to zero coverage; wrote the full per-symbol report and landed docs only, no code deleted.
+- Ref: docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md; base e9fe87d2e; prior W2 commits 3ef813998 and 7d183e563; no app code, tests, package.json, gates, ceilings, budget, prompts, deploy files or AskKim/Pedigree touched.
+- Do not repeat: Kim picks delete or un-export for the 117 safe candidates and confirms the 25 keep items; the W2 plan row lives in AskKim/staging and was not edited.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
 ### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
 - Did: Diagnosed the 11:32 UTC Merge Train freeze from run logs: runs 50613214618 (schedule, failure 22 min) and 50615495975 (push, failure) both ended on the script's 15-minute soft budget after midpoint bisection (21 -> 11 -> 6 -> 3 -> 2) of batches failing verify:merge-integrity then verify:wire, each check costing about 3 minutes, ending 'Done — 0 landed, 0 quarantined'; cancelled runs 50617873961 and 50617873961 had no jobs because GitHub cancels the older pending run in the same concurrency group when a new push queues (cancel-in-progress false protects only the running run). Fixed scripts/merge-train.ts: large accepted batches skip the combined check and are landed in pairs through drainSubBatch, so a clean pair lands or a bad branch is quarantined before budget. mergeTrain tests 26 pass.
 - Ref: No gate, ceiling, prompt or deploy file changed. Duplicate queue refs sharing one commit can be removed safely while keeping one ref.
 - Do not repeat: Owner call on queue- (changes master_system_prompt.md) and on the kindling branch tip that raises a chunk budget ceiling; dispatching the workflow on a temporary branch runs the fixed script without touching main.
 - Chat: freebuff/34d88a4bc156a32c0b8a650b
+### 2026-12-20 05:26 CST — chats (chat: lessons-enforced-2026-12-20)
+
+- Did: Enforced two lessons from docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (moved out of docs/agent/ earlier): added docs/agent/rules/POLL_LIST.md for lesson 11 with scripts/verify-poll-list.ts wired as verify:poll-list in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md, plus a jogger pointer, index rows, LIVE_DOCS line, reading-map row and regenerated KNOWLEDGE_BASE.md; added one unenforced line to docs/agent/rules/ASSISTANT_ROUND.md for the vary-briefs rule because briefs are not stored in the repo.
+- Ref: Red-first scratch copies failed exit 1 (lost rulings read, gone docs/agent/state/IDLE_WORK.md path, jogger without pointer) and the real tree passes verify:poll-list exit 0; lint, audit:docs -- --check, verify:sweep-parity, verify:live-docs, verify:rule-duplication, verify:agent-doc-links, verify:agent-config, verify:agent-index, verify:knowledge-base, verify:wake-cards, verify:landing-tree, preflight:lint, verify:dual-audience, verify:silent-catches, verify:sweep-hygiene, verify:workflows-catalog, verify:structure, verify:decisions, verify:human-register, verify:pages-publication, verify:engine and verify:layers PASS on main tip a346bcc56; a full verify:gates run exceeded the five-minute shell locally.
+- Do not repeat: No prose-only gate for the vary-briefs rule; briefs are not stored in the repo, so no check can see the shape of work they ask for.
+- Chat: lessons-enforced-2026-12-20
 
 ### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
@@ -35,6 +54,12 @@ marker, newest first.
 - Ref: No workflow, gate, budget, prompt or scorecard changed; verify:gates, verify:landing-tree, verify:workflows-catalog and the 26 mergeTrain tests pass.
 - Do not repeat: Landing this fix through the same train; owner may need to delete any remaining 244-character queue-* branch that cannot be quarantined.
 - Chat: freebuff/34d88a4bc156a32c0b8a650b
+### 2026-12-20 02:42 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review domain chunk (442 files, 437 code, 262 tests): 18 duplicate-code groups, 3 test-only files with 2 remove candidates, 16 low-value tests, 12 broken path occurrences over 8 targets and 17 token-cost items; added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index and git diff --check to pass.
+- Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
 

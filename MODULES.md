@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 754
-- **Reusable Framework (non-content-specific):** 83 (11.0%)
-  - Engine Foundation (`src/engine/`): 44
+- **Total Non-Test Source Modules:** 756
+- **Reusable Framework (non-content-specific):** 85 (11.2%)
+  - Engine Foundation (`src/engine/`): 46
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 671 (89.0%)
+- **Content-Specific Modules:** 671 (88.8%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (83)
+## 1. Reusable Framework / Non-Content-Specific Modules (85)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (44)
+### Engine Foundation (`src/engine/`, `@engine/*`) (46)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -56,6 +56,8 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/crypto.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/deviceCapabilityProfile.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/deviceCapabilityTiers.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/diagnosticSink.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/engineEventBus.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/genericRegistries.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/genericSync.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |

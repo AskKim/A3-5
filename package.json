@@ -102,6 +102,7 @@
     "wire:index": "tsx scripts/wire-index.ts",
     "wire:append": "tsx scripts/wire-append.ts",
     "verify:live-docs": "tsx scripts/verify-live-docs.ts",
+    "verify:poll-list": "tsx scripts/verify-poll-list.ts",
     "verify:wire": "tsx scripts/verify-wire.ts",
     "verify:wire-index": "tsx scripts/verify-wire-index.ts",
     "verify:ask": "tsx scripts/verify-ask.ts",

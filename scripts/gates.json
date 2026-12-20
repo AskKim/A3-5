@@ -35,6 +35,7 @@
   "verify:rule-duplication",
   "verify:agent-doc-links",
   "verify:live-docs",
+  "verify:poll-list",
   "verify:silent-catches",
   "verify:merge-integrity",
   "verify:memory",

@@ -30,6 +30,7 @@ docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md — live reade
 docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md — live reader: dated fresh-eyes evidence for the open V3 tag call and its blockers; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/STANDING_CHECKS_2026-12-20.md — live reader: Shape 15 standing-checks audit for follow-up decisions; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md — live reader: dated review and two-pass action record for image/junk chunks D1-D3 and T6; records removals, 24-hour holds, totals and 163 buffy pages to fix; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md — live reader: dated review of the domain chunk for Kim's optimization review; five counts and report-only findings tables; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/BOOT_NAMES_SWEEP_2026-12-20.md — live reader: dated sweep evidence for the boot-read rule and index files; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md — live reader: dated Merge Train run evidence and the merge-train.ts fix for the 2026-12-20 stall; indexed in docs/agent/README.md and docs/README.md
 docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -75,6 +76,7 @@ docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCL
 docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/POLL_LIST.md — check: verify:poll-list reads it; docs/agent/MEMORY_JOGGER.md points to it
 docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md names it
 docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
@@ -150,3 +152,4 @@ docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans st
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md — live reader: dated fresh-eyes evidence for the open memory-map fixes; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md — live reader: dated W2 unused-export report with safe-removal evidence, keep reasons and measured coverage effect; indexed in docs/agent/README.md and docs/README.md
