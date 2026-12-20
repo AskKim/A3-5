@@ -106,8 +106,7 @@ function quickParentHelperClass(isBlank: boolean): string {
  * The one line under the auto-cascade checkbox when there is no chore preview to count.
  *
  * Names the configuration the preview needs — the same three causes the bindings guard on — and
- * never prints a count of zero. A species with parents and a date but no milestones gets its own
- * sentence instead of being told to pick a parent that is already picked.
+ * never prints a count of zero.
  */
 function buildChorePreviewHint(args: {
   hasSire: boolean;
@@ -124,11 +123,8 @@ function buildChorePreviewHint(args: {
   } else if (!args.hasDam) {
     parents = `pick a ${args.femaleLabel}`;
   }
-  if (parents === '' && args.hasBredDate) {
-    return 'No Master Task List tasks are set up for this species yet.';
-  }
   const parts = [parents, args.hasBredDate ? '' : 'set the breeding date'].filter(Boolean);
-  return `To preview the tasks, ${parts.join(', then ')}.`;
+  return parts.length > 0 ? `To preview the tasks, ${parts.join(', then ')}.` : '';
 }
 
 export function PairingLoggerSection(props: PairingLoggerSectionProps) {

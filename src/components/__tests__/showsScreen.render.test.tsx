@@ -304,6 +304,26 @@ describe('ShowsScreen show editor', () => {
     expect(within(dialog).getByText('General Show Notes')).toBeTruthy();
   });
 
+  it('keeps archived animals out of the active show string until archived stock is included', () => {
+    const active = animalFixture('animal-active-show', 'Rosie');
+    const archived: HerdAnimal = {
+      ...animalFixture('animal-archived-show', 'Hazel'),
+      status: 'Archived',
+      archived: true,
+    };
+    renderShows({ animals: [active, archived] });
+    fireEvent.click(screen.getByRole('button', { name: 'Add Show' }));
+    const dialog = screen.getByRole('dialog', { name: 'Add Show & Results' });
+
+    expect(within(dialog).getByText('Rosie')).toBeTruthy();
+    expect(within(dialog).queryByText(/Hazel/)).toBeNull();
+    const includeArchived = within(dialog).getByRole('checkbox', {
+      name: /Include Sold \/ Deceased \/ Archived stock/,
+    });
+    fireEvent.click(includeArchived);
+    expect(within(dialog).getByText(/Hazel/)).toBeTruthy();
+  });
+
   it('warns when a withdrawal hold overlaps the show date and saves anyway on confirmation', async () => {
     const animal = animalFixture('animal-withdrawal', 'Hazel');
     const { onSaveShow } = renderShows({
