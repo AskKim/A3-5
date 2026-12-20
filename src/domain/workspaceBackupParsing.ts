@@ -725,7 +725,7 @@ export function parseWorkspaceBackupHerdRecords(
         projectedCoiPercent: finiteNonNeg(b.projectedCoiPercent, 0),
         liveCount: Math.round(finiteNonNeg(b.liveCount, 0)),
         stillbornCount: Math.round(finiteNonNeg(b.stillbornCount, 0)),
-        fosteredCount: Math.round(finiteNonNeg(b.fosteredCount, 0)),
+        fosteredCount: Math.round(finiteNum(b.fosteredCount, 0)),
         weanedCount: Math.round(finiteNonNeg(b.weanedCount, 0)),
         weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
         offspringCreated: Boolean(b.offspringCreated),
