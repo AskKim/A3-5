@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
 - Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
 - Chat: tasks-care-breeding-keeper-walk
+### 2026-12-19 19:49 CST — chats (chat: docs/app move)
+
+- Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
+- Ref: Land the docs/app move through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: docs/app move
+
 ### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
 
 - Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).

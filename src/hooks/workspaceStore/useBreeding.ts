@@ -153,7 +153,7 @@ interface BreedingOutcomePatch {
   litterWeightMilestones?: LitterWeightMilestone[];
   notes: string;
   registerJuniorCount: number;
-  /** Total weaned kit records to hold, added from the weaning count rather than the live count. */
+  /** Total kit records to hold, based on the live-born count rather than the weaning count. */
   registerWeanedKitCount?: number;
   offspringDrafts?: Array<Pick<LitterOffspringDraft, 'name' | 'tattoo' | 'sex'>>;
   shiftPostBirthTasksToActualDate?: boolean;
@@ -196,9 +196,9 @@ export async function updateBreedingOutcomeAction(
     try {
       let createdAny = existing.offspringCreated;
       const requestedDrafts = patch.offspringDrafts;
-      // The survivor count is the ceiling: a stillborn kit never becomes an animal, and a count
-      // field that drifted must not invent one or drop the whole litter. Once a weaned count is
-      // entered it names the survivors, so that count caps creation too.
+      // The live-born count is the ceiling: a stillborn kit never becomes an animal, and a count
+      // field that drifted must not invent one or drop the whole litter. A weaned count never
+      // reduces it, so marking kits weaned never changes how many kits the kindling created.
       const survivorCeiling = survivorCountForLitter(patch.liveCount, patch.weanedCount);
       const askedFor = requestedDrafts
         ? requestedDrafts.length

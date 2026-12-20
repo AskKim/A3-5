@@ -682,7 +682,7 @@ describe('BreedingScreen ledger', () => {
       actualBirthDateIso: '2026-04-02',
       weanedCount: 4,
       weanedDateIso: '2026-06-01',
-      registerWeanedKitCount: 4,
+      registerWeanedKitCount: 5,
     });
 
     // The outcome port's resolved promise is the save signal; the notice is read after it.
@@ -692,12 +692,12 @@ describe('BreedingScreen ledger', () => {
     await expect(outcomePortAnswer).resolves.toBe(true);
 
     const notice = await screen.findByRole('status');
-    expect(notice.textContent).toContain('Added 4 weaned kits');
+    expect(notice.textContent).toContain('Added 5 weaned kits');
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
     expect(onGoToHerd).toHaveBeenCalledTimes(1);
   });
 
-  it('shows existing kits and never offers a delete when the weaned count changed later', () => {
+  it('shows existing kits and offers the missing live-born kits when the weaned count is lower', () => {
     const existingKits = [1, 2].map(
       (n) =>
         ({
@@ -735,7 +735,8 @@ describe('BreedingScreen ledger', () => {
     });
 
     expect(screen.getByText(/2 kit records already in the herd/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add weaned kits to the herd' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add weaned kits to the herd' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
   });
 
   it('offers to add the missing kits when more were weaned after some already exist', async () => {
@@ -868,9 +869,9 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
     expect(patch.serviceFeeDirection).toBeUndefined();
     expect(patch.serviceFeeCents).toBeUndefined();
-    // The 6 weaned kits are the survivors, so the stillborn count is never offered.
-    expect(patch.registerJuniorCount).toBe(6);
-    expect(patch.offspringDrafts).toHaveLength(6);
+    // All 7 live-born kits are offered; the stillborn count is never offered.
+    expect(patch.registerJuniorCount).toBe(7);
+    expect(patch.offspringDrafts).toHaveLength(7);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');
     const grams = parseWeightInputToGrams('1.5', resolveSpeciesWeightUnit(profile, settings));
     expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
@@ -1063,7 +1064,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.offspringDrafts?.map((d) => d.tattoo)).toEqual(kits.map((k) => k.tattoo));
   });
 
-  it('offers the survivors only, following the weaned count when the keeper entered one', async () => {
+  it('offers all 12 live-born kits and keeps that count after a lower weaned count is entered', async () => {
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
     );
@@ -1080,9 +1081,9 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(screen.queryByLabelText(`${profile.offspringLabel} #13 name`)).toBeNull();
 
     fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '8' } });
-    expect(screen.getByText(/8 kit records will be added to your herd/)).toBeTruthy();
-    expect(screen.getByLabelText(`${profile.offspringLabel} #8 name`)).toBeTruthy();
-    expect(screen.queryByLabelText(`${profile.offspringLabel} #9 name`)).toBeNull();
+    expect(screen.getByText(/12 kit records will be added to your herd/)).toBeTruthy();
+    expect(screen.getByLabelText(`${profile.offspringLabel} #12 name`)).toBeTruthy();
+    expect(screen.queryByLabelText(`${profile.offspringLabel} #13 name`)).toBeNull();
 
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
@@ -1090,8 +1091,8 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.liveCount).toBe(12);
     expect(patch.stillbornCount).toBe(2);
     expect(patch.weanedCount).toBe(8);
-    expect(patch.registerJuniorCount).toBe(8);
-    expect(patch.offspringDrafts).toHaveLength(8);
+    expect(patch.registerJuniorCount).toBe(12);
+    expect(patch.offspringDrafts).toHaveLength(12);
   });
 
   it('says Added 12 kits to the herd with a Herd page button after saving', async () => {
