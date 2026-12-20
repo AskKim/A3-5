@@ -18,10 +18,22 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-19 21:11 CST — dana
+### 2026-12-19 21:13 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/MEMORY_MAP.md: fixed pedigree floor and request note, CDP range, settle time, CSV count and tree wording, CSV shelf instruction, run command build step, seed size, dev preview command and Last-Edited Timestamp 2026-12-19.
 - Ref: MEMORY-MAP-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:05 CST — dana
+
+- Did: retired the plan claim and plan sync lines from the agent rule files and the agent-config gate (PLANS-RUN-DROP-1).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:05 CST — dana
+
+- Did: dropped the A3-5 plan queue (PLANS-RUN-DROP-1) — plan tools, queue render, Admin Run plan counts and plans-check workflow removed; plans stay in AskKim/staging and the ideas backlog stays put; no plan render can run here again. Docs: the plan tools left, so rule pages are next, by Bea.
+- Ref: Nothing.
 - Do not repeat: Nothing.
 
 ### 2026-12-19 20:15 CST — dana
