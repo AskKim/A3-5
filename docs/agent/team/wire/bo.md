@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:34 CST — bo
+
+- Did: Rule 15 is now live in AskKim/buffy agent/WORKING_TOGETHER.md: check the repository list and its protection before saying a repo cannot be written, before sending work away and before opening a work chat; protected today are AskKim/A3-5 (Merge Train only), AskKim/Pedigree (live) and AskKim/A3-6 (AI Studio only); every other AskKim repo takes a direct commit.
+- Ref: Docs only, no code, gate, ceiling, prompt or deploy file.
+- Do not repeat: Nothing.
+
 ### 2026-12-20 12:13 CST — bo
 
 - Did: Trimmed repeated boot strings in workspaceStore errors, diagnostics notices, crash-share message and Google Calendar prefix, and restored chunk-budget.json to origin/main; keeper build (base `/`) boot is 1,241,685 B against the unchanged 1,242,112 B (1213 KiB) ceiling measured with `npm run verify:bundle-budget`, and the kindling chore fix from bda3855 is cherry-picked onto fresh origin/main
