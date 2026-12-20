@@ -183,9 +183,13 @@ async function main(): Promise<void> {
 
   const skipBuild = process.argv.includes('--skip-build');
   const docsOnly = process.argv.includes('--docs-only');
+  const skipExtraction = process.argv.includes('--skip-extraction');
   const skipped = [
     ...(skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : []),
     ...(docsOnly ? allGates.filter((entry) => CODE_ONLY_GATES.has(parseEntry(entry).command)) : []),
+    ...(skipExtraction && !docsOnly
+      ? allGates.filter((entry) => parseEntry(entry).command === 'verify:extraction')
+      : []),
   ];
   const skippedSet = new Set(skipped);
   const gates = skippedSet.size > 0 ? allGates.filter((entry) => !skippedSet.has(entry)) : allGates;

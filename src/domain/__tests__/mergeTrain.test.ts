@@ -26,6 +26,7 @@ import {
   type PagesPublishUpdate,
   drainQueue,
   isNonBundlePath,
+  needsExtractionCheck,
   retryTransient,
   summariseRun,
 } from '../../../scripts/merge-train';
@@ -1003,5 +1004,17 @@ describe('merge-train FIFO queue drainer', () => {
     expect(summary.landed).toBe(1);
     expect(summary.quarantined).toBe(0);
     expect(git(fx.bare, ['show', 'main:src/keep.ts'])).toContain('keep = 1');
+  });
+
+  it('skips verify:extraction only when no extractable layer or config files changed', () => {
+    expect(needsExtractionCheck(['src/components/HerdScreen.tsx', 'src/domain/models.ts', 'scripts/land.ts'])).toBe(false);
+    expect(needsExtractionCheck(['src/hooks/useWorkspaceStore.ts', 'src/app/AppShell.tsx'])).toBe(false);
+    expect(needsExtractionCheck(['src/engine/storage/adapter.ts'])).toBe(true);
+    expect(needsExtractionCheck(['src/features/sync/peer.ts'])).toBe(true);
+    expect(needsExtractionCheck(['src/utils/useKeyboardInset.ts'])).toBe(true);
+    expect(needsExtractionCheck(['package.json'])).toBe(true);
+    expect(needsExtractionCheck(['tsconfig.engine.json'])).toBe(true);
+    expect(needsExtractionCheck(['scripts/rehearse-engine-extraction.ts'])).toBe(true);
+    expect(needsExtractionCheck([])).toBe(true);
   });
 });

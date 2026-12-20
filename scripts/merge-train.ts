@@ -64,7 +64,7 @@ export interface DrainOptions {
   /** Override GitHub commit status reporting (used by tests; defaults to GitHub REST API when token is set). */
   setCommitStatus?: (update: CommitStatusUpdate) => Promise<void>;
   /** Override the fast per-branch check commands after merge+commit. */
-  runChecks?: (cwd: string, context?: { docsOnly?: boolean }) => { ok: boolean; detail: string };
+  runChecks?: (cwd: string, context?: { docsOnly?: boolean; skipExtraction?: boolean }) => { ok: boolean; detail: string };
   /** Override the per-drain build check commands (audit-budget + bundle-budget). */
   runBuildChecks?: (cwd: string) => { ok: boolean; detail: string };
   /** Skip `npm run prepare` / `npm ci` when testing in a synthetic repo without full npm setup. */
@@ -554,9 +554,36 @@ function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean;
   return { ok: true, detail: 'all checks passed' };
 }
 
-function defaultRunFastChecks(cwd: string, context?: { docsOnly?: boolean }): { ok: boolean; detail: string } {
+/**
+ * Returns true when any changed file can affect `verify:extraction` (the isolated `src/engine` +
+ * `src/features` + `src/utils` compile & test rehearsal). Changes solely in `src/components/`,
+ * `src/domain/`, `src/hooks/`, `src/app/`, `src/storage/`, `docs/`, `.github/`, or unrelated
+ * `scripts/` cannot break the isolated extraction rehearsal, saving ~25-30s per batch.
+ */
+export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
+  if (changedFiles.length === 0) return true;
+  return changedFiles.some((file) => {
+    const normalized = file.replace(/\\/g, '/').replace(/^\.\//, '');
+    return (
+      normalized.startsWith('src/engine/') ||
+      normalized.startsWith('src/features/') ||
+      normalized.startsWith('src/utils/') ||
+      normalized === 'package.json' ||
+      normalized === 'package-lock.json' ||
+      /^tsconfig.*\.json$/.test(normalized) ||
+      /^vitest.*\.config\./.test(normalized) ||
+      normalized === 'scripts/rehearse-engine-extraction.ts'
+    );
+  });
+}
+
+function defaultRunFastChecks(
+  cwd: string,
+  context?: { docsOnly?: boolean; skipExtraction?: boolean }
+): { ok: boolean; detail: string } {
   const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
   if (context?.docsOnly) gateArgs.push('--docs-only');
+  else if (context?.skipExtraction) gateArgs.push('--skip-extraction');
   return runCheckSteps(cwd, [
     // Fast static gates per batch; `verify:audit-budget -- --build` is deferred to once per drain.
     // `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in `origin/main..HEAD`
@@ -1039,8 +1066,12 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       .map((l) => l.trim())
       .filter(Boolean);
     const docsOnly = changedFiles.length > 0 && changedFiles.every((file) => isNonBundlePath(file));
+    const skipExtraction = !docsOnly && !needsExtractionCheck(changedFiles);
+    if (skipExtraction) {
+      console.log('[merge-train] Skipping verify:extraction (no engine/features/utils changes)');
+    }
 
-    const fastResult = runFastChecks(cwd, { docsOnly });
+    const fastResult = runFastChecks(cwd, { docsOnly, skipExtraction });
     if (!fastResult.ok) {
       return failBatchOrFallback(fastResult.detail);
     }
