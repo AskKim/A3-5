@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 08:58 CST — dana
+
+- Did: line 32 of prompts/master_system_prompt.md replaced with Bea's accepted Plan Lifecycle wording; primers regenerated.
+- Ref: MASTER-PROMPT-LINE-32-2
+- Do not repeat: Nothing.
+
 ### 2026-12-20 03:57 CST — dana
 
 - Did: Followed Bea's ruling on docs/agent/state/starter-csv-template-2a-2026-12-19.md: line 39 now names commit 07c5bc17f and merge d303f5ee4 and drops the chat-reply sentence; line 17 says "No new code file or module"; Last-Edited Timestamp set to 2026-12-20.
