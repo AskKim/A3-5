@@ -20,6 +20,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | --- | --- | --- | --- | --- |
 | Pedigree | `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 21 | 24 | No (`scrollWidth` stays at the viewport width) |
 | Add animal | `add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`, `add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png` | 8 | 19 | No (`scrollWidth` stays at the viewport width) |
+| Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
 | Shows | pending | pending | pending | pending |
 | Reports | pending | pending | pending | pending |
 
@@ -163,3 +164,65 @@ Screenshots for this screen:
 | [add-animal-390-400.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, top |
 | [add-animal-390-400-details.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400% with the form scrolled to the ownership section |
 | [add-animal-390-400-parents.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400% with the form scrolled to the parents section |
+
+### Shows screen
+
+Route `/?route=shows` (shown as `/shows/`), `Shows & Events` for Rabbit, sample herd with two shows (`Pacific Northwest ARBA All-Breed Show`, `Nov 29, 2026` and `Jan 7, 2027`). The audit build ships the screen; the browser-local override `pedigree.dev.moduleStatusOverrides.v1` turned `shows` on, because the keeper build hides it (`src/app/moduleHiderIds.ts`).
+
+At 200% (`shows-390-200.png`, `shows-390-200-top.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header |
+| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select |
+| 200% | `Remove` button (show 1, `Pacific Northwest ARBA All-Breed Show`, `Nov 29, 2026`) | show card action column, right side, bottom button | 58 px box, 61 px label clipped |
+| 200% | `Remove` button (show 2, `Pacific Northwest ARBA All-Breed Show`, `Jan 7, 2027`) | second show card action column, bottom button | 58 px box, 61 px label clipped |
+| 200% | `Add Show` button | top of the show list card, under `Show strings & entry deadlines for Rabbit` | at scroll top it is covered by the fixed bottom nav bar |
+| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped (six nav items now, with `Reports`) |
+| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped |
+| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped |
+| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped |
+| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 38 px text clipped |
+
+Also seen at 200% (not controls): the card heading truncates to `Shows & …` and the show title wraps to six narrow lines; the panel title `Shows & Events` and the description wrap but fit; the show action column (`Entry Form`, `Remark Cards`, `Results`, `Remove`) fits beside the title; the two rabbit entry buttons `Copper Creek Firestorm (NZR-201)` and `Copper Creek Rabbitry Ember Cross (NZR-405)` wrap inside their cards and fit.
+
+At 400% (`shows-390-400.png`, `shows-390-400-top.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` |
+| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge |
+| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows |
+| 400% | `Add Show` button | top of the show list card | 30 px box, 62 px label clipped |
+| 400% | `Entry Form` button (show 1) | show 1 action column | 20 px box, 44 px label clipped |
+| 400% | `Remark Cards` button (show 1) | show 1 action column | 20 px box, 58 px label clipped |
+| 400% | `Results` button (show 1) | show 1 action column | 20 px box, 56 px label clipped |
+| 400% | `Remove` button (show 1) | show 1 action column | 20 px box, 61 px label clipped |
+| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 1 | 10 px wide box, 56 px text clipped |
+| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 2 of show 1 | 10 px wide box, 50 px text clipped |
+| 400% | `Entry Form` button (show 2) | show 2 action column | 20 px box, 44 px label clipped |
+| 400% | `Remark Cards` button (show 2) | show 2 action column | 20 px box, 58 px label clipped |
+| 400% | `Results` button (show 2) | show 2 action column | 20 px box, 56 px label clipped |
+| 400% | `Remove` button (show 2) | show 2 action column | 20 px box, 61 px label clipped |
+| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 2 | 10 px wide box, 56 px text clipped |
+| 400% | `Copper Creek Ruby Rose (NZR-301)` entry button | entry card 2 of show 2 | 10 px wide box, 45 px text clipped |
+| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 3 of show 2 | 10 px wide box, 50 px text clipped |
+| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped |
+| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped |
+| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped |
+| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped |
+| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped |
+| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 38 px text clipped |
+
+Also seen at 400%: the show cards become one very narrow column; the judge note and show details wrap one word per line but stay readable; `Back to Rabbit Hub` fits wrapped; the fixed bottom nav overlaps the heading area at scroll top.
+
+**Shows reflows cleanly?** No. The page never scrolls sideways, but 10 controls clip or are covered at 200% and 23 controls clip at 400%: the two `Remove` buttons clip at 200%, the whole show action column and entry cards clip at 400%, and the bottom-nav labels clip at both zooms.
+
+Screenshots for this screen:
+
+| File | What it shows |
+| --- | --- |
+| [shows-390-200.png](../../state/zoom-reflow-2026-12-20/shows-390-200.png) | Shows & Events at 390 wide, 200% zoom, full page |
+| [shows-390-200-top.png](../../state/zoom-reflow-2026-12-20/shows-390-200-top.png) | Shows & Events at 390 wide, 200% zoom, top of viewport |
+| [shows-390-400.png](../../state/zoom-reflow-2026-12-20/shows-390-400.png) | Shows & Events at 390 wide, 400% zoom, full page |
+| [shows-390-400-top.png](../../state/zoom-reflow-2026-12-20/shows-390-400-top.png) | Shows & Events at 390 wide, 400% zoom, top of viewport |
