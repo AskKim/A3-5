@@ -19,3 +19,4 @@ export * from './lanWebRtcTransport';
 export * from './sqliteWasmStorageAdapter';
 export * from './nativeBridgeStorageAdapter';
 export * from './resilientStorageAdapter';
+export * from './schemaMigrator.interface';
