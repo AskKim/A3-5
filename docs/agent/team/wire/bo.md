@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 19:23 CST — bo
+
+- Did: Trimmed the Settings troubleshooting block (shared button class, one warning icon, shorter warning line) so the merged dev preview tree fits the 4955 KiB precache ceiling; retook 390 and 1280 screenshots on build 90b40193
+- Ref: Settings troubleshooting block retrimmed to fit the bundle budget
+- Do not repeat: Merge Train landing
+
 ### 2026-12-19 18:20 CST — bo
 
 - Did: Moved Settings Developer and Admin doors into a separate 'Tools for troubleshooting' block with a keeper warning; screenshots in docs/screenshots/settings-troubleshooting-2026-12-20/.
