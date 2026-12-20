@@ -330,7 +330,7 @@ export function CloudAppFolderSyncPanel({
             {hasToken ? (
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[11px] text-[var(--workspace-muted)]">
-                  Access token is held strictly in JS memory and cleared on tab close or 401 expiry.
+                  Token stays in JS memory only; cleared on tab close or 401 expiry.
                 </span>
                 <button
                   type="button"
@@ -361,7 +361,7 @@ export function CloudAppFolderSyncPanel({
                         value={tokenInput}
                         onChange={(e) => setTokenInput(e.target.value)}
                         autoComplete="off"
-                        placeholder={`Paste ${providerInfo.label} OAuth access token (never persisted)`}
+                        placeholder={`Paste ${providerInfo.label} OAuth token (not saved)`}
                         className="w-full min-h-[40px] pl-8 pr-3 py-1.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs font-mono"
                       />
                     </div>
@@ -394,7 +394,7 @@ export function CloudAppFolderSyncPanel({
                       className="text-[11px] font-medium text-[var(--workspace-sage)] underline"
                     >
                       {showPkceForm
-                        ? 'Hide OAuth2 PKCE Client ID Login'
+                        ? 'Hide PKCE Client ID Login'
                         : 'Or sign in directly using your own OAuth2 Client ID (PKCE)'}
                     </button>
 
@@ -435,7 +435,7 @@ export function CloudAppFolderSyncPanel({
                   Background Auto-Sync
                 </span>
                 <span className="text-[11px] text-[var(--workspace-muted)] block mt-0.5">
-                  Automatically push unuploaded deltas after local IDB commits succeed.
+                  Push unuploaded deltas after local commits succeed.
                 </span>
               </span>
             </label>
@@ -500,7 +500,7 @@ export function CloudAppFolderSyncPanel({
               <div>
                 {status.lastSuccessfulSyncAtIso
                   ? `Last synced: ${status.lastSuccessfulSyncAtIso} · ${status.lastUploadedOpsCount} up / ${status.lastPulledOpsCount} down (${status.lastChunkStrategy === 'tight_storage_incremental' ? 'tight incremental' : 'normal'} chunks)`
-                  : 'No cloud sync completed in this session yet.'}
+                  : 'No cloud sync yet this session.'}
               </div>
               {status.lastError && !circuitBreaker.tripped && (
                 <div className="text-[var(--workspace-terracotta)] flex items-center gap-1">

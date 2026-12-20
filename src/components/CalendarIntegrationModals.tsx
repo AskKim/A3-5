@@ -171,8 +171,8 @@ export function CalendarSyncConfirmModal({
                 <div className="font-semibold">Device appears offline</div>
                 <p className="text-[var(--workspace-muted)] mt-0.5">
                   Online Google Calendar sync cannot connect right now. Use{' '}
-                  <strong>Download Offline .ICS</strong> below to import directly into desktop
-                  Outlook, Apple Calendar, or your device&apos;s local calendar app.
+                  <strong>Download Offline .ICS</strong> below for desktop Outlook, Apple Calendar,
+                  or your local calendar app.
                 </p>
               </div>
             </div>
@@ -206,7 +206,7 @@ export function CalendarSyncConfirmModal({
               </div>
               <p className="text-[var(--workspace-muted)]">
                 Download <strong>Offline .ICS</strong> below for any calendar app, or a browser
-                template link for one chore.
+                link for one chore.
               </p>
               <SignInWithGoogleButton
                 onClick={() => {

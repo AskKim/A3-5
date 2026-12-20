@@ -184,17 +184,17 @@ export function CalendarSection(props: CalendarSectionProps) {
                           {
                             id: 'google_calendar' as CalendarDeliveryMode,
                             title: 'Google Calendar Web Links + .ICS Fallback',
-                            desc: 'Preview tasks with quick online event links, and automatically fall back to offline .ICS files.',
+                            desc: 'Preview tasks with online links and offline .ICS fallback.',
                           },
                           {
                             id: 'external_app_or_ics' as CalendarDeliveryMode,
                             title: 'External / Desktop Calendar App (Outlook, Apple, Android)',
-                            desc: 'Hands off .ICS directly to your device calendar app without requiring cloud connections.',
+                            desc: 'Hand .ICS to your device calendar app, no cloud connection needed.',
                           },
                           {
                             id: 'offline_ics' as CalendarDeliveryMode,
                             title: 'Offline .ICS File Download Only',
-                            desc: 'Always download standard .ICS calendar files locally with zero external accounts.',
+                            desc: 'Download standard .ICS files locally; no external account.',
                           },
                         ] as const
                       ).map((mode) => (
@@ -233,22 +233,22 @@ export function CalendarSection(props: CalendarSectionProps) {
                       Calendar import &mdash; incoming
                     </div>
                     <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                      Reads pairings from a calendar file into your herd. Pairing titles like{' '}
+                      Reads pairings from a calendar file into your herd. Titles like{' '}
                       <code>RAB - bred Buck x Dam</code>, <code>Bred - Buck x Dam</code> or{' '}
                       <code>Due - Buck x Dam</code> become breeding records; other dated titles, such as
-                      tasks and vet visits, stay unread for now.
+                      tasks and vet visits, stay unread.
                     </p>
                     <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                       To get a file out of Google Calendar: open Google Calendar settings → Export and
-                      download the zip of .ics files. Google Tasks are not in that zip.
+                      download the .ics zip. Google Tasks are not in that zip.
                     </p>
                     <div className="space-y-2">
                       <div className="text-[11px] font-semibold text-[var(--workspace-ink)]">
                         Matching
                       </div>
                       <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                        Each species code is set on its own species page, beside the name. This is only
-                        how an entry is matched once a code has identified the species.
+                        Each species code is set on its species page, beside the name. It only matches
+                        an entry once a code has identified the species.
                       </p>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         <label className="text-[11px] text-[var(--workspace-muted)]">
@@ -299,9 +299,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                             </span>
                             <span className="text-[var(--workspace-muted)] block mt-0.5 leading-relaxed">
                               Entries like <code>Bred - Daisy x Buck</code> or{' '}
-                              <code>Due - Daisy x Buck</code>. The species is settled from the two
-                              animals when both are in your herd; the species you pick here is used
-                              when a name is missing from the herd.
+                              <code>Due - Daisy x Buck</code>. The species is settled from both animals
+                              when both are in your herd; the species you pick here is used when a name
+                              is missing.
                             </span>
                           </span>
                         </label>
@@ -338,11 +338,10 @@ export function CalendarSection(props: CalendarSectionProps) {
                           Test the import
                         </div>
                         <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                          Loads a small sample calendar built from your own herd — one pairing that
-                          matches, one misspelt name, one entry under an unknown code and one that is
-                          not a pairing — so you can walk the whole review without a file. Nothing is
-                          saved. It needs an animal in the herd and a species code assigned, so it can
-                          match something.
+                          Loads a small sample calendar from your herd — one match, one misspelt name,
+                          one unknown code and one non-pairing — so you can walk the whole review
+                          without a file. Nothing is saved. It needs an animal in the herd and a
+                          species code, so it can match.
                         </p>
                         <button
                           type="button"
@@ -381,10 +380,9 @@ export function CalendarSection(props: CalendarSectionProps) {
                               a button.
                             </p>
                             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                              What Google sees, only when you send or fetch: the task titles, dates and
-                              reminders you send, and your calendar list. That happens under your own
-                              account — the consent is yours to give, the token stays in this tab, and
-                              signing out forgets it.
+                              What Google sees, only when you send or fetch: task titles, dates,
+                              reminders and your calendar list. Consent is yours; the token stays in this
+                              tab, and signing out forgets it.
                             </p>
                             {shippedGoogleClientId ? (
                               <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
@@ -532,8 +530,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 Get your Google Calendar out
                               </div>
                               <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                                Reads every calendar and every event in this account, expands repeating
-                                entries, and builds one standard .ics file on this device.
+                                Reads every calendar and event in this account, expands repeating
+                                entries, and builds one .ics file on this device.
                               </p>
                               <div className="flex flex-wrap items-center gap-2">
                                 <button
