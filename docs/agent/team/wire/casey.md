@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 12:13 CST — casey
+
+- Did: Reviewed every test file under src/components and src/screens for the optimization review on fresh origin/main ac46a1d01 and wrote docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md: 251 files, 2,853 declared tests (2,872 table rows with loop cases), 228 files earn their place, 23 files earn nothing (83 tests saved, deletable whole), 0 broken or blind files; the updated page adds the 23-file deletion done table; this docs landing changes no source or test file.
+- Ref: Land the R4 screen-tests review page through the merge train; page plus README, LIVE_DOCS and wire rows; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: The 23-file deletion commits 59b86dbaf and ec4976ca6 are not on main yet, so the done table is not landed work; do not repeat the deletion as complete until those commits land.
+
+### 2026-12-20 12:13 CST — casey
+
+- Did: Read-only review of every test file under src/hooks on fresh origin/main 550bdd881: 188 files, 113 test files plus 3 support files in the test folders, 1,369 declared tests; wrote docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md with 110 files earning their place (1,360 tests), 3 files earning nothing (9 tests saved, deletable whole: slicePorts.test.ts 4, syncStateSlice.test.ts 3, storeFacades.test.ts 2), 0 broken or blind; README and LIVE_DOCS rows added; no code changes.
+- Ref: Land the R3 hooks review page through the merge train; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: Nothing until landing; do not chase the merge train queue.
+
+### 2026-12-20 12:12 CST — casey
+
+- Did: Read-only storage chunk optimization review on fresh origin/main 550bdd881 (176 files, 64,697 lines): 16 duplicate groups (45 copies, 29 redundant), 0 files nothing needs, 53 tests to delete (34 mock-only, 8 visible-code-only, 11 duplicate-assertion copies), 2 broken comment paths, 56 files >= 400 lines and 13 exact duplicate blocks; wrote docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md with README and LIVE_DOCS rows; no code changed.
+- Ref: Land the R2 storage review page through the merge train; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: Nothing until landing; do not chase the merge train queue.
+
 ### 2026-12-19 10:13 CST — casey
 
 - Did: Added Dana (Buffy D) as a full team seat: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists seven people; added new wire/dana.md and ask/dana.md; rebuilt the wire and ask indexes; updated the team README, WIRE.md, ASK.md and wake README counts; updated the roster assertions in teamWirePerAuthor and teamAskPerAuthor tests.

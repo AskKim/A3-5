@@ -96,7 +96,7 @@ Read-only review of every test file under `src/components` and `src/screens` on 
 | `src/components/__tests__/componentsBindingBacklogResiduals.test.tsx` | 85 | Component bindings backlog: lineage prompts, pulse/shortcuts, calendar sync/import, backup/vault/restore/reset/archive, pedigree/print and store wiring. |
 | `src/components/__tests__/componentsBindingResiduals.test.tsx` | 76 | Backup/restore arms, CSV/SQLite export, store callback/facet wiring, preferences, Google Calendar, feed/tag/import/diagnostics flows. |
 | `src/components/__tests__/componentsEditorAndModalResiduals.test.tsx` | 23 | Editor/modal flows: ledger/project/harvest linking, photo viewer, folder/PDF pickers, animal modal forms, drag/keyboard guards and pedigree tabs. |
-| `src/components/__tests__/componentsModalBacklogResiduals.test.tsx` | 31 | Modal/backup recovery flows: animal picker, migration, OPFS/rolling/offloaded-animal restore, uploads, resets, snapshots, sync/cold-store and assignment form. |
+| `src/components/__tests__/componentsModalBacklogResiduals.test.tsx` | 31 | Modal/backup recovery flows: animal picker, migration, OPFS/rolling/cold-store restore, uploads, resets, snapshots, sync/cold-store and assignment form. |
 | `src/components/__tests__/componentsRoutesAndPanelsTailResiduals.test.tsx` | 12 | Routes/panels tail: shows entries/E-Leg certificates, bid statuses/contracts, delete confirmations, bulk controls and growth-compare hide. |
 | `src/components/__tests__/componentsScreenPanelsResiduals.test.tsx` | 66 | Screen panels: species/profile removal, combo/listbox keys, show placement/awards/attachments, switches, gallery, candidate matrix, dev/runtime probes, tasks/facility interactions. |
 | `src/components/__tests__/componentsScreenResiduals.test.tsx` | 48 | Screen residuals: calendar overlays/agenda, species/onboarding steps, queue skip/commit guards, report preview/filter/export, editors/receipts/4-H/certificates/notes. |
@@ -327,4 +327,34 @@ Every test in each file below is type 2; the proof names a representative test, 
 - `src/components/__tests__/settingsEraseAllPosition.test.tsx` — 1 tests saved.
 - `src/components/__tests__/weightFieldLayout.test.tsx` — 2 tests saved.
 
-**Total saved: 83 tests in 23 files.** No fixes in this round.
+**Total saved: 83 tests in 23 files.** No fixes in the read-only review round.
+
+### Done — deletion pass, 2026-12-20
+
+All 23 files are deleted on fresh `origin/main` `ac46a1d01`. Five one-line assertions moved into staying tests; the remaining protections were already covered. The moves and the deletes are separate commits so either can be dropped alone. Full test suite after the deletes: 9588 tests passed, 0 failed; no deleted file was restored.
+
+| File | Deleted | Where its protection lives now |
+| --- | --- | --- |
+| `src/components/__tests__/backControl.render.test.tsx` | Yes | `tasksScreen.render.test.tsx:89-98` (Back control label, 44px floor, top-left order, callback); `benchScreenFlows.render.test.tsx:614-616` (same shared control). |
+| `src/components/__tests__/coloredGenotypeDisplay.render.test.tsx` | Yes — 1 assertion moved | `animalProfileView.render.test.tsx:1145-1158` — moved the fallback genotype text assertion (`A-B-`) into the genotype test. |
+| `src/components/__tests__/exporterModuleMap.test.ts` | Yes | `backupExportSurfaces.render.test.tsx:343-362` — hiding every format module must remove the Exporters tab and heading; an unmapped exporter keeps them and fails. |
+| `src/components/__tests__/facilityPenCard.render.test.tsx` | Yes | `facilityPenBoardFlows.render.test.tsx:232-249, 335-396` — pen card print, save, assign, over-capacity confirm, unassign and feed flows. |
+| `src/components/__tests__/geneticsScreen.render.test.tsx` | Yes — 1 assertion moved | `componentsScreenResiduals.test.tsx` — new test `returns from the Genetics Lab to the hub`; moved the Back to Home callback assertion. |
+| `src/components/__tests__/growthHiddenModule.render.test.tsx` | Yes | `navBars.render.test.tsx:60-97` (Growth link absent); `herdRegistry.render.test.tsx:741-756` (growth compare and chart hidden). |
+| `src/components/__tests__/herdBulkActionBar.test.tsx` | Yes | `componentsRoutesAndPanelsTailResiduals.test.tsx:353-362` (archive ticked ids, clear selection, confirm); `herdRegistry.render.test.tsx:759-770`. |
+| `src/components/__tests__/herdCarrierFilter.test.tsx` | Yes — 1 assertion moved | `herdScreenBulkAndFilters.render.test.tsx` — new test `offers the carrier filter modes once the genetics module is on`; moved the six-option assertion. |
+| `src/components/__tests__/herdLightboxes.render.test.tsx` | Yes | `herdScreenResiduals.render.test.tsx:369-386` — E-Leg certificate preview opens and closes from its close button. |
+| `src/components/__tests__/herdScreenStoreProps.test.ts` | Yes | `herdRegistry.render.test.tsx:1141-1157` — real HerdScreen save adapter sends the editor `undefined` sentinel; `herdScreenBulkAndFilters.render.test.tsx:686-703` — conflict alert restore adapter. |
+| `src/components/__tests__/hiddenModuleDoors.render.test.tsx` | Yes — 1 assertion moved | `backupExportSurfaces.render.test.tsx:343-362` — moved the Printable Reports door absent assertion; `hiddenOmissionPlan.test.ts:214-218` — stub table. |
+| `src/components/__tests__/judgeClubModal.render.test.tsx` | Yes | `judgeNotebook.render.test.tsx:451-512` — club edit prefill and blank-name refusal. |
+| `src/components/__tests__/judgeClubsTab.render.test.tsx` | Yes | `judgeNotebook.render.test.tsx:451-511` — club list, search and delete confirm. |
+| `src/components/__tests__/judgeContractsTab.render.test.tsx` | Yes | `judgeNotebookScreenFlows.render.test.tsx:201-221, 249-258` — contract table and agreement preview. |
+| `src/components/__tests__/judgeExpenseModal.render.test.tsx` | Yes | `judgeNotebook.render.test.tsx:374-447` — expense edit prefill, blank refusal and save payload. |
+| `src/components/__tests__/judgeExpensesTab.render.test.tsx` | Yes | `judgeNotebook.render.test.tsx:374-447` — expense list, search/category filter, reimburse, edit, delete and log. |
+| `src/components/__tests__/judgePrintPreviews.render.test.tsx` | Yes | `judgeNotebookScreenFlows.render.test.tsx:392-405, 249-258` — annual summary and agreement print previews. |
+| `src/components/__tests__/judgeShowsTab.render.test.tsx` | Yes | `judgeNotebook.render.test.tsx:213-230, 243-273` — show assignments and search/bid/contract/timeframe filters. |
+| `src/components/__tests__/navigationLandmarks.test.tsx` | Yes | `navBars.render.test.tsx:15-60, 96` — distinct `Primary Navigation` and `Mobile Bottom Navigation` landmark names. |
+| `src/components/__tests__/phoneTapAndContrastFix.test.tsx` | Yes | `tasksScreen.render.test.tsx:89-98` — phone Back control uses `min-h-[44px]`; `themeContrastPins.test.ts:35-55` — theme contrast pins. |
+| `src/components/__tests__/restoreResultCard.render.test.tsx` | Yes | `importExportHubBackupRestore.render.test.tsx:451-467, 840-866` — restore status lines and summary render through `RestoreResultCard`. |
+| `src/components/__tests__/settingsEraseAllPosition.test.tsx` | Yes — 1 assertion moved | `settingsAndSyncScreenFlows.render.test.tsx` — first test; moved the order assertion that factory reset follows every section. |
+| `src/components/__tests__/weightFieldLayout.test.tsx` | Yes | `animalEditorModal.render.test.tsx:238-248` — compact `g`/`kg` unit labels keep full accessible names. |
