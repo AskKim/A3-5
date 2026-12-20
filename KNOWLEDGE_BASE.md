@@ -122,21 +122,21 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 758 TypeScript/TSX/CSS files, 262,616 lines.
-- **Tests:** 872 test files, 259,938 lines, run by Vitest.
+- **Source files:** 758 TypeScript/TSX/CSS files, 262,474 lines.
+- **Tests:** 872 test files, 260,016 lines, run by Vitest.
 - **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
-- **npm scripts:** 126 declared in `package.json`.
+- **npm scripts:** 127 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 313 | 110,819 |
-| `src/domain/` | 175 | 76,657 |
+| `src/components/` | 313 | 110,816 |
+| `src/domain/` | 175 | 76,557 |
 | `src/storage/` | 48 | 22,755 |
 | `src/hooks/` | 70 | 18,800 |
-| `src/engine/` | 48 | 13,420 |
+| `src/engine/` | 48 | 13,417 |
 | `src/app/` | 59 | 8,182 |
 | `src/utils/` | 17 | 4,806 |
-| `src/features/` | 22 | 2,685 |
+| `src/features/` | 22 | 2,649 |
 | `src/App.tsx/` | 1 | 1,586 |
 | `src/native/` | 1 | 1,413 |
 | `src/index.css/` | 1 | 901 |
@@ -1203,7 +1203,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-126 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+127 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
@@ -1334,7 +1334,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (24)**
+**Other (25)**
 
 | Script | Command |
 | --- | --- |
@@ -1346,6 +1346,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
+| `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run measure` | `tsx scripts/measure.ts` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
