@@ -18,6 +18,24 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WIKI-TAG-FIX: no re-land needed; main is ahead of branch failed-1797757116998-33208b2. 160af4516 (src/domain/healthReference.ts whole-name-or-alias species tag matcher, alias table beside the matcher to keep keeper boot at 1213 KiB on base /, tests in src/domain/__tests__/healthReference.test.ts) merged 434f6b725 at 2026-12-20 16:10:02 UTC; the branch's 33208b27a imported speciesSpecs into boot and was quarantined, so main's version supersedes it. Re-proved on main tip fa43472a9 at 23:53 UTC: healthReference.test.ts passed in the 103-test focused run; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 16:10:02 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / HEALTH-WALK-FINDINGS: no re-land needed; the findings page and its 25 screenshots are already on main and identical to branch failed-1797757116998-33208b2. docs/agent/findings/HEALTH_REFERENCE_SPECIES_WALK_2026-12-20.md landed as bd716bcd2, merged deadd0544 at 2026-12-20 16:35:32 UTC; its after-fix screenshots landed as de3198746, merged 25d07ca12 at 16:41:47 UTC; docs/README.md and docs/agent/README.md index rows are on main. Commit ready and pushed: none (no code push needed); merge landed: 16:41:47 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 17:54 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / VISIBLE-LABELS: no re-land needed; the visible labels on task, care and birth-date fields are already on main. 8078c5876 (src/components/herd/HerdCareJournal.tsx, src/components/speciesDashboard/NewTaskForm.tsx, src/components/AnimalEditorModal.tsx, screenshots, dev preview (base /A3-5/) precache ceiling 4957 KiB) merged as cc2f74157 at 2026-12-20 17:36:08 UTC; the two care and task files match branch failed-1797749863135-5a330f759 and main's AnimalEditorModal carries later zoom fixes on top. Re-proved on main tip fa43472a9 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 17:36:08 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
 ### 2026-12-20 17:43 CST — dana
 
 - Did: SHOWS-FIX-1: rewrote finding 8 Task title precedent sentence in docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md to match src/components/TasksScreen.tsx:294-297 and src/components/speciesDashboard/NewTaskForm.tsx:69-75, and added full path src/components/speciesDashboard/SpeciesShowFieldsGrid.tsx; docs only, one commit.
