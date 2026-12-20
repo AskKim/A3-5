@@ -14,7 +14,7 @@ docs/README.md — check: audit:docs reads it as the docs index
 docs/RECEIPTS_SKILL.md — rule: AGENTS.md Receipts names it
 docs/THREAT_MODEL.md — live reader: src/domain/humanAttentionRegister.ts reads it
 docs/WIRING_GUIDE.md — check: audit:docs reads its section headings
-docs/agent/MEMORY_JOGGER.md — poll: every poll reads it first; verify:poll-list checks it
+docs/agent/MEMORY_JOGGER.md — poll: every poll reads it first
 docs/agent/README.md — check: audit:docs reads it as the agent docs index
 docs/agent/V3_TAG.md — rule: docs/agent/rules/ALPHA_3_RELEASE_READINESS.md points to it
 docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
@@ -39,47 +39,46 @@ docs/agent/platforms/windsurf.md — check: verify:agent-config reads it as a pl
 docs/agent/reports/FRONT_END_CRAWL.md — live reader: src/domain/humanAttentionRegister.ts reads it
 docs/agent/reports/WALK_FINDINGS.md — live reader: src/domain/humanAttentionRegister.ts reads it
 docs/agent/rules/AGENT_READING_MAP.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
-docs/agent/rules/AI_STUDIO_FAST_BOOT.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/ALPHA_3_RELEASE_READINESS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/ARCHITECTURE_PASS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/ASSISTANT_ROUND.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/BROWSER_EVIDENCE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/COVERAGE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/DOC_CLAIMS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/AI_STUDIO_FAST_BOOT.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/ALPHA_3_RELEASE_READINESS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/ARCHITECTURE_PASS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/ASSISTANT_ROUND.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/BROWSER_EVIDENCE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/COVERAGE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/DOC_CLAIMS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/DOC_INDEX_ROWS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/rules/ENGINE_DIGEST.md — check: verify:agent-config compares its generated primer; AGENTS.md §1 names it
-docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/LANDING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/MEASURING.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/MODULES_AND_OVERLAPS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/MODULE_FIELD_HOMES.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/NIGHTLY_UPKEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/OFFLINE_DEEP_LINKS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/OWNER_REGISTER_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md and verify:reading-cycle read it
-docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/WEEKLY_DOC_SWEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/WORKER_UPDATE.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
-docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it and verify:reading-cycle checks the path
+docs/agent/rules/ENGINE_REPO_SETUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/FRIEND_TEST_KIT.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/FULL_SWEEP_RUNBOOK.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/HIDE_MODULE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/IOS_STORAGE_ROUTING.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/LANDING.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/MEASURING.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/MODULES_AND_OVERLAPS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/MODULE_FIELD_HOMES.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/NIGHTLY_UPKEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/OFFLINE_DEEP_LINKS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/OLD_DEVICE_AND_BROWSER_FLOOR.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/OWNER_REGISTER_DIGEST.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/PEDIGREE_EXPRESS_PLAN.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/PEDIGREE_FROM_BACKUP.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/PLAN_LIFECYCLE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/PLATFORM_RULES_FINDINGS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/PLATFORM_SHELLS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/READING_CYCLE.md — poll: docs/agent/MEMORY_JOGGER.md names it
+docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/RULE_DETAILS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/SHAPES_AND_WORDS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/SILENT_CATCH_REASONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/START_HERE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/WEEKLY_DOC_SWEEP.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/WORKER_UPDATE.md — poll: docs/agent/rules/READING_CYCLE.md names it
+docs/agent/rules/WORK_ORDER_PROTOCOL.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/state/ARCHIVE.md — live reader: archive signpost named by the no-reader-docs plan Tier 2; tells readers where moved pages went
-docs/agent/state/FRIEND_READY_FLOOR.md — poll: docs/agent/MEMORY_JOGGER.md and docs/agent/rules/READING_CYCLE.md name it
 docs/agent/state/MEMORY_MAP.md — rule: docs/agent/rules/MEASURING.md names it
 docs/agent/state/MODULE_KEEP_OFF.md — check: verify:keep-off-modules and src/app/moduleHiderIds.ts read it
 docs/agent/state/REMAINING_WORK.md — check: verify:remaining-work and scripts/remaining-work.ts read it
@@ -98,7 +97,7 @@ docs/agent/state/windows-shell-updater-1-2026-12-18.md — test: src/domain/__te
 docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/DECISIONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
-docs/agent/team/HANDS_OFF.md — check: verify:hands-off reads it; docs/agent/rules/READING_CYCLE.md names it
+docs/agent/team/HANDS_OFF.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/README.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/ask/INDEX.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
 docs/agent/team/ask/bea.md — check: verify:ask reads it (INDEX is checked by verify:ask-index)
@@ -120,7 +119,7 @@ docs/agent/team/wire/dana.md — check: verify:wire reads it (INDEX is checked b
 docs/agent/team/wire/frank.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/jamie.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
 docs/agent/team/wire/terry.md — check: verify:wire reads it (INDEX is checked by verify:wire-index)
-docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md — poll: docs/agent/MEMORY_JOGGER.md, docs/agent/rules/READING_CYCLE.md and verify:poll-list read it
+docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md — poll: docs/agent/MEMORY_JOGGER.md and docs/agent/rules/READING_CYCLE.md read it
 docs/archive/agent/PR_REVIEW_27_AND_31.md — live reader: src/domain/humanAttentionRegister.ts reads it
 docs/archive/ai-studio-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
 docs/archive/antigravity-qa-run-a.md — rule: prompts/preflight/uni/run/agent-optimization-audit.md names it as the run behind the platform facts
