@@ -34,6 +34,7 @@ docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md — live reader: dated r
 docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md — live reader: dated review of the feature folders chunk for Kim's optimization review; four required findings tables and file counts; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/BOOT_NAMES_SWEEP_2026-12-20.md — live reader: dated sweep evidence for the boot-read rule and index files; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md — live reader: dated Merge Train run evidence and the merge-train.ts fix for the 2026-12-20 stall; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/IDLE_SHAPE_READ_1_2026-12-20.md — live reader: read-only check of open work-order rows in AskKim/staging plans/ for stale paths and retired commands; indexed in docs/agent/README.md and docs/README.md
 docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/QR_HANDOFF_2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
