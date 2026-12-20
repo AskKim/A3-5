@@ -75,6 +75,8 @@ export interface DrainOptions {
   publishPages?: (update: PagesPublishUpdate) => Promise<void>;
   /** Soft wall-clock budget (ms) before deferring remaining queue branches cleanly (0 disables). */
   maxDurationMs?: number;
+  /** Optional override to read `queue-preflight` status for a SHA (`success` | `failure` | `unknown`). */
+  getPreflightState?: (sha: string) => Promise<'success' | 'failure' | 'unknown'>;
 }
 
 export interface PagesPublishUpdate {
@@ -699,6 +701,30 @@ async function defaultSetCommitStatus(update: CommitStatusUpdate): Promise<void>
   }
 }
 
+async function defaultGetPreflightState(sha: string): Promise<'success' | 'failure' | 'unknown'> {
+  const token = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const repo = process.env.GITHUB_REPOSITORY ?? '';
+  if (!token || !repo) return 'unknown';
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/commits/${sha}/statuses`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+    if (!response.ok) return 'unknown';
+    const statuses = (await response.json()) as Array<{ context?: string; state?: string }>;
+    const latest = statuses.find((s) => s.context === 'queue-preflight');
+    if (latest?.state === 'success') return 'success';
+    if (latest?.state === 'failure' || latest?.state === 'error') return 'failure';
+    return 'unknown';
+  } catch {
+    // Preflight lookup is an advisory ordering hint; falling back to unknown preserves normal FIFO draining.
+    return 'unknown';
+  }
+}
+
 async function quarantineBranch(
   cwd: string,
   branch: string,
@@ -1246,11 +1272,6 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       }
 
-      gitOrThrow(cwd, ['fetch', 'origin', 'main']);
-      gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
-      resetTo('origin/main');
-      let lastGoodLocalMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
-      const accepted: AcceptedBranch[] = [];
       const passResults = new Map<string, DrainItemResult>();
       const recordPassResult = (result: DrainItemResult): void => {
         passResults.set(result.branch, result);
@@ -1292,42 +1313,71 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       };
 
-      for (const branch of primaryBranches) {
-        seenBranches.add(branch);
-        const attempt = await tryMergeBranch(branch, lastGoodLocalMain);
-        if (attempt.kind === 'done') {
-          recordPassResult(attempt.result);
-        } else if (attempt.kind === 'accepted') {
-          accepted.push(attempt.item);
-          lastGoodLocalMain = attempt.candidateSha;
-        }
+      const getPreflightState = options.getPreflightState ?? defaultGetPreflightState;
+      const shaByBranch = new Map(entries.map((entry) => [entry.branch, entry.sha]));
+      const preflightStates = new Map<string, 'success' | 'failure' | 'unknown'>();
+      await Promise.all(
+        primaryBranches.map(async (branch) => {
+          const sha = shaByBranch.get(branch) ?? '';
+          preflightStates.set(branch, sha ? await getPreflightState(sha) : 'unknown');
+        })
+      );
+      const cleanPrimary = primaryBranches.filter((b) => preflightStates.get(b) !== 'failure');
+      const failedPrimary = primaryBranches.filter((b) => preflightStates.get(b) === 'failure');
+      if (failedPrimary.length > 0 && cleanPrimary.length > 0) {
+        console.log(
+          `[merge-train] Deferring ${failedPrimary.length} preflight-failing branch(es) behind ${cleanPrimary.length} clean branch(es) so they cannot poison the clean batch.`
+        );
       }
 
-      // With incremental `verify:merge-integrity`, a batch check takes ~30-60s instead of 5 min.
-      // Try batches up to 8 together first; if a larger queue fails (or exceeds 8), drain in chunks
-      // of 4 with bisect fallback (4 -> [2, 2] -> [1, 1]) so clean chunks land quickly while any
-      // failing branch is isolated in O(log n) checks.
-      const TRY_COMBINED_MAX_BRANCHES = 8;
-      const CHUNK_SIZE = 4;
-      let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
-      if (!needsFallback) {
-        needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
-      }
-      if (needsFallback && accepted.length > CHUNK_SIZE) {
-        console.warn(
-          `[merge-train] Draining ${accepted.length} accepted branches in chunks of ${CHUNK_SIZE} with bisect fallback.`
-        );
-        for (let index = 0; index < accepted.length; index += CHUNK_SIZE) {
-          await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE));
+      const drainBranchGroup = async (group: readonly string[]): Promise<void> => {
+        if (group.length === 0 || budgetExceeded()) return;
+        gitOrThrow(cwd, ['fetch', 'origin', 'main']);
+        gitOrThrow(cwd, ['checkout', '-B', 'main', 'origin/main']);
+        resetTo('origin/main');
+        let groupGoodMain = gitOrThrow(cwd, ['rev-parse', 'HEAD']);
+        const accepted: AcceptedBranch[] = [];
+
+        for (const branch of group) {
+          seenBranches.add(branch);
+          const attempt = await tryMergeBranch(branch, groupGoodMain);
+          if (attempt.kind === 'done') {
+            recordPassResult(attempt.result);
+          } else if (attempt.kind === 'accepted') {
+            accepted.push(attempt.item);
+            groupGoodMain = attempt.candidateSha;
+          }
         }
-      } else if (needsFallback && accepted.length > 1) {
-        const mid = Math.ceil(accepted.length / 2);
-        console.warn(
-          `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
-        );
-        await drainSubBatch(accepted.slice(0, mid));
-        await drainSubBatch(accepted.slice(mid));
-      }
+        if (accepted.length === 0) return;
+
+        // With parallel queue-preflight + incremental verify:merge-integrity + path-filtered
+        // verify:extraction, a clean batch check takes ~25-45s. Try up to 16 clean branches
+        // together first; on failure (or >16), drain in chunks of 6 with bisect fallback.
+        const TRY_COMBINED_MAX_BRANCHES = 16;
+        const CHUNK_SIZE = 6;
+        let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
+        if (!needsFallback) {
+          needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
+        }
+        if (needsFallback && accepted.length > CHUNK_SIZE) {
+          console.warn(
+            `[merge-train] Draining ${accepted.length} accepted branches in chunks of ${CHUNK_SIZE} with bisect fallback.`
+          );
+          for (let index = 0; index < accepted.length; index += CHUNK_SIZE) {
+            await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE));
+          }
+        } else if (needsFallback && accepted.length > 1) {
+          const mid = Math.ceil(accepted.length / 2);
+          console.warn(
+            `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
+          );
+          await drainSubBatch(accepted.slice(0, mid));
+          await drainSubBatch(accepted.slice(mid));
+        }
+      };
+
+      await drainBranchGroup(cleanPrimary);
+      await drainBranchGroup(failedPrimary);
 
       // Mirror each resolved primary's outcome onto any duplicate-SHA queue branches and delete them.
       for (const [primary, dups] of duplicatesByPrimary.entries()) {
