@@ -1243,9 +1243,30 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       }
 
-      const needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
-      if (needsFallback && accepted.length > 1) {
-        const mid = Math.ceil(accepted.length / 2);
+      // A combined check of a large batch takes about 3 minutes (verify:merge-integrity alone takes
+      // 179s), and midpoint bisection multiplies that by the depth of the split. On 2026-12-20 a
+      // 21-branch batch spent the whole 15-minute soft budget on the 21 -> 11 -> 6 -> 3 -> 2 path,
+      // reached the budget at two single branches, and ended "0 landed, 0 quarantined" (runs
+      // 50613214618 and 50615495975). A pair resolves in at most three checks (pair fails, single
+      // fails, single passes), so splitting a large failing batch into pairs guarantees that a
+      // clean pair still lands or a bad branch is quarantined before the budget runs out. Small
+      // batches still try the combined check first, because when it passes all their branches land
+      // in one check.
+      const TRY_COMBINED_MAX_BRANCHES = 6;
+      const PAIR_SIZE = 2;
+      let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
+      if (!needsFallback) {
+        needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
+      }
+      if (needsFallback && accepted.length > PAIR_SIZE) {
+        console.warn(
+          `[merge-train] ${accepted.length} accepted branches would not finish as one failing batch; landing them in pairs so a clean pair still lands this run.`
+        );
+        for (let index = 0; index < accepted.length; index += PAIR_SIZE) {
+          await drainSubBatch(accepted.slice(index, index + PAIR_SIZE));
+        }
+      } else if (needsFallback && accepted.length === PAIR_SIZE) {
+        const mid = 1;
         console.warn(
           `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
         );
