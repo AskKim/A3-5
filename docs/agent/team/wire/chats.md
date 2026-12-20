@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
+- Ref: Decision block cleared; live readers and 24-hour holds untouched; buffy not edited.
+- Do not repeat: Owner fixing 163 buffy pages from the report; 24-hour holds remain.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
 ### 2026-12-19 23:52 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
 
 - Did: Removed the findings-only and safe-now pictures in D1 docs/screenshots, D2 docs/agent/state old screenshot folders and dead root PNGs, D3 docs/agent/findings buffy-linked image folders, plus dead out files, out/rt-export.json and scratch/bulk-3000.csv; kept live readers and public/ocr; updated CODE_REVIEW_IMAGES_2026-12-20.md with action taken, totals, remaining decision items and buffy pages to fix; changed 58 link targets in two A3 findings pages to plain code text so the link gate passes.
