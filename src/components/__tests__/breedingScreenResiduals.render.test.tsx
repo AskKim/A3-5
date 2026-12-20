@@ -569,7 +569,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
 
     fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Cert/ }));
     const certificate = screen.getByRole('dialog', {
-      name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+      name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
     });
     expect(
       (within(certificate).getByLabelText('Optional breeding certificate note') as HTMLInputElement)

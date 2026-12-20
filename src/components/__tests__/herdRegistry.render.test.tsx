@@ -552,7 +552,7 @@ describe('HerdScreen registry list', () => {
     setSandboxModuleOverride('cages', 'active');
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, breed, variety, or cage'
+      'Search Rabbit by name, ID, registration, GC number, breed, variety, or cage'
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
@@ -560,7 +560,7 @@ describe('HerdScreen registry list', () => {
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
-    expect(screen.getByText('Viewing 1–1 of 1')).toBeTruthy();
+    expect(screen.getByText('1 record')).toBeTruthy();
 
     fireEvent.change(search, { target: { value: 'a-9' } });
     expect(rowNames()).toEqual(['Willow']);
@@ -582,7 +582,7 @@ describe('HerdScreen registry list', () => {
   it('shows the empty state with a clear-search affordance', () => {
     renderHerd();
     fireEvent.change(
-      screen.getByLabelText('Search Rabbit by name, ID, breed, variety'),
+      screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety'),
       {
       target: { value: 'nobody' },
     });
@@ -769,11 +769,10 @@ describe('HerdScreen registry list', () => {
     expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], true);
     expect(screen.queryByText('1 Rabbit selected')).toBeNull();
 
+    // Restore to Active is hidden while in Active scope (HERD-KEEP-3).
     fireEvent.click(selectCedar());
-    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/ }));
-    await waitForWrite<undefined>(harness.onArchiveAnimals, 1);
-    expect(harness.onArchiveAnimals).toHaveBeenCalledWith(['a-buck'], false);
-    expect(screen.queryByText('1 Rabbit selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Restore to Active/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
 
     fireEvent.click(selectCedar());
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
@@ -1183,17 +1182,17 @@ describe('HerdScreen sample data', () => {
     // The visible hint is short enough for a 356 px phone field; the full sentence stays on the
     // input's aria-label. The species' identifier appears once, as its first name — the old
     // sentence led with a generic "ID" and then repeated the same field as "Ear Tattoo / ID".
-    const search = screen.getByPlaceholderText('Name, ID, breed…') as HTMLInputElement;
-    expect(search.placeholder).toBe('Name, ID, breed…');
+    const search = screen.getByPlaceholderText('Name, ID, reg, breed…') as HTMLInputElement;
+    expect(search.placeholder).toBe('Name, ID, reg, breed…');
     expect(search.getAttribute('aria-label')).toBe(
-      'Search Rabbit by name, ID, breed, variety'
+      'Search Rabbit by name, ID, registration, GC number, breed, variety'
     );
   });
 
   it('marks sample rows with a chip and filters the herd down to them', () => {
     renderHerd({ logs: [], roster: [ownDoe, seedDoe] });
     expect(screen.getAllByText('Sample').length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Sample rabbits' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Sample only \(\d+\)$/ }));
     expect(rowNames()).toEqual(['Sample Willow']);
   });
 
@@ -1234,7 +1233,7 @@ describe('HerdScreen sample data', () => {
     renderHerd({ logs: [], roster: [editedSeed] });
     expect(screen.queryByTitle('This animal belongs to the built-in sample herd')).toBeNull();
     // No untouched sample animal is left, so the Sample rabbits filter has nothing to offer and is not shown.
-    expect(screen.queryByRole('button', { name: 'Sample rabbits' })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Sample only \(\d+\)$/ })).toBeNull();
   });
 
   it('opens the archived ancestors only after the active herd in a sample-only workspace', () => {

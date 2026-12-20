@@ -161,13 +161,13 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
-        actionNotice.showSuccess(`Updated ${sireName} × ${damName}.`);
+        actionNotice.showSuccess(`Updated ${damName} × ${sireName}.`);
       } else {
         const cascade =
           autoCascade && previewTasks.length > 0
             ? ` and cascaded ${previewTasks.length} tasks`
             : '';
-        actionNotice.showSuccess(`Logged ${sireName} × ${damName}${cascade}.`);
+        actionNotice.showSuccess(`Logged ${damName} × ${sireName}${cascade}.`);
       }
     } else if (result === false) {
       actionNotice.showError(

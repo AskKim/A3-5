@@ -128,10 +128,30 @@ export interface HerdBreedOption {
  * side by side can pick one. An animal with no breed text is not in this list; the Herd breed view
  * adds the no-breed group separately with `countHerdNoBreedAnimals`.
  */
+function normalizeHerdBreedLabel(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (!trimmed.includes('×')) return trimmed;
+  const parts = trimmed
+    .replace(/[()]/g, '')
+    .split(/\s*×\s*/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const part of parts) {
+    const key = part.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(part);
+  }
+  return unique.join(' × ');
+}
+
 export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
   const byKey = new Map<string, { breed: string; count: number }>();
   for (const a of animals) {
-    const breed = (a.breed || '').trim();
+    const breed = normalizeHerdBreedLabel(a.breed || '');
     if (!breed) continue;
     const key = breed.toLowerCase();
     const found = byKey.get(key);
@@ -248,6 +268,7 @@ export interface HerdVisibleFacetCounts {
   juniorCount: number;
   adultCount: number;
   forSaleCount: number;
+  sampleCount: number;
   withdrawalCount: number;
   needsAttentionCount: number;
   needsFixCount: number;
@@ -277,6 +298,7 @@ export function countHerdVisibleFacets(
     juniorCount: countFor({ ageFilter: 'Junior' }),
     adultCount: countFor({ ageFilter: 'Adult' }),
     forSaleCount: countFor({ filterKey: 'ForSale' }),
+    sampleCount: countFor({ filterKey: 'Sample' }),
     withdrawalCount: countFor({ filterKey: 'Withdrawal' }),
     needsAttentionCount: countFor({ filterKey: 'NeedsAttention' }),
     needsFixCount: countFor({ filterKey: 'NeedsFix' }),
@@ -344,12 +366,12 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   const q = query.trim().toLowerCase();
   const rawBreedFilter = breedFilter.trim();
   const noBreedFilter = rawBreedFilter === HERD_NO_BREED_FILTER;
-  const breedKey = noBreedFilter ? '' : rawBreedFilter.toLowerCase();
+  const breedKey = noBreedFilter ? '' : normalizeHerdBreedLabel(rawBreedFilter).toLowerCase();
   const filtered = animals.filter((a) => {
     if (!animalInHerdScope(a, statusFilter)) return false;
     if (noBreedFilter) {
       if ((a.breed || '').trim() !== '') return false;
-    } else if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) {
+    } else if (breedKey && normalizeHerdBreedLabel(a.breed || '').toLowerCase() !== breedKey) {
       return false;
     }
     if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
@@ -395,7 +417,6 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (!q) return true;
     return (
       a.name.toLowerCase().includes(q) ||
-      a.id.toLowerCase().includes(q) ||
       a.tattoo.toLowerCase().includes(q) ||
       a.registrationNumber.toLowerCase().includes(q) ||
       a.grandChampionNumber.toLowerCase().includes(q) ||
@@ -431,7 +452,10 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       return a.name.localeCompare(b.name);
     }
     if (sortBy === 'tattoo') {
-      return (a.tattoo || '').localeCompare(b.tattoo || '') || a.name.localeCompare(b.name);
+      const ta = (a.tattoo || '').trim();
+      const tb = (b.tattoo || '').trim();
+      if (!ta !== !tb) return ta ? -1 : 1;
+      return ta.localeCompare(tb) || a.name.localeCompare(b.name);
     }
     if (sortBy === 'newest_dob') {
       return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || a.name.localeCompare(b.name);

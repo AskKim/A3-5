@@ -255,7 +255,7 @@ describe('PrintPreviewModal helper fallbacks', () => {
 
     const pdf = formatPrintPreviewFileError('pdf', '   ', new Error('Canvas failed'));
     expect(pdf.detail).toBe(
-      'Could not save "document.pdf" as a PDF. Try Print or Save Web Page.'
+      'Could not save "document.pdf" as a PDF. Try Print or Save HTML File.'
     );
     expect(pdf.detail).not.toContain('Canvas failed');
   });
@@ -717,7 +717,7 @@ describe('PrintPreviewModal file action arms', () => {
     mocks.downloadTextFile.mockReturnValueOnce(pending.promise);
     const view = renderModal();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
     await act(async () => undefined);
     view.unmount();
 
@@ -733,7 +733,7 @@ describe('PrintPreviewModal file action arms', () => {
     mocks.downloadTextFile.mockReturnValueOnce(pending.promise);
     renderModal({ onDownloadPdf: vi.fn(async () => undefined) });
 
-    const saveButton = screen.getByRole('button', { name: /Save Web Page/ }) as HTMLButtonElement;
+    const saveButton = screen.getByRole('button', { name: /Save HTML File/ }) as HTMLButtonElement;
     await act(async () => {
       saveButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
       saveButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));

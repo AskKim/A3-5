@@ -84,8 +84,8 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
             </button>
           </div>
 
-          <div className="min-w-0 w-full sm:w-auto sm:flex-1 sm:overflow-x-auto">
-          <div className="ml-auto flex flex-wrap justify-end sm:w-max sm:flex-nowrap items-center gap-1.5">
+          <div className="min-w-0 w-full sm:w-auto sm:flex-1">
+          <div className="ml-auto flex flex-wrap justify-end items-center gap-1.5">
             {onToggleIncludePrimaryPhoto && (
               <label
                 title="Override whether the primary animal photo appears in this print/export without changing global Settings"
@@ -152,8 +152,8 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               aria-describedby={!canShareHtml ? shareReasonId : undefined}
               title={
                 canShareHtml
-                  ? 'Share the .HTM web page using your device share sheet'
-                  : 'Native file sharing is unavailable in this browser — Share Web Page saves the file instead.'
+                  ? 'Share the .HTM file using your device share sheet'
+                  : 'Native file sharing is unavailable in this browser — Share HTML File saves the file instead.'
               }
               className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
@@ -166,11 +166,11 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               ) : (
                 <Share2 className="w-4 h-4" aria-hidden="true" />
               )}
-              {fileActionBusy === 'share' ? 'Sharing...' : 'Share Web Page'}
+              {fileActionBusy === 'share' ? 'Sharing...' : 'Share HTML File'}
             </button>
             {!canShareHtml && (
               <span id={shareReasonId} className="sr-only">
-                Native file sharing is unavailable in this browser — Share Web Page saves the file instead.
+                Native file sharing is unavailable in this browser — Share HTML File saves the file instead.
               </span>
             )}
             <button
@@ -178,7 +178,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               onClick={handleDownloadHtm}
               disabled={fileActionBusy !== null}
               aria-busy={fileActionBusy === 'download'}
-              title="Save the .HTM web page file to this device"
+              title="Save the .HTM file to this device"
               className={`min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium transition-colors inline-flex items-center gap-1.5 whitespace-nowrap ${
                 fileActionBusy === null
                   ? 'hover:bg-[var(--workspace-subtle)]'
@@ -190,7 +190,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
               ) : (
                 <Download className="w-4 h-4" aria-hidden="true" />
               )}
-              {fileActionBusy === 'download' ? 'Saving...' : 'Save Web Page'}
+              {fileActionBusy === 'download' ? 'Saving...' : 'Save HTML File'}
             </button>
             {onDownloadPdf && (
               <button
@@ -226,7 +226,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                           action: 'share',
                           title: 'Could Not Copy Summary',
                           detail:
-                            'Clipboard access is blocked or unavailable in this browser. Use Save Web Page or Print instead.',
+                            'Clipboard access is blocked or unavailable in this browser. Use Save HTML File or Print instead.',
                         });
                       }
                       return;
@@ -256,7 +256,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                       setFileActionError({
                         action: 'share',
                         title: 'Could Not Copy Summary',
-                        detail: `${detail} Use Save Web Page or Print instead.`,
+                        detail: `${detail} Use Save HTML File or Print instead.`,
                       });
                     }
                   }

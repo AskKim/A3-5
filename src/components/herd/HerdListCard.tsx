@@ -413,8 +413,8 @@ export function HerdListCard({
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
-            Viewing {herdVirtual.windowRange.startIndex + 1}–
-            {herdVirtual.windowRange.endIndex + 1} of {filteredAnimals.length}
+            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'record' : 'records'}
+            {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>
           {herdVirtual.windowRange.startIndex > 0 && (
             <button

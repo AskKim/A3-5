@@ -74,9 +74,9 @@ export function formatPrintPreviewFileError(
       : 'Could Not Download This Page';
   const detail =
     action === 'share'
-      ? `"${safeName}" was not shared. Try Save Web Page or Print.`
+      ? `"${safeName}" was not shared. Try Save HTML File or Print.`
       : action === 'pdf'
-      ? `Could not save "${safeName}" as a PDF. Try Print or Save Web Page.`
+      ? `Could not save "${safeName}" as a PDF. Try Print or Save HTML File.`
       : `Could not download "${safeName}". Free device storage or try Save PDF.`;
 
   return { action, title, detail };
@@ -726,7 +726,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .then((dispatched) => {
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         });
@@ -878,7 +878,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           cleanup();
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         };
@@ -889,7 +889,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!dispatched) {
           cleanup();
           setPrintBlockedMessage(
-            'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+            'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
           );
         }
       });
@@ -912,7 +912,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     if (printThrew) {
       cleanup();
       setPrintBlockedMessage(
-        'This browser or embedded preview blocked the print dialog. Use Save Web Page or Save PDF below instead.'
+        'This browser or embedded preview blocked the print dialog. Use Save HTML File or Save PDF below instead.'
       );
       return;
     }
@@ -923,7 +923,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!printEventFired) {
           cleanup();
           setPrintBlockedMessage(
-            'This embedded preview frame blocked the system print dialog. Use Save Web Page (or Share Web Page) to open the file in Chrome/Safari and print it there.'
+            'This embedded preview frame blocked the system print dialog. Use Save HTML File (or Share HTML File) to open the file in Chrome/Safari and print it there.'
           );
         }
       }, 450);

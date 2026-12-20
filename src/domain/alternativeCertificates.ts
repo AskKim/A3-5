@@ -374,7 +374,7 @@ export function generateBreedingCertificateHtml(
       : '';
 
   return renderHtmlDocument({
-    title: `Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}`,
+    title: `Breeding Certificate - ${escapeSafeHtml(breeding.damName)} x ${escapeSafeHtml(breeding.sireName)}`,
     styles: `
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
@@ -462,7 +462,7 @@ export function generateBreedingCertificateHtml(
         <div class="fact-val">${escapeSafeHtml(statusDisplay)}</div>
       </div>
       <div>
-        <div class="fact-label">Projected Pairing COI</div>
+        <div class="fact-label">Projected Inbreeding (COI)</div>
         <div class="fact-val">${(breeding.projectedCoiPercent || 0).toFixed(2)}%</div>
       </div>
       <div>

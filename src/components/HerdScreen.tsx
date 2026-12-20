@@ -854,6 +854,7 @@ export function HerdScreen({
     juniorCount,
     adultCount,
     forSaleCount,
+    sampleCount,
     withdrawalCount,
     needsAttentionCount,
     needsFixCount,
@@ -1428,8 +1429,8 @@ export function HerdScreen({
                   // identifier keeps its own first name ("Ear Tattoo", "Ear Tag", "ID") and the
                   // generic "ID" that used to lead the sentence is gone, because it said the
                   // same field twice. The visible hint is what a 356 px field holds.
-                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
-                  placeholder="Name, ID, breed…"
+                  aria-label={`Search ${speciesProfile.name} by name, ${identifierSearchTerm}, registration, GC number, breed, variety${isAppRouteEnabled('cages') ? ', or cage' : ''}`}
+                  placeholder="Name, ID, reg, breed…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   className="w-full min-h-[42px] pl-9 pr-9 py-2 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-sm"
@@ -1499,7 +1500,7 @@ export function HerdScreen({
                       ? ([['ForSale', `For Sale (${forSaleCount})`]] as const)
                       : []),
                     ...(speciesSampleRecordCount > 0
-                      ? ([['Sample', 'Sample rabbits']] as const)
+                      ? ([['Sample', `Sample only (${sampleCount})`]] as const)
                       : []),
                     ...(withdrawalCount > 0 || filterKey === 'Withdrawal'
                       ? ([['Withdrawal', `Withdrawal (${withdrawalCount})`]] as const)
@@ -1535,12 +1536,10 @@ export function HerdScreen({
                 ))}
             </div>
 
-            {/* Phone: the sort/actions controls stay after the list (order 6) and flatten into the
-                root column through the outer `contents`; the Add button leaves this group below and
-                takes its own phone slot ahead of the list (order 3). Desktop (sm and up) keeps the
-                outer row as before, with the inner group flattened into the same wrapping row. */}
+            {/* Phone: sort/view controls sit above the list (order 3) alongside Add so keepers
+                do not scroll past the whole herd to sort or group by breed. */}
             <div className="max-sm:contents lg:order-2 flex flex-wrap items-center gap-1 sm:gap-2 max-w-full">
-              <div className="max-sm:order-6 flex flex-wrap items-center gap-1 sm:contents sm:gap-2 max-w-full">
+              <div className="max-sm:order-3 flex flex-wrap items-center gap-1 sm:contents sm:gap-2 max-w-full">
               <label htmlFor="herd-sort-select" className="sr-only">
                 Sort Herd Records
               </label>
@@ -1748,6 +1747,16 @@ export function HerdScreen({
               {hiddenFromActiveLabel}
             </p>
           )}
+          {statusFilter === 'Archived' && (
+            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5">
+              Archived includes retired, sold, deceased, and archived records.
+            </p>
+          )}
+          {filterKey === 'Sample' && (
+            <p className="max-sm:order-5 text-[11px] text-[var(--workspace-muted)] px-0.5">
+              Showing sample records only — press Sample only again to show your herd.
+            </p>
+          )}
 
           {/* Carrier Trait Screening & Finder Strip */}
           <ModuleOwned moduleId="genetics" label="Herd Carrier Filter">
@@ -1770,6 +1779,7 @@ export function HerdScreen({
             setCheckedIds,
             confirmBatchDelete,
             setConfirmBatchDelete,
+            statusFilter,
             speciesProfile,
             store,
             openBatchPrintPreview,
