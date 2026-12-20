@@ -18,10 +18,82 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 01:16 CST — dana
+
+- Did: Fresh-eyes read of docs/agent/state/weekly-doc-sweep-2026-12-17.md: checked counts, paths, commands, workflow slot and dates against the tree; confirmed the workflow, script, tests, rule and rows are present and the slot is clear; corrected the next step to the landed merge 38a6e8623 and the 2026-12-17 dispatch, and updated Last-Edited to 2026-12-20.
+- Ref: WEEKLY-DOC-SWEEP-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 01:16 CST — dana
+
+- Did: Fixed the REMAINING-WORK-READ-2 wire entry so it states the page edits did not land and only the wire entry landed; deleted the two leftover failed queue branches.
+- Ref: READ-2-WIRE-FIX-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 00:32 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/repeat-questions-2026-12-16.md at current origin/main: updated the landing record (landed as merge commit `d7b3cb9ba`, not unlanded), repointed moved team pages and retired or archived findings references to `AskKim/buffy` paths, corrected the stale job 19 decision-row open call, and updated Last-Edited Timestamp to 2026-12-20.
+- Ref: REPEAT-QUESTIONS-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 00:09 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/owner-register-digest-2026-12-17.md at current origin/main: updated Proof counts to current (66 open rows, 12 hard, 54 soft, 104 evidence anchors, 0 tracked plans; issue headings Hard 12 and Soft 54), replaced the stale Next exact step with landing merge commit `1cb4d3ae4` and the 2026-12-17 hand dispatch, and updated Last-Edited Timestamp to 2026-12-20.
+- Ref: OWNER-REGISTER-DIGEST-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-19 23:48 CST — dana
+
+- Did: PLANS-RUN-DROP-3: removed retired plans:claim line from rules:load output and replaced the deleted adminPlanRunSummary test path; dropped the stale adminPlanRunSummary merge=ours attribute and regenerated-path regex that blocked the Merge Train.
+- Ref: PLANS-RUN-DROP-3
+- Do not repeat: Nothing.
+
+### 2026-12-19 23:11 CST — dana
+
+- Did: PLAN-TOOL-FIX-2 batch 2: PLAN_LIFECYCLE, LANDING and MISSION_GOALS drop retired plan commands and point work plans at AskKim/staging/plans/; WORK_ORDER_PROTOCOL unchanged; rule wording left for Kim.
+- Ref: PLAN-TOOL-FIX-2
+- Do not repeat: Nothing.
+
+### 2026-12-19 22:28 CST — dana
+
+- Did: PLAN-TOOL-FIX-1 batch 1: AGENTS.md drops the stale claim/queue pointer and claim pairs; start and resume backlog prompts point work plans at AskKim/staging/plans/; regen refreshed generated size rows and the decision pin was updated.
+- Ref: PLAN-TOOL-FIX-1
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:50 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: the page edits did not land, because the merge=ours attribute kept the newer page from REMAINING-WORK-DEAD-PLANS-1 (4d35c3768, 19e554cda); only this wire entry landed (merge 9dd454af2). The current page is the short signpost and reads accurate.
+- Ref: REMAINING-WORK-READ-2
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:48 CST — dana
+
+- Did: orphan-docs-retired-cards.ts now derives live chat labels only from docs/agent/team/wire/chats.md; removed the retired docs/plans/claims/*.json read, CLAIM_FILE, claim message text and test expectation, and fixed the rule and state pages.
+- Ref: PLANS-RUN-DROP-2
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:37 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/job-13-qr-handoff-2026-12-16.md: fixed the landing record (landed as merge commit `5083bc545`, not held unlanded), the image count (13 files now after cleanup `cba13e83d` deleted 7 seller screenshots), the stale open decisions (card wording fixed in `7c470ae21`; three scope questions wait for Kim, no decision needed today), and added the 2026-12-19 timestamp.
+- Ref: JOB-13-QR-HANDOFF-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:32 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: fixed the boot chunk ceiling, moved the workorder plan and retired finding pointers to their current homes, and added Last-Edited Timestamp 2026-12-19; left the retired plan-tool and old queue wording for the reply.
+- Ref: REMAINING-WORK-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:13 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/MEMORY_MAP.md: fixed pedigree floor and request note, CDP range, settle time, CSV count and tree wording, CSV shelf instruction, run command build step, seed size, dev preview command and Last-Edited Timestamp 2026-12-19.
 - Ref: MEMORY-MAP-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:08 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/ARCHIVE.md and docs/agent/state/doc-index-check-2026-12-17.md: fixed ARCHIVE's decision row id (`2026-12-19-only-what-an-ai-platform-needs-stays`) and Tier 2 archive counts (432 state pages, 100 findings pages), fixed the doc-index-check cron list (`*/30` gone; `*/5` and `37 10 * * *` added), and added the 2026-12-19 timestamp to the doc-index-check page.
+- Ref: ARCHIVE-READ-1
 - Do not repeat: Nothing.
 
 ### 2026-12-19 21:05 CST — dana

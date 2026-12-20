@@ -37,6 +37,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe('listGoogleCalendars', () => {
@@ -324,6 +325,7 @@ describe('fetchAllGoogleCalendarData', () => {
 
 describe('OAuth scope and redirect fixes', () => {
   it('requests the read-only whole-calendar scope beside the existing scopes', async () => {
+    vi.stubEnv('BASE_URL', '/A3-5/');
     const assign = vi.fn();
     const realLocation = window.location;
     Object.defineProperty(window, 'location', {
@@ -357,6 +359,7 @@ describe('OAuth scope and redirect fixes', () => {
   });
 
   it('normalises an index.html page to the registered directory redirect URI', async () => {
+    vi.stubEnv('BASE_URL', '/A3-5/');
     const assign = vi.fn();
     const realLocation = window.location;
     Object.defineProperty(window, 'location', {

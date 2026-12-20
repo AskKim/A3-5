@@ -22,6 +22,52 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
+- Ref: Decision block cleared; live readers and 24-hour holds untouched; buffy not edited.
+- Do not repeat: Owner fixing 163 buffy pages from the report; 24-hour holds remain.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
+### 2026-12-19 23:52 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Removed the findings-only and safe-now pictures in D1 docs/screenshots, D2 docs/agent/state old screenshot folders and dead root PNGs, D3 docs/agent/findings buffy-linked image folders, plus dead out files, out/rt-export.json and scratch/bulk-3000.csv; kept live readers and public/ocr; updated CODE_REVIEW_IMAGES_2026-12-20.md with action taken, totals, remaining decision items and buffy pages to fix; changed 58 link targets in two A3 findings pages to plain code text so the link gate passes.
+- Ref: Report and action record updated; live readers untouched; buffy pages listed but not edited.
+- Do not repeat: Owner decision on history/wire-only items and 24-hour wait for two D3 folders; owner to fix buffy links.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
+### 2026-12-19 22:54 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md for the code-review image/junk chunks D1-D3 and T6 on fresh origin/main 3cf9fbd9f and AskKim/buffy 043009b: fresh counts, live readers or none per folder, where STATE_SCREENSHOT_FOLDERS_2026-12-19.md was wrong, all 95 byte-identical groups (124 extra copies), T6 readers and build/check answers, remove-now, waiting-on-decision and 24-hour-wait totals, and three highest-value cuts; no file removed or moved.
+- Ref: Indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; report only; land through the merge train.
+- Do not repeat: Do not remove or move any listed image or T6 file until the decisions in the page are taken.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:51 CST — chats (chat: freebuff/7d49ad68c5c8d5bc4b277790)
+
+- Did: Handled TRAIN-BLOCK-QUEUE-BRANCH-1: the retired-animal importer test change in commit bce1a5b5d3 was already on main as 862ad0f7c, and its other edits touched files the plans drop removed. Dropped that stale branch; no test was kept from it. Landed only this wire entry as a harmless commit through the Merge Train.
+- Ref: Unblock the Merge Train for the next queue drain. queue-1797740646689-bce1a5b5d was quarantined to failed-1797740646689-bce1a5b5d and can be deleted.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/7d49ad68c5c8d5bc4b277790
+
+### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
+
+- Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
+- Ref: Land this change through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff-tasks-print
+### 2026-12-19 21:32 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Shape 15 standing checks audit landed as docs/agent/findings/STANDING_CHECKS_2026-12-20.md, with rows in both indexes: sorted 107 checks from scripts/gates.json (56), package verify/check entries outside gates (24) and workflow-only checks (27); 88 prove a fact, 11 prove only a path or name exists, 8 prove neither. Most expensive measured check is verify:merge-integrity at 179s; three least proof for cost: verify:merge-integrity (replace with a cheaper fact check on the landing merge), repo-ops reusable-build-hygiene (remove: baseline 0, advisory, no check), repo-ops reusable-repo-health (keep: report-only external facts no local gate sees). No check changed; check:doc-claims reports 18 stale claims on base.
+- Ref: Read the standing-checks audit page and act on its three recommendations, one at a time; fix or retire the 18 stale doc claims separately.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:08 CST — chats (chat: branch-triage-2026-12-19)
+
+- Did: Wrote the 2026-12-19 branch triage report in AskKim/staging staging/branch-triage-2026-12-19/ with the counts per label and the C and D branch names. Ported the unlanded OAuth redirect base fix onto fresh main with its tests; two findings pages cover the unlanded due-date shared check and the healthReference backlog test.
+- Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
+- Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
+- Chat: branch-triage-2026-12-19
+
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
 - Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
@@ -241,6 +287,12 @@ marker, newest first.
 - Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS in both directions, verify:wire/index and merge-train landing follow.
 - Do not repeat: Do not repeat the move or helper edits; landing follows.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 22:23 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Fixed IMPORTER-FLOWS-RED-1: universalPedigreeImporterFlows expected a Retired imported animal to be archived, which is stale after 95ec99ceb made Retired stay in the herd until archived. Flipped that one expectation to false with the rule comment; no app behavior changed.
+- Ref: Focused file 9/9 passed and domain suite 260 files / 2538 tests passed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
 
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 

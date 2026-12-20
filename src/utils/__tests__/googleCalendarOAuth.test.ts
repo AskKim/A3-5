@@ -37,8 +37,16 @@ let assignMock: Mock;
 
 function stubLocation(href: string): void {
   assignMock = vi.fn();
+  const parsed = new URL(href);
   Object.defineProperty(window, 'location', {
-    value: { href, origin: ORIGIN, pathname: PATH, search: '', hash: '', assign: assignMock },
+    value: {
+      href,
+      origin: parsed.origin,
+      pathname: parsed.pathname,
+      search: parsed.search,
+      hash: parsed.hash,
+      assign: assignMock,
+    },
     configurable: true,
     writable: true,
   });
@@ -76,6 +84,7 @@ beforeEach(() => {
   Object.defineProperty(window, 'crypto', { value: webcrypto, configurable: true });
   window.sessionStorage.clear();
   resetGoogleCalendarClientConfiguration();
+  vi.stubEnv('BASE_URL', PATH);
   stubLocation(`${ORIGIN}${PATH}`);
 });
 
@@ -83,6 +92,7 @@ afterEach(() => {
   delete (window as unknown as { pedigreeNative?: unknown }).pedigreeNative;
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   Object.defineProperty(window, 'location', {
     value: realLocation,
     configurable: true,
@@ -114,6 +124,21 @@ describe('startGoogleCalendarOAuthRedirect', () => {
     expect(pending.clientId).toBe('client-123.apps.googleusercontent.com');
     expect(pending.codeVerifier).toEqual(expect.any(String));
     expect(pending.state).toBe(target.searchParams.get('state'));
+  });
+
+  it('OAUTH-REDIRECT-BASE-1: sends the build base when sign-in starts from a nested screen', async () => {
+    for (const [origin, base, startPath] of [
+      ['https://askkim.github.io', '/Pedigree/', '/Pedigree/settings/'],
+      ['https://askkim.github.io', '/A3-5/', '/A3-5/settings/'],
+    ] as const) {
+      vi.stubEnv('BASE_URL', base);
+      stubLocation(`${origin}${startPath}`);
+      await startGoogleCalendarOAuthRedirect('client-123.apps.googleusercontent.com');
+      const target = new URL(String(assignMock.mock.calls[0][0]));
+      expect(target.searchParams.get('redirect_uri')).toBe(`${origin}${base}`);
+      const pending = JSON.parse(window.sessionStorage.getItem(PENDING_KEY) || '{}');
+      expect(pending.redirectUri).toBe(`${origin}${base}`);
+    }
   });
 
   it('returns through the Android wrapper scheme when app wiring resolves the native redirect URI', async () => {

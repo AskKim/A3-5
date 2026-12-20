@@ -15,7 +15,7 @@ visible in what the agent writes and does.
 
 Two consequences shape the template below:
 
-- **"The saved handoff" is not resolvable.** `docs/plans/` holds a dozen `handoff-*.yaml` files and
+- **"The saved handoff" is not resolvable.** `AskKim/staging/plans/` holds a dozen `handoff-*.yaml` files and
   several are claimed. Name the file, in a command the agent actually runs if possible.
 - **"Successfully complete it" is not a finish line.** A handoff's `status:` rows are, together with
   the gates and the landing. A finished handoff is *deleted* in the run that finishes it, so the file
@@ -26,7 +26,7 @@ Two consequences shape the template below:
 ```text
 GOAL — <handoff-topic>
 
-Complete docs/plans/<handoff-topic>.yaml. Its goal: line and status: list are the
+Complete AskKim/staging/plans/<handoff-topic>.yaml. Its goal: line and status: list are the
 spec; its open rows are the only work in scope.
 
 STEP 0 — before claiming anything:
@@ -36,13 +36,11 @@ STEP 0 — before claiming anything:
 Do not claim while either count is non-zero.
 
 THEN, each run:
-1. npm run plans:claim -- claim --plan <handoff-topic> --mine <label>
-2. npm run plans:sync — before the first top-level block, and after each block
-3. One top-level block per run. A block closes only when its rows are [DONE],
+1. One top-level block per run. A block closes only when its rows are [DONE],
    npm run verify passes, npm run build succeeds (npm run verify:chunks too if
    imports changed), the commit is pushed, and `git fetch origin main` +
    `git log origin/main --oneline` shows it on main.
-4. Never tick [DONE] around a row. If a row is wrong or blocked, write why in
+2. Never tick [DONE] around a row. If a row is wrong or blocked, write why in
    the row and stop.
 
 SELF-SOLVE — default. Fix anything you can fix yourself without asking: red
@@ -63,7 +61,7 @@ finished); origin/main contains it.
 
 | Placeholder | What goes there |
 | --- | --- |
-| `<handoff-topic>` | The file stem in `docs/plans/`, e.g. `handoff-coverage-ratchet`. Never "the saved handoff". |
+| `<handoff-topic>` | The file stem in `AskKim/staging/plans/`, e.g. `handoff-coverage-ratchet`. Never "the saved handoff". |
 | `<label>` | `c` + six hex of the chat id, or a kebab slug (`AskKim/buffy` `plans/claims/README.md`). |
 | Effort | 4 or 5. A coverage ratchet, a migration or a test-backfill is mechanical work the setting exists for; a low setting is a common cause of early stops. |
 

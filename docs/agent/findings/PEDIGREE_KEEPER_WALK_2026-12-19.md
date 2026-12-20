@@ -3,10 +3,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Pedigree keeper walk — 2026-12-19
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2026-12-20
 **Job:** one keeper walk. Docs and this findings page only. No source, test, rule, gate, prompt, scorecard, deploy file, workflow or budget changed.
 **Base:** fresh `origin/main` `7048020ad` fetched 2026-12-19 from `AskKim/A3-5`; `origin/main` moved during the walk and this branch merged `e7fb0f59c` (merge `87b5efcea`) and then the green tip `bf6382ed4` (merge `1337c6d69`) before landing.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, build `A4-C-75_` (asset `assets/index-A4-C-75_.js`), built `2026-12-19 17:38` as shown in Settings. The last successful Deploy to GitHub Pages run when the walk started was run `50548791981` from `2ccd948dc` (2026-12-19T22:36:49Z). A later deploy from `a5fcd82a1` started at 22:49:29Z and failed at 22:54:29Z, so the public preview stayed on `A4-C-75_`; the public HTML still named `assets/index-A4-C-75_.js` at the end of the walk.
+
+**State today (2026-12-20):** Still real — findings 1 and 3 are fixed by `156dad596`, `4329b1817` and `8f67f912a` (print media, phone stacking, wide 8 Gen cards); findings 2 and 4–10 remain, including `8 Gen` drawing 15 cards and saying `8-Gen`.
 
 ## PART 1 — FOR HUMANS
 
@@ -162,20 +164,20 @@ All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-
 
 | File | What it shows |
 | --- | --- |
-| [05-home-with-herd-390.png](./pedigree-keeper-walk-2026-12-19/05-home-with-herd-390.png) | Home at 390 with the herd present: bottom bar has `Pedigree`, no family-tree helper on Home. |
-| [06-pedigree-open-390.png](./pedigree-keeper-walk-2026-12-19/06-pedigree-open-390.png) | First click on `Pedigree` from Home: opens on Alder, not Juniper. |
-| [07-juniper-pedigree-top-390.png](./pedigree-keeper-walk-2026-12-19/07-juniper-pedigree-top-390.png) | Juniper selected at 390: COI line, depth buttons, `Export .HTM / Print PDF`, `Blank Template`, ARBA warning card. |
-| [08-juniper-pedigree-full-390.png](./pedigree-keeper-walk-2026-12-19/08-juniper-pedigree-full-390.png) | Full 390 page at 4 Gen: tree clipped at the right edge and overlapping card text. |
-| [09-juniper-8gen-top-390.png](./pedigree-keeper-walk-2026-12-19/09-juniper-8gen-top-390.png) | `8 Gen` selected at 390: `Juniper · 8-Gen (15/511 cards rendered · 8 hidden known)` and `496 cards are folded away`. |
-| [10-juniper-8gen-expanded-known-390.png](./pedigree-keeper-walk-2026-12-19/10-juniper-8gen-expanded-known-390.png) | After `Expand Known Gen 4+`: `139/511 cards rendered`, `372 cards are folded away in 6 branches`. |
-| [11-export-dialog-390.png](./pedigree-keeper-walk-2026-12-19/11-export-dialog-390.png) | Export dialog at 390: four doors visible, 36% preview, 8 Gen certificate. |
-| [12-export-dialog-3gen-390.png](./pedigree-keeper-walk-2026-12-19/12-export-dialog-3gen-390.png) | Export dialog at 3 Gen: certificate preview says it holds 3 generations. |
-| [13-print-media-4gen-390.png](./pedigree-keeper-walk-2026-12-19/13-print-media-4gen-390.png) | Print-media emulation at 390 with the export dialog open: dark app, banners and modal still present; certificate is only the 36% preview. |
-| [14-juniper-4gen-desktop-1280.png](./pedigree-keeper-walk-2026-12-19/14-juniper-4gen-desktop-1280.png) | 4 Gen desktop tree at 1280: readable cards, no generation or sire/dam labels on the branches. |
-| [15-juniper-8gen-desktop-1280.png](./pedigree-keeper-walk-2026-12-19/15-juniper-8gen-desktop-1280.png) | 8 Gen desktop tree at 1280: cards collapsed and detail text unreadable. |
-| [16-juniper-4gen-tree-viewport-390.png](./pedigree-keeper-walk-2026-12-19/16-juniper-4gen-tree-viewport-390.png) | 390 tree viewport at 4 Gen: Bramble card cut at the right edge with overlapping detail text. |
-| [17-home-desktop-1280.png](./pedigree-keeper-walk-2026-12-19/17-home-desktop-1280.png) | Home at 1280: `Pedigree` is a top-bar link; no Home card explains it. |
-| [18-export-dialog-8gen-desktop-1280.png](./pedigree-keeper-walk-2026-12-19/18-export-dialog-8gen-desktop-1280.png) | Export dialog at 1280: `Save PDF` clipped and `Print` hidden off the right of the toolbar; 8 Gen certificate preview. |
+| `05-home-with-herd-390.png` | Home at 390 with the herd present: bottom bar has `Pedigree`, no family-tree helper on Home. |
+| `06-pedigree-open-390.png` | First click on `Pedigree` from Home: opens on Alder, not Juniper. |
+| `07-juniper-pedigree-top-390.png` | Juniper selected at 390: COI line, depth buttons, `Export .HTM / Print PDF`, `Blank Template`, ARBA warning card. |
+| `08-juniper-pedigree-full-390.png` | Full 390 page at 4 Gen: tree clipped at the right edge and overlapping card text. |
+| `09-juniper-8gen-top-390.png` | `8 Gen` selected at 390: `Juniper · 8-Gen (15/511 cards rendered · 8 hidden known)` and `496 cards are folded away`. |
+| `10-juniper-8gen-expanded-known-390.png` | After `Expand Known Gen 4+`: `139/511 cards rendered`, `372 cards are folded away in 6 branches`. |
+| `11-export-dialog-390.png` | Export dialog at 390: four doors visible, 36% preview, 8 Gen certificate. |
+| `12-export-dialog-3gen-390.png` | Export dialog at 3 Gen: certificate preview says it holds 3 generations. |
+| `13-print-media-4gen-390.png` | Print-media emulation at 390 with the export dialog open: dark app, banners and modal still present; certificate is only the 36% preview. |
+| `14-juniper-4gen-desktop-1280.png` | 4 Gen desktop tree at 1280: readable cards, no generation or sire/dam labels on the branches. |
+| `15-juniper-8gen-desktop-1280.png` | 8 Gen desktop tree at 1280: cards collapsed and detail text unreadable. |
+| `16-juniper-4gen-tree-viewport-390.png` | 390 tree viewport at 4 Gen: Bramble card cut at the right edge with overlapping detail text. |
+| `17-home-desktop-1280.png` | Home at 1280: `Pedigree` is a top-bar link; no Home card explains it. |
+| `18-export-dialog-8gen-desktop-1280.png` | Export dialog at 1280: `Save PDF` clipped and `Print` hidden off the right of the toolbar; 8 Gen certificate preview. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

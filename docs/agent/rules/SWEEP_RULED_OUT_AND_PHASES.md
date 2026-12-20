@@ -712,10 +712,9 @@ the exported function rather than reading it.
 - **Chunk and precache budgets** move whenever prose is added to a record: re-record only the growth a
   real change caused, with `npx tsx scripts/verify-chunk-graph.ts --write-budget`, and name the merge
   and the delta in the commit message. Never re-record to turn a red check green.
-- **Other chats' plans** — `docs/plans/*.yaml` holds the open work other chats own or have released:
-  `npm run verify:plans` reads 18 plan files, 0 live claims and 1 quiet claim at this tip. The live queue,
-  with each plan's holder and acceptance, is `docs/agent/state/REMAINING_WORK.md`; read that rather
-  than guessing from this page, and never take a live claim.
+- **Other chats' plans** — plans, work orders and handoffs live in `AskKim/staging` `plans/` as
+  read-only copies; an open plan is claimed on the wire. Read `plans/README.md` and the plan files
+  there, and the wire for the live claims; never take a claimed plan.
 
 ##### How to re-verify this page's own claims
 
@@ -858,7 +857,7 @@ is empty — each round uncovers the next layer of X/GL transitive dependencies.
 | Area | What to collect |
 | --- | --- |
 | Git state | `git status -sb`, unpushed commits, branch vs remote, recent commits, total commit count |
-| Pending work | `docs/plans/workorder-*.yaml`, legacy `handoff-*.yaml` and active plans (exclude `suggestions-backlog.md`) |
+| Pending work | work orders and handoffs in `AskKim/staging` `plans/` (read-only copies; claims on the wire) |
 | CI parity | Compare `.github/workflows/ci.yml`, `guardrails.yml`, `preflight.yml`, `security-audit.yml`, `release.yml` steps against what the sweep actually ran; list any CI step with no local equivalent |
 | Docs drift | `MODULES.md` vs `src/` (`verify:modules`), `EXTRACTION_INVENTORY.md` coverage, version files |
 | Dependencies | `npm audit --audit-level=high` (advisory only, never `npm audit fix`), `npm outdated`, `npm ls --depth=0` |

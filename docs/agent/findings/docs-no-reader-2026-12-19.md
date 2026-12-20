@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** docs-no-reader audit, one audit job. No file was moved, deleted or rewired.
 **Base:** fresh `origin/main` `f8ad84cae20d15bbd78aad43f378cf5eafb385b3` (`f8ad84cae`), fetched 2026-12-19 from `AskKim/A3-5`.
 
+**State today (2026-12-20):** Still real as the live Tier 2 audit — `scripts/verify-live-docs.ts` reads this page as `TIER2_AUDIT`; its counts are dated (698 docs pages then, far fewer now).
+
 ## PART 1 — FOR HUMANS
 
 The rule is simple: a docs file stays on A3-5 only if the app's build, a check or a poll reads it

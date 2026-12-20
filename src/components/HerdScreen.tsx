@@ -48,7 +48,7 @@ import {
 import { isAppRouteEnabled } from '../app/ModuleHider';
 import { lazyNamedRoute } from '../utils/lazyRoute';
 
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { bindHerdScreenActions } from './herdScreenStoreProps';
 import type { HerdScreenStore } from './herdScreenStoreProps';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';

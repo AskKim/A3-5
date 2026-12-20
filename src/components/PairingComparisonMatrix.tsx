@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { Animal, getSpeciesParentLabels, isAnimalArchived, SpeciesProfile } from '../domain/models';
 import {
   buildPairingComparisonMatrix,

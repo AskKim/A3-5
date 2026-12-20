@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — weekly doc sweep job (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -44,8 +44,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Never touched.** Nightly Upkeep, `docs/agent/rules/NIGHTLY_UPKEEP.md`, `AskKim/Pedigree`, live
   deploy files and paths, prompts, the scorecard, budgets, ceilings, `verify:*` thresholds,
   `export/`, `import/`, `upload/` and `old/`.
-- **Next exact step.** Merge fresh `origin/main` before queueing and land through the Merge Train.
-  Then dispatch **Weekly Doc Sweep** once by hand from `main` to confirm the rolling issue.
+- **Next exact step.** None. Landed on `main` as merge commit `38a6e8623` (2026-12-17 12:43 UTC)
+  and dispatched once by hand the same day; the issue rolls on its weekly schedule.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

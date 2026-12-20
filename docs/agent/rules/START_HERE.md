@@ -13,9 +13,8 @@ npm run start:here
 ```
 
 It prints the state of this checkout, not advice about it: the `main` tip and whether your working
-tree is clean, how many plans are open and how many are claimed or quiet, how many owner rows still
-need Kim, how many gates exist and whether they pass now, the coverage floors, and the install
-ceilings. Lines come from files in this repo and from git, and the gate outcome is measured live.
+tree is clean, how many owner rows still need Kim, how many gates exist and whether they pass now,
+the coverage floors, and the install ceilings. Lines come from files in this repo and from git, and the gate outcome is measured live.
 The default run can rebuild `dist/`, but tracked files do not change.
 
 It also prints the reading order, and the one file to read first: `AGENTS.md`.
@@ -41,11 +40,12 @@ than editing this one.
 | --- | --- |
 | Reading order | `docs/agent/rules/AGENT_READING_MAP.md` §1 |
 | Branch, this tree, `main`, working tree | git |
-| Plans open / claimed / quiet / free | no plan line is printed since 2026-12-19: plans live in `AskKim/staging` `plans/` |
 | Owner rows | `src/domain/humanAttentionRegister.ts` |
 | Gate count and outcome | `scripts/gates.json`, then `npm run verify:gates` (`--no-gates` skips it and says so) |
 | Coverage floors and last run | `vitest.config.ts`, `coverage/vitest-report.json` when present |
 | Install numbers and built `dist/` | `scripts/chunk-budget.json`, `dist/sw.js` |
+
+Work orders, handoffs and plans live in `AskKim/staging` `plans/` (read-only from A3-5). An open plan is claimed on the wire. `npm run start:here` does not report plan counts.
 
 A missing source stops the command with that path and exit 2. A source that exists but cannot be
 parsed stops it with an error and exit 1. It never prints a zero in its place.
