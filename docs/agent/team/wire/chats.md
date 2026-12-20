@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:20 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed docs/agent/state/ARCHIVE.md against fresh origin/main: kept the 432 state and 100 findings buffy counts, added the 14 state and 9 findings pages still in A3-5, said the Tier 2 state move is finished and the findings move has one page left, corrected the Tier 2 wording to match the keep pages and handoff pages, and qualified the batch history with the smaller final batches.
+- Ref: Land the ARCHIVE.md fix through the merge train; docs-only, no gates, ceilings, bundle budget, workflow or deploy files changed.
+- Do not repeat: Nothing; the counts came from git ls-tree -r --name-only on fresh origin/main and AskKim/buffy main.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
 - Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
