@@ -57,6 +57,12 @@ export interface AnalyzeMergeIntegrityOptions {
   root: string;
   /** The commit the audit is asked about: HEAD, origin/main or a fetched tip. */
   ref?: string;
+  /**
+   * Optional lower-bound ref (e.g. `origin/main` inside the Merge Train). When set and an ancestor
+   * of `ref`, only merges in `since..ref` are audited instead of re-scanning all history since
+   * `config.cutoff`, and historical `allowedDrops` staleness checks are skipped.
+   */
+  since?: string;
   config: MergeIntegrityConfig;
 }
 
@@ -295,6 +301,13 @@ const ref = options.ref;
 // `git rev-list` empty and the audit reading as a clean pass over zero merges: name it instead.
 const refResolves = ref !== undefined && git(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]).ok;
 const shallow = git(['rev-parse', '--is-shallow-repository']).out === 'true';
+const incrementalBase =
+  options.since &&
+  refResolves &&
+  git(['rev-parse', '--verify', '--quiet', `${options.since}^{commit}`]).ok &&
+  git(['merge-base', '--is-ancestor', options.since, ref!]).ok
+    ? options.since
+    : null;
 if (!ref) {
   notes.push('SKIP — no HEAD, origin/main or FETCH_HEAD commit to read, so no merge could be audited.');
 } else if (!refResolves) {
@@ -305,7 +318,7 @@ if (!ref) {
   notes.push(
     'SKIP — shallow clone: the merge history is not here, so leg 1 above is the whole audit in this checkout.'
   );
-} else if (!git(['cat-file', '-e', `${options.config.cutoff}^{commit}`]).ok) {
+} else if (!incrementalBase && !git(['cat-file', '-e', `${options.config.cutoff}^{commit}`]).ok) {
   // The shallow branch above already took the checkout where a missing cutoff is expected, so this
   // clone is full and the commit is simply not here: the configuration is wrong, and skipping it
   // reported a green audit that never ran (observed at 3398de7b: no problems, one SKIP note, exit 0).
@@ -313,7 +326,7 @@ if (!ref) {
     `configured cutoff ${options.config.cutoff.slice(0, 12)} is not a commit in this clone, so the merge audit never ran: ` +
       'fix `cutoff` in scripts/merge-integrity.json. A full clone holds every committed id; only a shallow checkout may skip leg 2, and it says so.'
   );
-} else if (!git(['merge-base', '--is-ancestor', options.config.cutoff, ref]).ok) {
+} else if (!incrementalBase && !git(['merge-base', '--is-ancestor', options.config.cutoff, ref]).ok) {
   // A cutoff that is not an ancestor of the ref means the merge range cannot be read: the caller is
   // asking about a ref that predates it (or a diverged history). Reading it anyway left the range empty
   // and then called every `allowedDrops` entry stale — advice that deletes a live exemption and re-arms
@@ -322,11 +335,18 @@ if (!ref) {
     `SKIP — the configured cutoff ${options.config.cutoff.slice(0, 12)} is not an ancestor of ${ref}, so no merge range can be read here and no allowedDrops entry is stale.`
   );
 } else {
-  const merges = git(['rev-list', '--merges', ref, `^${options.config.cutoff}`])
+  const lowerBound = incrementalBase ?? options.config.cutoff;
+  const merges = git(['rev-list', '--merges', ref, `^${lowerBound}`])
     .out.split('\n')
     .filter(Boolean);
   const allowed = new Map(options.config.allowedDrops.map((entry) => [entry.merge, new Set(entry.paths)]));
   const ignorePrefixes = options.config.ignorePathPrefixes ?? [];
+  const regenerated = (options.config.regeneratedPaths ?? []).map((source) => new RegExp(source));
+  const oursMerged = oursMergedPaths();
+  const exempt = (rel: string): boolean =>
+    ignorePrefixes.some((prefix) => rel.startsWith(prefix)) ||
+    oursMerged.has(rel) ||
+    regenerated.some((pattern) => pattern.test(rel));
   const usedAllowed = new Set<string>();
 
   for (const merge of merges) {
@@ -353,12 +373,6 @@ if (!ref) {
     // deletion scan cannot see it at all — the file still exists, so it never appears in a delete diff
     // and `git log -- <path>` shows nothing. That is how a landed commit carried a stale copy of a file
     // its own commit had changed, and how main kept losing work nobody asked to lose.
-    const regenerated = (options.config.regeneratedPaths ?? []).map((source) => new RegExp(source));
-    const oursMerged = oursMergedPaths();
-    const exempt = (rel: string): boolean =>
-      ignorePrefixes.some((prefix) => rel.startsWith(prefix)) ||
-      oursMerged.has(rel) ||
-      regenerated.some((pattern) => pattern.test(rel));
     const unilateral = base ? unilateralChanges(base, first, second) : { firstOnly: [], secondOnly: [] };
     // Only files the side still has: a path the merged side deleted is a deletion, and leg 2 (or a
     // deliberate retirement) owns it. Treating it as a stale copy would report a restore hint that
@@ -508,12 +522,14 @@ if (!ref) {
     );
   }
 
-  for (const entry of options.config.allowedDrops) {
-    if (usedAllowed.has(entry.merge)) continue;
-    problems.push(
-      `stale allowedDrops entry: ${entry.merge} is not a merge in the audited range that drops or overwrites anything. ` +
-        'Remove the entry (the list may shrink, never grow without a real drop behind it).'
-    );
+  if (!incrementalBase) {
+    for (const entry of options.config.allowedDrops) {
+      if (usedAllowed.has(entry.merge)) continue;
+      problems.push(
+        `stale allowedDrops entry: ${entry.merge} is not a merge in the audited range that drops or overwrites anything. ` +
+          'Remove the entry (the list may shrink, never grow without a real drop behind it).'
+      );
+    }
   }
 }
 

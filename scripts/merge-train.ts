@@ -521,11 +521,12 @@ interface CheckStep {
   label: string;
   cmd: string;
   args: string[];
+  env?: Record<string, string>;
 }
 
 function runCheckSteps(cwd: string, steps: readonly CheckStep[]): { ok: boolean; detail: string } {
   for (const step of steps) {
-    const res = runCmd(step.cmd, step.args, cwd);
+    const res = runCmd(step.cmd, step.args, cwd, step.env);
     if (res.status !== 0) {
       const combined = `${res.stdout}\n${res.stderr}`;
       // The bundle gate prints the count line first and the ceiling line after it, so the generic
@@ -557,8 +558,10 @@ function defaultRunFastChecks(cwd: string, context?: { docsOnly?: boolean }): { 
   const gateArgs = ['run', 'verify:gates', '--', '--skip-build'];
   if (context?.docsOnly) gateArgs.push('--docs-only');
   return runCheckSteps(cwd, [
-    // Fast static gates per branch; `verify:audit-budget -- --build` is deferred to once per drain.
-    { label: 'verify:gates', cmd: 'npm', args: gateArgs },
+    // Fast static gates per batch; `verify:audit-budget -- --build` is deferred to once per drain.
+    // `MERGE_INTEGRITY_SINCE=origin/main` audits only the new merges in `origin/main..HEAD`
+    // (dropping `verify:merge-integrity` from ~285s of full Dec-2 history rescan to <1s).
+    { label: 'verify:gates', cmd: 'npm', args: gateArgs, env: { MERGE_INTEGRITY_SINCE: 'origin/main' } },
     { label: 'preflight:lint', cmd: 'npm', args: ['run', 'preflight:lint'] },
     { label: 'gen-preflight', cmd: 'node', args: ['prompts/preflight/uni/scripts/gen-preflight.mjs'] },
   ]);
@@ -1269,30 +1272,25 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         }
       }
 
-      // A combined check of a large batch takes about 3 minutes (verify:merge-integrity alone takes
-      // 179s), and midpoint bisection multiplies that by the depth of the split. On 2026-12-20 a
-      // 21-branch batch spent the whole 15-minute soft budget on the 21 -> 11 -> 6 -> 3 -> 2 path,
-      // reached the budget at two single branches, and ended "0 landed, 0 quarantined" (runs
-      // 50613214618 and 50615495975). A pair resolves in at most three checks (pair fails, single
-      // fails, single passes), so splitting a large failing batch into pairs guarantees that a
-      // clean pair still lands or a bad branch is quarantined before the budget runs out. Small
-      // batches still try the combined check first, because when it passes all their branches land
-      // in one check.
-      const TRY_COMBINED_MAX_BRANCHES = 6;
-      const PAIR_SIZE = 2;
+      // With incremental `verify:merge-integrity`, a batch check takes ~30-60s instead of 5 min.
+      // Try batches up to 8 together first; if a larger queue fails (or exceeds 8), drain in chunks
+      // of 4 with bisect fallback (4 -> [2, 2] -> [1, 1]) so clean chunks land quickly while any
+      // failing branch is isolated in O(log n) checks.
+      const TRY_COMBINED_MAX_BRANCHES = 8;
+      const CHUNK_SIZE = 4;
       let needsFallback = accepted.length > TRY_COMBINED_MAX_BRANCHES;
       if (!needsFallback) {
         needsFallback = await finalizeAcceptedBatch(accepted, recordPassResult);
       }
-      if (needsFallback && accepted.length > PAIR_SIZE) {
+      if (needsFallback && accepted.length > CHUNK_SIZE) {
         console.warn(
-          `[merge-train] ${accepted.length} accepted branches would not finish as one failing batch; landing them in pairs so a clean pair still lands this run.`
+          `[merge-train] Draining ${accepted.length} accepted branches in chunks of ${CHUNK_SIZE} with bisect fallback.`
         );
-        for (let index = 0; index < accepted.length; index += PAIR_SIZE) {
-          await drainSubBatch(accepted.slice(index, index + PAIR_SIZE));
+        for (let index = 0; index < accepted.length; index += CHUNK_SIZE) {
+          await drainSubBatch(accepted.slice(index, index + CHUNK_SIZE));
         }
-      } else if (needsFallback && accepted.length === PAIR_SIZE) {
-        const mid = 1;
+      } else if (needsFallback && accepted.length > 1) {
+        const mid = Math.ceil(accepted.length / 2);
         console.warn(
           `[merge-train] Bisecting ${accepted.length} branches into [${mid}, ${accepted.length - mid}].`
         );

@@ -364,4 +364,35 @@ describe('merge-integrity content drops', () => {
     expect(problems.join('\n')).toContain('scripts/merge-integrity.json');
     expect(notes.join('\n')).not.toContain('SKIP');
   });
+
+  it('audits only since..ref in incremental mode without flagging older allowedDrops as stale', () => {
+    const dir = repo();
+    const badMerge = revertMerge(dir, { keepFix: false });
+    const baseBeforeMerge = git(dir, ['rev-parse', `${badMerge}^1`]);
+
+    // When `since` is before the bad merge, the bad merge IS caught and older allowedDrops are not flagged stale.
+    const caught = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      since: baseBeforeMerge,
+      config: {
+        ...config(dir),
+        allowedDrops: [{ merge: '1111111111111111111111111111111111111111', paths: ['src/old.ts'], reason: 'historical' }],
+      },
+    });
+    expect(caught.problems.some((p) => p.includes(badMerge.slice(0, 12)))).toBe(true);
+    expect(caught.problems.some((p) => p.includes('stale allowedDrops'))).toBe(false);
+
+    // When `since` is HEAD itself, no new merges exist in HEAD..HEAD, so it passes cleanly.
+    const clean = analyzeMergeIntegrity({
+      root: dir,
+      ref: 'HEAD',
+      since: 'HEAD',
+      config: {
+        ...config(dir),
+        allowedDrops: [{ merge: '1111111111111111111111111111111111111111', paths: ['src/old.ts'], reason: 'historical' }],
+      },
+    });
+    expect(clean.problems).toEqual([]);
+  });
 });
