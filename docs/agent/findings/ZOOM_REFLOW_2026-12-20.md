@@ -18,7 +18,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 
 | Screen | Screenshots | Clipped controls at 200% | Clipped controls at 400% | Pushes the page sideways? |
 | --- | --- | --- | --- | --- |
-| Pedigree | `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 21 | 24 | No (`scrollWidth` stays at the viewport width) |
+| Pedigree | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `pedigree-390-100.png`, `pedigree-390-100-top.png`, `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 7 remaining (14 ancestor card buttons fixed) | 15 remaining (8 Gen 4+ branch buttons and the subject card button fixed; 14 ancestor cards readable) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Add animal | 12 in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-100.png` and `-100-{details,parents,bottom}.png`, plus the same four at 200 and 400 (`add-animal-390-200*.png`, `add-animal-390-400*.png`); before-fix shots stay in `zoom-reflow-2026-12-20/` | 0 control boxes (`Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | 0 control boxes (`Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
 | Reports | `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 37 | 41 | No (`scrollWidth` stays at the viewport width) |
@@ -37,73 +37,60 @@ Each screen is one table below. A row names the control, where it sits on the sc
 
 Route `/pedigree/`, default subject `Cinnamon Hollow Ember (NZR-104) — Doe`, 4 Gen selected, sample herd.
 
-At 200% (`pedigree-390-200.png`, `pedigree-390-200-top.png`):
+**Ancestor cards fixed 2026-12-20.** The cause was the tree container: at phone width the stacked tree put Gen 1–3 ancestor cards in a two-column grid (`grid-cols-2`). At 200% (195 CSS px) each column was 68.5 px wide and at 400% (98 CSS px) each was 20 px wide, so the card's 12 px side padding and the Sire/Dam mark squeezed each name button and ID line into 13–44 px, and `truncate` cut the text. The container now follows the viewport width in `src/index.css`: at `max-width: 24rem` the ancestor generation grid becomes one column (`grid-template-columns: minmax(0, 1fr)`), ancestor names and ID lines wrap (`white-space: normal; overflow-wrap: anywhere`) instead of truncating, and each name button keeps a `44 × 44 px` minimum. At `max-width: 12rem` the tree viewport and card padding shrink to `0.25rem` and the Sire/Dam mark sits on its own line above the full-width name button. Generation headings and Sire/Dam marks stay clear. No field, label, data, save path, print path, toolbar button, header link or bottom-nav item changed, and no existing test was weakened or removed. At 390 px and 100% zoom the two-column phone tree is unchanged.
 
-| Zoom | Control | Where it sits | What happens |
+At 200% (`pedigree-390-200.png`, `pedigree-390-200-top.png`; 195 × 422 CSS px):
+
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Settings` button | top header, right end | right edge at x=253 against a 195 px viewport; only the gear icon shows, the label is clipped by the sticky header |
-| 200% | `Species` select (`Rabbit`) | top of the page card, first row | selected text renders as `Rab`; the rest of the word is cut inside the 75 px select |
-| 200% | `Choose a rabbit` select (`Cinnamon Hollow Ember (NZR-104) — Doe`) | under `Species`, second row of the top card | selected text renders as `Cinnamon`; the rest of the name is cut inside the 137 px select |
-| 200% | `Timberline Sterling N1-1` ancestor card button (Sire, Gen 1) | Pedigree tree, left column | card box is 17 px wide; 135 px of text (`Sire`, name, ID) is clipped to slivers |
-| 200% | `Ironwood Celeste N1-2` ancestor card button (Dam, Gen 1) | Pedigree tree, right column | card box is 13 px wide; 134 px of text clipped |
-| 200% | `Ironwood Champion N2-1` ancestor card button (Sire) | Pedigree tree, Gen 2 row 1 left | 17 px box, 149 px text clipped |
-| 200% | `Briarwood Camellia N2-2` ancestor card button (Dam) | Pedigree tree, Gen 2 row 1 right | 13 px box, 146 px text clipped |
-| 200% | `Oakridge Commodore N2-3` ancestor card button (Sire) | Pedigree tree, Gen 2 row 2 left | 17 px box, 165 px text clipped |
-| 200% | `Timberline Rosette N2-4` ancestor card button (Dam) | Pedigree tree, Gen 2 row 2 right | 13 px box, 142 px text clipped |
-| 200% | `Briarwood Baron N3-1` ancestor card button (Sire) | Pedigree tree, Gen 3 row 1 left | 17 px box, 128 px text clipped |
-| 200% | `Cloverdale Duchess N3-2` ancestor card button (Dam) | Pedigree tree, Gen 3 row 1 right | 13 px box, 149 px text clipped |
-| 200% | `Timberline Cavalier N3-3` ancestor card button (Sire) | Pedigree tree, Gen 3 row 2 left | 17 px box, 143 px text clipped |
-| 200% | `Ironwood Autumn N3-4` ancestor card button (Dam) | Pedigree tree, Gen 3 row 2 right | 13 px box, 137 px text clipped |
-| 200% | `Meadowlark Vanguard N3-5` ancestor card button (Sire) | Pedigree tree, Gen 3 row 3 left | 17 px box, 163 px text clipped |
-| 200% | `Oakridge Saffron N3-6` ancestor card button (Dam) | Pedigree tree, Gen 3 row 3 right | 13 px box, 133 px text clipped |
-| 200% | `Redwood Sterling N3-7` ancestor card button (Sire) | Pedigree tree, Gen 3 row 4 left | 17 px box, 136 px text clipped |
-| 200% | `Suncrest Celeste N3-8` ancestor card button (Dam) | Pedigree tree, Gen 3 row 4 right | 13 px box, 133 px text clipped |
-| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 39 px box, 53 px text wider than the box; label runs into the next item |
-| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 39 px box, 44 px text wider than the box; wraps to two lines and clips |
-| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 39 px box, 44 px text; label clipped at the right viewport edge (nav scrollWidth 200 > 195) |
+| 200% | `Settings` button | top header, right end | right edge at x=253 against a 195 px viewport; only the gear icon shows, the label is clipped by the sticky header (unchanged; out of scope) |
+| 200% | `Species` select (`Rabbit`) | top of the page card, first row | selected text renders as `Rab`; the rest of the word is cut inside the 75 px select (unchanged; out of scope) |
+| 200% | `Choose a rabbit` select (`Cinnamon Hollow Ember (NZR-104) — Doe`) | under `Species`, second row of the top card | selected text renders as `Cinnamon`; the rest of the name is cut inside the 137 px select (unchanged; out of scope) |
+| 200% | `Timberline Sterling N1-1` and `Ironwood Celeste N1-2` Gen 1 ancestor card buttons (Sire, Dam) | Parents (Gen 1), one column | one readable column; each card is 145 px wide; name buttons are 94 × 44 px and 90 × 44 px; Sire/Dam mark stays beside the name; name, ID and variety/weight wrap inside the card with no clipping |
+| 200% | Gen 2 ancestor card buttons (`Ironwood Champion N2-1` … `Timberline Rosette N2-4`) | Grandparents (Gen 2), one column | all 4 cards are 145 px wide in one column; each name button is at least 90 × 44 px; names and IDs are visible with no clipping |
+| 200% | Gen 3 ancestor card buttons (`Briarwood Baron N3-1` … `Suncrest Celeste N3-8`) | Great-Grandparents (Gen 3), one column | all 8 cards are 145 px wide in one column; each name button is at least 90 × 44 px; names and IDs are visible; Sire/Dam rows stack vertically and do not overlap |
+| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 39 px box, 53 px text wider than the box; label runs into the next item (unchanged; out of scope) |
+| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 39 px box, 44 px text wider than the box; wraps to two lines and clips (unchanged; out of scope) |
+| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 39 px box, 44 px text; label clipped at the right viewport edge (nav scrollWidth 200 > 195) (unchanged; out of scope) |
 
-Also seen at 200% (not controls): the subject card `Cinnamon Hollow Ember (NZR-104) · Broke…` clips its own name and ID; the top bar `The Free Pedigree Project` fits, but the header strip is 253 px wide in a 195 px box. The fixed bottom nav covers the 5 Gen and 6 Gen buttons at scroll top until the page scrolls.
+Also seen at 200%: the subject card now wraps its name and ID inside its 145 px card with no clipping, so the old `Cinnamon Hollow Ember (NZR-104) · Broke…` cut is gone; the top bar `The Free Pedigree Project` still makes the header strip 253 px wide in a 195 px box; the fixed bottom nav still covers the 5 Gen and 6 Gen buttons at scroll top until the page scrolls. All 14 known Gen 1–3 ancestor cards keep their names and IDs visible; `documentElement.scrollWidth` stays at 195.
 
-At 400% (`pedigree-390-400.png`, `pedigree-390-400-top.png`):
+At 400% (`pedigree-390-400.png`, `pedigree-390-400-top.png`; 98 × 211 CSS px):
 
-| Zoom | Control | Where it sits | What happens |
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` by the sticky header |
-| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge |
-| 400% | `Species` select (`Rabbit`) | top card, first row | box is 26 px wide; only the dropdown arrow shows |
-| 400% | `Choose a rabbit` select | top card, second row | box is 40 px wide; the subject name is gone, only the arrow shows |
-| 400% | `Export .HTM / Print PDF` button | Export row of the top card | 40 px box, 59 px text clipped |
-| 400% | `Blank Template` button | Export row, second button | 38 px box, 71 px text clipped |
-| 400% | `Expand Known Gen 4+ (8)` button | tree toolbar above the family | 46 px box, 50 px text clipped |
-| 400% | `Expand All Gen 4+` button | tree toolbar | 46 px box, 50 px text clipped |
-| 400% | `Dim Unique` button | tree toolbar | 46 px box, 51 px text clipped |
-| 400% | `Expand generation 4 plus ancestors for Briarwood Baron N3-1` | tree, Gen 3 row 1 left (`+ Gen 4+`) | 66 px button clipped by its ancestor; overlaps the right `+ Gen 4+` button |
-| 400% | `Expand generation 4 plus ancestors for Cloverdale Duchess N3-2` | tree, Gen 3 row 1 right (`+ Gen 4+`) | right edge at x=119 against 98 px; overlaps the left `+ Gen 4+` button |
-| 400% | `Expand generation 4 plus ancestors for Timberline Cavalier N3-3` | tree, Gen 3 row 2 left | overlaps the right `+ Gen 4+` button and clips |
-| 400% | `Expand generation 4 plus ancestors for Ironwood Autumn N3-4` | tree, Gen 3 row 2 right | right edge past the viewport; overlaps |
-| 400% | `Expand generation 4 plus ancestors for Meadowlark Vanguard N3-5` | tree, Gen 3 row 3 left | overlaps the right `+ Gen 4+` button and clips |
-| 400% | `Expand generation 4 plus ancestors for Oakridge Saffron N3-6` | tree, Gen 3 row 3 right | right edge past the viewport; overlaps |
-| 400% | `Expand generation 4 plus ancestors for Redwood Sterling N3-7` | tree, Gen 3 row 4 left | overlaps the right `+ Gen 4+` button and clips |
-| 400% | `Expand generation 4 plus ancestors for Suncrest Celeste N3-8` | tree, Gen 3 row 4 right | right edge past the viewport; overlaps |
-| 400% | `Cinnamon Hollow Ember` subject card button | Subject (Gen 0) card | 18 px box, 142 px text clipped to `C` |
-| 400% | `♀ Copper Creek Crimson Clover (NZR-202)` kit button | Kit (1) chip at the bottom | 40 px box, 60 px text clipped |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 20 px box, 39 px text clipped |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 20 px box, 53 px text clipped |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 20 px box, 26 px text clipped |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 20 px box, 44 px text clipped |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 20 px box, 44 px text clipped |
+| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` by the sticky header (unchanged; out of scope) |
+| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge (unchanged; out of scope) |
+| 400% | `Species` select (`Rabbit`) | top card, first row | box is 26 px wide; only the dropdown arrow shows (unchanged; out of scope) |
+| 400% | `Choose a rabbit` select | top card, second row | box is 40 px wide; the subject name is gone, only the arrow shows (unchanged; out of scope) |
+| 400% | `Export .HTM / Print PDF` button | Export row of the top card | 40 px box, 59 px text clipped (unchanged; out of scope) |
+| 400% | `Blank Template` button | Export row, second button | 38 px box, 71 px text clipped (unchanged; out of scope) |
+| 400% | `Expand Known Gen 4+ (8)` button | tree toolbar above the family | 46 px box, 50 px text clipped (unchanged; tree toolbar item, out of scope) |
+| 400% | `Expand All Gen 4+` button | tree toolbar | 46 px box, 50 px text clipped (unchanged; tree toolbar item, out of scope) |
+| 400% | `Dim Unique` button | tree toolbar | 46 px box, 51 px text clipped (unchanged; tree toolbar item, out of scope) |
+| 400% | Gen 1–3 ancestor card buttons (14 cards: `Timberline Sterling N1-1` … `Suncrest Celeste N3-8`) | tree, Gen 1–3, one column | each card is 64 px wide; each name button is at least 54 × 48 px; Sire/Dam mark sits on its own line above the name; name, ID and variety/weight wrap inside the card with no clipping; no sideways scroll |
+| 400% | Tree branch buttons (`Expand generation 4 plus ancestors for Briarwood Baron N3-1` … `Suncrest Celeste N3-8`, `+ Gen 4+`) | tree, under each Gen 3 card | each is 66 × 44 px, fits its label, sits one per ancestor in the single column, overlaps neither another branch button nor a card, and stays inside the viewport. They were not edited directly; the one-column tree gives them room. |
+| 400% | `Cinnamon Hollow Ember` subject card button | Subject (Gen 0) card | shares the single-column container; card is 64 px wide and the button is 54 × 48 px; the name wraps inside the card with no clipping |
+| 400% | `♀ Copper Creek Crimson Clover (NZR-202)` kit button | Kit (1) chip at the bottom | 40 px box, 60 px text clipped (unchanged; out of scope) |
+| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 20 px box, 39 px text clipped (unchanged; out of scope) |
+| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 20 px box, 53 px text clipped (unchanged; out of scope) |
+| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 20 px box, 26 px text clipped (unchanged; out of scope) |
+| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 20 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 20 px box, 44 px text clipped (unchanged; out of scope) |
 
-Also seen at 400% (not controls): the 15 ancestor cards render as narrow non-button cards 30 px wide; almost every name, ID, and the words `Sire`/`Dam` are clipped to first letters; the three generation buttons (`3 Gen`–`8 Gen`) stack in one column and fit, wrapped to two lines; the ARBA Reg button fits.
+Also seen at 400%: ancestor cards are now readable cards 64 px wide in one column per generation; names and IDs wrap inside their cards (long words may break mid-word), and the 14 ancestor cards are no longer narrow 30 px slivers. The three generation buttons (`3 Gen`–`8 Gen`) still stack in one column and fit wrapped to two lines; the ARBA Reg button still fits. `documentElement.scrollWidth` stays at 98.
 
-**Pedigree reflows cleanly?** No. The page never scrolls sideways (scrollWidth equals the viewport width at both zooms), but 21 controls clip at 200% and 24 at 400%: the header Settings button goes offscreen, both selects cut their selected text, all 15 ancestor cards are unreadable at 200% and the tree cards at 400%, and the fixed bottom-nav labels clip at both zooms.
+**Pedigree reflows cleanly?** For the ancestor cards, yes: at 200% and 400% Gen 1–3 ancestor cards form one readable column, every ancestor card button is at least 54 × 48 px, all 14 names and IDs wrap inside their cards without clipping or overlap, and the page never scrolls sideways (`scrollWidth` equals the 195 px and 98 px viewport). The screen as a whole still does not reflow cleanly: 7 other controls remain clipped or covered at 200% and 15 at 400% (header, top selects, tree toolbar, offspring chip and bottom nav — out of scope this turn).
 
-Screenshots for this screen:
+Screenshots for this screen (after fix; heights at 200% and 400% grew because the tree is now one column):
 
 | File | What it shows |
 | --- | --- |
-| [pedigree-390-200.png](../state/zoom-reflow-2026-12-20/pedigree-390-200.png) | Pedigree at 390 wide, 200% zoom, full page |
+| [pedigree-390-100.png](../state/zoom-reflow-2026-12-20/pedigree-390-100.png) | Pedigree at 390 wide, 100% zoom, full page (unchanged two-column tree) |
+| [pedigree-390-100-top.png](../state/zoom-reflow-2026-12-20/pedigree-390-100-top.png) | Pedigree at 390 wide, 100% zoom, top of viewport |
+| [pedigree-390-200.png](../state/zoom-reflow-2026-12-20/pedigree-390-200.png) | Pedigree at 390 wide, 200% zoom, full page; ancestor cards one readable column |
 | [pedigree-390-200-top.png](../state/zoom-reflow-2026-12-20/pedigree-390-200-top.png) | Pedigree at 390 wide, 200% zoom, top of viewport |
-| [pedigree-390-400.png](../state/zoom-reflow-2026-12-20/pedigree-390-400.png) | Pedigree at 390 wide, 400% zoom, full page |
+| [pedigree-390-400.png](../state/zoom-reflow-2026-12-20/pedigree-390-400.png) | Pedigree at 390 wide, 400% zoom, full page; ancestor cards one readable column |
 | [pedigree-390-400-top.png](../state/zoom-reflow-2026-12-20/pedigree-390-400-top.png) | Pedigree at 390 wide, 400% zoom, top of viewport |
 
 ### Add animal form

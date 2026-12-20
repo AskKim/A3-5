@@ -858,6 +858,48 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
+   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
+@media (max-width: 24rem) {
+  .ped-t .ped-anc {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ped-t .ped-name,
+  .ped-t .ped-id {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+  }
+
+  .ped-t .ped-name {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 12rem) {
+  .ped-t,
+  .ped-t .ped-card {
+    padding: 0.25rem;
+  }
+
+  .ped-t .ped-top {
+    flex-wrap: wrap;
+    gap: 0.15rem;
+  }
+
+  .ped-t .ped-rel {
+    flex: 0 0 100%;
+  }
+
+  .ped-t .ped-name {
+    flex: 1 1 100%;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'],
 html.pedigree-low-power .backdrop-blur-xs,
