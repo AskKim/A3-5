@@ -143,7 +143,7 @@ one deletes a rule's explanation.
 - [`calendar-import-bred-due-2026-12-17.md`](./agent/state/calendar-import-bred-due-2026-12-17.md) — Defect CAL-BRED-DUE-1: Kim’s real calendar title shapes (dam-first `Bred`/`Due`, old-style `Dam - Bred (Sire)`, `Dam bred (Sire)`, inside-bracket sire, date- and note-prefixed titles), Bred + Due dedupe, one-per-batch animal creation, `?` parent skip, Tasks screen Clear overdue tasks with counted named confirmation, Task List Spreadsheet CSV export, browser walk numbers and CSV checks.
 - [`MODULE_KEEP_OFF.md`](./agent/state/MODULE_KEEP_OFF.md) — The keep-off list: the modules that may not quietly come back, the ruling or unproven claim behind each, and defect KOFF-1 with the check that proves it (`npm run verify:keep-off`, in the normal gates).
 - [`REMAINING_WORK.md`](./agent/state/REMAINING_WORK.md) — the queue index: every open plan item grouped by claim state, with the next action, files, commands, acceptance and blocker for each, the ledger corrections, and the owner-only decisions.
-- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now, by Kim's decision of 2026-12-14: the much narrower MVP, the two importers backed off, the two things that must work with her own files moved to the next tag, the device bar with its untested patches, the testing to the end, and what is already proved and what is not.
+- [`V3_TAG.md`](./agent/V3_TAG.md) — what the V3 tag means now: Kim's 2026-12-14 gate (a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; CSV in and out fully at V3), the Evans and Everbreed importers after V3 and before V4, Admin/Developer durability and Back Up Now, the device bar and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done, the testing to the end, and what is already proved and what is not.
 
 
 
@@ -190,6 +190,7 @@ one deletes a rule's explanation.
 #### `findings/` — one page per area, proved and kept
 
 
+- [`V3_TAG_PAGE_CHECK_2026-12-19.md`](./agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md) — Fresh-eyes check of `V3_TAG.md` against `origin/main`, the live decisions, `AskKim/buffy` `RULINGS_2026-12-19.md`, today's state pages and `PHONE_TEST_LIST.md`: claim / repo now / keep or fix table, fixed scope, ceilings, retired pointer, wording and the 2026-12-19 firm offline-fix tag block with Kim's one phone check not yet done; packet 3's train revert blocker is recorded at the end.
 - [`KEEPER_WALK_HERD_2026-12-15.md`](./agent/findings/KEEPER_WALK_HERD_2026-12-15.md) — The 2026-12-15 Herd screen keeper walk at 390 and 1280 on a local production build: empty, one-animal and 55-animal states, search, chips, sorts, breed view, Archived scope, bulk actions, three fixed copy-truth defects and seven owner register rows.
 
 #### `reports/` — dated, one-off evidence
