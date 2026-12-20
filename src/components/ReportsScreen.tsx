@@ -377,7 +377,7 @@ export function ReportsScreen({
 
         {/* Global Audience, Category & Date Range Filter Strip */}
         {selectedSpeciesProfile && (
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5">
+          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-3 flex flex-wrap items-end gap-2.5 rpt-f">
             <div className="flex-1 min-w-[180px]">
               <label
                 htmlFor="report-audience-filter"

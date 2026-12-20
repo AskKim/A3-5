@@ -7,6 +7,7 @@
  * follows Admin does not. The ownership case is the one that used to need a shell edit per route.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { WorkspaceRoute } from '../../hooks/workspaceStore/storeFacades';
@@ -74,6 +75,32 @@ describe('ActiveSpeciesSwitcher', () => {
     expect(card.className).toContain('py-0');
     expect(card.className).toContain('sm:py-2.5');
   });
+
+  it.each([195, 98])(
+    'stacks the species select on its own full-width row at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderSwitcher('pedigree');
+        const select = screen.getByLabelText('Species:');
+        const row = select.parentElement as HTMLElement;
+        const card = row.parentElement as HTMLElement;
+        expect(card.className).toContain('ass');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.ass\s*\{[^}]*padding-inline:\s*0\.25rem/);
+        expect(css).toMatch(/\.ass > div\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.ass select\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.ass select\s*\{[^}]*padding-inline:\s*0\.25rem/);
+        if (width === 98) {
+          expect(css).toMatch(/\.ass select\s*\{[^}]*font-size:\s*10px/);
+        }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 
   it('stays out of the Admin room and every screen Admin owns', () => {
     for (const route of ['admin', 'prompts', 'suggestions', 'hider-helper', 'workflows'] as const) {
