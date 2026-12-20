@@ -30,6 +30,7 @@ docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md — live reader: dated tr
 docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md — live reader: dated triage evidence for the open Tasks, Care Journal and Breeding findings; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/PEDIGREE_DESKTOP_8GEN_2026-12-20.md — live reader: dated evidence for the wide-screen Pedigree 8 Gen card layout fix; indexed in docs/agent/README.md and docs/README.md
 docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md — live reader: dated fresh-eyes evidence for the open V3 tag call and its blockers; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md — live reader: dated fresh-eyes evidence for the open memory-map fixes; indexed in docs/agent/README.md and docs/README.md
 docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/QR_HANDOFF_2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
