@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 23:48 CST — dana
+
+- Did: PLANS-RUN-DROP-3: removed retired plans:claim line from rules:load output and replaced the deleted adminPlanRunSummary test path; dropped the stale adminPlanRunSummary merge=ours attribute and regenerated-path regex that blocked the Merge Train.
+- Ref: PLANS-RUN-DROP-3
+- Do not repeat: Nothing.
+
 ### 2026-12-19 23:11 CST — dana
 
 - Did: PLAN-TOOL-FIX-2 batch 2: PLAN_LIFECYCLE, LANDING and MISSION_GOALS drop retired plan commands and point work plans at AskKim/staging/plans/; WORK_ORDER_PROTOCOL unchanged; rule wording left for Kim.
