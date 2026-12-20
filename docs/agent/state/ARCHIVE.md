@@ -15,11 +15,11 @@ Do not recreate a moved page in `AskKim/A3-5` for a link. Point at its `AskKim/b
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-This page is the archive signpost for `AskKim/A3-5` (`AskKim/buffy` `agent/team/no-reader-docs-plan.md`, Tier 1 and Tier 2). It lists no individual old page; the canonical old-to-new map is `AskKim/buffy` `agent/MOVED_FROM_A3_5.md` (https://github.com/AskKim/buffy/blob/main/agent/MOVED_FROM_A3_5.md), and Kim's 2026-12-19 ruling is in `AskKim/buffy` `agent/team/RULINGS_2026-12-19.md` and `docs/decisions/decisions.json` row `2026-12-19-a3-5-holds-only-what-app-checks-and-platform-ais-need`.
+This page is the archive signpost for `AskKim/A3-5` (`AskKim/buffy` `agent/team/no-reader-docs-plan.md`, Tier 1 and Tier 2). It lists no individual old page; the canonical old-to-new map is `AskKim/buffy` `agent/MOVED_FROM_A3_5.md` (https://github.com/AskKim/buffy/blob/main/agent/MOVED_FROM_A3_5.md), and Kim's 2026-12-19 ruling is in `AskKim/buffy` `agent/team/RULINGS_2026-12-19.md` and `docs/decisions/decisions.json` row `2026-12-19-only-what-an-ai-platform-needs-stays`.
 
 Paths:
 - Batch 5, 2026-12-19: 45 Tier 1 no-reader pages now in `AskKim/buffy` (9 root, 2 `agent/`, 2 `agent/memory-map/`, 1 `archive/proof/2026-12-12-gc-honour/`, 1 `agent/team/`, 2 `audits/`, 4 `fixtures/`, 9 `plans/`, 15 `specs/`).
-- Tier 2 target: `AskKim/buffy` `agent/archive/state/` (434 state pages) and `agent/archive/findings/` (96 findings pages), moved oldest first in batches of about 50; decision records 0001-0004 and the two archive pages named by the preflight prompt stay until their own decisions.
+- Tier 2 target: `AskKim/buffy` `agent/archive/state/` (432 state pages) and `agent/archive/findings/` (100 findings pages), moved oldest first in batches of about 50; decision records 0001-0004 and the two archive pages named by the preflight prompt stay until their own decisions.
 - `AskKim/staging` holds staging (`staging/<job>/`), recovery logs (`logs/`) and scratch to-dos (`todo/`).
 
 When a page moves, delete the A3-5 copy and add or update the row in buffy `agent/MOVED_FROM_A3_5.md`; fix live Markdown links and repo paths in A3-5 to use `` `AskKim/buffy` `<newpath>` ``. Never move a Keep page.

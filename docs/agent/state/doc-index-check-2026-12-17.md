@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — doc index row check (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-19
 
 ## PART 1 — FOR HUMANS
 
@@ -15,8 +15,8 @@ request.
 
 - **Workflow:** `.github/workflows/doc-index-check.yml` (`Doc Index Check`), daily cron
   `53 9 * * *` UTC (09:53 UTC) and `workflow_dispatch`. The slot is off the hour and collides with
-  no other cron (`17 */6`, `0 5 Mon`, `*/30`, `17 9`, `0 2 Sun`, `0 6 Mon`, `41 2 * * 0`,
-  `27 9 * * *`, `47 8 * * *`, `23 2 * * 0`).
+  no other cron (`17 */6`, `0 5 Mon`, `*/5`, `17 9`, `0 2 Sun`, `0 6 Mon`, `41 2 * * 0`,
+  `27 9 * * *`, `47 8 * * *`, `23 2 * * 0`, `37 10 * * *`).
 - **Script:** `scripts/check-doc-index.ts`, run with `npm run check:doc-index`
   (`--dry-run` prints the issue body and changes nothing).
 - **What it checks on fresh `main`:**
