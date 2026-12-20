@@ -42,10 +42,7 @@ export interface LiveDocsResult {
 /** The running Tier 2 move still has to take these pages out; tolerate them while its audit stays. */
 const TIER2_AUDIT = 'docs/agent/findings/docs-no-reader-2026-12-19.md';
 const POST_AUDIT_TIER2_PAGES = new Set([
-  'docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md',
   'docs/agent/findings/docs-no-reader-2026-12-19.md',
-  'docs/agent/state/lessons-enforced-2026-12-19.md',
-  'docs/agent/state/parent-labels-b5-2026-12-19.md',
 ]);
 
 /**
@@ -74,8 +71,7 @@ export function pendingTier2Pages(root: string, pages: Set<string>): Set<string>
     if (tracked !== null) {
       const inMoveTarget =
         page.startsWith('docs/agent/state/') ||
-        page.startsWith('docs/agent/findings/') ||
-        page === 'docs/agent/TAG_READINESS_2026-12-14.md';
+        page.startsWith('docs/agent/findings/');
       if (tracked.has(page) && (inMoveTarget || POST_AUDIT_TIER2_PAGES.has(page))) pending.add(page);
     } else if (audited.has(page) || POST_AUDIT_TIER2_PAGES.has(page)) {
       pending.add(page);

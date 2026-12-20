@@ -17,8 +17,7 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Report-only digest for the owner register (offload candidate 5 in
- * `docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`). It reuses the existing commands as they
+ * Report-only digest for the owner register. It reuses the existing commands as they
  * are: `verify:human-register` owns the evidence-anchor and tracked-plan drift check, and
  * `owner:queue` owns the open-row list and tier split. This script parses their output, joins each
  * open row to its one-line `action` ask from `HUMAN_REGISTER_ITEMS`, and formats one rolling issue.

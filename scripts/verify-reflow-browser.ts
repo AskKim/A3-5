@@ -66,7 +66,8 @@
  * through the app's own Merge input, opens each screen through its own door, and measures it at 320,
  * 640 and 390 CSS pixels. Each route gets a browser of its own and nothing else, so the run leaves no
  * record behind. A route with no door is named in one line with the reason and is never counted as
- * measured; the five that had none on 2026-12-12 are `docs/plans/workorder-unreachable-screens.yaml`.
+ * measured; the five that had none on 2026-12-12 are recorded in `AskKim/staging`
+ * `plans/workorder-unreachable-screens.yaml`.
  *
  * The browser is not vendored, so where it cannot even start this prints `BROWSER: BLOCKED` naming the
  * library or the launch line that failed, plus the command that installs it, and exits `2` so the

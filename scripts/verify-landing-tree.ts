@@ -79,11 +79,6 @@ const EXEMPTIONS: readonly Exemption[] = [
     path: 'docs/screenshots/',
     reason: 'Reviewed capture sets that a page links to; a person looks at each one before it is committed.',
   },
-  {
-    path: 'docs/agent/state/google-calendar-download.md',
-    reason:
-      'The state page for the Google Calendar download job; the `-download.md` suffix is its chat name, not a browser download.',
-  },
 ];
 
 interface Rule {
