@@ -20,6 +20,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ISSUE_MARKER,
+  buildAuditDocsCommand,
   checkRuleNamedPages,
   formatIssueBody,
   parseAuditDocsGaps,
@@ -92,6 +93,21 @@ function setupFixture(): string {
 }
 
 describe('doc index check', () => {
+  it('starts audit:docs through npm.cmd with a shell on win32 and bare npm without a shell elsewhere', () => {
+    expect(buildAuditDocsCommand('win32')).toEqual({
+      command: 'npm.cmd',
+      args: ['run', '--silent', 'audit:docs'],
+      shell: true,
+    });
+    for (const platform of ['linux', 'darwin'] as const) {
+      expect(buildAuditDocsCommand(platform)).toEqual({
+        command: 'npm',
+        args: ['run', '--silent', 'audit:docs'],
+        shell: false,
+      });
+    }
+  });
+
   it('reports a clean run in the rolling issue body', () => {
     const root = setupFixture();
     const report = runCheck({
@@ -281,5 +297,8 @@ describe('doc index check', () => {
     expect(noSummary.findings.map((finding) => finding.kind)).toEqual(['tool-error']);
     const failed = runCheck({ root, auditOutput: AUDIT_CLEAN, auditStatus: 1 });
     expect(failed.findings.map((finding) => finding.kind)).toEqual(['tool-error']);
+    const empty = runCheck({ root, auditOutput: '', auditStatus: 1 });
+    expect(empty.findings[0].message).toContain('could not be started');
+    expect(empty.findings[0].message).toContain('`npm run audit:docs`');
   });
 });
