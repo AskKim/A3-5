@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 11:55 CST — dana
+
+- Did: Landed row VISIBLE-LABELS from failed-1797749863135-5a330f759 as commit 8078c5876, merged on main by cc2f741. Commit ready and pushed 2026-12-20 17:34:46 UTC; merge landed 2026-12-20 17:36:08 UTC; wait 1.4 minutes (about 1 minute).
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 11:47 CST — dana
 
 - Did: Landed IDLE-SHAPE-READ-1 findings page (docs/agent/findings/IDLE_SHAPE_READ_1_2026-12-20.md): read-only check of 92 open work-order rows in AskKim/staging plans/, 19 with a stale path or retired command. Commit ready 2026-12-20T17:28:54Z, pushed 2026-12-20T17:47:19Z, merge landed 2026-12-20T17:47:29Z, wait 0 min (10 s).
