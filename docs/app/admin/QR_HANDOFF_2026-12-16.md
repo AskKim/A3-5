@@ -53,9 +53,9 @@ buyer at every depth, already at 3.** No generation count stops the QR: the rule
 
 Decoder: `zxingcpp.read_barcodes()` from **zxing-cpp 3.2.2** over the PNG rendered from each card's
 own `<svg class="qr-svg">` at 512 × 512. Each image returned **exactly one** QR code. Files:
-[`qr-3gen.png`](../state/job-13-qr-handoff-2026-12-16/qr-3gen.png),
-[`qr-5gen.png`](../state/job-13-qr-handoff-2026-12-16/qr-5gen.png),
-[`qr-8gen.png`](../state/job-13-qr-handoff-2026-12-16/qr-8gen.png).
+[`qr-3gen.png`](../../agent/state/job-13-qr-handoff-2026-12-16/qr-3gen.png),
+[`qr-5gen.png`](../../agent/state/job-13-qr-handoff-2026-12-16/qr-5gen.png),
+[`qr-8gen.png`](../../agent/state/job-13-qr-handoff-2026-12-16/qr-8gen.png).
 
 ### Per depth: what arrives, and what is missing
 
@@ -69,9 +69,9 @@ The card always calls the fixed grid `3-Generation Lineage Summary`; at 5 and 8 
 generations are in a closed `<details>` block that a buyer may never open. The card file itself
 has **zero network dependencies** (opened from `file://` at 390 × 844 with the network off: no
 http(s) requests, card and QR render). Screenshots:
-[3 Gen card](../state/job-13-qr-handoff-2026-12-16/buyer-card-3gen-offline-390.png),
-[5 Gen card](../state/job-13-qr-handoff-2026-12-16/buyer-card-5gen-offline-390.png),
-[8 Gen card](../state/job-13-qr-handoff-2026-12-16/buyer-card-8gen-offline-390.png).
+[3 Gen card](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-card-3gen-offline-390.png),
+[5 Gen card](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-card-5gen-offline-390.png),
+[8 Gen card](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-card-8gen-offline-390.png).
 
 ### Where it stops working as the depth grows
 
@@ -95,11 +95,11 @@ I opened the exact decoded URL in four states at 390 × 844:
 | **Seller's own seeded phone (contrast)** | `/herd/` opens directly to the **Deep Root 8G** animal profile: `D8T-256 · Rabbit · Active`, `Buck · New Zealand Red · DOB May 14, 2016`, `8 lb 8 oz`, `COI 0.00% (Outcross) 14/14 3-gen (100%)`, `ARBA-D8-0256`, `1 Leg`. | The local record already on that device. This proves the URL works only where the same workspace and `animalId` already exist. |
 
 Screenshots:
-[fresh phone online](../state/job-13-qr-handoff-2026-12-16/buyer-fresh-online-390.png),
-[buyer workspace online](../state/job-13-qr-handoff-2026-12-16/buyer-own-workspace-online-390.png),
-[buyer workspace offline](../state/job-13-qr-handoff-2026-12-16/buyer-own-workspace-offline-390.png),
-[dead link on a fresh phone](../state/job-13-qr-handoff-2026-12-16/buyer-dead-link-offline-390.png),
-[seller's own phone](../state/job-13-qr-handoff-2026-12-16/buyer-seller-device-390.png).
+[fresh phone online](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-fresh-online-390.png),
+[buyer workspace online](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-own-workspace-online-390.png),
+[buyer workspace offline](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-own-workspace-offline-390.png),
+[dead link on a fresh phone](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-dead-link-offline-390.png),
+[seller's own phone](../../agent/state/job-13-qr-handoff-2026-12-16/buyer-seller-device-390.png).
 
 **Does the URL work with no account and no network?** There is no account in this app; records
 stay on the device. A phone that has already loaded the app can open the URL with no network and
@@ -125,8 +125,8 @@ build (`npm run build:audit`) with the browser-local module override `{"pedigree
 The shareable card builder is still in the keeper bundle through the shared exporter registry, so
 the same browser-local override also exposes it on the keeper build; that is an internal switch,
 not a keeper-facing door. Screenshots of the default keeper:
-[pedigree without Share Card](../state/job-13-qr-handoff-2026-12-16/keeper-default-pedigree-390.png),
-[hub without Shareable Pedigree Card](../state/job-13-qr-handoff-2026-12-16/keeper-default-hub-390.png).
+[pedigree without Share Card](../../agent/state/job-13-qr-handoff-2026-12-16/keeper-default-pedigree-390.png),
+[hub without Shareable Pedigree Card](../../agent/state/job-13-qr-handoff-2026-12-16/keeper-default-hub-390.png).
 
 ### Open points for Bo or Kim
 
