@@ -122,19 +122,19 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 753 TypeScript/TSX/CSS files, 262,053 lines.
-- **Tests:** 874 test files, 259,416 lines, run by Vitest.
-- **Module split:** 753 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 670 content-specific modules.
-- **npm scripts:** 137 declared in `package.json`.
+- **Source files:** 750 TypeScript/TSX/CSS files, 261,217 lines.
+- **Tests:** 867 test files, 258,252 lines, run by Vitest.
+- **Module split:** 750 non-test modules — 83 reusable framework modules (engine, features, reusable utils) and 667 content-specific modules.
+- **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 110,587 |
-| `src/domain/` | 175 | 76,944 |
+| `src/components/` | 312 | 110,400 |
+| `src/domain/` | 173 | 76,356 |
 | `src/storage/` | 48 | 22,744 |
 | `src/hooks/` | 69 | 18,866 |
 | `src/engine/` | 44 | 12,847 |
-| `src/app/` | 60 | 8,237 |
+| `src/app/` | 59 | 8,176 |
 | `src/utils/` | 17 | 4,657 |
 | `src/features/` | 22 | 2,679 |
 | `src/App.tsx/` | 1 | 1,586 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 44 | 5.8% |
+| Engine foundation (`src/engine/`) | 44 | 5.9% |
 | Non-content features (`src/features/`) | 22 | 2.9% |
 | Reusable utilities (`src/utils/`) | 17 | 2.3% |
-| Domain engines (`src/domain/`) | 175 | 23.2% |
-| App composition (`src/app/`) | 60 | 8.0% |
+| Domain engines (`src/domain/`) | 173 | 23.1% |
+| App composition (`src/app/`) | 59 | 7.9% |
 | Storage adapters (`src/storage/`) | 48 | 6.4% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
 | State hooks (`src/hooks/`) | 69 | 9.2% |
-| UI screens (`src/components/`) | 312 | 41.4% |
+| UI screens (`src/components/`) | 312 | 41.6% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 753 | 100% |
+| **Total** | 750 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1139,7 +1139,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 61 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 60 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1167,7 +1167,6 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:knowledge-base`
 - `npm run verify:facades`
 - `npm run verify:contract`
-- `npm run verify:remaining-work`
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:contrast`
@@ -1207,11 +1206,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-137 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (81)**
+**Verification gates (78)**
 
 | Script | Command |
 | --- | --- |
@@ -1250,13 +1249,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
 | `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
 | `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
-| `npm run verify:plans` | `tsx scripts/verify-plans.ts` |
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
-| `npm run verify:plan-freshness` | `tsx scripts/verify-plan-freshness.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:rule-duplication` | `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
-| `npm run verify:remaining-work` | `tsx scripts/remaining-work.ts --check` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
@@ -1307,19 +1303,15 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
 | `npm run regen:agent-config` | `tsx scripts/regen-agent-config.ts --write` |
 
-**Plans, handoffs and release context (10)**
+**Plans, handoffs and release context (6)**
 
 | Script | Command |
 | --- | --- |
-| `npm run plans:claim` | `tsx scripts/plan-claim.ts` |
 | `npm run preflight` | `node prompts/preflight/uni/scripts/preflight-run-context.mjs` |
 | `npm run preflight:gen` | `node prompts/preflight/uni/scripts/gen-preflight.mjs` |
 | `npm run preflight:lint` | `node prompts/preflight/uni/scripts/preflight-lint.mjs` |
 | `npm run preflight:report` | `node prompts/preflight/uni/scripts/preflight-final-report.mjs` |
 | `npm run rules:load` | `tsx scripts/agent-rules.ts --load` |
-| `npm run plans:list` | `tsx scripts/plans-list.ts` |
-| `npm run plans:sync` | `tsx scripts/plans-sync.ts` |
-| `npm run plans:index` | `tsx scripts/remaining-work.ts` |
 | `npm run pre-merge:check` | `tsx scripts/pre-merge-check.ts` |
 
 **App lifecycle (9)**
@@ -1348,7 +1340,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
 | `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (25)**
+**Other (24)**
 
 | Script | Command |
 | --- | --- |
@@ -1357,7 +1349,6 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
-| `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
@@ -1588,10 +1579,11 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 112 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 113 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-19 | The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it. |
 | 2026-12-19 | Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there. |
 | 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
 | 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
@@ -1603,7 +1595,6 @@ usually a scar.
 | 2026-12-16 | The former orphan field `Animal.weanedDateIso` (`animals.weaned_date_iso`) belongs to `herd`, the module that owns the `animals` table; it is no longer `NONE`. The weaning outcome writes it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 | 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.autoPromote` (`species_profiles.crossbreed_json.autoPromote`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

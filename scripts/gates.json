@@ -25,7 +25,6 @@
   "verify:knowledge-base",
   "verify:facades",
   "verify:contract",
-  "verify:remaining-work",
   "verify:a11y-keyboard",
   "verify:a11y-targets",
   "verify:contrast",
