@@ -193,7 +193,7 @@ Screens: `tasks-add-form-390.png`, `care-journal-form-390.png`.
 
 ### Screenshots
 
-All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-5/` (build `CwfEQK05`, commit `55d313d6`) at 390 × 844 with touch emulation or 1280 × 900, and sit in `docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/`.
+All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-5/` (build `CwfEQK05`, commit `55d313d6`) at 390 × 844 with touch emulation or 1280 × 900, and sat in `docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/`. That folder was removed on 2026-12-20 to clear history images (see `docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md`), so the files listed below are no longer in this tree.
 
 | File | What it shows |
 | --- | --- |

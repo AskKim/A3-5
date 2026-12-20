@@ -1482,11 +1482,11 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
-**Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
-`status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
-(this writes the claim and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
-`npm run plans:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
-A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
+**Plans, claims and landing.** Work that spans runs is a `workorder-<topic>.yaml` (or legacy
+`handoff-<topic>.yaml`) in `AskKim/staging` `plans/` with a `status:` checklist. A3-5 reads that
+folder read-only, and a chat claims a plan on the wire before its first edit. No plan command runs in
+A3-5: the plan queue was removed on 2026-12-19. A finished plan file is deleted in the run that finishes it
+(ask an assistant on the wire to delete it from staging). The owner's standing policy (2026-12-01)
 lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
 workflow, tags and the live hosting path are out of scope without an explicit request.
 

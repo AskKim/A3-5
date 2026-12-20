@@ -36,7 +36,7 @@ One line per page: its path, its reader, and why it stays.
 | `docs/agent/state/MODULE_KEEP_OFF.md` | `scripts/verify-keep-off-modules.ts` (`verify:keep-off`) and `src/app/moduleHiderIds.ts` | The keep-off table the check reads; a listed module must stay hidden in the keeper build. |
 | `docs/agent/state/ARCHIVE.md` | `docs/agent/LIVE_DOCS.txt` live entry (archive signpost) | Tells readers where moved pages went and where Tier 2 state and findings pages will go. |
 | `docs/agent/state/MEMORY_MAP.md` | `docs/agent/rules/MEASURING.md` | The measuring rule names this page as the place memory readings land. |
-| `docs/agent/state/REMAINING_WORK.md` | `scripts/remaining-work.ts` (`verify:remaining-work`) and `ENGINE_DIGEST.md` / `LANDING.md` / `READING_CYCLE.md` / `SWEEP_RULED_OUT_AND_PHASES.md` | The generated queue read by the check and named by the rules. |
+| `docs/agent/state/REMAINING_WORK.md` | hand-written (no script generates or checks its contents) and `ENGINE_DIGEST.md` / `POLL_LIST.md` / `LANDING.md` | The hand page telling where remaining work lives; plans live in `AskKim/staging` `plans/` and this repo holds no plan queue. |
 | `docs/agent/state/SITE_FIELD_GUIDE.md` | `docs/agent/rules/ARCHITECTURE_PASS.md` | The rule tells a coder to re-check this screen snapshot. |
 | `docs/agent/state/doc-index-check-2026-12-17.md` | `docs/agent/rules/DOC_INDEX_ROWS.md` | The job state page named by the doc-index rule. |
 | `docs/agent/state/nightly-upkeep-2026-12-16.md` | `docs/agent/rules/NIGHTLY_UPKEEP.md` | The job state page named by the nightly-upkeep rule. |

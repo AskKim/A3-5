@@ -52,9 +52,8 @@ another chat's commits; or the repo rules forbid the step (release tags,
 release.yml, deploy-pages.yml — never yours to run).
 
 DONE means: every row [DONE] except rows marked boot-locked/by design; verify and
-build green on the landed tip; plan file and claim removed in the final commit
-(npm run plans:claim -- release --plan <handoff-topic> --mine <label> --reason
-finished); origin/main contains it.
+build green on the landed tip; the finished plan file deleted in `AskKim/staging` `plans/`
+(ask on the wire; A3-5 cannot write or delete plan files) by that same run; origin/main contains it.
 ```
 
 ## Filling it in
@@ -67,17 +66,12 @@ finished); origin/main contains it.
 
 ## Why the order is claim last
 
-`npm run plans:claim` refreshes `origin/main` and **refuses** a claim taken on a tree main has moved
-past — a plan claimed from a stale branch describes code main already changed. It only **warns** about
-unlanded commits on the current branch.
+No plan command runs in A3-5: the plan queue was removed on 2026-12-19. Plans live in `AskKim/staging`
+`plans/` as read-only copies, and a chat claims one on the wire before its first edit.
 
-`npm run plans:sync` is the stricter of the two: unlanded commits and a stale base are both
-failures, unless `--allow-unlanded` is passed for a mid-block look.
-
-`AGENTS.md` §8 is stricter still: never claim or start a handoff while this run's work is unlanded.
-A goal that claims first and syncs second therefore stops on its own second step whenever the tree
-carries someone else's unlanded commits. Step 0 exists to clear that before the claim, and landing is
-not a handoff step, so doing it before the first `plans:sync` is allowed.
+`AGENTS.md` §8 says never claim or start a handoff while this run's work is unlanded. Step 0 exists
+to clear that before the claim, and landing is not a handoff step, so doing it before the claim is
+allowed.
 
 ## What the goal cannot fix
 
