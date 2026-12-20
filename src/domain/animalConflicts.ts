@@ -248,20 +248,7 @@ export function buildStillbornLitterNotes(sireName: string, damName: string): st
   return `Auto-registered stillborn from ${sireName} × ${damName} litter.`;
 }
 
-export interface LitterKitCountInput {
-  /** Total born before stillbirths, as entered in the litter outcome form. */
-  bornCount: number;
-  stillbornCount: number;
-  weanedCount: number;
-  /** Signed foster count: negative is fostered out, positive is fostered in. */
-  fosteredCount?: number;
-  /** Litter kit records already marked Deceased. */
-  diedCount?: number;
-}
-
 export interface LitterKitCountResult {
-  bornCount: number;
-  stillbornCount: number;
   liveBornCount: number;
   weanedCount: number;
   fosteredOutCount: number;
@@ -270,8 +257,8 @@ export interface LitterKitCountResult {
   expectedKitCount: number;
   /** When true, the counts do not add up and no record count may be chosen. */
   needsAnswer: boolean;
+  /** Positive is a missing kit; negative is more weaned or died than were born alive. */
   unaccountedCount: number;
-  overCount: number;
   /** The number of kit records to hold, or null when the keeper must answer first. */
   recordCount: number | null;
 }
@@ -290,48 +277,52 @@ export function countDiedLitterKits(kits: Animal[]): number {
  * belong to this herd. Once a weaning count is entered, weaned plus died must equal the live kits
  * that remain here; otherwise the result asks what happened to the missing kit and chooses no count.
  */
-export function survivorCountForLitter(input: LitterKitCountInput): LitterKitCountResult {
-  const bornCount = countValue(input.bornCount);
-  const stillbornCount = countValue(input.stillbornCount);
-  const liveBornCount = Math.max(0, bornCount - stillbornCount);
-  const weanedCount = countValue(input.weanedCount);
-  const fosteredRaw = Math.round(Number(input.fosteredCount) || 0);
-  const fosteredOutCount = Math.max(0, -fosteredRaw);
-  const diedCount = countValue(input.diedCount);
+/** `bornCount` is total born before stillbirths; negative `fosteredCount` is fostered out. */
+export function survivorCountForLitter(
+  bornCount: number,
+  stillbornCount: number,
+  weanedCount: number,
+  fosteredCount = 0,
+  diedCount = 0
+): LitterKitCountResult {
+  const liveBornCount = Math.max(0, countValue(bornCount) - countValue(stillbornCount));
+  const weaned = countValue(weanedCount);
+  const fosteredOutCount = Math.max(0, -Math.round(Number(fosteredCount) || 0));
+  const died = countValue(diedCount);
   const expectedKitCount = Math.max(0, liveBornCount - fosteredOutCount);
-  let unaccountedCount = 0;
-  let overCount = 0;
-  if (weanedCount === 0) {
-    if (diedCount > expectedKitCount) overCount = diedCount - expectedKitCount;
-  } else {
-    const accounted = weanedCount + diedCount;
-    if (accounted > expectedKitCount) overCount = accounted - expectedKitCount;
-    else if (accounted < expectedKitCount) unaccountedCount = expectedKitCount - accounted;
-  }
-  const needsAnswer = unaccountedCount > 0 || overCount > 0;
+  let unaccountedCount = expectedKitCount - (weaned > 0 ? weaned + died : died);
+  if (weaned === 0 && unaccountedCount > 0) unaccountedCount = 0;
+  const needsAnswer = unaccountedCount !== 0;
   return {
-    bornCount,
-    stillbornCount,
     liveBornCount,
-    weanedCount,
+    weanedCount: weaned,
     fosteredOutCount,
-    diedCount,
+    diedCount: died,
     expectedKitCount,
     needsAnswer,
     unaccountedCount,
-    overCount,
     recordCount: needsAnswer ? null : expectedKitCount,
   };
 }
 
+/** Reads a litter's stored counts and its own kit records through the same rule. */
+export function litterKitCount(
+  live: number,
+  stillborn: number,
+  weaned: number,
+  fostered: number | undefined,
+  kits: Animal[]
+): LitterKitCountResult {
+  return survivorCountForLitter(live, stillborn, weaned, fostered, countDiedLitterKits(kits));
+}
+
 /** Plain words for a litter whose counts do not add up. */
 export function litterKitCountMessage(result: LitterKitCountResult, youngSingular = 'kit'): string {
-  if (result.overCount > 0) {
-    return `More ${youngSingular}s are weaned or died than were born alive. Check the counts before saving.`;
+  const young = Math.abs(result.unaccountedCount) === 1 ? youngSingular : `${youngSingular}s`;
+  if (result.unaccountedCount < 0) {
+    return `More ${young} are weaned or died than were born alive.`;
   }
-  const one = result.unaccountedCount === 1;
-  const young = one ? youngSingular : `${youngSingular}s`;
-  return `${result.liveBornCount} live born, ${result.weanedCount} weaned, ${result.diedCount} died and ${result.fosteredOutCount} fostered out leaves ${result.unaccountedCount} ${young} not accounted for. What happened to the missing ${young}? Record the death, record the foster-out, or set Weaned to 0 if still nursing.`;
+  return `${result.unaccountedCount} ${young} ${result.unaccountedCount === 1 ? 'is' : 'are'} not accounted for. What happened to the missing ${young}? Record the death, record the foster-out, or set Weaned to 0 if still nursing.`;
 }
 
 /**

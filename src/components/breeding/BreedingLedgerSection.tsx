@@ -13,10 +13,9 @@ import { FileText, Loader2, RefreshCw, Search, Trash2, X } from 'lucide-react';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import { ModuleOwned } from '../ModuleOwned';
 import {
-  countDiedLitterKits,
   listBreedingLitterKits,
+  litterKitCount,
   litterKitCountMessage,
-  survivorCountForLitter,
 } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
@@ -28,6 +27,11 @@ import {
 } from '../../domain/models';
 
 import type { BreedingBindings } from './useBreedingBindings';
+
+const sageButton =
+  'min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap';
+const sageBanner =
+  'flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]';
 
 export type BreedingLedgerSectionProps = Pick<
   BreedingBindings,
@@ -155,13 +159,13 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               {windowedBreedings.map((b, localIdx) => {
                 const rowIndex = breedingVirtual.windowRange.startIndex + localIdx;
                 const existingKits = listBreedingLitterKits(b, animals);
-                const litterCount = survivorCountForLitter({
-                  bornCount: b.liveCount,
-                  stillbornCount: b.stillbornCount,
-                  weanedCount: b.weanedCount,
-                  fosteredCount: b.fosteredCount,
-                  diedCount: countDiedLitterKits(existingKits),
-                });
+                const litterCount = litterKitCount(
+                  b.liveCount,
+                  b.stillbornCount,
+                  b.weanedCount,
+                  b.fosteredCount,
+                  existingKits
+                );
                 const weanedTarget =
                   litterCount.recordCount === null
                     ? existingKits.length
@@ -224,7 +228,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       {kindlingResult && (
                         <div
                           role="status"
-                          className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                          className={sageBanner}
                         >
                           <span>
                             Added {kindlingResult.added} kit
@@ -234,7 +238,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                             <button
                               type="button"
                               onClick={onGoToHerd}
-                              className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                              className={sageButton}
                             >
                               Go to the Herd page
                             </button>
@@ -242,15 +246,9 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         </div>
                       )}
                       {litterCount.needsAnswer && (
-                        <div
-                          role="alert"
-                          className="rounded-lg border border-[var(--workspace-terracotta)]/70 bg-[var(--workspace-terracotta-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
-                        >
-                          {litterKitCountMessage(
-                            litterCount,
-                            speciesProfile.offspringLabel.toLowerCase() || 'kit'
-                          )}
-                        </div>
+                        <p role="alert" className="text-xs font-semibold text-[var(--workspace-terracotta)]">
+                          {litterKitCountMessage(litterCount, speciesProfile.offspringLabel.toLowerCase() || 'kit')}
+                        </p>
                       )}
                       {b.weanedCount > 0 && (
                         <div className="space-y-2 pt-1">
@@ -280,7 +278,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                           {weanedResult && (
                             <div
                               role="status"
-                              className="flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-sage)]/50 bg-[var(--workspace-sage-tint)] px-3 py-2 text-xs text-[var(--workspace-ink)]"
+                              className={sageBanner}
                             >
                               <span>
                                 Added {weanedResult.added} weaned kit
@@ -290,7 +288,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                                 <button
                                   type="button"
                                   onClick={onGoToHerd}
-                                  className="min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap"
+                                  className={sageButton}
                                 >
                                   Go to the Herd page
                                 </button>

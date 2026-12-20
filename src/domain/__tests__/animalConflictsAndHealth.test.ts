@@ -303,13 +303,7 @@ describe('animalConflicts & dataHealthCheck — conflict detection, override gua
 
 describe('survivorCountForLitter — one rule for kit records', () => {
   it('turns 12 born with 2 stillborn into 10 kits, never 12 (fails live-only)', () => {
-    const result = survivorCountForLitter({
-      bornCount: 12,
-      stillbornCount: 2,
-      weanedCount: 0,
-      fosteredCount: 0,
-      diedCount: 0,
-    });
+    const result = survivorCountForLitter(12, 2, 0, 0, 0);
     expect(result.liveBornCount).toBe(10);
     expect(result.recordCount).toBe(10);
     expect(result.recordCount).not.toBe(12);
@@ -317,13 +311,7 @@ describe('survivorCountForLitter — one rule for kit records', () => {
   });
 
   it('does not choose 5 kits for 6 live born with 5 weaned and no death or foster-out (fails min(live, weaned))', () => {
-    const result = survivorCountForLitter({
-      bornCount: 6,
-      stillbornCount: 0,
-      weanedCount: 5,
-      fosteredCount: 0,
-      diedCount: 0,
-    });
+    const result = survivorCountForLitter(6, 0, 5, 0, 0);
     expect(result.recordCount).toBeNull();
     expect(result.recordCount).not.toBe(5);
     expect(result.recordCount).not.toBe(6);
@@ -333,33 +321,18 @@ describe('survivorCountForLitter — one rule for kit records', () => {
   });
 
   it('holds the died, fostered-out and still-nursing cases', () => {
-    expect(
-      survivorCountForLitter({
-        bornCount: 6,
-        stillbornCount: 0,
-        weanedCount: 5,
-        fosteredCount: 0,
-        diedCount: 1,
-      })
-    ).toMatchObject({ recordCount: 6, needsAnswer: false });
-    expect(
-      survivorCountForLitter({
-        bornCount: 6,
-        stillbornCount: 0,
-        weanedCount: 5,
-        fosteredCount: -1,
-        diedCount: 0,
-      })
-    ).toMatchObject({ recordCount: 5, needsAnswer: false });
-    expect(
-      survivorCountForLitter({
-        bornCount: 6,
-        stillbornCount: 0,
-        weanedCount: 0,
-        fosteredCount: 0,
-        diedCount: 0,
-      })
-    ).toMatchObject({ recordCount: 6, needsAnswer: false });
+    expect(survivorCountForLitter(6, 0, 5, 0, 1)).toMatchObject({
+      recordCount: 6,
+      needsAnswer: false,
+    });
+    expect(survivorCountForLitter(6, 0, 5, -1, 0)).toMatchObject({
+      recordCount: 5,
+      needsAnswer: false,
+    });
+    expect(survivorCountForLitter(6, 0, 0, 0, 0)).toMatchObject({
+      recordCount: 6,
+      needsAnswer: false,
+    });
   });
 
   it('counts only Deceased litter records as died kits', () => {

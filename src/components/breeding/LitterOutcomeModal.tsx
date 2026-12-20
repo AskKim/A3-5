@@ -18,7 +18,7 @@ import {
   kindlingBeforeBreedingError,
   weaningBeforeKindlingError,
 } from '../../domain/models/breedingDateRules';
-import { litterKitCountMessage, type LitterKitCountResult } from '../../domain/animalConflicts';
+import { litterKitCountMessage } from '../../domain/animalConflicts';
 import { formatPairingLabel } from '../../domain/pairingLabel';
 import {
   BiologicalSex,
@@ -43,6 +43,20 @@ import { ModuleOwned } from '../ModuleOwned';
 
 import type { BreedingBindings } from './useBreedingBindings';
 import { juniorAgeMonthsForSpecies } from '../../domain/models/helpers';
+
+const mutedLabel = 'block text-[var(--workspace-muted)] mb-1';
+const numInputCanvas =
+  'w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums';
+const inkSemibold = 'font-semibold text-[var(--workspace-ink)]';
+const colNumInput =
+  'col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums';
+const inputSurface =
+  'w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono';
+const errorText = 'mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]';
+const hintRelaxed = 'text-[11px] leading-relaxed text-[var(--workspace-muted)]';
+const panelCanvas =
+  'p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs';
+const mutedSmall = 'text-[11px] text-[var(--workspace-muted)]';
 
 export type LitterOutcomeModalProps = Pick<
   BreedingBindings,
@@ -152,7 +166,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
   const weaningDateErrorId = `${baseId}-out-weaned-date-error`;
   const offeredKitsForCopy = Math.min(16, outKitCount.recordCount ?? 0);
   const kitCountPrompt = outKitCount.needsAnswer
-    ? litterKitCountMessage(outKitCount as LitterKitCountResult, speciesProfile.offspringLabel.toLowerCase() || 'kit')
+    ? litterKitCountMessage(outKitCount, speciesProfile.offspringLabel.toLowerCase() || 'kit')
     : null;
   const keptKitsForCopy = Math.min(outExistingLitterKitCount, offeredKitsForCopy);
   const addedKitsForCopy = Math.max(0, offeredKitsForCopy - outExistingLitterKitCount);
@@ -234,7 +248,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             <div>
               <label
                 htmlFor={`${baseId}-out-status`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Status
               </label>
@@ -262,7 +276,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             <div>
               <label
                 htmlFor={`${baseId}-out-birth`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Actual {speciesProfile.birthEventLabel} Date
               </label>
@@ -304,7 +318,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 !(outOffspringDrafts.length > 0 && hasLitterTattooConflict) && (
                   <p
                     role="alert"
-                    className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                    className={errorText}
                   >
                     {outConflictError}
                   </p>
@@ -313,7 +327,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             <div className="col-span-2 min-w-0 sm:col-span-1">
               <label
                 htmlFor={`${baseId}-out-weaned-date`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Weaning Date
               </label>
@@ -333,7 +347,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 <p
                   id={weaningDateErrorId}
                   role="alert"
-                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                  className={errorText}
                 >
                   {weaningDateMessage}
                 </p>
@@ -375,7 +389,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             <div>
               <label
                 htmlFor={`${baseId}-out-live`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Live Born ({young})
               </label>
@@ -386,13 +400,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 value={outLive}
                 onChange={(e) => setOutLive(e.target.value)}
                 onFocus={selectAllOnFocus}
-                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                className={numInputCanvas}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-out-stillborn`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Stillborn ({young})
               </label>
@@ -403,13 +417,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 value={outStillborn}
                 onChange={(e) => setOutStillborn(e.target.value)}
                 onFocus={selectAllOnFocus}
-                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                className={numInputCanvas}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-out-fostered`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Fostered ({young}, +in/−out)
               </label>
@@ -420,13 +434,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 value={outFostered}
                 onChange={(e) => setOutFostered(e.target.value)}
                 onFocus={selectAllOnFocus}
-                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                className={numInputCanvas}
               />
             </div>
             <div>
               <label
                 htmlFor={`${baseId}-out-weaned`}
-                className="block text-[var(--workspace-muted)] mb-1"
+                className={mutedLabel}
               >
                 Weaned ({young})
               </label>
@@ -437,12 +451,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 value={outWeaned}
                 onChange={(e) => setOutWeaned(e.target.value)}
                 onFocus={selectAllOnFocus}
-                className="w-full min-h-[40px] px-2 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                className={numInputCanvas}
               />
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+          <div className={panelCanvas}>
             <button
               type="button"
               onClick={() => setUltrasoundOpen(!ultrasoundOpen)}
@@ -462,7 +476,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-date`}
-                  className="block text-[var(--workspace-muted)] mb-1"
+                  className={mutedLabel}
                 >
                   Scan Date
                 </label>
@@ -471,13 +485,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   type="date"
                   value={outUltrasoundDateIso}
                   onChange={(e) => setOutUltrasoundDateIso(e.target.value)}
-                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                  className={inputSurface}
                 />
               </div>
               <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-result`}
-                  className="block text-[var(--workspace-muted)] mb-1"
+                  className={mutedLabel}
                 >
                   Scan Result
                 </label>
@@ -497,7 +511,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-fetal`}
-                  className="block text-[var(--workspace-muted)] mb-1"
+                  className={mutedLabel}
                 >
                   Est. Fetal Count
                 </label>
@@ -516,7 +530,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               <div className="min-w-0">
                 <label
                   htmlFor={`${baseId}-out-us-due`}
-                  className="block text-[var(--workspace-muted)] mb-1"
+                  className={mutedLabel}
                 >
                   Ultrasound Due Date Override
                 </label>
@@ -527,13 +541,13 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   onChange={(e) => setOutUltrasoundProjectedDueIso(e.target.value)}
                   aria-invalid={usDueDateMessage ? true : undefined}
                   aria-describedby={usDueDateMessage ? usDueErrorId : undefined}
-                  className="w-full min-w-0 min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                  className={inputSurface}
                 />
                 {usDueDateMessage && (
                   <p
                     id={usDueErrorId}
                     role="alert"
-                    className="mt-1 text-[11px] font-semibold text-[var(--workspace-danger)]"
+                    className={errorText}
                   >
                     {usDueDateMessage}
                   </p>
@@ -545,9 +559,9 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
           {/* Litter Weight-Gain Milestones (3-week, 6-week, 8-week / Weaning) — Growth owns this
               data collection: hidden, the dialog stops collecting milestones for the lab. */}
           <ModuleOwned moduleId="growth" label="Litter Weight-Gain Milestones">
-          <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+          <div className={panelCanvas}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold text-[var(--workspace-ink)]">
+              <div className={inkSemibold}>
                 Litter Weight-Gain Milestones ({weightInputMeta.shortUnit})
               </div>
               <div className="flex flex-wrap gap-1">
@@ -603,7 +617,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
             </div>
 
             {outMilestones.length === 0 ? (
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={mutedSmall}>
                 Track litter totals at 21d, 42d, or 56d weaning to chart maternal milking &amp;
                 sire growth curves across seasons.
               </p>
@@ -641,7 +655,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                             );
                           }}
                           onFocus={selectAllOnFocus}
-                          className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                          className={colNumInput}
                         />
                         <input
                           type="text"
@@ -672,7 +686,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                             );
                           }}
                           onFocus={selectAllOnFocus}
-                          className="col-span-2 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] font-mono tabular-nums"
+                          className={colNumInput}
                         />
                         <button
                           type="button"
@@ -756,16 +770,12 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                     : 'Add these kits to the herd as animals'}
                 </span>
               </label>
-              {kitCountPrompt ? (
-                <p
-                  role="alert"
-                  className="mt-1 text-[11px] font-semibold text-[var(--workspace-terracotta)]"
-                >
-                  {kitCountPrompt}
-                </p>
-              ) : (
-                <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
-                  {outAddKitsToHerd
+              <p
+                role={kitCountPrompt ? 'alert' : undefined}
+                className={`mt-1 text-[11px] ${kitCountPrompt ? 'font-semibold text-[var(--workspace-terracotta)]' : 'text-[var(--workspace-muted)]'}`}
+              >
+                {kitCountPrompt ??
+                  (outAddKitsToHerd
                     ? outExistingLitterKitCount > 0
                       ? keptKitsForCopy === 0
                         ? 'No kit records will be changed. The counts are kept on the litter.'
@@ -777,9 +787,8 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                         } will be added to your herd.`
                     : outExistingLitterKitCount > 0
                       ? 'No animal records will be changed. The counts are kept on the litter.'
-                      : 'No animal records will be added. The counts are kept on the litter.'}
-                </p>
-              )}
+                      : 'No animal records will be added. The counts are kept on the litter.')}
+              </p>
               {outExistingLitterKitCount > 0 && (
                 <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
                   {outExistingLitterKitCount} kit record{outExistingLitterKitCount === 1 ? '' : 's'}{' '}
@@ -790,15 +799,15 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
 
             {outOffspringDrafts.length > 0 && (
               <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5">
-                <div className="font-semibold text-[var(--workspace-ink)]">
+                <div className={inkSemibold}>
                   Review {speciesProfile.offspringLabel} Names, {idLabels.shortLabel}s &amp; Sex
                 </div>
-                <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                <p className={hintRelaxed}>
                   These are quick placeholder {pluralizeSpeciesLabel(speciesProfile.offspringLabel).toLowerCase()}.
                   Finish names, breeds, colours and details on the Herd page.
                 </p>
                 {outKitInheritance && (
-                  <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                  <p className={hintRelaxed}>
                     {outKitInheritance}
                   </p>
                 )}
@@ -882,15 +891,15 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                   })}
                 </div>
 
-                <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                <p className={hintRelaxed}>
                   Each {speciesProfile.offspringLabel.toLowerCase()} joins the Herd as{' '}
-                  <strong className="font-semibold text-[var(--workspace-ink)]">Kit</strong> on the
+                  <strong className={inkSemibold}>Kit</strong> on the
                   birth date
                   {isAppRouteEnabled('cages')
                     ? ", in the dam's cage or pen when one is recorded"
                     : ''}
                   , and becomes{' '}
-                  <strong className="font-semibold text-[var(--workspace-ink)]">Junior</strong> at{' '}
+                  <strong className={inkSemibold}>Junior</strong> at{' '}
                   {juniorAgeMonthsForSpecies(speciesProfile)} months for{' '}
                   {speciesProfile.name} (set per species in Settings).
                 </p>
@@ -906,7 +915,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                         aria-hidden="true"
                       />
                       <div className="space-y-1 text-[11px]">
-                        <div className="font-semibold text-[var(--workspace-ink)]">
+                        <div className={inkSemibold}>
                           Duplicate {idLabels.shortLabel} detected for same sex within{' '}
                           {speciesProfile.name}
                         </div>
@@ -987,10 +996,10 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
               aria-label="No kits at all?"
               className="rounded-xl border border-[var(--workspace-terracotta)] bg-[var(--workspace-terracotta-tint)]/40 p-3 space-y-2 text-xs"
             >
-              <p className="font-semibold text-[var(--workspace-ink)]">
+              <p className={inkSemibold}>
                 0 live and 0 stillborn means no {young} at all. Is that what happened?
               </p>
-              <p className="text-[11px] text-[var(--workspace-muted)]">
+              <p className={mutedSmall}>
                 Nothing has been saved yet. It will be recorded as{' '}
                 {formatBreedingStatusForSpecies('Born', speciesProfile)} with 0 live and 0 stillborn. If
                 that is wrong, go back and type the counts.

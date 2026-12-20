@@ -27,13 +27,12 @@ import type {
   UltrasoundResult,
 } from '../../domain/models';
 import {
-  countDiedLitterKits,
   listBreedingLitterKits,
   listBreedingStillbornRecords,
+  litterKitCount,
   litterKitCountMessage,
   planLitterKitRecords,
   planLitterStillbornRecords,
-  survivorCountForLitter,
   type LitterOffspringDraft,
 } from '../../domain/animalConflicts';
 import {
@@ -205,13 +204,13 @@ export async function updateBreedingOutcomeAction(
       );
       // One rule decides the kit record count: live born minus stillborn, then the keeper's
       // weaning, death and foster-out records must account for every kit that remains here.
-      const litterCount = survivorCountForLitter({
-        bornCount: patch.liveCount,
-        stillbornCount: patch.stillbornCount,
-        weanedCount: patch.weanedCount,
-        fosteredCount: patch.fosteredCount,
-        diedCount: countDiedLitterKits(existingKits),
-      });
+      const litterCount = litterKitCount(
+        patch.liveCount,
+        patch.stillbornCount,
+        patch.weanedCount,
+        patch.fosteredCount,
+        existingKits
+      );
       if (litterCount.needsAnswer) {
         deps.notify(
           litterKitCountMessage(litterCount, sp.offspringLabel.toLowerCase() || 'kit')
