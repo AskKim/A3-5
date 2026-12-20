@@ -55,6 +55,7 @@ import {
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
   todayDateIso,
+  WorkspaceSnapshot,
 } from '../../domain/models';
 import {
   getImageOptimizerPort,
@@ -201,6 +202,22 @@ export function describeImportLeftOutRows(
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
+/**
+ * Builds the starter spreadsheet, downloads it and returns the notice sentence. Sections 2A and 2B
+ * call this one path, so the file and its notice stay the same in both places.
+ */
+export async function downloadStarterCsvTemplateFile(
+  fallbackSpecies: string,
+  activeSpeciesName: string,
+  snapshot: WorkspaceSnapshot
+): Promise<string> {
+  const targetSpecies =
+    fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
+  const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
+  await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
+  return `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`;
+}
+
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
     snapshot,
@@ -726,12 +743,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setParseError(null);
     setTemplateNotice(null);
     try {
-      const targetSpecies =
-        fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
-      const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
-      await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
       setTemplateNotice(
-        `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`
+        await downloadStarterCsvTemplateFile(fallbackSpecies, activeSpeciesName, snapshot)
       );
     } catch (err: unknown) {
       // The template notice under the staging controls carries the failure to the owner.
