@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Reviewed the T2 scripts lib and fixtures chunk read-only on fresh origin/main 108fb6c05: 22 production lib files and 7 fixture files (29 files; six lib tests read for holder evidence); wrote CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md with 3 duplicate groups in chunk plus the root plainTextProblems reimplementation still present, 9 exact duplicate function bodies, 33 function/const and 30 type exports with 0 importers, 6 dead declarations, 0 live broken references, token-cost measurements and 3 unread fixture files plus a stale fixture README block.
 - Ref: docs/agent/findings/CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md; report-only; no script, workflow, package.json, source, test, deploy file or other review page changed; no files deleted.
 - Do not repeat: Kim: confirm the follow-up cuts (shared merge-integrity helpers, six dead declarations, shared team log and plain-text helpers) and leave the fixture allowlist alone until its done-plan record is updated; verify-wire plainTextProblems remains the one T1-named root copy.
+### 2026-12-20 15:15 CST — casey
+
+- Did: Reviewed the D4 agent text chunk read-only on fresh origin/main 4708255af: 118 Markdown pages across rules, team, state, findings, platforms and docs/agent root/reports; wrote CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md with boot path cost, 8 repetition groups, 11 stale pages or patterns, 0 unread pages, 0 broken Markdown links, 29 dead path claims, 7 leftovers, held check-read pages, and three highest-value cuts.
+- Ref: docs/agent/findings/CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md; report-only; no page, source, test, workflow or other review page changed; no file deleted.
+- Do not repeat: Kim: confirm archiving the five dated scheduled-job state pages and REFACTOR_PLAN_WORKSPACE_STORE.md, trimming PLAN_LIFECYCLE.md and START_HERE.md in place, and shortening the docs/agent/README state and findings rows; held pages SWEEP_RULED_OUT_AND_PHASES.md and PLATFORM_RULES_FINDINGS.md stay where checks read them.
 
 ### 2026-12-20 13:53 CST — casey
 
