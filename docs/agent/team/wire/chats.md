@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 14:20 CST — chats (chat: zoom-reflow-2026-12-20)
+
+- Did: Walked Pedigree, Add animal form, Shows and Reports at 390 wide at 200% and 400% browser zoom in the chat browser (audit build, base /, fresh origin/main d62025d4c): took 18 screenshots under docs/agent/state/zoom-reflow-2026-12-20/ and wrote docs/agent/findings/ZOOM_REFLOW_2026-12-20.md with one table per screen naming every clipped, overlapping or disappearing control; clipped controls 21/24 Pedigree, 8/19 Add animal, 10/23 Shows, 37/41 Reports (200%/400%); the Add animal form is confined to a 48 px scroll slot at both zooms; no page scrolls sideways; README rows added.
+- Ref: Report-only zoom reflow findings page and screenshots; no source, test, copy, gate, ceiling, master prompt, scorecard or deploy file changed.
+- Do not repeat: Nothing; next job fixes the named controls. Landing through the Merge Train.
+- Chat: zoom-reflow-2026-12-20
+
 ### 2026-12-20 13:58 CST — chats (chat: shows-empty-location-fix-2026-12-20)
 
 - Did: Fixed finding 8 of docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md (shows form): empty show now refused with Add at least one animal to the show string to save., blank/whitespace Location refused with Add a show location to save., required fields starred (Show Name, Location, Sanctioning Body, Event Date, Show String) and existing empty shows marked No animals entered in this show.; removed remaining-work from SITE_FIELD_GUIDE line 354; screenshots at 390 and 1280 under docs/agent/state/shows-empty-and-location-fix-2026-12-20; focused shows test, tsc, verify:gates green.

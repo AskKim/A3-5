@@ -21,8 +21,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | Pedigree | `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 21 | 24 | No (`scrollWidth` stays at the viewport width) |
 | Add animal | `add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`, `add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png` | 8 | 19 | No (`scrollWidth` stays at the viewport width) |
 | Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
-| Shows | pending | pending | pending | pending |
-| Reports | pending | pending | pending | pending |
+| Reports | `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 37 | 41 | No (`scrollWidth` stays at the viewport width) |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -102,10 +101,10 @@ Screenshots for this screen:
 
 | File | What it shows |
 | --- | --- |
-| [pedigree-390-200.png](../../state/zoom-reflow-2026-12-20/pedigree-390-200.png) | Pedigree at 390 wide, 200% zoom, full page |
-| [pedigree-390-200-top.png](../../state/zoom-reflow-2026-12-20/pedigree-390-200-top.png) | Pedigree at 390 wide, 200% zoom, top of viewport |
-| [pedigree-390-400.png](../../state/zoom-reflow-2026-12-20/pedigree-390-400.png) | Pedigree at 390 wide, 400% zoom, full page |
-| [pedigree-390-400-top.png](../../state/zoom-reflow-2026-12-20/pedigree-390-400-top.png) | Pedigree at 390 wide, 400% zoom, top of viewport |
+| [pedigree-390-200.png](../state/zoom-reflow-2026-12-20/pedigree-390-200.png) | Pedigree at 390 wide, 200% zoom, full page |
+| [pedigree-390-200-top.png](../state/zoom-reflow-2026-12-20/pedigree-390-200-top.png) | Pedigree at 390 wide, 200% zoom, top of viewport |
+| [pedigree-390-400.png](../state/zoom-reflow-2026-12-20/pedigree-390-400.png) | Pedigree at 390 wide, 400% zoom, full page |
+| [pedigree-390-400-top.png](../state/zoom-reflow-2026-12-20/pedigree-390-400-top.png) | Pedigree at 390 wide, 400% zoom, top of viewport |
 
 ### Add animal form
 
@@ -158,12 +157,12 @@ Screenshots for this screen:
 
 | File | What it shows |
 | --- | --- |
-| [add-animal-390-200.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200.png) | Add Rabbit dialog at 390 wide, 200% zoom, top |
-| [add-animal-390-200-details.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200-details.png) | Add Rabbit at 200% with the form scrolled to the ownership section |
-| [add-animal-390-200-parents.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200-parents.png) | Add Rabbit at 200% with the form scrolled to the parents section |
-| [add-animal-390-400.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, top |
-| [add-animal-390-400-details.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400% with the form scrolled to the ownership section |
-| [add-animal-390-400-parents.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400% with the form scrolled to the parents section |
+| [add-animal-390-200.png](../state/zoom-reflow-2026-12-20/add-animal-390-200.png) | Add Rabbit dialog at 390 wide, 200% zoom, top |
+| [add-animal-390-200-details.png](../state/zoom-reflow-2026-12-20/add-animal-390-200-details.png) | Add Rabbit at 200% with the form scrolled to the ownership section |
+| [add-animal-390-200-parents.png](../state/zoom-reflow-2026-12-20/add-animal-390-200-parents.png) | Add Rabbit at 200% with the form scrolled to the parents section |
+| [add-animal-390-400.png](../state/zoom-reflow-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, top |
+| [add-animal-390-400-details.png](../state/zoom-reflow-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400% with the form scrolled to the ownership section |
+| [add-animal-390-400-parents.png](../state/zoom-reflow-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400% with the form scrolled to the parents section |
 
 ### Shows screen
 
@@ -222,7 +221,66 @@ Screenshots for this screen:
 
 | File | What it shows |
 | --- | --- |
-| [shows-390-200.png](../../state/zoom-reflow-2026-12-20/shows-390-200.png) | Shows & Events at 390 wide, 200% zoom, full page |
-| [shows-390-200-top.png](../../state/zoom-reflow-2026-12-20/shows-390-200-top.png) | Shows & Events at 390 wide, 200% zoom, top of viewport |
-| [shows-390-400.png](../../state/zoom-reflow-2026-12-20/shows-390-400.png) | Shows & Events at 390 wide, 400% zoom, full page |
-| [shows-390-400-top.png](../../state/zoom-reflow-2026-12-20/shows-390-400-top.png) | Shows & Events at 390 wide, 400% zoom, top of viewport |
+| [shows-390-200.png](../state/zoom-reflow-2026-12-20/shows-390-200.png) | Shows & Events at 390 wide, 200% zoom, full page |
+| [shows-390-200-top.png](../state/zoom-reflow-2026-12-20/shows-390-200-top.png) | Shows & Events at 390 wide, 200% zoom, top of viewport |
+| [shows-390-400.png](../state/zoom-reflow-2026-12-20/shows-390-400.png) | Shows & Events at 390 wide, 400% zoom, full page |
+| [shows-390-400-top.png](../state/zoom-reflow-2026-12-20/shows-390-400-top.png) | Shows & Events at 390 wide, 400% zoom, top of viewport |
+
+### Reports screen
+
+Route `/?route=reports` (shown as `/reports/`), `Reports` for Rabbit, sample herd (`Rabbit Only · 28 reports · Unit: Pounds & Oz`). The audit build ships the screen; the browser-local override `pedigree.dev.moduleStatusOverrides.v1` turned `reports` on, because the keeper build hides it (`src/app/moduleHiderIds.ts`).
+
+At 200% (`reports-390-200.png`, `reports-390-200-top.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header |
+| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select |
+| 200% | `Sex & Age Filter` select | filters card, first filter row | 180 px box, right edge at x=205 against 195 px; selected value cut (`All (Male & Female`) |
+| 200% | `Category` select | filters card, second filter row | at scroll top it is covered by the fixed bottom nav bar (box sits at y=364, nav at y=367–422) |
+| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped |
+| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped |
+| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped |
+| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped |
+| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 39 px text clipped |
+| 200% | 28 report list row buttons (`Kindling Calendar (By ID)`, `Kindling Calendar (Ultrasounds)`, `Rabbit Roster Report`, `ID Tags & Housing Labels Report`, `Male Income Report`, `Female Income Report`, `Unidentified / Missing ID Report`, `Weight Gain Report`, `Breeding History Report`, `Litter Survival & Parent Performance Report`, `Medicine & Treatment Report`, `Body Condition & Parasite Score Report`, `Ultrasound & Pregnancy Scan Report`, `Mortality / Loss Report`, `Sold Rabbit Report`, `Non-Adults (Male & Female) Report`, `Male Report`, `Female Report`, `Cull Decision Report`, `ID Cross-Reference Report`, `Breed With Compatibility Report`, `My Owned Rabbit Report`, `Outside / Reference Rabbit Report`, `Rabbit Economics & P&L Margin Report`, `Rabbit Meat & Pelt Yield Report`, `4-H / FFA Youth Project Books (Rabbit)`, `Buyer Waitlist Queue (Rabbit)`, `Reservations & Deposit Tracking (Rabbit)`) | report list card, one row each | each row gives its title and description a 71 px text box; every title and description is cut with an ellipsis (for example `Kindling …`, `Calendar …`, `Rabbit R…`, `Inventory …`) |
+
+Also seen at 200%: the `Search Rabbit reports` box shows only `Filter Rabl` of its placeholder; `From Date` and `To Date` inputs fit; the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps to two lines; the report list rows keep their icons and chevrons.
+
+At 400% (`reports-390-400.png`, `reports-390-400-top.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` |
+| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge |
+| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows |
+| 400% | `Sex & Age Filter` select | filters card, first filter row | right edge at x=205 against 98 px; clipped |
+| 400% | `Category` select | filters card, second filter row | right edge at x=175 against 98 px; clipped |
+| 400% | `From Date` input | filters card, `From Date` row | right edge at x=165 against 98 px; clipped |
+| 400% | `To Date` input | filters card, `To Date` row | right edge at x=165 against 98 px; clipped |
+| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped |
+| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped |
+| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped |
+| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped |
+| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped |
+| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 39 px text clipped |
+| 400% | The same 28 report list row buttons as at 200% | report list card, one row each | each row gives its title and description a 0 px text box at 400%; only the icon and the chevron show, no report name is readable |
+
+Also seen at 400%: the `Search Rabbit reports` box shows only its magnifier icon (no placeholder); the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps one word per line; `Rabbit` and `Reports` headings wrap but fit.
+
+**Reports reflows cleanly?** No. The page never scrolls sideways, but 37 controls clip or are covered at 200% and 41 controls clip at 400%: the filter selects leave the viewport, all 28 report rows truncate their names and descriptions at 200% and lose their text completely at 400%, and the bottom-nav labels clip at both zooms.
+
+Screenshots for this screen:
+
+| File | What it shows |
+| --- | --- |
+| [reports-390-200.png](../state/zoom-reflow-2026-12-20/reports-390-200.png) | Reports at 390 wide, 200% zoom, full page |
+| [reports-390-200-top.png](../state/zoom-reflow-2026-12-20/reports-390-200-top.png) | Reports at 390 wide, 200% zoom, top of viewport |
+| [reports-390-400.png](../state/zoom-reflow-2026-12-20/reports-390-400.png) | Reports at 390 wide, 400% zoom, full page |
+| [reports-390-400-top.png](../state/zoom-reflow-2026-12-20/reports-390-400-top.png) | Reports at 390 wide, 400% zoom, top of viewport |
+
+### What this look could not check
+
+- **A real phone or a real browser zoom menu.** 200% and 400% were emulated by shrinking the CSS viewport (195 and 98 CSS pixels at 390 wide, with touch emulation on), which is how browser zoom lays out a page. Text rendering and font fallback on a real phone were not checked.
+- **The keeper build for Shows and Reports.** Those two modules are hidden in the keeper build (`shows: 'hidden'`, `reports: 'hidden'`), so only the all-modules audit build could show them. Their screens are the same code as the release build when the module is switched on.
+- **Deeper scrolled states of the Add animal form.** The form is confined to a 48 px scroll slot at both zooms; screenshots were taken at the top, the ownership section and the parents section, not at every field.
