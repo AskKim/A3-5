@@ -20,7 +20,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | --- | --- | --- | --- | --- |
 | Pedigree | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `pedigree-390-100.png`, `pedigree-390-100-top.png`, `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 7 remaining (14 ancestor card buttons fixed) | 15 remaining (8 Gen 4+ branch buttons and the subject card button fixed; 14 ancestor cards readable) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Add animal | 12 in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-100.png` and `-100-{details,parents,bottom}.png`, plus the same four at 200 and 400 (`add-animal-390-200*.png`, `add-animal-390-400*.png`); before-fix shots stay in `zoom-reflow-2026-12-20/` | 0 control boxes (`Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | 0 control boxes (`Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | No (`scrollWidth` stays at the viewport width at all three zooms) |
-| Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
+| Shows | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `shows-390-100.png`, `shows-390-100-top.png`, `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 8 remaining (show card action columns and `Add Show` label fixed; `Add Show` still covered at scroll top by bottom nav) | 14 remaining (show card action columns and `Add Show` fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Reports | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-390-100.png`, `reports-390-100-top.png`, `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 9 remaining (28 report list rows fixed) | 13 remaining (28 report list rows fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -154,62 +154,58 @@ Screenshots for this screen (after fix; before-fix screenshots remain in `../sta
 
 Route `/?route=shows` (shown as `/shows/`), `Shows & Events` for Rabbit, sample herd with two shows (`Pacific Northwest ARBA All-Breed Show`, `Nov 29, 2026` and `Jan 7, 2027`). The audit build ships the screen; the browser-local override `pedigree.dev.moduleStatusOverrides.v1` turned `shows` on, because the keeper build hides it (`src/app/moduleHiderIds.ts`).
 
-At 200% (`shows-390-200.png`, `shows-390-200-top.png`):
+**Show card action columns and Add Show fixed 2026-12-20.** The cause was the show row: the action column stayed beside the title at every width and its buttons kept a single `whitespace-nowrap` line with `px-2.5`, so the labels needed more room than their boxes had at 200% and 400%; the `Add Show` button also could not wrap its icon and label. At `max-width: 24rem` the show card in `src/components/ShowsScreen.tsx` now uses the `.shw` padding of 6 px, the show row in `SpeciesShowsList.tsx` uses `.shw-r` (`flex-wrap`), and the action column uses `.shw-a` (`width: 100%`) so it stacks under the show title. The four action buttons and `Add Show` in `SpeciesShowsHeader.tsx` now use `flex-wrap`, tighter `px-1`/`px-2` padding and no `whitespace-nowrap`; the buttons keep the 44 px touch floor. The three narrow-width rules total 58 B in `src/index.css`; they are paid for by removing two redundant declarations from `.aad-p button` (`text-overflow: clip` and its own `overflow: visible`, since `.aad-p` already sets `overflow: visible`). No budget or ceiling changed: dev-preview precache is 5,075,967 B of 5,075,968 B, leaving 1 byte. No field, dialog, data, save path, header link, select, bottom nav, card heading or entry button changed, and no existing test was weakened or removed. At 100% the card keeps its 20 px padding and the action column stays beside the title.
 
-| Zoom | Control | Where it sits | What happens |
+At 200% (`shows-390-200.png`, `shows-390-200-top.png`; 195 × 422 CSS px):
+
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header |
-| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select |
-| 200% | `Remove` button (show 1, `Pacific Northwest ARBA All-Breed Show`, `Nov 29, 2026`) | show card action column, right side, bottom button | 58 px box, 61 px label clipped |
-| 200% | `Remove` button (show 2, `Pacific Northwest ARBA All-Breed Show`, `Jan 7, 2027`) | second show card action column, bottom button | 58 px box, 61 px label clipped |
-| 200% | `Add Show` button | top of the show list card, under `Show strings & entry deadlines for Rabbit` | at scroll top it is covered by the fixed bottom nav bar |
-| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped (six nav items now, with `Reports`) |
-| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped |
-| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped |
-| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped |
-| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 38 px text clipped |
+| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header (unchanged; out of scope) |
+| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select (unchanged; out of scope) |
+| 200% | `Add Show` button | top of the show list card, under `Show strings & entry deadlines for Rabbit` | fixed: 95 × 44 px, label fully inside the button; at scroll top it is still covered by the fixed bottom nav bar (unchanged; out of scope) |
+| 200% | Show card action columns (`Entry Form`, `Remark Cards`, `Results`, `Remove` for each of the 2 shows; 8 buttons) | show card, below the show title, full card width | fixed: each button is at least 70 × 44 px; every label is 42 px wide or more and sits fully inside its button; the action column stacks under the show title; no clipping, overlap or offscreen button |
+| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped (unchanged; out of scope) |
+| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped (unchanged; out of scope) |
+| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
+| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
+| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 39 px text clipped (unchanged; out of scope) |
 
-Also seen at 200% (not controls): the card heading truncates to `Shows & …` and the show title wraps to six narrow lines; the panel title `Shows & Events` and the description wrap but fit; the show action column (`Entry Form`, `Remark Cards`, `Results`, `Remove`) fits beside the title; the two rabbit entry buttons `Copper Creek Firestorm (NZR-201)` and `Copper Creek Rabbitry Ember Cross (NZR-405)` wrap inside their cards and fit.
+Also seen at 200% (not controls): the card heading still truncates to `Shows & …` (out of scope); the show title wraps to narrow lines; the panel title `Shows & Events` and the description wrap but fit; the two rabbit entry buttons `Copper Creek Firestorm (NZR-201)` and `Copper Creek Rabbitry Ember Cross (NZR-405)` wrap inside their cards and fit. The page is 1770 px tall; `documentElement.scrollWidth` stays at 195.
 
-At 400% (`shows-390-400.png`, `shows-390-400-top.png`):
+At 400% (`shows-390-400.png`, `shows-390-400-top.png`; 98 × 211 CSS px):
 
-| Zoom | Control | Where it sits | What happens |
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` |
-| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge |
-| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows |
-| 400% | `Add Show` button | top of the show list card | 30 px box, 62 px label clipped |
-| 400% | `Entry Form` button (show 1) | show 1 action column | 20 px box, 44 px label clipped |
-| 400% | `Remark Cards` button (show 1) | show 1 action column | 20 px box, 58 px label clipped |
-| 400% | `Results` button (show 1) | show 1 action column | 20 px box, 56 px label clipped |
-| 400% | `Remove` button (show 1) | show 1 action column | 20 px box, 61 px label clipped |
-| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 1 | 10 px wide box, 56 px text clipped |
-| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 2 of show 1 | 10 px wide box, 50 px text clipped |
-| 400% | `Entry Form` button (show 2) | show 2 action column | 20 px box, 44 px label clipped |
-| 400% | `Remark Cards` button (show 2) | show 2 action column | 20 px box, 58 px label clipped |
-| 400% | `Results` button (show 2) | show 2 action column | 20 px box, 56 px label clipped |
-| 400% | `Remove` button (show 2) | show 2 action column | 20 px box, 61 px label clipped |
-| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 2 | 10 px wide box, 56 px text clipped |
-| 400% | `Copper Creek Ruby Rose (NZR-301)` entry button | entry card 2 of show 2 | 10 px wide box, 45 px text clipped |
-| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 3 of show 2 | 10 px wide box, 50 px text clipped |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped |
-| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 38 px text clipped |
+| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` (unchanged; out of scope) |
+| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge (unchanged; out of scope) |
+| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows (unchanged; out of scope) |
+| 400% | `Add Show` button | top of the show list card | fixed: 60 × 64 px; the label wraps to two lines (`Add` / `Show`) inside the button; no clipping or offscreen overflow |
+| 400% | Show card action columns (`Entry Form`, `Remark Cards`, `Results`, `Remove` for each of the 2 shows; 8 buttons) | show card, below the show title, full card width | fixed: each button is at least 60 × 44 px (`Entry Form` and `Remark Cards` are 60 × 60 px; `Results` and `Remove` are 60 × 44 px); labels wrap to two lines inside the 60 px button where needed and are fully readable; the action column stacks under the show title; no clipping, overlap or offscreen button |
+| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 1 | 10 px wide box, 56 px text clipped (unchanged; out of scope) |
+| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 2 of show 1 | 10 px wide box, 50 px text clipped (unchanged; out of scope) |
+| 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 2 | 10 px wide box, 56 px text clipped (unchanged; out of scope) |
+| 400% | `Copper Creek Ruby Rose (NZR-301)` entry button | entry card 2 of show 2 | 10 px wide box, 45 px text clipped (unchanged; out of scope) |
+| 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 3 of show 2 | 10 px wide box, 50 px text clipped (unchanged; out of scope) |
+| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped (unchanged; out of scope) |
+| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped (unchanged; out of scope) |
+| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped (unchanged; out of scope) |
+| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 38 px text clipped (unchanged; out of scope) |
 
-Also seen at 400%: the show cards become one very narrow column; the judge note and show details wrap one word per line but stay readable; `Back to Rabbit Hub` fits wrapped; the fixed bottom nav overlaps the heading area at scroll top.
+Also seen at 400%: the show cards become one very narrow column; the card heading still truncates (out of scope); the judge note and show details wrap one word per line but stay readable; `Back to Rabbit Hub` fits wrapped; the fixed bottom nav overlaps the heading area at scroll top. The page is 3361 px tall; `documentElement.scrollWidth` stays at 98.
 
-**Shows reflows cleanly?** No. The page never scrolls sideways, but 10 controls clip or are covered at 200% and 23 controls clip at 400%: the two `Remove` buttons clip at 200%, the whole show action column and entry cards clip at 400%, and the bottom-nav labels clip at both zooms.
+**Shows reflows cleanly?** The show card action columns and the `Add Show` label do: at 200% and 400% all 8 action buttons and `Add Show` have readable wrapped labels and at least a 44 × 44 px target, with no clipping, overlap or sideways scroll. The screen as a whole does not yet: 8 controls still clip or are covered at 200% and 14 at 400% (the header link, `Settings`, `Species`, `Add Show` covered by the bottom nav at scroll top, the five entry buttons at 400% and the bottom-nav labels), all out of this turn's scope.
 
-Screenshots for this screen:
+Screenshots for this screen (after fix; these Shows files replace the before-fix shots in the same folder):
 
 | File | What it shows |
 | --- | --- |
-| [shows-390-200.png](../state/zoom-reflow-2026-12-20/shows-390-200.png) | Shows & Events at 390 wide, 200% zoom, full page |
+| [shows-390-100.png](../state/zoom-reflow-2026-12-20/shows-390-100.png) | Shows & Events at 390 wide, 100% zoom, full page |
+| [shows-390-100-top.png](../state/zoom-reflow-2026-12-20/shows-390-100-top.png) | Shows & Events at 390 wide, 100% zoom, top of viewport |
+| [shows-390-200.png](../state/zoom-reflow-2026-12-20/shows-390-200.png) | Shows & Events at 390 wide, 200% zoom, full page with wrapped action buttons under the show title |
 | [shows-390-200-top.png](../state/zoom-reflow-2026-12-20/shows-390-200-top.png) | Shows & Events at 390 wide, 200% zoom, top of viewport |
-| [shows-390-400.png](../state/zoom-reflow-2026-12-20/shows-390-400.png) | Shows & Events at 390 wide, 400% zoom, full page |
+| [shows-390-400.png](../state/zoom-reflow-2026-12-20/shows-390-400.png) | Shows & Events at 390 wide, 400% zoom, full page with wrapped action buttons under the show title |
 | [shows-390-400-top.png](../state/zoom-reflow-2026-12-20/shows-390-400-top.png) | Shows & Events at 390 wide, 400% zoom, top of viewport |
 
 ### Reports screen

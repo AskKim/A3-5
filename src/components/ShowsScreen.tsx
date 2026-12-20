@@ -512,7 +512,7 @@ export function ShowsScreen({
         </button>
       </div>
 
-      <section className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
+      <section className="shw bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-5 space-y-4">
         <SpeciesShowsHeader
           speciesName={speciesProfile.name}
           index={0}

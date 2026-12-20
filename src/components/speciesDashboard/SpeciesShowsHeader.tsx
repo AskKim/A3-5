@@ -55,7 +55,7 @@ export function SpeciesShowsHeader({
           type="button"
           aria-expanded={showEditorOpen}
           onClick={onAddShow}
-          className="min-h-[38px] max-w-full px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1"
+          className="min-h-[38px] max-w-full px-2 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex flex-wrap items-center justify-center gap-1"
         >
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
           <span>Add Show</span>
