@@ -28,6 +28,13 @@ marker, newest first.
 - Ref: Land the boot-file stale-name sweep through the Merge Train.
 - Do not repeat: Nothing until the landing.
 - Chat: boot-file stale-name sweep
+### 2026-12-19 21:06 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Updated docs/repo/README.md counts to fresh main 9702c4cd2 after the plans README drop removed two agent process pages: 144 docs pages = 33 app docs + 72 repo-admin pages + 38 agent process pages + 1 signpost; docs/agent 99, docs/app 14, docs/agent/state 14 reader-held. No new state path refs.
+- Ref: Keep the repo-admin signpost counts true on main; verify:agent-index, verify:agent-doc-links, audit:docs -- --check, git diff --check and wire checks pass.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 20:42 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Fixed docs/repo/README.md counts from the tree: 146 docs pages = 33 app docs (14 under docs/app/ + 19 listed app docs) + 72 repo-admin pages (including 40 rules pages) + 40 agent process pages + 1 signpost; added the reader-held state sentence (14 state pages; other state pages on AskKim/buffy agent/archive/state/) and removed the stale windows-shell-updater row. Rewired stale state paths to buffy in repeat-questions, doc-index-check, orphan-docs-retired-cards, owner-register-digest, weekly-doc-sweep, NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK, and ask/casey; left historical wire, audit and findings mentions alone.
