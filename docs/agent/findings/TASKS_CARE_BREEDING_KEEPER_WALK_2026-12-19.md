@@ -8,20 +8,20 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `55d313d6e` fetched 2026-12-20 from `AskKim/A3-5`.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date` (Settings footer; `settings-build-stamp-390.png`). The build commit `55d313d6` is the same commit as the fresh `origin/main` tip.
 
-**State today (2026-12-20, triaged on `origin/main` `64518157d`; finding 7 fixed on branch):** 2, 3, 4, 5, 6, 7 and 9 fixed; 1, 8 and 10 still real; none phone-only.
+**State today (2026-12-20, updated on `origin/main` `f110a7a`):** 2–10 fixed; 1 closed by decision (keep `journal` off for lean V3).
 
 | # | Bucket | Where it stands |
 | --- | --- | --- |
-| 1 | Still real | Care Journal lives only on the animal page (`src/components/herd/HerdCareJournal.tsx`); `CareLog.animalId` is required (`src/domain/models/herdRecords.ts:284`); the `journal` route is hidden (`src/app/moduleHiderIds.ts:188`). Fix needs an untied entry path or animal picker plus the `journal` flag. |
+| 1 | By decision | Keep standalone `journal` module OFF for lean V3 per `docs/agent/state/MODULE_KEEP_OFF.md` (`verify:keep-off`). Animal care/weight logs remain on each animal's page (`HerdCareJournal`), and untied farm notes belong in Memo Pad. |
 | 2 | Fixed | `b38b36b31`: weaned no longer caps kit records; a mismatch asks a question (`src/domain/litterKitCount.ts:47-69`). |
 | 3 | Fixed | `98d5dd823`: task rows have an `Edit` button (`src/components/TasksScreen.tsx:647`, `editingTaskId`). |
 | 4 | Fixed | `98d5dd823`: care rows edit in place (`src/components/herd/HerdCareJournal.tsx:84,135`). |
 | 5 | Fixed | `a2ce583c5`: Herd opens on `All ages`, counts follow the active filters (`src/components/herd/herdSelectors.ts`). |
 | 6 | Fixed | `502385e17`: `Print task list` on Tasks (`src/components/tasks/TasksPrintButton.tsx`, `src/components/TasksScreen.tsx:392`). |
-| 7 | Fixed | `697ca0bba` + `2bd5571cb`: saving a kindling marks the pairing's open `Expected Kindling Check & Kit Count` Birth Check chore completed through the lazy closer (`src/hooks/workspaceStore/closeKindlingCheckChoresLazy.ts`, called from `src/hooks/workspaceStore/useBreeding.ts`); tests in `src/hooks/__tests__/breeding.test.ts` cover early and late kindlings and other chores left open. |
-| 8 | Still real | Ledger and kindling say dam × sire (`src/domain/pairingLabel.ts:26`, `src/components/breeding/BreedingLedgerSection.tsx:184`, `taskMaster.ts:179`); toast and certificate say sire × dam (`src/components/breeding/PairingLoggerSection.tsx:170`, `src/components/BreedingScreen.tsx:416`); COI stays bare (`BreedingLedgerSection.tsx:185`, `src/domain/alternativeCertificates.ts:465`). Fix order, COI labels and certificate. |
+| 7 | Fixed | `697ca0bba` + `2bd5571cb` + `f110a7a`: saving a kindling marks the pairing's open `Expected Kindling Check & Kit Count` Birth Check chore completed through the lazy closer (`src/hooks/workspaceStore/closeKindlingCheckChoresLazy.ts`, called from `src/hooks/workspaceStore/useBreeding.ts`); tests in `src/hooks/__tests__/breeding.test.ts` cover early and late kindlings and other chores left open. |
+| 8 | Fixed | `eb0be7c`: pairing toasts (`PairingLoggerSection.tsx`) and breeding certificates (`BreedingScreen.tsx`, `alternativeCertificates.ts`) use dam × sire order and `Inbreeding (COI)` / `Projected Inbreeding (COI)` labels (`BreedingLedgerSection.tsx`). |
 | 9 | Fixed | `cc5eff1b3`: `4 lb 8 oz` parses as 4 lb 8 oz (`src/domain/models/weightInput.ts:81`). |
-| 10 | Still real | Add Task and Care forms have only `aria-label` and placeholder text (`src/components/speciesDashboard/NewTaskForm.tsx:65-115`, `src/components/herd/HerdCareJournal.tsx:268-290`). Add visible `<label>`s. |
+| 10 | Fixed | Visible `<label>` elements added on Add Task (`NewTaskForm.tsx`) and Care Journal (`HerdCareJournal.tsx`). |
 
 ## PART 1 — FOR HUMANS
 
