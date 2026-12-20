@@ -17,7 +17,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Orchestrator for the Orphan Docs and Retired Wake Cards workflow. The orphan rule matches
- * `docs/agent/findings/DOC_REACHABILITY_2026-12-16.md`: a page under `docs/` has an inbound link
+ * `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`: a page under `docs/` has an inbound link
  * when any other tracked Markdown file has a non-image inline link that resolves to it (fences and
  * inline code spans are skipped, as in `scripts/verify-agent-doc-links.ts`); it is named by an index
  * when `docs/README.md`, `docs/agent/README.md` or `docs/agent/MEMORY_JOGGER.md` links to it or

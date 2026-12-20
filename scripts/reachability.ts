@@ -11,7 +11,7 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Report-only probe (`npm run reachability`). A presence check (`locator.count() > 0`) passes on a field
+ * Report-only probe (`npx tsx scripts/reachability.ts`). A presence check (`locator.count() > 0`) passes on a field
  * that sits inside a collapsed `<details>`, and `isVisible()` alone passes on a control that is 1,300 px
  * down the page. Both were real failures in the first-time keeper's walk: the Sire and Dam pickers were
  * in the DOM and unreachable, and the first-animal button was visible and below the fold at 1280. This

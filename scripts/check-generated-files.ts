@@ -17,7 +17,7 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Monitor-only path (Option 2) of `docs/agent/state/recurring-job-offload-design-2026-12-19.md`.
+ * Monitor-only path (Option 2) of `AskKim/buffy` `agent/archive/state/recurring-job-offload-design-2026-12-19.md`.
  * No new check is invented: each entry runs an existing npm script or vitest file. None of them
  * needs a build. A check failure is a finding in the issue, never a red scheduled run on `main`;
  * the exit code stays 0 after a normal or failed check run. Only a crash before the top-level catch
@@ -268,7 +268,7 @@ export function formatGeneratedFilesCheckReport(summary: GeneratedFilesCheckSumm
     `- Fresh \`main\` at \`${sha}\`.`,
     ...summary.checks.map((check) => `- \`${check.command}\` — ${check.ok ? 'PASS' : 'FAIL'}`),
     '',
-    'This job never edits repository files, never pushes to `main` and never opens a pull request. See `docs/agent/state/recurring-job-offload-monitor-2026-12-19.md`.'
+    'This job never edits repository files, never pushes to `main` and never opens a pull request. See `AskKim/buffy` `agent/archive/state/recurring-job-offload-monitor-2026-12-19.md`.'
   );
   return `${lines.join('\n')}\n`;
 }

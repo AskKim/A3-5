@@ -16,8 +16,7 @@
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Read-only index checker for the state and findings pages of `docs/agent/` (offload candidate 4 in
- * `docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`).
+ * Read-only index checker for the state and findings pages of `docs/agent/`.
  *
  * What it reuses and what it adds:
  *   - `npm run audit:docs` owns the general "every `docs/**` page is listed in `docs/README.md`"
