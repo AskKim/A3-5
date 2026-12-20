@@ -43,7 +43,6 @@ import {
 import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
-  completePreBirthTasksForBreeding,
   recalculatePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
@@ -892,22 +891,24 @@ async function syncBirthTasks(
   deps: BreedingDeps,
   tasks: WorkspaceTask[],
   breeding: BreedingRecord,
-  effectiveSp: Parameters<typeof completePreBirthTasksForBreeding>[2],
+  effectiveSp: Parameters<typeof recalculatePostBirthTasksForBreeding>[2],
   ts: string,
   shouldShift: boolean,
   birthDateIso: string | undefined,
   ops: SyncOperation[]
 ): Promise<number> {
+  if (!shouldShift || !birthDateIso) return 0;
   const prevById = new Map(tasks.map((t) => [t.id, t]));
-  const preBirth = completePreBirthTasksForBreeding(tasks, breeding, effectiveSp, ts);
-  const shifted =
-    shouldShift && birthDateIso
-      ? recalculatePostBirthTasksForBreeding(tasks, breeding, effectiveSp, ts, birthDateIso).updatedTasks
-      : [];
-  const merged = Array.from(new Map([...preBirth, ...shifted].map((t) => [t.id, t])).values());
-  if (!merged.length) return 0;
-  await persistTaskBatch(deps, prevById, merged, ts, ops);
-  return shifted.length;
+  const { updatedTasks } = recalculatePostBirthTasksForBreeding(
+    tasks,
+    breeding,
+    effectiveSp,
+    ts,
+    birthDateIso
+  );
+  if (!updatedTasks.length) return 0;
+  await persistTaskBatch(deps, prevById, updatedTasks, ts, ops);
+  return updatedTasks.length;
 }
 
 async function persistTaskBatch(
