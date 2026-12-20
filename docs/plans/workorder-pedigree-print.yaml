@@ -1,0 +1,9 @@
+# One-off print-media fix from PEDIGREE_KEEPER_WALK_2026-12-19 finding 1.
+target_release: v0.1.0-alpha.3
+goal: Print media with the print preview open carries only the pedigree sheet, with no app header, nav or modal frame, at 390 and 1280.
+status:
+  - [TODO] src/index.css + PrintPreviewModal.tsx + PreviewStage.tsx | Hide the app shell and modal chrome in print media while the print preview is open, show the preview sheet plain, and save proof screenshots at 390 and 1280.
+constraints:
+  - "DO NOT TOUCH: src/main.tsx, src/App.tsx, index.html, prompts/master_system_prompt.md, the scorecard, release, the two deploy workflow files."
+  - "Do not move a gate, ceiling, chunk budget or known-red list."
+next_action: Fix, prove at 390 and 1280, claim, record the wire entry and land.

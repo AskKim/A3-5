@@ -34,7 +34,7 @@ export function PreviewStage(props: PreviewStageProps) {
             overscrollBehavior: 'contain',
             overflowAnchor: 'none',
           }}
-          className="flex-1 min-h-0 bg-neutral-200 dark:bg-neutral-900 p-3 sm:p-4 overflow-auto"
+          className="print-preview-stage flex-1 min-h-0 bg-neutral-200 dark:bg-neutral-900 p-3 sm:p-4 overflow-auto"
         >
           <div
             ref={sizerRef}
