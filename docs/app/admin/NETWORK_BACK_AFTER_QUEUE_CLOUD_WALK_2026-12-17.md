@@ -7,13 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Idle job 48 of `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`): *Network back after a queue. Done when anything that arrived twice is named.*
+Idle job 48 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: *Network back after a queue. Done when anything that arrived twice is named.*
 
 **The short answer — the done condition is MET: nothing arrived twice, was written twice, or was shown twice. No record, toast, task, breeding, care log, setting or outbox operation appeared twice after the network came back. But nothing drained either: all 16 outbox operations queued by 8 offline items stayed in IndexedDB after the network returned, after Manual App Offline Mode was turned off, and after an online reload. The 8 stuck items are defects `QUEUE-STUCK-1` to `QUEUE-STUCK-8`. Two display defects were found around the queue, `QUEUE-STALE-1` and `QUEUE-STALE-2`, and the only queue-drain control is a dead end, `QUEUE-UI-3`. No code was changed.**
 
 This walk does not repeat job 43 (warm offline keeper day), job 45 (requests that escape the offline switch), job 46 (network cut in the middle of a save) or job 47 (offline cold boot). It cuts no save short and does not cold-boot offline: it queues work while offline, brings the network back, watches for a drain, and names every duplicate and every stuck item.
 
-A separate headless walk by another chat has already landed as `NETWORK_BACK_AFTER_QUEUE_2026-12-17.md` — retired 2026-12-18; carried by docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md with the same main result: the keeper outbox does not drain. This cloud-browser walk is complementary; it adds the Manual Offline Mode switch while offline, the Google Calendar offline fallback, the Backup Sync Folder attempt, the post-reload screen counts, and the queue display and control defects `QUEUE-STALE-1`, `QUEUE-STALE-2` and `QUEUE-UI-3`.
+A separate headless walk by another chat has already landed as `NETWORK_BACK_AFTER_QUEUE_2026-12-17.md` — retired 2026-12-18; carried by AskKim/buffy agent/archive/state/queue-stuck-1-8-outcome-2026-12-17.md with the same main result: the keeper outbox does not drain. This cloud-browser walk is complementary; it adds the Manual Offline Mode switch while offline, the Google Calendar offline fallback, the Backup Sync Folder attempt, the post-reload screen counts, and the queue display and control defects `QUEUE-STALE-1`, `QUEUE-STALE-2` and `QUEUE-UI-3`.
 
 ### Build stamp beside the walk
 
@@ -121,9 +121,9 @@ Stopped the local static server on port 3006 (PID 28827) and removed the tempora
 
 **Job:** idle-work job 48, "The network drop": *Network back after a queue. Done when anything that arrived twice is named.* Record only; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or `verify:*` thresholds changed.
 
-**State page:** [`docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/network-back-after-queue-cloud-walk-2026-12-17.md).
+**State page:** [`AskKim/buffy agent/archive/state/network-back-after-queue-cloud-walk-2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/network-back-after-queue-cloud-walk-2026-12-17.md).
 
-**Defect-job outcome page:** [`docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/queue-stuck-1-8-outcome-2026-12-17.md).
+**Defect-job outcome page:** [`AskKim/buffy agent/archive/state/queue-stuck-1-8-outcome-2026-12-17.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/queue-stuck-1-8-outcome-2026-12-17.md).
 
 **Build:** fresh `origin/main` `cff50d4ead2292319cbdd0a4bba5d9748ab01f34`; production keeper build, base `/`, `dev: false`; `dist/build.json` = `{ "entry": "assets/index-DTwc90wU.js", "appVersion": "0.1.0-alpha.3", "builtAt": "2026-12-17T15:31:38.601Z", "commit": "cff50d4e", "dev": false }`; entry 378,402 B sha256 `12ba38300c3558247845aba016d74cc246c48f527c190157e83f4934a2af832d`; `sw.js` 36,291 B sha256 `1fdac3797518815ae2475b925a04dc738f4311abcb9756936b06a335798034d0`; precache 128 entries / 4407.78 KiB.
 
