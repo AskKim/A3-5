@@ -20,3 +20,5 @@ export * from './deviceCapabilityProfile';
 export * from './pdfDocumentExtractor';
 export * from './boundedCache';
 export * from './appConfig';
+export * from './diagnosticSink';
+export * from './engineEventBus';
