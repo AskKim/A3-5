@@ -1,4 +1,4 @@
-# Windows shell updater — release signing and real-Windows proof
+# Windows shell updater — release signing and real-Windows checks
 
 The Windows shell checks for updates on launch and installs one only when the keeper presses
 **Install Update & Restart** and the app is idle: no save in flight, no open dialog, no print job
@@ -89,10 +89,12 @@ and re-checks after the download before it starts the installer. The script star
 stays silent on `none`, `portable`, `offline` or a failed check, and only calls
 `bridge_update_apply` after the keeper presses the enabled **Install Update & Restart** button.
 
-## Real-Windows proof (still open)
+## Real-Windows checklist
 
-No Windows machine and no Rust/Tauri build ran in this environment. The real proof is still open
-until these steps are recorded in `docs/agent/state/windows-shell-updater-1-2026-12-18.md`:
+Kim has done real Windows runs of the shell, and more are coming. Work through this checklist on
+each run; it covers what is checked on real Windows and what comes next for the updater. Record
+each result and the installer/`latest.json` checksums in the state page
+(`agent/archive/state/windows-shell-updater-1-2026-12-18.md` in `AskKim/buffy`):
 
 1. **Build two installers on a Windows runner:** an older build (for example the current
    `0.1.0-alpha.3`) and a newer one with the version raised in `package.json` and `Cargo.toml`
@@ -117,4 +119,5 @@ until these steps are recorded in `docs/agent/state/windows-shell-updater-1-2026
    records (sandbox) survived.
 8. **Offline:** disconnect the network, reopen the app, and confirm there is no error and the Admin
    build stamp keeps the no-waiting-update text.
-9. Record each result and the installer/`latest.json` checksums in the state page.
+9. **Record each result:** write the result and the installer/`latest.json` checksums in the state
+   page.
