@@ -18,10 +18,10 @@ Each screen is one table below. A row names the control, where it sits on the sc
 
 | Screen | Screenshots | Clipped controls at 200% | Clipped controls at 400% | Pushes the page sideways? |
 | --- | --- | --- | --- | --- |
-| Pedigree | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `pedigree-390-100.png`, `pedigree-390-100-top.png`, `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 7 remaining (14 ancestor card buttons fixed) | 15 remaining (8 Gen 4+ branch buttons and the subject card button fixed; 14 ancestor cards readable) | No (`scrollWidth` stays at the viewport width at all three zooms) |
+| Pedigree | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `pedigree-390-100.png`, `pedigree-390-100-top.png`, `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 2 remaining (14 ancestor card buttons, header, Settings and all six bottom-nav items fixed) | 8 remaining (8 Gen 4+ branch buttons and the subject card button fixed; 14 ancestor cards readable; header, Settings and all six bottom-nav items fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Add animal | 12 in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-100.png` and `-100-{details,parents,bottom}.png`, plus the same four at 200 and 400 (`add-animal-390-200*.png`, `add-animal-390-400*.png`); before-fix shots stay in `zoom-reflow-2026-12-20/` | 0 control boxes (`Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | 0 control boxes (`Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Shows | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `shows-390-100.png`, `shows-390-100-top.png`, `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 8 remaining (show card action columns and `Add Show` label fixed; `Add Show` still covered at scroll top by bottom nav) | 14 remaining (show card action columns and `Add Show` fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
-| Reports | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-390-100.png`, `reports-390-100-top.png`, `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 9 remaining (28 report list rows fixed) | 13 remaining (28 report list rows fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
+| Reports | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-390-100.png`, `reports-390-100-top.png`, `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 2 remaining (28 report list rows, header, Settings and all six bottom-nav items fixed; `Category` select no longer covered at scroll top) | 5 remaining (28 report list rows, header, Settings and all six bottom-nav items fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -37,30 +37,31 @@ Each screen is one table below. A row names the control, where it sits on the sc
 
 Route `/pedigree/`, default subject `Cinnamon Hollow Ember (NZR-104) — Doe`, 4 Gen selected, sample herd.
 
+**Header and bottom nav fixed 2026-12-20 (sixth job).** At `max-width: 24rem` the top header wraps: the brand link takes the remaining width and wraps its text inside a 44 px target, while Settings stays beside it at 200% and moves to its own row at 400%. The bottom nav leaves `position: fixed` and moves into the page flow at the bottom, wrapping its items into three columns at 200% and two columns at 400%, so every item keeps at least a 44 × 44 px target, labels wrap or scale inside the button, and no control is covered at scroll top. At 100% (390 px wide) neither element changes: the header stays one line and the bottom bar stays fixed. No nav label was shortened; the six labels remain `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree` and `Reports`. The frame rules add 376 B of CSS; after merging the newer `origin/main` (which added 340 B of app code) the change also trims redundant CSS selectors (the low-power blur list and the `kb-sheet-*` lists in base and keyboard-open rules), freeing 564 B, so the merged dev-preview tree (base `/A3-5/`) is 5,075,714 B of 5,075,968 B, leaving 254 B, and the keeper tree (base `/`) is 4,714,725 B of 4,750,336 B, leaving 35,611 B. No ceiling, budget file, prompt, scorecard or deploy file changed. No source JSX or keeper-facing copy changed.
+
 **Ancestor cards fixed 2026-12-20.** The cause was the tree container: at phone width the stacked tree put Gen 1–3 ancestor cards in a two-column grid (`grid-cols-2`). At 200% (195 CSS px) each column was 68.5 px wide and at 400% (98 CSS px) each was 20 px wide, so the card's 12 px side padding and the Sire/Dam mark squeezed each name button and ID line into 13–44 px, and `truncate` cut the text. The container now follows the viewport width in `src/index.css`: at `max-width: 24rem` the ancestor generation grid becomes one column (`grid-template-columns: minmax(0, 1fr)`), ancestor names and ID lines wrap (`white-space: normal; overflow-wrap: anywhere`) instead of truncating, and each name button keeps a `44 × 44 px` minimum. At `max-width: 12rem` the tree viewport and card padding shrink to `0.25rem` and the Sire/Dam mark sits on its own line above the full-width name button. Generation headings and Sire/Dam marks stay clear. No field, label, data, save path, print path, toolbar button, header link or bottom-nav item changed, and no existing test was weakened or removed. At 390 px and 100% zoom the two-column phone tree is unchanged.
 
 At 200% (`pedigree-390-200.png`, `pedigree-390-200-top.png`; 195 × 422 CSS px):
 
 | Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Settings` button | top header, right end | right edge at x=253 against a 195 px viewport; only the gear icon shows, the label is clipped by the sticky header (unchanged; out of scope) |
+| 200% | `The Free Pedigree Project` header link | top header, left | fixed: 72 × 48 px at x=12; wraps to three lines (`The Free` / `Pedigree` / `Project`) inside the 195 px header; fully readable and clickable |
+| 200% | `Settings` button | top header, right end | fixed: x=92 to 183, 91 × 44 px; gear icon and `Settings` label fit inside the 195 px header and are clickable |
 | 200% | `Species` select (`Rabbit`) | top of the page card, first row | selected text renders as `Rab`; the rest of the word is cut inside the 75 px select (unchanged; out of scope) |
 | 200% | `Choose a rabbit` select (`Cinnamon Hollow Ember (NZR-104) — Doe`) | under `Species`, second row of the top card | selected text renders as `Cinnamon`; the rest of the name is cut inside the 137 px select (unchanged; out of scope) |
 | 200% | `Timberline Sterling N1-1` and `Ironwood Celeste N1-2` Gen 1 ancestor card buttons (Sire, Dam) | Parents (Gen 1), one column | one readable column; each card is 145 px wide; name buttons are 94 × 44 px and 90 × 44 px; Sire/Dam mark stays beside the name; name, ID and variety/weight wrap inside the card with no clipping |
 | 200% | Gen 2 ancestor card buttons (`Ironwood Champion N2-1` … `Timberline Rosette N2-4`) | Grandparents (Gen 2), one column | all 4 cards are 145 px wide in one column; each name button is at least 90 × 44 px; names and IDs are visible with no clipping |
 | 200% | Gen 3 ancestor card buttons (`Briarwood Baron N3-1` … `Suncrest Celeste N3-8`) | Great-Grandparents (Gen 3), one column | all 8 cards are 145 px wide in one column; each name button is at least 90 × 44 px; names and IDs are visible; Sire/Dam rows stack vertically and do not overlap |
-| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 39 px box, 53 px text wider than the box; label runs into the next item (unchanged; out of scope) |
-| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 39 px box, 44 px text wider than the box; wraps to two lines and clips (unchanged; out of scope) |
-| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 39 px box, 44 px text; label clipped at the right viewport edge (nav scrollWidth 200 > 195) (unchanged; out of scope) |
+| 200% | Bottom-nav items: `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree`, `Reports` | page bottom in flow (not fixed at this zoom) | fixed: nav is 195 × 90 px in two rows of three; each item is 65 × 44/45 px with its label inside (All Species 51 px, Dashboard 55 px, Herd 24 px, Breeding Record wraps to two lines, Pedigree 44 px, Reports 39 px); no clipping and no control covered at scroll top |
 
-Also seen at 200%: the subject card now wraps its name and ID inside its 145 px card with no clipping, so the old `Cinnamon Hollow Ember (NZR-104) · Broke…` cut is gone; the top bar `The Free Pedigree Project` still makes the header strip 253 px wide in a 195 px box; the fixed bottom nav still covers the 5 Gen and 6 Gen buttons at scroll top until the page scrolls. All 14 known Gen 1–3 ancestor cards keep their names and IDs visible; `documentElement.scrollWidth` stays at 195.
+Also seen at 200%: the subject card now wraps its name and ID inside its 145 px card with no clipping, so the old `Cinnamon Hollow Ember (NZR-104) · Broke…` cut is gone; the header now fits the 195 px box with the brand on three lines and Settings beside it; the bottom nav sits below the page content in flow and no longer covers the 5 Gen and 6 Gen buttons at scroll top. All 14 known Gen 1–3 ancestor cards keep their names and IDs visible; `documentElement.scrollWidth` stays at 195.
 
 At 400% (`pedigree-390-400.png`, `pedigree-390-400-top.png`; 98 × 211 CSS px):
 
 | Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` by the sticky header (unchanged; out of scope) |
-| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge (unchanged; out of scope) |
+| 400% | `The Free Pedigree Project` header link | top header, first row | fixed: 98 × 44 px full width at x=0; wraps to two lines (`The Free Pedigree` / `Project`), the text right edge is 97.9 inside 98; fully readable and clickable |
+| 400% | `Settings` button | top header, second row | fixed: x=0 to 91, 91 × 44 px on its own row under the link; gear icon and `Settings` label fit inside 98 px and are clickable |
 | 400% | `Species` select (`Rabbit`) | top card, first row | box is 26 px wide; only the dropdown arrow shows (unchanged; out of scope) |
 | 400% | `Choose a rabbit` select | top card, second row | box is 40 px wide; the subject name is gone, only the arrow shows (unchanged; out of scope) |
 | 400% | `Export .HTM / Print PDF` button | Export row of the top card | 40 px box, 59 px text clipped (unchanged; out of scope) |
@@ -72,15 +73,11 @@ At 400% (`pedigree-390-400.png`, `pedigree-390-400-top.png`; 98 × 211 CSS px):
 | 400% | Tree branch buttons (`Expand generation 4 plus ancestors for Briarwood Baron N3-1` … `Suncrest Celeste N3-8`, `+ Gen 4+`) | tree, under each Gen 3 card | each is 66 × 44 px, fits its label, sits one per ancestor in the single column, overlaps neither another branch button nor a card, and stays inside the viewport. They were not edited directly; the one-column tree gives them room. |
 | 400% | `Cinnamon Hollow Ember` subject card button | Subject (Gen 0) card | shares the single-column container; card is 64 px wide and the button is 54 × 48 px; the name wraps inside the card with no clipping |
 | 400% | `♀ Copper Creek Crimson Clover (NZR-202)` kit button | Kit (1) chip at the bottom | 40 px box, 60 px text clipped (unchanged; out of scope) |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 20 px box, 39 px text clipped (unchanged; out of scope) |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 20 px box, 53 px text clipped (unchanged; out of scope) |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 20 px box, 26 px text clipped (unchanged; out of scope) |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 20 px box, 44 px text clipped (unchanged; out of scope) |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 20 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | Bottom-nav items: `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree`, `Reports` | page bottom in flow (not fixed at this zoom) | fixed: nav is 98 × 133 px in three rows of two; each item is 49 × 44 px with its label inside at 8 px CSS (32 px physical): All Species 41 px, Dashboard 43 px, Herd 19 px, Breeding Record wraps to two lines 49 px, Pedigree 35 px, Reports 30 px; no label shortened, no clipping and no control covered at scroll top |
 
-Also seen at 400%: ancestor cards are now readable cards 64 px wide in one column per generation; names and IDs wrap inside their cards (long words may break mid-word), and the 14 ancestor cards are no longer narrow 30 px slivers. The three generation buttons (`3 Gen`–`8 Gen`) still stack in one column and fit wrapped to two lines; the ARBA Reg button still fits. `documentElement.scrollWidth` stays at 98.
+Also seen at 400%: ancestor cards are now readable cards 64 px wide in one column per generation; names and IDs wrap inside their cards (long words may break mid-word), and the 14 ancestor cards are no longer narrow 30 px slivers. The three generation buttons (`3 Gen`–`8 Gen`) still stack in one column and fit wrapped to two lines; the ARBA Reg button still fits. The header is two rows (brand then Settings), the bottom nav is at the page bottom in flow, and `documentElement.scrollWidth` stays at 98.
 
-**Pedigree reflows cleanly?** For the ancestor cards, yes: at 200% and 400% Gen 1–3 ancestor cards form one readable column, every ancestor card button is at least 54 × 48 px, all 14 names and IDs wrap inside their cards without clipping or overlap, and the page never scrolls sideways (`scrollWidth` equals the 195 px and 98 px viewport). The screen as a whole still does not reflow cleanly: 7 other controls remain clipped or covered at 200% and 15 at 400% (header, top selects, tree toolbar, offspring chip and bottom nav — out of scope this turn).
+**Pedigree reflows cleanly?** For the ancestor cards and the app frame, yes: at 200% and 400% Gen 1–3 ancestor cards form one readable column, every ancestor card button is at least 54 × 48 px, all 14 names and IDs wrap inside their cards without clipping or overlap, the header link and Settings are inside the viewport, every bottom-nav item is at least 49 × 44 px in flow, and the page never scrolls sideways (`scrollWidth` equals the 195 px and 98 px viewport). The screen as a whole still does not reflow cleanly: 2 other controls remain clipped at 200% (the `Species` and `Choose a rabbit` selects) and 8 at 400% (`Species` and `Choose a rabbit` selects, `Export .HTM / Print PDF`, `Blank Template`, the three Gen 4+ toolbar buttons and the offspring chip — all out of scope this turn).
 
 Screenshots for this screen (after fix; heights at 200% and 400% grew because the tree is now one column):
 
@@ -186,12 +183,7 @@ At 400% (`shows-390-400.png`, `shows-390-400-top.png`; 98 × 211 CSS px):
 | 400% | `Copper Creek Firestorm (NZR-201)` entry button | entry card 1 of show 2 | 10 px wide box, 56 px text clipped (unchanged; out of scope) |
 | 400% | `Copper Creek Ruby Rose (NZR-301)` entry button | entry card 2 of show 2 | 10 px wide box, 45 px text clipped (unchanged; out of scope) |
 | 400% | `Copper Creek Rabbitry Ember Cross (NZR-405)` entry button | entry card 3 of show 2 | 10 px wide box, 50 px text clipped (unchanged; out of scope) |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped (unchanged; out of scope) |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped (unchanged; out of scope) |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped (unchanged; out of scope) |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
-| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 38 px text clipped (unchanged; out of scope) |
+| 400% | Bottom-nav items: `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree`, `Reports` | page bottom in flow (not fixed at this zoom) | fixed: nav is 98 × 133 px in three rows of two; each item is 49 × 44 px with its label inside at 8 px CSS (32 px physical): All Species 41 px, Dashboard 43 px, Herd 19 px, Breeding Record wraps to two lines 49 px, Pedigree 35 px, Reports 30 px; no label shortened, no clipping and no control covered at scroll top |
 
 Also seen at 400%: the show cards become one very narrow column; the card heading still truncates (out of scope); the judge note and show details wrap one word per line but stay readable; `Back to Rabbit Hub` fits wrapped; the fixed bottom nav overlaps the heading area at scroll top. The page is 3361 px tall; `documentElement.scrollWidth` stays at 98.
 
@@ -212,47 +204,41 @@ Screenshots for this screen (after fix; these Shows files replace the before-fix
 
 Route `/?route=reports` (shown as `/reports/`), `Reports` for Rabbit, sample herd (`Rabbit Only · 28 reports · Unit: Pounds & Oz`). The audit build ships the screen; the browser-local override `pedigree.dev.moduleStatusOverrides.v1` turned `reports` on, because the keeper build hides it (`src/app/moduleHiderIds.ts`).
 
+**Header and bottom nav fixed 2026-12-20 (sixth job).** The same frame rules as Pedigree apply on Reports: at `max-width: 24rem` the header wraps its brand link beside Settings (200%) or above Settings (400%), and the bottom nav moves from fixed to page flow at the bottom, wrapping into three columns at 200% and two at 400%. At 100% the header and fixed bottom bar are unchanged. No nav label was shortened; all six labels stay as written. The CSS addition and the new budget are recorded under the Pedigree screen.
+
 **Report list rows fixed 2026-12-20.** The cause was the row markup: each report row button laid its icon, text column and chevron on one non-wrapping line, and the title and description carried `truncate`; at 200% the text column was 71 px and at 400% it collapsed to 0 px. The row button in `src/components/ReportsScreen.tsx` now wraps (`flex-wrap`, `px-2`), the text column is `rpt-w flex-1 min-w-[44px]` with `truncate` removed from both title and description, and the inner row wrapper is a `<span>` so the global `.flex-wrap > div.flex` guard cannot reset its 44 px minimum. The new `.rpt-w` rule in `src/index.css` uses `overflow-wrap: anywhere`, so long words break only when they do not fit. No field, filter, search box, date input, bottom-nav item, header link, data or save path changed, and no existing test was weakened or removed; the 30-byte CSS rule is paid for by removing the redundant `text-overflow: clip` from `.ped-t`, leaving 22 bytes of dev-preview precache headroom. At 100% the report list layout is unchanged.
 
 At 200% (`reports-390-200.png`, `reports-390-200-top.png`; 195 × 422 CSS px):
 
 | Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header (unchanged; out of scope) |
+| 200% | `The Free Pedigree Project` header link | top header, left | fixed: 72 × 48 px at x=12; wraps to three lines (`The Free` / `Pedigree` / `Project`) inside the 195 px header; fully readable and clickable |
+| 200% | `Settings` button | top header, right end | fixed: x=92 to 183, 91 × 44 px; gear icon and `Settings` label fit inside the 195 px header and are clickable |
 | 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select (unchanged; out of scope) |
 | 200% | `Sex & Age Filter` select | filters card, first filter row | 180 px box, right edge at x=205 against 195 px; selected value cut (`All (Male & Female`) (unchanged; out of scope) |
-| 200% | `Category` select | filters card, second filter row | at scroll top it is covered by the fixed bottom nav bar (box sits at y=364, nav at y=367–422) (unchanged; out of scope) |
-| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped (unchanged; out of scope) |
-| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped (unchanged; out of scope) |
-| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
-| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
-| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 39 px text clipped (unchanged; out of scope) |
+| 200% | `Category` select | filters card, second filter row | no longer covered at scroll top: the bottom nav now sits at the page bottom in flow, not over this select; select width remains out of scope |
+| 200% | Bottom-nav items: `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree`, `Reports` | page bottom in flow (not fixed at this zoom) | fixed: nav is 195 × 90 px in two rows of three; each item is 65 × 44/45 px with its label inside (All Species 51 px, Dashboard 55 px, Herd 24 px, Breeding Record wraps to two lines, Pedigree 44 px, Reports 40 px); no clipping and no control covered at scroll top |
 | 200% | 28 report list row buttons (`Kindling Calendar (By ID)` through `Reservations & Deposit Tracking (Rabbit)`) | report list card, one row each | fixed: each row is at least 169 × 139 px; the text column is at least 83 px wide; every report name and description wraps and stays readable, with no ellipsis; each row keeps its icon and chevron and no text box passes the viewport or another control |
 
-Also seen at 200%: the `Search Rabbit reports` box shows only `Filter Rabl` of its placeholder (unchanged; out of scope); `From Date` and `To Date` inputs fit; the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps to two lines; the report list rows keep their icons and chevrons. The page is 6134 px tall because every report row wraps its text; `documentElement.scrollWidth` stays at 195.
+Also seen at 200%: the `Search Rabbit reports` box shows only `Filter Rabl` of its placeholder (unchanged; out of scope); `From Date` and `To Date` inputs fit; the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps to two lines; the report list rows keep their icons and chevrons. The header now fits the 195 px box and the bottom nav sits below the page content in flow. The page is 6159 px tall because every report row wraps its text; `documentElement.scrollWidth` stays at 195.
 
 At 400% (`reports-390-400.png`, `reports-390-400-top.png`; 98 × 211 CSS px):
 
 | Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` (unchanged; out of scope) |
-| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge (unchanged; out of scope) |
+| 400% | `The Free Pedigree Project` header link | top header, first row | fixed: 98 × 44 px full width at x=0; wraps to two lines (`The Free Pedigree` / `Project`), the text right edge is 97.9 inside 98; fully readable and clickable |
+| 400% | `Settings` button | top header, second row | fixed: x=0 to 91, 91 × 44 px on its own row under the link; gear icon and `Settings` label fit inside 98 px and are clickable |
 | 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows (unchanged; out of scope) |
 | 400% | `Sex & Age Filter` select | filters card, first filter row | right edge at x=205 against 98 px; clipped (unchanged; out of scope) |
 | 400% | `Category` select | filters card, second filter row | right edge at x=175 against 98 px; clipped (unchanged; out of scope) |
 | 400% | `From Date` input | filters card, `From Date` row | right edge at x=165 against 98 px; clipped (unchanged; out of scope) |
 | 400% | `To Date` input | filters card, `To Date` row | right edge at x=165 against 98 px; clipped (unchanged; out of scope) |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped (unchanged; out of scope) |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped (unchanged; out of scope) |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped (unchanged; out of scope) |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
-| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 39 px text clipped (unchanged; out of scope) |
+| 400% | Bottom-nav items: `All Species`, `Dashboard`, `Herd`, `Breeding Record`, `Pedigree`, `Reports` | page bottom in flow (not fixed at this zoom) | fixed: nav is 98 × 133 px in three rows of two; each item is 49 × 44 px with its label inside at 8 px CSS (32 px physical): All Species 41 px, Dashboard 43 px, Herd 19 px, Breeding Record wraps to two lines 49 px, Pedigree 35 px, Reports 30 px; no label shortened, no clipping and no control covered at scroll top |
 | 400% | The same 28 report list row buttons as at 200% | report list card, one row each | fixed: each row is at least 72 × 260 px; the text column is at least 56 px wide; the icon sits above the name and the chevron wraps inside the row; every report name and description wraps and stays readable, with no ellipsis and nothing offscreen |
 
-Also seen at 400%: the `Search Rabbit reports` box shows only its magnifier icon (no placeholder; unchanged; out of scope); the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps one word per line; `Rabbit` and `Reports` headings wrap but fit. The page is 10280 px tall because every report row wraps at 56 px; `documentElement.scrollWidth` stays at 98.
+Also seen at 400%: the `Search Rabbit reports` box shows only its magnifier icon (no placeholder; unchanged; out of scope); the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps one word per line; `Rabbit` and `Reports` headings wrap but fit. The header is two rows (brand then Settings), the bottom nav is at the page bottom in flow, and `documentElement.scrollWidth` stays at 98.
 
-**Reports reflows cleanly?** The report list rows do: at 200% and 400% all 28 rows keep readable wrapped names and descriptions and at least a 44 × 44 px target, with no clipping, overlap or sideways scroll. The screen as a whole does not yet: 9 controls still clip or are covered at 200% and 13 at 400% (the header link, `Settings`, `Species` and filter selects, date inputs and bottom-nav labels), all out of this turn's scope.
+**Reports reflows cleanly?** The report list rows and the app frame do: at 200% and 400% all 28 rows keep readable wrapped names and descriptions and at least a 44 × 44 px target; the header link and Settings are inside the viewport, every bottom-nav item is at least 49 × 44 px in flow, no control is covered by the header or nav at scroll top, and the page never scrolls sideways. The screen as a whole does not yet: 2 controls still clip at 200% (`Species` and `Sex & Age Filter` selects) and 5 at 400% (`Species` and `Sex & Age Filter` selects, `Category` select and `From Date` and `To Date` inputs), all out of this turn's scope.
 
 Screenshots for this screen (after fix; these Reports files replace the before-fix shots in the same folder):
 

@@ -539,14 +539,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * usable (≈195px on the same screen) and `.kb-overlay` keeps its full-height bottom padding and
    * scrolls, so the sheet, and the field inside it, can still be scrolled clear of the keyboard.
    */
-  .kb-sheet-70,
-  .kb-sheet-76,
-  .kb-sheet-85vh,
-  .kb-sheet-88,
-  .kb-sheet-88vh,
-  .kb-sheet-90vh,
-  .kb-sheet-92,
-  .kb-sheet-92vh {
+  [class*='kb-sheet-'] {
     max-height: calc(var(--kb-sheet-cap) - min(var(--kb-inset, 0px), 45dvh));
   }
 
@@ -635,14 +628,7 @@ body:has([data-g]) [aria-label='Settings'] {
    * fixed 90vh cap left the footer floating well above the keyboard on iOS Safari, because vh does
    * not shrink when the keyboard opens. The overlay already reserves the inset at the bottom.
    */
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-70,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-76,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-85vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-88vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-90vh,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92,
-  html[data-kb-open='true'] .kb-overlay .kb-sheet-92vh {
+  html[data-kb-open='true'] .kb-overlay [class*='kb-sheet-'] {
     max-height: 100%;
   }
 
@@ -864,6 +850,31 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 44px;
     min-height: 44px;
   }
+
+  .safe-area-header {
+    flex-wrap: wrap;
+  }
+
+  .safe-area-header > a {
+    white-space: normal;
+    flex: 1 1 0;
+  }
+
+  nav.safe-area-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  nav.safe-area-nav > button {
+    flex: 33.333%;
+    height: auto;
+  }
+
+  .safe-area-content {
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 12rem) {
@@ -884,13 +895,23 @@ body:has([data-g]) [aria-label='Settings'] {
   .ped-t .ped-name {
     flex: 1 1 100%;
   }
+
+  .safe-area-header {
+    padding-inline: 0;
+  }
+
+  .safe-area-header > a {
+    flex: 100%;
+  }
+
+  nav.safe-area-nav > button {
+    flex-basis: 50%;
+    font-size: 8px;
+  }
 }
 
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
-html.pedigree-low-power [class*='backdrop-blur'],
-html.pedigree-low-power .backdrop-blur-xs,
-html.pedigree-low-power .backdrop-blur-sm,
-html.pedigree-low-power .backdrop-blur-md {
+html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
