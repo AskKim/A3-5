@@ -91,6 +91,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
     outConflictError,
     outExistingLitterKitCount,
     outFostered,
+    outKitCount,
     outKitInheritance,
     outLive,
     outMilestones,
@@ -363,6 +364,7 @@ export function BreedingScreen(props: BreedingScreenProps) {
         outConflictError={outConflictError}
         outExistingLitterKitCount={outExistingLitterKitCount}
         outFostered={outFostered}
+        outKitCount={outKitCount}
         outKitInheritance={outKitInheritance}
         outLive={outLive}
         outMilestones={outMilestones}

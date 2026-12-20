@@ -249,14 +249,6 @@ export function buildStillbornLitterNotes(sireName: string, damName: string): st
 }
 
 /**
- * The number of animals a kindling offers: the live count. Stillborn young are never included,
- * and a weaned count never changes how many kits the kindling created.
- */
-export function survivorCountForLitter(liveBorn: number, _weanedCount: number): number {
-  return Math.max(0, Math.round(Number(liveBorn) || 0));
-}
-
-/**
  * Finds the kit animals an existing breeding record already created. Reopening a kindled litter
  * updates these records instead of creating a second set. A different litter from the same pair is
  * told apart by its birth date.
