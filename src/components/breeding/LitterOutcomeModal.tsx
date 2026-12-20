@@ -391,7 +391,7 @@ export function LitterOutcomeModal(props: LitterOutcomeModalProps) {
                 htmlFor={`${baseId}-out-live`}
                 className={mutedLabel}
               >
-                Live Born ({young})
+                Born ({young})
               </label>
               <input
                 id={`${baseId}-out-live`}

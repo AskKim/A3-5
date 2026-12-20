@@ -87,6 +87,12 @@ marker, newest first.
 - Ref: No page changed in A3-5 or buffy; wire entry only. No link broken or left unfixed.
 - Do not repeat: Nothing waits; the 2 handoff state pages stay for Bo's handoff move and no safe state page is left to move.
 - Chat: tier2-move-batch-1
+### 2026-12-19 22:25 CST — chats (chat: freebuff-breeding-born-label)
+
+- Did: Changed the kindling form label Live Born (kits) to Born (kits) in LitterOutcomeModal.tsx and updated only the label text in the two breeding render test files; browser proof at 390x844 on the built app with the sample herd showed Born (kits), and 6 born / 5 weaned with no death or foster showed the missing-kit prompt with Save Outcome still held.
+- Ref: Kindling form label matches src/domain/litterKitCount.ts counting total born before stillbirths; other screens and prompt wording unchanged.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-breeding-born-label
 
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
