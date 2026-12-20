@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 14:47 CST — chats (chat: add-animal-zoom-fix-2026-12-20)
+
+- Did: Fixed the Add animal dialog container at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): removed the 90vh sheet cap and inner 48 px scroll slot at narrow/short viewports so the overlay scrolls the whole dialog as a page body; container-scoped CSS stacks segmented rows, wraps birth-date, weight and footer, and keeps every control at least 44x44 px at 100%, 200% and 400%; added a focused render test, updated the Add animal rows and added 12 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20/.
+- Ref: Container-only fix in src/components/AnimalEditorModal.tsx and src/index.css plus test and finding rows; no field, label, validation, save path, other screen, module hider, gate, ceiling, master prompt, scorecard or deploy file changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: add-animal-zoom-fix-2026-12-20
+
 ### 2026-12-20 14:20 CST — chats (chat: zoom-reflow-2026-12-20)
 
 - Did: Walked Pedigree, Add animal form, Shows and Reports at 390 wide at 200% and 400% browser zoom in the chat browser (audit build, base /, fresh origin/main d62025d4c): took 18 screenshots under docs/agent/state/zoom-reflow-2026-12-20/ and wrote docs/agent/findings/ZOOM_REFLOW_2026-12-20.md with one table per screen naming every clipped, overlapping or disappearing control; clipped controls 21/24 Pedigree, 8/19 Add animal, 10/23 Shows, 37/41 Reports (200%/400%); the Add animal form is confined to a 48 px scroll slot at both zooms; no page scrolls sideways; README rows added.
