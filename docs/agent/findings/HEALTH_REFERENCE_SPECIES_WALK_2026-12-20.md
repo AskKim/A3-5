@@ -101,3 +101,11 @@ In `doesReferenceMatchSpecies`, keep the exact normalized tag-part comparison an
 ### Screenshot index
 
 All screenshots are in `docs/agent/state/health-reference-walk-2026-12-20/`. Phone shots are 390 × 844 with touch emulation; desktop shots are 1280 × 900. Every species has both widths; the three wrong species are `390-cat.png`, `1280-cat.png`, `390-cattle.png`, `1280-cattle.png`, `390-guinea-pig.png` and `1280-guinea-pig.png`.
+
+### After-fix check — 2026-12-20
+
+Proof on the built audit app (`npm run build:audit`, commit `33208b27a` plus the walk docs) at 390 × 844 with the sample herd, using the same route as the walk (`localStorage["pedigree.dev.moduleStatusOverrides.v1"] = {"healthReference":"active"}`). Screenshots are in `docs/agent/state/health-reference-walk-2026-12-20/after-fix/`.
+
+- Cat (`Cat & General (3)`): shows `Veterinary Partner: Feline Health Library` first; no Cattle manual. ([390-cat.png](../state/health-reference-walk-2026-12-20/after-fix/390-cat.png))
+- Cattle (`Cattle & General (3)`): shows `Merck Veterinary Manual: Cattle Health & Herd Care` first; no Feline manual. ([390-cattle.png](../state/health-reference-walk-2026-12-20/after-fix/390-cattle.png))
+- Pig (picker `Swine / Pig`, `Swine / Pig & General (3)`): shows `Merck Veterinary Manual: Swine Management & Biosecurity` first; no Guinea Pig manual. ([390-swine-pig.png](../state/health-reference-walk-2026-12-20/after-fix/390-swine-pig.png))
