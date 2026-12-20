@@ -105,6 +105,11 @@ export function runMutation<T>(
   return ports.enqueueStoreMutation(task);
 }
 
+/** The error every slice throws when its write runs before the storage adapter is attached. */
+export function storageNotReadyError(): Error {
+  return new Error('Storage adapter is not ready');
+}
+
 /**
  * Helpers handed to the lazy pairing-save chunk through the entry chunk.
  * Keeping the object here means the lazy chunk imports one already-loaded module instead of

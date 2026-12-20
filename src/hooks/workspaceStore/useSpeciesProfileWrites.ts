@@ -34,7 +34,7 @@ import {
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
-import { runMutation } from './slicePorts';
+import { runMutation, storageNotReadyError } from './slicePorts';
 
 /** The two persistence calls these actions need; the store's full `StorageAdapter` satisfies them. */
 interface SpeciesProfileWriteAdapterPort {
@@ -88,7 +88,7 @@ export async function updateSpeciesTargetWeightCurveAction(
     };
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.saveSpeciesProfile(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
@@ -134,7 +134,7 @@ export async function saveSpeciesMemoAction(
     };
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.saveSpeciesProfile(updated);
       await deps.recordOutboxOps(
         diffEntityFieldsToOperations(
@@ -178,7 +178,7 @@ export async function deleteSpeciesProfileAction(
       }
       const ts = getAdjustedNowIsoUtc();
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.deleteSpeciesProfile(profile.id);
       await deps.recordOutboxOps([
         createOutboxOperation({

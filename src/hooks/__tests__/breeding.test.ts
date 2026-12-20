@@ -279,6 +279,63 @@ describe('updateBreedingOutcomeAction', () => {
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared'));
   });
 
+  it('closes the pairing expected-kindling chore when a litter is logged early or late and leaves other chores open', async () => {
+    for (const [label, actualBirthDateIso] of [
+      ['early', '2026-01-20'],
+      ['late', '2026-02-04'],
+    ] as const) {
+      const kindling = task({
+        id: 'kindling-1',
+        title: 'Expected Kindling Check & Kit Count: Doe (× Buck)',
+        category: 'Birth Check',
+        dueDateIso: '2026-01-31',
+        linkedBreedingId: 'b1',
+      });
+      const palpation = task({
+        id: 'palp-1',
+        title: 'Palpation Check: Doe (× Buck)',
+        category: 'Palpation',
+        dueDateIso: '2026-01-15',
+        linkedBreedingId: 'b1',
+      });
+      const otherPairing = task({
+        id: 'kindling-2',
+        title: 'Expected Kindling Check & Kit Count: Willow (× Ash)',
+        category: 'Birth Check',
+        dueDateIso: '2026-02-10',
+        linkedBreedingId: 'b2',
+      });
+      const deps = makeDeps({ tasks: [kindling, palpation, otherPairing] });
+
+      const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+        status: 'Born',
+        actualBirthDateIso,
+        liveCount: 4,
+        stillbornCount: 1,
+        fosteredCount: 0,
+        weanedCount: 0,
+        notes: '',
+        registerJuniorCount: 0,
+      });
+
+      expect(ok, label).toBe(true);
+      const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+        .calls[0][0] as BreedingRecord;
+      expect(saved.liveCount, label).toBe(4);
+      expect(saved.stillbornCount, label).toBe(1);
+      const savedBatches = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+        .calls.map((call) => call[0] as WorkspaceTask[]);
+      const savedIds = savedBatches.flat().map((t) => t.id);
+      const closed = savedBatches.flat().filter((t) => t.id === 'kindling-1');
+      expect(closed, label).toHaveLength(1);
+      expect(closed[0].completed, label).toBe(true);
+      expect(closed[0]._rev, label).toBe(2);
+      expect(savedIds, label).not.toContain('palp-1');
+      expect(savedIds, label).not.toContain('kindling-2');
+      expect(deps.adapter.deleteTasksBatch).not.toHaveBeenCalled();
+    }
+  });
+
   it('reports failure instead of claiming the litter was saved', async () => {
     const deps = makeDeps();
     (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mockRejectedValueOnce(
@@ -728,6 +785,57 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(saved.actualBirthDateIso).toBe('2026-01-30');
     expect(saved.liveCount).toBe(4);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('4 live / 0 stillborn for Doe'));
+  });
+
+  it('closes the pairing expected-kindling chore when a birth is logged from a chore and leaves other chores open', async () => {
+    const birthTask = task({ id: 't-birth', category: 'Birth Check', title: 'Check the litter' });
+    const kindling = task({
+      id: 'kindling-1',
+      title: 'Expected Kindling Check & Kit Count: Doe (× Buck)',
+      category: 'Birth Check',
+      dueDateIso: '2026-01-31',
+      linkedBreedingId: 'b1',
+    });
+    const nestbox = task({
+      id: 'nest-1',
+      title: 'Place Nestbox: Doe (× Buck)',
+      category: 'Nestbox',
+      dueDateIso: '2026-01-28',
+      linkedBreedingId: 'b1',
+    });
+    const otherPairing = task({
+      id: 'kindling-2',
+      title: 'Expected Kindling Check & Kit Count: Willow (× Ash)',
+      category: 'Birth Check',
+      dueDateIso: '2026-02-10',
+      linkedBreedingId: 'b2',
+    });
+    const deps = makeDeps({ tasks: [birthTask, kindling, nestbox, otherPairing] });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, birthTask, {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-02-04',
+      liveCount: 4,
+      stillbornCount: 1,
+      shiftPostBirthTasks: false,
+    });
+
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.liveCount).toBe(4);
+    expect(saved.stillbornCount).toBe(1);
+    const savedBatches = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls.map((call) => call[0] as WorkspaceTask[]);
+    const savedIds = savedBatches.flat().map((t) => t.id);
+    const closed = savedBatches.flat().filter((t) => t.id === 'kindling-1');
+    expect(closed).toHaveLength(1);
+    expect(closed[0].completed).toBe(true);
+    expect(closed[0]._rev).toBe(2);
+    expect(savedIds).not.toContain('t-birth');
+    expect(savedIds).not.toContain('nest-1');
+    expect(savedIds).not.toContain('kindling-2');
+    expect(deps.adapter.deleteTasksBatch).not.toHaveBeenCalled();
   });
 });
 

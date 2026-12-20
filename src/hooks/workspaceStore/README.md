@@ -76,6 +76,7 @@ store may gain a wiring call and a key, never a body.
 | `usePhotoMutations.ts` | Add optimized photos, set primary, retitle, delete, and photo-storage maintenance. |
 | `useBreeding.ts` | Log breeding with chore cascade, outcomes, recalculations, deletion. |
 | `logBreedingActionLazy.ts` | Lazy pairing-save body (`logBreedingAction`, quick parents, cascaded chores and calendar hand-off), loaded on first pairing save so it stays outside the boot closure. |
+| `closeKindlingCheckChoresLazy.ts` | Lazy kindling-chore closer: when a litter is logged, marks the pairing's uncompleted `Expected Kindling Check & Kit Count` chore completed (row kept, other chores untouched), loaded only on that save so it stays outside the boot closure. |
 | `useSpeciesProfileActions.ts` | Save a species profile; a rename moves every species-addressed record in one snapshot replace. |
 | `useReservationSale.ts` | Complete a reservation sale: ledger, animal, waitlist and reservation in one slot. |
 | `storeNoticeActions.ts` | Clear/dismiss banner state and locate herd conflicts; the closures behind the return literal. |
