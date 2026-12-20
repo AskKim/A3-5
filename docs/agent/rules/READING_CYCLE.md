@@ -25,9 +25,8 @@ touches them.
 ## PART 2 — FOR AI / DEVELOPERS
 
 The eight warm-read groups, with each page's current path. Paths without a repository name are in
-`AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. Every A3-5 path named on this
-page is checked by `npm run verify:reading-cycle` (`scripts/verify-reading-cycle.ts`), which fails
-when one is gone. A moved or renamed page must be updated here in the same change.
+`AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must
+be updated here in the same change.
 
 ### Day 1 morning — the core
 
@@ -119,7 +118,7 @@ never becomes a pile of forced reading. Read one only when the task touches it.
 - `docs/agent/rules/AI_STUDIO_FAST_BOOT.md`
 - `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md`
 - `docs/agent/rules/OFFLINE_DEEP_LINKS.md`
-- `docs/agent/state/FRIEND_READY_FLOOR.md` (kept on the closing-a-row step, as before)
+- `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md` (kept on the closing-a-row step, as before)
 - the work-order files in `docs/plans/`
 - `docs/agent/state/REMAINING_WORK.md`
 
