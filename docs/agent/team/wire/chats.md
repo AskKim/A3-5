@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
 - Chat: freebuff-full-storage-close
 
+### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
+- Ref: Shape 10 look job done; every shown count matched true SQLite counts, no defect opened, docs only, no app code, gate, ceiling, budget, release or deploy file changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
 ### 2026-12-19 17:16 CST — chats (chat: freebuff-full-storage-fix)
 
 - Did: Fixed three full-storage defects from OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19 and re-walked them with the CDP quota stub at 390x844 and 1280x900: the editor save-failure alert now has an in-modal Open Recovery & Backups button (closes editor, opens backup section), editor save alert and Hub backup error alert scroll into view on appearance, and the ZIP failure sentence names Timestamped Full Backup (.JSON) in one plain sentence; added tests for the ZIP fallback name, backup alert scroll, editor alert scroll and recovery button; closed the three defects in the findings page with lines on what changed.

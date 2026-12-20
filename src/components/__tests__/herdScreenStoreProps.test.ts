@@ -106,6 +106,7 @@ describe('buildHerdScreenProps', () => {
     expect(props.onOpenELegs).toBe(openELegs);
     expect(props.isConstrainedDevice).toBe(true);
     expect(props.onOpenHealthReference).toBeUndefined();
+    expect(props.onOpenImportExportHub).toBeUndefined();
     expect(Object.keys(props).sort()).toEqual(
       [
         'activeData',
@@ -114,6 +115,7 @@ describe('buildHerdScreenProps', () => {
         'onOpenBench',
         'onOpenELegs',
         'onOpenHealthReference',
+        'onOpenImportExportHub',
         'onOpenPedigreeForAnimal',
         'onStartBreedingForAnimal',
         'requestedWithdrawalFocusNonce',
