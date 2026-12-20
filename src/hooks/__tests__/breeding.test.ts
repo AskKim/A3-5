@@ -243,7 +243,7 @@ describe('updateBreedingOutcomeAction', () => {
     await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 3,
+      liveCount: 5,
       stillbornCount: 2,
       fosteredCount: 0,
       weanedCount: 0,
@@ -447,14 +447,14 @@ describe('an outcome that shifts the post-birth chores', () => {
   });
 
   it('creates one animal per live kit, none for a stillborn, in the dam hutch with unique names', async () => {
-    // What a breeder does: tick "Add these kits to the herd", type 3 live and 2 stillborn, save.
+    // What a breeder does: tick "Add these kits to the herd", type 5 born with 2 stillborn, save.
     const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
     const deps = makeDeps({ animals: [sire, damWithHutch] });
 
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 3,
+      liveCount: 5,
       stillbornCount: 2,
       fosteredCount: 0,
       weanedCount: 0,
@@ -520,7 +520,7 @@ describe('an outcome that shifts the post-birth chores', () => {
     await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-05-01',
-      liveCount: 2,
+      liveCount: 3,
       stillbornCount: 1,
       fosteredCount: 0,
       weanedCount: 0,
@@ -831,7 +831,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 1,
+      liveCount: 2,
       stillbornCount: 1,
       fosteredCount: 0,
       weanedCount: 0,
