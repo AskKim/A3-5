@@ -4,36 +4,22 @@
  *
  * PART 1 — FOR HUMANS: The reading half of `npm run start:here`. It turns the repo's own files into
  * the facts a new teammate needs before touching anything, with no prose of its own: which files to
- * read first, where `main` and the working tree are, how many plans are open, claimed or quiet, what
- * the owner still has to answer, how many gates exist and whether they pass, the coverage floors, and
- * the install ceilings.
+ * read first, where `main` and the working tree are, what the owner still has to answer, how many
+ * gates exist and whether they pass, the coverage floors, and the install ceilings.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Pure helpers for `scripts/start-here.ts`: no file system and no child process, so
  * `src/app/__tests__/startHere.test.ts` can feed each one a fixture and a missing source throws
- * instead of printing a guess. The claim arithmetic is imported from `src/domain/planClaims.ts`
- * rather than re-derived, so the quiet window and the claim schema cannot drift from `plan-claim.ts`.
+ * instead of printing a guess. It reports no plan counts: the work-order plans left this repo on
+ * 2026-12-19 (`PLANS-RUN-DROP-1`).
  */
-import {
-  PLAN_CLAIM_QUIET_HOURS,
-  parsePlanClaim,
-  planClaimAgeHours,
-} from '../../src/domain/planClaims';
 
 export interface RepoState {
   readonly branch: string;
   readonly head: string;
   readonly mainTip: string;
   readonly dirty: number;
-}
-
-export interface PlanState {
-  readonly open: number;
-  readonly openSteps: number;
-  readonly claimed: number;
-  readonly quiet: number;
-  readonly free: number;
 }
 
 export interface OwnerState {
@@ -66,8 +52,6 @@ export interface InstallState {
 export interface StartHereState {
   readonly reading: readonly string[];
   readonly repo: RepoState;
-  readonly plans: PlanState;
-  readonly plansLabel?: string;
   readonly owner: OwnerState;
   readonly gates: GateState;
   readonly coverage: CoverageState;
@@ -109,39 +93,6 @@ export function parseGates(raw: unknown): string[] {
   return entries;
 }
 
-const OPEN_STEP = /^\s*-\s*\[(?:WIP|TODO)\]/gm;
-const CLAIMED_BY = /^claimed_by:[ \t]*(\S+)/m;
-
-/** One plan file: how many open steps it holds and which label claims it, if any. */
-export function planFacts(text: string): { openSteps: number; claimedBy?: string } {
-  const claimed = CLAIMED_BY.exec(text);
-  return { openSteps: (text.match(OPEN_STEP) ?? []).length, claimedBy: claimed ? claimed[1] : undefined };
-}
-
-/** Totals across the plan folder, with a claim past the quiet window counted out of `claimed`. */
-export function sumPlans(
-  plans: readonly { openSteps: number; claimedBy?: string }[],
-  claims: readonly { plan: string; raw: unknown }[],
-  now: number
-): PlanState {
-  let open = 0;
-  let openSteps = 0;
-  for (const plan of plans) {
-    if (plan.openSteps > 0) open += 1;
-    openSteps += plan.openSteps;
-  }
-  let claimed = 0;
-  let quiet = 0;
-  for (const { plan, raw } of claims) {
-    const parsed = parsePlanClaim(raw, plan);
-    if (typeof parsed === 'string') continue;
-    if (planClaimAgeHours(parsed, now) > PLAN_CLAIM_QUIET_HOURS) quiet += 1;
-    else claimed += 1;
-  }
-  return { open, openSteps, claimed, quiet, free: Math.max(0, open - claimed - quiet) };
-}
-
-/** The two tier counts the owner register already carries. */
 export function sumOwnerRows(rows: readonly { tier: 'hard' | 'soft' }[]): OwnerState {
   return {
     open: rows.length,
@@ -202,14 +153,6 @@ export function renderStartHere(state: StartHereState): string {
     line(
       'working tree',
       state.repo.dirty === 0 ? 'clean' : `${state.repo.dirty} changed path(s) — not clean`
-    )
-  );
-  out.push('');
-  out.push(`Plans (${state.plansLabel ?? 'docs/plans'}/)`);
-  out.push(
-    line(
-      'open',
-      `${state.plans.open} plan file(s), ${state.plans.openSteps} open step(s): ${state.plans.claimed} claimed, ${state.plans.quiet} quiet, ${state.plans.free} free`
     )
   );
   out.push('');

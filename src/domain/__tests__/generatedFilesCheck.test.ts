@@ -42,7 +42,7 @@ function run(
 }
 
 describe('generated files check', () => {
-  it('covers the requested eight verify checks and both drift tests', () => {
+  it('covers the six verify checks and the drift test that remain', () => {
     const ids = GENERATED_CHECKS.map((check) => check.id);
     expect(ids).toEqual([
       'verify:wire-index',
@@ -50,11 +50,9 @@ describe('generated files check', () => {
       'verify:knowledge-base',
       'verify:modules',
       'verify:inventory',
-      'verify:remaining-work',
       'verify:agent-config',
       'verify:changelog-modules',
       'adminWorkflowsCatalog.test.ts',
-      'adminPlanRunSummary.test.ts',
     ]);
     for (const check of GENERATED_CHECKS) {
       expect(check.fix).not.toBe('');
@@ -103,7 +101,7 @@ describe('generated files check', () => {
     expect(summary.stale).toEqual([]);
     const body = formatGeneratedFilesCheckReport(summary);
     expect(body).toContain(ISSUE_MARKER);
-    expect(body).toContain('Clean result: all 10 checks passed');
+    expect(body).toContain('Clean result: all 8 checks passed');
     expect(body).toContain('| `verify:wire-index` | `npm run verify:wire-index` | PASS |');
     expect(body).not.toContain('## Stale files');
   });

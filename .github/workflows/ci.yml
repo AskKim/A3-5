@@ -200,9 +200,6 @@ jobs:
       - name: Verify the knowledge base matches the code
         run: npm run verify:knowledge-base
 
-      - name: Verify the remaining-work queue page matches docs/plans
-        run: npm run verify:remaining-work
-
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 

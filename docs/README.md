@@ -257,9 +257,7 @@ assistant embeds. Edit the page, never the primer.
 
 - Work orders, handoffs and plans live in `AskKim/staging` `plans/`. They are read-only from A3-5;
   a plan edit goes on the wire for an assistant to apply.
-- [`plans/README.md`](./plans/README.md) — where plans live and how to ask for an edit.
-- [`plans/claims/README.md`](./plans/claims/README.md) — how claims work; claim files stay here in
-  `docs/plans/claims/`.
+Claims and plan files live with the plans in `AskKim/staging` `plans/`.
 - [`plans/suggestions-backlog.md`](./plans/suggestions-backlog.md) — the owner's scratch pad of
   unimplemented suggestions, worked one entry at a time.
 
