@@ -15,6 +15,7 @@
  * behaviour that regresses here regresses exactly as it did before the move.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Mock } from 'vitest';
@@ -142,6 +143,47 @@ afterEach(() => {
   cleanup();
   resetImageOptimizerPort();
   vi.clearAllMocks();
+});
+
+describe('ShowsScreen high zoom rows', () => {
+  it.each([195, 98])(
+    'wraps show card actions and Add Show without clipping at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        renderShows({ shows: baseData.shows });
+
+        const card = document.querySelector('section.shw');
+        expect(card).not.toBeNull();
+        const rows = document.querySelectorAll('.shw-r');
+        expect(rows.length).toBe(baseData.shows.length);
+        const columns = document.querySelectorAll('.shw-a');
+        expect(columns.length).toBe(baseData.shows.length);
+        for (const column of columns) {
+          const buttons = within(column as HTMLElement).getAllByRole('button');
+          expect(buttons.length).toBe(4);
+          for (const button of buttons) {
+            expect(button.className).toContain('flex-wrap');
+            expect(button.className).not.toContain('whitespace-nowrap');
+            expect(button.className).not.toContain('truncate');
+            expect(button.querySelector('span')?.textContent?.trim().length).toBeGreaterThan(0);
+          }
+        }
+
+        const addShow = screen.getByRole('button', { name: 'Add Show' });
+        expect(addShow.className).toContain('flex-wrap');
+        expect(addShow.className).not.toContain('whitespace-nowrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toContain('.shw {');
+        expect(css).toContain('.shw-r {');
+        expect(css).toContain('.shw-a {');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 });
 
 describe('ShowsScreen show editor', () => {

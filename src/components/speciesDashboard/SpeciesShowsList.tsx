@@ -103,7 +103,7 @@ export function SpeciesShowsList({
 
                       return (
                         <div key={s.id} className="py-3.5 first:pt-1 last:pb-1 space-y-2">
-                          <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-start justify-between gap-2 shw-r">
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span className="text-sm font-semibold">{s.name}</span>
@@ -131,12 +131,12 @@ export function SpeciesShowsList({
                                 </p>
                               )}
                             </div>
-                            <div className="flex flex-wrap items-center justify-end gap-1 shrink-0">
+                            <div className="flex flex-wrap items-center justify-end gap-1 shrink-0 shw-a">
                               <button
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'entry_form')}
                                 title="Preview, print, or email ARBA Show Entry Form"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Entry Form</span>
@@ -145,7 +145,7 @@ export function SpeciesShowsList({
                                 type="button"
                                 onClick={() => onOpenShowDocumentPreview(s, 'remark_cards')}
                                 title="Print 4-up or 1-up Show Remark Cards"
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Printer className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
                                 <span>Remark Cards</span>
@@ -153,7 +153,7 @@ export function SpeciesShowsList({
                               <button
                                 type="button"
                                 onClick={() => onEditShow(s)}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap"
+                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1"
                               >
                                 <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Results</span>
@@ -170,7 +170,7 @@ export function SpeciesShowsList({
                                   onDeleteShow(s.id);
                                 }}
                                 aria-label={`Remove ${s.name}`}
-                                className="min-h-[34px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                                className="min-h-[34px] px-1 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex flex-wrap items-center gap-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
                               >
                                 <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                                 <span>Remove</span>
