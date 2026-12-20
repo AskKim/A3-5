@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:53 CST — chats (chat: boot-file stale-name sweep)
+
+- Did: Swept the boot-read rule and index files for stale names: fixed the AGENTS.md landing-cleanup link from the moved docs/agent/rules/HOUSEKEEPING.md to AskKim/buffy agent/HOUSEKEEPING.md and refreshed the agent-config size renders; no retired verify check or missing page path remained, and the 14 state pages stay indexed.
+- Ref: Land the boot-file stale-name sweep through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: boot-file stale-name sweep
+
 ### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
 
 - Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
