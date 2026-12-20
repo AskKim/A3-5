@@ -29,7 +29,7 @@
  *     candidate list off `main` keeps the workflow from ever pushing to `main`.
  *
  * Screenshot rule: an image is referenced when its file name appears in the text of any other
- * tracked file (the recount method recorded in `docs/agent/state/screenshot-cleanup-2026-12-16.md`).
+ * tracked file (the recount method recorded in `docs/app/admin/screenshot-cleanup-2026-12-16.md`).
  * Protected paths are never touched: `export/`, `import/`, `upload/`, `old/`, `.gitkeep` and the
  * fastlane phone screenshots `verify:android` requires. A deletion needs the image to be listed
  * unreferenced on this run and to have a first-listed date at least one whole UTC day earlier.
