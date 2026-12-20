@@ -484,6 +484,7 @@ function importCsvPedigreeEntryPass1(
       classification: 'animals',
       rowCount: rows.length,
       animalsRead,
+      refusedRowCount: tableWarnings.length,
       headers,
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,

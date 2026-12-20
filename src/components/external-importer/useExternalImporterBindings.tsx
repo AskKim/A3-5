@@ -139,6 +139,7 @@ export interface ExternalImportReceipt {
   platformName: string;
   fileRows: number;
   rowsRead: number;
+  rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
@@ -816,6 +817,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         platformName: applied?.platformName?.trim() || preview.platformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
+        rowsRefused: preview.diagnostics.reduce(
+          (total, table) => total + (table.refusedRowCount ?? 0),
+          0
+        ),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),

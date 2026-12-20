@@ -49,7 +49,7 @@ http://127.0.0.1:45871/oauth/callback
 
 If the console refuses `org.askkim.wrapper.oauth:/oauth2redirect`, stop and tell Kim; do not create
 a second Google Cloud client. Existing Android notes record the same caution in
-`android-wrapper/README.md` and `docs/agent/state/android-sign-in-return-2026-12-15.md`.
+`android-wrapper/README.md` and `AskKim/buffy` `agent/archive/state/android-sign-in-return-2026-12-15.md` (moved out of A3-5 in `e8d682415`).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -69,7 +69,7 @@ pending `redirect_uri`.
 | Android wrapper | `src/app/pedigreeAppWiring.ts:181-182` passes `android-webview` to `resolveOAuthRedirectUri`; cloud builder detects `window.pedigreeNative` first | `src/engine/bridge/nativeOAuth.ts:14-16,32-33`; cloud constant at `src/storage/cloudAppFolderSync.ts:47` | `org.askkim.wrapper.oauth:/oauth2redirect` | same |
 
 Why the old value broke: Settings and Import/Export are deep-linkable routes
-(`src/domain/deepLinkRoutes.ts:29-30`), and the address bar uses `routeHrefFor(route, BASE_URL)`
+(`src/domain/deepLinkRoutes.ts:30-31`, with `settings` at line 31), and the address bar uses `routeHrefFor(route, BASE_URL)`
 (`src/hooks/useWorkspaceStore.ts:499-501`, `src/domain/routePaths.ts:69`). Sign-in can start from
 Settings, and cloud sync can start from Import/Export (`src/components/routes/importExport.tsx:67`).
 The old calendar builder stripped `index.html` but kept `/settings/`; the old cloud builder kept any
@@ -87,11 +87,11 @@ bundle uses the path it is built for.
 - **Read in app:** `getShippedGoogleCalendarClientId()` at
   `src/utils/googleCalendarClient.ts:322-325` reads
   `import.meta.env?.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` and trims it;
-  `resolveGoogleCalendarClientId()` at `:333-336` prefers a Client ID typed in Settings, otherwise
+  `resolveGoogleCalendarClientId()` at `src/utils/googleCalendarClient.ts:332-335` prefers a Client ID typed in Settings, otherwise
   the shipped value. The value is public by design (it travels in every consent URL); no secret is
   involved.
 - **Baked at build:** Vite replaces `import.meta.env.VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID` during
-  `build`. Local proof on this branch: `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID=oauth-proof.apps.googleusercontent.com
+  `build`. Local proof on commit `fecb0f3e3`: `VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID=oauth-proof.apps.googleusercontent.com
   npm run build -- --base=/Pedigree/` exited 0; `dist/index.html` referenced
   `/Pedigree/assets/index-hp4XeMOV.js` and `/Pedigree/manifest.webmanifest`; the dummy value was
   present 2 times in `dist/assets` (no server or real ID used).
@@ -120,7 +120,7 @@ that would break under `/Pedigree/`.**
 - Redirect origins come from `window.location.origin`; paths come from build `BASE_URL`.
 - `vite.config.ts` uses a root default base; build commands override it with `--base=/A3-5/`,
   `--base=/Pedigree/` or `--base=/` for the native wrappers.
-- Test fixtures and the Settings placeholder (`src/components/settings-sync/CalendarSection.tsx:409`)
+- Test fixtures and the Settings placeholder (`src/components/settings-sync/CalendarSection.tsx:406`)
   are placeholders, not shipped credentials.
 - `android-wrapper/gradle.properties:11-12` has debug host `askkim.github.io` and debug path prefix
   `/Pedigree`; it matches live and is for debug page loading, not the OAuth return.
