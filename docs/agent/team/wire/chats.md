@@ -74,6 +74,13 @@ marker, newest first.
 - Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
+### 2026-12-20 11:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review app and shell chunk (121 files: 116 src/app plus 5 shell files, 48 test files, 444 declared tests): 19 duplicate groups, 2 test-only remove candidates, 17 weak tests, 17 stale or contradictory statements, and 12 broken-link occurrences over 8 targets rechecked (6 moved, 1 deleted, 1 wrong link); added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
 
 - Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
