@@ -10,7 +10,7 @@
  *
  * The ask line's shape (`docs/agent/team/ask/`).
  *
- * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md` — plus
+ * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md`, `nora.md` — plus
  * `INDEX.md`, which this module generates and no hand may edit. One shared `docs/agent/team/ASK.md`
  * collided the way `WIRE.md` did, so the file is now split the same way.
  *

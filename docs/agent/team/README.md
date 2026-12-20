@@ -62,12 +62,12 @@ These files live in the repo on purpose. An assistant's own notes are private to
 
 ### The ladder
 
-Today's team has seven people: Bea and Bo are the assistants; Casey, Terry, Jamie, Frank and Dana work the queue with Kim. Bea, Bo, Casey and Dana are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey and Dana are junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
+Today's team has eight people: Bea and Bo are the assistants; Casey, Terry, Jamie, Frank, Dana and Nora work the queue with Kim. Bea, Bo, Casey, Dana and Nora are Kim's coding team: Bea is senior, Bo has less time in this code base, and Casey, Dana and Nora are junior with the least. That is a position, not an analogy. Big sticky things go to Bea. Kim says that may not always be true, but Bea has been in it longest.
 
 ### How a taste call ends (2026-12-14)
 
 The order is three steps. The assistant solves it if it can. If it cannot, and there is a disagreement,
-the three coding assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
+the five coding assistants discuss it and try to settle it among themselves. Only if that fails does it go up,
 and the final authority for that class of decision is Bea.
 
 Kim's reason, in her words: Bea's filter is good at this level, and she will bounce anything that
