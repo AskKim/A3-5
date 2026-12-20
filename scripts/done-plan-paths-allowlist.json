@@ -227,6 +227,38 @@
       "path": "docs/agent/state/windows-installer-code-defects-2026-12-18.md",
       "reason": "moved",
       "currentPath": "AskKim/buffy agent/archive/state/windows-installer-code-defects-2026-12-18.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "A1",
+      "path": "docs/agent/MEASURE_ONCE.md",
+      "reason": "moved",
+      "currentPath": "docs/agent/rules/MEASURING.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "A3",
+      "path": "docs/agent/MEASURE_ONCE.md",
+      "reason": "moved",
+      "currentPath": "docs/agent/rules/MEASURING.md"
+    },
+    {
+      "planFile": "workorder-agent-struggle-ledger.yaml",
+      "row": "B2",
+      "path": "docs/plans/plan-scratch-bare-figure.yaml",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-spaghetti-shape-residuals.yaml",
+      "row": "W3",
+      "path": "docs/agent/state/w3-crm-390.png",
+      "reason": "retired"
+    },
+    {
+      "planFile": "workorder-spaghetti-shape-residuals.yaml",
+      "row": "W3",
+      "path": "docs/agent/state/w3-breeding-calendar-modal-390.png",
+      "reason": "retired"
     }
   ]
 }
