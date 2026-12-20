@@ -816,7 +816,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '1' } });
     fireEvent.change(screen.getByLabelText(/^Fostered/), { target: { value: '-1' } });
     fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '5' } });
@@ -897,7 +897,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), {
+    fireEvent.change(screen.getByLabelText(/^Born/), {
       target: { value: '2' },
     });
     fireEvent.change(
@@ -1009,7 +1009,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     const dialog = openOutcomeFor(0);
-    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '4' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Born/), { target: { value: '4' } });
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
     expect(
@@ -1073,14 +1073,14 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
     // 12 born with 2 stillborn is 10 live kits: never 12.
     expect(screen.getByText(/10 kit records will be added to your herd/)).toBeTruthy();
     expect(screen.getByLabelText(`${profile.offspringLabel} #10 name`)).toBeTruthy();
     expect(screen.queryByLabelText(`${profile.offspringLabel} #11 name`)).toBeNull();
 
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '6' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '0' } });
     fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '5' } });
     expect(
@@ -1103,7 +1103,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
     submitOutcome();
 
@@ -1154,7 +1154,7 @@ describe('BreedingScreen litter outcome modal', () => {
     const onGoToHerd = vi.fn();
     renderScreen({ onGoToHerd });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '2' } });
     expect(screen.getByText(/quick placeholder/i)).toBeTruthy();
     expect(screen.getByText(/Finish names, breeds, colours and details on the Herd page/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
@@ -1167,7 +1167,7 @@ describe('BreedingScreen litter outcome modal', () => {
     const purpleDam = { ...dam, breed: 'New Zealand Red', variety: 'Purple' };
     renderScreen({ activeData: makeActiveData({ animals: [purpleSire, purpleDam] }) });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/breed from the dam \(New Zealand Red\)/i)).toBeTruthy();
     expect(screen.getByText(/colour \/ variety from the dam \(Purple\)/i)).toBeTruthy();
   });
@@ -1211,7 +1211,7 @@ describe('BreedingScreen litter outcome modal', () => {
     ).toBeTruthy();
     expect(screen.getByLabelText(`${profile.offspringLabel} #3 name`)).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/2 kit records already in the herd — kept, nothing deleted/)).toBeTruthy();
     expect(screen.getByText(/1 kit record in your herd will be updated/)).toBeTruthy();
     expect(screen.queryByLabelText(`${profile.offspringLabel} #2 name`)).toBeNull();
