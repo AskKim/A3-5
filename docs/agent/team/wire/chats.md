@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
 - Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
 - Chat: tasks-care-breeding-keeper-walk
+### 2026-12-19 19:41 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved 1 reader-free state page (docs/agent/state/delete-restore-counts-2026-12-19.md) to AskKim/buffy agent/archive/state/ as Batch 25 with the move tool; removed its two docs index rows and left 19 protected or guarded state pages in A3-5 (REMAINING_WORK.md stays this round). docs/repo/README.md page counts stay as main has them.
+- Ref: Land Batch 25 through the Merge Train after focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:decisions, verify:gates and git diff --check.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
 ### 2026-12-19 19:49 CST — chats (chat: docs/app move)
 
 - Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
