@@ -346,6 +346,7 @@
     },
     "staleDays": 30,
     "excludedGates": {
+      "verify:merge-integrity": "Deep full-history audit kept beside the per-landing verify:landing-merge; it scans every merge since cutoff and costs about 179 s, so it stays a deep audit rather than a preflight step.",
       "indexnow": "Manual sitemap submission after a deploy; explicitly not a gate in scripts/README.md.",
       "relock:boot": "Boot-lock pinning tool, run only after a sanctioned boot-entry edit.",
       "sites:stage": "Build staging for the Sites upload, not a check.",

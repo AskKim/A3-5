@@ -37,7 +37,7 @@
   "verify:live-docs",
   "verify:poll-list",
   "verify:silent-catches",
-  "verify:merge-integrity",
+  "verify:landing-merge",
   "verify:memory",
   "verify:wire",
   "verify:wire-index",

@@ -14,8 +14,9 @@ The cleanup workflow deletes a `failed-*` branch when all its changes are alread
 A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
 A green run on your own machine can still fail in the train: the train measures the merged tree, not your branch.
-`npm run verify:merge-integrity` catches the older defect where a landing merge silently dropped files.
-It reads `scripts/merge-integrity.json` and names what vanished, including a file kept in an older version.
+`npm run verify:landing-merge` runs on every landing and catches the older defect where a landing merge silently dropped files.
+It compares only the landing merge with its two parents and names what vanished, including a file kept in an older version.
+`npm run verify:merge-integrity` stays available as the deeper audit over all merges since `cutoff`.
 Never land with `git merge -s ours` or a whole-tree checkout: that shape is how files disappeared.
 Both readings of the train's checks are kept below, and the newer one says which it is and why.
 Batch small edits into one landing per finished slice, run `gen-preflight` and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
@@ -219,11 +220,10 @@ showed nothing — as if it had never existed. It had: the landing merge that ca
 the branch forked was thrown away. Nothing conflicted, nothing failed, and the next chat's update
 quietly copied the deletion forward.
 
-`npm run verify:merge-integrity` now reads those landing merges and names the files that vanished —
+`npm run verify:landing-merge` now reads the landing merge and its two parents on every landing and names the files that vanished —
 and, separately, the files a merge kept in its own older version, which vanish from view without
 ever leaving the tree.
-If a restored file is missing from the tree, it fails immediately, on the tree itself, even in a
-shallow clone.
+`npm run verify:merge-integrity` remains for a deep audit of the full merge range.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
@@ -259,8 +259,25 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 
 ##### What the guard does
 
-`npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
-`scripts/merge-integrity.json` and checks five legs:
+`npm run verify:landing-merge` (`scripts/verify-landing-merge.ts`) runs on every landing through
+`verify:gates` and CI. It reads only the landing merge commit and its two parents (plus the merge
+base), and reads `scripts/merge-integrity.json` for the exemptions. It fails a landing merge that:
+
+- **Deletes a file a parent still had.** A path missing from the merged tree is a drop when both
+  parents had it, or when one parent added it after the merge base. A path absent from the merge
+  base was deleted on purpose by one side, so it is not a drop. `allowedDrops` excuses only the exact
+  paths it names for that merge.
+- **Restores an older copy over a newer one.** A path changed on one side only since the merge base
+  must keep every line that side added; a merge that kept the older copy, or dropped a line, fails.
+  A resolution edit that keeps the lines and adds more passes. `regeneratedPaths`, `merge=ours`
+  paths and `ignorePathPrefixes` are exempt.
+
+It measured about 3.8 seconds beside the old 179.2-second history scan. No `rev-list` walk over
+history runs in it, so it stays cheap on every landing and in a shallow CI checkout.
+
+`npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) stays available as the deep
+audit. It reads `scripts/merge-integrity.json` and checks five legs across every merge since
+`cutoff`:
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
@@ -319,7 +336,8 @@ when the paths are split across both.
 
 ```bash
 git checkout <merge>^1 -- <paths>     # or the parent the gate named
-npm run verify:merge-integrity
+npm run verify:landing-merge      # the per-landing check
+npm run verify:merge-integrity    # the deep audit over all merges since cutoff
 ```
 
 Commit the restore before re-running: the gate reads the committed ref, so an uncommitted restore

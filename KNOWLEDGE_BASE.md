@@ -125,7 +125,7 @@ claim to be current.
 - **Source files:** 758 TypeScript/TSX/CSS files, 262,558 lines.
 - **Tests:** 872 test files, 260,056 lines, run by Vitest.
 - **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
-- **npm scripts:** 127 declared in `package.json`.
+- **npm scripts:** 128 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
@@ -1179,7 +1179,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:live-docs`
 - `npm run verify:poll-list`
 - `npm run verify:silent-catches`
-- `npm run verify:merge-integrity`
+- `npm run verify:landing-merge`
 - `npm run verify:memory`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
@@ -1203,11 +1203,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-127 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+128 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (75)**
+**Verification gates (76)**
 
 | Script | Command |
 | --- | --- |
@@ -1281,6 +1281,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 | `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
 | `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
