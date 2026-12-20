@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 12:13 CST — bo
+
+- Did: Trimmed repeated boot strings in workspaceStore errors, diagnostics notices, crash-share message and Google Calendar prefix, and restored chunk-budget.json to origin/main; keeper build (base `/`) boot is 1,241,685 B against the unchanged 1,242,112 B (1213 KiB) ceiling measured with `npm run verify:bundle-budget`, and the kindling chore fix from bda3855 is cherry-picked onto fresh origin/main
+- Ref: Kindling check chore closes on litter save with no budget raise; build budget passes in both directions
+- Do not repeat: Merge Train landing; nothing else
+
 ### 2026-12-19 19:23 CST — bo
 
 - Did: Trimmed the Settings troubleshooting block (shared button class, one warning icon, shorter warning line) so the merged tree fits the 4955 KiB precache ceiling of the dev preview build (base `/A3-5/`, 136 precache entries); retook 390 and 1280 screenshots on build 90b40193

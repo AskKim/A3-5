@@ -60,6 +60,12 @@ marker, newest first.
 - Ref: Red-first scratch copies failed exit 1 (lost rulings read, gone docs/agent/state/IDLE_WORK.md path, jogger without pointer) and the real tree passes verify:poll-list exit 0; lint, audit:docs -- --check, verify:sweep-parity, verify:live-docs, verify:rule-duplication, verify:agent-doc-links, verify:agent-config, verify:agent-index, verify:knowledge-base, verify:wake-cards, verify:landing-tree, preflight:lint, verify:dual-audience, verify:silent-catches, verify:sweep-hygiene, verify:workflows-catalog, verify:structure, verify:decisions, verify:human-register, verify:pages-publication, verify:engine and verify:layers PASS on main tip a346bcc56; a full verify:gates run exceeded the five-minute shell locally.
 - Do not repeat: No prose-only gate for the vary-briefs rule; briefs are not stored in the repo, so no check can see the shape of work they ask for.
 - Chat: lessons-enforced-2026-12-20
+### 2026-12-20 04:06 CST — chats (chat: freebuff-kindling-chore)
+
+- Did: Fixed Tasks finding 7: logging a kindling closes the pairing's Expected Kindling Check & Kit Count chore (completed, row kept, persisted, early or late dates; other chores untouched; no new UI words).
+- Ref: Kindling check chore now closes on litter save.
+- Do not repeat: Nothing; awaiting Merge Train landing.
+- Chat: freebuff-kindling-chore
 
 ### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
@@ -71,6 +77,13 @@ marker, newest first.
 
 - Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review domain chunk (442 files, 437 code, 262 tests): 18 duplicate-code groups, 3 test-only files with 2 remove candidates, 16 low-value tests, 12 broken path occurrences over 8 targets and 17 token-cost items; added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
 - Ref: Findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index and git diff --check to pass.
+- Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-20 11:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review app and shell chunk (121 files: 116 src/app plus 5 shell files, 48 test files, 444 declared tests): 19 duplicate groups, 2 test-only remove candidates, 17 weak tests, 17 stale or contradictory statements, and 12 broken-link occurrences over 8 targets rechecked (6 moved, 1 deleted, 1 wrong link); added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
 - Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
 

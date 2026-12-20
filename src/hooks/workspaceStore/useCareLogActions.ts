@@ -31,7 +31,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
-import { runMutation } from './slicePorts';
+import { runMutation, storageNotReadyError } from './slicePorts';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
 /**
@@ -292,7 +292,7 @@ export async function deleteCareLogAction(deps: CareLogActionDeps, id: string): 
     const ts = getAdjustedNowIsoUtc();
     try {
       const adapter = deps.adapterRef.current;
-      if (!adapter) throw new Error('Storage adapter is not ready');
+      if (!adapter) throw storageNotReadyError();
       await adapter.deleteCareLog(id);
       await deps.recordOutboxOps([
         createOutboxOperation({

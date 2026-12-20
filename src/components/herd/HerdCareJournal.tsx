@@ -43,6 +43,8 @@ import {
   resolveBodyConditionScale,
 } from '../../domain/bodyConditionScale';
 
+const CARE_FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+
 export type ShowLegRecordResult =
   | { ok: true; legCount: number }
   | { ok: false; reason: string };
@@ -97,15 +99,6 @@ export interface HerdCareJournalProps {
   onDeleteCareLog: (id: string) => void;
   onCompareGrowthForAnimals?: (animalIds: string[]) => void;
   onOpenHealthReference?: (section?: 'all' | 'wikis' | 'pdfs') => void;
-}
-
-function CareField({ t, children }: { t: string; children: React.ReactNode }) {
-  return (
-    <label className="block space-y-1">
-      <span className="block text-[11px] font-medium text-[var(--workspace-muted)]">{t}</span>
-      {children}
-    </label>
-  );
 }
 
 export function HerdCareJournal({
@@ -273,12 +266,12 @@ export function HerdCareJournal({
           className="p-1 sm:p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-3 text-xs"
         >
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <CareField t="Entry type">
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Care or weight log entry type
               <select
-                aria-label="Care or weight log entry type"
                 value={logType}
                 onChange={(e) => setLogType(e.target.value as CareLogType)}
-                className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               >
                 {careLogTypes.map((t) => (
                   <option key={t} value={t}>
@@ -286,14 +279,14 @@ export function HerdCareJournal({
                   </option>
                 ))}
               </select>
-            </CareField>
-            {/* A weight or care note cannot predate the animal: the browser blocks a date before
-                birth instead of storing a weigh-in the growth chart can never place. It cannot be
-                in the future either, because the form records what already happened. */}
-            <CareField t="Date">
+            </label>
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Entry date
+              {/* A weight or care note cannot predate the animal: the browser blocks a date before
+                  birth instead of storing a weigh-in the growth chart can never place. It cannot be
+                  in the future either, because the form records what already happened. */}
               <input
                 type="date"
-                aria-label="Entry date"
                 min={activeAnimal.birthDateIso || undefined}
                 max={todayDateIso()}
                 value={logDateIso}
@@ -301,14 +294,11 @@ export function HerdCareJournal({
                   setDateRefusal(null);
                   setLogDateIso(e.target.value);
                 }}
-                className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono"
               />
-            </CareField>
-            <div className="space-y-1">
-              <label
-                htmlFor="care-log-weight"
-                className="block text-[11px] font-medium text-[var(--workspace-muted)]"
-              >
+            </label>
+            <div>
+              <label htmlFor="care-log-weight" className={CARE_FIELD_LABEL_CLASS}>
                 Weight
               </label>
               <WeightField
@@ -359,16 +349,16 @@ export function HerdCareJournal({
             );
           })()}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <CareField t="Summary">
+            <label className={CARE_FIELD_LABEL_CLASS}>
+              Short summary
               <input
                 type="text"
-                aria-label="Short summary"
                 placeholder="Short summary (e.g. 12-week weight check)"
                 value={logTitle}
                 onChange={(e) => setLogTitle(e.target.value)}
-                className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+                className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
               />
-            </CareField>
+            </label>
             {showsEnabled && !editingCareLogId && (
               <div className="flex flex-wrap items-center gap-2 px-2">
                 <button
@@ -405,16 +395,16 @@ export function HerdCareJournal({
           {showsEnabled && !editingCareLogId && (
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
-          <CareField t="Notes">
+          <label className={CARE_FIELD_LABEL_CLASS}>
+            Optional notes
             <input
               type="text"
-              aria-label="Optional notes"
               placeholder="Optional notes"
               value={logNotes}
               onChange={(e) => setLogNotes(e.target.value)}
-              className="w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
+              className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
-          </CareField>
+          </label>
 
           {logType === 'Health / Vet' && (
             <div className="p-3 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] space-y-2">

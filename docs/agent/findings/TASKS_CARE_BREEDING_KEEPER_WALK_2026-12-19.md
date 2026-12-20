@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `55d313d6e` fetched 2026-12-20 from `AskKim/A3-5`.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date` (Settings footer; `settings-build-stamp-390.png`). The build commit `55d313d6` is the same commit as the fresh `origin/main` tip.
 
-**State today (2026-12-20, triaged on `origin/main` `64518157d`):** 2, 3, 4, 5, 6 and 9 fixed; 1, 7, 8 and 10 still real; none phone-only.
+**State today (2026-12-20, triaged on `origin/main` `64518157d`; finding 7 fixed on branch):** 2, 3, 4, 5, 6, 7 and 9 fixed; 1, 8 and 10 still real; none phone-only.
 
 | # | Bucket | Where it stands |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | 4 | Fixed | `98d5dd823`: care rows edit in place (`src/components/herd/HerdCareJournal.tsx:84,135`). |
 | 5 | Fixed | `a2ce583c5`: Herd opens on `All ages`, counts follow the active filters (`src/components/herd/herdSelectors.ts`). |
 | 6 | Fixed | `502385e17`: `Print task list` on Tasks (`src/components/tasks/TasksPrintButton.tsx`, `src/components/TasksScreen.tsx:392`). |
-| 7 | Still real | Kindling shifts only `AFTER_BIRTH` tasks (`src/domain/taskMaster.ts:377-414`, called at `src/hooks/workspaceStore/useBreeding.ts:766`); `BEFORE_BIRTH` (`src/domain/models/speciesPresets.ts:49,56`) and `AFTER_BRED` Palpation stay open. Fix `taskMaster.ts` recalc and the kindling save. |
+| 7 | Fixed | `697ca0bba` + `2bd5571cb`: saving a kindling marks the pairing's open `Expected Kindling Check & Kit Count` Birth Check chore completed through the lazy closer (`src/hooks/workspaceStore/closeKindlingCheckChoresLazy.ts`, called from `src/hooks/workspaceStore/useBreeding.ts`); tests in `src/hooks/__tests__/breeding.test.ts` cover early and late kindlings and other chores left open. |
 | 8 | Still real | Ledger and kindling say dam × sire (`src/domain/pairingLabel.ts:26`, `src/components/breeding/BreedingLedgerSection.tsx:184`, `taskMaster.ts:179`); toast and certificate say sire × dam (`src/components/breeding/PairingLoggerSection.tsx:170`, `src/components/BreedingScreen.tsx:416`); COI stays bare (`BreedingLedgerSection.tsx:185`, `src/domain/alternativeCertificates.ts:465`). Fix order, COI labels and certificate. |
 | 9 | Fixed | `cc5eff1b3`: `4 lb 8 oz` parses as 4 lb 8 oz (`src/domain/models/weightInput.ts:81`). |
 | 10 | Still real | Add Task and Care forms have only `aria-label` and placeholder text (`src/components/speciesDashboard/NewTaskForm.tsx:65-115`, `src/components/herd/HerdCareJournal.tsx:268-290`). Add visible `<label>`s. |
@@ -126,6 +126,8 @@ Screens: `tasks-breeding-tick-sheet-390.png`, `tasks-list-390.png`, `tasks-deskt
 **What I expected in a keeper's words.** When I record that the litter kindled on Dec 19, the `Expected Kindling Check & Kit Count` task and the two pre-birth chores close or are marked done/skipped, so my list of 7 open tasks does not tell me to check a kindling that already happened.
 
 **Did it stop me?** No, but it adds a wrong chore to my list and I have to tick or delete it myself. There is no edit to fix its date.
+
+**After-fix (2026-12-20, commits `697ca0bba` and `2bd5571cb`):** logging a kindling closes that pairing's open `Expected Kindling Check & Kit Count` Birth Check chore for early or late dates, keeps the row completed and persisted, and leaves other chores untouched. `src/hooks/__tests__/breeding.test.ts` pins it. The closer loads lazily; keeper boot measures 1,241,685 B against the unchanged 1,242,112 B (1213 KiB) ceiling.
 
 Screens: `tasks-list-390.png`, `breeding-kindling-dialog-390.png`.
 

@@ -168,6 +168,18 @@ export async function logBreedingAction(
   return runLogBreedingAction(deps, params);
 }
 
+/** Lazy-load the kindling-chore closer so its code stays out of the boot closure. */
+async function closeKindlingChores(
+  deps: BreedingDeps,
+  snapshot: WorkspaceSnapshot,
+  breeding: BreedingRecord,
+  ts: string,
+  ops: SyncOperation[],
+  skipTaskId?: string
+): Promise<number> {
+  return (await import('./closeKindlingCheckChoresLazy')).run(deps, snapshot, breeding, ts, ops, skipTaskId);
+}
+
 /** Save a litter outcome, optionally registering junior records and shifting post-birth chores. */
 export async function updateBreedingOutcomeAction(
   deps: BreedingDeps,
@@ -387,6 +399,8 @@ export async function updateBreedingOutcomeAction(
           ops
         );
       }
+
+      await closeKindlingChores(deps, currentSnapshot, updated, ts, ops);
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
@@ -729,6 +743,8 @@ export async function completeBreedingTaskWithOutcomeAction(
         updatedBreeding.actualBirthDateIso,
         ops
       );
+
+      await closeKindlingChores(deps, currentSnapshot, updatedBreeding, ts, ops, task.id);
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
