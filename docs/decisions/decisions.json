@@ -1680,6 +1680,30 @@
       "level": "rule",
       "status": "active",
       "where": "docs/app/README.md"
+    },
+    {
+      "id": "2026-12-20-v4-engine-public-surfaces",
+      "decidedOn": "2026-12-20",
+      "decision": "The V4 extractable engine exposes five standard host-to-engine surfaces before repo extraction: IDiagnosticSink, IEngineEventBus, ISchemaMigrator, IContentImporter/IContentExporter, and AppRouteDescriptor in @engine/*, with zero content-domain terms.",
+      "why": "Defining and testing all host/engine contracts inside one repo before the V4 split prevents cross-repo version-bump churn and ships @engine v0.1.0 with a stable public API.",
+      "level": "gated",
+      "status": "active",
+      "where": "src/engine/index.ts",
+      "gate": "verify:engine",
+      "invariants": [
+        {
+          "filePath": "src/engine/primitives/index.ts",
+          "requiredSubstrings": ["diagnosticSink", "engineEventBus", "appConfig"]
+        },
+        {
+          "filePath": "src/engine/storage/index.ts",
+          "requiredSubstrings": ["schemaMigrator.interface"]
+        },
+        {
+          "filePath": "src/engine/codecs/index.ts",
+          "requiredSubstrings": ["contentCodec.interface"]
+        }
+      ]
     }
   ]
 }
