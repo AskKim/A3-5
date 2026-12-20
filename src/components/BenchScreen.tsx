@@ -77,7 +77,7 @@ import { WeightField } from './WeightUnitSelect';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
 import { OLD_BODY_CONDITION_NOTE } from '../domain/bodyConditionScale';

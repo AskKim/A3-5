@@ -61,7 +61,7 @@ import {
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { WeightField } from './WeightUnitSelect';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import {
   GrowthAdgSummaryTable,
   SurvivalParentPerformancePanel,

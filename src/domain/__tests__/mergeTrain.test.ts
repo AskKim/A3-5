@@ -897,4 +897,111 @@ describe('merge-train FIFO queue drainer', () => {
     ).rejects.toThrow('non-fast-forward');
     expect(nonTransientAttempts).toBe(1);
   });
+
+  it('bisects a failing 4-branch batch so clean halves land together', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    const files = ['src/bi-1.ts', 'src/bi-2.ts', 'src/bi-3-bad.ts', 'src/bi-4.ts'];
+    files.forEach((file, idx) => {
+      git(fx.dev, ['checkout', '-q', '-b', `bi-${idx}`, baseSha]);
+      writeFileSync(join(fx.dev, file), `export const v${idx} = ${idx};\n`);
+      git(fx.dev, ['add', '-A']);
+      git(fx.dev, ['commit', '-q', '-m', `bi ${idx}`]);
+      const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+      git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-${1000 + idx * 100}-${sha.slice(0, 7)}`]);
+    });
+
+    let checkRuns = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: (cwd) => {
+        checkRuns += 1;
+        if (existsSync(join(cwd, 'src/bi-3-bad.ts'))) {
+          return { ok: false, detail: 'verify:gates: FAIL lint' };
+        }
+        return { ok: true, detail: 'ok' };
+      },
+      runBuildChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(3);
+    expect(summary.quarantined).toBe(1);
+    // Initial 4-branch batch fails -> left half [0,1] passes (1 run) -> right half [2,3] fails (1 run) -> [2] fails, [3] passes = 5 runs
+    expect(checkRuns).toBe(5);
+    expect(git(fx.bare, ['show', 'main:src/bi-1.ts'])).toContain('v0 = 0');
+    expect(git(fx.bare, ['show', 'main:src/bi-2.ts'])).toContain('v1 = 1');
+    expect(git(fx.bare, ['show', 'main:src/bi-4.ts'])).toContain('v3 = 3');
+    expect(() => git(fx.bare, ['show', 'main:src/bi-3-bad.ts'])).toThrow();
+  });
+
+  it('deduplicates queue branches pointing at the same commit SHA', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['checkout', '-q', '-b', 'dup-b', baseSha]);
+    writeFileSync(join(fx.dev, 'src/dup.ts'), 'export const dup = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'dup commit']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-2000-${sha.slice(0, 7)}`]);
+
+    let checkRuns = 0;
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => {
+        checkRuns += 1;
+        return { ok: true, detail: 'ok' };
+      },
+      runBuildChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(checkRuns).toBe(1);
+    expect(summary.landed).toBe(2);
+    expect(summary.quarantined).toBe(0);
+    expect(git(fx.train, ['ls-remote', '--heads', 'origin', 'queue-*'])).toBe('');
+  });
+
+  it('resolves a regenerated file deleted on main without crashing git checkout --ours', async () => {
+    const fx = setupBareFixture();
+    const baseSha = git(fx.dev, ['rev-parse', 'HEAD']);
+    // Branch modifies MODULES.md (a regeneratedPath in the fixture)
+    git(fx.dev, ['checkout', '-q', '-b', 'del-regen', baseSha]);
+    writeFileSync(join(fx.dev, 'MODULES.md'), '# branch modified\n');
+    writeFileSync(join(fx.dev, 'src/keep.ts'), 'export const keep = 1;\n');
+    git(fx.dev, ['add', '-A']);
+    git(fx.dev, ['commit', '-q', '-m', 'modify regenerated file']);
+    const sha = git(fx.dev, ['rev-parse', 'HEAD']);
+    git(fx.dev, ['push', '-q', 'origin', `${sha}:refs/heads/queue-1000-${sha.slice(0, 7)}`]);
+
+    // Meanwhile main deletes MODULES.md
+    git(fx.dev, ['checkout', '-q', 'main']);
+    git(fx.dev, ['rm', '-q', 'MODULES.md']);
+    git(fx.dev, ['commit', '-q', '-m', 'retire regenerated file']);
+    git(fx.dev, ['push', '-q', 'origin', 'main']);
+
+    const summary = await drainQueue({
+      cwd: fx.train,
+      skipNpmInstall: true,
+      skipRulesLoad: true,
+      runChecks: () => ({ ok: true, detail: 'ok' }),
+      runBuildChecks: () => ({ ok: true, detail: 'ok' }),
+      setCommitStatus: async (u) => {
+        fx.statuses.push(u);
+      },
+    });
+
+    expect(summary.landed).toBe(1);
+    expect(summary.quarantined).toBe(0);
+    expect(git(fx.bare, ['show', 'main:src/keep.ts'])).toContain('keep = 1');
+  });
 });

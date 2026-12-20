@@ -52,9 +52,9 @@
       "types": "./src/utils/useAsyncSubmitLock.ts",
       "import": "./src/utils/useAsyncSubmitLock.ts"
     },
-    "./react/useSpeciesReset": {
-      "types": "./src/utils/useSpeciesReset.ts",
-      "import": "./src/utils/useSpeciesReset.ts"
+    "./react/useKeyboardInset": {
+      "types": "./src/utils/useKeyboardInset.ts",
+      "import": "./src/utils/useKeyboardInset.ts"
     },
     "./react/useActionNotice": {
       "types": "./src/utils/useActionNotice.ts",
