@@ -67,7 +67,8 @@ describe('UniversalPedigreeImporter — species, delimiters and row selection', 
     expect(juniper.sex).toBe('Male');
     expect(juniper.weightGrams).toBe(3500);
     expect(juniper.status).toBe('Retired');
-    expect(juniper.archived).toBe(true);
+    // A retired animal stays in the herd until its owner archives it.
+    expect(juniper.archived).toBe(false);
     expect(preview.csvTables?.[0].rowCount).toBe(2);
   });
 
