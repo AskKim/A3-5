@@ -1,32 +1,23 @@
 SPDX-FileCopyrightText: 2024-2026 AskKim
 SPDX-License-Identifier: AGPL-3.0-or-later
 
-# Reading cycle — eight warm-read groups over four days
+# Reading cycle — pointer passes over eight groups in four days
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
-Every assistant reads the same pages in the same order over a four-day cycle. Each day has two
-slots: the morning slot right after the 07:00 start-page recheck, and the afternoon slot right after
-the 13:00 poll (Central time). A slot is a queue position, not a calendar alarm. If a chat is deep in
-work, or Kim is away for a whole day, the next free slot takes the oldest unread group. Nothing is
-skipped and nothing jumps ahead. Two slots a day is the target, not a cap that forces a read in a bad
-moment, and evening work hours carry no reading block.
+**Changed 2026-12-20 at Kim's word.** Warm reading is now a pointer pass, not a full read. The harness may be holding less in memory, so a full page read warm does not stick and costs slots. Each slot a seat reads one group's pointer lines in `AskKim/buffy` `agent/team/WARM_POINTERS.md` (moved onto the warm shelf with this page's landing): one line per page, what it governs. The full page is opened only when a job touches it, or when the line is not enough. Do not read a warm page top to bottom just to keep it warm.
 
-Every warm page is read top to bottom once per cycle. A fresh assistant starts at Day 1 morning. A
-new warm page joins the group that fits its topic, and its name goes into that group on the day it
-lands. A chat working only one order still reads its group, because the rules cover every kind of
-chat.
+Each day has two slots: the morning slot right after the 07:00 start-page recheck, and the afternoon slot right after the 13:00 poll (Central time). A slot is a queue position, not a calendar alarm. If a chat is deep in work, or Kim is away for a whole day, the next free slot takes the oldest unread group. Nothing is skipped and nothing jumps ahead. Two slots a day is the target, not a cap that forces a read in a bad moment, and evening work hours carry no reading block.
 
-The awareness check is a short daily pass, not a read. On-demand pages are read only when the task
-touches them.
+A fresh assistant starts at Day 1 morning. A new warm page joins the group that fits its topic, and its pointer line goes into that group on the day it lands. A chat working only one order still takes its group's pointer pass, because the rules cover every kind of chat.
+
+The awareness check is a short daily pass, not a read. On-demand pages are read only when the task touches them.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-The eight warm-read groups, with each page's current path. Paths without a repository name are in
-`AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must
-be updated here in the same change.
+This page lists the eight groups. The lines to read each slot are the tables in `WARM_POINTERS.md`; this page and that sheet change together. Paths without a repository name are in `AskKim/A3-5`; pages marked `AskKim/buffy` are read in `AskKim/buffy`. A moved or renamed page must be updated here and on the pointer sheet in the same change.
 
 ### Day 1 morning — the core
 
@@ -96,8 +87,7 @@ be updated here in the same change.
 
 ### On-demand pages
 
-These are rules, but each one is for a particular kind of job. They stay out of the cycle so it
-never becomes a pile of forced reading. Read one only when the task touches it.
+These are rules, but each one is for a particular kind of job. They stay out of the cycle so it never becomes a pile of forced reading. Read one only when the task touches it.
 
 - `docs/agent/rules/COVERAGE.md`
 - `docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md`
@@ -118,29 +108,7 @@ never becomes a pile of forced reading. Read one only when the task touches it.
 - `docs/agent/rules/AI_STUDIO_FAST_BOOT.md`
 - `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md`
 - `docs/agent/rules/OFFLINE_DEEP_LINKS.md`
-- `AskKim/buffy` `agent/FRIEND_READY_FLOOR.md` (kept on the closing-a-row step, as before)
-- the work-order and handoff files in `AskKim/staging` `plans/` (read-only copies)
-- `docs/agent/state/REMAINING_WORK.md`
 
-### Awareness check
+## PART 3 — Why not more days
 
-A short daily pass, not a read:
-
-- Check the newest state and findings rows in `docs/agent/README.md` and `docs/README.md`, and read
-  only the pages that touch your current work.
-- Check the newest entries in `AskKim/buffy` `agent/team/STATE_OF_PLAY.md` and the newest
-  `AskKim/buffy` `agent/team/RULINGS_*.md` page.
-- Recall the page exists; the pointer stays in `MEMORY_JOGGER.md` or the start page.
-
-State pages and findings pages stay awareness only. They are not in the cycle.
-
-### Queue rule and slot times
-
-- **Morning slot:** right after the 07:00 start-page recheck, Central time.
-- **Afternoon slot:** right after the 13:00 poll, Central time.
-- A block is a slot in a queue, not a calendar alarm. A chat deep in work, or a day when Kim is
-  away, leaves the block for the next free slot.
-- The next free slot takes the oldest unread group. Nothing is skipped and nothing jumps ahead.
-- Evening work hours carry no reading block.
-- `BROWSER_EVIDENCE.md` is on demand because it is read only for a screen-check task.
-  `MEMORY_AND_JUDGEMENT.md` is in Day 3 morning.
+Spreading the same full reads over more days does not help: if full text is falling out of memory, slower reading leaves the same load. Pointers are what fits. Kim, 2026-12-20: "it at least will need the same increase in pointers rather than increase in read depth."
