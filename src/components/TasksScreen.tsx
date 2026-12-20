@@ -26,6 +26,7 @@ import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { countOpenTasks, formatReadableDate, isTaskOpen, linkedAnimalStatusLabel, todayDateIso, type TaskCategory, type TaskPriority, type WorkspaceSettings, type WorkspaceTask } from '../domain/models';
 import { selectOutdatedTasks } from '../domain/taskMaster';
 import { BreedingTickSheetPrintButton } from './breeding/BreedingTickSheetPrintButton';
+import { TasksPrintButton } from './tasks/TasksPrintButton';
 import { NewTaskForm } from './speciesDashboard/NewTaskForm';
 import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
@@ -212,6 +213,9 @@ export function TasksScreen({
   const inactiveLinkedOpenCount = sorted.filter(
     (task) => isTaskOpen(task) && Boolean(linkedStatusFor(task))
   ).length;
+  const filterLabel = FILTERS.find((entry) => entry.id === filter)?.label ?? '';
+  // The paper copy keeps the rows the screen shows, with any ticked row still held for its Undo.
+  const printableTasks = visible.map((task) => heldDoneTasks[task.id] ?? task);
 
   const toggleTask = async (task: WorkspaceTask) => {
     const wasDone = task.completed;
@@ -383,6 +387,13 @@ export function TasksScreen({
           breedings={breedings}
           speciesName={speciesProfile.name}
           settings={settings}
+          herdById={herdById}
+        />
+        <TasksPrintButton
+          tasks={printableTasks}
+          speciesName={speciesProfile.name}
+          settings={settings}
+          filterLabel={filterLabel}
           herdById={herdById}
         />
         <button
