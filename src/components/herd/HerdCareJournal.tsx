@@ -12,7 +12,7 @@
  */
 import type React from 'react';
 import { useEffect, useState } from 'react';
-import { Award, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
+import { Award, Edit3, HeartPulse, Loader2, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { isAppRouteEnabled } from '@app/ModuleHider';
 import type { Animal, CareLog, CareLogType, UltrasoundResult, WeightUnit } from '../../domain/models';
 import { formatLegCount } from '../../domain/showResults';
@@ -81,6 +81,8 @@ export interface HerdCareJournalProps {
   setLogBodyConditionScore: React.Dispatch<React.SetStateAction<string>>;
   logFamachaScore: string;
   setLogFamachaScore: React.Dispatch<React.SetStateAction<string>>;
+  editingCareLogId?: string | null;
+  onEditCareLog?: (log: CareLog) => void;
   logFecalEggCount: string;
   setLogFecalEggCount: React.Dispatch<React.SetStateAction<string>>;
   logUltrasoundResult: UltrasoundResult;
@@ -130,6 +132,8 @@ export function HerdCareJournal({
   setLogBodyConditionScore,
   logFamachaScore,
   setLogFamachaScore,
+  editingCareLogId = null,
+  onEditCareLog,
   logFecalEggCount,
   setLogFecalEggCount,
   logUltrasoundResult,
@@ -222,6 +226,7 @@ export function HerdCareJournal({
             onClick={() => {
               setWeightRefusal(false);
               setDateRefusal(null);
+              if (showLogForm || editingCareLogId) resetLogFields();
               setShowLogForm((v) => !v);
             }}
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
@@ -341,7 +346,7 @@ export function HerdCareJournal({
               onChange={(e) => setLogTitle(e.target.value)}
               className="min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
             />
-            {showsEnabled && (
+            {showsEnabled && !editingCareLogId && (
               <div className="flex flex-wrap items-center gap-2 px-2">
                 <button
                   type="button"
@@ -374,7 +379,7 @@ export function HerdCareJournal({
               </div>
             )}
           </div>
-          {showsEnabled && (
+          {showsEnabled && !editingCareLogId && (
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
           <input
@@ -649,14 +654,29 @@ export function HerdCareJournal({
                     </button>
                   </div>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => setPendingDeleteLogId(log.id)}
-                    aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
-                    className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
+                  <div className="flex items-center gap-0.5 shrink-0">
+                    {onEditCareLog && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPendingDeleteLogId(null);
+                          onEditCareLog(log);
+                        }}
+                        aria-label={`Edit ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
+                        className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setPendingDeleteLogId(log.id)}
+                      aria-label={`Delete ${log.type} entry from ${formatReadableDate(log.dateIso)}`}
+                      className="min-h-[34px] min-w-[34px] rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 )}
               </div>
             );

@@ -19,7 +19,7 @@
  * keeps the last category and priority.
  */
 
-import { CheckCircle2, Circle, ListChecks, Trash2 } from 'lucide-react';
+import { CheckCircle2, Circle, Edit3, ListChecks, Trash2 } from 'lucide-react';
 import { BackControl } from './BackControl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -119,6 +119,7 @@ export function TasksScreen({
     }
   }, [pendingDeleteId]);
   const [showForm, setShowForm] = useState(false);
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null);
   // A ref-based lock, so a same-frame double tap cannot add the same chore twice.
   const submitLock = useAsyncSubmitLock();
   const isSubmitting = submitLock.isSubmitting;
@@ -263,27 +264,73 @@ export function TasksScreen({
     }
   };
 
+  const editingTask = editingTaskId
+    ? tasks.find((task) => task.id === editingTaskId)
+    : undefined;
+  const formAnimals = useMemo(() => {
+    const linkedId = editingTask?.linkedAnimalId;
+    if (!linkedId || activeAnimals.some((animal) => animal.id === linkedId)) {
+      return activeAnimals;
+    }
+    const linked = herdById.get(linkedId);
+    return linked ? [...activeAnimals, linked] : activeAnimals;
+  }, [activeAnimals, editingTask, herdById]);
+
+  const startEditTask = (task: WorkspaceTask) => {
+    setPendingDeleteId(null);
+    setEditingTaskId(task.id);
+    setTaskTitle(task.title);
+    setTaskCategory(task.category);
+    setTaskPriority(task.priority);
+    setTaskDueIso(task.dueDateIso || '');
+    setTaskAnimalId(task.linkedAnimalId || '');
+    setShowForm(true);
+  };
+
   const submitTask = (event: React.FormEvent) => {
     event.preventDefault();
     const title = taskTitle.trim();
     if (!title) return;
     void submitLock.runLocked(async () => {
-      const linked = taskAnimalId ? activeAnimals.find((animal) => animal.id === taskAnimalId) : undefined;
-      const saved = await onSaveTask({
-        species: speciesProfile.name,
-        title,
-        category: taskCategory,
-        priority: taskPriority,
-        dueDateIso: taskDueIso,
-        linkedAnimalId: linked?.id || '',
-        linkedAnimalName: linked?.name || '',
-        linkedBreedingId: '',
-        completed: false,
-      });
+      const linked = taskAnimalId
+        ? activeAnimals.find((animal) => animal.id === taskAnimalId) ?? herdById.get(taskAnimalId)
+        : undefined;
+      const saved = await onSaveTask(
+        editingTask
+          ? {
+              id: editingTask.id,
+              species: editingTask.species,
+              title,
+              category: taskCategory,
+              priority: taskPriority,
+              ...(editingTask.startDateIso !== undefined
+                ? { startDateIso: editingTask.startDateIso }
+                : {}),
+              dueDateIso: taskDueIso,
+              linkedAnimalId: linked?.id || '',
+              linkedAnimalName: linked?.name || '',
+              linkedBreedingId: editingTask.linkedBreedingId,
+              completed: editingTask.completed,
+            }
+          : {
+              species: speciesProfile.name,
+              title,
+              category: taskCategory,
+              priority: taskPriority,
+              dueDateIso: taskDueIso,
+              linkedAnimalId: linked?.id || '',
+              linkedAnimalName: linked?.name || '',
+              linkedBreedingId: '',
+              completed: false,
+            }
+      );
       if (saved !== false) {
-        setTaskTitle('');
-        setTaskAnimalId('');
-        setTaskDueIso(todayDateIso());
+        if (!editingTask) {
+          setTaskTitle('');
+          setTaskAnimalId('');
+          setTaskDueIso(todayDateIso());
+        }
+        setEditingTaskId(null);
         setShowForm(false);
       }
     });
@@ -348,7 +395,18 @@ export function TasksScreen({
         </button>
         <button
           type="button"
-          onClick={() => setShowForm((open) => !open)}
+          onClick={() => {
+            if (showForm) {
+              setShowForm(false);
+              setEditingTaskId(null);
+              return;
+            }
+            setEditingTaskId(null);
+            setTaskTitle('');
+            setTaskAnimalId('');
+            setTaskDueIso(todayDateIso());
+            setShowForm(true);
+          }}
           className="min-h-[36px] px-3 py-1 rounded-xl border border-[var(--workspace-sage)] bg-[var(--workspace-sage-tint)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 sm:ml-auto"
         >
           {showForm ? 'Cancel' : 'Add Task'}
@@ -406,7 +464,7 @@ export function TasksScreen({
       {showForm && (
         <NewTaskForm
           speciesProfile={speciesProfile}
-          activeAnimals={activeAnimals}
+          activeAnimals={formAnimals}
           taskTitle={taskTitle}
           setTaskTitle={setTaskTitle}
           taskCategory={taskCategory}
@@ -419,7 +477,10 @@ export function TasksScreen({
           setTaskAnimalId={setTaskAnimalId}
           submitTask={submitTask}
           isSubmitting={isSubmitting}
-          onCancel={() => setShowForm(false)}
+          onCancel={() => {
+            setEditingTaskId(null);
+            setShowForm(false);
+          }}
         />
       )}
 
@@ -568,18 +629,28 @@ export function TasksScreen({
                   </button>
                 </div>
               ) : (
-                <button
-                  ref={(element) => {
-                    if (element) deleteTriggerRefs.current.set(task.id, element);
-                    else deleteTriggerRefs.current.delete(task.id);
-                  }}
-                  type="button"
-                  onClick={() => setPendingDeleteId(task.id)}
-                  aria-label={`Delete ${task.title}`}
-                  className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
-                >
-                  <Trash2 className="w-4 h-4" aria-hidden="true" />
-                </button>
+                <div className="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => startEditTask(task)}
+                    aria-label={`Edit ${task.title}`}
+                    className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center rounded-lg text-[var(--workspace-muted)] hover:text-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]"
+                  >
+                    <Edit3 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    ref={(element) => {
+                      if (element) deleteTriggerRefs.current.set(task.id, element);
+                      else deleteTriggerRefs.current.delete(task.id);
+                    }}
+                    type="button"
+                    onClick={() => setPendingDeleteId(task.id)}
+                    aria-label={`Delete ${task.title}`}
+                    className="min-h-[32px] min-w-[32px] inline-flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
               )}
             </div>
             );

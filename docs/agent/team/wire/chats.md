@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Land the repo-admin signpost count and state-reader fix through the Merge Train; verify:agent-index, verify:agent-doc-links, audit:docs -- --check, git diff --check, verify:wire and verify:wire-index pass.
 - Do not repeat: Nothing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 20:41 CST — chats (chat: freebuff/11b5c723b75f836bbf5e4da8)
+
+- Did: Added Edit to existing tasks on the Tasks screen and to existing care journal entries on the animal page. Both reuse the same forms filled from the record and save over the same id; the care journal gained an updateCareLog store action so it keeps its place and id. Browser proof at 390x844 touch and 1280x900 on the sample herd: task count 6 open / 2 done before and after edit, care count 1 entry before and after edit, row text changed and stayed after leaving and returning, and delete still worked.
+- Ref: Land freebuff/11b5c723b75f836bbf5e4da8 through the Merge Train; tsc, targeted tests, build, verify:gates and verify:chunks are green.
+- Do not repeat: Nothing. The named findings file docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md is not on origin/main, so the gap was confirmed in the browser instead.
+- Chat: freebuff/11b5c723b75f836bbf5e4da8
 
 ### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
 

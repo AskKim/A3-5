@@ -1070,7 +1070,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Care logs
   // =============================================================================================
 
-  const { addCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+  const { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
@@ -1581,6 +1581,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     applySmartTaskEscalations,
     deleteTask,
     addCareLog,
+    updateCareLog,
     commitBenchEntry,
     deleteCareLog,
     saveShow,
