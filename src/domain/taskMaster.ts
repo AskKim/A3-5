@@ -413,6 +413,28 @@ export function recalculatePostBirthTasksForBreeding(
   };
 }
 
+/**
+ * Marks uncompleted pre-birth and expected-birth tasks (`AFTER_BRED` / `BEFORE_BIRTH`)
+ * linked to `breeding.id` as completed once a litter has actually been born.
+ */
+export function completePreBirthTasksForBreeding(
+  tasks: WorkspaceTask[],
+  breeding: Pick<BreedingRecord, 'id' | 'status'>,
+  effectiveProfile: SpeciesProfile,
+  timestampIso: string = nowIsoUtc()
+): WorkspaceTask[] {
+  if (breeding.status === 'Missed') return [];
+  const rules = effectiveProfile.milestones.filter((r) => r.relativeTo !== 'AFTER_BIRTH');
+  return tasks
+    .filter(
+      (t) =>
+        !t.completed &&
+        t.linkedBreedingId === breeding.id &&
+        rules.some((r) => t.category === r.category && t.title.toLowerCase().startsWith(`${r.label.toLowerCase()}:`))
+    )
+    .map((t) => ({ ...t, completed: true, _rev: Math.max(0, Math.floor(t._rev || 0)) + 1, updatedAt: timestampIso }));
+}
+
 /** Returns true when a task is a breeding-linked Palpation checkoff task. */
 export function isPalpationTask(task: Pick<WorkspaceTask, 'category' | 'linkedBreedingId'>): boolean {
   return Boolean(task.linkedBreedingId) && task.category === 'Palpation';

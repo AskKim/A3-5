@@ -66,7 +66,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
-import { buildShowHonorParts, formatGrandChampionNumber } from '../../domain/grandChampionLabel';
+import { formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -830,7 +830,7 @@ export function AnimalProfileView({
             </div>
             {factsCompleteness && (
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ({factsCompleteness.percent3Gen}%)
+                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ancestors named ({factsCompleteness.percent3Gen}%)
                 {factsCompleteness.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
               </div>
             )}
@@ -848,18 +848,26 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
-        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
-          {formatLegCount(activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount)}
-        </div>
-        {activeAnimalShowSummary && (
-          <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {/* One stored GC form and one leg-count form, from the one display owners. */}
-            {buildShowHonorParts({
-              grandChampionNumber: activeAnimal.grandChampionNumber,
-              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
-            }).legsLabel}
-          </div>
-        )}
+        {(() => {
+          const primaryLegText = formatLegCount(
+            activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount
+          );
+          const honorLabel = activeAnimalShowSummary
+            ? activeAnimalShowSummary.gcProgress.statusLabel
+            : '';
+          return (
+            <>
+              <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+                {primaryLegText}
+              </div>
+              {honorLabel && honorLabel !== primaryLegText && (
+                <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
+                  {honorLabel}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
         {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
             0% over a hole in the pedigree is not the same 0% as a 0% between two known and
@@ -980,7 +988,9 @@ export function AnimalProfileView({
         </div>
         {doeBreedings.length === 0 ? (
           <p className="text-xs text-[var(--workspace-muted)]">
-            No breeding recorded for {activeAnimal.name} yet.
+            {offspring.length > 0
+              ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
+              : `No breeding recorded for ${activeAnimal.name} yet.`}
           </p>
         ) : (
           <div className="space-y-2">

@@ -791,7 +791,7 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Breeding Cert/ })[0]);
     expect(
       screen.getByRole('dialog', {
-        name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+        name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
       })
     ).toBeTruthy();
     const note = screen.getByLabelText('Optional breeding certificate note');

@@ -281,6 +281,7 @@ export function generateFormalPedigreeHtml(
 
     return `<td rowspan="${rowspan}" class="cell ${idx % 2 === 0 ? 'sire' : 'dam'}">
       ${ancSafePhoto ? `<div class="anc-photo-row"><img class="anc-photo" src="${ancSafePhoto}" alt="${escapeHtml(a.name)}" /><div>` : ''}
+      <div class="meta">${idx % 2 === 0 ? 'Sire' : 'Dam'}</div>
       <div class="name">${escapeHtml(a.name)}</div>
       ${metaParts.length ? `<div class="meta">${metaParts.join(' &middot; ')}</div>` : ''}
       ${!compactMode && a.birthDateIso ? `<div class="meta">DOB: ${escapeHtml(formatReadableDate(a.birthDateIso))}</div>` : ''}

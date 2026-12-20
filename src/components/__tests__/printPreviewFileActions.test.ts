@@ -49,15 +49,15 @@ describe('PrintPreviewModal .HTM download & share error surfacing', () => {
     const sh = formatPrintPreviewFileError('share', '   ', 'Share target rejected file');
     expect(sh.action).toBe('share');
     expect(sh.title).toBe('Could Not Share This Page');
-    expect(sh.detail).toBe('"document.htm" was not shared. Try Save Web Page or Print.');
+    expect(sh.detail).toBe('"document.htm" was not shared. Try Save HTML File or Print.');
     expect(sh.detail).not.toContain('Share target rejected file');
-    expect(sh.detail).toContain('Save Web Page');
+    expect(sh.detail).toContain('Save HTML File');
 
     const pdfErr = formatPrintPreviewFileError('pdf', 'clover.pdf', new Error('Canvas failed'));
     expect(pdfErr.action).toBe('pdf');
     expect(pdfErr.title).toBe('Could Not Save the PDF');
     expect(pdfErr.detail).toBe(
-      'Could not save "clover.pdf" as a PDF. Try Print or Save Web Page.'
+      'Could not save "clover.pdf" as a PDF. Try Print or Save HTML File.'
     );
     expect(pdfErr.detail).not.toContain('Canvas failed');
   });

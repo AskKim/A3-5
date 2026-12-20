@@ -182,7 +182,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       <div className="text-sm font-semibold">
                         {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
-                          · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · COI{' '}
+                          · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · Inbreeding (COI){' '}
                           {b.projectedCoiPercent.toFixed(2)}%
                         </span>
                       </div>

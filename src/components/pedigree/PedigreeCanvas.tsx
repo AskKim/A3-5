@@ -212,7 +212,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
           return (
             <>
               <div className="flex items-center justify-between gap-1 min-w-0">
-                {stacked && relationLabel && (
+                {(stacked || !compact) && relationLabel && (
                   <span className={`shrink-0 text-[9.5px] font-semibold ${relationClass}`}>
                     {relationLabel}
                   </span>
@@ -369,7 +369,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
             } ${compact ? 'text-[10px]' : 'text-xs'}`}
           >
             <div className="min-w-0">
-              {stacked && relationLabel && (
+              {(stacked || !compact) && relationLabel && (
                 <div className={`text-[9.5px] font-semibold ${relationClass}`}>
                   {relationLabel}
                 </div>
@@ -381,7 +381,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               </div>
               {!compact && hasRegBlocker && (
                 <div className="text-[9.5px] font-semibold text-[var(--workspace-danger)] truncate">
-                  Blocks 3-gen ARBA reg
+                  Needed for 3-gen ARBA reg
                 </div>
               )}
             </div>
@@ -479,7 +479,10 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
             <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
-              {subject.name} · {drawnGenerations}-Gen
+              {subject.name} ·{' '}
+              {drawnGenerations >= 4 && branchViewport.hiddenSlotsCount > 0 && expandedGen3Branches.size === 0
+                ? `Target ${drawnGenerations}-Gen (showing 3-Gen)`
+                : `${drawnGenerations}-Gen`}
             </span>
             {/* One row, one value, from the same helper the printed pedigree uses; empty when no GC. */}
             {subjectGcEntry && (
@@ -539,7 +542,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
               }`}
             >
               {treeAnalysis?.hasConvergentAncestors
-                ? `Dim Unique (${treeAnalysis.convergentAnimalIds.size} conv.)`
+                ? `Dim Unique (${treeAnalysis.convergentAnimalIds.size} repeated)`
                 : 'Dim Unique'}
             </button>
 
@@ -754,6 +757,18 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
                   );
                 })}
               </svg>
+
+              {Array.from(new Map(Array.from(nodeCoords.values()).map(({ x, slot }) => [slot.generation, x])))
+                .sort((a, b) => a[0] - b[0])
+                .map(([gen, x]) => (
+                  <div
+                    key={gen}
+                    style={{ left: x, top: 2, width: cardWidth }}
+                    className="absolute text-[10px] font-semibold uppercase text-[var(--workspace-muted)] truncate pointer-events-none"
+                  >
+                    {pedigreeGenerationLabel(gen)}
+                  </div>
+                ))}
 
               {Array.from(nodeCoords.values()).map(({ x, y, slot }) =>
                 renderCard(slot, false, {

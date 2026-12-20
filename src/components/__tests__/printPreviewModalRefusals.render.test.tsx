@@ -204,7 +204,7 @@ describe('PrintPreviewModal refusals', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('This page was not shared, so it was saved instead.');
@@ -228,7 +228,7 @@ describe('PrintPreviewModal refusals', () => {
       />
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
     await act(async () => undefined);
     view.unmount();
 

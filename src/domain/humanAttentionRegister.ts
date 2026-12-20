@@ -584,38 +584,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-herd-blank-sort-and-row-format',
-        title: 'Say where blank values sort and how an empty breed reads on a Herd row',
-        summary:
-          'Sort: Ear Tattoo / ID puts the untattooed animal first, while Sort: Breed (A–Z) and Sort: Newest DOB put the blank one last. An animal with no breed and no variety prints “Doe · · Active” on its Herd row and the same double dot shows on the animal profile header.',
-        action:
-          'Decide whether blank tattoos sort first or last with the other sorts, and whether a missing breed or variety collapses its separator on the row.',
-        doneWhen:
-          'The three blank-value sort orders follow one rule and a row with no breed has no empty separator.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/herdSelectors.ts', contains: "(a.tattoo || '').localeCompare(b.tattoo || '')" },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-blank-sort-and-row-format' },
-        ],
-      },
-      {
-        id: 'decision-herd-virtual-window-footer',
-        title: 'Say what Viewing 1–17 of 55 means on the Herd list',
-        summary:
-          'With 55 animals the Herd list footer reads “Viewing 1–17 of 55” at 390 and “Viewing 1–18 of 55” at 1280, then changes to “37–55” or “38–55” at the end. The numbers are the virtual window rows rendered in the DOM, including overscan rows outside the viewport, not the rows visible on screen and not pages.',
-        action:
-          'Decide whether the footer says the rendered window, the rows actually in view, or real page ranges, or whether the footer is dropped on a virtual list.',
-        doneWhen:
-          'The footer count matches what a keeper sees on screen, or the wording states exactly what it counts.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/HerdListCard.tsx', contains: 'Viewing {herdVirtual.windowRange.startIndex + 1}' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-virtual-window-footer' },
-        ],
-      },
-      {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
         summary:

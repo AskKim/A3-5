@@ -184,7 +184,7 @@ describe('PedigreeScreen phone layout order', () => {
     renderPedigree();
 
     const chart = screen.getByRole('region', { name: /pedigree chart/ });
-    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
     const depthChips = screen.getByRole('button', { name: '5 Gen' });
     const exportButton = screen.getByRole('button', { name: 'Export .HTM / Print PDF' });
 
@@ -198,7 +198,7 @@ describe('PedigreeScreen phone layout order', () => {
     renderPedigree();
 
     const chart = screen.getByRole('region', { name: /pedigree chart/ });
-    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
     expect(comesBefore(picker, chart)).toBe(true);
   });
 });
@@ -285,7 +285,7 @@ describe('PedigreeScreen depth and zoom controls', () => {
 describe('PedigreeScreen subject navigation', () => {
   it('switches the subject from the dropdown', () => {
     const handlers = renderPedigree();
-    fireEvent.change(screen.getByLabelText(`Select ${speciesProfile.name} Subject`), {
+    fireEvent.change(screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`), {
       target: { value: unrelated.id },
     });
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(unrelated.id);
@@ -305,7 +305,7 @@ describe('PedigreeScreen subject navigation', () => {
     renderPedigree({ activeData: data, selectedSubjectId: null });
 
     const select = screen.getByLabelText(
-      `Select ${speciesProfile.name} Subject`
+      `Choose a ${speciesProfile.name.toLowerCase()}`
     ) as HTMLSelectElement;
     const groups = [...select.querySelectorAll('optgroup')];
     expect(groups.map((group) => group.getAttribute('label'))).toEqual([

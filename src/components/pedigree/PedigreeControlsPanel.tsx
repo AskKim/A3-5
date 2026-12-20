@@ -133,8 +133,11 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <label className="sr-only" htmlFor="pedigree-subject-select">
-                Select {speciesProfile.name} Subject
+              <label
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                htmlFor="pedigree-subject-select"
+              >
+                Choose a {speciesProfile.name.toLowerCase()}
               </label>
               <select
                 id="pedigree-subject-select"
@@ -161,7 +164,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   <>
                     {showShowTerms && (
                     <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
-                      Wright COI:{' '}
+                      Inbreeding (COI):{' '}
                       <strong className="text-[var(--workspace-ink)]">
                         {(coi?.coiPercent ?? 0).toFixed(2)}%
                       </strong>{' '}
@@ -431,6 +434,9 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Not eligible for ARBA show registration yet — {treeAnalysis.subjectKnown3Gen}/14
                   {' '}Gen 1–3 ancestors named
+                  {treeAnalysis.missingAncestorSlotCount === 0 && treeAnalysis.blockingAnimalNodeCount > 0
+                    ? '; ARBA fields incomplete'
+                    : ''}
                 </div>
                 {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">

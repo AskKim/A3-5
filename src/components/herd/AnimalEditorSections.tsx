@@ -342,6 +342,9 @@ export function AnimalEditorSexAndStatusFields({
                   </option>
                 ))}
               </select>
+              <p className="mt-1 text-[11px] text-[var(--workspace-muted)]">
+                Age is computed from Birth Date when set; Kit/Junior here apply only without one.
+              </p>
             </div>
           </div>
   );

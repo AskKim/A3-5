@@ -304,7 +304,7 @@ describe('HerdScreen filter tabs and live counts', () => {
   it('searches the registration and grand-champion fields, and clears a no-match search', () => {
     renderHerd();
     const search = screen.getByLabelText(
-      'Search Rabbit by name, ID, breed, variety'
+      'Search Rabbit by name, ID, registration, GC number, breed, variety'
     );
 
     fireEvent.change(search, { target: { value: 'REG-77' } });
@@ -397,7 +397,7 @@ describe('HERD-FILTER-ROW-1 compact herd filter row', () => {
     });
     renderHerd({ animals: [own, sample], logs: [] });
 
-    const sampleControl = screen.getByRole('button', { name: 'Sample rabbits' });
+    const sampleControl = screen.getByRole('button', { name: /^Sample only \(\d+\)$/ });
     expect(sampleControl.className).not.toContain('w-full');
     fireEvent.click(sampleControl);
     expect(rowNames()).toEqual(['Sample Willow']);
@@ -849,7 +849,7 @@ describe('HerdScreen first screen at phone width (C1)', () => {
     fireEvent.click(forSale);
     expect(rowNames()).toEqual(['Willow', 'Cedar', 'Sage']);
 
-    const search = screen.getByLabelText('Search Rabbit by name, ID, breed, variety');
+    const search = screen.getByLabelText('Search Rabbit by name, ID, registration, GC number, breed, variety');
     fireEvent.change(search, { target: { value: 'Willow' } });
     expect(rowNames()).toEqual(['Willow']);
     fireEvent.change(search, { target: { value: '' } });
@@ -879,7 +879,7 @@ describe('HERD-FIRST-ROW-FAR-1 first herd row at phone width', () => {
     expect(toolbar.className).toContain('max-sm:contents');
     expect(listCard.className).toContain('max-sm:order-4');
     expect(hint.className).toContain('max-sm:order-5');
-    expect(sortRow.className).toContain('max-sm:order-6');
+    expect(sortRow.className).toContain('max-sm:order-3');
     expect(listHeader.className).toContain('max-sm:py-0');
     expect(helperLine.parentElement?.className).toContain('hidden');
     expect(helperLine.parentElement?.className).toContain('sm:flex');
@@ -908,7 +908,7 @@ describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
     const listOrder = Number(/(?:^|\s)max-sm:order-([0-9]+)/.exec(listCard.className)?.[1]);
     expect(addOrder).toBeLessThan(listOrder);
     expect(listCard.className).toContain('max-sm:order-4');
-    expect(sortControls.className).toContain('max-sm:order-6');
+    expect(sortControls.className).toContain('max-sm:order-3');
     expect(sortRow.className).toContain('max-sm:contents');
     expect(addButton.textContent?.trim()).toBe('Add Rabbit');
     expect(addButton.className).toContain('min-h-[42px]');

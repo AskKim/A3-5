@@ -376,7 +376,7 @@ describe('filterAndSortHerdAnimals', () => {
   it('searches every indexed field case-insensitively', () => {
     for (const [query, expected] of [
       ['will', ['a-doe']],
-      ['a-kin', ['a-kin']],
+      ['juniper', ['a-kin']],
       ['p-3', ['a-junior']],
       ['blue', ['a-junior']],
       ['s-1', ['a-kin']],

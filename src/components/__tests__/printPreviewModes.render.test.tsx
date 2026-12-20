@@ -305,7 +305,7 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness />);
 
-    const shareButton = screen.getByRole('button', { name: 'Share Web Page' });
+    const shareButton = screen.getByRole('button', { name: 'Share HTML File' });
     expect((shareButton as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(shareButton);
 
@@ -321,7 +321,7 @@ describe('PrintPreviewModal share sheet', () => {
     await act(async () => {
       share.resolve({ ok: true });
     });
-    expect(await screen.findByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'Share HTML File' })).toBeTruthy();
   });
 
   it('says why the page downloaded when it is too large to share', async () => {
@@ -332,12 +332,12 @@ describe('PrintPreviewModal share sheet', () => {
     });
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('"willow.htm" is larger than 50 MB');
     expect(status.textContent).toContain('downloaded instead of sharing');
-    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share HTML File' })).toBeTruthy();
   });
 
   // F10-2, as a keeper walks it: the browser offers a share sheet, `navigator.share()` never settles,
@@ -353,12 +353,12 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
     await act(async () => undefined);
 
     expect(screen.getByRole('button', { name: 'Sharing...' })).toBeTruthy();
     expect(
-      (screen.getByRole('button', { name: 'Save Web Page' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save HTML File' }) as HTMLButtonElement).disabled
     ).toBe(true);
     expect(
       (screen.getByRole('button', { name: 'Save PDF' }) as HTMLButtonElement).disabled
@@ -369,9 +369,9 @@ describe('PrintPreviewModal share sheet', () => {
       vi.advanceTimersByTime(SHARE_ANSWER_TIMEOUT_MS + 1_000);
     });
 
-    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share HTML File' })).toBeTruthy();
     expect(
-      (screen.getByRole('button', { name: 'Save Web Page' }) as HTMLButtonElement).disabled
+      (screen.getByRole('button', { name: 'Save HTML File' }) as HTMLButtonElement).disabled
     ).toBe(false);
     expect(
       (screen.getByRole('button', { name: 'Save PDF' }) as HTMLButtonElement).disabled
@@ -380,7 +380,7 @@ describe('PrintPreviewModal share sheet', () => {
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Could Not Share This Page');
     expect(alert.textContent).toContain('willow.htm');
-    expect(alert.textContent).toContain('Try Save Web Page or Print');
+    expect(alert.textContent).toContain('Try Save HTML File or Print');
     expect(alert.textContent).not.toContain('did not answer');
   });
 
@@ -391,7 +391,7 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
     await act(async () => undefined);
 
     // The keeper takes more than 20 seconds to choose an app: that is not a failure.
@@ -406,7 +406,7 @@ describe('PrintPreviewModal share sheet', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share HTML File' })).toBeTruthy();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -417,7 +417,7 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockReturnValue(share.promise);
     render(<ModalHarness modalProps={{ onDownloadPdf: vi.fn(async () => undefined) }} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
     await act(async () => undefined);
 
     await act(async () => {
@@ -429,9 +429,9 @@ describe('PrintPreviewModal share sheet', () => {
     expect(alert.textContent).toContain('willow.htm');
     expect(alert.textContent).toMatch(/was not shared/i);
     expect(alert.textContent).not.toContain('did not answer');
-    expect(alert.textContent).toContain('Try Save Web Page or Print');
+    expect(alert.textContent).toContain('Try Save HTML File or Print');
     expect(alert.textContent).not.toMatch(/was shared successfully|sharing succeeded/i);
-    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share HTML File' })).toBeTruthy();
   });
 
   it('reports a refused share with the file name and a way forward', async () => {
@@ -439,13 +439,13 @@ describe('PrintPreviewModal share sheet', () => {
     mocks.shareTextFileOrDownload.mockRejectedValueOnce(new Error('share sheet unavailable'));
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Share This Page');
     expect(alert.textContent).toContain('"willow.htm" was not shared');
     expect(alert.textContent).not.toContain('share sheet unavailable');
-    expect(alert.textContent).toContain('Try Save Web Page or Print');
+    expect(alert.textContent).toContain('Try Save HTML File or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', details: { action: 'share', filename: 'willow.htm' } })
     );
@@ -457,7 +457,7 @@ describe('PrintPreviewModal share sheet', () => {
   it('SHARE-TIMEOUT-1 saves the page and says so when the share sheet cannot be used', async () => {
     render(<ModalHarness />);
 
-    const shareButton = screen.getByRole('button', { name: 'Share Web Page' }) as HTMLButtonElement;
+    const shareButton = screen.getByRole('button', { name: 'Share HTML File' }) as HTMLButtonElement;
     expect(shareButton.disabled).toBe(false);
     expect(shareButton.getAttribute('title')).toContain('Native file sharing is unavailable');
 
@@ -480,12 +480,12 @@ describe('PrintPreviewModal share sheet', () => {
     });
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
 
     const status = await screen.findByRole('status');
     expect(status.textContent).toContain('was not shared, so it was saved instead');
     expect(screen.queryByRole('alert')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Share Web Page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Share HTML File' })).toBeTruthy();
   });
 
   // Android Chrome can answer false to navigator.canShare({ files }) for an .htm file yet still
@@ -518,7 +518,7 @@ describe('PrintPreviewModal share sheet', () => {
       });
       render(<ModalHarness />);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Share Web Page' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Share HTML File' }));
 
       const status = await screen.findByRole('status');
       expect(share).toHaveBeenCalledTimes(1);
@@ -549,8 +549,8 @@ describe('PrintPreviewModal file doors', () => {
       'Download .HTM',
       'Download .PDF',
       'Print / Save PDF',
-      'Share Web Page',
-      'Save Web Page',
+      'Share HTML File',
+      'Save HTML File',
       'Save PDF',
       'Print',
     ];
@@ -559,7 +559,7 @@ describe('PrintPreviewModal file doors', () => {
       .map((button) => (button.textContent ?? '').replace(/\s+/g, ' ').trim())
       .filter((name) => doorNames.includes(name));
 
-    expect(doors).toEqual(['Share Web Page', 'Save Web Page', 'Save PDF', 'Print']);
+    expect(doors).toEqual(['Share HTML File', 'Save HTML File', 'Save PDF', 'Print']);
     expect(screen.queryByRole('button', { name: 'Share .HTM' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Download .HTM' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Download .PDF' })).toBeNull();
@@ -578,13 +578,13 @@ describe('PrintPreviewModal phone toolbar', () => {
 
     const rowClasses = row.className.split(/\s+/);
     expect(rowClasses).toContain('flex-wrap');
-    expect(rowClasses).toContain('sm:flex-nowrap');
+    expect(rowClasses).not.toContain('sm:flex-nowrap');
     expect(rowClasses).not.toContain('w-max');
 
     const strip = row.parentElement as HTMLElement;
     const stripClasses = strip.className.split(/\s+/);
     expect(stripClasses).not.toContain('overflow-x-auto');
-    expect(stripClasses).toContain('sm:overflow-x-auto');
+    expect(stripClasses).not.toContain('sm:overflow-x-auto');
   });
 
   it('NARROW-TASK-PREVIEW-CLOSE-1 keeps Close preview at least 38 px wide and 44 px tall inside a wrapping toolbar', () => {
@@ -628,7 +628,7 @@ describe('PrintPreviewModal copy summary failures', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Copy Summary');
-    expect(alert.textContent).toContain('clipboard locked Use Save Web Page or Print');
+    expect(alert.textContent).toContain('clipboard locked Use Save HTML File or Print');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         level: 'warn',
@@ -1226,7 +1226,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     mocks.downloadTextFile.mockReturnValue(download.promise);
     render(<ModalHarness />);
 
-    const button = screen.getByRole('button', { name: /Save Web Page/ });
+    const button = screen.getByRole('button', { name: /Save HTML File/ });
     fireEvent.click(button);
     fireEvent.click(button);
 
@@ -1235,7 +1235,7 @@ describe('PrintPreviewModal guards and cleanup', () => {
     await act(async () => {
       download.resolve(undefined);
     });
-    expect(await screen.findByRole('button', { name: /Save Web Page/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Save HTML File/ })).toBeTruthy();
   });
 
   it('ignores a logo picker that was dismissed without a file', () => {

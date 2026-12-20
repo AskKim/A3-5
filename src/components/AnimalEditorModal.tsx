@@ -1314,7 +1314,9 @@ export function AnimalEditorModal({
               optional, so nothing is required that was not required before. */}
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
-              More details (optional) — ownership, cost, sale and cull
+              {isAppRouteEnabled('pedigree-cards')
+                ? 'More details (optional) — ownership, cost, sale and cull'
+                : 'More details (optional) — ownership, cost and cull'}
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-5">
 <AnimalEditorOwnershipFields

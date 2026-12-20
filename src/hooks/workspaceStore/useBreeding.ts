@@ -43,6 +43,7 @@ import {
 import { kindlingBeforeParentBirthMessage } from '../../domain/models/helpers';
 import {
   getPendingBreedingCleanupTasks,
+  completePreBirthTasksForBreeding,
   recalculatePostBirthTasksForBreeding,
   resolveEffectiveSpeciesProfileForBreeding,
 } from '../../domain/taskMaster';
@@ -386,42 +387,17 @@ export async function updateBreedingOutcomeAction(
             );
           }
         }
-      } else if (
-        patch.shiftPostBirthTasksToActualDate &&
-        (patch.status === 'Born' || patch.status === 'Weaned') &&
-        patch.actualBirthDateIso
-      ) {
-        const prevTaskById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const { updatedTasks } = recalculatePostBirthTasksForBreeding(
+      } else if (patch.status === 'Born' || patch.status === 'Weaned') {
+        shiftedTaskCount = await syncBirthTasks(
+          deps,
           currentSnapshot.tasks,
           updated,
           effectiveSp,
           ts,
-          patch.actualBirthDateIso
+          Boolean(patch.shiftPostBirthTasksToActualDate && patch.actualBirthDateIso),
+          patch.actualBirthDateIso,
+          ops
         );
-        if (updatedTasks.length > 0) {
-          const revAligned = updatedTasks.map((nextTask) => {
-            const prevTask = prevTaskById.get(nextTask.id);
-            const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-            return { ...nextTask, _rev: rev };
-          });
-          await deps.adapter.saveTasksBatch(revAligned);
-          shiftedTaskCount = revAligned.length;
-          for (const nextTask of revAligned) {
-            const prevTask = prevTaskById.get(nextTask.id);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'task',
-                previous: prevTask,
-                next: nextTask,
-                deviceId: deps.deviceId,
-                nextCounter: deps.allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: nextTask._rev,
-              })
-            );
-          }
-        }
       }
 
       await closeKindlingChores(deps, currentSnapshot, updated, ts, ops);
@@ -495,32 +471,13 @@ export async function recalculateBreedingPostBirthTasksAction(
     }
 
     try {
-      const revAligned = updatedTasks.map((nextTask) => {
-        const prevTask = prevTaskById.get(nextTask.id);
-        const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-        return { ...nextTask, _rev: rev };
-      });
-      await deps.adapter.saveTasksBatch(revAligned);
       const ops: SyncOperation[] = [];
-      for (const nextTask of revAligned) {
-        const prevTask = prevTaskById.get(nextTask.id);
-        ops.push(
-          ...diffEntityFieldsToOperations({
-            entityType: 'task',
-            previous: prevTask,
-            next: nextTask,
-            deviceId: deps.deviceId,
-            nextCounter: deps.allocateNextLogicalCounter,
-            timestamp: ts,
-            recordRev: nextTask._rev,
-          })
-        );
-      }
+      await persistTaskBatch(deps, prevTaskById, updatedTasks, ts, ops);
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Shifted ${revAligned.length} post-birth task${
-          revAligned.length === 1 ? '' : 's'
+        `Shifted ${updatedTasks.length} post-birth task${
+          updatedTasks.length === 1 ? '' : 's'
         } to ${breeding.actualBirthDateIso}.`
       );
       return true;
@@ -776,41 +733,16 @@ export async function completeBreedingTaskWithOutcomeAction(
         })
       );
 
-      let shiftedCount = 0;
-      if (outcome.shiftPostBirthTasks !== false && updatedBreeding.actualBirthDateIso) {
-        const prevTaskById = new Map(currentSnapshot.tasks.map((t) => [t.id, t]));
-        const tasksWithoutCompleted = currentSnapshot.tasks.filter((t) => t.id !== task.id);
-        const { updatedTasks } = recalculatePostBirthTasksForBreeding(
-          tasksWithoutCompleted,
-          updatedBreeding,
-          effectiveSp,
-          ts,
-          updatedBreeding.actualBirthDateIso
-        );
-        if (updatedTasks.length > 0) {
-          const revAligned = updatedTasks.map((nextTask) => {
-            const prevTask = prevTaskById.get(nextTask.id);
-            const rev = deps.nextEntityRev(nextTask.id, prevTask?._rev);
-            return { ...nextTask, _rev: rev };
-          });
-          await deps.adapter.saveTasksBatch(revAligned);
-          shiftedCount = revAligned.length;
-          for (const nextTask of revAligned) {
-            const prevTask = prevTaskById.get(nextTask.id);
-            ops.push(
-              ...diffEntityFieldsToOperations({
-                entityType: 'task',
-                previous: prevTask,
-                next: nextTask,
-                deviceId: deps.deviceId,
-                nextCounter: deps.allocateNextLogicalCounter,
-                timestamp: ts,
-                recordRev: nextTask._rev,
-              })
-            );
-          }
-        }
-      }
+      const shiftedCount = await syncBirthTasks(
+        deps,
+        currentSnapshot.tasks.filter((t) => t.id !== task.id),
+        updatedBreeding,
+        effectiveSp,
+        ts,
+        Boolean(outcome.shiftPostBirthTasks !== false && updatedBreeding.actualBirthDateIso),
+        updatedBreeding.actualBirthDateIso,
+        ops
+      );
 
       await closeKindlingChores(deps, currentSnapshot, updatedBreeding, ts, ops, task.id);
 
@@ -954,4 +886,50 @@ export function useBreeding(deps: BreedingDeps): Breeding {
     completeBreedingTaskWithOutcome,
     deleteBreeding,
   };
+}
+
+async function syncBirthTasks(
+  deps: BreedingDeps,
+  tasks: WorkspaceTask[],
+  breeding: BreedingRecord,
+  effectiveSp: Parameters<typeof completePreBirthTasksForBreeding>[2],
+  ts: string,
+  shouldShift: boolean,
+  birthDateIso: string | undefined,
+  ops: SyncOperation[]
+): Promise<number> {
+  const prevById = new Map(tasks.map((t) => [t.id, t]));
+  const preBirth = completePreBirthTasksForBreeding(tasks, breeding, effectiveSp, ts);
+  const shifted =
+    shouldShift && birthDateIso
+      ? recalculatePostBirthTasksForBreeding(tasks, breeding, effectiveSp, ts, birthDateIso).updatedTasks
+      : [];
+  const merged = Array.from(new Map([...preBirth, ...shifted].map((t) => [t.id, t])).values());
+  if (!merged.length) return 0;
+  await persistTaskBatch(deps, prevById, merged, ts, ops);
+  return shifted.length;
+}
+
+async function persistTaskBatch(
+  deps: BreedingDeps,
+  prevById: Map<string, WorkspaceTask>,
+  tasks: WorkspaceTask[],
+  ts: string,
+  ops: SyncOperation[]
+): Promise<void> {
+  const aligned = tasks.map((t) => ({ ...t, _rev: deps.nextEntityRev(t.id, prevById.get(t.id)?._rev) }));
+  await deps.adapter.saveTasksBatch(aligned);
+  for (const t of aligned) {
+    ops.push(
+      ...diffEntityFieldsToOperations({
+        entityType: 'task',
+        previous: prevById.get(t.id),
+        next: t,
+        deviceId: deps.deviceId,
+        nextCounter: deps.allocateNextLogicalCounter,
+        timestamp: ts,
+        recordRev: t._rev,
+      })
+    );
+  }
 }

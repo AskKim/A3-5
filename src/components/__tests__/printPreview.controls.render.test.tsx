@@ -505,7 +505,7 @@ describe('PrintPreviewModal file actions', () => {
     );
     render(<ModalHarness />);
 
-    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save HTML File/ }));
     expect(await screen.findByText('Saving...')).toBeTruthy();
     expect((screen.getByRole('button', { name: /Saving/ }) as HTMLButtonElement).disabled).toBe(
       true
@@ -514,10 +514,10 @@ describe('PrintPreviewModal file actions', () => {
     await act(async () => {
       resolveDownload();
     });
-    expect(await screen.findByRole('button', { name: /Save Web Page/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: /Save HTML File/ })).toBeTruthy();
 
     mocks.downloadTextFile.mockRejectedValueOnce(new Error('disk is full'));
-    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save HTML File/ }));
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Download This Page');
     expect(alert.textContent).toContain('Free device storage or try Save PDF');
@@ -535,9 +535,9 @@ describe('PrintPreviewModal file actions', () => {
 
     const abortError = Object.assign(new Error('cancelled'), { name: 'AbortError' });
     mocks.downloadTextFile.mockRejectedValueOnce(abortError);
-    fireEvent.click(screen.getByRole('button', { name: /Save Web Page/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save HTML File/ }));
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Save Web Page/ })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /Save HTML File/ })).toBeTruthy()
     );
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -565,7 +565,7 @@ describe('PrintPreviewModal file actions', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('Could Not Save the PDF');
     expect(alert.textContent).toContain('willow.pdf');
-    expect(alert.textContent).toContain('Try Print or Save Web Page');
+    expect(alert.textContent).toContain('Try Print or Save HTML File');
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({ category: 'memory' })
     );
@@ -766,7 +766,7 @@ describe('PrintPreviewModal — summary copy rejection', () => {
     expect(await screen.findByText('Could Not Copy Summary')).toBeTruthy();
     const alert = screen.getByRole('alert');
     expect(alert.textContent).toContain('Clipboard permission denied');
-    expect(alert.textContent).toContain('Use Save Web Page or Print instead.');
+    expect(alert.textContent).toContain('Use Save HTML File or Print instead.');
     expect(screen.queryByText('Copied Summary')).toBeNull();
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({
