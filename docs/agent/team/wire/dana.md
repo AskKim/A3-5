@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:37 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 8: in AskKim/staging plans/workorder-w2-unused-exports-cleanup.md (the existing .md file) cut the 9, 108, 25, 23, 8, 15 and 2 export/import/item counts from the three open cleanup steps, commit a842646. Skipped workorder-windows-installer.yaml (open TODO rows hold phase IDs, dates, row/file names and acceptance measurements only), workorder-android-sign-in-return.yaml (A16 is a phone model, no tree figure) and workorder-agent-struggle-ledger.yaml (open C2 row has dates, version and a process count only). Did not touch handoff-opfs-sahpool-hardening.yaml. No empty commits. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:32 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 7: in AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml cut 'three transfer shapes' and 'the four importers, in two halves' from open rows T1 L9 and T2 L11, commit a39612e (staging main merge 1b14f7a). Skipped plans/workorder-network-gain-loss-1.yaml because its only open TODO row L55 has case IDs, Chromium version and viewport only. Skipped plans/workorder-unlanded-branches-2026-12-20.yaml because its open TODO rows hold branch IDs, row IDs, dates and paths, with no bare tree figure. No empty commits. A3-5 carries only this wire record.
