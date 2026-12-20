@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
+
+- Did: Diagnosed the 11:32 UTC Merge Train freeze from run logs: runs 50613214618 (schedule, failure 22 min) and 50615495975 (push, failure) both ended on the script's 15-minute soft budget after midpoint bisection (21 -> 11 -> 6 -> 3 -> 2) of batches failing verify:merge-integrity then verify:wire, each check costing about 3 minutes, ending 'Done — 0 landed, 0 quarantined'; cancelled runs 50617873961 and 50617873961 had no jobs because GitHub cancels the older pending run in the same concurrency group when a new push queues (cancel-in-progress false protects only the running run). Fixed scripts/merge-train.ts: large accepted batches skip the combined check and are landed in pairs through drainSubBatch, so a clean pair lands or a bad branch is quarantined before budget. mergeTrain tests 26 pass.
+- Ref: No gate, ceiling, prompt or deploy file changed. Duplicate queue refs sharing one commit can be removed safely while keeping one ref.
+- Do not repeat: Owner call on queue- (changes master_system_prompt.md) and on the kindling branch tip that raises a chunk budget ceiling; dispatching the workflow on a temporary branch runs the fixed script without touching main.
+- Chat: freebuff/34d88a4bc156a32c0b8a650b
+
 ### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
 - Did: Diagnosed the 2026-12-20 Merge Train stall: 300 land-queue runs (push 70 success, 48 failure, 175 cancelled pending, 2 pending; schedule only 5 runs in about 20 hours); drains froze main with FATAL on an over-long failed-* ref (run 50600202934, GH005), FATAL on a vanished queue branch (run 50602144101), and a 15-minute budget exit landing 1 and deferring 12 (run 50598500759). Fixed scripts/merge-train.ts only: shortest-name primary for duplicate SHAs, safe refusal when the failed-* name would exceed GitHub's ref length limit, skip a branch deleted mid-drain. Wrote docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md and indexed it in both READMEs and LIVE_DOCS.
