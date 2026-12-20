@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-19';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-20';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -885,6 +885,23 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-dependabot-dev-dependencies-branch',
+        title: 'Keep or dismiss the old Dependabot dev-dependencies branch',
+        summary:
+          'The branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e` still exists on `origin` in AskKim/A3-5. The 2026-12-19 branch triage left it for Kim: keep it or dismiss it. It is a small decision, not urgent.',
+        action:
+          'Say keep or dismiss for `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`. No agent deletes or dismisses it until you choose.',
+        doneWhen: 'The branch is kept or dismissed as you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-19 branch triage; the branch lives on the remote, so the only in-repo record is the wire entry it came from.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'Owner decides the old Dependabot dev-dependencies branch',
+          },
+        ],
+      },
+      {
         id: 'decision-offline-switch-stops-updates',
         title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
@@ -1100,6 +1117,49 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The install succeeds over the old version and every record is still there.',
         tier: 'soft',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' }],
+      },
+      {
+        id: 'device-windows-exe-run',
+        title: 'Run the Windows EXE on a real Windows machine',
+        summary:
+          'The Windows shell builds and its Linux checks pass, but no run of the built installer or portable EXE on a real Windows machine is recorded on current main. A Windows machine and Kim’s word are both still missing, and no agent here has one.',
+        action:
+          'On a Windows 11 machine, install the newer NSIS `.exe` or open the portable zip built from current main. Open the app, save a record, close it late and early, turn the network off during a save, restart, and check that the records and the last record are still there. Then work through the real-Windows checklist in `desktop-wrapper/UPDATER_RELEASE.md` for the updater and record the result.',
+        doneWhen:
+          'Kim reports the Windows EXE opened, the save and reopen checks passed, and the Linux/Windows runtime proof is recorded.',
+        tier: 'soft',
+        note:
+          'The Windows state and findings pages moved to `AskKim/buffy`; the open checklist stays in `desktop-wrapper/README.md` and `desktop-wrapper/UPDATER_RELEASE.md`.',
+        evidence: [
+          {
+            path: 'desktop-wrapper/README.md',
+            contains: 'still open and must be recorded on a real Windows machine',
+          },
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'this is not a Windows runtime proof',
+          },
+        ],
+      },
+      {
+        id: 'device-breed-filter-phone-check',
+        title: 'Check the No breed filter on your phone',
+        summary:
+          'HERD-NOBREED-FILTER-1 added a `No breed (N)` option with its Active count to the Herd breed filter, and the automated test passes. The phone test list lives outside this repo, so the real-device check still waits on Kim.',
+        action:
+          'On the phone, open the Herd screen, open the breed filter and confirm that `No breed (N)` shows the right count, picks only the animals with no breed, and closes cleanly.',
+        doneWhen:
+          'Kim says the No breed option shows the right count and lists only the no-breed animals on her phone.',
+        tier: 'soft',
+        note:
+          'HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.',
+        evidence: [
+          { path: 'src/components/HerdScreen.tsx', contains: 'No breed (${noBreedCount})' },
+          {
+            path: 'src/components/__tests__/herdRegistry.render.test.tsx',
+            contains: 'HERD-NOBREED-FILTER-1: adds a No breed option',
+          },
+        ],
       },
       {
         id: 'proof-ios-iphone-15',
