@@ -574,7 +574,9 @@ export function needsExtractionCheck(changedFiles: readonly string[]): boolean {
       normalized === 'package-lock.json' ||
       /^tsconfig.*\.json$/.test(normalized) ||
       /^vitest.*\.config\./.test(normalized) ||
-      normalized === 'scripts/rehearse-engine-extraction.ts'
+      normalized === 'scripts/rehearse-engine-extraction.ts' ||
+      normalized.startsWith('scripts/lib/extraction') ||
+      normalized === 'scripts/lib/framework-paths.ts'
     );
   });
 }
