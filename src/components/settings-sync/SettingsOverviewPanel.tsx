@@ -222,30 +222,6 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
                   </button>
                 )}
 
-                {isAppRouteEnabled('development') && onOpenDevelopment && (
-                  <button
-                    type="button"
-                    onClick={onOpenDevelopment}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                    title="Open Development Developer & Diagnostic Console"
-                  >
-                    <Terminal className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                    <span>Developer</span>
-                  </button>
-                )}
-
-                {isAppRouteEnabled('admin') && onOpenAdmin && (
-                  <button
-                    type="button"
-                    onClick={onOpenAdmin}
-                    className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-                    title="Open Admin: module reference chart and operator tools"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-                    <span>Admin</span>
-                  </button>
-                )}
-
                 <button
                   type="button"
                   onClick={handleOpenAboutTrigger}
@@ -258,6 +234,48 @@ export function SettingsOverviewPanel(props: SettingsOverviewPanelProps) {
 
               </div>
             </div>
+
+            {/* Tools for troubleshooting: helper tools kept apart from the everyday settings, with a warning */}
+            {(isAppRouteEnabled('development') && onOpenDevelopment) ||
+            (isAppRouteEnabled('admin') && onOpenAdmin) ? (
+              <div className="space-y-2 pt-3 border-t border-dashed border-[var(--workspace-border)]">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--workspace-muted)]">
+                  Tools for troubleshooting
+                </div>
+                <p className="flex items-start gap-1.5 text-xs text-[var(--workspace-muted)] leading-relaxed">
+                  <AlertTriangle className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>
+                    These are for someone helping you. They can repair or reset the app and erase
+                    records in this browser. Do not open them to change your usual settings.
+                  </span>
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  {isAppRouteEnabled('development') && onOpenDevelopment && (
+                    <button
+                      type="button"
+                      onClick={onOpenDevelopment}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)]/40 hover:bg-[var(--workspace-terracotta-tint)]/70 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+                      title="Open Development Developer & Diagnostic Console"
+                    >
+                      <Terminal className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
+                      <span>Developer</span>
+                    </button>
+                  )}
+
+                  {isAppRouteEnabled('admin') && onOpenAdmin && (
+                    <button
+                      type="button"
+                      onClick={onOpenAdmin}
+                      className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-dashed border-[var(--workspace-terracotta)]/60 bg-[var(--workspace-terracotta-tint)]/40 hover:bg-[var(--workspace-terracotta-tint)]/70 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center gap-1.5 transition-colors"
+                      title="Open Admin: module reference chart and operator tools"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5 text-[var(--workspace-terracotta)] shrink-0" aria-hidden="true" />
+                      <span>Admin</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ) : null}
 
             {isAppRouteEnabled('judge') && (
               <label className="flex items-center gap-2.5 text-xs cursor-pointer">
