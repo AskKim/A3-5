@@ -18,7 +18,7 @@ A green run on your own machine can still fail in the train: the train measures 
 It reads `scripts/merge-integrity.json` and names what vanished, including a file kept in an older version.
 Never land with `git merge -s ours` or a whole-tree checkout: that shape is how files disappeared.
 Both readings of the train's checks are kept below, and the newer one says which it is and why.
-Batch small edits into one landing per finished slice, run `plans:sync`, `gen-preflight`, and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
+Batch small edits into one landing per finished slice, run `gen-preflight` and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
 The dated record and the repair steps for each drop are in the parts below.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -129,7 +129,7 @@ The pieces:
 ##### Fast-landing habits
 
 - **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
-- **Pre-flight before queuing:** run `npm run plans:sync`, `node prompts/preflight/uni/scripts/gen-preflight.mjs`, and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
+- **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
 - **Per-drain batching:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
@@ -144,7 +144,7 @@ Two older mechanisms described a landing path the ruleset has closed:
   checks and promoted `main` over the API. The queue flow replaced it.
 
 Both are gone rather than deprecated, because a second landing path is a second set of guarantees to
-keep true. `plans:sync` likewise runs the gate chain only when `--check-main` asks for it.
+keep true. Live plans are read-only copies in `AskKim/staging/plans/`.
 
 #### Checking a landing
 
@@ -366,14 +366,14 @@ statements 89.05%, branches 77.32%, functions 83.9%, lines 90.9% at `a846c6d2` �
 here, never a substitute for the runtime CI ships.
 
 **Campaign-scoped open items: 0.** This campaign owns no plan file: no plan file in
-`docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
+`AskKim/staging/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](../state/REMAINING_WORK.md), and its counts are printed by
-`npm run verify:plans` and `npm run plans:claim -- list`; run them at the tip, because the counts
-move under every landing and none of them is this campaign's.
+[`REMAINING_WORK.md`](../state/REMAINING_WORK.md); live plans are read-only copies in
+`AskKim/staging/plans/`; read them at the tip, because the counts move under every landing and none
+of them is this campaign's.
 
 The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
 been finished and deleted by their holders (`handoff-component-decomposition`,
