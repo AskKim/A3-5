@@ -58,6 +58,22 @@ function stubFailingIndexedDb(): void {
   });
 }
 
+function stubQuotaFailingIndexedDb(): void {
+  vi.stubGlobal('indexedDB', {
+    open: (): StubOpenRequest => {
+      const request: StubOpenRequest = {
+        error: new DOMException('the quota has been exceeded', 'QuotaExceededError'),
+        onsuccess: null,
+        onerror: null,
+        onupgradeneeded: null,
+        onblocked: null,
+      };
+      queueMicrotask(() => request.onerror?.());
+      return request;
+    },
+  });
+}
+
 function spyOnConsoleError(): ReturnType<typeof vi.spyOn> {
   return vi.spyOn(console, 'error').mockImplementation(() => undefined);
 }
@@ -151,5 +167,27 @@ describe('crashLogger self-reporting', () => {
       fallbackLines(consoleError).filter((line) => line.includes('could not be cleared'))
     ).toHaveLength(1);
     expect(await listDiagnosticLogs()).toEqual([]);
+  });
+
+  it('names a full-store history loss in the crash log the keeper can read', async () => {
+    spyOnConsoleError();
+    stubQuotaFailingIndexedDb();
+
+    logDiagnosticEvent({ level: 'error', category: 'storage', message: 'save Biscuit 390 failed' });
+    logDiagnosticEvent({ level: 'error', category: 'storage', message: 'save backup snapshot failed' });
+    await settle();
+
+    vi.unstubAllGlobals();
+    const listed = await listDiagnosticLogs();
+    const lossLines = listed.filter((entry) =>
+      entry.message.startsWith('Could not save the error log entry')
+    );
+    expect(lossLines).toHaveLength(1);
+    expect(lossLines[0]).toMatchObject({
+      level: 'error',
+      category: 'storage',
+      message:
+        'Could not save the error log entry for "save Biscuit 390 failed" because browser storage is full. Free some space, or export a backup first.',
+    });
   });
 });

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
+
+- Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
+- Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
+- Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
+- Chat: freebuff-full-storage-close
+
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
