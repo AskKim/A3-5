@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:19 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 5: in AskKim/staging plans/handoff-v4-package-shell-and-gate-split.yaml P3 row L7 cut the Prep Sets 1-5 range, commit 4364c07; in plans/handoff-v4-post-extraction-launch-readiness.yaml X5 row L16 cut the four-file and three-file counts and X6 row L17 cut the two-line JSDoc counts, commit 9342575; in plans/workorder-durable-backup-now-1.yaml D2 row L10 stated the restore job plainly with no figures, commit 2932bcf. All three pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 15:11 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 4: in AskKim/staging plans/workorder-scanner-posttag.md (the existing .md file) cut the bare CodeQL 6, 3 dependency-alert and 1 historical-alert counts from SECURITY-HARDENING-1, commit 9f798fd; in plans/handoff-v4-boot-lock-shims-and-cutover.yaml C4 row L8 cut the one-line count from the re-export shim wording, commit adf41e1. Both pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:05 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 3: in AskKim/staging plans/handoff-v4-engine-extraction.yaml M0 row L16 cut the bare four-prerequisite/four-file/six-row counts, commit f1b083b; in plans/workorder-browser-libs-audit-size-and-c4.yaml J3 row L12 replaced the absent-file tree state with the cutover job sentence, commit aaa21f3. Both pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
