@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:25 CST — dana
+
+- Did: OAUTH-PATHS-1: expanded 15 shorthand paths to repo-root paths in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md (Android Kotlin, cloudAppFolderSync, googleCalendarClient, nativeOAuth, pedigreeAppWiring, workflow files); line numbers unchanged, docs only, one commit.
+- Ref: OAUTH-PATHS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 17:19 CST — dana
 
 - Did: OWNER-REGISTER-FIX-1: fixed stale open-row counts in docs/agent/state/owner-register-digest-2026-12-17.md by quoting verify:human-register and owner:queue on commit a7053e2db on 2026-12-20: 67 open rows (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; labels Hard (12) and Soft (55); docs only, one commit.
