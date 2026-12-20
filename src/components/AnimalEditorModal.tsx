@@ -1173,11 +1173,11 @@ export function AnimalEditorModal({
       ariaLabel={
         isEditing ? `Edit ${initialAnimal?.name}` : `Add ${speciesProfile.name}`
       }
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="fixed inset-0 kb-overlay scrollbar-themed add-animal-dialog-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
-          <div style={{ flex: 1, minWidth: 0 }}>
+      <div className="add-animal-dialog-panel bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
+        <div className="add-animal-dialog-header flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+          <div className="add-animal-dialog-title min-w-0 flex-1">
             <h2 className="font-display text-lg font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
@@ -1240,9 +1240,9 @@ export function AnimalEditorModal({
         <form
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
-          className="flex-1 flex flex-col min-h-0"
+          className="add-animal-dialog-form flex-1 flex flex-col min-h-0"
         >
-          <DialogScrollBody className="p-6" contentClassName="space-y-5">
+          <DialogScrollBody className="add-animal-dialog-body p-6" contentClassName="space-y-5">
           {remoteUpdatedWhileOpen && initialAnimal && !concurrentConflict && (
 <AnimalEditorRemoteUpdateBanner
               initialAnimal={initialAnimal}
@@ -1424,7 +1424,7 @@ export function AnimalEditorModal({
                 >
                   Birth Date
                 </label>
-                <div className="flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
+                <div className="add-animal-dialog-date-row flex items-center w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono focus-within:ring-2 focus-within:ring-[var(--workspace-sage)]/40">
                   <input
                     id={`${baseId}-birth-date`}
                     ref={birthMonthInputRef}
@@ -1870,7 +1870,7 @@ export function AnimalEditorModal({
 
           <div
             data-dialog-footer=""
-            className="shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+            className="add-animal-dialog-footer shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
           >
             {ageWarning && (
               <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
@@ -1977,7 +1977,7 @@ export function AnimalEditorModal({
                 </button>
               </div>
             )}
-            <div className="flex items-center gap-2">
+            <div className="add-animal-dialog-footer-actions flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 disabled={submitLock.isSubmitting}

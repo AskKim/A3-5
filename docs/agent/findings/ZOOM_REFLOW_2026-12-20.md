@@ -19,7 +19,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | Screen | Screenshots | Clipped controls at 200% | Clipped controls at 400% | Pushes the page sideways? |
 | --- | --- | --- | --- | --- |
 | Pedigree | `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 21 | 24 | No (`scrollWidth` stays at the viewport width) |
-| Add animal | `add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`, `add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png` | 8 | 19 | No (`scrollWidth` stays at the viewport width) |
+| Add animal | 12 in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-100.png` and `-100-{details,parents,bottom}.png`, plus the same four at 200 and 400 (`add-animal-390-200*.png`, `add-animal-390-400*.png`); before-fix shots stay in `zoom-reflow-2026-12-20/` | 0 control boxes (`Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | 0 control boxes (`Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
 | Reports | `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 37 | 41 | No (`scrollWidth` stays at the viewport width) |
 
@@ -108,61 +108,60 @@ Screenshots for this screen:
 
 ### Add animal form
 
-Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The dialog is `[role="dialog"]` titled `Add Rabbit`, full-screen (390 × 844 at normal zoom), with its own header, a scrolling form body, and a footer with `Cancel` and `Save Rabbit`.
+Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The dialog is `[role="dialog"]` titled `Add Rabbit`, with its own header, a scrolling form body, and a footer with `Cancel` and `Save Rabbit`.
 
-At 200% (`add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`):
+**Fixed 2026-12-20.** The cause was the dialog container: the sheet is capped at `kb-sheet-90vh` (`max-height: 90vh`) inside the full-height overlay, and at 200% (195 × 422 CSS px) and 400% (98 × 211 CSS px) the wrapped header and footer took almost all of that cap, leaving the body a 48 px scroll slot. The container now follows the viewport height and width in `src/index.css`: at `max-width: 24rem` or `max-height: 34rem` the sheet's height cap is removed, the inner body stops scrolling, and the overlay scrolls the whole dialog as a page body (`align-items: flex-start`). Container-scoped rules at `max-width: 24rem` stack the sex and ownership segmented rows, wrap the birth-date row and weight field, and reduce the sheet padding so every control keeps a 44 px touch target; at `max-width: 12rem` controls wrap text and the footer buttons take full rows. No field, label, validation or save path changed. Desktop and 100% phone widths keep the capped sheet and its inner scroll body.
 
-| Zoom | Control | Where it sits | What happens |
+At 100% (390 × 844; `add-animal-390-100.png`, `-100-details.png`, `-100-parents.png`, `-100-bottom.png`): unchanged. The sheet stays 374 × 760 px with its inner form body (562 px of 1329 px) and the footer below it. 0 controls are offscreen or below 44 × 44 px; `Cancel` and `Save Rabbit` stay inside the viewport.
+
+At 200% (`add-animal-390-200.png`, `-200-details.png`, `-200-parents.png`, `-200-bottom.png`; 195 × 422 CSS px):
+
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Buck` sex segmented button | dialog form, `Sex` row | 36 px box, 39 px label text clipped |
-| 200% | `Doe` sex segmented button | `Sex` row | 36 px box, `Doe` touches the edges of its box |
-| 200% | `Unknown` sex segmented button | `Sex` row | 36 px box, 64 px label clipped |
-| 200% | `Owned` ownership segmented button | `More details (optional) — ownership, cost and cull`, `Ownership Classification` row | 24 px box, 59 px label clipped to a sliver |
-| 200% | `Reference` ownership segmented button | `Ownership Classification` row | 24 px box, 76 px label clipped |
-| 200% | `Outside` ownership segmented button | `Ownership Classification` row | 24 px box, 63 px label clipped |
-| 200% | `Choose a birth date` calendar button | `Birth Date` row, right of the month/day/year inputs | clipped horizontally by its card; only part of the 32 px button shows |
-| 200% | Form body: `Animal Name *`, `ID`, `Herd Status`, `Breed`, `Variety / Color`, `Birth Date`, `Weight`, `Weight unit`, `Sire (Buck)`, `Dam (Doe)`, notes fields, `+ Select Photo(s)` | dialog middle | the whole form lives in a 48 px-tall scrolling slot (1496 px of form content in 48 px); one line shows at a time and the `More below` pill sits over that slot |
+| 200% | Sheet and form body | dialog middle | sheet is 179 × 1874 px and the form body is 1586 px tall with `overflow-y: visible`; the overlay scrolls 1890 px in the 422 px viewport as a page body. No 48 px slot and no `More below` pill over a field. |
+| 200% | `Buck`, `Doe`, `Unknown` sex segmented buttons | `Sex` row | single column inside the dialog container; each button is 154 × 44 px and the labels fit, with no clipping. |
+| 200% | `Owned`, `Reference`, `Outside` ownership segmented buttons | `More details (optional) — ownership, cost and cull`, `Ownership Classification` row | single column; each button fits its label with a 44 px height. |
+| 200% | `Choose a birth date` calendar button and the three birth-date inputs | `Birth Date` row | the row wraps onto two lines; `mm / dd /` and `yyyy` with the 44 px calendar button all stay inside the card. |
+| 200% | `Weight` input and `Weight unit` select | `Weight` row | stay on one line, 101 px and 44 px wide, both inside the card. |
+| 200% | `Sire (Buck)` and `Dam (Doe)` selects | `Parents (Rabbit Only)` row | full-width 161 px, 44 px tall; the long `Unknown / Foundation …` selected text is still cut to `Unknown /` inside the native select. |
+| 200% | `+ Select Photo(s)` button | `Attach Animal Photos` section | fits its label on one line at 44 px height. |
+| 200% | `Cancel` and `Save Rabbit` buttons | dialog footer, after the form | sit below the form in flow (footer at y=1748 in the 1890 px sheet) and wrap onto two rows when wide; both stay inside the 195 px viewport. |
 
-Also seen at 200%: the dialog title `Add Rabbit` wraps to two lines and the note `Species: Rabbit · Parent links restricted to Rabbit herd` wraps to five lines, taking the top half of the 422 px viewport; the `More below` pill overlays the visible form line; `Cancel` and `Save Rabbit` stay visible in the footer. The page behind is inert.
+Also seen at 200%: the dialog title wraps to two lines, the species note wraps to three lines and the `Close modal` button sits on its own row under them; `Animal Name` and `ID` placeholders are cut inside their 161 px inputs; no control box passes either viewport edge and `documentElement.scrollWidth` stays at 195.
 
-At 400% (`add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png`):
+At 400% (`add-animal-390-400.png`, `-400-details.png`, `-400-parents.png`, `-400-bottom.png`; 98 × 211 CSS px):
 
-| Zoom | Control | Where it sits | What happens |
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `Buck` sex segmented button | dialog form, `Sex` row | 20 px box, 39 px label clipped |
-| 400% | `Doe` sex segmented button | `Sex` row | 20 px box, 34 px label clipped |
-| 400% | `Unknown` sex segmented button | `Sex` row | 20 px box, 64 px label clipped |
-| 400% | `Herd Status` select | dialog form, after `Sex` | 32 px wide; the selected value cannot be read |
-| 400% | `More details (optional) — ownership, cost and cull` summary | form body, before `Breed` | 32 px box, 81 px title text clipped |
-| 400% | `Owned` ownership segmented button | `Ownership Classification` row | 16 px box, 59 px label clipped |
-| 400% | `Reference` ownership segmented button | `Ownership Classification` row | 16 px box, 76 px label clipped |
-| 400% | `Outside` ownership segmented button | `Ownership Classification` row | 16 px box, 63 px label clipped |
-| 400% | `Birth day` input | `Birth Date` row | right edge at x=106 against 98 px; clipped by its card |
-| 400% | `Birth year` input | `Birth Date` row | right edge at x=162; clipped by its card |
-| 400% | `Choose a birth date` calendar button | `Birth Date` row, right end | right edge at x=194; clipped by its card |
-| 400% | `Weight unit` select | `Weight` row | right edge at x=159; clipped by its card |
-| 400% | `Sire (Buck)` select | `Parents (Rabbit Only)` row | 26 px wide; the selected value cannot be read |
-| 400% | `Dam (Doe)` select | `Parents (Rabbit Only)` row | 26 px wide; the selected value cannot be read |
-| 400% | `More details (optional) — genetics, registry numbers and notes` summary | form body, after the parent selects | 32 px box, 73 px title text clipped |
-| 400% | `+ Select Photo(s)` button | `Attach Animal Photos` section | 30 px box, 67 px label clipped |
-| 400% | `Cancel` button | dialog footer, left | right edge at x=108 against 98 px; clipped, and it sits over the scrolled form content at 400% |
-| 400% | `Save Rabbit` button | dialog footer, left | right edge at x=112 against 98 px; clipped, and it sits over the scrolled form content |
-| 400% | Form body controls | dialog middle | the form lives in the same 48 px-tall scrolling slot (2053 px of content in 48 px); the `More above` / `More below` pills sit over the slot and over the footer buttons |
+| 400% | Sheet and form body | dialog middle | sheet is 82 × 2670 px and the form body is 2286 px tall with `overflow-y: visible`; the overlay scrolls 2686 px in the 211 px viewport as a page body. No 48 px slot, no footer overlap. |
+| 400% | `Buck`, `Doe`, `Unknown` sex segmented buttons | `Sex` row | single column, full-width rows at 44 px height; labels wrap where needed and stay inside the viewport. |
+| 400% | `Herd Status` select | after `Sex` | 64 px wide, 44 px tall; the selected status text can still be cut inside the native select. |
+| 400% | `Owned`, `Reference`, `Outside` ownership segmented buttons | `Ownership Classification` row | single column, full-width rows at 44 px height; labels are no longer truncated inside the button. |
+| 400% | `Birth month`, `Birth day`, `Birth year` inputs and `Choose a birth date` button | `Birth Date` row | wrap one control per line inside the card; each input and button is at least 44 × 44 px, none leaves the viewport. |
+| 400% | `Weight` input and `Weight unit` select | `Weight` row | wrap onto separate lines; the select is 44 px wide and the input at least 44 px wide, both inside the card. |
+| 400% | `Sire (Buck)` and `Dam (Doe)` selects | `Parents (Rabbit Only)` row | 64 px wide, 44 px tall; the selected option text is still cut inside the native select. |
+| 400% | `More details (optional) — ownership, cost and cull` and `… — genetics, registry numbers and notes` summaries | form body | wrap to several lines inside their 64 px cards; no text is cut by the card. |
+| 400% | `+ Select Photo(s)` button | `Attach Animal Photos` section | wraps to two lines with its icon and keeps a 44 px target. |
+| 400% | `Cancel` and `Save Rabbit` buttons | dialog footer, after the form | stack as two full-width rows below the form (footer at y=2540 in the 2670 px sheet); both are inside the 98 px viewport and sit over no form content. |
 
-Also seen at 400%: the dialog title scrolls out of view (the top shows only the tail of the species note `links restricted to Rabbit herd` and the `Close modal` X); the `Close modal` button fits at 40 × 40; `Breed` and `Variety / Color` inputs are 54 px wide and their dropdown buttons sit on the same row.
+Also seen at 400%: the dialog title and species note take the first screen and wrap one word per line; `Include Archived (282)` wraps mid-word (`Archive` / `d (282)`); input placeholders and long selected texts are cut by their boxes; `documentElement.scrollWidth` stays at 98. Every visible interactive control measures at least 44 × 44 px, and no control box passes the left or right viewport edge.
 
-**Add animal form reflows cleanly?** No. It never scrolls sideways, but the dialog gives the form only a 48 px-high window at both zooms, 7 controls clip at 200% and 18 controls clip at 400%, and at 400% the footer `Cancel` and `Save Rabbit` buttons overlap the form body and leave the viewport.
+**Add animal form reflows cleanly?** Yes for the dialog container and touch targets: at 100%, 200% and 400% every control box is inside the viewport and at least 44 × 44 px, the footer sits below the form in flow, and at 200% and 400% the form scrolls as a page body with no inner slot. The remaining thin text is native select text: the long `Sire (Buck)` and `Dam (Doe)` options cut to `Unknown /` at 200% and to a few letters at 400%, and `Herd Status` can cut at 400%; text was not shrunk, as agreed.
 
-Screenshots for this screen:
+Screenshots for this screen (after fix; before-fix screenshots remain in `../state/zoom-reflow-2026-12-20/`):
 
 | File | What it shows |
 | --- | --- |
-| [add-animal-390-200.png](../state/zoom-reflow-2026-12-20/add-animal-390-200.png) | Add Rabbit dialog at 390 wide, 200% zoom, top |
-| [add-animal-390-200-details.png](../state/zoom-reflow-2026-12-20/add-animal-390-200-details.png) | Add Rabbit at 200% with the form scrolled to the ownership section |
-| [add-animal-390-200-parents.png](../state/zoom-reflow-2026-12-20/add-animal-390-200-parents.png) | Add Rabbit at 200% with the form scrolled to the parents section |
-| [add-animal-390-400.png](../state/zoom-reflow-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, top |
-| [add-animal-390-400-details.png](../state/zoom-reflow-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400% with the form scrolled to the ownership section |
-| [add-animal-390-400-parents.png](../state/zoom-reflow-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400% with the form scrolled to the parents section |
+| [add-animal-390-100.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-100.png) | Add Rabbit dialog at 390 wide, 100% zoom, top |
+| [add-animal-390-100-bottom.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-100-bottom.png) | Add Rabbit at 100%, form scrolled to the photo controls and footer |
+| [add-animal-390-200.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-200.png) | Add Rabbit dialog at 390 wide, 200% zoom, page-body top |
+| [add-animal-390-200-details.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-200-details.png) | Add Rabbit at 200%, scrolled to the ownership section and birth date |
+| [add-animal-390-200-parents.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-200-parents.png) | Add Rabbit at 200%, scrolled to the parents section |
+| [add-animal-390-200-bottom.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-200-bottom.png) | Add Rabbit at 200%, scrolled to the photo controls and footer |
+| [add-animal-390-400.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, page-body top |
+| [add-animal-390-400-details.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400%, scrolled to the ownership section |
+| [add-animal-390-400-parents.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400%, scrolled to the parents section |
+| [add-animal-390-400-bottom.png](../state/add-animal-zoom-fix-2026-12-20/add-animal-390-400-bottom.png) | Add Rabbit at 400%, scrolled to the photo controls and footer |
 
 ### Shows screen
 
@@ -283,4 +282,4 @@ Screenshots for this screen:
 
 - **A real phone or a real browser zoom menu.** 200% and 400% were emulated by shrinking the CSS viewport (195 and 98 CSS pixels at 390 wide, with touch emulation on), which is how browser zoom lays out a page. Text rendering and font fallback on a real phone were not checked.
 - **The keeper build for Shows and Reports.** Those two modules are hidden in the keeper build (`shows: 'hidden'`, `reports: 'hidden'`), so only the all-modules audit build could show them. Their screens are the same code as the release build when the module is switched on.
-- **Deeper scrolled states of the Add animal form.** The form is confined to a 48 px scroll slot at both zooms; screenshots were taken at the top, the ownership section and the parents section, not at every field.
+- **Deeper scrolled states of the Add animal form.** Before the 2026-12-20 fix the form was confined to a 48 px scroll slot, so the walk took screenshots at the top, the ownership section and the parents section, not at every field. The after-fix walk in `docs/agent/state/add-animal-zoom-fix-2026-12-20/` adds the bottom (photo controls and footer) at 100%, 200% and 400%.

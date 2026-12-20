@@ -774,6 +774,104 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/*
+ * Add animal dialog at phone zoom. Browser zoom on a 390 wide phone leaves 195 CSS px at 200%
+ * and 98 CSS px at 400%; the 90vh sheet cap then leaves the form only a sliver between its
+ * header and footer. At those sizes the sheet grows to its content and the overlay scrolls the
+ * whole dialog as a page body. Container-scoped rules stack the wide rows and keep every
+ * control's 44 px touch target. Desktop and 100% phone sizes are unchanged.
+ */
+@media (max-width: 24rem), (max-height: 34rem) {
+  .add-animal-dialog-overlay {
+    align-items: flex-start;
+  }
+
+  .add-animal-dialog-panel {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-form {
+    flex: 0 0 auto;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-form > div {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-body {
+    flex: 0 0 auto;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 24rem) {
+  .add-animal-dialog-panel .add-animal-dialog-header,
+  .add-animal-dialog-panel .add-animal-dialog-body,
+  .add-animal-dialog-panel .add-animal-dialog-footer {
+    padding: 0.75rem 0.5rem;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-date-row {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+
+  .add-animal-dialog-panel [role='group'][aria-labelledby$='-sex-label'],
+  .add-animal-dialog-panel [role='group'][aria-labelledby$='-ownership-label'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .add-animal-dialog-panel [role='group'][aria-label^='Weight,'] {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 12rem) {
+  .add-animal-dialog-panel .add-animal-dialog-title {
+    flex: 0 0 100%;
+  }
+
+  .add-animal-dialog-panel label {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .add-animal-dialog-panel button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+    overflow: visible;
+    text-overflow: clip;
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .add-animal-dialog-panel summary {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .add-animal-dialog-panel input:not([type='checkbox']):not([type='radio']),
+  .add-animal-dialog-panel select,
+  .add-animal-dialog-panel textarea {
+    padding-left: 0.35rem;
+    padding-right: 0.35rem;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-footer-actions {
+    width: 100%;
+  }
+
+  .add-animal-dialog-panel .add-animal-dialog-footer-actions > button {
+    flex: 1 1 100%;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'],
 html.pedigree-low-power .backdrop-blur-xs,
