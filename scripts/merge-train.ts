@@ -46,6 +46,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { summariseBudgetFailure } from './verify-bundle-budget.ts';
+import {
+  assertPushAllowedInTestOrProbe,
+  failedBranchNameFor,
+  isValidQueueBranchName,
+} from './lib/pushGuard.ts';
 
 export interface CommitStatusUpdate {
   sha: string;
@@ -459,7 +464,7 @@ function listQueueEntries(cwd: string): QueueEntry[] {
       const [sha = '', ref = ''] = line.split(/\s+/);
       return { branch: ref.replace(/^refs\/heads\//, ''), sha };
     })
-    .filter((entry) => entry.branch.startsWith('queue-') && entry.sha.length > 0)
+    .filter((entry) => isValidQueueBranchName(entry.branch) && entry.sha.length > 0)
     .sort((a, b) => a.branch.localeCompare(b.branch));
 }
 
@@ -468,7 +473,13 @@ function listQueueBranches(cwd: string): string[] {
 }
 
 function failedBranchName(queueBranch: string): string {
-  return queueBranch.replace(/^queue-/, 'failed-');
+  return failedBranchNameFor(queueBranch);
+}
+
+/** Tests and probes may write only to a local bare origin, never the real GitHub remote. */
+function assertOriginWritable(cwd: string): void {
+  const originUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
+  assertPushAllowedInTestOrProbe(originUrl);
 }
 
 function hasConflictMarkersInRef(cwd: string, ref: string): boolean {
@@ -666,6 +677,7 @@ async function quarantineBranch(
   setStatus: (update: CommitStatusUpdate) => Promise<void>
 ): Promise<DrainItemResult> {
   const failedBranch = failedBranchName(branch);
+  assertOriginWritable(cwd);
   const failedRef = `refs/heads/${failedBranch}`;
   // GitHub refuses any ref longer than 255 bytes (GH005). `failed-` is one byte longer than `queue-`,
   // so a 244-character `queue-*` branch can exist while its `failed-*` quarantine twin cannot. That
@@ -717,6 +729,7 @@ async function recordAlreadyLanded(
     );
   }
   try {
+    assertOriginWritable(cwd);
     gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
   } catch (err) {
     // A queue branch left behind is drained again next run, and then reported as already landed.
@@ -730,6 +743,7 @@ async function recordAlreadyLanded(
 
 export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
   const cwd = path.resolve(options.cwd);
+  assertOriginWritable(cwd);
   const setStatus = options.setCommitStatus ?? defaultSetCommitStatus;
   const publishPages = options.publishPages ?? defaultPublishPages;
   const runFastChecks = options.runChecks ?? defaultRunFastChecks;
@@ -1041,6 +1055,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
 
     // Strict fast-forward push (never --force).
+    assertOriginWritable(cwd);
     const pushRes = git(cwd, ['push', '--no-verify', 'origin', 'main']);
     if (pushRes.status !== 0) {
       resetTo('origin/main');
@@ -1094,6 +1109,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       // one run cannot cancel the build its own next landing asks for.
       lastLandedSha = landedSha;
       try {
+        assertOriginWritable(cwd);
         gitOrThrow(cwd, ['push', 'origin', '--delete', item.branch]);
       } catch (err) {
         // A queue branch left behind is drained again next run and then lands as a no-op.
@@ -1290,6 +1306,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         if (!primaryRes || primaryRes.outcome === 'unverified') continue;
         for (const dup of dups) {
           try {
+            assertOriginWritable(cwd);
             gitOrThrow(cwd, ['push', 'origin', '--delete', dup.branch]);
           } catch (err) {
             console.warn(
