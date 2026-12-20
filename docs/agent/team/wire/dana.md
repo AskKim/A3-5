@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 16:50 CST — dana
+
+- Did: OAUTH-SETUP-FIX-1: fixed repo-checkable breaks in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md: Android state page now points at AskKim/buffy agent/archive/state (moved e8d682415), deepLinkRoutes 30-31 with settings at line 31, resolveGoogleCalendarClientId full path line 332-335, CalendarSection placeholder line 406, local proof names commit fecb0f3e3; docs only, one commit.
+- Ref: OAUTH-SETUP-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 16:25 CST — dana
 
 - Did: DOC-CLAIMS-COUNT-1: fixed docs/agent/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md: replaced the bare 1080 source count with the command and read commit 4a1348227, result 0 claims PASS; marked the job line as the page own work because no wire entry backs Bea approval; one commit, docs only.
