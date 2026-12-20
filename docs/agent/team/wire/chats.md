@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 16:10 CST — chats (chat: shows-action-zoom-fix-2026-12-20)
+
+- Did: Fixed the Shows screen show card action columns and Add Show button at 390 wide at 200% and 400% zoom in commit 1a9c0ecbe: at max-width 24rem the show card padding is 6 px, the show row wraps, the action column takes full width under the show title, and all four action buttons and Add Show use flex-wrap with tighter padding so every label is readable and inside a 44 x 44 px or bigger target; added a red-first render test at 195 and 98 px, focused shows tests 32/32, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base /A3-5/ (dev preview) at 5,075,967 B of 5,075,968 B (1 byte headroom), browser walk at 390 wide at 100/200/400 in the all-modules audit build (base /) shows all 8 action buttons and Add Show readable with 0 clipped, 0 outside, 0 small, 0 offscreen and 0 overlap; updated ZOOM_REFLOW_2026-12-20.md Shows rows and screenshots.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen show card action columns or Add Show; header link, Settings, Species select, card heading truncation, entry buttons and fixed bottom nav remain out of scope for later turns.
+- Chat: shows-action-zoom-fix-2026-12-20
+
 ### 2026-12-20 15:48 CST — chats (chat: reports-list-rows-zoom-fix-2026-12-20)
 
 - Did: Fixed the Reports screen report list rows at 390 wide at 200% and 400% zoom in commit 9b375a013: rows wrap, report names and descriptions stay readable with no truncation, keep a target of at least 44 x 44 px, and the page does not scroll sideways; added a red-first render test at 195 and 98 px, updated ZOOM_REFLOW_2026-12-20.md Reports rows and screenshots, focused reports tests 20/20, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base `/A3-5/` (dev preview) with 22 bytes headroom, browser walk at 390 wide at 100/200/400 in the all-modules audit build (base `/`) shows 0 clipped, 0 offscreen and 0 overlap.

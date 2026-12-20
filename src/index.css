@@ -843,10 +843,7 @@ body:has([data-g]) [aria-label='Settings'] {
     white-space: normal;
     overflow-wrap: anywhere;
     flex-wrap: wrap;
-    overflow: visible;
-    text-overflow: clip;
-    padding-left: 0.35rem;
-    padding-right: 0.35rem;
+    padding-inline: 0.35rem;
   }
 
   .aad-p .aad-act {
@@ -867,6 +864,18 @@ body:has([data-g]) [aria-label='Settings'] {
    One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
    every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
 @media (max-width: 24rem) {
+  .shw {
+    padding: 6px;
+  }
+
+  .shw-r {
+    flex-wrap: wrap;
+  }
+
+  .shw-a {
+    width: 100%;
+  }
+
   .ped-t .ped-anc {
     grid-template-columns: minmax(0, 1fr);
   }
