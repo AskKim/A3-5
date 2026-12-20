@@ -28,6 +28,8 @@ Newest first. Each line keeps its reason.
 
 ### 2026-12-19
 
+- App-read documents live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. The 13 state and findings pages that `src/domain/humanAttentionRegister.ts` names as evidence moved to `docs/app/admin/`; they are app requirements, so they do not leave AskKim/A3-5.
+
 - `AskKim/A3-5` holds only what the app needs and what Kim's other platform AIs (Gemini via AI Studio, Antigravity, Claude and any other she uses) load or require. Everything else — assistant memory, ledgers, per-assistant notes, team coordination pages and any other Buffy-only file — belongs in `AskKim/buffy` or `AskKim/staging`. Kim's ruling of 2026-12-19, in her words: "any file, and I do mean any, hard line, that is not required by one of my other platform ais, so for example if Gemini is loaded via AI studio, if they don't require those files, an anti-gravity doesn't, and Claude doesn't, Etc etc, then they do not belong in a 3-5". Reason: every extra file in A3-5 is read, tracked, merged and paid for on every platform and on every landing. This retires the 2026-12-16 keep decision `2026-12-16-team-prose-in-buffy-wire-and-ask-move-later`. Recorded in `docs/decisions/decisions.json` as `2026-12-19-only-what-an-ai-platform-needs-stays`; where: `AskKim/buffy` `agent/team/RULINGS_2026-12-19.md`.
 
 ### 2026-12-16

@@ -249,14 +249,11 @@ export function buildStillbornLitterNotes(sireName: string, damName: string): st
 }
 
 /**
- * The number of animals a kindling offers: the live count, or the weaned count once the keeper
- * entered one. Stillborn young are never included.
+ * The number of animals a kindling offers: the live count. Stillborn young are never included,
+ * and a weaned count never changes how many kits the kindling created.
  */
-export function survivorCountForLitter(liveBorn: number, weanedCount: number): number {
-  const live = Math.max(0, Math.round(Number(liveBorn) || 0));
-  const weaned = Math.max(0, Math.round(Number(weanedCount) || 0));
-  if (weaned > 0) return live > 0 ? Math.min(live, weaned) : weaned;
-  return live;
+export function survivorCountForLitter(liveBorn: number, _weanedCount: number): number {
+  return Math.max(0, Math.round(Number(liveBorn) || 0));
 }
 
 /**
