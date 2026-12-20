@@ -19,7 +19,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | Screen | Screenshots | Clipped controls at 200% | Clipped controls at 400% | Pushes the page sideways? |
 | --- | --- | --- | --- | --- |
 | Pedigree | `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 21 | 24 | No (`scrollWidth` stays at the viewport width) |
-| Add animal | pending | pending | pending | pending |
+| Add animal | `add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`, `add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png` | 8 | 19 | No (`scrollWidth` stays at the viewport width) |
 | Shows | pending | pending | pending | pending |
 | Reports | pending | pending | pending | pending |
 
@@ -105,3 +105,61 @@ Screenshots for this screen:
 | [pedigree-390-200-top.png](../../state/zoom-reflow-2026-12-20/pedigree-390-200-top.png) | Pedigree at 390 wide, 200% zoom, top of viewport |
 | [pedigree-390-400.png](../../state/zoom-reflow-2026-12-20/pedigree-390-400.png) | Pedigree at 390 wide, 400% zoom, full page |
 | [pedigree-390-400-top.png](../../state/zoom-reflow-2026-12-20/pedigree-390-400-top.png) | Pedigree at 390 wide, 400% zoom, top of viewport |
+
+### Add animal form
+
+Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The dialog is `[role="dialog"]` titled `Add Rabbit`, full-screen (390 × 844 at normal zoom), with its own header, a scrolling form body, and a footer with `Cancel` and `Save Rabbit`.
+
+At 200% (`add-animal-390-200.png`, `add-animal-390-200-details.png`, `add-animal-390-200-parents.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 200% | `Buck` sex segmented button | dialog form, `Sex` row | 36 px box, 39 px label text clipped |
+| 200% | `Doe` sex segmented button | `Sex` row | 36 px box, `Doe` touches the edges of its box |
+| 200% | `Unknown` sex segmented button | `Sex` row | 36 px box, 64 px label clipped |
+| 200% | `Owned` ownership segmented button | `More details (optional) — ownership, cost and cull`, `Ownership Classification` row | 24 px box, 59 px label clipped to a sliver |
+| 200% | `Reference` ownership segmented button | `Ownership Classification` row | 24 px box, 76 px label clipped |
+| 200% | `Outside` ownership segmented button | `Ownership Classification` row | 24 px box, 63 px label clipped |
+| 200% | `Choose a birth date` calendar button | `Birth Date` row, right of the month/day/year inputs | clipped horizontally by its card; only part of the 32 px button shows |
+| 200% | Form body: `Animal Name *`, `ID`, `Herd Status`, `Breed`, `Variety / Color`, `Birth Date`, `Weight`, `Weight unit`, `Sire (Buck)`, `Dam (Doe)`, notes fields, `+ Select Photo(s)` | dialog middle | the whole form lives in a 48 px-tall scrolling slot (1496 px of form content in 48 px); one line shows at a time and the `More below` pill sits over that slot |
+
+Also seen at 200%: the dialog title `Add Rabbit` wraps to two lines and the note `Species: Rabbit · Parent links restricted to Rabbit herd` wraps to five lines, taking the top half of the 422 px viewport; the `More below` pill overlays the visible form line; `Cancel` and `Save Rabbit` stay visible in the footer. The page behind is inert.
+
+At 400% (`add-animal-390-400.png`, `add-animal-390-400-details.png`, `add-animal-390-400-parents.png`):
+
+| Zoom | Control | Where it sits | What happens |
+| --- | --- | --- | --- |
+| 400% | `Buck` sex segmented button | dialog form, `Sex` row | 20 px box, 39 px label clipped |
+| 400% | `Doe` sex segmented button | `Sex` row | 20 px box, 34 px label clipped |
+| 400% | `Unknown` sex segmented button | `Sex` row | 20 px box, 64 px label clipped |
+| 400% | `Herd Status` select | dialog form, after `Sex` | 32 px wide; the selected value cannot be read |
+| 400% | `More details (optional) — ownership, cost and cull` summary | form body, before `Breed` | 32 px box, 81 px title text clipped |
+| 400% | `Owned` ownership segmented button | `Ownership Classification` row | 16 px box, 59 px label clipped |
+| 400% | `Reference` ownership segmented button | `Ownership Classification` row | 16 px box, 76 px label clipped |
+| 400% | `Outside` ownership segmented button | `Ownership Classification` row | 16 px box, 63 px label clipped |
+| 400% | `Birth day` input | `Birth Date` row | right edge at x=106 against 98 px; clipped by its card |
+| 400% | `Birth year` input | `Birth Date` row | right edge at x=162; clipped by its card |
+| 400% | `Choose a birth date` calendar button | `Birth Date` row, right end | right edge at x=194; clipped by its card |
+| 400% | `Weight unit` select | `Weight` row | right edge at x=159; clipped by its card |
+| 400% | `Sire (Buck)` select | `Parents (Rabbit Only)` row | 26 px wide; the selected value cannot be read |
+| 400% | `Dam (Doe)` select | `Parents (Rabbit Only)` row | 26 px wide; the selected value cannot be read |
+| 400% | `More details (optional) — genetics, registry numbers and notes` summary | form body, after the parent selects | 32 px box, 73 px title text clipped |
+| 400% | `+ Select Photo(s)` button | `Attach Animal Photos` section | 30 px box, 67 px label clipped |
+| 400% | `Cancel` button | dialog footer, left | right edge at x=108 against 98 px; clipped, and it sits over the scrolled form content at 400% |
+| 400% | `Save Rabbit` button | dialog footer, left | right edge at x=112 against 98 px; clipped, and it sits over the scrolled form content |
+| 400% | Form body controls | dialog middle | the form lives in the same 48 px-tall scrolling slot (2053 px of content in 48 px); the `More above` / `More below` pills sit over the slot and over the footer buttons |
+
+Also seen at 400%: the dialog title scrolls out of view (the top shows only the tail of the species note `links restricted to Rabbit herd` and the `Close modal` X); the `Close modal` button fits at 40 × 40; `Breed` and `Variety / Color` inputs are 54 px wide and their dropdown buttons sit on the same row.
+
+**Add animal form reflows cleanly?** No. It never scrolls sideways, but the dialog gives the form only a 48 px-high window at both zooms, 7 controls clip at 200% and 18 controls clip at 400%, and at 400% the footer `Cancel` and `Save Rabbit` buttons overlap the form body and leave the viewport.
+
+Screenshots for this screen:
+
+| File | What it shows |
+| --- | --- |
+| [add-animal-390-200.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200.png) | Add Rabbit dialog at 390 wide, 200% zoom, top |
+| [add-animal-390-200-details.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200-details.png) | Add Rabbit at 200% with the form scrolled to the ownership section |
+| [add-animal-390-200-parents.png](../../state/zoom-reflow-2026-12-20/add-animal-390-200-parents.png) | Add Rabbit at 200% with the form scrolled to the parents section |
+| [add-animal-390-400.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400.png) | Add Rabbit dialog at 390 wide, 400% zoom, top |
+| [add-animal-390-400-details.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-details.png) | Add Rabbit at 400% with the form scrolled to the ownership section |
+| [add-animal-390-400-parents.png](../../state/zoom-reflow-2026-12-20/add-animal-390-400-parents.png) | Add Rabbit at 400% with the form scrolled to the parents section |
