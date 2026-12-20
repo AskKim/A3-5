@@ -260,6 +260,7 @@ export type WorkspaceStoreHusbandryFacade = Pick<
   | 'completeBreedingTaskWithOutcome'
   | 'deleteBreeding'
   | 'addCareLog'
+  | 'updateCareLog'
   | 'commitBenchEntry'
   | 'deleteCareLog'
   | 'saveShow'

@@ -11,7 +11,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AdminScreen } from '../AdminScreen';
-import { ADMIN_PLAN_RUN_SUMMARY } from '../../app/adminPlanRunSummary';
 
 afterEach(cleanup);
 
@@ -41,16 +40,11 @@ describe('AdminScreen', () => {
     expect(screen.getByRole('button', { name: /Hide Module Helper/i })).toBeTruthy();
   });
 
-  it('reads the project state from the generated queue snapshot, not from its own numbers', () => {
+  it('shows the owner rows and the rules cards, and holds no plan count of its own', () => {
     renderAdmin();
 
-    // The four counts the owner asked for, each labelled where a reader looks for it.
-    for (const label of ['Free', 'Claimed', 'Gated', 'Done today']) {
-      expect(screen.getByText(label)).toBeTruthy();
-    }
-    expect(
-      screen.getByText(new RegExp(`${ADMIN_PLAN_RUN_SUMMARY.totalPlans} open plan file`))
-    ).toBeTruthy();
+    // The plan counts left with the plans queue (2026-12-19), so the card carries no count tiles.
+    expect(screen.queryByText('Done today')).toBeNull();
     // The rules card names the files that hold the full wording rather than restating it.
     expect(screen.getByRole('link', { name: 'WORK_ORDER_PROTOCOL.md' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'LANDING.md' })).toBeTruthy();
@@ -92,7 +86,7 @@ describe('AdminScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Run page/i }));
     expect(screen.getByRole('heading', { level: 1, name: 'Run page' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /The queue, plan by plan/i })).toBeTruthy();
+    expect(screen.getByText(/plans moved to `AskKim\/staging`/i)).toBeTruthy();
     expect(screen.getByRole('button', { name: /Back to Admin/i })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: /Back to Admin/i }));

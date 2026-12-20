@@ -191,7 +191,7 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
   decides how much `sitemap.xml` carries, so a local number can be smaller than the train's. Set it
   before trusting a precache figure, or expect the train's number to differ.
 - **The merged tree carries other chats' bytes.** Two branches that each fit can overflow together, and
-  a generated file such as `src/app/adminPlanRunSummary.ts` conflicts on nearly every merge. Merge
+  a generated file such as `MODULES.md` conflicts on nearly every merge. Merge
   `refs/claim/base` before you push and regenerate the rendered files.
 - **Only additive README table rows are resolved by the train itself.** A conflict confined to
   `docs/README.md` or `docs/agent/README.md` is resolved only when every conflict hunk is complete

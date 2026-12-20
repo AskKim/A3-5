@@ -16,9 +16,8 @@
       "decision": "New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created.",
       "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
       "level": "gated",
-      "status": "active",
+      "status": "superseded",
       "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
-      "gate": "verify:decisions",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -37,7 +36,8 @@
             "`verify:plans` fails any new `handoff-*` or `plan-*` file"
           ]
         }
-      ]
+      ],
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-11-28-every-platform-guarantee-has-a-gate",
@@ -225,9 +225,9 @@
       "decision": "A chat claims its handoff before starting, touches it on later runs and releases it when the plan is finished and deleted.",
       "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
       "level": "rule",
-      "status": "active",
+      "status": "superseded",
       "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
-      "gate": "verify:plans"
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-12-04-improvement-id-claim-before-entry",
@@ -1163,9 +1163,8 @@
       "decision": "A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps.",
       "why": "A quiet claim is already scored free, so failing every landing on an abandoned pair turned `verify:plans` red on unrelated work and the only cure was releasing another chat's claim. The repair copies a heartbeat that exists, so a pair with no live side stays quiet and free.",
       "level": "gated",
-      "status": "active",
-      "where": "scripts/verify-plans.ts",
-      "gate": "verify:plans",
+      "status": "superseded",
+      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -1173,7 +1172,8 @@
             "QUIET-PARENT"
           ]
         }
-      ]
+      ],
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-12-11-crossbreed-three-generation-window",
@@ -1662,6 +1662,15 @@
       "level": "rule",
       "status": "active",
       "where": "AskKim/buffy agent/START_AS_A_NEW_ASSISTANT.md"
+    },
+    {
+      "id": "2026-12-19-plans-leave-a3-5",
+      "decidedOn": "2026-12-19",
+      "decision": "The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it.",
+      "why": "The Admin Run counter was hand-built and had been wrong for a long while, and nobody has written a plan in A3-5 since the plans moved. A repo that holds no plans cannot compute a plan page, and the Merge Train's own rebuild kept writing the queue back to zero.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/post-git-merge.sh"
     },
     {
       "id": "2026-12-19-app-read-documents-live-under-docs-app",

@@ -84,6 +84,9 @@ export function animalInHerdScope(
  */
 export type HerdAgeGroup = 'Kit' | 'Junior' | 'Adult';
 
+/** The age dropdown's value: `all` keeps every age bracket in the list. */
+export type HerdAgeFilter = 'all' | HerdAgeGroup;
+
 export interface HerdAgeBracket {
   key: HerdAgeGroup;
   /** Plural label the age dropdown shows for this bracket. */
@@ -234,6 +237,53 @@ export function countHerdFilterTabCounts(
   };
 }
 
+export interface HerdVisibleFacetCounts {
+  activeCount: number;
+  cullCount: number;
+  archivedCount: number;
+  maleCount: number;
+  femaleCount: number;
+  allAgesCount: number;
+  kitCount: number;
+  juniorCount: number;
+  adultCount: number;
+  forSaleCount: number;
+  withdrawalCount: number;
+  needsAttentionCount: number;
+  needsFixCount: number;
+  conflictsCount: number;
+}
+
+/**
+ * The counts a keeper reads beside the filters, each counting the rows the list would show for
+ * that choice while every other active filter stays in force. The status choices exclude the
+ * status scope, the sex choices exclude the sex scope, the age choices exclude the age scope, and
+ * the flag chips exclude the chip scope, so the selected choice and the footer always agree.
+ */
+export function countHerdVisibleFacets(
+  inputs: HerdFilterAndSortInputs
+): HerdVisibleFacetCounts {
+  const base: HerdFilterAndSortInputs = { ...inputs, sortBy: 'default' };
+  const countFor = (overrides: Partial<HerdFilterAndSortInputs>): number =>
+    filterAndSortHerdAnimals({ ...base, ...overrides }).length;
+  return {
+    activeCount: countFor({ statusFilter: 'Active' }),
+    cullCount: countFor({ statusFilter: 'Cull' }),
+    archivedCount: countFor({ statusFilter: 'Archived' }),
+    maleCount: countFor({ sexFilter: 'Male' }),
+    femaleCount: countFor({ sexFilter: 'Female' }),
+    allAgesCount: countFor({ ageFilter: 'all' }),
+    kitCount: countFor({ ageFilter: 'Kit' }),
+    juniorCount: countFor({ ageFilter: 'Junior' }),
+    adultCount: countFor({ ageFilter: 'Adult' }),
+    forSaleCount: countFor({ filterKey: 'ForSale' }),
+    withdrawalCount: countFor({ filterKey: 'Withdrawal' }),
+    needsAttentionCount: countFor({ filterKey: 'NeedsAttention' }),
+    needsFixCount: countFor({ filterKey: 'NeedsFix' }),
+    conflictsCount: countFor({ filterKey: 'Conflicts' }),
+  };
+}
+
 export function buildFullCarrierAnalysisById(
   animals: Animal[],
   herdById: Map<string, Animal>,
@@ -257,8 +307,8 @@ export interface HerdFilterAndSortInputs {
   breedFilter?: string;
   /** Dropdown sex scope: `all` or one sex. */
   sexFilter?: 'all' | 'Male' | 'Female';
-  /** Dropdown age scope, or absent for every age bracket. */
-  ageFilter?: HerdAgeGroup;
+  /** Dropdown age scope, or `all`/absent for every age bracket. */
+  ageFilter?: HerdAgeFilter;
   /** The species' junior-age line and today, so an age chip's rows match its count. */
   speciesProfile?: JuniorAgeProfile | null;
   todayIso?: string;
@@ -303,7 +353,11 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       return false;
     }
     if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
-    if (ageFilter && resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter) {
+    if (
+      ageFilter &&
+      ageFilter !== 'all' &&
+      resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter
+    ) {
       return false;
     }
     if (filterKey === 'Male' && a.sex !== 'Male') return false;

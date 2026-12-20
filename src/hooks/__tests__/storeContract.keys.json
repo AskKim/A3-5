@@ -204,6 +204,7 @@
   "triggerPersistentStorageRequest",
   "updateAnimalPhotoCaption",
   "updateBreedingOutcome",
+  "updateCareLog",
   "updateCloudSyncSettings",
   "updateSettings",
   "updateSpeciesTargetWeightCurve",
