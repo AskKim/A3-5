@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 14:28 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 1: in AskKim/staging plans/workorder-after-tag-tidy.yaml changed open TODO row L29 (QADD-NIT-2) to remove the bare 475 px / 330 px / 463 px layout figures and state the job instead; kept commit 68a48a74c. Staging main commit 2decedb pushed 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 13:46 CST — dana
 
 - Did: Landed DONE-PATHS-SIX-1: added 5 entries to scripts/done-plan-paths-allowlist.json (workorder-agent-struggle-ledger A1 and A3 path docs/agent/MEASURE_ONCE.md reason moved, real page docs/agent/rules/MEASURING.md; B2 path docs/plans/plan-scratch-bare-figure.yaml reason retired; workorder-spaghetti-shape-residuals W3 paths docs/agent/state/w3-crm-390.png and docs/agent/state/w3-breeding-calendar-modal-390.png reason retired in commit 06946595f). npm run verify:done-plan-paths now fails with exactly 2 missing paths, both in row S1 (src/engine/storage/README.md and src/engine/storage/sqliteOpfsVfsAdapter.ts). Commit 61b5e9697 ready 2026-12-20T19:44:48Z, pushed 2026-12-20T19:45:05Z, merge 9471a4a52 landed 2026-12-20T19:45:45Z, wait 0.7 min (40 s).
