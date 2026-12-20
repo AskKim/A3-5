@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
+
+- Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
+- Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
+- Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
+- Chat: freebuff-full-storage-close
+
 ### 2026-12-19 17:16 CST — chats (chat: freebuff-full-storage-fix)
 
 - Did: Fixed three full-storage defects from OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19 and re-walked them with the CDP quota stub at 390x844 and 1280x900: the editor save-failure alert now has an in-modal Open Recovery & Backups button (closes editor, opens backup section), editor save alert and Hub backup error alert scroll into view on appearance, and the ZIP failure sentence names Timestamped Full Backup (.JSON) in one plain sentence; added tests for the ZIP fallback name, backup alert scroll, editor alert scroll and recovery button; closed the three defects in the findings page with lines on what changed.
