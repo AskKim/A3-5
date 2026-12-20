@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 23:11 CST — dana
+
+- Did: PLAN-TOOL-FIX-2 batch 2: PLAN_LIFECYCLE, LANDING and MISSION_GOALS drop retired plan commands and point work plans at AskKim/staging/plans/; WORK_ORDER_PROTOCOL unchanged; rule wording left for Kim.
+- Ref: PLAN-TOOL-FIX-2
+- Do not repeat: Nothing.
+
 ### 2026-12-19 22:28 CST — dana
 
 - Did: PLAN-TOOL-FIX-1 batch 1: AGENTS.md drops the stale claim/queue pointer and claim pairs; start and resume backlog prompts point work plans at AskKim/staging/plans/; regen refreshed generated size rows and the decision pin was updated.
