@@ -8,6 +8,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `7048020ad` fetched 2026-12-19 from `AskKim/A3-5`; `origin/main` moved during the walk and this branch merged `e7fb0f59c` (merge `87b5efcea`) and then the green tip `bf6382ed4` (merge `1337c6d69`) before landing.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, build `A4-C-75_` (asset `assets/index-A4-C-75_.js`), built `2026-12-19 17:38` as shown in Settings. The last successful Deploy to GitHub Pages run when the walk started was run `50548791981` from `2ccd948dc` (2026-12-19T22:36:49Z). A later deploy from `a5fcd82a1` started at 22:49:29Z and failed at 22:54:29Z, so the public preview stayed on `A4-C-75_`; the public HTML still named `assets/index-A4-C-75_.js` at the end of the walk.
 
+**State today (2026-12-20):** Still real — findings 1 and 3 are fixed by `156dad596`, `4329b1817` and `8f67f912a` (print media, phone stacking, wide 8 Gen cards); findings 2 and 4–10 remain, including `8 Gen` drawing 15 cards and saying `8-Gen`.
+
 ## PART 1 — FOR HUMANS
 
 I walked the Pedigree screen as a rabbit keeper in the first week, on a phone held upright (390 × 844 with touch emulation) and on a desktop (1280 × 900), on the public preview. I used the app's own screens only. I did not read source files to decide what the app does.

@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `4b6cc98b8` before landing (initial read `bd2cc681b`, also read at `f5b4aff89`). `AskKim/staging` at `28fd5fc`; `AskKim/buffy` at `d8cc010`, with `agent/team/RULINGS_2026-12-19.md` last changed at `13ea139`.
 **Job:** fresh-eyes read of `docs/agent/V3_TAG.md` and the tag blockers it names. Docs only. No source, test, workflow, deploy file, rule gate, ceiling or bundle value changed.
 
+**State today (2026-12-20):** Still real in part — the fixed lines hold in `docs/agent/V3_TAG.md`, `scripts/chunk-budget.json` reason text still says 1,216 KiB dev, and the packet-3 plans blocker no longer exists because the plans queue was dropped.
+
 ## PART 1 — FOR HUMANS
 
 The V3 tag page had three kinds of wrong or stale line: its scope still named the old two must-works
