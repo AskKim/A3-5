@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — orphan docs and retired wake cards job (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-18
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -20,8 +20,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
   - Script: `scripts/orphan-docs-retired-cards.ts` reads tracked `docs/**/*.md` pages and all
     tracked Markdown link sources on fresh `main`, resolves non-image links with fences and inline
     code skipped, checks mentions in `docs/README.md`, `docs/agent/README.md` and
-    `docs/agent/MEMORY_JOGGER.md`, and derives live chat labels from `- Chat:` lines in
-    `docs/agent/team/wire/chats.md`. It updates
+    `docs/agent/MEMORY_JOGGER.md`, and derives live chat labels from the `(chat: ...)` heading
+    labels and `- Chat:` lines in `docs/agent/team/wire/chats.md`. It updates
     one rolling GitHub issue labelled `orphan-docs-retired-cards` (marker
     `<!-- orphan-docs-retired-cards -->`), clean or with findings. It never edits a repository
     file, pushes to `main` or opens a pull request.
@@ -47,9 +47,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Never touched.** `AskKim/Pedigree`, live deploy files and paths, prompts, the scorecard,
   budgets, ceilings, `verify:*` thresholds, other workflows, `export/`, `import/`, `upload/` and
   `old/`.
-- **Next exact step.** Merge fresh `origin/main` before queueing and land through the Merge Train.
-  Then dispatch **Orphan Docs and Retired Wake Cards** once by hand from `main` to confirm the
-  rolling issue.
+- **Next exact step.** None. Landed on `main` as merge commit `f6421636d` (2026-12-17 13:25 UTC)
+  and dispatched once by hand the same day; the issue rolls on its weekly schedule.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

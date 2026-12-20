@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 03:28 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/orphan-docs-retired-cards-2026-12-17.md at current origin/main: checked paths, counts, commands, links and dates; re-ran workflows:write, knowledge:write, the focused 6 tests and the dry-run (143 docs pages scanned, 1 orphan, 1 retired wake card, 308 live labels); updated Next exact step to landed merge commit f6421636d and its same-day dispatch, stated live labels come from both (chat: ...) heading labels and - Chat: lines, and set Last-Edited Timestamp to 2026-12-20.
+- Ref: ORPHAN-DOCS-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 02:29 CST — dana
 
 - Did: fresh-eyes read of the two-device handoff page, now at AskKim/staging plans/two-device-handoff-2026-12-19.md after the concurrent move (19e554cda removed the A3-5 copy): updated the stale UI names to Kim's ruling (Complete Backup (.ZIP), .JSON/.ZIP backups) and the 2026-12-20 timestamp; staging commit 80f14a5. A3-5 carries only this wire record.
