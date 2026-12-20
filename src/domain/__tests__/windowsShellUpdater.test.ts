@@ -407,10 +407,4 @@ describe('WIN-SHELL-UPDATER-1 shell files and release signing', () => {
     expect(release).toContain('updater-signing.key');
     expect(release).toContain('requireSignedVersion');
   });
-
-  it('records the state page with the open real-Windows proof', () => {
-    const state = readRepoFile('docs/agent/state/windows-shell-updater-1-2026-12-18.md');
-    expect(state).toContain('WIN-SHELL-UPDATER-1');
-    expect(state).toMatch(/real Windows proof .*open/i);
-  });
 });

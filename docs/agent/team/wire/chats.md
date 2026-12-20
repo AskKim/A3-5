@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Land Batch 25 through the Merge Train after focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:decisions, verify:gates and git diff --check.
 - Do not repeat: Nothing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 20:00 CST — chats (chat: freebuff-windows-updater-doc-tidy)
+
+- Did: Retired the last doc-reading test and the still-open drumbeat around the Windows shell updater: dropped the windowsShellUpdater.test.ts case that read docs/agent/state/windows-shell-updater-1-2026-12-18.md (all other cases kept, including the UPDATER_RELEASE.md guard), reworded desktop-wrapper/UPDATER_RELEASE.md to a real-Windows checklist with what each run checks and what is next (no still-open proof wording), dropped the matching README line, removed the state page and its rows in docs/README.md and docs/agent/README.md and its docs/agent/LIVE_DOCS.txt line from A3-5, and moved the page unchanged in words (relative links adjusted) to AskKim/buffy agent/archive/state/windows-shell-updater-1-2026-12-18.md (buffy commit 39144e53).
+- Ref: Land through the merge train; updater test file, tsc, audit:docs, doc-links, live-docs, agent-index, wire, wire-index, decisions, gates and git diff --check green; no workflow, deploy, updater code, ceiling or bundle change.
+- Do not repeat: Nothing; the copy in AskKim/buffy keeps its history words as requested.
+- Chat: freebuff-windows-updater-doc-tidy
 ### 2026-12-19 19:49 CST — chats (chat: docs/app move)
 
 - Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
