@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:47 CST — casey
+
+- Did: Added Nora (Buffy E) as the eighth team seat at the owner's word: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists nora at the end; added the new wire/nora.md opening entry and ask/nora.md empty page; rebuilt the wire and ask indexes; updated ASK.md, the team README counts, wake README, docs/README author links, and the teamWire/teamAsk/teamWake comment headers; updated both roster test assertions.
+- Ref: This landing; docs/agent/team/wire/nora.md, docs/agent/team/ask/nora.md, docs/README.md, docs/agent/team/ASK.md, docs/agent/team/README.md, docs/agent/team/wake/README.md.
+- Do not repeat: Wake cards stay per chat, so no Nora wake card was added; docs/agent/team/WIRE.md is not in A3-5 (moved to AskKim/buffy in Batch 5), so its author list was not edited here; no rule, gate, ceiling, workflow or deploy file changed.
+
 ### 2026-12-20 15:34 CST — casey
 
 - Did: Completed the T2 zero-behavior cuts on fresh origin/main 5b22843a4: removed six dead declarations (four unused architecture-scan constants plus the stale header, start-here required, pushGuard remoteUrlForGuard), removed the two tracked hidden-boot-eager JS chunks and their .gitignore exceptions, corrected the fixture README and reworded the historical WIRE.md mention; kept walkNonTestTsFiles, the test-held exports and boot-map.json.

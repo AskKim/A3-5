@@ -57,7 +57,7 @@ afterEach(() => {
 
 describe('the ask line keeps one file per author', () => {
   it('signs seven short names, casey and dana included', () => {
-    expect(ASK_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana']);
+    expect(ASK_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora']);
   });
 
   it('keeps two authors’ questions intact and regenerates one index that holds both', () => {
