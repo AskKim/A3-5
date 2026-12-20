@@ -310,6 +310,14 @@ describe('AnimalEditorModal weight unit', () => {
     expect(second.onSave.mock.calls[0][0].weightGrams).toBe(4678);
   });
 
+  it('reads compound 4 lb 8 oz and saves 2,041 g', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Compound Doe' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4 lb 8 oz' } });
+    await saveWithBlankBreedWarning(onSave);
+    expect(onSave.mock.calls[0][0].weightGrams).toBe(2041);
+  });
+
   it('WEIGHT-UNITS-ENTRY-1: reads a bare number in grams and shows the grams example', async () => {
     const { onSave } = renderEditor({ preferredUnit: 'grams' });
     const input = screen.getByLabelText('Weight') as HTMLInputElement;

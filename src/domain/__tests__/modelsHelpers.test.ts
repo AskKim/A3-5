@@ -254,6 +254,20 @@ describe('models helpers — status and weight', () => {
     }
   });
 
+  it('WEIGHT-UNITS-ENTRY-1: reads compound 4 lb 8 oz as 2,041 g in any unit', () => {
+    for (const unit of ['lbs_oz', 'lbs_oz_hash', 'lbs', 'kg', 'grams'] as const) {
+      expect(parseWeightInputToGrams('4 lb 8 oz', unit)).toBe(2041);
+    }
+    expect(parseWeightInputToGrams('4 lbs 8 oz', 'lbs_oz')).toBe(2041);
+    expect(parseWeightInputToGrams('4 pounds 8 ounces', 'lbs_oz')).toBe(2041);
+    expect(parseWeightInputToGrams('4 lb 8 oz', 'lbs_oz')).toBe(
+      parseWeightInputToGrams('4#8', 'lbs_oz')
+    );
+    expect(parseWeightInputToGrams('4 lb 8 oz', 'lbs_oz')).toBe(
+      parseWeightInputToGrams('4.8', 'lbs_oz')
+    );
+  });
+
   it('WEIGHT-UNITS-ENTRY-1: reads dot input as pounds.ounces in pound-ounce units', () => {
     for (const unit of ['lbs_oz', 'lbs_oz_hash'] as const) {
       expect(parseWeightInputToGrams('10.5', unit)).toBe(4678);
@@ -289,6 +303,11 @@ describe('models helpers — status and weight', () => {
     expect(parseWeightInputToGrams('10.16', 'lbs_oz')).toBe(0);
     expect(parseWeightInputToGrams('10.20', 'lbs_oz_hash')).toBe(0);
     expect(parseWeightInputToGrams('10#16', 'lbs')).toBe(0);
+    expect(parseWeightInputToGrams('4 lb 16 oz', 'lbs_oz')).toBe(0);
+    expect(getWeightInputError('4 lb 16 oz', 'lbs_oz')).toBe(
+      'Ounces must be 15 or less. Use 5 lb 0 oz.'
+    );
+    expect(getWeightInputError('4 lb 8 oz', 'lbs_oz')).toBeNull();
     expect(getWeightInputError('10.20', 'lbs_oz_hash')).toMatch(/15 or less/i);
     expect(getWeightInputError('10.20', 'lbs_oz_hash')).toContain('11.0');
     expect(getWeightInputError('10#16', 'lbs')).toMatch(/15 or less/i);

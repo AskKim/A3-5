@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
+
+- Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
+- Ref: No plan file claimed; defect fix for compound pounds-and-ounces weight entry.
+- Do not repeat: Nothing waits.
+- Chat: weight compound fix
 ### 2026-12-19 21:06 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Updated docs/repo/README.md counts to fresh main 9702c4cd2 after the plans README drop removed two agent process pages: 144 docs pages = 33 app docs + 72 repo-admin pages + 38 agent process pages + 1 signpost; docs/agent 99, docs/app 14, docs/agent/state 14 reader-held. No new state path refs.
