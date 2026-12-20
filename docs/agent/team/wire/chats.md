@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
 - Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
 - Chat: tasks-care-breeding-keeper-walk
+### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
+
+- Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
+- Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
+- Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
+- Chat: freebuff-full-storage-close
 
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
