@@ -25,6 +25,7 @@ import {
   isHealthWikiUrlRestricted,
   isPdfFileName,
   normalizeAllowedWikiLanguages,
+  normalizePreferredDomainSuffix,
   normalizePreferredWikiSources,
   normalizeReminderIntervalDays,
   normalizeRestrictedDomain,
@@ -549,5 +550,367 @@ describe('healthReference — curated wikis, PDF metadata normalization & extern
     expect(
       normalizedPreferred.some((p) => p.name === 'Wageningen University' && !p.builtIn)
     ).toBe(true);
+  });
+
+  it('normalizes restricted domains at the blank and length boundaries', () => {
+    expect(normalizeRestrictedDomain('https://')).toBe('');
+    expect(normalizeRestrictedDomain(`https://www.${'a'.repeat(249)}.org/x`)).toBe('');
+    expect(normalizeRestrictedDomain('https://www.Rabbit.org.:8080/x')).toBe('rabbit.org');
+    expect(normalizeRestrictedDomain(42)).toBe('');
+  });
+
+  it('handles blank and malformed URLs in restriction checks', () => {
+    expect(isHealthWikiUrlRestricted('')).toBeNull();
+    expect(isHealthWikiUrlRestricted('not a url')).toBeNull();
+    expect(isHealthWikiUrlRestricted('https://rabbit.org:99999/x')?.name).toBe(
+      'House Rabbit Society'
+    );
+
+    // A raw restricted row with an empty domain never blocks a host it cannot name.
+    const rawList = [
+      { id: 'blank', name: 'Unlisted Blog', domains: [''], reason: '', builtIn: false },
+    ];
+    expect(
+      findMatchingRestrictedWikiSource(
+        { source: 'Plain Source', title: 'Plain Guide', url: 'https://rabbit.org/x' },
+        rawList
+      )
+    ).toBeNull();
+  });
+
+  it('normalizes restricted source rows: fresh id, slug fallback, skipped rows and later duplicate wins', () => {
+    const withFreshId = normalizeRestrictedWikiSources([
+      null,
+      'not-an-object',
+      { id: 'no-name' },
+      { id: 'farm-blog', name: 'Farm Blog', domains: ['https://www.FarmBlog.org/x'], reason: 'Unvetted' },
+    ]);
+    expect(withFreshId.find((s) => s.name === 'Farm Blog')).toEqual({
+      id: 'farm-blog',
+      name: 'Farm Blog',
+      domains: ['farmblog.org'],
+      reason: 'Unvetted',
+      builtIn: false,
+    });
+    expect(withFreshId.some((s) => s.id === 'no-name')).toBe(false);
+
+    const slugFallback = normalizeRestrictedWikiSources([{ name: '!!!' }]);
+    expect(slugFallback.find((s) => s.name === '!!!')?.id).toBe('restricted-custom-source');
+
+    const duplicates = normalizeRestrictedWikiSources([
+      { name: 'Dup Blog', domains: ['dup.org'], reason: 'first' },
+      { name: 'Dup Blog', domains: ['dup.org'], reason: 'second' },
+    ]);
+    const dupRows = duplicates.filter((s) => s.name === 'Dup Blog');
+    expect(dupRows).toHaveLength(1);
+    expect(dupRows[0]?.reason).toBe('second');
+  });
+
+  it('normalizes preferred source rows: defaults, fresh id, slug fallback, keywords, duplicates and built-in name', () => {
+    const fallback = normalizePreferredWikiSources(undefined);
+    expect(fallback).toHaveLength(DEFAULT_PREFERRED_WIKI_SOURCES.length);
+    expect(fallback.every((s) => s.builtIn)).toBe(true);
+
+    const custom = normalizePreferredWikiSources([
+      null,
+      'not-an-object',
+      { id: 'no-name' },
+      {
+        id: 'wur',
+        name: 'Wageningen University',
+        domains: ['https://www.wur.nl/en'],
+        domainSuffixes: ['nl'],
+        nameKeywords: ['  WUR  ', '', '   '],
+        description: 'Dutch university',
+      },
+    ]);
+    expect(custom.find((s) => s.id === 'wur')).toEqual({
+      id: 'wur',
+      name: 'Wageningen University',
+      category: 'custom',
+      categoryLabel: 'Custom Preferred Source',
+      domains: ['wur.nl'],
+      domainSuffixes: ['.nl'],
+      nameKeywords: ['wur'],
+      description: 'Dutch university',
+      builtIn: false,
+    });
+    expect(custom.some((s) => s.id === 'no-name')).toBe(false);
+
+    const slugFallback = normalizePreferredWikiSources([{ name: '!!!' }]);
+    expect(slugFallback.find((s) => s.name === '!!!')?.id).toBe('preferred-custom-source');
+
+    const duplicates = normalizePreferredWikiSources([
+      { name: 'Dup Uni', description: 'first' },
+      { name: 'Dup Uni', description: 'second' },
+    ]);
+    const dupRows = duplicates.filter((s) => s.name === 'Dup Uni');
+    expect(dupRows).toHaveLength(1);
+    expect(dupRows[0]?.description).toBe('second');
+
+    const namedLikeBuiltIn = normalizePreferredWikiSources([
+      { name: 'Merck Veterinary Manual', domains: ['evil.example'] },
+    ]);
+    const merck = namedLikeBuiltIn.find((s) => s.id === 'preferred-merck-vet-manual');
+    expect(merck?.domains).toContain('merckvetmanual.com');
+    expect(merck?.domains).not.toContain('evil.example');
+    expect(namedLikeBuiltIn).toHaveLength(DEFAULT_PREFERRED_WIKI_SOURCES.length);
+  });
+
+  it('rejects blank domain suffixes and empty raw suffix rows', () => {
+    expect(normalizePreferredDomainSuffix('   ')).toBe('');
+    expect(normalizePreferredDomainSuffix('***')).toBe('');
+    expect(normalizePreferredDomainSuffix('*.edu')).toBe('.edu');
+
+    const rawPreferred = [
+      {
+        id: 'empty-suffix',
+        name: 'Empty Suffix',
+        category: 'custom' as const,
+        categoryLabel: 'Custom Preferred Source',
+        domains: [],
+        domainSuffixes: [''],
+        nameKeywords: [],
+        description: '',
+        builtIn: false,
+      },
+    ];
+    expect(
+      findMatchingPreferredWikiSource(
+        { source: 'Other', title: 'Other', url: 'https://goat.example.org/a' },
+        rawPreferred
+      )
+    ).toBeNull();
+  });
+
+  it('returns no species matches for a blank species name while keeping general links', () => {
+    for (const blank of ['', '   ']) {
+      const grouped = getHealthWikiLinksForSpecies(blank);
+      expect(grouped.speciesMatches).toHaveLength(0);
+      expect(grouped.generalReferences.length).toBeGreaterThan(0);
+      expect(grouped.otherSpeciesReferences.length).toBeGreaterThan(0);
+      expect(grouped.generalReferences.every((r) => r.speciesTags.includes('General'))).toBe(true);
+      expect(
+        grouped.speciesMatches.length +
+          grouped.generalReferences.length +
+          grouped.otherSpeciesReferences.length
+      ).toBe(HEALTH_WIKI_REFERENCES.length);
+    }
+  });
+
+  it('falls back to default filter and grouping options when option fields are missing', () => {
+    const refs = [
+      {
+        id: 'en-doc',
+        title: 'English Vet Guide',
+        source: 'Merck Veterinary Manual',
+        category: 'General Manual' as const,
+        speciesTags: ['Goat'],
+        language: 'en-US',
+        summary: 'English guide',
+        url: 'https://www.merckvetmanual.com/',
+      },
+      {
+        id: 'es-doc',
+        title: 'Guia Veterinaria',
+        source: 'USDA APHIS',
+        category: 'Biosecurity & Disease' as const,
+        speciesTags: ['Goat'],
+        language: 'es-MX',
+        summary: 'Spanish guide',
+        url: 'https://www.aphis.usda.gov/',
+      },
+    ];
+    expect(
+      filterAllowedHealthWikiReferences(refs, {
+        restrictedSources: DEFAULT_RESTRICTED_WIKI_SOURCES,
+      }).map((r) => r.id)
+    ).toEqual(['en-doc']);
+
+    // An empty options object equals the no-options call for every group.
+    const defaults = getHealthWikiLinksForSpecies('Goat');
+    const emptyOptions = getHealthWikiLinksForSpecies('Goat', {});
+    expect(emptyOptions).toEqual(defaults);
+    expect(defaults.speciesMatches.length).toBeGreaterThan(0);
+    expect(defaults.generalReferences.length).toBeGreaterThan(0);
+
+    // Allowed languages are honoured when given; an unmatched list yields no guides at all.
+    const noneAllowed = getHealthWikiLinksForSpecies('Goat', { allowedLanguages: ['es'] });
+    expect(noneAllowed.speciesMatches).toHaveLength(0);
+    expect(noneAllowed.generalReferences).toHaveLength(0);
+    expect(noneAllowed.otherSpeciesReferences).toHaveLength(0);
+
+    // An empty allowed-language list falls back to the English default.
+    expect(doesWikiLanguageMatchAllowed('en-US', [])).toBe(true);
+    expect(doesWikiLanguageMatchAllowed('es-MX', [])).toBe(false);
+
+    // A custom restricted list still drops the blocked source with other options omitted.
+    const blocked = getHealthWikiLinksForSpecies('Goat', {
+      restrictedSources: normalizeRestrictedWikiSources([
+        { name: 'Penn State Extension', domains: ['extension.psu.edu'] },
+      ]),
+    });
+    expect(blocked.speciesMatches.some((r) => r.source === 'Penn State Extension')).toBe(false);
+    expect(blocked.speciesMatches.length).toBeGreaterThan(0);
+  });
+
+  it('normalizes malformed folder metadata to defaults', () => {
+    expect(normalizeVetDocsFolderMeta('nonsense')).toEqual(createDefaultVetDocsFolderMeta());
+    expect(normalizeVetDocsFolderMeta({})).toEqual(createDefaultVetDocsFolderMeta());
+    const malformed = normalizeVetDocsFolderMeta({
+      folderName: '   ',
+      folderLocationNote: '  ',
+      configuredAtIso: '  ',
+      pdfCount: -4,
+      lastScannedAtIso: '',
+      lastBackedUpAtIso: undefined,
+      reminderIntervalDays: 45,
+      snoozedUntilMs: Number.NaN,
+    });
+    expect(malformed).toEqual(createDefaultVetDocsFolderMeta());
+  });
+
+  it('detects a PDF by MIME type even when the file name is blank, and rejects both when absent', () => {
+    expect(isPdfFileName('')).toBe(false);
+    expect(isPdfFileName('   ', 'text/plain')).toBe(false);
+    expect(isPdfFileName('', ' APPLICATION/PDF ')).toBe(true);
+  });
+
+  it('breaks a relative-path tie by case-insensitive file name', () => {
+    const entries: VetDocFileEntry[] = [
+      {
+        id: 'b',
+        name: 'beta.pdf',
+        relativePath: 'clinic/notes.pdf',
+        sizeBytes: 10,
+        lastModifiedMs: 1,
+        source: 'folder_handle',
+      },
+      {
+        id: 'a',
+        name: 'Alpha.pdf',
+        relativePath: 'clinic/notes.pdf',
+        sizeBytes: 10,
+        lastModifiedMs: 2,
+        source: 'folder_handle',
+      },
+    ];
+    expect(filterAndSortVetPdfEntries(entries, '').map((e) => e.id)).toEqual(['a', 'b']);
+  });
+
+  it('pins the seven-day grace boundary and treats a missing setup date as past the grace period', () => {
+    const baseMs = Date.UTC(2026, 10, 23, 12, 0, 0);
+    const def = createDefaultVetDocsFolderMeta();
+
+    const exactlySeven = normalizeVetDocsFolderMeta({
+      ...def,
+      folderName: 'Vet PDFs',
+      configuredAtIso: new Date(baseMs - INITIAL_UNVERIFIED_GRACE_DAYS * MS_PER_DAY).toISOString(),
+    });
+    const pastGrace = evaluateVetDocsBackupReminder(exactlySeven, baseMs, true);
+    expect(pastGrace.level).toBe('never_acknowledged');
+    expect(pastGrace.ageDays).toBe(INITIAL_UNVERIFIED_GRACE_DAYS);
+    expect(pastGrace.showBanner).toBe(true);
+    expect(pastGrace.nextDueAtIso).toBeNull();
+
+    const underGraceMs = baseMs - INITIAL_UNVERIFIED_GRACE_DAYS * MS_PER_DAY + 1;
+    const almostSeven = normalizeVetDocsFolderMeta({
+      ...def,
+      folderName: 'Vet PDFs',
+      configuredAtIso: new Date(underGraceMs).toISOString(),
+    });
+    const stillInGrace = evaluateVetDocsBackupReminder(almostSeven, baseMs, true);
+    expect(stillInGrace.level).toBe('initial_unverified');
+    expect(stillInGrace.needsReminder).toBe(false);
+    expect(stillInGrace.nextDueAtIso).toBe(
+      new Date(underGraceMs + INITIAL_UNVERIFIED_GRACE_DAYS * MS_PER_DAY).toISOString()
+    );
+
+    // No configuredAtIso: the age falls back to the grace length, so no grace period is granted.
+    const noSetupDate = normalizeVetDocsFolderMeta({ ...def, folderName: 'Vet PDFs' });
+    const undated = evaluateVetDocsBackupReminder(noSetupDate, baseMs, true);
+    expect(undated.level).toBe('never_acknowledged');
+    expect(undated.ageDays).toBe(INITIAL_UNVERIFIED_GRACE_DAYS);
+    expect(undated.nextDueAtIso).toBeNull();
+  });
+
+  it('pins the interval boundary, future backup dates, snooze expiry and the location-note label', () => {
+    const baseMs = Date.UTC(2026, 10, 23, 12, 0, 0);
+    const def = createDefaultVetDocsFolderMeta();
+    const configuredAtIso = new Date(baseMs - 40 * MS_PER_DAY).toISOString();
+
+    const exactlyDue = normalizeVetDocsFolderMeta({
+      ...def,
+      folderName: 'Vet PDFs',
+      configuredAtIso,
+      lastBackedUpAtIso: new Date(baseMs - 30 * MS_PER_DAY).toISOString(),
+      reminderIntervalDays: 30,
+    });
+    const overdue = evaluateVetDocsBackupReminder(exactlyDue, baseMs, true);
+    expect(overdue.level).toBe('overdue');
+    expect(overdue.ageDays).toBe(30);
+    expect(overdue.nextDueAtIso).toBe(new Date(baseMs).toISOString());
+    expect(overdue.headline).toBe('Back up external vet PDFs (30d since last copy)');
+
+    const oneMsEarly = normalizeVetDocsFolderMeta({
+      ...exactlyDue,
+      lastBackedUpAtIso: new Date(baseMs - 30 * MS_PER_DAY + 1).toISOString(),
+    });
+    const fresh = evaluateVetDocsBackupReminder(oneMsEarly, baseMs, true);
+    expect(fresh.level).toBe('up_to_date');
+    expect(fresh.needsReminder).toBe(false);
+
+    const futureBackup = normalizeVetDocsFolderMeta({
+      ...exactlyDue,
+      lastBackedUpAtIso: new Date(baseMs + 2 * MS_PER_DAY).toISOString(),
+    });
+    const future = evaluateVetDocsBackupReminder(futureBackup, baseMs, true);
+    expect(future.level).toBe('up_to_date');
+    expect(future.ageDays).toBe(0);
+
+    // Snooze ending exactly at now expires: the banner returns.
+    const expiredSnooze = normalizeVetDocsFolderMeta({ ...exactlyDue, snoozedUntilMs: baseMs });
+    expect(evaluateVetDocsBackupReminder(expiredSnooze, baseMs, true).level).toBe('overdue');
+
+    // Never backed up, past grace and snoozed: snoozed state with no because date.
+    const snoozedNever = normalizeVetDocsFolderMeta({
+      ...def,
+      folderName: 'Vet PDFs',
+      configuredAtIso: new Date(baseMs - 10 * MS_PER_DAY).toISOString(),
+      snoozedUntilMs: baseMs + MS_PER_DAY,
+    });
+    const snoozed = evaluateVetDocsBackupReminder(snoozedNever, baseMs, false);
+    expect(snoozed.level).toBe('snoozed');
+    expect(snoozed.needsReminder).toBe(true);
+    expect(snoozed.showBanner).toBe(false);
+    expect(snoozed.ageDays).toBe(10);
+    expect(snoozed.nextDueAtIso).toBeNull();
+    expect(snoozed.headline).toBe('External vet PDF backup reminder snoozed');
+    expect(snoozed.detail).toContain('"Vet PDFs"');
+
+    // Blank folder name falls back to the trimmed location note as the folder label.
+    const noteOnly = normalizeVetDocsFolderMeta({
+      ...def,
+      folderLocationNote: '  ~/Documents/Vet PDFs  ',
+      configuredAtIso: new Date(baseMs - 10 * MS_PER_DAY).toISOString(),
+    });
+    const byNote = evaluateVetDocsBackupReminder(noteOnly, baseMs, false);
+    expect(byNote.level).toBe('never_acknowledged');
+    expect(byNote.detail).toContain('your vet folder (~/Documents/Vet PDFs)');
+  });
+
+  // UNVERIFIED: species matching uses reverse substring matching (`part.includes(cleanSpecies)`
+  // for names of 3+ letters), so Cat receives the Cattle manual (observed speciesMatches for
+  // 'Cat': ['wiki-cattle-merck', 'wiki-cat-vin']), Cattle receives the Cat manual, and Pig receives
+  // the Guinea Pig manual (observed 'wiki-cavy-merck' in speciesMatches for 'Pig').
+  it.skip('does not recommend Cattle manuals for Cat or Cat manuals for Cattle', () => {
+    const cat = getHealthWikiLinksForSpecies('Cat');
+    expect(cat.speciesMatches.map((r) => r.id)).toEqual(['wiki-cat-vin']);
+
+    const cattle = getHealthWikiLinksForSpecies('Cattle');
+    expect(cattle.speciesMatches.map((r) => r.id)).toEqual(['wiki-cattle-merck']);
+
+    const pig = getHealthWikiLinksForSpecies('Pig');
+    expect(pig.speciesMatches.map((r) => r.id)).toEqual(['wiki-swine-merck']);
   });
 });
