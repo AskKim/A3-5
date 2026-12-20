@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 04:09 CST — dana
+
+- Did: MASTER-PROMPT-LINE-32-2: line 32 replaced with Bea's accepted Plan Lifecycle wording, primers regenerated.
+- Ref: MASTER-PROMPT-LINE-32-2
+- Do not repeat: Nothing.
+
 ### 2026-12-20 03:28 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/orphan-docs-retired-cards-2026-12-17.md at current origin/main: checked paths, counts, commands, links and dates; re-ran workflows:write, knowledge:write, the focused 6 tests and the dry-run (143 docs pages scanned, 1 orphan, 1 retired wake card, 308 live labels); updated Next exact step to landed merge commit f6421636d and its same-day dispatch, stated live labels come from both (chat: ...) heading labels and - Chat: lines, and set Last-Edited Timestamp to 2026-12-20.
