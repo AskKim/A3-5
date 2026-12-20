@@ -354,7 +354,7 @@ describe('HerdScreen registry list', () => {
     // The breed column stays the first order: Holland Lop, then the New Zealand animals by name.
     fireEvent.click(screen.getByRole('button', { name: 'Holland Lop (1)' }));
     fireEvent.click(screen.getByRole('option', { name: 'All breeds (4)' }));
-    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
   });
 
   it('HERD-BREED-FILTER-1: uses one breed dropdown beside Herd view that closes on Escape and on a choice', () => {
@@ -405,7 +405,7 @@ describe('HerdScreen registry list', () => {
         name: 'All breeds (4)',
       })
     );
-    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Lop Doe', 'Cedar', 'Pip', 'Willow']);
   });
 
   it('HERD-BREED-MENU-NAV-OVERLAP-1: opens the breed menu upward on phones and keeps desktop below the control', () => {
@@ -556,7 +556,7 @@ describe('HerdScreen registry list', () => {
     );
 
     expect((screen.getByLabelText('Herd status') as HTMLSelectElement).value).toBe('Active');
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(search, { target: { value: 'ced' } });
     expect(rowNames()).toEqual(['Cedar']);
@@ -589,7 +589,7 @@ describe('HerdScreen registry list', () => {
 
     expect(screen.getByText(/No rabbit records match this filter/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Clear Search “nobody”/ }));
-    expect(rowNames()).toHaveLength(2);
+    expect(rowNames()).toHaveLength(3);
   });
 
   it('scopes the category choices to the chosen status, including For Sale and Withdrawal', () => {
@@ -599,7 +599,7 @@ describe('HerdScreen registry list', () => {
     const age = screen.getByLabelText('Age');
 
     fireEvent.change(sex, { target: { value: 'Female' } });
-    expect(rowNames()).toEqual(['Willow']);
+    expect(rowNames()).toEqual(['Willow', 'Pip']);
 
     fireEvent.change(age, { target: { value: 'Junior' } });
     expect(rowNames()).toEqual(['Pip']);
@@ -639,13 +639,13 @@ describe('HerdScreen registry list', () => {
     const sort = screen.getByLabelText('Sort herd list');
 
     fireEvent.change(sort, { target: { value: 'name' } });
-    expect(rowNames()).toEqual(['Cedar', 'Willow']);
+    expect(rowNames()).toEqual(['Cedar', 'Pip', 'Willow']);
 
     fireEvent.change(sort, { target: { value: 'tattoo' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Willow', 'Cedar', 'Pip']);
 
     fireEvent.change(sort, { target: { value: 'newest_dob' } });
-    expect(rowNames()).toEqual(['Willow', 'Cedar']);
+    expect(rowNames()).toEqual(['Pip', 'Willow', 'Cedar']);
 
     fireEvent.change(sort, { target: { value: 'withdrawal_soonest' } });
     expect(rowNames().slice(0, 2)).toEqual(['Cedar', 'Willow']);
@@ -719,23 +719,23 @@ describe('HerdScreen registry list', () => {
   it('selects all shown rows and completes a two-step batch delete', async () => {
     const harness = renderHerd();
 
-    fireEvent.click(screen.getByLabelText(/Select All Shown \(2\)/));
-    expect(screen.getByText('2 Rabbits selected')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Select All Shown \(3\)/));
+    expect(screen.getByText('3 Rabbits selected')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    expect(screen.getByRole('button', { name: 'Confirm Delete (2)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Confirm Delete (3)' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Delete Selected' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete Selected' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm Delete (3)' }));
     await waitForWrite<boolean>(harness.onDeleteAnimalsBatch);
-    expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-buck']);
+    expect(harness.onDeleteAnimalsBatch).toHaveBeenCalledWith(['a-doe', 'a-buck', 'a-junior']);
 
-    expect(screen.queryByText('2 Rabbits selected')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Confirm Delete (2)' })).toBeNull();
+    expect(screen.queryByText('3 Rabbits selected')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Delete (3)' })).toBeNull();
   });
 
   it('hides the Bench entry, growth compare and animal growth chart when their modules are hidden', () => {
