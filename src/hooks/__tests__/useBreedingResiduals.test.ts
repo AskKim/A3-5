@@ -357,13 +357,13 @@ describe('weaning outcomes and weaned kits', () => {
       weanedDateIso: '2026-03-15',
       notes: '',
       registerJuniorCount: 0,
-      registerWeanedKitCount: 3,
+      registerWeanedKitCount: 4,
     });
 
     expect(ok).toBe(true);
     const kits = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as Animal[];
-    expect(kits).toHaveLength(3);
+    expect(kits).toHaveLength(4);
     for (const kit of kits) {
       expect(kit.sireId).toBe('s1');
       expect(kit.damId).toBe('d1');
@@ -375,7 +375,7 @@ describe('weaning outcomes and weaned kits', () => {
     expect(saved.weanedCount).toBe(3);
     expect(saved.weanedDateIso).toBe('2026-03-15');
     expect(saved.offspringCreated).toBe(true);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('3 kit records created'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('4 kit records created'));
   });
 
   it('keeps the kits a keeper already made when the weaned count changes', async () => {
@@ -442,7 +442,7 @@ describe('weaning outcomes and weaned kits', () => {
     expect(savedKits.slice(0, 2).map((kit) => kit.id)).toEqual(['kit-1', 'kit-2']);
     expect(savedKits.filter((kit) => !['kit-1', 'kit-2'].includes(kit.id))).toHaveLength(2);
 
-    // A later lower count updates only what it names and never deletes the keeper's animals.
+    // A later lower weaned count keeps the live-born kit count and never deletes the keeper's animals.
     const second = makeDeps({
       animals: [sire, dam, ...existingKits],
       breedings: [existing],
@@ -450,12 +450,13 @@ describe('weaning outcomes and weaned kits', () => {
     await updateBreedingOutcomeAction(second.deps, existing, {
       ...base,
       weanedCount: 1,
-      registerWeanedKitCount: 1,
+      registerWeanedKitCount: 4,
     });
     const kept = (second.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as Animal[];
-    expect(kept).toHaveLength(1);
-    expect(kept[0].id).toBe('kit-1');
+    expect(kept).toHaveLength(4);
+    expect(kept.slice(0, 2).map((kit) => kit.id)).toEqual(['kit-1', 'kit-2']);
+    expect(kept.filter((kit) => !['kit-1', 'kit-2'].includes(kit.id))).toHaveLength(2);
   });
 });
 
@@ -513,7 +514,33 @@ describe('kindling kit creation and stillborn records (KIT-AUTOCREATE-1)', () =>
     expect(kits.some((kit) => kit.status === 'Deceased')).toBe(false);
   });
 
-  it('caps the created kits at the weaned count when the keeper entered one, never live plus stillborn', async () => {
+  it('creates 6 kit records for 6 live-born kits even when 5 were weaned', async () => {
+    const { deps, adapter } = makeDeps({
+      speciesProfiles: [makeSpeciesProfile('Rabbit')],
+    });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      status: 'Weaned',
+      actualBirthDateIso: '2026-02-02',
+      liveCount: 6,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 5,
+      weanedDateIso: '2026-03-16',
+      notes: '',
+      registerJuniorCount: 0,
+      registerWeanedKitCount: 6,
+    });
+
+    expect(ok).toBe(true);
+    const kits = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as Animal[];
+    expect(kits).toHaveLength(6);
+    expect(kits.every((kit) => kit.status === 'Kit')).toBe(true);
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('6 kit records created'));
+  });
+
+  it('never adds stillborn young to the live-born kit count after a weaned count is entered', async () => {
     const { deps, adapter } = makeDeps({
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
     });
@@ -531,9 +558,9 @@ describe('kindling kit creation and stillborn records (KIT-AUTOCREATE-1)', () =>
 
     const kits = (adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
       .calls[0][0] as Animal[];
-    expect(kits).toHaveLength(8);
+    expect(kits).toHaveLength(12);
     expect(kits.every((kit) => kit.status === 'Kit')).toBe(true);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('8 kit records created'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('12 kit records created'));
   });
 
   it('creates a Deceased record with the birth date for a stillborn kit when the species setting is on', async () => {
