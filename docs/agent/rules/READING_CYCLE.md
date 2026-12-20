@@ -98,7 +98,7 @@ These are rules, but each one is for a particular kind of job. They stay out of 
 - `docs/agent/rules/SILENT_CATCH_REASONS.md`
 - `docs/agent/rules/PLATFORM_RULES_FINDINGS.md`
 - `docs/agent/rules/FRIEND_TEST_KIT.md`
-- `docs/agent/rules/REFACTOR_PLAN_WORKSPACE_STORE.md`
+- `AskKim/buffy` `agent/archive/state/REFACTOR_PLAN_WORKSPACE_STORE.md`
 - `docs/agent/rules/ENGINE_REPO_SETUP.md`
 - `docs/agent/rules/ENGINE_DIGEST.md`
 - `docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md`
