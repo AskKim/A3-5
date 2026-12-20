@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:43 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1: cut stale hard counts from 43 open rows in 7 AskKim/staging plans files (v4 handoffs, after-tag tidy, unlanded branches, long functions, Windows installer), replacing each with the job and its check; pushed staging main in 3 commits b732de4, 66c6575 and 1f1d5ce on 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 12:50 CST — dana
 
 - Did: Landed REMAINING-WORK-HAND-PAGE-1: rewrote docs/agent/state/REMAINING_WORK.md as a 2026-12-20 hand page with no generated counts, claim vocabulary, docs/plans ledger claim or retired commands outside one retired list; kept the src/domain/humanAttentionRegister.ts line; removed the page's merge=ours line and its comment block from .gitattributes. Commit c374cbef0 ready and pushed 2026-12-20 18:48:57 UTC; merge 30ea994d3 landed 2026-12-20 18:49:43 UTC; wait 0.8 minutes (46 seconds). No script or hook regenerates the page.
