@@ -9,7 +9,7 @@
  * bench auto-advance queue actually run.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearSandboxModuleOverrides,
@@ -68,6 +68,44 @@ describe('ReportsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Goat' }));
     expect(document.body.textContent).toMatch(/Goat Only/);
   });
+
+  it.each([195, 98])(
+    'wraps report list rows without truncated text at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+
+        const directory = screen.getByRole('region', { name: `${speciesName} Reports Directory` });
+        const rows = within(directory).getAllByRole('button');
+        expect(rows.length).toBe(28);
+        for (const row of rows) {
+          // The row wraps its icon, text and chevron; the text column can wrap below the icon.
+          expect(row.className).toContain('flex-wrap');
+          expect(row.querySelector('[class*="min-w-[44px]"]')).not.toBeNull();
+          expect(row.querySelector('.rpt-w')).not.toBeNull();
+          const title = row.querySelector('.font-semibold');
+          const description = title?.nextElementSibling as HTMLElement | null;
+          expect(title?.textContent?.trim().length).toBeGreaterThan(0);
+          expect(description?.textContent).toContain('·');
+          // The report name and description must wrap, never ellipsize.
+          expect(title?.className).not.toContain('truncate');
+          expect(description?.className).not.toContain('truncate');
+        }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 
   it('narrows the catalog by category and search text', () => {
     render(

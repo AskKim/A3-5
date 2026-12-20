@@ -552,13 +552,13 @@ export function ReportsScreen({
                         type="button"
                         onClick={() => handleSelectReport(entry.id)}
                         aria-current={isActive ? 'true' : undefined}
-                        className={`w-full text-left px-3.5 py-3 flex items-center justify-between gap-3 transition-colors ${
+                        className={`text-left px-2 py-3 flex flex-wrap items-center justify-between gap-3 transition-colors ${
                           isActive
                             ? 'bg-[var(--workspace-sage-tint)] text-[var(--workspace-ink)]'
                             : 'hover:bg-[var(--workspace-canvas)]/70'
                         }`}
                       >
-                        <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                        <span className="flex flex-wrap items-start gap-2.5 flex-1 min-w-[44px]">
                           <span
                             className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5 ${
                               isActive
@@ -569,15 +569,15 @@ export function ReportsScreen({
                           >
                             <Icon className="w-4 h-4" />
                           </span>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)] truncate">
+                          <div className="rpt-w flex-1 min-w-[44px]">
+                            <div className="text-xs sm:text-sm font-semibold text-[var(--workspace-ink)]">
                               {entry.title}
                             </div>
-                            <div className="text-[11px] text-[var(--workspace-muted)] truncate">
+                            <div className="text-[11px] text-[var(--workspace-muted)]">
                               {entry.category} &middot; {entry.description}
                             </div>
                           </div>
-                        </div>
+                        </span>
                         <ChevronRight
                           className={`w-4 h-4 shrink-0 ${
                             isActive ? 'text-[var(--workspace-sage)]' : 'text-[var(--workspace-muted)]'

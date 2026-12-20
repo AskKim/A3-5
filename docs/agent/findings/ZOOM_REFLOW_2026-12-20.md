@@ -21,7 +21,7 @@ Each screen is one table below. A row names the control, where it sits on the sc
 | Pedigree | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `pedigree-390-100.png`, `pedigree-390-100-top.png`, `pedigree-390-200.png`, `pedigree-390-200-top.png`, `pedigree-390-400.png`, `pedigree-390-400-top.png` | 7 remaining (14 ancestor card buttons fixed) | 15 remaining (8 Gen 4+ branch buttons and the subject card button fixed; 14 ancestor cards readable) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Add animal | 12 in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-100.png` and `-100-{details,parents,bottom}.png`, plus the same four at 200 and 400 (`add-animal-390-200*.png`, `add-animal-390-400*.png`); before-fix shots stay in `zoom-reflow-2026-12-20/` | 0 control boxes (`Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | 0 control boxes (`Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selects still cut their long selected text) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 | Shows | `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 10 | 23 | No (`scrollWidth` stays at the viewport width) |
-| Reports | `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 37 | 41 | No (`scrollWidth` stays at the viewport width) |
+| Reports | 6 in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-390-100.png`, `reports-390-100-top.png`, `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 9 remaining (28 report list rows fixed) | 13 remaining (28 report list rows fixed) | No (`scrollWidth` stays at the viewport width at all three zooms) |
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -216,53 +216,57 @@ Screenshots for this screen:
 
 Route `/?route=reports` (shown as `/reports/`), `Reports` for Rabbit, sample herd (`Rabbit Only · 28 reports · Unit: Pounds & Oz`). The audit build ships the screen; the browser-local override `pedigree.dev.moduleStatusOverrides.v1` turned `reports` on, because the keeper build hides it (`src/app/moduleHiderIds.ts`).
 
-At 200% (`reports-390-200.png`, `reports-390-200-top.png`):
+**Report list rows fixed 2026-12-20.** The cause was the row markup: each report row button laid its icon, text column and chevron on one non-wrapping line, and the title and description carried `truncate`; at 200% the text column was 71 px and at 400% it collapsed to 0 px. The row button in `src/components/ReportsScreen.tsx` now wraps (`flex-wrap`, `px-2`), the text column is `rpt-w flex-1 min-w-[44px]` with `truncate` removed from both title and description, and the inner row wrapper is a `<span>` so the global `.flex-wrap > div.flex` guard cannot reset its 44 px minimum. The new `.rpt-w` rule in `src/index.css` uses `overflow-wrap: anywhere`, so long words break only when they do not fit. No field, filter, search box, date input, bottom-nav item, header link, data or save path changed, and no existing test was weakened or removed; the 30-byte CSS rule is paid for by removing the redundant `text-overflow: clip` from `.ped-t`, leaving 22 bytes of dev-preview precache headroom. At 100% the report list layout is unchanged.
 
-| Zoom | Control | Where it sits | What happens |
+At 200% (`reports-390-200.png`, `reports-390-200-top.png`; 195 × 422 CSS px):
+
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header |
-| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select |
-| 200% | `Sex & Age Filter` select | filters card, first filter row | 180 px box, right edge at x=205 against 195 px; selected value cut (`All (Male & Female`) |
-| 200% | `Category` select | filters card, second filter row | at scroll top it is covered by the fixed bottom nav bar (box sits at y=364, nav at y=367–422) |
-| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped |
-| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped |
-| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped |
-| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped |
-| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 39 px text clipped |
-| 200% | 28 report list row buttons (`Kindling Calendar (By ID)`, `Kindling Calendar (Ultrasounds)`, `Rabbit Roster Report`, `ID Tags & Housing Labels Report`, `Male Income Report`, `Female Income Report`, `Unidentified / Missing ID Report`, `Weight Gain Report`, `Breeding History Report`, `Litter Survival & Parent Performance Report`, `Medicine & Treatment Report`, `Body Condition & Parasite Score Report`, `Ultrasound & Pregnancy Scan Report`, `Mortality / Loss Report`, `Sold Rabbit Report`, `Non-Adults (Male & Female) Report`, `Male Report`, `Female Report`, `Cull Decision Report`, `ID Cross-Reference Report`, `Breed With Compatibility Report`, `My Owned Rabbit Report`, `Outside / Reference Rabbit Report`, `Rabbit Economics & P&L Margin Report`, `Rabbit Meat & Pelt Yield Report`, `4-H / FFA Youth Project Books (Rabbit)`, `Buyer Waitlist Queue (Rabbit)`, `Reservations & Deposit Tracking (Rabbit)`) | report list card, one row each | each row gives its title and description a 71 px text box; every title and description is cut with an ellipsis (for example `Kindling …`, `Calendar …`, `Rabbit R…`, `Inventory …`) |
+| 200% | `Settings` button | top header, right end | right edge at x=253 against 195 px; only the gear icon shows, clipped by the sticky header (unchanged; out of scope) |
+| 200% | `Species` select (`Rabbit`) | top card, `Species:` row | selected text renders as `Ra`; clipped inside the 75 px select (unchanged; out of scope) |
+| 200% | `Sex & Age Filter` select | filters card, first filter row | 180 px box, right edge at x=205 against 195 px; selected value cut (`All (Male & Female`) (unchanged; out of scope) |
+| 200% | `Category` select | filters card, second filter row | at scroll top it is covered by the fixed bottom nav bar (box sits at y=364, nav at y=367–422) (unchanged; out of scope) |
+| 200% | `All Species` bottom-nav button | fixed bottom nav, first item | 33 px box, 39 px text clipped (unchanged; out of scope) |
+| 200% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 33 px box, 53 px text clipped (unchanged; out of scope) |
+| 200% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
+| 200% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 33 px box, 44 px text clipped (unchanged; out of scope) |
+| 200% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 33 px box, 39 px text clipped (unchanged; out of scope) |
+| 200% | 28 report list row buttons (`Kindling Calendar (By ID)` through `Reservations & Deposit Tracking (Rabbit)`) | report list card, one row each | fixed: each row is at least 169 × 139 px; the text column is at least 83 px wide; every report name and description wraps and stays readable, with no ellipsis; each row keeps its icon and chevron and no text box passes the viewport or another control |
 
-Also seen at 200%: the `Search Rabbit reports` box shows only `Filter Rabl` of its placeholder; `From Date` and `To Date` inputs fit; the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps to two lines; the report list rows keep their icons and chevrons.
+Also seen at 200%: the `Search Rabbit reports` box shows only `Filter Rabl` of its placeholder (unchanged; out of scope); `From Date` and `To Date` inputs fit; the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps to two lines; the report list rows keep their icons and chevrons. The page is 6134 px tall because every report row wraps its text; `documentElement.scrollWidth` stays at 195.
 
-At 400% (`reports-390-400.png`, `reports-390-400-top.png`):
+At 400% (`reports-390-400.png`, `reports-390-400-top.png`; 98 × 211 CSS px):
 
-| Zoom | Control | Where it sits | What happens |
+| Zoom | Control | Where it sits | What is true now |
 | --- | --- | --- | --- |
-| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` |
-| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge |
-| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows |
-| 400% | `Sex & Age Filter` select | filters card, first filter row | right edge at x=205 against 98 px; clipped |
-| 400% | `Category` select | filters card, second filter row | right edge at x=175 against 98 px; clipped |
-| 400% | `From Date` input | filters card, `From Date` row | right edge at x=165 against 98 px; clipped |
-| 400% | `To Date` input | filters card, `To Date` row | right edge at x=165 against 98 px; clipped |
-| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped |
-| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped |
-| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped |
-| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped |
-| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped |
-| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 39 px text clipped |
-| 400% | The same 28 report list row buttons as at 200% | report list card, one row each | each row gives its title and description a 0 px text box at 400%; only the icon and the chevron show, no report name is readable |
+| 400% | `The Free Pedigree Project` header link | top header, left | 143 px wide in a 98 px viewport; clipped to `The Free Pedi` (unchanged; out of scope) |
+| 400% | `Settings` button | top header, right end | right edge at x=253 against 98 px; disappears off the right edge (unchanged; out of scope) |
+| 400% | `Species` select (`Rabbit`) | top card, `Species:` row | 26 px wide; right edge past the viewport, only the arrow shows (unchanged; out of scope) |
+| 400% | `Sex & Age Filter` select | filters card, first filter row | right edge at x=205 against 98 px; clipped (unchanged; out of scope) |
+| 400% | `Category` select | filters card, second filter row | right edge at x=175 against 98 px; clipped (unchanged; out of scope) |
+| 400% | `From Date` input | filters card, `From Date` row | right edge at x=165 against 98 px; clipped (unchanged; out of scope) |
+| 400% | `To Date` input | filters card, `To Date` row | right edge at x=165 against 98 px; clipped (unchanged; out of scope) |
+| 400% | `All Species` bottom-nav button | fixed bottom nav, first item | 16 px box, 39 px text clipped (unchanged; out of scope) |
+| 400% | `Dashboard` bottom-nav button | fixed bottom nav, second item | 16 px box, 53 px text clipped (unchanged; out of scope) |
+| 400% | `Herd` bottom-nav button | fixed bottom nav, third item | 16 px box, 24 px text clipped (unchanged; out of scope) |
+| 400% | `Breeding Record` bottom-nav button | fixed bottom nav, fourth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | `Pedigree` bottom-nav button | fixed bottom nav, fifth item | 16 px box, 44 px text clipped (unchanged; out of scope) |
+| 400% | `Reports` bottom-nav button | fixed bottom nav, sixth item | 16 px box, 39 px text clipped (unchanged; out of scope) |
+| 400% | The same 28 report list row buttons as at 200% | report list card, one row each | fixed: each row is at least 72 × 260 px; the text column is at least 56 px wide; the icon sits above the name and the chevron wraps inside the row; every report name and description wraps and stays readable, with no ellipsis and nothing offscreen |
 
-Also seen at 400%: the `Search Rabbit reports` box shows only its magnifier icon (no placeholder); the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps one word per line; `Rabbit` and `Reports` headings wrap but fit.
+Also seen at 400%: the `Search Rabbit reports` box shows only its magnifier icon (no placeholder; unchanged; out of scope); the `Rabbit Only · 28 reports · Unit: Pounds & Oz` line wraps one word per line; `Rabbit` and `Reports` headings wrap but fit. The page is 10280 px tall because every report row wraps at 56 px; `documentElement.scrollWidth` stays at 98.
 
-**Reports reflows cleanly?** No. The page never scrolls sideways, but 37 controls clip or are covered at 200% and 41 controls clip at 400%: the filter selects leave the viewport, all 28 report rows truncate their names and descriptions at 200% and lose their text completely at 400%, and the bottom-nav labels clip at both zooms.
+**Reports reflows cleanly?** The report list rows do: at 200% and 400% all 28 rows keep readable wrapped names and descriptions and at least a 44 × 44 px target, with no clipping, overlap or sideways scroll. The screen as a whole does not yet: 9 controls still clip or are covered at 200% and 13 at 400% (the header link, `Settings`, `Species` and filter selects, date inputs and bottom-nav labels), all out of this turn's scope.
 
-Screenshots for this screen:
+Screenshots for this screen (after fix; these Reports files replace the before-fix shots in the same folder):
 
 | File | What it shows |
 | --- | --- |
-| [reports-390-200.png](../state/zoom-reflow-2026-12-20/reports-390-200.png) | Reports at 390 wide, 200% zoom, full page |
+| [reports-390-100.png](../state/zoom-reflow-2026-12-20/reports-390-100.png) | Reports at 390 wide, 100% zoom, full page |
+| [reports-390-100-top.png](../state/zoom-reflow-2026-12-20/reports-390-100-top.png) | Reports at 390 wide, 100% zoom, top of viewport |
+| [reports-390-200.png](../state/zoom-reflow-2026-12-20/reports-390-200.png) | Reports at 390 wide, 200% zoom, full page with wrapped report rows |
 | [reports-390-200-top.png](../state/zoom-reflow-2026-12-20/reports-390-200-top.png) | Reports at 390 wide, 200% zoom, top of viewport |
-| [reports-390-400.png](../state/zoom-reflow-2026-12-20/reports-390-400.png) | Reports at 390 wide, 400% zoom, full page |
+| [reports-390-400.png](../state/zoom-reflow-2026-12-20/reports-390-400.png) | Reports at 390 wide, 400% zoom, full page with wrapped report rows |
 | [reports-390-400-top.png](../state/zoom-reflow-2026-12-20/reports-390-400-top.png) | Reports at 390 wide, 400% zoom, top of viewport |
 
 ### What this look could not check
