@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 00:32 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/repeat-questions-2026-12-16.md at current origin/main: updated the landing record (landed as merge commit `d7b3cb9ba`, not unlanded), repointed moved team pages and retired or archived findings references to `AskKim/buffy` paths, corrected the stale job 19 decision-row open call, and updated Last-Edited Timestamp to 2026-12-20.
+- Ref: REPEAT-QUESTIONS-READ-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 00:09 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/owner-register-digest-2026-12-17.md at current origin/main: updated Proof counts to current (66 open rows, 12 hard, 54 soft, 104 evidence anchors, 0 tracked plans; issue headings Hard 12 and Soft 54), replaced the stale Next exact step with landing merge commit `1cb4d3ae4` and the 2026-12-17 hand dispatch, and updated Last-Edited Timestamp to 2026-12-20.

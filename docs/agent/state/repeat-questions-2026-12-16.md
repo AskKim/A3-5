@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Repeat questions — idle-work job 17 (2026-12-16)
 
-**Last-Edited Timestamp:** 2026-12-16
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -20,13 +20,13 @@ existing answer on the ask log.
 | # | Question in brief | Answering file | Change |
 | --- | --- | --- | --- |
 | 1 | Does the jogger already carry the three wake-card fields, or is a separate card file needed? | `docs/agent/team/wake/README.md` (card shape) | Link only: `AGENTS.md` |
-| 2 | When a chat takes over work, does the entry sign the assistant name or the account? | `docs/agent/team/WIRE_HOWTO.md` § *Who signs where*, `docs/agent/team/CHANNEL.md` | Link only: `AGENTS.md` |
-| 3 | Does re-recording a red ceiling need Bea's word, or a measured number, base, direction and reason? | `docs/agent/rules/MEASURING.md` § *Who may re-record*, `docs/agent/team/RULINGS_2026-12-13.md` § *Ceilings* | Link only: `AGENTS.md` |
+| 2 | When a chat takes over work, does the entry sign the assistant name or the account? | `AskKim/buffy` `agent/team/WIRE_HOWTO.md` § *Who signs where*, `AskKim/buffy` `agent/team/CHANNEL.md` | Link only: `AGENTS.md` |
+| 3 | Does re-recording a red ceiling need Bea's word, or a measured number, base, direction and reason? | `docs/agent/rules/MEASURING.md` § *Who may re-record*, `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § *Ceilings* | Link only: `AGENTS.md` |
 | 4 | Is the 2,007 KiB of dev-only weight a target, or does the derived ceiling end that line of work? | `docs/agent/rules/MEASURING.md` § *When a ceiling is red* (new paragraph); `docs/agent/team/ask/bo.md` 2026-12-14 06:22 CST | Answer added to `MEASURING.md`; link in `AGENTS.md` |
 | 5 | Reports `Filter: All · 2 rows` on a species with 3 rabbits: relabel, or make the roster include non-active animals? | `AskKim/buffy` `agent/archive/state/fix-reports-roster-active-only-2026-12-16.md` § *Which side was wrong* / § *The new words* | Pointer only: job 12 state and findings pages |
-| 6 | Should the two 8–9.5-second saves on a 41,074-row workspace become a defect for a later fix? | `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after...* / § *What changed* | Pointer only: job 8 state and findings pages |
+| 6 | Should the two 8–9.5-second saves on a 41,074-row workspace become a defect for a later fix? | `AskKim/buffy` `agent/archive/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after...* / § *What changed* | Pointer only: job 8 state and findings pages |
 | 7 | Pedigree chart button still reads bare `ARBA Reg (15)` — fix or retire the decision row? | `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed* | Pointer only: job 19 state and findings pages |
-| 8 | If a module is hidden, where do its fields and buttons go? | `docs/agent/rules/MODULE_FIELD_HOMES.md` (three homes); `docs/agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it* | Link only: `AGENTS.md` |
+| 8 | If a module is hidden, where do its fields and buttons go? | `docs/agent/rules/MODULE_FIELD_HOMES.md` (three homes); `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it* | Link only: `AGENTS.md` |
 | 9 | A hidden module came back on again — what keeps it off, and how does one come off the list? | `docs/agent/state/MODULE_KEEP_OFF.md` § *The list* / § *Defect KOFF-1* | Link only: `AGENTS.md` |
 | 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
 
@@ -39,8 +39,8 @@ keep-off list, `AskKim/Pedigree` file or `prompts/master_system_prompt.md`. This
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-Base: branch `docs/repeat-questions-2026-12-16`, cut from `origin/main` `d4e760e19` (main was
-red at that tip, so the work is committed on the branch and not landed).
+Base: branch `docs/repeat-questions-2026-12-16`, cut from `origin/main` `d4e760e19`;
+landed on `main` as merge commit `d7b3cb9ba` (2026-12-16 12:08 UTC).
 
 ### The ten questions, in the asker's own words
 
@@ -59,17 +59,17 @@ Question, from `docs/agent/team/ask/bo.md` 2026-12-13 09:08 CST: "When a chat ta
 another chat started, does the entry name the assistant that typed it or the account it runs on?"
 Repeated in practice in `docs/agent/team/wire/bea.md` 2026-12-14 22:19 CST, where a person's entry
 signed with a chat label had to be re-signed without it.
-Answered in `docs/agent/team/WIRE_HOWTO.md` § *Who signs where* and
-`docs/agent/team/CHANNEL.md` § *Who writes where (2026-12-14)*: the assistant that typed the words
+Answered in `AskKim/buffy` `agent/team/WIRE_HOWTO.md` § *Who signs where* and
+`AskKim/buffy` `agent/team/CHANNEL.md` § *Who writes where (2026-12-14)*: the assistant that typed the words
 signs by alias; a chat signs its own free-text label in `chats.md`; a person's entry ends at their
 own name and carries no chat label. Also `docs/agent/team/ask/bea.md` 2026-12-13 17:39 CST.
-Change: **link only** — `AGENTS.md` §1 now links `docs/agent/team/WIRE_HOWTO.md`.
+Change: **link only** — `AGENTS.md` §1 now names `AskKim/buffy` `agent/team/WIRE_HOWTO.md`.
 
 **3. Who may re-record a red ceiling.**
 Question, from `docs/agent/team/ask/bo.md` 2026-12-13 12:08 CST: "does a re-record need your word,
 or does a reason in the commit message plus a named measured number, base and direction suffice?"
 Answered in `docs/agent/rules/MEASURING.md` PART 2 (`**Who may re-record.**`) and
-`docs/agent/team/RULINGS_2026-12-13.md` § *Ceilings*:
+`AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § *Ceilings*:
 no, a red ceiling may be re-recorded in the commit that justifies the growth, carrying measured
 number, base, direction and reason; raising a ceiling is Kim's decision alone. First answered in
 `docs/agent/team/ask/bea.md` 2026-12-13 23:31 CST.
@@ -90,8 +90,8 @@ Change: **answer added** — one paragraph at the end of `docs/agent/rules/MEASU
 the ask/bo answer and linked back to both ask entries; `AGENTS.md` links `MEASURING.md`.
 
 **5. Reports roster wording on an active-only roster.**
-Question, from `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` § *What needs a decision
-from Bo or Kim*, repeated in `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md` PART 1
+Question, from `COUNTS_AFTER_STRESS_2026-12-16.md` — retired 2026-12-18; carried by `AskKim/buffy`
+`agent/archive/state/job-12-counts-after-stress-2026-12-16.md` PART 1
 ("What waits on Bo or Kim"): "Reports roster wording: `Filter: All · 2 rows` on a species with 3
 rabbits reads as all rabbits, but `rosterReport` shows active animals only (Keeper Three, Retired,
 is not listed). Decide whether the label should say Active only or the roster should include the
@@ -106,9 +106,9 @@ Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both 
 Question, from `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` § *What needs a
 decision*: "Whether the two 8–9.5-second saves on a 41,074-row workspace should become a
 defect/owner row for a later fix." Also open in
-`docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` § *What was not proven / left
-open*.
-Answered in `docs/agent/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after, same
+`JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` — retired 2026-12-18; carried by `AskKim/buffy`
+`agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` § *What needs a decision*.
+Answered in `AskKim/buffy` `agent/archive/findings/SLOW_SAVE_LOADED_STORE_2026-12-16.md` § *Before and after, same
 loaded store, click to success toast* / § *What changed*: one verified bundle write per save;
 `Save Entry` 8,369 -> 3,448 ms and `Log Rabbit Breeding` 8,374 -> 3,237 ms on the same
 252,055,552-byte image; fix commit `5c9221a2c` on main, no ceiling changed.
@@ -119,23 +119,23 @@ Question, from `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16
 still hit: the Pedigree chart button still reads bare `ARBA Reg (15)`" — the decision row
 `2026-12-14-arba-reg-badge-names-the-thing` says the chart badge reads `15 things to fix in the
 3-gen tree` and never a bare `ARBA Reg (15)`; fix with a red-first test or retire the row.
-Repeated in `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` § *The one keeper-reachable
-gap, in code*.
+Repeated in `DONE_WITHOUT_CHECK_2026-12-16.md` — retired 2026-12-18; see `AskKim/buffy`
+`agent/archive/state/done-without-check-2026-12-16.md` § *Result*.
 Answered in `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed*: the
 badge now reads `<count> things to fix in the 3-gen tree`, test at
 `pedigreeScreenModes.render.test.tsx:465`; fix commit `29566336e` on main.
 Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both job 19 pages.
 
 **8. Hidden module: where its fields and buttons go.**
-Question, repeated across the hidden-module work and in
-`docs/agent/findings/HIDDEN_MODULE_SURFACE_SWEEP_2026-12-15.md` § PART 1 — FOR HUMANS: "A module
+Question, repeated across the hidden-module work and in the retired findings page
+`HIDDEN_MODULE_SURFACE_SWEEP_2026-12-15.md` (retired 2026-12-18): "A module
 that is switched off must cost nothing on screen: no record, door, count, button, shortcut, field
 or label from that module should remain on a shared surface." The same question recurs in the
 hide work recorded in `docs/agent/team/wire/chats.md` (HIDE-CAGES-1 2026-12-15 11:45, HIDE-GROWTH-1
 10:47, HIDE-CROSSBREED-1 11:10, WOOL-HIDE-1 2026-12-14 22:45).
 Answered in `docs/agent/rules/MODULE_FIELD_HOMES.md` § PART 1 — FOR HUMANS (three homes: owning
 module returns, a stub module owns it, or it is hidden too) and § *The mechanism*;
-`docs/agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it*.
+`AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § *A field or button belongs to the module that shows it*.
 Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MODULE_FIELD_HOMES.md`.
 
 **9. A hidden module comes back on.**
@@ -164,11 +164,11 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
 - `docs/agent/rules/MEASURING.md`: one paragraph in § *When a ceiling is red* (question 4).
 - `AGENTS.md`: §1 "Repeat Questions" bullet linking this page and the five standing answer files;
   equal bytes trimmed from prose in §1, §5.3 and §8 to stay under the 23,000-byte check line.
-- `docs/agent/findings/COUNTS_AFTER_STRESS_2026-12-16.md` and
+- `COUNTS_AFTER_STRESS_2026-12-16.md` (retired 2026-12-18) and
   `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md`: pointer to the roster wording fix.
 - `AskKim/buffy` `agent/archive/state/job-8-network-and-full-storage-2026-12-16.md` and
-  `docs/agent/findings/JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md`: pointer to the slow-save fix.
-- `docs/agent/findings/DONE_WITHOUT_CHECK_2026-12-16.md` and
+  `JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` (retired 2026-12-18): pointer to the slow-save fix.
+- `DONE_WITHOUT_CHECK_2026-12-16.md` (retired 2026-12-18) and
   `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
 - `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: job 17 marked done with its proof line.
 - `docs/agent/team/wire/bo.md`: one entry signed `bo`, and the rebuilt wire index.
@@ -185,6 +185,6 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
 ### Human decisions still open
 
 None from this job. The three open items in job 12 (one vocabulary for what each total counts,
-the 360 vs 361 species-row difference, synthetic stress `legsCount`), the job 8 near-full-device
-question, and the job 19 decision-row question remain with Bo or Kim; only the reports roster,
-slow-save and ARBA badge questions were answered by later fixes.
+the 360 vs 361 species-row difference, synthetic stress `legsCount`) and the job 8
+near-full-device question remain with Bo or Kim; the reports roster, slow-save and ARBA badge
+questions (including the job 19 decision row) were answered by later fixes.
