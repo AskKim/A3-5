@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Read the standing-checks audit page and act on its three recommendations, one at a time; fix or retire the 18 stale doc claims separately.
 - Do not repeat: Nothing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:08 CST — chats (chat: branch-triage-2026-12-19)
+
+- Did: Wrote the 2026-12-19 branch triage report in AskKim/staging staging/branch-triage-2026-12-19/ with the counts per label and the C and D branch names. Ported the unlanded OAuth redirect base fix onto fresh main with its tests; two findings pages cover the unlanded due-date shared check and the healthReference backlog test.
+- Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
+- Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
+- Chat: branch-triage-2026-12-19
 
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 

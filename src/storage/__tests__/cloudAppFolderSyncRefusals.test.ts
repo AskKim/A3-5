@@ -170,6 +170,7 @@ beforeEach(() => {
 afterEach(() => {
   clearAllCloudSyncState();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 });
 
@@ -722,7 +723,8 @@ describe('the remaining edge answers', () => {
     expect(downloaded).toEqual(['chunk-0']);
   });
 
-  it('resolves the OAuth redirect for the shell, loopback config and a missing window', () => {
+  it('OAUTH-REDIRECT-BASE-1 resolves the OAuth redirect for the shell, loopback config and a missing window', () => {
+    vi.stubEnv('BASE_URL', '/app/');
     vi.stubGlobal('window', undefined);
     expect(resolveCloudOAuthRedirectUri()).toBe('');
 
@@ -751,6 +753,11 @@ describe('the remaining edge answers', () => {
       location: { origin: 'https://example.test', pathname: '/app/' },
     });
     expect(resolveCloudOAuthRedirectUri()).toBe('http://127.0.0.1:45871/oauth/callback');
+
+    vi.stubGlobal('window', {
+      location: { origin: 'https://example.test', pathname: '/app/settings/' },
+    });
+    expect(resolveCloudOAuthRedirectUri()).toBe('https://example.test/app/');
   });
 
   it('answers each native sign-in refusal with its own sentence', async () => {
@@ -791,6 +798,7 @@ describe('the remaining edge answers', () => {
   });
 
   it('reports a provider error from the browser URL and falls back to the page redirect', async () => {
+    vi.stubEnv('BASE_URL', '/app/');
     vi.stubGlobal('window', {
       location: {
         origin: 'https://example.test',
