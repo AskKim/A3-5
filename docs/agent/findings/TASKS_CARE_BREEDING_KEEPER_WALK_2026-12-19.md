@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Tasks, Care Journal and Breeding keeper walk — 2026-12-19
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2026-12-20
 **Job:** one keeper walk of Tasks, Care Journal and Breeding. Docs and this findings page only. No source, test, rule, gate, prompt, scorecard, deploy file, workflow or budget changed.
 **Base:** fresh `origin/main` `55d313d6e` fetched 2026-12-20 from `AskKim/A3-5`.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date` (Settings footer; `settings-build-stamp-390.png`). The build commit `55d313d6` is the same commit as the fresh `origin/main` tip.
@@ -42,7 +42,7 @@ Two environment facts matter for reading the dates below. The browser's own cloc
 
 **Did it stop me?** It stopped the "not tied to an animal" job completely, and it made the animal job slow: the button sits about two phone screens below the top of the animal page.
 
-Screens: [care-journal-empty-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-empty-390.png), [care-journal-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-form-390.png), [care-journal-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-desktop-1280.png).
+Screens: `care-journal-empty-390.png`, `care-journal-form-390.png`, `care-journal-desktop-1280.png`.
 
 #### 2. **OPEN — high — Kindling with 6 live born created only 5 kits, and changing `Weaned` changed the promised kit count**
 
@@ -54,7 +54,7 @@ Screens: [care-journal-empty-390.png](./tasks-care-breeding-keeper-walk-2026-12-
 
 **Did it stop me?** It cost me trust in the count. I have 5 kit records where I recorded 6 live born, and I cannot tell where the sixth went.
 
-Screens: [breeding-kindling-dialog-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-kindling-dialog-390.png), [breeding-ledger-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-ledger-390.png), [herd-after-kindling-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/herd-after-kindling-390.png).
+Screens: `breeding-kindling-dialog-390.png`, `breeding-ledger-390.png`, `herd-after-kindling-390.png`.
 
 #### 3. **OPEN — high — I cannot edit a task; the row has only tick, animal and delete**
 
@@ -66,7 +66,7 @@ Screens: [breeding-kindling-dialog-390.png](./tasks-care-breeding-keeper-walk-20
 
 **Did it stop me?** Yes, the edit step. I had to delete and re-add, and the delete confirmation quoted my whole long title back to me.
 
-Screens: [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-list-390.png), [tasks-delete-confirm-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-delete-confirm-390.png), [tasks-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-desktop-1280.png).
+Screens: `tasks-list-390.png`, `tasks-delete-confirm-390.png`, `tasks-desktop-1280.png`.
 
 #### 4. **OPEN — high — I cannot edit a Care Journal entry; the row has only a trash icon**
 
@@ -78,7 +78,7 @@ Screens: [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks
 
 **Did it stop me?** Yes, the edit step for Care Journal. Reading and deleting worked.
 
-Screens: [care-journal-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-list-390.png), [care-journal-delete-confirm-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-delete-confirm-390.png), [care-journal-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-desktop-1280.png).
+Screens: `care-journal-list-390.png`, `care-journal-delete-confirm-390.png`, `care-journal-desktop-1280.png`.
 
 #### 5. **OPEN — medium-high — After kindling, Herd says `Active (7)` and `Kits (5)` but opens on `Adults (2)` and shows only 2 rabbits**
 
@@ -90,7 +90,7 @@ Screens: [care-journal-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-1
 
 **Did it stop me?** No, once I found the age dropdown. It looked like lost data at first.
 
-Screen: [herd-after-kindling-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/herd-after-kindling-390.png).
+Screen: `herd-after-kindling-390.png`.
 
 #### 6. **OPEN — medium-high — The Tasks screen has no task print or export; its only print door prints breedings**
 
@@ -102,7 +102,7 @@ Screen: [herd-after-kindling-390.png](./tasks-care-breeding-keeper-walk-2026-12-
 
 **Did it stop me?** Yes for printing tasks from the Tasks screen. The sheet itself printed cleanly for breedings.
 
-Screens: [tasks-breeding-tick-sheet-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-breeding-tick-sheet-390.png), [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-list-390.png), [tasks-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-desktop-1280.png).
+Screens: `tasks-breeding-tick-sheet-390.png`, `tasks-list-390.png`, `tasks-desktop-1280.png`.
 
 #### 7. **OPEN — medium — Kindling leaves `Expected Kindling Check & Kit Count` open for a litter that has already kindled**
 
@@ -114,7 +114,7 @@ Screens: [tasks-breeding-tick-sheet-390.png](./tasks-care-breeding-keeper-walk-2
 
 **Did it stop me?** No, but it adds a wrong chore to my list and I have to tick or delete it myself. There is no edit to fix its date.
 
-Screens: [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-list-390.png), [breeding-kindling-dialog-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-kindling-dialog-390.png).
+Screens: `tasks-list-390.png`, `breeding-kindling-dialog-390.png`.
 
 #### 8. **OPEN — medium — The same pairing is written `Bramble × Clover` in one place and `Clover × Bramble` in another, and `COI 0.00%` is unexplained**
 
@@ -126,7 +126,7 @@ Screens: [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks
 
 **Did it stop me?** No, but I had to stop and re-read which name was the buck.
 
-Screens: [breeding-ledger-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-ledger-390.png), [breeding-pairing-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-pairing-form-390.png), [breeding-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-desktop-1280.png).
+Screens: `breeding-ledger-390.png`, `breeding-pairing-form-390.png`, `breeding-desktop-1280.png`.
 
 #### 9. **OPEN — medium — Care Journal weight box rejects plain `4 lb 8 oz` and only says why after Save; weight display and labels are bumpy**
 
@@ -138,7 +138,7 @@ Screens: [breeding-ledger-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/
 
 **Did it stop me?** Only for one try; the message that appeared was clear once it appeared.
 
-Screens: [care-journal-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-form-390.png), [care-journal-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-list-390.png).
+Screens: `care-journal-form-390.png`, `care-journal-list-390.png`.
 
 #### 10. **OPEN — low-medium — Task and Care Journal forms have no visible field labels**
 
@@ -150,7 +150,7 @@ Screens: [care-journal-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-1
 
 **Did it stop me?** No, but with a new form on a phone I had to guess what the second and third dropdowns were until I opened them.
 
-Screens: [tasks-add-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-add-form-390.png), [care-journal-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-form-390.png).
+Screens: `tasks-add-form-390.png`, `care-journal-form-390.png`.
 
 ### What works well
 
@@ -182,27 +182,27 @@ All screenshots were taken in the Cloud browser on `https://askkim.github.io/A3-
 
 | File | What it shows |
 | --- | --- |
-| [settings-build-stamp-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/settings-build-stamp-390.png) | Settings at 390 with the build stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date`. |
-| [tasks-empty-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-empty-390.png) | Tasks → `Done` with nothing done: `7 open · 0 done`, `No tasks are ticked off yet.` |
-| [tasks-add-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-add-form-390.png) | `Add Task` form at 390: placeholder-only title and date, unlabelled `Care`, priority and animal selects. |
-| [tasks-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-list-390.png) | Tasks with 7 open items after the breeding cascade: each row has tick, title, chips and trash; no edit. |
-| [tasks-long-title-future-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-long-title-future-390.png) | 173-character task with `Due Jan 15, 2030` saved and wrapped over 5 lines at 390. |
-| [tasks-delete-confirm-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-delete-confirm-390.png) | Delete confirm quoting the whole long title: `Delete “Give every rabbit …”? This cannot be undone.` with `Yes, delete` / `Keep`. |
-| [tasks-breeding-tick-sheet-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-breeding-tick-sheet-390.png) | `Rabbit Breeding Tick Sheet` preview at 390: breedings, not tasks; one row `Bramble / Clover / Dec 19, 2026 / Jan 19, 2027`. |
-| [care-journal-empty-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-empty-390.png) | Bramble's animal page at 390 with `Weights & Care Journal (0 entries)` and `No care or weight entries yet. Use Log Weight / Care above to add the first entry.` |
-| [care-journal-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-form-390.png) | `Log Weight / Care` form at 390 on Clover: type dropdown, date, weight, unit, summary, notes. |
-| [care-journal-future-date-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-future-date-390.png) | Care Journal date `12/20/2026` with the browser tooltip `Value must be 12/19/2026 or earlier.`; form stays open. |
-| [care-journal-list-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-list-390.png) | Clover's `Weights & Care Journal (2 entries)` at 390: `Monthly weigh-in 4 lb 8 oz` and the long Journal Note, each with only a trash icon. |
-| [care-journal-delete-confirm-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-delete-confirm-390.png) | `Delete this journal note entry from Dec 19, 2026? This cannot be undone.` with `Yes, delete` / `Keep`. |
-| [breeding-empty-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-empty-390.png) | Breeding ledger filtered to `Planned`: `Rabbit Breeding & Kindling Ledger (0 of 1)`, `No rabbit pairings matched your filter.` and `Reset Ledger Filter`. |
-| [breeding-pairing-form-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-pairing-form-390.png) | Pairing form at 390 with Bramble and Clover selected and the 6-task cascade preview, `Expected Kindling: Jan 19, 2027`. |
-| [breeding-ledger-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-ledger-390.png) | Ledger row `Clover × Bramble · Kindled · COI 0.00%` with `Bred Dec 19, 2026 · Due Jan 19, 2027 · Kindling: Dec 19, 2026 · 6 live / 1 stillborn / 5 weaned · 5 kits in the herd`, notes, `Log Kindling / Counts`, `Breeding Cert` and a trash icon. |
-| [breeding-kindling-dialog-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-kindling-dialog-390.png) | `Update Kindling: Clover × Bramble` dialog at 390: `Kindled`, kindling date warning, counts 6 / 1 / 2 / 5, `5 kit records in your herd will be updated.` |
-| [breeding-kindling-future-date-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-kindling-future-date-390.png) | Future kindling date blocked with `Kindling cannot come after today.`; dialog stays open. |
-| [herd-after-kindling-390.png](./tasks-care-breeding-keeper-walk-2026-12-19/herd-after-kindling-390.png) | Herd at 390 after kindling: `Active (7)`, `Kits (5)`, filter on `Adults (2)`, list shows only Bramble and Clover with `Viewing 1–2 of 2`. |
-| [tasks-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/tasks-desktop-1280.png) | Tasks — Rabbit at 1280: same row controls, no edit; no sideways scroll. |
-| [care-journal-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/care-journal-desktop-1280.png) | Clover's `Weights & Care Journal` at 1280: two entries, trash only, long note wraps. |
-| [breeding-desktop-1280.png](./tasks-care-breeding-keeper-walk-2026-12-19/breeding-desktop-1280.png) | Breeding Record at 1280: pairing form, 6-task cascade preview and `Clover × Bramble` ledger row. |
+| `settings-build-stamp-390.png` | Settings at 390 with the build stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date`. |
+| `tasks-empty-390.png` | Tasks → `Done` with nothing done: `7 open · 0 done`, `No tasks are ticked off yet.` |
+| `tasks-add-form-390.png` | `Add Task` form at 390: placeholder-only title and date, unlabelled `Care`, priority and animal selects. |
+| `tasks-list-390.png` | Tasks with 7 open items after the breeding cascade: each row has tick, title, chips and trash; no edit. |
+| `tasks-long-title-future-390.png` | 173-character task with `Due Jan 15, 2030` saved and wrapped over 5 lines at 390. |
+| `tasks-delete-confirm-390.png` | Delete confirm quoting the whole long title: `Delete “Give every rabbit …”? This cannot be undone.` with `Yes, delete` / `Keep`. |
+| `tasks-breeding-tick-sheet-390.png` | `Rabbit Breeding Tick Sheet` preview at 390: breedings, not tasks; one row `Bramble / Clover / Dec 19, 2026 / Jan 19, 2027`. |
+| `care-journal-empty-390.png` | Bramble's animal page at 390 with `Weights & Care Journal (0 entries)` and `No care or weight entries yet. Use Log Weight / Care above to add the first entry.` |
+| `care-journal-form-390.png` | `Log Weight / Care` form at 390 on Clover: type dropdown, date, weight, unit, summary, notes. |
+| `care-journal-future-date-390.png` | Care Journal date `12/20/2026` with the browser tooltip `Value must be 12/19/2026 or earlier.`; form stays open. |
+| `care-journal-list-390.png` | Clover's `Weights & Care Journal (2 entries)` at 390: `Monthly weigh-in 4 lb 8 oz` and the long Journal Note, each with only a trash icon. |
+| `care-journal-delete-confirm-390.png` | `Delete this journal note entry from Dec 19, 2026? This cannot be undone.` with `Yes, delete` / `Keep`. |
+| `breeding-empty-390.png` | Breeding ledger filtered to `Planned`: `Rabbit Breeding & Kindling Ledger (0 of 1)`, `No rabbit pairings matched your filter.` and `Reset Ledger Filter`. |
+| `breeding-pairing-form-390.png` | Pairing form at 390 with Bramble and Clover selected and the 6-task cascade preview, `Expected Kindling: Jan 19, 2027`. |
+| `breeding-ledger-390.png` | Ledger row `Clover × Bramble · Kindled · COI 0.00%` with `Bred Dec 19, 2026 · Due Jan 19, 2027 · Kindling: Dec 19, 2026 · 6 live / 1 stillborn / 5 weaned · 5 kits in the herd`, notes, `Log Kindling / Counts`, `Breeding Cert` and a trash icon. |
+| `breeding-kindling-dialog-390.png` | `Update Kindling: Clover × Bramble` dialog at 390: `Kindled`, kindling date warning, counts 6 / 1 / 2 / 5, `5 kit records in your herd will be updated.` |
+| `breeding-kindling-future-date-390.png` | Future kindling date blocked with `Kindling cannot come after today.`; dialog stays open. |
+| `herd-after-kindling-390.png` | Herd at 390 after kindling: `Active (7)`, `Kits (5)`, filter on `Adults (2)`, list shows only Bramble and Clover with `Viewing 1–2 of 2`. |
+| `tasks-desktop-1280.png` | Tasks — Rabbit at 1280: same row controls, no edit; no sideways scroll. |
+| `care-journal-desktop-1280.png` | Clover's `Weights & Care Journal` at 1280: two entries, trash only, long note wraps. |
+| `breeding-desktop-1280.png` | Breeding Record at 1280: pairing form, 6-task cascade preview and `Clover × Bramble` ledger row. |
 
 ## PART 2 — FOR AI / DEVELOPERS
 

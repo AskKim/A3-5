@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 23:52 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Removed the findings-only and safe-now pictures in D1 docs/screenshots, D2 docs/agent/state old screenshot folders and dead root PNGs, D3 docs/agent/findings buffy-linked image folders, plus dead out files, out/rt-export.json and scratch/bulk-3000.csv; kept live readers and public/ocr; updated CODE_REVIEW_IMAGES_2026-12-20.md with action taken, totals, remaining decision items and buffy pages to fix; changed 58 link targets in two A3 findings pages to plain code text so the link gate passes.
+- Ref: Report and action record updated; live readers untouched; buffy pages listed but not edited.
+- Do not repeat: Owner decision on history/wire-only items and 24-hour wait for two D3 folders; owner to fix buffy links.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
 ### 2026-12-19 22:54 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
 - Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md for the code-review image/junk chunks D1-D3 and T6 on fresh origin/main 3cf9fbd9f and AskKim/buffy 043009b: fresh counts, live readers or none per folder, where STATE_SCREENSHOT_FOLDERS_2026-12-19.md was wrong, all 95 byte-identical groups (124 extra copies), T6 readers and build/check answers, remove-now, waiting-on-decision and 24-hour-wait totals, and three highest-value cuts; no file removed or moved.

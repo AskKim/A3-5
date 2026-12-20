@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # State — owner register liveness digest (2026-12-17)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-20
 
 ## PART 1 — FOR HUMANS
 
@@ -31,9 +31,9 @@ SPDX-License-Identifier: AGPL-3.0-or-later
     GitHub.
   - Rule page: [`docs/agent/rules/OWNER_REGISTER_DIGEST.md`](../rules/OWNER_REGISTER_DIGEST.md).
 - **Proof.** A local `--dry-run` on fresh `main` ran both checks and printed the issue text:
-  `verify:human-register` PASS — 64 open rows across 5 sections (10 hard, 54 soft), 100 evidence
-  anchors, 3 tracked plans, 9 workflow-read names; `owner:queue` PASS — 64 open of 64 rows (10
-  hard, 54 soft). The issue text lists all 64 open rows under `### Hard (10)` and `### Soft (54)`
+  `verify:human-register` PASS — 66 open rows across 5 sections (12 hard, 54 soft), 104 evidence
+  anchors, 0 tracked plans, 9 workflow-read names; `owner:queue` PASS — 66 open of 66 rows (12
+  hard, 54 soft). The issue text lists all 66 open rows under `### Hard (12)` and `### Soft (54)`
   with ids and one-line asks, and reports the clean result. The test file proves the simulated
   drifted-anchor issue text, the simulated closed-plan issue text (both with the flagged row and
   the open-row lists) and the clean case.
@@ -48,8 +48,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Never touched.** The register itself (`src/domain/humanAttentionRegister.ts`), prompts, the
   scorecard, `AskKim/Pedigree`, live deploy files and paths, budgets, ceilings, `npm run verify:*`
   thresholds, other workflows, `export/`, `import/`, `upload/` and `old/`.
-- **Next exact step.** Merge fresh `origin/main` before queueing and land through the Merge Train.
-  Then dispatch **Owner Register Digest** once by hand from `main` to confirm the rolling issue.
+- **Next exact step.** None. Landed on `main` as merge commit `1cb4d3ae4` (2026-12-17 13:54 UTC)
+  and dispatched once by hand the same day; the issue rolls on its daily schedule.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
