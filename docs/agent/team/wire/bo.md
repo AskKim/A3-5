@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:25 CST — bo
+
+- Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
+- Ref: No test, gate or assertion was weakened: expected keys now match buildHerdScreenProps, including the new optional key
+- Do not repeat: Nothing waits; land through the Merge Train on top of origin/main 5c13a949b
+
 ### 2026-12-19 16:46 CST — bo
 
 - Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.
