@@ -18,6 +18,32 @@ import type {
   ExternalImporterBindings,
 } from './useExternalImporterBindings';
 
+export interface StarterCsvTemplateButtonProps {
+  onDownload: () => void;
+  className?: string;
+}
+
+/**
+ * PART 1 — FOR HUMANS: the one "Download Starter CSV Template" button, shared by section 2A
+ * (beside Import Herd (.CSV)) and section 2B (the external importer staging controls).
+ * PART 2 — FOR AI / DEVELOPERS: presentational only; the caller owns the download handler and notice.
+ */
+export function StarterCsvTemplateButton({ onDownload, className }: StarterCsvTemplateButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onDownload}
+      className={
+        className ??
+        'min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap'
+      }
+    >
+      <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
+      <span>Download Starter CSV Template</span>
+    </button>
+  );
+}
+
 export type ArchiveStagingSectionProps = Pick<
   ExternalImporterBindings,
   | 'externalOcrPreview'
@@ -158,16 +184,11 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
             {fileButtonLabel}
           </button>
 
-          <button
-            type="button"
-            onClick={() => {
+          <StarterCsvTemplateButton
+            onDownload={() => {
               void handleDownloadStarterCsvTemplate();
             }}
-            className="min-h-[42px] px-3.5 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
-          >
-            <Download className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-            <span>Download Starter CSV Template</span>
-          </button>
+          />
 
           {(stagedArchives.length > 0 || externalOcrPreview) && (
             <button

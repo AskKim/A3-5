@@ -86,6 +86,7 @@ docs/agent/state/calendar-import-bred-due-2026-12-17.md — live reader: src/dom
 docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
 docs/agent/state/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/state/windows-shell-updater-1-2026-12-18.md — test: src/domain/__tests__/windowsShellUpdater.test.ts reads it
+docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
 docs/agent/team/ASK.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/DECISIONS.md — poll: docs/agent/rules/READING_CYCLE.md names it
 docs/agent/team/HANDS_OFF.md — check: verify:hands-off reads it; docs/agent/rules/READING_CYCLE.md names it
