@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:19 CST — dana
+
+- Did: OWNER-REGISTER-FIX-1: fixed stale open-row counts in docs/agent/state/owner-register-digest-2026-12-17.md by quoting verify:human-register and owner:queue on commit a7053e2db on 2026-12-20: 67 open rows (12 hard, 55 soft), 105 evidence anchors, 0 tracked plans, 9 workflow-read names; labels Hard (12) and Soft (55); docs only, one commit.
+- Ref: OWNER-REGISTER-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 16:50 CST — dana
 
 - Did: OAUTH-SETUP-FIX-1: fixed repo-checkable breaks in docs/agent/state/google-oauth-redirect-setup-2026-12-19.md: Android state page now points at AskKim/buffy agent/archive/state (moved e8d682415), deepLinkRoutes 30-31 with settings at line 31, resolveGoogleCalendarClientId full path line 332-335, CalendarSection placeholder line 406, local proof names commit fecb0f3e3; docs only, one commit.
