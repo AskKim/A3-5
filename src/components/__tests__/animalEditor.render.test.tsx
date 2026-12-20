@@ -8,7 +8,7 @@
  */
 
 import fs from 'node:fs';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AnimalEditorModal } from '../AnimalEditorModal';
 import { makeCompactSampleSnapshot, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
@@ -46,6 +46,19 @@ afterEach(() => {
 });
 
 describe('AnimalEditorModal', () => {
+  it('gives a screen reader one Breed combobox and no separate options toggle on Add Rabbit', () => {
+    renderEditor(null);
+    const dialog = screen.getByRole('dialog');
+    const breed = within(dialog).getByRole('combobox', { name: 'Breed' });
+
+    expect(within(dialog).getAllByRole('combobox', { name: 'Breed' })).toHaveLength(1);
+    expect(within(dialog).queryByRole('button', { name: /Breed options/ })).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: /Variety \/ Color options/ })).toBeNull();
+    expect(breed.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.focus(breed);
+    expect(breed.getAttribute('aria-expanded')).toBe('true');
+  });
+
   it('requires a name and saves an edited animal draft', async () => {
     expect(subject).toBeDefined();
     const { onSave } = renderEditor();
