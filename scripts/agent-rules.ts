@@ -74,7 +74,6 @@ const CORE: readonly string[] = [
   '`@engine` (no domain terms) → `@features` (no siblings) → `@domain` (no DOM) → `@app` composes.',
   'No `as any` / `@ts-ignore` / `@ts-expect-error`; fix the root type.',
   'Diff-first, read the window not the file, scratch in `/tmp`.',
-  'Claim first: `npm run plans:claim` — `docs/agent/rules/PLAN_LIFECYCLE.md`.',
   'Gates: `npm run verify` (two halves) + `npm run build`; name a half you skipped.',
   'Land on `main` with `npm run land`; merge, never force-push — `docs/agent/rules/LANDING.md`.',
   'Off-limits: `release`, `deploy-pages.yml`, the Pages source; tags and releases are the owner’s.',
@@ -116,7 +115,7 @@ function load(): number {
   };
   fs.writeFileSync(RECEIPT_PATH, `${JSON.stringify(receipt, null, 2)}\n`, 'utf8');
 
-  console.log('[rules:load] The ten rules that bite in the first few tool calls:');
+  console.log('[rules:load] The rules that bite in the first few tool calls:');
   for (const line of CORE) console.log(`  - ${line}`);
   console.log(
     '[rules:load] Map, not a rule: `docs/agent/rules/AGENT_READING_MAP.md` is the read-once route, and `KNOWLEDGE_BASE.md` is the whole-repository render — read the map, `rg` the render for one answer, never read it whole.'

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:54 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md for the code-review image/junk chunks D1-D3 and T6 on fresh origin/main 3cf9fbd9f and AskKim/buffy 043009b: fresh counts, live readers or none per folder, where STATE_SCREENSHOT_FOLDERS_2026-12-19.md was wrong, all 95 byte-identical groups (124 extra copies), T6 readers and build/check answers, remove-now, waiting-on-decision and 24-hour-wait totals, and three highest-value cuts; no file removed or moved.
+- Ref: Indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; report only; land through the merge train.
+- Do not repeat: Do not remove or move any listed image or T6 file until the decisions in the page are taken.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
 
 - Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
@@ -34,6 +41,12 @@ marker, newest first.
 - Ref: Read the standing-checks audit page and act on its three recommendations, one at a time; fix or retire the 18 stale doc claims separately.
 - Do not repeat: Nothing.
 - Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:08 CST — chats (chat: branch-triage-2026-12-19)
+
+- Did: Wrote the 2026-12-19 branch triage report in AskKim/staging staging/branch-triage-2026-12-19/ with the counts per label and the C and D branch names. Ported the unlanded OAuth redirect base fix onto fresh main with its tests; two findings pages cover the unlanded due-date shared check and the healthReference backlog test.
+- Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
+- Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
+- Chat: branch-triage-2026-12-19
 
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 
@@ -254,6 +267,12 @@ marker, newest first.
 - Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS in both directions, verify:wire/index and merge-train landing follow.
 - Do not repeat: Do not repeat the move or helper edits; landing follows.
 - Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 22:23 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Fixed IMPORTER-FLOWS-RED-1: universalPedigreeImporterFlows expected a Retired imported animal to be archived, which is stale after 95ec99ceb made Retired stay in the herd until archived. Flipped that one expectation to false with the rule comment; no app behavior changed.
+- Ref: Focused file 9/9 passed and domain suite 260 files / 2538 tests passed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
 
 ### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
 

@@ -376,10 +376,19 @@ function isLoopbackOAuthRedirectUri(value: string): boolean {
   }
 }
 
+/** Vite's deployment base with one leading and trailing slash: `/`, `/subpath/` or `/A3-5/`. */
+function webOAuthRedirectPath(): string {
+  const raw = import.meta.env?.BASE_URL;
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed || trimmed === '.' || trimmed === './') return '/';
+  const stripped = trimmed.replace(/^\/+/, '').replace(/\/+$/, '');
+  return stripped ? `/${stripped}/` : '/';
+}
+
 /**
  * Resolves the OAuth redirect URI: the Tauri shell's configured loopback URI when the shell
  * injects one, otherwise the Android wrapper's custom scheme when app wiring says so, otherwise
- * this page's own origin and path. A browser build is unchanged.
+ * this build's origin and deployment base. A browser build is unchanged.
  */
 export function resolveGoogleCalendarRedirectUri(
   host: DesktopHostLike | undefined = typeof window !== 'undefined'
@@ -397,9 +406,9 @@ export function resolveGoogleCalendarRedirectUri(
         : '';
     if (configured && isLoopbackOAuthRedirectUri(configured)) return configured;
   }
-  // A page opened at `/A3-5/index.html` still returns to the registered directory URL `/A3-5/`.
-  const pathname = window.location.pathname.replace(/\/index\.html?$/i, '/');
-  const webRedirectUri = `${window.location.origin}${pathname}`;
+  // A page opened at `/A3-5/settings/` or `/A3-5/index.html` returns to the registered deployment
+  // URL `/A3-5/`, so the redirect does not depend on which screen started sign-in.
+  const webRedirectUri = `${window.location.origin}${webOAuthRedirectPath()}`;
   return calendarClientHooks.resolveOAuthRedirectUri
     ? calendarClientHooks.resolveOAuthRedirectUri(webRedirectUri)
     : webRedirectUri;

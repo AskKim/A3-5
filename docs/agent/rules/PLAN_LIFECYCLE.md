@@ -17,9 +17,8 @@ claim before starting, touch on later runs, release when finishing, sync at bloc
 the block — stays in [`WORK_ORDER_PROTOCOL.md` § *Startup Check*](./WORK_ORDER_PROTOCOL.md#startup-check-incomplete-plan--work-notice) and the claim
 bullet in [`AGENTS.md` §8](../../../AGENTS.md#8-turn-end-handoff-line-required). This page holds the mechanics behind those commands.
 
-**The commands themselves:** `npm run plans:claim -- claim|touch|release|reconcile --plan
-workorder-<topic> --mine <label>`, plus `npm run plans:claim -- list` (a legacy `handoff-<topic>` or
-`plan-<topic>` file takes its own name).
+**The commands themselves:** none in A3-5; live plans are read-only copies in
+`AskKim/staging/plans/`.
 
 ## Quiet claims versus live claims
 
@@ -80,9 +79,8 @@ steps, and on a secondary claim whose parent is unclaimed, held by another label
 reports a quiet parent instead of failing it.
 
 The marker and its claim are two files, so a merge can leave them naming different chats.
-`npm run plans:claim -- reconcile` rewrites the marker from the claim's heartbeat (the claim wins),
-copies a live child's heartbeat onto a quiet parent, and `scripts/post-git-merge.sh` runs it after
-every merge. A claim is a heartbeat, not a transcript:
+Live plans are read-only copies in `AskKim/staging/plans/`; no claim reconcile command runs in
+A3-5. A claim is a heartbeat, not a transcript:
 it shows the claim is current, never what another chat is doing.
 
 ## The decision ledger has no claim pair

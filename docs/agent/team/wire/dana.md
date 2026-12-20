@@ -18,10 +18,34 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 23:48 CST — dana
+
+- Did: PLANS-RUN-DROP-3: removed retired plans:claim line from rules:load output and replaced the deleted adminPlanRunSummary test path; dropped the stale adminPlanRunSummary merge=ours attribute and regenerated-path regex that blocked the Merge Train.
+- Ref: PLANS-RUN-DROP-3
+- Do not repeat: Nothing.
+
+### 2026-12-19 23:11 CST — dana
+
+- Did: PLAN-TOOL-FIX-2 batch 2: PLAN_LIFECYCLE, LANDING and MISSION_GOALS drop retired plan commands and point work plans at AskKim/staging/plans/; WORK_ORDER_PROTOCOL unchanged; rule wording left for Kim.
+- Ref: PLAN-TOOL-FIX-2
+- Do not repeat: Nothing.
+
+### 2026-12-19 22:28 CST — dana
+
+- Did: PLAN-TOOL-FIX-1 batch 1: AGENTS.md drops the stale claim/queue pointer and claim pairs; start and resume backlog prompts point work plans at AskKim/staging/plans/; regen refreshed generated size rows and the decision pin was updated.
+- Ref: PLAN-TOOL-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:48 CST — dana
 
 - Did: orphan-docs-retired-cards.ts now derives live chat labels only from docs/agent/team/wire/chats.md; removed the retired docs/plans/claims/*.json read, CLAIM_FILE, claim message text and test expectation, and fixed the rule and state pages.
 - Ref: PLANS-RUN-DROP-2
+- Do not repeat: Nothing.
+
+### 2026-12-19 21:37 CST — dana
+
+- Did: fresh-eyes read of docs/agent/state/job-13-qr-handoff-2026-12-16.md: fixed the landing record (landed as merge commit `5083bc545`, not held unlanded), the image count (13 files now after cleanup `cba13e83d` deleted 7 seller screenshots), the stale open decisions (card wording fixed in `7c470ae21`; three scope questions wait for Kim, no decision needed today), and added the 2026-12-19 timestamp.
+- Ref: JOB-13-QR-HANDOFF-READ-1
 - Do not repeat: Nothing.
 
 ### 2026-12-19 21:32 CST — dana
