@@ -1167,8 +1167,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
     }
   };
 
-  const defaultMaxMs = Number(process.env.MERGE_TRAIN_MAX_MS ?? 15 * 60_000);
-  const maxDurationMs = options.maxDurationMs ?? (Number.isFinite(defaultMaxMs) ? defaultMaxMs : 15 * 60_000);
+  const defaultMaxMs = Number(process.env.MERGE_TRAIN_MAX_MS ?? 22 * 60_000);
+  const maxDurationMs = options.maxDurationMs ?? (Number.isFinite(defaultMaxMs) ? defaultMaxMs : 22 * 60_000);
   const deadlineMs = maxDurationMs > 0 ? Date.now() + maxDurationMs : 0;
   const budgetExceeded = (): boolean => deadlineMs > 0 && Date.now() >= deadlineMs;
 
@@ -1180,8 +1180,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       }
     }
 
-    // Re-query once after draining so items enqueued mid-run are also drained before exit.
-    for (let pass = 0; pass < 2; pass++) {
+    // Re-query while warm so items enqueued mid-run drain in the same VM without another cold start.
+    for (let pass = 0; pass < 5; pass++) {
       if (budgetExceeded()) {
         console.warn('[merge-train] Soft time budget reached; deferring remaining queue branches to the next run.');
         break;
