@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 22:54 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md for the code-review image/junk chunks D1-D3 and T6 on fresh origin/main 3cf9fbd9f and AskKim/buffy 043009b: fresh counts, live readers or none per folder, where STATE_SCREENSHOT_FOLDERS_2026-12-19.md was wrong, all 95 byte-identical groups (124 extra copies), T6 readers and build/check answers, remove-now, waiting-on-decision and 24-hour-wait totals, and three highest-value cuts; no file removed or moved.
+- Ref: Indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; report only; land through the merge train.
+- Do not repeat: Do not remove or move any listed image or T6 file until the decisions in the page are taken.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
 
 - Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
