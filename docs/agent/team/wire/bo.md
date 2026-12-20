@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:20 CST — bo
+
+- Did: Moved Settings Developer and Admin doors into a separate 'Tools for troubleshooting' block with a keeper warning; screenshots in docs/screenshots/settings-troubleshooting-2026-12-20/.
+- Ref: Settings list shows everyday launchers first and the helper tools apart at the end; Developer and Admin screens unchanged.
+- Do not repeat: none
+
 ### 2026-12-19 17:24 CST — bo
 
 - Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
