@@ -10,7 +10,7 @@ export so the resulting chores can be checked in a spreadsheet.
 
 The work is on branch `freebuff/7b31d7d08000df3076e85d6f`, based on the current `origin/main` at the
 time of landing. It is one defect group, **CAL-BRED-DUE-1**, with the findings recorded in
-[`../findings/CALENDAR_BRED_DUE_2026-12-17.md`](../findings/CALENDAR_BRED_DUE_2026-12-17.md).
+[`CALENDAR_BRED_DUE_2026-12-17.md`](./CALENDAR_BRED_DUE_2026-12-17.md).
 
 ### What Kim gets
 

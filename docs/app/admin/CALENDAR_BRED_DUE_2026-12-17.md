@@ -3,7 +3,7 @@
 **Date:** 2026-12-17
 **Branch:** `freebuff/7b31d7d08000df3076e85d6f`
 **Defect group:** CAL-BRED-DUE-1
-**State page:** [`../state/calendar-import-bred-due-2026-12-17.md`](../state/calendar-import-bred-due-2026-12-17.md)
+**State page:** [`calendar-import-bred-due-2026-12-17.md`](./calendar-import-bred-due-2026-12-17.md)
 
 ## PART 1 — FOR HUMANS
 
