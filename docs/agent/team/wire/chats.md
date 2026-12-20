@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
+
+- Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
+- Ref: No plan file claimed; defect fix for compound pounds-and-ounces weight entry.
+- Do not repeat: Nothing waits.
+- Chat: weight compound fix
+
 ### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
 
 - Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
