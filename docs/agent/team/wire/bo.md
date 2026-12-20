@@ -20,7 +20,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-19 19:23 CST — bo
 
-- Did: Trimmed the Settings troubleshooting block (shared button class, one warning icon, shorter warning line) so the merged dev preview tree fits the 4955 KiB precache ceiling; retook 390 and 1280 screenshots on build 90b40193
+- Did: Trimmed the Settings troubleshooting block (shared button class, one warning icon, shorter warning line) so the merged tree fits the 4955 KiB precache ceiling of the dev preview build (base `/A3-5/`, 136 precache entries); retook 390 and 1280 screenshots on build 90b40193
 - Ref: Settings troubleshooting block retrimmed to fit the bundle budget
 - Do not repeat: Merge Train landing
 
