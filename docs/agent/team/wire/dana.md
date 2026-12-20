@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:46 CST — dana
+
+- Did: Landed DONE-PATHS-SIX-1: added 5 entries to scripts/done-plan-paths-allowlist.json (workorder-agent-struggle-ledger A1 and A3 path docs/agent/MEASURE_ONCE.md reason moved, real page docs/agent/rules/MEASURING.md; B2 path docs/plans/plan-scratch-bare-figure.yaml reason retired; workorder-spaghetti-shape-residuals W3 paths docs/agent/state/w3-crm-390.png and docs/agent/state/w3-breeding-calendar-modal-390.png reason retired in commit 06946595f). npm run verify:done-plan-paths now fails with exactly 2 missing paths, both in row S1 (src/engine/storage/README.md and src/engine/storage/sqliteOpfsVfsAdapter.ts). Commit 61b5e9697 ready 2026-12-20T19:44:48Z, pushed 2026-12-20T19:45:05Z, merge 9471a4a52 landed 2026-12-20T19:45:45Z, wait 0.7 min (40 s).
+- Ref: DONE-PATHS-SIX-1; 38 allowlisted citations; 2 remaining (S1 only).
+- Do not repeat: Nothing.
+
 ### 2026-12-20 13:43 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1: cut stale hard counts from 43 open rows in 7 AskKim/staging plans files (v4 handoffs, after-tag tidy, unlanded branches, long functions, Windows installer), replacing each with the job and its check; pushed staging main in 3 commits b732de4, 66c6575 and 1f1d5ce on 2026-12-20. A3-5 carries only this wire record.
