@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:17 CST — bo
+
+- Did: labeled the three storage numbers on Settings Storage & Photos and the Developer console in keeper words (space the app uses, records you entered), with before/after screenshots at 390 and 1280
+- Ref: branch freebuff/c5b9fcf3dcd0c36bdc0d78ff on 89f7dbb0b; not landed because main CI build jobs are red
+- Do not repeat: do not change the green Protected badge, install/backup wording, or the protected boot files; finding 1 of SETTINGS_KEEPER_WALK_2026-12-19
+
 ### 2026-12-19 17:24 CST — bo
 
 - Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
