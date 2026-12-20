@@ -16,3 +16,4 @@ export * from '../primitives/qrCodec';
 export * from '../primitives/pdfDocumentExtractor';
 export * from './archiveAndCsvUtils';
 export * from './textFormats';
+export * from './contentCodec.interface';
