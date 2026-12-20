@@ -1167,7 +1167,27 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         console.warn('[merge-train] Soft time budget reached; deferring remaining queue branches to the next run.');
         break;
       }
-      const entries = listQueueEntries(cwd).filter((e) => !seenBranches.has(e.branch));
+      // TEMPORARY (tmp branch only): owner hold — do not land branches that touch the protected
+      // prompt or the chunk-budget file, and do not land the empty-id `queue-` branch.
+      git(cwd, ['fetch', '-q', 'origin', '+refs/heads/queue-*:refs/remotes/origin/queue-*']);
+      const heldBranches: string[] = [];
+      const entries = listQueueEntries(cwd).filter((e) => {
+        if (seenBranches.has(e.branch)) return false;
+        if (e.branch === 'queue-') {
+          heldBranches.push(e.branch);
+          return false;
+        }
+        const diff = git(cwd, ['diff', '--name-only', `origin/main...refs/remotes/origin/${e.branch}`]);
+        if (diff.status === 0 && diff.stdout.trim().length > 0) {
+          const files = diff.stdout.split('\n').map((l) => l.trim()).filter(Boolean);
+          if (files.includes('prompts/master_system_prompt.md') || files.includes('scripts/chunk-budget.json')) {
+            heldBranches.push(e.branch);
+            return false;
+          }
+        }
+        return true;
+      });
+      if (heldBranches.length > 0) console.warn(`[merge-train] HELD (owner): ${heldBranches.join(', ')}`);
       if (entries.length === 0) break;
 
       // Deduplicate branches pointing at the exact same commit SHA so we never merge/check duplicates.
