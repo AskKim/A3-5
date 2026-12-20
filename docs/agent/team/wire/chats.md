@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:24 CST — chats (chat: pedigree-ancestor-card-zoom-fix-2026-12-20)
+
+- Did: Fixed the Pedigree Gen 1-3 ancestor cards at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): at max-width 24rem the stacked tree grid becomes one readable column per generation, ancestor names and ID lines wrap instead of truncating, and each name button keeps a 44x44 px target; at max-width 12rem tree/card padding shrinks and the Sire/Dam mark sits above the full-width name button. Added a red-first focused render test at 195 px and 98 px, re-walked 390 wide at 100%, 200% and 400% (14/14 ancestor names and IDs visible at 200% and 400%, 0 clipped, 0 offscreen, 0 overlap, docWidth 195/98), updated the Pedigree rows of the finding page and replaced the screenshots under docs/agent/state/zoom-reflow-2026-12-20/ with after-fix shots (added 100% control shots). Commit c26997141.
+- Ref: Container and scoped width rules only in src/components/pedigree/PedigreeCanvas.tsx and src/index.css, plus a new focused test in src/components/__tests__/pedigreeExplorer.render.test.tsx and finding/screenshot updates; no field, label, validation, save path, print path, tree toolbar button, header link, bottom nav, master prompt, scorecard, deploy file, budget or ceiling changed, and no existing test was weakened or removed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: pedigree-ancestor-card-zoom-fix-2026-12-20
+
 ### 2026-12-20 14:47 CST — chats (chat: add-animal-zoom-fix-2026-12-20)
 
 - Did: Fixed the Add animal dialog container at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): removed the 90vh sheet cap and inner 48 px scroll slot at narrow/short viewports so the overlay scrolls the whole dialog as a page body; container-scoped CSS stacks segmented rows, wraps birth-date, weight and footer, and keeps every control at least 44x44 px at 100%, 200% and 400%; added a focused render test, updated the Add animal rows and added 12 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20/.
