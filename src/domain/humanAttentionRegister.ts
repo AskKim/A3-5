@@ -249,7 +249,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [
           {
-            path: 'docs/agent/state/V4_ENGINE_SHAPE_SURVEY.md',
+            path: 'docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md',
             contains: 'tag still gates any extraction work',
           },
         ],
@@ -343,7 +343,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [
           { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
-          { path: 'docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
+          { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
       {
@@ -372,7 +372,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
         evidence: [
           {
-            path: 'docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md',
+            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
             contains: "W1: waits on Buffy's",
           },
           { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
@@ -390,7 +390,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
         evidence: [
           {
-            path: 'docs/agent/state/spaghetti-w6-coat-explorer-allele-options.md',
+            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
             contains: "W7: wait on the owner's choice",
           },
           { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
@@ -440,7 +440,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
         ],
       },
       {
@@ -455,7 +455,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
         ],
       },
       {
@@ -470,7 +470,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/domain/showResults.ts', contains: 'const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
         ],
       },
       {
@@ -486,7 +486,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
           { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
         ],
       },
       {
@@ -501,7 +501,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
         ],
       },
       {
@@ -516,7 +516,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
         ],
       },
       {
@@ -548,7 +548,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
         ],
       },
       {
@@ -564,7 +564,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
         ],
       },
       {
@@ -580,7 +580,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
         ],
       },
       {
@@ -596,7 +596,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/herd/herdSelectors.ts', contains: "(a.tattoo || '').localeCompare(b.tattoo || '')" },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-blank-sort-and-row-format' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-blank-sort-and-row-format' },
         ],
       },
       {
@@ -612,7 +612,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/herd/HerdListCard.tsx', contains: 'Viewing {herdVirtual.windowRange.startIndex + 1}' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-virtual-window-footer' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-virtual-window-footer' },
         ],
       },
       {
@@ -628,7 +628,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.',
         evidence: [
           { path: 'src/components/HerdScreen.tsx', contains: 'Search ${speciesProfile.name} by name' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
         ],
       },
       {
@@ -644,7 +644,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
         evidence: [
           { path: 'src/domain/backupStatus.ts', contains: 'No external backup saved yet' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
         ],
       },
       {
@@ -661,7 +661,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/domain/reportCatalog.ts', contains: 'buildReportCatalogForSpecies' },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Reports catalogue hidden-module policy',
           },
         ],
@@ -683,7 +683,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Link 4-H / FFA Project Book (optional)',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Ledger modal project-book field',
           },
         ],
@@ -705,7 +705,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'const handleExportCsv = async () =>',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Mileage export error presentation',
           },
         ],
@@ -727,7 +727,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Scheduled: {formatReadableDate(log.scheduledDateIso)}',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Processed-harvest scheduled date',
           },
         ],
@@ -748,7 +748,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Economics &amp; 4-H Ledger',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Hub card hidden-module naming',
           },
         ],
@@ -767,7 +767,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/domain/reportGenerators.ts', contains: 'built.emptyMessage ||' },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Empty Reports wording',
           },
         ],
@@ -789,7 +789,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'No {youthBooksLabel} Project Record Books Yet',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'ProjectsTab one-organisation wording',
           },
         ],
@@ -807,7 +807,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'OPEN — no decision needed today; waits on Kim, not urgent.',
         evidence: [
           {
-            path: 'docs/agent/findings/QR_HANDOFF_2026-12-16.md',
+            path: 'docs/app/admin/QR_HANDOFF_2026-12-16.md',
             contains: 'OPEN — no decision needed today',
           },
           {
@@ -828,11 +828,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-17 docs-move inventory.',
         evidence: [
           {
-            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
             contains: 'all UNCLEAR: staging shelf rule does not cover it',
           },
           {
-            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
             contains: 'an archive in `AskKim/buffy`',
           },
         ],
@@ -853,7 +853,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: '`backup/nightly-upkeep-state`',
           },
           {
-            path: 'docs/agent/state/screenshot-cleanup-2026-12-16.md',
+            path: 'docs/app/admin/screenshot-cleanup-2026-12-16.md',
             contains: '`backup/screenshots-before-cleanup-2026-12-16`',
           },
           {
@@ -875,11 +875,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Kim’s leaning is on the ideas page ideas/keeper-outbox-design-2026-12-17.md in the AskKim/buffy repo (commit b93e9f718).',
         evidence: [
           {
-            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            path: 'docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
             contains: 'all 16 outbox operations queued by 8 offline items stayed in IndexedDB',
           },
           {
-            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            path: 'docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
             contains: 'QUEUE-UI-3',
           },
         ],
@@ -896,11 +896,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [
           {
-            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'the done condition is NOT met on the reload path',
           },
           {
-            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
           },
         ],
@@ -1147,11 +1147,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'CAL-BRED-DUE-1 landed at merge `7e4106c74`; the state page and findings page dated 2026-12-17 hold the proof and what waits.',
         evidence: [
           {
-            path: 'docs/agent/state/calendar-import-bred-due-2026-12-17.md',
+            path: 'docs/app/admin/calendar-import-bred-due-2026-12-17.md',
             contains: 'My calendar titles have no species code',
           },
           {
-            path: 'docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md',
+            path: 'docs/app/admin/CALENDAR_BRED_DUE_2026-12-17.md',
             contains: 'a Kim-side import of the full `.ics` is the final check',
           },
         ],

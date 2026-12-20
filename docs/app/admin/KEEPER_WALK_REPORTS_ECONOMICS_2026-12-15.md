@@ -184,49 +184,49 @@ item was written red-first and checked in the browser at both widths.
 ### Screenshots
 
 All 70 PNGs are under
-[`docs/agent/state/reports-economics-walk-2026-12-15/`](../state/reports-economics-walk-2026-12-15/).
+[`docs/agent/state/reports-economics-walk-2026-12-15/`](../../agent/state/reports-economics-walk-2026-12-15/).
 The key frames:
 
-- Empty and setup: [`00`–`13`](../state/reports-economics-walk-2026-12-15/) (onboarding, Reports
-  off/on, empty Reports and Roster); [`36`](../state/reports-economics-walk-2026-12-15/36-economics-empty-390.png),
-  [`37`](../state/reports-economics-walk-2026-12-15/37-economics-empty-1280.png) (empty
-  Economics before header fix); [`38`](../state/reports-economics-walk-2026-12-15/38-ledger-entry-modal-empty-390.png)
-  (ledger modal hidden 4-H field); [`45`](../state/reports-economics-walk-2026-12-15/45-processing-empty-390.png),
-  [`46`](../state/reports-economics-walk-2026-12-15/46-processing-empty-1280.png),
-  [`51`](../state/reports-economics-walk-2026-12-15/51-mileage-empty-390.png),
-  [`52`](../state/reports-economics-walk-2026-12-15/52-mileage-empty-1280.png).
-- Populated Reports: [`28`](../state/reports-economics-walk-2026-12-15/28-reports-populated-catalog-390.png),
-  [`29`](../state/reports-economics-walk-2026-12-15/29-roster-populated-390.png),
-  [`32`](../state/reports-economics-walk-2026-12-15/32-roster-populated-1280.png),
-  [`30`](../state/reports-economics-walk-2026-12-15/30-roster-search-pebble-390.png),
-  [`31`](../state/reports-economics-walk-2026-12-15/31-print-preview-search-390.png),
-  [`33`](../state/reports-economics-walk-2026-12-15/33-breeding-history-1280.png),
-  [`34`](../state/reports-economics-walk-2026-12-15/34-litter-survival-1280.png),
-  [`35`](../state/reports-economics-walk-2026-12-15/35-medicine-report-1280.png),
-  [`57`](../state/reports-economics-walk-2026-12-15/57-reports-economics-pnl-1280.png),
-  [`58`](../state/reports-economics-walk-2026-12-15/58-reports-meat-pelt-1280.png),
-  [`59`](../state/reports-economics-walk-2026-12-15/59-reports-youth-hidden-module-1280.png).
-- Before fixes: [`43`](../state/reports-economics-walk-2026-12-15/43-economics-date-filter-receipt-count-bug-390.png),
-  [`44`](../state/reports-economics-walk-2026-12-15/44-economics-date-filter-receipt-count-bug-1280.png)
-  (receipt count 1 in a no-receipt window); [`60`](../state/reports-economics-walk-2026-12-15/60-reports-download-csv-silent-failure-390.png)
-  (no error after CSV failure); [`61`](../state/reports-economics-walk-2026-12-15/61-mileage-export-silent-failure-390.png)
+- Empty and setup: [`00`–`13`](../../agent/state/reports-economics-walk-2026-12-15/) (onboarding, Reports
+  off/on, empty Reports and Roster); [`36`](../../agent/state/reports-economics-walk-2026-12-15/36-economics-empty-390.png),
+  [`37`](../../agent/state/reports-economics-walk-2026-12-15/37-economics-empty-1280.png) (empty
+  Economics before header fix); [`38`](../../agent/state/reports-economics-walk-2026-12-15/38-ledger-entry-modal-empty-390.png)
+  (ledger modal hidden 4-H field); [`45`](../../agent/state/reports-economics-walk-2026-12-15/45-processing-empty-390.png),
+  [`46`](../../agent/state/reports-economics-walk-2026-12-15/46-processing-empty-1280.png),
+  [`51`](../../agent/state/reports-economics-walk-2026-12-15/51-mileage-empty-390.png),
+  [`52`](../../agent/state/reports-economics-walk-2026-12-15/52-mileage-empty-1280.png).
+- Populated Reports: [`28`](../../agent/state/reports-economics-walk-2026-12-15/28-reports-populated-catalog-390.png),
+  [`29`](../../agent/state/reports-economics-walk-2026-12-15/29-roster-populated-390.png),
+  [`32`](../../agent/state/reports-economics-walk-2026-12-15/32-roster-populated-1280.png),
+  [`30`](../../agent/state/reports-economics-walk-2026-12-15/30-roster-search-pebble-390.png),
+  [`31`](../../agent/state/reports-economics-walk-2026-12-15/31-print-preview-search-390.png),
+  [`33`](../../agent/state/reports-economics-walk-2026-12-15/33-breeding-history-1280.png),
+  [`34`](../../agent/state/reports-economics-walk-2026-12-15/34-litter-survival-1280.png),
+  [`35`](../../agent/state/reports-economics-walk-2026-12-15/35-medicine-report-1280.png),
+  [`57`](../../agent/state/reports-economics-walk-2026-12-15/57-reports-economics-pnl-1280.png),
+  [`58`](../../agent/state/reports-economics-walk-2026-12-15/58-reports-meat-pelt-1280.png),
+  [`59`](../../agent/state/reports-economics-walk-2026-12-15/59-reports-youth-hidden-module-1280.png).
+- Before fixes: [`43`](../../agent/state/reports-economics-walk-2026-12-15/43-economics-date-filter-receipt-count-bug-390.png),
+  [`44`](../../agent/state/reports-economics-walk-2026-12-15/44-economics-date-filter-receipt-count-bug-1280.png)
+  (receipt count 1 in a no-receipt window); [`60`](../../agent/state/reports-economics-walk-2026-12-15/60-reports-download-csv-silent-failure-390.png)
+  (no error after CSV failure); [`61`](../../agent/state/reports-economics-walk-2026-12-15/61-mileage-export-silent-failure-390.png)
   (generic background-task alert).
-- Populated Economics: [`40`](../state/reports-economics-walk-2026-12-15/40-economics-populated-ledger-390.png),
-  [`42`](../state/reports-economics-walk-2026-12-15/42-ledger-edit-receipt-390.png),
-  [`49`](../state/reports-economics-walk-2026-12-15/49-processing-populated-390.png),
-  [`50`](../state/reports-economics-walk-2026-12-15/50-economics-ledger-with-processing-390.png),
-  [`55`](../state/reports-economics-walk-2026-12-15/55-mileage-populated-390.png),
-  [`56`](../state/reports-economics-walk-2026-12-15/56-mileage-annual-report-390.png).
+- Populated Economics: [`40`](../../agent/state/reports-economics-walk-2026-12-15/40-economics-populated-ledger-390.png),
+  [`42`](../../agent/state/reports-economics-walk-2026-12-15/42-ledger-edit-receipt-390.png),
+  [`49`](../../agent/state/reports-economics-walk-2026-12-15/49-processing-populated-390.png),
+  [`50`](../../agent/state/reports-economics-walk-2026-12-15/50-economics-ledger-with-processing-390.png),
+  [`55`](../../agent/state/reports-economics-walk-2026-12-15/55-mileage-populated-390.png),
+  [`56`](../../agent/state/reports-economics-walk-2026-12-15/56-mileage-annual-report-390.png).
 - After fixes (390 × 844 then 1280 × 900):
-  [`70`](../state/reports-economics-walk-2026-12-15/70-reports-unit-search-footer-fixed-390.png)
-  (unit and search), [`78`](../state/reports-economics-walk-2026-12-15/78-reports-search-footer-fixed-390.png)
-  (search footer), [`71`](../state/reports-economics-walk-2026-12-15/71-reports-csv-error-visible-fixed-390.png)
-  (CSV error alert), [`72`](../state/reports-economics-walk-2026-12-15/72-reports-unit-search-footer-fixed-1280.png),
-  [`73`](../state/reports-economics-walk-2026-12-15/73-reports-csv-error-visible-fixed-1280.png),
-  [`74`](../state/reports-economics-walk-2026-12-15/74-economics-header-fixed-390.png),
-  [`75`](../state/reports-economics-walk-2026-12-15/75-economics-date-filter-receipts-fixed-390.png),
-  [`76`](../state/reports-economics-walk-2026-12-15/76-economics-header-fixed-1280.png),
-  [`77`](../state/reports-economics-walk-2026-12-15/77-economics-date-filter-receipts-fixed-1280.png).
+  [`70`](../../agent/state/reports-economics-walk-2026-12-15/70-reports-unit-search-footer-fixed-390.png)
+  (unit and search), [`78`](../../agent/state/reports-economics-walk-2026-12-15/78-reports-search-footer-fixed-390.png)
+  (search footer), [`71`](../../agent/state/reports-economics-walk-2026-12-15/71-reports-csv-error-visible-fixed-390.png)
+  (CSV error alert), [`72`](../../agent/state/reports-economics-walk-2026-12-15/72-reports-unit-search-footer-fixed-1280.png),
+  [`73`](../../agent/state/reports-economics-walk-2026-12-15/73-reports-csv-error-visible-fixed-1280.png),
+  [`74`](../../agent/state/reports-economics-walk-2026-12-15/74-economics-header-fixed-390.png),
+  [`75`](../../agent/state/reports-economics-walk-2026-12-15/75-economics-date-filter-receipts-fixed-390.png),
+  [`76`](../../agent/state/reports-economics-walk-2026-12-15/76-economics-header-fixed-1280.png),
+  [`77`](../../agent/state/reports-economics-walk-2026-12-15/77-economics-date-filter-receipts-fixed-1280.png).
 
 ### Owner register rows
 
@@ -263,7 +263,7 @@ The key frames:
   static 404 page; the walk navigated through the app's client-side links and hub cards.
 - Local date 2026-12-15. Screen measurements and DOM text were read from the running page; the
   before/after screenshots are under
-  [`docs/agent/state/reports-economics-walk-2026-12-15/`](../state/reports-economics-walk-2026-12-15/).
+  [`docs/agent/state/reports-economics-walk-2026-12-15/`](../../agent/state/reports-economics-walk-2026-12-15/).
 
 ### Fixed findings and their proof
 

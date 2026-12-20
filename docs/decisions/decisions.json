@@ -1671,6 +1671,15 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/post-git-merge.sh"
+    },
+    {
+      "id": "2026-12-19-app-read-documents-live-under-docs-app",
+      "decidedOn": "2026-12-19",
+      "decision": "Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it.",
+      "why": "Kim's ruling of 2026-12-19: the pages the app's own code names get their own home. The 13 state and findings pages that `src/domain/humanAttentionRegister.ts` names as evidence moved to `docs/app/admin/`, are app requirements, and so do not leave AskKim/A3-5.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/app/README.md"
     }
   ]
 }
