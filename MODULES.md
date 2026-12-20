@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 756
-- **Reusable Framework (non-content-specific):** 85 (11.2%)
-  - Engine Foundation (`src/engine/`): 46
+- **Total Non-Test Source Modules:** 757
+- **Reusable Framework (non-content-specific):** 86 (11.4%)
+  - Engine Foundation (`src/engine/`): 47
   - Non-Content Features (`src/features/`): 22
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 671 (88.8%)
+- **Content-Specific Modules:** 671 (88.6%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (85)
+## 1. Reusable Framework / Non-Content-Specific Modules (86)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (46)
+### Engine Foundation (`src/engine/`, `@engine/*`) (47)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -78,6 +78,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/nativeBridgeStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/opfsStream.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/resilientStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/storage/schemaMigrator.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/sqliteWasmStorageAdapter.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageAdapter.interface.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/storage/storageNamespace.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
