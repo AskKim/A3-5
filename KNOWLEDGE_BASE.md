@@ -122,17 +122,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 758 TypeScript/TSX/CSS files, 262,596 lines.
-- **Tests:** 870 test files, 259,927 lines, run by Vitest.
-- **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
+- **Source files:** 759 TypeScript/TSX/CSS files, 262,704 lines.
+- **Tests:** 870 test files, 260,035 lines, run by Vitest.
+- **Module split:** 759 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 672 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 313 | 110,760 |
+| `src/components/` | 313 | 110,761 |
 | `src/domain/` | 175 | 76,677 |
 | `src/storage/` | 48 | 22,755 |
-| `src/hooks/` | 70 | 18,800 |
+| `src/hooks/` | 71 | 18,907 |
 | `src/engine/` | 48 | 13,475 |
 | `src/app/` | 59 | 8,182 |
 | `src/utils/` | 17 | 4,806 |
@@ -157,10 +157,10 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 | App composition (`src/app/`) | 59 | 7.8% |
 | Storage adapters (`src/storage/`) | 48 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 70 | 9.2% |
-| UI screens (`src/components/`) | 313 | 41.3% |
+| State hooks (`src/hooks/`) | 71 | 9.4% |
+| UI screens (`src/components/`) | 313 | 41.2% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 758 | 100% |
+| **Total** | 759 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 65 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 66 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
