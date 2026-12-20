@@ -21,30 +21,22 @@ export const ADMIN_PLAN_RUN_SUMMARY = {
   /** Milestone the "not blocked" number counts against. */
   milestone: "v0.1.0-alpha.3",
   /** Plan files in `docs/plans/`. */
-  totalPlans: 1,
+  totalPlans: 0,
   /** Plans whose claim was live inside the quiet window when this file was generated. */
   claimedNow: 0,
   /** Plans a chat can take now: unclaimed, or a claim whose heartbeat lapsed. */
-  freePlans: 1,
+  freePlans: 0,
   /** Plans aimed past this milestone, gated until that release lands. */
   gatedPlans: 0,
   /** Plans whose `target_release` is this milestone or absent. */
-  notBlocked: 1,
+  notBlocked: 0,
   /** Plan files deleted since local midnight when this file was generated. */
   finishedToday: 0,
   /** Claim files that did not parse, as `file: reason`. */
   claimProblems: [],
   /** One row per plan, sorted by name. */
   rows: [
-  {
-    name: "workorder-pedigree-print",
-    title: "Print media with the print preview open carries only the pedigree sheet, with no app header, nav or modal frame, at 390 and 1280.",
-    targetRelease: "v0.1.0-alpha.3",
-    blockedByMilestone: false,
-    openSteps: 1,
-    claimedBy: null,
-    claimState: "free",
-  },
+
   ],
 } as const satisfies {
   milestone: string;

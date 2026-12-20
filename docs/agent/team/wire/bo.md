@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-19 18:28 CST — bo
+
+- Did: Fixed PEDIGREE_KEEPER_WALK_2026-12-19 finding 1 (print printed the app screen): print media with the print preview open now hides the app shell and modal chrome and shows only the pedigree sheet at 390 and 1280; proof screenshots in docs/agent/findings/pedigree-print-fix-2026-12-19/; checks and landing after this entry.
+- Ref: workorder-pedigree-print, claim c01d9bc released
+- Do not repeat: none.
+
 ### 2026-12-19 16:46 CST — bo
 
 - Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.

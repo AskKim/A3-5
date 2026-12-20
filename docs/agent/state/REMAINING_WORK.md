@@ -48,7 +48,7 @@ wins for the work and this page is the bug — fix the page.
 
 <!-- generated:remaining-work:counts:start -->
 
-**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **1 open plan files, 1 open rows (0 `[DONE]`, 0 `[OWNER]`), 0 claimed, 0 quiet** of 1 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
+**Provenance.** This block and sections 1-3 are generated from `docs/plans/*.yaml` and `docs/plans/claims/*.json` by `npm run plans:index -- --write`; `npm run verify:remaining-work` fails when the page and the folder disagree, so they are not hand-built. On this tip: **0 open plan files, 0 open rows (0 `[DONE]`, 0 `[OWNER]`), 0 claimed, 0 quiet** of 0 plan files in the folder, with an 8h claim window. How to pick one up, in plain English: **Admin → Agent expectations** (`src/app/adminDocs/AGENT_EXPECTATIONS.md`).
 
 <!-- generated:remaining-work:counts:end -->
 
@@ -83,11 +83,10 @@ No plan file carries a live `claimed_by:` on this tip. No claim is quiet either,
 
 ## 2. Open plans
 
-**1 plan files are open: 1 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 1 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
+**0 plan files are open: 0 are run-sized `workorder-*` slices, the rest are `handoff-*` campaigns. 0 are free to claim.** Row-level detail lives in the plan file, never here: a plan file wins over a row on this page.
 
 | Plan | Rows open | What it covers | State |
 | --- | --- | --- | --- |
-| `workorder-pedigree-print` | 1 | Print media with the print preview open carries only the pedigree sheet, with no app header, nav or modal frame, at 390 and 1280. | free |
 
 Two rules decide where a row belongs. Owner-only work is never a `[TODO]`: it is
 `[OWNER] <file_path> | owner: <register-row-id> | <what only the owner can do>` in the plan, and the
