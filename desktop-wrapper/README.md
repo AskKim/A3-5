@@ -58,7 +58,7 @@ WebView2 does not print a hidden document the way a browser tab does. `bridge_pr
 - The shell runs the Tauri v2 updater plugin (`tauri-plugin-updater`). The minisign public key is embedded in `tauri.conf.json` (`plugins.updater.pubkey`), `requireSignedVersion: true` is set, and the endpoint is `https://github.com/AskKim/A3-5/releases/latest/download/latest.json`. The private signing key is never in the repository.
 - On launch the app checks quietly through `bridge_update_check`. No update, a portable copy, offline or a failed check shows nothing and keeps the existing honest build text. An available signed update shows one line in the app with version, waiting state and an **Install Update & Restart** button.
 - The install button and `bridge_update_apply` work only while the app is idle: no save in flight, no open dialog, no print job and no running import. The shell also checks print windows and native Save dialogs before and after the download. The installer verifies the signature and signed version before it runs; unsigned or tampered metadata is refused.
-- Release signing commands, the `latest.json` shape and the real-Windows proof checklist are in [`UPDATER_RELEASE.md`](./UPDATER_RELEASE.md). The real-Windows update proof is still open.
+- Release signing commands, the `latest.json` shape and the real-Windows checklist are in [`UPDATER_RELEASE.md`](./UPDATER_RELEASE.md).
 
 ### 5. Zero-Domain-Logic Boundary Rules
 - **Framework Separation:** Zero domain-specific references inside desktop wrapper scaffolding.
