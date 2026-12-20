@@ -22,6 +22,8 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: fresh-eyes follow-up on docs/agent/state/REMAINING_WORK.md: replaced the old queue and generated-provenance blocks with a historical note, marked retired claim/sync/freshness tools retired in place, removed the dead plan commands, pointed docs/plans to suggestions-backlog.md, and marked the old queue survey as a 2026-12-12 historical snapshot; current-behaviour text kept.
 - Ref: REMAINING-WORK-READ-2
+- Do not repeat: Nothing.
+
 ### 2026-12-19 21:48 CST — dana
 
 - Did: orphan-docs-retired-cards.ts now derives live chat labels only from docs/agent/team/wire/chats.md; removed the retired docs/plans/claims/*.json read, CLAIM_FILE, claim message text and test expectation, and fixed the rule and state pages.
