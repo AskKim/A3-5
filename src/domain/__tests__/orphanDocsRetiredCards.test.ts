@@ -4,7 +4,7 @@
  *
  * PART 1 — FOR HUMANS: Tests the orphan docs and retired wake card job against simulated trees:
  * an unlinked, unindexed page is listed with its path and why; a wake card whose chat label is not
- * in the wire or claims is listed, while a live card is not; and a clean tree publishes a short
+ * in the wire is listed, while a live card is not; and a clean tree publishes a short
  * clean result. It never touches GitHub or the working tree.
  * PART 2 — FOR AI / DEVELOPERS:
  *
@@ -138,11 +138,11 @@ describe('orphan-docs-retired-cards scan', () => {
     expect(orphan?.reason).toContain('docs/agent/MEMORY_JOGGER.md');
   });
 
-  it('lists a wake card whose chat label is not live and keeps live labels from wire and claims', () => {
+  it('lists a wake card whose chat label is not live and keeps live labels from the wire chats file only', () => {
     const result = scanOrphanDocsAndRetiredCards(simulatedScan());
     expect(result.liveLabels.has('kindle-dialog-2')).toBe(true);
     expect(result.liveLabels.has('freebuff/1a2b3c4d5e6f708192a3b4c5')).toBe(true);
-    expect(result.liveLabels.has('c24f845')).toBe(true);
+    expect(result.liveLabels.has('c24f845')).toBe(false);
     expect(result.liveLabels.has('retiredchat')).toBe(false);
     expect(result.retiredCards).toHaveLength(1);
     expect(result.retiredCards[0].path).toBe('docs/agent/team/wake/retiredchat.md');
