@@ -32,13 +32,13 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 | `workflows/push-to-dev-repo.yml` | Reusable (`workflow_call` + `workflow_dispatch`) dev-repo launcher: resolves or auto-creates a dev repo and pushes `main` to it (`dry_run: true` default); after a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix. |
 | `workflows/ai-studio-1-launch-dev-repo.yml` | Manual lean (<1,000 files) snapshot push to a reusable AI Studio dev repo (`dry_run: true` default). |
 | `workflows/ai-studio-2-sync-back-pr.yml` | Manual runtime-only sync PR back from an AI Studio dev repo; `anchor: snapshot` (default) roots the PR branch at the original `main` commit for a true 3-way merge (optional `source_sha` override), `anchor: latest` roots it at the current `main` tip. |
-| `workflows/repo-ops.yml` | Weekly Sunday health (auto-detected Pages URL & workflow mode), build hygiene, build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
+| `workflows/repo-ops.yml` | Weekly Sunday health (auto-detected Pages URL & workflow mode), build determinism (`prompts-manifest.json,build.json` ignored), and security-data sweep. |
 | `workflows/security-audit.yml` | Weekly Monday & dependency-edit secret-file check, wrapper SDK policy, and `npm audit`. |
 | `workflows/export_repo_to_md.yml` | Thin manual caller for `scripts/export-repo-to-md.py` (`commit_to_repo: false` artifact-only default). |
 | `workflows/unzip.yml` | Manual zip-slip-guarded archive unpacker (`dry_run: true` default; opens PR on `main`). |
 
 ## Shared Reusable Library (`workflows/reusable-*.yml`, 26 modules: 17 wired, 9 templates)
-- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-build-hygiene.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-platform-setup.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`, `reusable-windows-installer.yml`.
+- **Active callers use:** `reusable-actionlint.yml`, `reusable-android-apk.yml`, `reusable-build.yml`, `reusable-dco.yml`, `reusable-license-check.yml`, `reusable-paths-filter.yml`, `reusable-platform-setup.yml`, `reusable-pwa-audit.yml`, `reusable-repo-guard.yml`, `reusable-repo-health.yml`, `reusable-roundtrip-test.yml`, `reusable-schema-guard.yml`, `reusable-security-data.yml`, `reusable-smoke-test.yml`, `reusable-web-extras.yml`, `reusable-windows-installer.yml`.
 - **Unwired templates for reuse/derived apps:** `reusable-archive-snapshot.yml`, `reusable-branch-promote.yml`, `reusable-community-ops.yml`, `reusable-doc-generators.yml`, `reusable-docs-sync.yml`, `reusable-pii-scrub.yml`, `reusable-release.yml`, `reusable-repo-transfer.yml`, `reusable-triage-engine.yml`.
 
 ## Rules
