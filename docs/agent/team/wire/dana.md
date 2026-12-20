@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 15:05 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 3: in AskKim/staging plans/handoff-v4-engine-extraction.yaml M0 row L16 cut the bare four-prerequisite/four-file/six-row counts, commit f1b083b; in plans/workorder-browser-libs-audit-size-and-c4.yaml J3 row L12 replaced the absent-file tree state with the cutover job sentence, commit aaa21f3. Both pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 14:56 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 2: in AskKim/staging plans/handoff-v4-barrel-and-import-cleanup.yaml removed the bare two-location/two-suite count from open B7 row, commit c4486f5; in plans/workorder-spaghetti-shape-residuals.yaml rewrote open W1 row to replace the bare file-line scan reference with the job/check sentence, commit 8c28ccc. Both pushed to staging main on 2026-12-20. A3-5 carries only this wire record.
