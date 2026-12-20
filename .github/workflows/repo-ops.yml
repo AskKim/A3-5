@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # PART 1 — FOR HUMANS: Weekly Sunday maintenance sweep checking live-site uptime, broken doc
-#   links, build reproducibility, oversized images, expired artifacts, and security advisories.
+#   links, build reproducibility, oversized images, and security advisories.
 # PART 2 — FOR AI / DEVELOPERS: Read-only caller for secondary reusable workflows. To adapt for
 #   a derived app, edit ONLY the settings below (`site-urls` auto-detects or reads `vars.LIVE_SITE_URLS`,
 #   `docs-globs`, `asset-dirs`, `determinism-ignore`). Write-capable template callers remain commented at the bottom.
@@ -35,19 +35,6 @@ jobs:
       site-urls: ${{ vars.LIVE_SITE_URLS || 'auto' }}
       docs-globs: "README.md,CONTRIBUTING.md,ARCHITECTURE.md,ROADMAP.md,docs"
       expected-pages-branch: workflow
-
-  # No writes: a cache warm, a bundle measurement with no baseline yet, and expired-artifact cleanup.
-  # prune-branches stays off until a dry run has been read.
-  hygiene:
-    uses: ./.github/workflows/reusable-build-hygiene.yml
-    permissions:
-      contents: read
-      actions: write
-    with:
-      prune-artifacts: true
-      retention-days: 14
-      prune-branches: false
-      dry-run: true
 
   # Determinism and media size only. Both prompts-manifest.json and build.json embed a build
   # timestamp by design (vite.config.ts), so they are ignored/listed rather than failing the build.

@@ -166,7 +166,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/repo-ops.yml',
     name: 'Repository Operations',
     group: 'Repository ops & promotion',
-    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
+    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, and security advisories.',
   },
   {
     file: '.github/workflows/weekly-doc-sweep.yml',
