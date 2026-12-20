@@ -6,6 +6,7 @@
  * The two navigation bars: the phone bar's track count follows the buttons that actually render, and
  * a nested screen (`/growth/`) keeps its parent button (Breeding) marked as the current page.
  */
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from '../MobileBottomNav';
@@ -143,6 +144,40 @@ describe('nav bars — one track per rendered button', () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: originalHeight });
     }
   });
+});
+
+describe('app frame at high zoom', () => {
+  it.each([195, 98])(
+    'keeps the phone header and bottom nav usable at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(<MobileBottomNav route="herd" onNavigate={vi.fn()} />);
+        const nav = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+        expect(nav.className).toContain('safe-area-nav');
+        const buttons = within(nav).getAllByRole('button');
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) {
+          expect(button.className).not.toContain('truncate');
+          expect(button.querySelector('span:last-child')?.textContent?.trim()).toBeTruthy();
+        }
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.safe-area-header\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.safe-area-header > a\s*\{[^}]*white-space:\s*normal/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*position:\s*static/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*display:\s*flex/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*flex-wrap:\s*wrap/);
+        if (width === 98) {
+          expect(css).toMatch(/\.safe-area-header > a\s*\{[^}]*flex:\s*100%/);
+          expect(css).toMatch(/nav\.safe-area-nav > button\s*\{[^}]*flex-basis:\s*50%/);
+        }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 });
 
 describe('nav bars — the active parent', () => {

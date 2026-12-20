@@ -863,6 +863,31 @@ body:has([data-g]) [aria-label='Settings'] {
     min-width: 44px;
     min-height: 44px;
   }
+
+  .safe-area-header {
+    flex-wrap: wrap;
+  }
+
+  .safe-area-header > a {
+    white-space: normal;
+    flex: 1 1 0;
+  }
+
+  nav.safe-area-nav {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+  }
+
+  nav.safe-area-nav > button {
+    flex: 33.333%;
+    height: auto;
+  }
+
+  .safe-area-content {
+    padding-bottom: 0;
+  }
 }
 
 @media (max-width: 12rem) {
@@ -882,6 +907,19 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ped-t .ped-name {
     flex: 1 1 100%;
+  }
+
+  .safe-area-header {
+    padding-inline: 0;
+  }
+
+  .safe-area-header > a {
+    flex: 100%;
+  }
+
+  nav.safe-area-nav > button {
+    flex-basis: 50%;
+    font-size: 8px;
   }
 }
 
