@@ -8,7 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Base:** fresh `origin/main` `55d313d6e` fetched 2026-12-20 from `AskKim/A3-5`.
 **Build walked:** public preview `https://askkim.github.io/A3-5/`, stamp `v0.1.0-alpha.3 · build CwfEQK05 · 55d313d6 · built 2026-12-19 19:51 · up to date` (Settings footer; `settings-build-stamp-390.png`). The build commit `55d313d6` is the same commit as the fresh `origin/main` tip.
 
-**State today (2026-12-20):** Still real — findings 2, 3, 4, 5 and 9 are fixed by `b38b36b31`, `98d5dd823`, `a2ce583c5` and `cc5eff1b3` (kindling count, task and care edit, Herd `All` ages default, `4 lb 8 oz` input); findings 1, 6, 7, 8 and 10 remain.
+**State today (2026-12-20):** Still real — findings 2, 3, 4, 5, 6 and 9 are fixed by `b38b36b31`, `98d5dd823`, `a2ce583c5`, `502385e17` and `cc5eff1b3` (kindling count, task and care edit, Herd `All` ages default, task print, `4 lb 8 oz` input); findings 1, 7, 8 and 10 remain.
 
 ## PART 1 — FOR HUMANS
 
