@@ -668,6 +668,15 @@ async function quarantineBranch(
 ): Promise<DrainItemResult> {
   const failedBranch = failedBranchName(branch);
   assertOriginWritable(cwd);
+  const failedRef = `refs/heads/${failedBranch}`;
+  // GitHub refuses any ref longer than 255 bytes (GH005). `failed-` is one byte longer than `queue-`,
+  // so a 244-character `queue-*` branch can exist while its `failed-*` quarantine twin cannot. That
+  // is not a reason to abort every other landing in the drain: leave the branch queued and name it.
+  if (Buffer.byteLength(failedRef, 'utf8') > 255) {
+    const why = `cannot quarantine: failed branch ref is ${Buffer.byteLength(failedRef, 'utf8')} bytes (GitHub limit is 255); queue branch left in place`;
+    console.error(`[merge-train] NOT LANDED ${branch}: ${why} (${reason})`);
+    return { branch, incomingSha, outcome: 'unverified', reason: why };
+  }
   gitOrThrow(cwd, ['push', 'origin', `${incomingSha}:refs/heads/${failedBranch}`]);
   gitOrThrow(cwd, ['push', 'origin', '--delete', branch]);
   await setStatus({
@@ -744,7 +753,8 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
 
   type MergeAttempt =
     | { kind: 'accepted'; item: AcceptedBranch; candidateSha: string }
-    | { kind: 'done'; result: DrainItemResult };
+    | { kind: 'done'; result: DrainItemResult }
+    | { kind: 'gone' };
 
   const resetTo = (sha: string): void => {
     gitOrThrow(cwd, ['reset', '--hard', sha]);
@@ -759,7 +769,29 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
    */
   const tryMergeBranch = async (branch: string, lastGoodSha: string): Promise<MergeAttempt> => {
     console.log(`[merge-train] Processing ${branch}...`);
-    await retryTransient(`fetch ${branch}`, () => gitOrThrow(cwd, ['fetch', 'origin', branch]));
+    let branchGone = false;
+    await retryTransient(
+      `fetch ${branch}`,
+      () => {
+        const res = git(cwd, ['fetch', 'origin', branch]);
+        if (res.status === 0) return;
+        const detail = `${res.stderr}\n${res.stdout}`.trim();
+        if (/couldn't find remote ref/i.test(detail)) {
+          branchGone = true;
+          throw new Error(`branch ${branch} is gone from origin: ${detail}`);
+        }
+        throw new Error(detail || `git fetch origin ${branch} failed (${res.status})`);
+      }
+    ).catch((err: unknown) => {
+      if (branchGone) return;
+      throw err;
+    });
+    if (branchGone) {
+      // A branch deleted while the drain runs (run 50602144101, 2026-12-20) used to throw FATAL and
+      // throw away every other branch's progress. It no longer exists, so it is not this run's loss.
+      console.warn(`[merge-train] SKIPPED ${branch}: the branch is no longer on origin (deleted while draining).`);
+      return { kind: 'gone' };
+    }
 
     const incomingRef = `origin/${branch}`;
     const incomingSha = gitOrThrow(cwd, ['rev-parse', incomingRef]);
@@ -1145,19 +1177,28 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
       if (entries.length === 0) break;
 
       // Deduplicate branches pointing at the exact same commit SHA so we never merge/check duplicates.
-      const primaryBySha = new Map<string, string>();
+      // The shortest name is the primary: `failed-` is one byte longer than `queue-`, so a
+      // 244-character queue branch cannot be quarantined (its `failed-*` ref would exceed GitHub's
+      // 255-byte limit). Picking the short twin keeps the quarantine name usable.
+      const entriesBySha = new Map<string, QueueEntry[]>();
+      for (const entry of entries) {
+        const list = entriesBySha.get(entry.sha) ?? [];
+        list.push(entry);
+        entriesBySha.set(entry.sha, list);
+      }
       const primaryBranches: string[] = [];
       const duplicatesByPrimary = new Map<string, QueueEntry[]>();
-      for (const entry of entries) {
-        const existingPrimary = primaryBySha.get(entry.sha);
-        if (existingPrimary) {
-          const list = duplicatesByPrimary.get(existingPrimary) ?? [];
-          list.push(entry);
-          duplicatesByPrimary.set(existingPrimary, list);
+      for (const list of entriesBySha.values()) {
+        const primary = [...list].sort(
+          (a, b) => a.branch.length - b.branch.length || a.branch.localeCompare(b.branch)
+        )[0];
+        primaryBranches.push(primary.branch);
+        for (const entry of list) {
+          if (entry.branch === primary.branch) continue;
+          const dups = duplicatesByPrimary.get(primary.branch) ?? [];
+          dups.push(entry);
+          duplicatesByPrimary.set(primary.branch, dups);
           seenBranches.add(entry.branch);
-        } else {
-          primaryBySha.set(entry.sha, entry.branch);
-          primaryBranches.push(entry.branch);
         }
       }
 
@@ -1189,7 +1230,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
           const attempt = await tryMergeBranch(item.branch, subGoodMain);
           if (attempt.kind === 'done') {
             recordPassResult(attempt.result);
-          } else {
+          } else if (attempt.kind === 'accepted') {
             subAccepted.push(attempt.item);
             subGoodMain = attempt.candidateSha;
           }
@@ -1212,7 +1253,7 @@ export async function drainQueue(options: DrainOptions): Promise<DrainSummary> {
         const attempt = await tryMergeBranch(branch, lastGoodLocalMain);
         if (attempt.kind === 'done') {
           recordPassResult(attempt.result);
-        } else {
+        } else if (attempt.kind === 'accepted') {
           accepted.push(attempt.item);
           lastGoodLocalMain = attempt.candidateSha;
         }

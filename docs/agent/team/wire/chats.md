@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
+
+- Did: Diagnosed the 2026-12-20 Merge Train stall: 300 land-queue runs (push 70 success, 48 failure, 175 cancelled pending, 2 pending; schedule only 5 runs in about 20 hours); drains froze main with FATAL on an over-long failed-* ref (run 50600202934, GH005), FATAL on a vanished queue branch (run 50602144101), and a 15-minute budget exit landing 1 and deferring 12 (run 50598500759). Fixed scripts/merge-train.ts only: shortest-name primary for duplicate SHAs, safe refusal when the failed-* name would exceed GitHub's ref length limit, skip a branch deleted mid-drain. Wrote docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md and indexed it in both READMEs and LIVE_DOCS.
+- Ref: No workflow, gate, budget, prompt or scorecard changed; verify:gates, verify:landing-tree, verify:workflows-catalog and the 26 mergeTrain tests pass.
+- Do not repeat: Landing this fix through the same train; owner may need to delete any remaining 244-character queue-* branch that cannot be quarantined.
+- Chat: freebuff/34d88a4bc156a32c0b8a650b
+
 ### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
 
 - Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
@@ -67,6 +74,12 @@ marker, newest first.
 - Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
 - Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
 - Chat: branch-triage-2026-12-19
+### 2026-12-19 22:09 CST — chats (chat: tier2-move-batch-1)
+
+- Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state on fresh main e8a5b9dbd (TIER2-MOVE-BATCH-1, from Bea 2026-12-19 10:05pm CST, dry run then same selection): 0 moved, 14 skipped (all protected, 0 unknown: 5 keep pages ARCHIVE.md, MEMORY_MAP.md, MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md; 7 rule or check read pages doc-index-check, nightly-upkeep, orphan-docs-retired-cards, owner-register-digest, repeat-questions, starter-csv-template-2a, weekly-doc-sweep; 2 handoff pages job-13-qr-handoff and two-device-handoff). The Tier 2 state move is already complete: buffy agent/archive/state holds 432 pages and the map has 428 state rows.
+- Ref: No page changed in A3-5 or buffy; wire entry only. No link broken or left unfixed.
+- Do not repeat: Nothing waits; the 2 handoff state pages stay for Bo's handoff move and no safe state page is left to move.
+- Chat: tier2-move-batch-1
 
 ### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
 

@@ -13,7 +13,7 @@ files. They are load-bearing and do not leave `AskKim/A3-5`.
 The rules folder stays where agents load it from: `docs/agent/rules/`. Do not move it under
 `docs/repo/` or any other folder. This page is a signpost, not a move.
 
-**Where the documents sit.** The tree has 144 Markdown pages under `docs/` (99 under
+**Where the documents sit.** The tree has 141 Markdown pages under `docs/` (97 under
 `docs/agent/` and 14 under `docs/app/`). 33 are app docs: 14 live under `docs/app/`
 (`docs/app/README.md` and the 13 Admin pages under `docs/app/admin/`), and 19 are the app docs the
 old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs/THREAT_MODEL.md`,
@@ -21,8 +21,8 @@ old list named (the 10 `docs/knowledge/` chapters, `docs/WIRING_GUIDE.md`, `docs
 `docs/plans/suggestions-backlog.md`, and `docs/decisions/0001`–`0004`). 72 are the repo-admin pages
 named below (including the 40 pages in `docs/agent/rules/`). This README is the repo-admin
 signpost. The remaining 38 are agent process pages. These groups are counted from the tree with
-`find docs -name '*.md'`: 33 app docs + 72 repo-admin pages + 38 agent process pages + this README =
-144. `docs/agent/state/` now holds only reader-held pages (14 at this writing), and the other state
+`find docs -name '*.md'`: 33 app docs + 71 repo-admin pages + 36 agent process pages + this README =
+141. `docs/agent/state/` now holds only reader-held pages (14 at this writing), and the other state
 pages moved to `AskKim/buffy` `agent/archive/state/`. `docs/agent/LIVE_DOCS.txt` and the
 instruction files outside `docs/` are listed below but are not in the 144-page count.
 
@@ -35,7 +35,6 @@ One line per page: its path, its reader, and why it stays.
 | `docs/agent/LIVE_DOCS.txt` | `scripts/verify-live-docs.ts` (`verify:live-docs`) | The allowlist read by the live-docs check; every `docs/` page must be listed there or have a reader. |
 | `docs/agent/state/MODULE_KEEP_OFF.md` | `scripts/verify-keep-off-modules.ts` (`verify:keep-off`) and `src/app/moduleHiderIds.ts` | The keep-off table the check reads; a listed module must stay hidden in the keeper build. |
 | `docs/agent/state/ARCHIVE.md` | `docs/agent/LIVE_DOCS.txt` live entry (archive signpost) | Tells readers where moved pages went and where Tier 2 state and findings pages will go. |
-| `docs/agent/findings/DOC_REACHABILITY_2026-12-16.md` | `docs/agent/rules/ORPHAN_DOCS_AND_RETIRED_WAKE_CARDS.md` | The full reachability method the weekly orphan-docs rule names. |
 | `docs/agent/state/MEMORY_MAP.md` | `docs/agent/rules/MEASURING.md` | The measuring rule names this page as the place memory readings land. |
 | `docs/agent/state/REMAINING_WORK.md` | `scripts/remaining-work.ts` (`verify:remaining-work`) and `ENGINE_DIGEST.md` / `LANDING.md` / `READING_CYCLE.md` / `SWEEP_RULED_OUT_AND_PHASES.md` | The generated queue read by the check and named by the rules. |
 | `docs/agent/state/SITE_FIELD_GUIDE.md` | `docs/agent/rules/ARCHITECTURE_PASS.md` | The rule tells a coder to re-check this screen snapshot. |

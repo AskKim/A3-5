@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 01:16 CST — dana
+
+- Did: Fresh-eyes read of docs/agent/state/weekly-doc-sweep-2026-12-17.md: checked counts, paths, commands, workflow slot and dates against the tree; confirmed the workflow, script, tests, rule and rows are present and the slot is clear; corrected the next step to the landed merge 38a6e8623 and the 2026-12-17 dispatch, and updated Last-Edited to 2026-12-20.
+- Ref: WEEKLY-DOC-SWEEP-READ-1
+- Do not repeat: Nothing.
+
+### 2026-12-20 01:16 CST — dana
+
+- Did: Fixed the REMAINING-WORK-READ-2 wire entry so it states the page edits did not land and only the wire entry landed; deleted the two leftover failed queue branches.
+- Ref: READ-2-WIRE-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 00:32 CST — dana
 
 - Did: fresh-eyes read of docs/agent/state/repeat-questions-2026-12-16.md at current origin/main: updated the landing record (landed as merge commit `d7b3cb9ba`, not unlanded), repointed moved team pages and retired or archived findings references to `AskKim/buffy` paths, corrected the stale job 19 decision-row open call, and updated Last-Edited Timestamp to 2026-12-20.
@@ -50,7 +62,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 ### 2026-12-19 21:50 CST — dana
 
-- Did: fresh-eyes follow-up on docs/agent/state/REMAINING_WORK.md: replaced the old queue and generated-provenance blocks with a historical note, marked retired claim/sync/freshness tools retired in place, removed the dead plan commands, pointed docs/plans to suggestions-backlog.md, and marked the old queue survey as a 2026-12-12 historical snapshot; current-behaviour text kept.
+- Did: fresh-eyes read of docs/agent/state/REMAINING_WORK.md: the page edits did not land, because the merge=ours attribute kept the newer page from REMAINING-WORK-DEAD-PLANS-1 (4d35c3768, 19e554cda); only this wire entry landed (merge 9dd454af2). The current page is the short signpost and reads accurate.
 - Ref: REMAINING-WORK-READ-2
 - Do not repeat: Nothing.
 
