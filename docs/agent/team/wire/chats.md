@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 08:36 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Added the reusable GoogleSignInNotice in src/components/ActionNotice.tsx (warm terracotta warning box; wording Google sign-in is not ready yet / Connecting may not finish. The rest of the app works without it.) and showed it in the Settings Calendar Integration panel, the Add to Google Calendar dialog hosted by ShellModals/CalendarIntegrationModals, and the Google Drive AppFolder cloud sync panel; no button disabled and no sign-in function changed. Trimmed redundant sign-in copy in the same blocks so the unchanged precache ceiling held.
+- Ref: 5 affected render test files / 96 tests pass; npx tsc --noEmit and verify:bundle-budget pass in both build directions; looked at Settings in dark and light at phone and desktop widths, the Add to Google Calendar dialog, and the Import/Export cloud panel in the browser; no console errors.
+- Do not repeat: Notice only; SettingsOverviewPanel has no Google connected status so its only Google path is the Calendar section that now carries the note. Temporary notice until Google Auth is ready for V3.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-20 07:07 CST — chats (chat: freebuff/10d6434243caae03996dc973)
 
 - Did: Finished the 2026-12-19 09:01 CST Google OAuth redirect look job on fresh main 64518157d: confirmed the OAUTH-REDIRECT-BASE-1 fix and its tests are already on main as commit 75e8141e9 (ported from the quarantined queue branches), wrote docs/agent/state/google-oauth-redirect-setup-2026-12-19.md with copy-ready Google console values and proof, added README rows and this entry.

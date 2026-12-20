@@ -37,6 +37,7 @@ import type {
 } from '../app/ports/cloudAppFolderSync';
 import type { StorageProtectionStatus } from '../app/ports/storageProtection';
 import { useConnectivityStatus } from '../app/ports/storageProtection';
+import { GoogleSignInNotice } from './ActionNotice';
 
 interface CloudAppFolderSyncPanelProps {
   cloudSyncState: CloudSyncClientState;
@@ -254,6 +255,7 @@ export function CloudAppFolderSyncPanel({
 
       {settings.enabled && (
         <div className="p-4 rounded-xl bg-[var(--workspace-surface)]/95 border border-[var(--workspace-border)] space-y-4">
+          <GoogleSignInNotice />
           {localError && (
             <div
               role="alert"

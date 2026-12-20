@@ -76,7 +76,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
-| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. |
+| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. Also exports `GoogleSignInNotice`, the calm warm-terracotta note shown wherever Google sign-in is offered: "Google sign-in is not ready yet", with a sentence that connecting may not finish and the rest of the app works without it. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |

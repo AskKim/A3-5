@@ -44,6 +44,7 @@ import {
 } from '../../domain/calendarExport';
 import { CalendarDeliveryMode } from '../../domain/models';
 import { CalendarImportModal } from '.././CalendarImportModal';
+import { GoogleSignInNotice } from '../ActionNotice';
 import {
   calendarImportFallbackSpecies,
   type CalendarImportSettings,
@@ -170,6 +171,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                   id={`${baseId}-panel-calendar`}
                   className="space-y-5 pt-4 border-t border-[var(--workspace-border)]"
                 >
+                  <GoogleSignInNotice />
                   {/* Delivery Modes */}
                   <div className="p-3.5 rounded-2xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
                     <div className="font-semibold text-[var(--workspace-ink)]">
@@ -375,10 +377,8 @@ export function CalendarSection(props: CalendarSectionProps) {
                         {!googleAuthConnected ? (
                           <div className="space-y-2.5">
                             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-                              Connect your own Google account. There is no Firebase, no server and no
-                              background sync: nothing leaves this device until you press a button, and
-                              the offline .ics file and calendar links below keep working whether or
-                              not you ever connect.
+                              Connect your own Google account. Nothing leaves this device until you press
+                              a button.
                             </p>
                             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
                               What Google sees, only when you send or fetch: the task titles, dates and
@@ -388,8 +388,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                             </p>
                             {shippedGoogleClientId ? (
                               <p className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-                                This build ships its own Google client — press Connect and pick your
-                                account. You never need to find or paste a key.
+                                This build ships its own Google client — press Connect.
                               </p>
                             ) : (
                               <>
