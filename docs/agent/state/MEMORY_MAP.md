@@ -1,5 +1,7 @@
 # Memory map — what the app holds while it is used
 
+**Last-Edited Timestamp:** 2026-12-19
+
 ## PART 1 — FOR HUMANS
 
 Boot size is the easy half: the bytes a keeper downloads. This page is the other half — what the app
@@ -56,16 +58,16 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
   base `/`, served as static files on port 3001. The dev preview build (base `/A3-5/`) was not used.
   Re-read on 2026-12-14.
 - **Widths:** 390 × 844 and 1280 × 900, device scale 1, one tab, headless Chromium 159.
-- **Reading:** `performance.memory.usedJSHeapSize` after `HeapProfiler.collectGarbage` plus a 700 ms
+- **Reading:** `performance.memory.usedJSHeapSize` after `HeapProfiler.collectGarbage` plus an 800 ms
   settle, cross-checked against CDP `Performance.getMetrics` `JSHeapUsedSize` and
-  `Memory.getDOMCounters`; the cross-check tracks the first value within 1.6–3.5 MB lower, which is
+  `Memory.getDOMCounters`; the cross-check tracks the first value within 2.2–3.6 MB lower, which is
   the cost of objects the DOM and the engine keep outside the JS heap. The table below is the
   `performance.memory` reading; the JSON files hold both.
 - **Script:** `docs/agent/memory-map/measure.mjs`, from a clean state:
-  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390` (and `... 1280`).
-  It starts the keeper build on port 3001, builds the seed with no click (see "The seed, and where a
+  `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390` (and `... 1280`).
+  It serves the keeper build on port 3001, builds the seed with no click (see "The seed, and where a
   restore puts it" below), then copies that profile per width, so both widths start from the same
-  workspace and a clean checkout needs nothing prepared by hand. Re-reading the numbers on a later
+  workspace; after `npm run build`, a clean checkout needs nothing else prepared by hand. Re-reading the numbers on a later
   tree means updating this page on purpose, not overwriting `measure-*.json` quietly. Every step
   carries a text marker that the script checks (the herd counts, the `Registration / GC` row, the
   photo count, the pedigree subject), and every step printed `seen`. Each step is its own page load,
@@ -94,10 +96,10 @@ in a desktop browser is not the same animal as a phone holding a herd for an hou
 
 ### The data set
 
-Generated, not typed: `docs/agent/memory-map/generate.mjs` writes three CSVs.
+Generated, not typed: `docs/agent/memory-map/generate.mjs` writes four CSVs.
 
-- `herd-large-427.csv` — 300 active herd records plus 127 ancestors that form one six-generation
-  tree above the animal named `Deep Root 001`: 1 subject, 2 parents, 4 grandparents, 8, 16, 32 and
+- `herd-large-427.csv` — 300 active herd records plus 127 animals that form one six-generation
+  tree rooted at `Deep Root 001`: 1 subject, 2 parents, 4 grandparents, 8, 16, 32 and
   64 oldest-generation nodes, linked by name so the app builds the whole tree.
 - `herd-deep-127.csv` — that tree alone.
 - `import-100.csv` — the second batch the import step merges.
@@ -105,8 +107,8 @@ Generated, not typed: `docs/agent/memory-map/generate.mjs` writes three CSVs.
   then 2, 4, 8, 16, 32, 64, 128 and 256 ancestors.
 
 The folder sits outside `src/`, `public/` and `dist/`: nothing imports it, nothing bundles it, and it
-adds no boot weight and no stray file to the shipped build. Delete the folder to shelve the data and
-the scripts; `node docs/agent/memory-map/generate.mjs` writes it back byte for byte. The photo the
+adds no boot weight and no stray file to the shipped build. Delete the CSVs to shelve the data;
+`node docs/agent/memory-map/generate.mjs` writes them back byte for byte. The photo the
 photo step uploads is `docs/agent/memory-map/photo.jpg` (1.77 MB, so the app's own compression path
 runs); any photo of that size gives the same reading.
 
@@ -130,7 +132,7 @@ the visible rows are drawn. That is the part of the app that already holds its w
 - **`reverted` — the pedigree screen draws to eight generations again, Kim's target.** The
   seven-generation cap was a memory experiment, and Kim ruled that seven is not a landmark and eight is
   the current target. An 8-Gen request is drawn in full (9,340 nodes and 13.2 MB at 390 with every
-  Gen 4+ branch expanded); a request below five draws five and says so, because five is the floor.
+  Gen 4+ branch expanded); a request below three draws three, because three is the floor.
   Numbers: "After the first pass".
 - **`needs a decision` — the hub keeps about 2.3 MB after a restore until the keeper leaves it.** This
   was first written as "release the parsed payload", and that turned out to be wrong: the parsed
@@ -160,8 +162,8 @@ Two reductions were taken from this map. One is now reverted; the other turned o
 
 **Pedigree draw cap (reverted).** The screen drew at most seven generations for a while, and the
 on-demand note named the cut. Kim then ruled that seven is not a landmark: eight is the current
-target, five is the floor, and nine is a stretch goal that is not built. The constant is eight
-again and a request below five draws five, with a sentence that says so.
+target, three is the floor, and nine is a stretch goal that is not built. The constant is eight
+again and a request below three draws three.
 Measured on the keeper build, the 8-generation tree from `herd-deep8-511.csv`, with every Gen 4+
 branch expanded, forced collection before each reading:
 
@@ -173,8 +175,8 @@ branch expanded, forced collection before each reading:
 
 The seven-generation cut removed 1,549 page nodes and 1.0 MB at both widths, and the rule pays that
 back to draw the target eight. The subject card and the ARBA flags read as before, and the `.HTM` /
-PDF export and the blank template keep their own depth. A keeper who asks below five gets five drawn
-and a sentence that says so, never a silent cut.
+PDF export and the blank template keep their own depth. A keeper who asks below three gets three
+drawn, and a keeper who asks above eight gets eight drawn with a sentence that says so.
 
 **Restore payload (not shipped).** The reading said the restore holds what it parsed. It does not:
 `setPendingRestoreInspection(null)` already runs after the write and the reload, and the parsed file
@@ -183,8 +185,8 @@ does stay is the hub's rendered state, and it is now a decision item above.
 
 **Decoded photos (shipped, and the heap does not show it).** The profile gallery now holds three
 full-size photos, not seven, and releases each one as it leaves the window. Measured on the keeper
-build (base `/`) with `rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs
-390`: step 4, photo added and shown, read **11.7 MB before and 11.7 MB after** — one photo is inside a
+build (base `/`) with `rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node
+docs/agent/memory-map/measure.mjs 390`: step 4, photo added and shown, read **11.7 MB before and 11.7 MB after** — one photo is inside a
 cap of three, so nothing there can move. A second run of the same reading method with ten photos on
 one profile at 390 read **13.5 MB before and 13.6 MB after** stepping through all ten, and 10.6 MB
 before / 10.8 MB after back on the herd list: run-to-run noise, not a saving. The reason is that a
@@ -210,8 +212,8 @@ Both halves live outside the app. Nothing in `src/`, `public/` or `dist/` change
 **The seed file.** `seed-backup.ts` builds the 427-animal herd as one backup `.JSON` in Node, with no
 browser: it reads `herd-large-427.csv` through the app's own importer (`UniversalPedigreeImporter.parse`)
 and writes it with the app's own exporter (`exportWorkspaceBackupJson`). It printed
-`seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` — 534,072 B — and
-it refuses to write any other count.
+`[memory-map] seed backup written to /tmp/mm-seed/seed-backup.json (Active (300), 427 animals)` —
+534,143 B — and it refuses to write any other count.
 
 **Where a real restore puts it.** Proved by one `Restore / Replace (.JSON / .ZIP)` of this same file
 through the hub on the keeper build, then reading the browser's storage through the page. Before the
@@ -234,7 +236,7 @@ the harness writes the app's own record, and the keeper boot does the rest.
 **The command, from a clean state:**
 
 ```
-rm -rf /tmp/mm-seed /tmp/mm-run-390 && node docs/agent/memory-map/measure.mjs 390
+rm -rf /tmp/mm-seed /tmp/mm-run-390 && npm run build && node docs/agent/memory-map/measure.mjs 390
 ```
 
 It prints the seed line, then one line per step with the heap, the CDP cross-check, the page nodes and
@@ -245,5 +247,5 @@ the first step when the machine was busy, with the later steps within 0.3 MB, so
 as repeatable within about a megabyte, not to its last digit.
 
 **Both widths are the keeper build**, `npm run build` at base `/`, which is what a keeper downloads.
-The dev preview build (`npm run dev`, base `/<repo>/`) also carries the Admin screens and is not what
-this page measures.
+The dev preview build (`npx vite build --base /<repo>/` with `DEV_PAGES_REPO` set) also carries the Admin
+screens and is not what this page measures.
