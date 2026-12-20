@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 07:07 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Finished the 2026-12-19 09:01 CST Google OAuth redirect look job on fresh main 64518157d: confirmed the OAUTH-REDIRECT-BASE-1 fix and its tests are already on main as commit 75e8141e9 (ported from the quarantined queue branches), wrote docs/agent/state/google-oauth-redirect-setup-2026-12-19.md with copy-ready Google console values and proof, added README rows and this entry.
+- Ref: 6 focused files / 227 tests and npx tsc --noEmit pass on fresh main; /Pedigree/ build with a test client ID exits 0, points at /Pedigree/assets/index-BXZf5Q2x.js and inlines the ID 2 times; docs checks pass; verify:gates timed out locally at 295 s.
+- Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live.
+- Chat: freebuff/10d6434243caae03996dc973
+
 ### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
 
 - Did: Diagnosed the 11:32 UTC Merge Train freeze from run logs: runs 50613214618 (schedule, failure 22 min) and 50615495975 (push, failure) both ended on the script's 15-minute soft budget after midpoint bisection (21 -> 11 -> 6 -> 3 -> 2) of batches failing verify:merge-integrity then verify:wire, each check costing about 3 minutes, ending 'Done — 0 landed, 0 quarantined'; cancelled runs 50617873961 and 50617873961 had no jobs because GitHub cancels the older pending run in the same concurrency group when a new push queues (cancel-in-progress false protects only the running run). Fixed scripts/merge-train.ts: large accepted batches skip the combined check and are landed in pairs through drainSubBatch, so a clean pair lands or a bad branch is quarantined before budget. mergeTrain tests 26 pass.
