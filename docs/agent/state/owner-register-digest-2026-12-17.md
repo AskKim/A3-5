@@ -10,7 +10,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 - **Chat and plan.** One job on branch `ci/owner-register-digest-2026-12-17`, cut from fresh
   `origin/main` `5c5a9a357`. No plan file or claim owns this job.
 - **What is built.** Offload candidate 5 from
-  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see docs/agent/state/offload-candidates-2026-12-17.md:
+  `OFFLOAD_CANDIDATES_2026-12-17.md` — retired 2026-12-18; see AskKim/buffy agent/archive/state/offload-candidates-2026-12-17.md:
   a daily job that reports the owner register rows still waiting on Kim and flags any row whose
   evidence anchor moved or tracked plan closed.
   - Workflow: `.github/workflows/owner-register-digest.yml` (`Owner Register Digest`), daily

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-19 20:42 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed docs/repo/README.md counts from the tree: 146 docs pages = 33 app docs (14 under docs/app/ + 19 listed app docs) + 72 repo-admin pages (including 40 rules pages) + 40 agent process pages + 1 signpost; added the reader-held state sentence (14 state pages; other state pages on AskKim/buffy agent/archive/state/) and removed the stale windows-shell-updater row. Rewired stale state paths to buffy in repeat-questions, doc-index-check, orphan-docs-retired-cards, owner-register-digest, weekly-doc-sweep, NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK, and ask/casey; left historical wire, audit and findings mentions alone.
+- Ref: Land the repo-admin signpost count and state-reader fix through the Merge Train; verify:agent-index, verify:agent-doc-links, audit:docs -- --check, git diff --check, verify:wire and verify:wire-index pass.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
 
 - Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
