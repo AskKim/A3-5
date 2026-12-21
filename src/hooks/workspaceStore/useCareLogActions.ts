@@ -30,7 +30,7 @@ import {
   diffEntityFieldsToOperations,
   type SyncOperation,
 } from '../../domain/syncOutbox';
-import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { getAdjustedNowIsoUtc, getEffectiveOnlineStatus } from '../../storage/storageProtection';
 import { runMutation, storageNotReadyError } from './slicePorts';
 import { applySnapshotWritePatch, type SnapshotWritePatch } from './snapshotWritePatch';
 
@@ -153,7 +153,11 @@ export async function addCareLogAction(
 
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter(patch);
-      deps.notify(`${draft.type} logged.`);
+      deps.notify(
+        getEffectiveOnlineStatus()
+          ? `${draft.type} logged.`
+          : `${draft.type} saved on this device only. Not sent.`
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure(`save ${draft.type} entry`, err);
