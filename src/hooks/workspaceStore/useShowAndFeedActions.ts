@@ -55,9 +55,9 @@ interface ShowFeedAdapterPort {
 
 export interface ShowFeedActionsDeps extends SliceCorePorts {
   /** W1 P4: the feed-tag auto-purge trigger reads these from the store shell. */
-  isLoading?: boolean;
-  hasSnapshotReady?: boolean;
-  wipedRecoveryDetected?: boolean;
+  loading?: boolean;
+  ready?: boolean;
+  wiped?: boolean;
   entityCrudPorts: EntityCrudPorts;
   adapterRef: MutableRefObject<ShowFeedAdapterPort | null>;
 }
@@ -506,9 +506,9 @@ export function useShowAndFeedActions(deps: ShowFeedActionsDeps): ShowFeedAction
   const feedAutoPurgeRanRef = useRef<boolean>(false);
   useEffect(() => {
     if (
-      deps.isLoading ||
-      !deps.hasSnapshotReady ||
-      deps.wipedRecoveryDetected ||
+      deps.loading ||
+      !deps.ready ||
+      deps.wiped ||
       feedAutoPurgeRanRef.current
     ) {
       return;
@@ -516,28 +516,26 @@ export function useShowAndFeedActions(deps: ShowFeedActionsDeps): ShowFeedAction
     const currentSnapshot = deps.snapshotRef.current;
     if (!currentSnapshot) return;
     const windowDays = normalizeFeedPurgeWindowDays(currentSnapshot.settings.feedTagPurgeWindowDays);
-    if (windowDays <= 0) {
-      feedAutoPurgeRanRef.current = true;
-      return;
-    }
-    const hasUnpurgedTagPhoto = (currentSnapshot.feedBatches ?? []).some(
-      (b) => !b.tagPhotoPurgedAtIso && Boolean(b.tagPhotoThumbnailDataUrl || b.tagPhotoDataUrl)
-    );
-    if (!hasUnpurgedTagPhoto) {
+    if (
+      windowDays <= 0 ||
+      !(currentSnapshot.feedBatches ?? []).some(
+        (b) => !b.tagPhotoPurgedAtIso && (b.tagPhotoThumbnailDataUrl || b.tagPhotoDataUrl)
+      )
+    ) {
       feedAutoPurgeRanRef.current = true;
       return;
     }
     const timer = setTimeout(() => {
       if (feedAutoPurgeRanRef.current) return;
       feedAutoPurgeRanRef.current = true;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      if (typeof document < 'u' && document.visibilityState === 'hidden') return;
       void runFeedTagBiosecurityAutoPurge({ silent: true, windowDays });
     }, 2500);
     return () => clearTimeout(timer);
   }, [
-    deps.isLoading,
-    deps.hasSnapshotReady,
-    deps.wipedRecoveryDetected,
+    deps.loading,
+    deps.ready,
+    deps.wiped,
     runFeedTagBiosecurityAutoPurge,
   ]);
 

@@ -1092,9 +1092,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     ...sliceCorePorts,
     entityCrudPorts,
     adapterRef,
-    isLoading,
-    hasSnapshotReady,
-    wipedRecoveryDetected,
+    loading: isLoading,
+    ready: hasSnapshotReady,
+    wiped: wipedRecoveryDetected,
   });
 
   // =============================================================================================
