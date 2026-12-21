@@ -2,42 +2,45 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Fails when the browser versions the app builds for, warns about and can actually style drift apart.
+ * PART 1 — FOR HUMANS: Fails when the browser versions the app builds for, warns about and can actually style drift apart. It loads the same values the build and the app use, so a rewritten config or comparison cannot break the check.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Browser-floor consistency gate, static.
+ * Browser-floor consistency gate, static. It decides from loaded values, not from config or source
+ * text: the syntax floor is the exported `BUILD_SYNTAX_TARGETS` / `BUILD_CSS_TARGETS` in
+ * `scripts/buildTargets.ts` that `vite.config.ts` passes to `build.target` / `build.cssTarget`, and
+ * the warning floor is the exported `BROWSER_WARNING_FLOORS` in
+ * `src/engine/primitives/deviceCapabilityProfile.ts` that `assessGenericBrowserCompatibility()`
+ * compares against. No regex reads either file.
  *
  * The repo stated three different browser floors and compared none of them:
- *   1. the syntax floor — `build.target` / `cssTarget` in `vite.config.ts`, currently
+ *   1. the syntax floor — what `vite.config.ts` compiles the bundle to, currently
  *      `es2018, chrome68, safari12, firefox63, edge79`;
- *   2. the warning floor — the version comparisons in `assessGenericBrowserCompatibility()`
- *      (`safariMajor < 15`, `chromeMajor < 95`, `firefoxMajor < 102`, `androidMajor < 10`,
- *      `iosMajor < 15`), which is what the in-app banner and the capability card call "older";
+ *   2. the warning floor — what the in-app banner and the capability card call "older";
  *   3. the CSS baseline — Tailwind CSS 4 needs `@property` and `color-mix()`, so Safari 16.4 /
  *      Chrome 111 / Firefox 128 is the oldest engine its utilities are known to style correctly.
  *
  * A user on Safari 15 is therefore once again past the warning floor (15 is not `< 15`) while being
  * below the CSS baseline, and nothing said so. This gate does not silently pick a winner: it makes
  * all three declarations one auditable table, asserts the two machine-readable ones still match
- * their owners, asserts the syntax floor never sits above the warning floor (a bundle whose syntax
- * the app itself calls too old would fail hard rather than degrade), and requires any remaining gap
- * between the warning floor and the CSS baseline to carry a written, dated acknowledgement. When the
- * gap is closed, a leftover acknowledgement fails as stale instead of hiding a different gap later.
+ * their recorded floors, asserts the syntax floor never sits above the warning floor (a bundle whose
+ * syntax the app itself calls too old would fail hard rather than degrade), and requires any
+ * remaining gap between the warning floor and the CSS baseline to carry a written, dated
+ * acknowledgement. When the gap is closed, a leftover acknowledgement fails as stale instead of
+ * hiding a different gap later.
  *
  * Fixed by raising the warning floors to the baseline, never by lowering the CSS baseline here: the
  * baseline is a fact about the stylesheet's dependencies, not a knob this repo owns.
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { ENGINE_DIR } from './lib/framework-paths';
+import {
+  BROWSER_WARNING_FLOORS,
+  type BrowserWarningEngine,
+} from '../src/engine/primitives/deviceCapabilityProfile';
+import { BUILD_CSS_TARGETS, BUILD_SYNTAX_TARGETS } from './buildTargets';
 
-const VITE_CONFIG = 'vite.config.ts';
-const CAPABILITY_PROFILE = `${ENGINE_DIR}/primitives/deviceCapabilityProfile.ts`;
-
-/** Floor 1 — what the bundle is compiled to. Must match `build.target` exactly. */
+/** Floor 1 — the recorded syntax floor. Compared with the build's own `BUILD_SYNTAX_TARGETS`. */
 const SYNTAX_FLOOR = ['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79'] as const;
 
-/** Floor 2 — what the app calls "older". Must match the comparisons in the capability profile. */
+/** Floor 2 — the recorded warning floor. Compared with the app's own `BROWSER_WARNING_FLOORS`. */
 const WARN_FLOOR: Readonly<Record<string, number>> = {
   ios: 15,
   safari: 15,
@@ -83,81 +86,54 @@ function fail(message: string): void {
   problems.push(message);
 }
 
-function read(file: string): string {
-  const absolute = path.resolve(file);
-  if (!fs.existsSync(absolute)) {
-    fail(`${file} is missing, so its browser floor cannot be read.`);
-    return '';
-  }
-  return fs.readFileSync(absolute, 'utf8');
-}
-
 /** `chrome68` -> `{ name: 'chrome', major: 68 }`. */
 function parseFloorToken(token: string): { name: string; major: number } | null {
   const match = /^([a-z]+)(\d+(?:\.\d+)?)$/.exec(token.trim());
   return match ? { name: match[1], major: Number(match[2]) } : null;
 }
 
-function stringList(text: string, key: string): string[] {
-  const match = new RegExp(`${key}:\\s*\\[([^\\]]*)\\]`).exec(text);
-  if (!match) return [];
-  return [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map((entry) => entry[1]);
-}
-
 /* ------------------------------------------------------- floor 1: the build target */
 
-const vite = read(VITE_CONFIG);
-const declaredTarget = stringList(vite, 'target');
-const declaredCssTarget = stringList(vite, 'cssTarget');
-
-if (declaredTarget.length === 0) {
-  fail(`${VITE_CONFIG} declares no \`build.target\` — the syntax floor is unreadable.`);
-} else {
-  const expected: string[] = [...SYNTAX_FLOOR];
-  const missing = expected.filter((token) => !declaredTarget.includes(token));
-  const extra = declaredTarget.filter((token) => !expected.includes(token));
-  if (missing.length > 0 || extra.length > 0) {
-    fail(
-      `\`build.target\` is [${declaredTarget.join(', ')}] but the recorded syntax floor is [${expected.join(', ')}]${
-        missing.length > 0 ? ` — missing ${missing.join(', ')}` : ''
-      }${extra.length > 0 ? ` — unexpected ${extra.join(', ')}` : ''}. Change both in the same commit.`
-    );
-  }
+const declaredTarget: readonly string[] = BUILD_SYNTAX_TARGETS;
+const declaredCssTarget: readonly string[] = BUILD_CSS_TARGETS;
+const expectedSyntax: readonly string[] = SYNTAX_FLOOR;
+const missing = expectedSyntax.filter((token) => !declaredTarget.includes(token));
+const extra = declaredTarget.filter((token) => !expectedSyntax.includes(token));
+if (missing.length > 0 || extra.length > 0) {
+  fail(
+    `the build's \`BUILD_SYNTAX_TARGETS\` is [${declaredTarget.join(', ')}] but the recorded syntax floor is [${expectedSyntax.join(', ')}]${
+      missing.length > 0 ? ` — missing ${missing.join(', ')}` : ''
+    }${extra.length > 0 ? ` — unexpected ${extra.join(', ')}` : ''}. Change both in the same commit.`
+  );
 }
 
 const expectedCssTarget = SYNTAX_FLOOR.filter((token) => token !== 'es2018');
-if (declaredCssTarget.length === 0) {
-  fail(`${VITE_CONFIG} declares no \`build.cssTarget\` — the CSS transform floor is unreadable.`);
-} else if (declaredCssTarget.join(',') !== expectedCssTarget.join(',')) {
+if (declaredCssTarget.join(',') !== expectedCssTarget.join(',')) {
   fail(
-    `\`build.cssTarget\` is [${declaredCssTarget.join(', ')}] but the syntax floor implies [${expectedCssTarget.join(', ')}] (the same list minus the ECMAScript-only \`es2018\`).`
+    `the build's \`BUILD_CSS_TARGETS\` is [${declaredCssTarget.join(', ')}] but the syntax floor implies [${expectedCssTarget.join(', ')}] (the same list minus the ECMAScript-only \`es2018\`).`
   );
 }
 
 /* ------------------------------------------------- floor 2: the in-app warning floors */
 
-const profile = read(CAPABILITY_PROFILE);
-const declaredWarn: Record<string, number> = {};
-for (const match of profile.matchAll(/if \((\w+)Major !== null && \1Major < (\d+)\)/g)) {
-  declaredWarn[match[1]] = Number(match[2]);
-}
+const declaredWarn: Partial<Record<BrowserWarningEngine, number>> = BROWSER_WARNING_FLOORS;
 
 for (const [engine, floor] of Object.entries(WARN_FLOOR)) {
-  const declared = declaredWarn[engine];
+  const declared = declaredWarn[engine as BrowserWarningEngine];
   if (declared === undefined) {
     fail(
-      `\`${CAPABILITY_PROFILE}\` no longer compares \`${engine}Major\` — the recorded warning floor for ${engine} ${floor} is unenforced.`
+      `\`BROWSER_WARNING_FLOORS\` in src/engine/primitives/deviceCapabilityProfile.ts no longer lists \`${engine}\` — the recorded warning floor for ${engine} ${floor} is unenforced.`
     );
   } else if (declared !== floor) {
     fail(
-      `\`${CAPABILITY_PROFILE}\` warns below ${engine} ${declared}, but the recorded warning floor is ${engine} ${floor}. Change both in the same commit.`
+      `\`BROWSER_WARNING_FLOORS\` warns below ${engine} ${declared}, but the recorded warning floor is ${engine} ${floor}. Change both in the same commit.`
     );
   }
 }
 for (const engine of Object.keys(declaredWarn)) {
   if (WARN_FLOOR[engine] === undefined) {
     fail(
-      `\`${CAPABILITY_PROFILE}\` compares \`${engine}Major\` but the recorded warning floors do not list ${engine} — record the floor here.`
+      `\`BROWSER_WARNING_FLOORS\` lists \`${engine}\` but the recorded warning floors do not — record the floor here.`
     );
   }
 }

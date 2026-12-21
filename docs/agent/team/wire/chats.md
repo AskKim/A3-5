@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:08 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: C2 of workorder-agent-struggle-ledger (Buffy, owner said ignore the V3 gating): wrote the gates.json decision-source inventory as a new section in docs/agent/rules/MEASURING.md covering all 57 entries with build-derived / config-loaded / text-with-a-reason / not-a-shipped-fact labels; converted verify:browser-floor and verify:reflow to import the values the build and app use (new scripts/buildTargets.ts read by vite.config.ts; BROWSER_WARNING_FLOORS exported from src/engine/primitives/deviceCapabilityProfile.ts; ROUTE_TITLES and DEEP_LINKABLE_ROUTE_NAMES imported from their modules); before/after proof on equivalent rewrites: rewriting the build targets as an IIFE made the old verify:browser-floor fail 2 floor problems, rewriting the warning floors as named constants failed 5, wrapping ROUTE_TITLES in a spread made the old verify:reflow fail, and the same rewrites pass both gates after the change; updated OLD_DEVICE_AND_BROWSER_FLOOR.md and regenerated KNOWLEDGE_BASE.md; verify:gates PASS 57/57, build PASS, tsc PASS, deviceCapability and gateScriptsFailClosed tests 15/15.
+- Ref: Commit cddb9a55f in AskKim/A3-5; AskKim/staging d5cac4f moves workorder-agent-struggle-ledger.yaml to plans/completed/ with C2 [DONE], no open row left and no claim held.
+- Do not repeat: Nothing.
+- Chat: freebuff/a08d975345484cbc9a34508e
 ### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
 
 - Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
