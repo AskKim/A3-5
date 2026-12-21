@@ -28,6 +28,25 @@ marker, newest first.
 - Ref: Closed workorder-android-sign-in-return; no open row left.
 - Do not repeat: Nothing.
 - Chat: freebuff/bcadc7ef7713a33a08bb6cb0
+### 2026-12-20 21:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Marked R6 group 10 fixed in c7dab7415 on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md after confirming partitionCageAssignmentCandidates in src/domain/alerts.ts:703 and calls at FacilityPenCard.tsx:100 and SpeciesCagesList.tsx:104; corrected open count to 15 in the count table, section 1 header and docs/README.md.
+- Ref: Docs-only R6 page update; no code changed this round.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-20 21:38 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Effective pedigree print options helper in syncExportBuilders; HerdOverlays and PedigreeLinkParentDialog call it
+- Ref: syncExportBuilders, HerdOverlays, PedigreeLinkParentDialog
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-20 21:32 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Merged R6 group 10 candidate-animal partition into partitionCageAssignmentCandidates in src/domain/alerts.ts; src/components/facility/FacilityPenCard.tsx and src/components/speciesDashboard/SpeciesCagesList.tsx now call it; KNOWLEDGE_BASE.md rebuilt. Findings page not changed (off limits this round).
+- Ref: Behaviour identical for both callers; no new dependency; bundle unchanged; tests 35 passed.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-20 21:23 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
@@ -55,6 +74,12 @@ marker, newest first.
 - Ref: Apply to AskKim/staging plans/workorder-test-signals-and-fixtures.yaml: change the D1 row from [TODO] to [DONE], keep the row's opening words and separator, and add this evidence after the sentence ending 'a clean git status after the run.' and before the row's final Waits for sentence: Proved on fresh origin/main 942a49d16 with a set of 4 invented rabbits (Pip, Bramble, Clover, Fern; name, sex, breed, date of birth and tag SP-101 to SP-104) and 1 care task linked to Clover, written through the real store save actions and exported with generateWorkspaceBackupJsonChunks (21,672-byte exported file, SHA-256 afae6b71206f77654f73962e2777928c9d7ee269d72731bca5a1683e391f3d7e). Re-imported with importJsonBackup in replace mode into a fresh empty workspace (buildEmptyShellSnapshot); the check compared all 4 animals name, sex, breed, birthDateIso and species, the task title, category, priority, dueDateIso, species, linkedAnimalName and linkedAnimalId, the stored adapter rows, and a second export of the restored workspace against the first. The probe and out/shelf-proof/ were deleted, git status was clean, npm run verify:gates and npm run verify:landing-tree passed, and the findings page landed at docs/agent/findings/TEST_DATA_SHELF_2026-12-21.md on main 509149bc4d. Not checked: the browser UI path and the .zip archive path. The row keeps its existing final sentence.
 - Do not repeat: Only the D1 row; do not touch another row; no new set or app work.
 - Chat: freebuff/823fe7551aceb8c464946061
+### 2026-12-20 21:10 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Named restore-state types in HubImportsPanel; PreviewDocument type in HerdOverlays
+- Ref: HubImportsPanel, useHubBackupActions, HerdOverlays, AnimalProfileView
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 20:54 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 

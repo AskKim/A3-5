@@ -815,18 +815,25 @@ export function buildPedigreeImportPreview(
     csvTables, unresolvedParentLinks, showHintsByAnimalId,
   } = state;
     if (binaryUnsupportedNames.length > 0) {
-      const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
-      const xpedx = binaryUnsupportedNames.find((name) => /\.xpedx$/i.test(name));
-      const sqlite = binaryUnsupportedNames.find((name) => /\.(?:sqlite|sqlite3|db)$/i.test(name));
-      if (xpedx) {
-        warnings.push(`Skipped "${xpedx}": Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`);
-      } else if (sqlite) {
+      const unclassified: string[] = [];
+      for (const name of binaryUnsupportedNames) {
+        const skip = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
+        if (/\.xpedx$/i.test(name)) {
+          skip(`Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`);
+        } else if (/\.(?:sqlite3?|db)$/i.test(name)) {
+          skip(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
+        } else if (/\.pdf$/i.test(name)) {
+          skip(`PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.`);
+        } else if (/\.xlsx?$/i.test(name)) {
+          skip(`Excel workbook; save it as CSV, then pick it here.`);
+        } else {
+          unclassified.push(name);
+        }
+      }
+      if (unclassified.length > 0) {
+        const sample = unclassified.slice(0, 4).join(', ');
         warnings.push(
-          `Skipped "${sqlite}": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`
-        );
-      } else {
-        warnings.push(
-          `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
+          `Skipped unsupported file(s) (${sample}). Export other programs' pedigrees as CSV.`
         );
       }
     }

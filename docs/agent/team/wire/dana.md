@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:37 CST — dana
+
+- Did: README-CITE-LINE-1: the staging workorder ICS title variants row cited docs/README.md:25; it now cites docs/README.md:30 in AskKim/staging commit 7a28a478c. docs/README.md itself has no line-number citations of another file.
+- Ref: README-CITE-LINE-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 20:47 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
 
 - Did: HERD-DOOR-RENDER: the herd routeDoors row no longer matches the ROUTES.herd identifier. Its gate now mounts PrimaryNav, finds the Herd link by role link and name Herd, clicks it and asserts onNavigate is called with herd. The row control is the Herd nav link in PrimaryNav, not a control inside the Herd screen. Red-first in a temp copy with the Herd nav link hidden: old gate passed 7/7 while ROUTES.herd appeared 2 times; new gate failed with TestingLibraryElementError: Unable to find an accessible element with the role link and name Herd. routeDoors 8 tests pass; tsc pass; verify:gates pass; KNOWLEDGE_BASE test line count regenerated. Commit ce0460f1d pushed 2026-12-21 02:46:01 UTC, landed on main as 20f459878 at 2026-12-21 02:46:28 UTC. No app behavior changed; other needles unchanged.

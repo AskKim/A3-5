@@ -36,6 +36,7 @@ import {
 import {
   generateFormalPedigreeHtml,
   PedigreePrintOptions,
+  buildEffectivePedigreePrintOptions,
 } from '../../domain/syncAndExports';
 
 import { isModulePanelOn } from '../../app/moduleHiderIds';
@@ -261,17 +262,14 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
             : undefined;
         const isShareableCard = pedigreeDocMode === 'shareable_card';
         const woolModuleVisible = isModulePanelOn('wool');
-        const effectivePrintOptions: PedigreePrintOptions = {
-          ...pedigreePrintOptions,
+        const effectivePrintOptions: PedigreePrintOptions = buildEffectivePedigreePrintOptions(
+          pedigreePrintOptions,
           shows,
           careLogs,
-          woolHarvests: woolModuleVisible ? woolHarvests : [],
+          woolHarvests,
           woolModuleVisible,
-          ancestorPhotosByAnimalId:
-            pedigreePrintOptions.layoutPreset === 'family_portrait'
-              ? familyPortraitPhotosByAnimalId
-              : undefined,
-        };
+          familyPortraitPhotosByAnimalId
+        );
         return (
           <PrintPreviewModal
             title={

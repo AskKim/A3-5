@@ -24,7 +24,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Dispatch, SetStateAction } from 'react';
-import { normalizeCageLabelKey } from '../../domain/alerts';
+import { partitionCageAssignmentCandidates } from '../../domain/alerts';
 import { formatHousingUnitTypeLabel } from '../../domain/facilityBoard';
 import type { FacilityPenCardModel } from '../../domain/facilityBoard';
 import type { Animal, CageLocation, FeedBatch, SpeciesProfile } from '../../domain/models';
@@ -96,12 +96,8 @@ export function FacilityPenCard({
     const feedEnabled = isAppRouteEnabled('feed');
     const isHighlighted = highlightedCageId === cage.id;
     const isEditing = editingCageId === cage.id && editDraft !== null;
-    const cageKey = normalizeCageLabelKey(cage.label);
-    const candidateAnimals = assignableAnimals.filter(
-      (a) => normalizeCageLabelKey(a.cageLocation) !== cageKey
-    );
-    const unassignedCandidates = candidateAnimals.filter((a) => !a.cageLocation.trim());
-    const otherCageCandidates = candidateAnimals.filter((a) => Boolean(a.cageLocation.trim()));
+    const { candidateAnimals, unassignedCandidates, otherCageCandidates } =
+      partitionCageAssignmentCandidates(assignableAnimals, cage.label);
     const pendingConfirm =
       pendingCageAssignConfirm?.cageId === cage.id ? pendingCageAssignConfirm : null;
 
