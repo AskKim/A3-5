@@ -30,6 +30,7 @@ pub struct SandboxEntry {
 pub struct SandboxManifest {
     pub active_id: String,
     pub ask_on_launch: bool,
+    pub start_minimized: bool,
     pub sandboxes: Vec<SandboxEntry>,
 }
 
