@@ -77,6 +77,12 @@ marker, newest first.
 - Ref: No open claims; ready to land via Merge Train queue branch.
 - Do not repeat: Merge Train drain.
 - Chat: chat 5ff2ab2b
+### 2026-12-21 03:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 16-30 checked and recorded: 8 stand, 0 gone, 7 changed; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
