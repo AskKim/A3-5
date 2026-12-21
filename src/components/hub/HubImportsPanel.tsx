@@ -414,22 +414,27 @@ export function HubImportsPanel({
               e.target.value = '';
             }}
           />
-          <button
-            type="button"
-            disabled={
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-            }
-            aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
-            onClick={() => sqliteFileRef.current?.click()}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-                ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
-                : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            <Database className={HUB_CLASS_12} aria-hidden="true" />
-            <span>Load .SQLITE File</span>
-          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              disabled={
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+              }
+              aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
+              onClick={() => sqliteFileRef.current?.click()}
+              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+                  ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                  : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
+              }`}
+            >
+              <Database className={HUB_CLASS_12} aria-hidden="true" />
+              <span>Replace Workspace (.SQLITE)</span>
+            </button>
+            <p className={HUB_CLASS_5}>
+              This replaces everything on this device. It cannot merge two herds.
+            </p>
+          </div>
 
           {csvImportEnabled && (
             <>

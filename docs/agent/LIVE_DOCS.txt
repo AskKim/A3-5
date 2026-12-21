@@ -107,6 +107,7 @@ docs/app/admin/calendar-import-bred-due-2026-12-17.md — live reader: src/domai
 docs/agent/state/repeat-questions-2026-12-16.md — rule: AGENTS.md §1 names it
 docs/agent/state/AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md — live reader: dated state page for the after-tag tidy archive batch with counts before and after; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/EVANS-NAME-ONLY-2026-12-21.md — live reader: dated state page for the Evans name-only mentions row with every string replaced; indexed in docs/README.md and docs/agent/README.md
+docs/agent/state/TWO-TABS-ASLEEP-2026-12-21.md — live reader: dated state page for the asleep-tab catch-up test row with its red proof; indexed in docs/README.md and docs/agent/README.md
 docs/app/admin/screenshot-cleanup-2026-12-16.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md — live reader: src/domain/humanAttentionRegister.ts anchor (verify:human-register)
 docs/agent/state/starter-csv-template-2a-2026-12-19.md — check: docs/README.md and docs/agent/README.md carry its state row as the 2026-12-19 record for the starter CSV template move
@@ -169,5 +170,6 @@ docs/agent/state/POLL-LIST-GATE-GAP-2026-12-20.md — live reader: dated state p
 docs/agent/state/TAP-TARGETS-44-2026-12-20.md — live reader: state page for TAP-TARGETS-44-1: 390 px touch list, keeper screens 0 under 44 px; print dialogs not measured, toolbar targets open; Growth chart dot fix, checks; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/PHOTO-GALLERY-DIM-2026-12-20.md — live reader: dated state page for PHOTO-GALLERY-DIM-1 with old and new alert words, red-first test and 390/1280 browser look; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/DOC-REACHABILITY-2026-12-20.md — live reader: dated state page for DOC-REACHABILITY-1 with orphan count before and after; indexed in docs/agent/README.md and docs/README.md
+docs/agent/state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md — live reader: dated state page for IMPORT-EXPORT-HUB-WORDS-1 part 1 with old and new SQLite panel and help words, dropped safety-copy-prompt sentence, red-first proof, 390/1280 look and budget before/after; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/OFFLINE-2-GUARD-WORDS-2026-12-20.md — live reader: dated state page for OFFLINE-2-GUARD-WORDS-1 with offline and online guard footer words and before/after boot KiB; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/w1-store-split-replay-gate-2026-12-21.md — live reader: dated W1 store-split state page for P1 replay gate, P2 red-first proof and P3 baseline; indexed in docs/README.md and docs/agent/README.md
