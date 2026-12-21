@@ -30,7 +30,7 @@ export function EmptyWorkspaceNotice({ onOpenWizard }: { onOpenWizard: () => voi
       <button
         type="button"
         onClick={onOpenWizard}
-        className="min-h-[44px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold"
+        className="min-h-11 px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold"
       >
         Open Getting Started
       </button>

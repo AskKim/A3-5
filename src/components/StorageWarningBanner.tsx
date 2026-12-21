@@ -48,7 +48,7 @@ export function StorageWarningBanner() {
           type="button"
           onClick={clearStorageWarning}
           aria-label="Dismiss the storage warning"
-          className="min-h-[28px] min-w-[28px] shrink-0 rounded-lg inline-flex items-center justify-center"
+          className="min-h-7 min-w-7 shrink-0 rounded-lg inline-flex items-center justify-center"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>

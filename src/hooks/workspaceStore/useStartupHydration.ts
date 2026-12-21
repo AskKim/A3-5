@@ -59,6 +59,7 @@ import type { StorageAdapter } from '../../storage/storageAdapter';
 import { firstRunLandingRoute, type WorkspaceRoute } from './workspaceRoutes';
 import { promoteAgedKits } from '../../domain/models/helpers';
 import { loadDataHealthCheck, runMutation } from './slicePorts';
+import { loadPendingKeeperAction } from './pendingKeeperActionLazy';
 
 /**
  * When a boot is worth one plain sentence on screen. A small workspace opens in well under a second;
@@ -481,6 +482,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       const result = await loadStartupWorkspace(adapter, { refreshVaultAndColdStore });
 
       if (result.kind === 'recovered') {
+        await (await loadPendingKeeperAction()).c();
         if (!mounted) return;
         const emergencySnapshot = result.snapshot;
         setSnapshot(emergencySnapshot);
@@ -514,6 +516,14 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
 
       // A Kit past its species' junior age is a Junior now, with the reason on its own record.
       const loaded = result.snapshot;
+      // Consume the cut-off action mark once, against the pre-promotion old state. A wiped-storage
+      // recovery shows no interrupted line and clears the mark instead.
+      let interruptedActionNotice: string | null = null;
+      if (result.wiped) {
+        await (await loadPendingKeeperAction()).c();
+      } else {
+        interruptedActionNotice = (await loadPendingKeeperAction()).r(loaded);
+      }
       const promotion = promoteAgedKits(loaded.animals, loaded.speciesProfiles || []);
       const initial = promotion.promoted.length
         ? { ...loaded, animals: promotion.animals }
@@ -597,7 +607,9 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
       setHighlightedCageId(landing.highlightedCageId);
       setHighlightedTaskId(landing.highlightedTaskId);
       setRoute(landing.route);
-      if (landing.statusMessage) {
+      if (interruptedActionNotice) {
+        setStatusMessage(interruptedActionNotice);
+      } else if (landing.statusMessage) {
         setStatusMessage(landing.statusMessage);
       } else if (unavailableRouteNotice && landing.route !== refusedRouteName) {
         // Never contradict the screen on display: `?route=home` and `/home/` both name the landing

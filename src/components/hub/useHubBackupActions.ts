@@ -55,6 +55,7 @@ import type { PendingLargeRestore, PendingRestoreInspection, PendingRestorePassp
 import type { HeavyZipExportGate, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 import type { DeviceCapabilityTierNumber } from '../../engine/primitives/deviceCapabilityProfile';
 import { isQuotaExceededError, writeStorageFullKnown } from '../../app/ports/storageProtection';
+import { loadPendingKeeperAction } from '../../hooks/workspaceStore/pendingKeeperActionLazy';
 
 export interface useHubBackupActionsParams {
   activeDeviceTier: DeviceCapabilityTierNumber;
@@ -354,6 +355,7 @@ export function useHubBackupActions({
           return;
         }
         const exportSnapshot = applySampleBackupChoice(coldSnapshot);
+        await (await loadPendingKeeperAction()).b('backup', exportSnapshot);
         const stampSlug = formatTimestampedBackupSlug();
         const baseFilename = `pedigree-archive-${stampSlug}.zip`;
         if (encryptBackupExport) {
@@ -367,7 +369,7 @@ export function useHubBackupActions({
           const finalBytes = wrapEncryptedZipContainer(env, baseFilename);
           const filename = `pedigree-archive-${stampSlug}-encrypted.zip`;
           await downloadBinaryFile(filename, finalBytes, 'application/zip');
-          void recordBackupExport('zip', filename);
+          await recordBackupExport('zip', filename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename,
@@ -389,7 +391,7 @@ export function useHubBackupActions({
             { includeBinders }
           );
           await downloadTempOpfsExport(baseFilename, archive, 'application/zip');
-          void recordBackupExport('zip', baseFilename);
+          await recordBackupExport('zip', baseFilename);
           setBackupFeedback(
             buildCompleteArchiveSavedLine({
               filename: baseFilename,
@@ -413,6 +415,7 @@ export function useHubBackupActions({
             : 'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
         );
       } finally {
+        await (await loadPendingKeeperAction()).c();
         setZipExportBusy(null);
       }
     });

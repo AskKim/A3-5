@@ -176,6 +176,8 @@ export function useWorkspaceShellEffects(deps: WorkspaceShellEffectsDeps): void 
   // so it restarts this timer instead of inheriting the first notice's remaining time.
   useEffect(() => {
     if (!statusMessage) return;
+    // The interrupted-action line stays until the keeper presses Dismiss.
+    if (statusMessage.includes('did not finish.')) return;
     const timer = setTimeout(() => setStatusMessage(null), 5000);
     return () => clearTimeout(timer);
   }, [statusMessage, statusMessageId, setStatusMessage]);

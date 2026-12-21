@@ -122,22 +122,22 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 776 TypeScript/TSX/CSS files, 266,657 lines.
-- **Tests:** 887 test files, 266,195 lines, run by Vitest.
-- **Module split:** 776 non-test modules — 94 reusable framework modules (engine, features, reusable utils) and 682 content-specific modules.
+- **Source files:** 779 TypeScript/TSX/CSS files, 266,937 lines.
+- **Tests:** 889 test files, 266,790 lines, run by Vitest.
+- **Module split:** 779 non-test modules — 94 reusable framework modules (engine, features, reusable utils) and 685 content-specific modules.
 - **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 315 | 111,883 |
-| `src/domain/` | 181 | 77,517 |
+| `src/components/` | 315 | 111,901 |
+| `src/domain/` | 182 | 77,548 |
 | `src/storage/` | 48 | 22,938 |
-| `src/hooks/` | 71 | 19,098 |
+| `src/hooks/` | 73 | 19,326 |
 | `src/engine/` | 54 | 14,369 |
 | `src/app/` | 61 | 8,403 |
 | `src/utils/` | 17 | 4,874 |
 | `src/features/` | 23 | 2,501 |
-| `src/App.tsx/` | 1 | 1,612 |
+| `src/App.tsx/` | 1 | 1,615 |
 | `src/index.css/` | 1 | 1,456 |
 | `src/native/` | 1 | 1,399 |
 | `src/sw.ts/` | 1 | 481 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 54 | 7.0% |
+| Engine foundation (`src/engine/`) | 54 | 6.9% |
 | Non-content features (`src/features/`) | 23 | 3.0% |
 | Reusable utilities (`src/utils/`) | 17 | 2.2% |
-| Domain engines (`src/domain/`) | 181 | 23.3% |
-| App composition (`src/app/`) | 61 | 7.9% |
+| Domain engines (`src/domain/`) | 182 | 23.4% |
+| App composition (`src/app/`) | 61 | 7.8% |
 | Storage adapters (`src/storage/`) | 48 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 71 | 9.1% |
-| UI screens (`src/components/`) | 315 | 40.6% |
+| State hooks (`src/hooks/`) | 73 | 9.4% |
+| UI screens (`src/components/`) | 315 | 40.4% |
 | Root entry & styles (`src/`) | 5 | 0.6% |
-| **Total** | 776 | 100% |
+| **Total** | 779 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 66 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 68 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
