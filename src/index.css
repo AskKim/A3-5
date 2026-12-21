@@ -167,7 +167,6 @@ body {
     fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 0.15s;
-  flex-shrink: 0;
 }
 
 @media (min-width: 40rem) {
@@ -714,7 +713,6 @@ body:has([data-g]) [aria-label='Settings'] {
   .aad-p .aad-date {
     flex-wrap: wrap;
     gap: 0.25rem;
-    padding: 4px;
   }
 
   .aad-p [role='group'][aria-labelledby$='-sex-label'],
@@ -903,13 +901,6 @@ body:has([data-g]) [aria-label='Settings'] {
     overflow: visible;
   }
 
-  .ap button,
-  .ap input,
-  .ap select {
-    min-width: 44px;
-    min-height: 44px;
-  }
-
   h1,
   h2,
   h3,
@@ -968,11 +959,6 @@ body:has([data-g]) [aria-label='Settings'] {
     padding-inline: 0.35rem;
   }
 
-  .ap section,
-  .ap details > div {
-    padding: 4px;
-  }
-
   .aad-act {
     width: 100%;
   }
@@ -982,8 +968,10 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .ped-t,
-  .ped-t .ped-card {
-    padding: 0.25rem;
+  .ped-t .ped-card,
+  .ap section,
+  .ap details > div {
+    padding: 4px;
   }
 
   .ped-t .ped-top {
@@ -1014,7 +1002,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     font-size: 10px;
-    min-height: 44px;
   }
 
   .pbtn,
