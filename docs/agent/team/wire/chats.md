@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:49 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Merged duplicate groups 2 and 3 from R6: src/components/economics/ledgerDrafts.ts parseCurrencyInputToCents now calls parseDollarsToCents and exports formatCentsToInput; src/components/client-crm/crmTypes.ts centsToInputString now calls formatCentsToInput; parseInputToCents stays because Number() returns 0 on malformed input; docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md rows 2 and 3 updated and KNOWLEDGE_BASE.md rebuilt.
+- Ref: R6 duplicate groups 2 (part) and 3; no new file, dependency or cast; bundle unchanged.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 ### 2026-12-20 20:46 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
 
 - Did: W1 P4 landed and P3b keeper walk done; P5 attempted and stopped. P4: moved the feed auto-purge ref and 2.5 s effect out of useWorkspaceStore into useShowAndFeedActions (three short optional flags loading/ready/wiped, one merged guard, same hook order and deps), store body 1,449 lines. Trim: precache 4958 -> 4957 KiB on the dev preview build (base /A3-5/, 53 B slack) and 4606 KiB on the keeper build (base /); landed as merge db65e4166. P3b: headless Chromium at 390x844 and 1280x900 on fresh profiles over built dist/: setup ok, add rabbit + Save Anyway + reload kept, litter outcome dialog closed and Herd Kits 0->1, backup JSON export 597,328/597,329 B, restore via Pre-Restore Inspector + Confirm & Replace kept the herd; 0 console errors. Only the native file-picker dialog and real Downloads disk landing need Kim. P5: extracted attachAncestors to attachSampleAncestors (buildSampleDataForSpecies 1,051 -> 971 lines; 8 files / 42 tests pass, tsc 0) but precache measured 4961 KiB on the dev preview build (base /A3-5/), 3,382 B over the fixed 4957 KiB boundary, so it was reverted and not landed; no ceiling moved.

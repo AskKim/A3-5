@@ -17,6 +17,7 @@ import {
   LedgerEntryType,
   PeltGrade,
   ProcessingLog,
+  parseDollarsToCents,
   ProcessingStatus,
   resolveSpeciesWeightUnit,
   todayDateIso,
@@ -90,14 +91,10 @@ export interface YouthProjectFormDraft {
 }
 
 export function parseCurrencyInputToCents(input: string): number {
-  const cleaned = input.replace(/[^0-9.-]/g, '').trim();
-  if (!cleaned) return 0;
-  const num = Number.parseFloat(cleaned);
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
+  return parseDollarsToCents(input);
 }
 
-function formatCentsToInput(cents: number | undefined): string {
+export function formatCentsToInput(cents: number | undefined): string {
   if (typeof cents !== 'number' || !Number.isFinite(cents) || cents <= 0) return '';
   return (cents / 100).toFixed(2);
 }
