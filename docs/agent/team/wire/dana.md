@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:30 CST — dana
+
+- Did: Fixed four repo-checkable breaks in docs/agent/state/repeat-questions-2026-12-16.md, ref REPEAT-QUESTIONS-FIX-1: Q1 now quotes both ask entries (23:11 says your jogger, 01:02 says the jogger) and drops the verbatim word; Q3 first answer now 17:39 CST with 23:31 replacing it; Q7 test path now src/components/__tests__/pedigreeScreenModes.render.test.tsx:465; Q9 now names the PART 1 paragraph instead of a heading; AGENTS paragraph now says WIRE_HOWTO is named as code text; Files changed adds docs/agent/state/IDLE_WORK.md (retired 2026-12-18) from merge d7b3cb9ba. Docs only.
+- Ref: REPEAT-QUESTIONS-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 18:14 CST — dana
 
 - Did: UNLANDED-RE-LAND-1 / MEMORY-MAP-FIXES: re-applied commit 7a608b978's MEMORY_MAP.md change from failed-1797755136191-98f0d71a3 on current main e00fddb8d. The patch applied cleanly and the resulting blob acf5af3bd matches the branch; the findings page was already on main as ff48108dd and referenced scripts and paths exist. Commit 8ee3c193e ready and pushed 2026-12-21 00:12:17 UTC, landed on main as 63b8db919 at 00:12:54 UTC (wait 37 s). Checks: npm run verify:gates PASS; npm run verify:landing-tree PASS; docs only, no build needed.
