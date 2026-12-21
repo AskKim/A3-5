@@ -406,6 +406,24 @@ describe('PedigreeScreen lazy Gen 4+ branches', () => {
 });
 
 describe('PedigreeScreen high-zoom ancestor cards', () => {
+  it('keeps the generation headings at level 2 under the page h1', () => {
+    const originalInnerWidth = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+    stubViewportWidth(390);
+    try {
+      renderPedigree({ generations: 4 });
+
+      const headings = screen.getAllByRole('heading', { level: 2 });
+      expect(headings.map((heading) => heading.textContent?.trim())).toEqual(
+        expect.arrayContaining(['Subject (Gen 0)', 'Parents (Gen 1)'])
+      );
+      expect(document.querySelectorAll('h3')).toHaveLength(0);
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
   it.each([195, 98])(
     'keeps every ancestor card readable with a 44 px target in a %i px container',
     (width) => {

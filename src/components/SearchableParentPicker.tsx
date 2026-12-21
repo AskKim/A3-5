@@ -374,6 +374,7 @@ export function SearchableParentPicker({
           }}
           id={listboxId}
           role="listbox"
+          tabIndex={-1}
           aria-label={`${label} search results`}
           className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
         >
