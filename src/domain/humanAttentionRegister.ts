@@ -601,36 +601,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-misc-staging-folders',
-        title: 'Say whether to delete or archive the five old staging folders',
-        summary:
-          'The public `AskKim/staging` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
-        action:
-          'Say whether to delete the five folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
-        doneWhen: 'The five folders are deleted or archived in `AskKim/buffy` as you chose.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-17 docs-move inventory.',
-        evidence: [
-          {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'all UNCLEAR: staging shelf rule does not cover it',
-          },
-          {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'an archive in `AskKim/buffy`',
-          },
-        ],
-      },
-      {
         id: 'decision-backup-branches-and-screenshot-rule',
-        title: 'Say whether to keep or delete the two A3-5 backup branches',
+        title: 'Clean up old branches and staging folders',
         summary:
-          'Two backup branches wait on your call: `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
+          'Three cleanup calls wait on you: two A3-5 backup branches (`backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`), the old Dependabot branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`, and five stale folders on the public `AskKim/staging` shelf (`staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`). Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
         action:
-          'Say keep or delete for `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. No agent deletes either branch until you choose.',
-        doneWhen: 'Each backup branch is kept or deleted as you chose.',
+          'Say keep or delete for the two backup branches and the Dependabot branch, and say whether to delete the five old staging folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent deletes or moves any of them until you choose.',
+        doneWhen:
+          'Each branch and staging folder is kept, deleted or moved as you chose.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-17 register reconciliation.',
+        note: 'Absorbs `decision-misc-staging-folders` and `decision-dependabot-dev-dependencies-branch` (2026-12-21 H2 merge); raised by the 2026-12-17 register reconciliation, docs-move inventory and 2026-12-19 branch triage.',
         evidence: [
           {
             path: 'docs/agent/rules/NIGHTLY_UPKEEP.md',
@@ -643,6 +623,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'scripts/nightly-upkeep.ts',
             contains: 'Protected paths are never touched: `export/`, `import/`, `upload/`, `old/`',
+          },
+          {
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            contains: 'all UNCLEAR: staging shelf rule does not cover it',
+          },
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'Owner decides the old Dependabot dev-dependencies branch',
           },
         ],
       },
@@ -665,23 +653,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
             contains: 'QUEUE-UI-3',
-          },
-        ],
-      },
-      {
-        id: 'decision-dependabot-dev-dependencies-branch',
-        title: 'Keep or dismiss the old Dependabot dev-dependencies branch',
-        summary:
-          'The branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e` still exists on `origin` in AskKim/A3-5. The 2026-12-19 branch triage left it for Kim: keep it or dismiss it. It is a small decision, not urgent.',
-        action:
-          'Say keep or dismiss for `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`. No agent deletes or dismisses it until you choose.',
-        doneWhen: 'The branch is kept or dismissed as you chose.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-19 branch triage; the branch lives on the remote, so the only in-repo record is the wire entry it came from.',
-        evidence: [
-          {
-            path: 'docs/agent/team/wire/chats.md',
-            contains: 'Owner decides the old Dependabot dev-dependencies branch',
           },
         ],
       },
@@ -840,43 +811,20 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_BASE64' }],
       },
       {
-        id: 'account-search-console',
-        title: 'Verify the site in Google Search Console',
-        summary:
-          'The crawl audit scores verification and monitoring at 2 out of 10, and no amount of code moves that number: the property has to be claimed by you. Absorbs HUM-11.',
-        action:
-          'Verify the live property with DNS or the meta element the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
-        doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
-        tier: 'soft',
-        note: 'HUM-11, the crawl-verification row, is now split between this row and `account-bing`.',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
-        id: 'account-bing',
-        title: 'Verify the site in Bing Webmaster Tools',
-        summary:
-          'The same crawl dimension counts Bing as well as Google; an unverified property is 2 out of 10 for both.',
-        action:
-          'Verify the property with DNS, `msvalidate.01` or `BingSiteAuth.xml`, and submit the same 12-URL sitemap.',
-        doneWhen: 'Bing reports the property verified and the sitemap accepted.',
-        tier: 'soft',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
         id: 'account-verification-strings',
-        title: 'Supply the search-engine verification strings',
+        title: 'Verify the site in Google Search Console and Bing Webmaster Tools',
         summary:
-          'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree.',
+          'The crawl audit scores verification and monitoring at 2 out of 10 for both search engines. The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree. Absorbs HUM-11.',
         action:
-          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then run the Release workflow or Deploy to GitHub Pages, which pass them into the build. Never commit the values or paste them into a chat.',
+          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions. Then verify the live property in Google Search Console and Bing Webmaster Tools with DNS or the build-emitted meta tags, submit the 12-URL sitemap, and read both back as verified. Run the Release workflow or Deploy to GitHub Pages so the build receives the secrets. Never commit the values or paste them into a chat.',
         doneWhen:
-          'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
+          'A build with the secrets present carries both meta tags and the Bing auth file, both search tools show the property verified and the sitemap accepted, and `npm run verify:indexability` stays green.',
         tier: 'hard',
-        evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
+        note: 'Absorbs `account-search-console` and `account-bing` (2026-12-21 H2 merge); `account-search-console` absorbed HUM-11.',
+        evidence: [
+          { path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' },
+          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
+        ],
       },
       {
         id: 'account-oauth-two-device-proofs',
