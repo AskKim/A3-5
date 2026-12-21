@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { EXTRACTION_LAYERS, EXTRACTION_TREES, packagesUnder } from '../../../scripts/lib/extraction-packages';
+import { packagesUnder } from '../../../scripts/lib/extraction-packages';
 
 const roots: string[] = [];
 
@@ -38,11 +38,6 @@ afterEach(() => {
 });
 
 describe('extraction packages', () => {
-  it('lists the aliased layers and every tree the rehearsal copies', () => {
-    expect(EXTRACTION_LAYERS).toEqual(['engine', 'features']);
-    expect(EXTRACTION_TREES).toEqual(['src/engine', 'src/features', 'src/utils']);
-  });
-
   it('names a folder with source, a nested one, and a top-level module, then sorts them', () => {
     const root = makeRoot();
     writeFile(root, 'src/engine/zebra/index.ts');

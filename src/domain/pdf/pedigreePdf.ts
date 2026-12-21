@@ -8,7 +8,7 @@
  * byte identity test `pdfExporterByteIdentity` holds the output.
  */
 
-import { formatCompactCarrierDisclosure } from '../carrierGenetics';
+import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from '../carrierGenetics';
 import {
   assemblePdfDocument,
 } from './pdfDocument';
@@ -16,6 +16,7 @@ import {
   GEN_COLUMN_TITLES,
   PT_LETTER_LONG,
   PT_LETTER_SHORT,
+  buildPdfBaseObjects,
   concatUint8Arrays,
   encodeAsciiBytes,
   escapePdfLiteral,
@@ -56,7 +57,7 @@ import {
 } from '../pedigreeCalculator';
 import { resolveDocumentPedigreeDepth } from '../pedigreeDepthRules';
 import {
-  hexToPdfRgb,
+  pdfThemeColors,
   resolvePedigreePrintTheme,
 } from '../pedigreePrintStyles';
 import {
@@ -119,14 +120,8 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
       : printOptions,
     settings.customColors
   );
-  const primaryRgb = hexToPdfRgb(theme.primaryHex);
-  const accentRgb = hexToPdfRgb(theme.accentHex);
-  const sireRgb = hexToPdfRgb(theme.sireHex);
-  const damRgb = hexToPdfRgb(theme.damHex);
-  const borderRgb = hexToPdfRgb(theme.borderHex);
-  const cellBorderRgb = hexToPdfRgb(theme.cellBorderHex);
-  const inkRgb = hexToPdfRgb(theme.inkHex);
-  const mutedInkRgb = hexToPdfRgb(theme.mutedInkHex);
+  const { primaryRgb, accentRgb, sireRgb, damRgb, borderRgb, cellBorderRgb, inkRgb, mutedInkRgb } =
+    pdfThemeColors(theme);
 
   const orientation: PedigreePrintOrientation =
     printOptions?.orientation === 'portrait' ? 'portrait' : 'landscape';
@@ -160,14 +155,11 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   const hasLogo = showBreederLogo && isValidJpegImage(breederLogoJpeg);
   const hasPhoto = isValidJpegImage(subjectPhotoJpeg);
 
-  const subjectGeno = showGenotypes
-    ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
-    : '';
-  const subjectCarriers = formatCompactCarrierDisclosure(subject, {
+  const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+    subject,
     herdById,
-    includeLineage: true,
-    includeCleared: true,
-  });
+    showGenotypes
+  );
 
   // HIDE-CROSSBREED-1: print the stored breed; crossbreed naming is hidden for V3.
   const subjectFields: string[] = [
@@ -1078,46 +1070,18 @@ function assemblePedigreePdfObjects(params: {
   }
 
   const firstPageBytes = pageContentStreams[0];
-  const objects: Array<{ id: number; bytes: Uint8Array }> = [
-    {
-      id: 1,
-      bytes: encodeAsciiBytes('<< /Type /Catalog /Pages 2 0 R >>'),
-    },
-    {
-      id: 2,
-      bytes: encodeAsciiBytes(
-        `<< /Type /Pages /Kids [${kidPageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${kidPageIds.length} >>`
-      ),
-    },
-    {
-      id: 3,
-      bytes: encodeAsciiBytes(
-        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 4 0 R /F2 5 0 R /F3 6 0 R >>${xObjDict} >> /Contents 7 0 R >>`
-      ),
-    },
-    {
-      id: 4,
-      bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'),
-    },
-    {
-      id: 5,
-      bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'),
-    },
-    {
-      id: 6,
-      bytes: encodeAsciiBytes('<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>'),
-    },
-    {
-      id: 7,
-      bytes: concatUint8Arrays([
-        encodeAsciiBytes(`<< /Length ${firstPageBytes.byteLength} >>\nstream\n`),
-        firstPageBytes,
-        encodeAsciiBytes('\nendstream'),
-      ]),
-    },
-    ...imageObjects,
-    ...extraPageObjects,
-  ];
+  const objects = buildPdfBaseObjects({
+    pageWidth,
+    pageHeight,
+    pageIds: kidPageIds,
+    basePageIds: [3],
+    contentIds: [7],
+    pageStreams: [firstPageBytes],
+    fonts: { regular: 4, bold: 5, courier: 6 },
+    xObjDict,
+    extraObjects: [...imageObjects, ...extraPageObjects],
+    streamAfterFonts: true,
+  });
 
   return assemblePdfDocument(objects);
 

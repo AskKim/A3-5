@@ -21,7 +21,7 @@
  */
 
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   addDaysIso,
   formatReadableDate,
@@ -248,15 +248,16 @@ export function buildBreedingTickSheetPrintHtml(
   .empty-note { font-size: 12px; padding: 8px 0; border-bottom: 0; }
   .sheet-footer { border-top: 1px solid #000000; margin-top: 12px; padding-top: 4px; font-size: 9.5px; }
 `,
-    metaTags: [
-      '<meta name="color-scheme" content="light only" />',
-      '<meta name="workspace-page-orientation" content="portrait" />',
-      '<meta name="workspace-print-fit" content="one-page" />',
-      `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
-        pageBox.heightPx
-      )}" />`,
-      `<meta name="workspace-print-sheet" content="${BREEDING_TICK_SHEET_WIDTH_PX}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation: 'portrait',
+      extra: [
+        '<meta name="workspace-print-fit" content="one-page" />',
+        `<meta name="workspace-print-box" content="${Math.floor(pageBox.widthPx)}x${Math.floor(
+          pageBox.heightPx
+        )}" />`,
+        `<meta name="workspace-print-sheet" content="${BREEDING_TICK_SHEET_WIDTH_PX}" />`,
+      ],
+    }),
     body: `<div class="pedigree-frame breeding-tick-sheet">
     <header class="sheet-header">
       <div>

@@ -32,6 +32,7 @@ import {
   HousingUnitType,
   isSameSpecies,
   todayDateIso,
+  YMD_DATE,
   selectOpenTasks,
 } from './models';
 export { diffCalendarDaysIso } from './models';
@@ -143,8 +144,6 @@ export type FacilityBoardFilter =
   | 'open'
   | 'occupied';
 
-const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 /**
  * Natural alphanumeric comparator (`Row 2` before `Row 10`, `Hutch R-02` before `Hutch R-10`).
  */
@@ -226,7 +225,7 @@ export function evaluateCageMaintenanceStatus(
     };
   }
 
-  if (!ISO_DATE_RE.test(lastCompletedDateIso)) {
+  if (!YMD_DATE.test(lastCompletedDateIso)) {
     return {
       hasSchedule: true,
       intervalDays,

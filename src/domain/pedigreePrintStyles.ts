@@ -274,6 +274,40 @@ export function hexToPdfRgb(hex: string): [number, number, number] {
   ];
 }
 
+export interface PdfThemeColors {
+  primaryRgb: [number, number, number];
+  accentRgb: [number, number, number];
+  sireRgb: [number, number, number];
+  damRgb: [number, number, number];
+  borderRgb: [number, number, number];
+  cellBorderRgb: [number, number, number];
+  inkRgb: [number, number, number];
+  mutedInkRgb: [number, number, number];
+}
+
+/** Converts every hex colour in a resolved pedigree print theme to PDF RGB triples. */
+export function pdfThemeColors(theme: {
+  primaryHex: string;
+  accentHex: string;
+  sireHex: string;
+  damHex: string;
+  borderHex: string;
+  cellBorderHex: string;
+  inkHex: string;
+  mutedInkHex: string;
+}): PdfThemeColors {
+  return {
+    primaryRgb: hexToPdfRgb(theme.primaryHex),
+    accentRgb: hexToPdfRgb(theme.accentHex),
+    sireRgb: hexToPdfRgb(theme.sireHex),
+    damRgb: hexToPdfRgb(theme.damHex),
+    borderRgb: hexToPdfRgb(theme.borderHex),
+    cellBorderRgb: hexToPdfRgb(theme.cellBorderHex),
+    inkRgb: hexToPdfRgb(theme.inkHex),
+    mutedInkRgb: hexToPdfRgb(theme.mutedInkHex),
+  };
+}
+
 function normalizeColorPresetId(raw: unknown): PedigreeColorPresetId {
   if (
     raw === 'classic_sage' ||

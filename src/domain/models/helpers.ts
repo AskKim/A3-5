@@ -183,7 +183,8 @@ export function todayDateIso(): string {
  * sentence to show beside the action, or null when the date is fine. Blank or malformed dates
  * fall back to today, matching the Bench plan's own date fallback.
  */
-const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** Shared shape test for a `YYYY-MM-DD` calendar-date string. */
+export const YMD_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function recordDateRefusalMessage(
   recordDateIso: string | undefined,

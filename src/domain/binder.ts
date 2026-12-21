@@ -44,7 +44,7 @@ import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults'
 import { slugifySegment } from './inputSanitization';
 import { CustomThemeColors, DEFAULT_WARM_THEME_COLORS } from './themePalette';
 import { ensurePrintInkHex } from './pedigreePrintStyles';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   buildBinderAnimalDossiersHtml,
   buildBinderCoverPageHtml,
@@ -556,9 +556,10 @@ export function generateSpeciesBinderHtml(
   ${speciesOverviewHtml}
   ${animalDossiersHtml || emptyDossierFallback}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-      `${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      extra: [
+        `${palette.mode === 'color' ? '<meta name="workspace-preserve-accent-ink" content="true" />' : ''}`,
+      ],
+    }),
   });
 }

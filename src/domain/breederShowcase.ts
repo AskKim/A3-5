@@ -64,7 +64,7 @@ import { renderQrSvg } from './qrCode';
 import { computeAnimalShowSummary, formatLegCount } from './showResults';
 import { buildWoolHarvestSummaryByAnimalId, formatWoolWeightSummary } from './woolFiber';
 import type { AnimalWoolSummary } from './woolFiber';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 export type BreederShowcaseLayoutMode = 'showcase_and_sheet' | 'stock_sheet_only';
 
@@ -880,11 +880,7 @@ export function buildBreederShowcaseResult(
   </main>
   ${progressiveScriptHtml}
 `,
-    metaTags: [
-      `<meta name="viewport" content="width=device-width, initial-scale=1.0" />`,
-      `<meta name="color-scheme" content="light only" />`,
-      `<meta name="workspace-preserve-accent-ink" content="true" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({ viewport: '1.0', preserveAccentInk: true }),
   });
 
   return {

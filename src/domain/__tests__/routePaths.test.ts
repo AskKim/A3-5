@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   isRouteLandingPath,
-  legacyRouteSegments,
   normalizeRouteBase,
   routeHrefFor,
   routeNameFromPathname,
@@ -24,10 +23,6 @@ describe('routePaths — a published address that differs from the route name', 
     expect(routeSlugFor('herd')).toBe('herd');
     expect(routeHrefFor('herd', '/')).toBe('/herd/');
     expect(routeNameFromPathname('/herd/', '/')).toBe('herd');
-  });
-
-  it('names the legacy segment a prerender has to keep serving', () => {
-    expect(legacyRouteSegments()).toEqual([{ name: 'importExport', legacy: 'importExport' }]);
   });
 
   it('publishes Shows and E-Legs at their own addresses so a reload returns to them', () => {

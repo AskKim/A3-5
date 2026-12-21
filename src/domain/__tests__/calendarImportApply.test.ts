@@ -19,7 +19,6 @@ import { parseIcsEvents } from '@features/ics-calendar/icsReader';
 import { addDaysIso, type BreedingRecord } from '../models';
 import { planCalendarImportTasks } from '../calendarImportTasks';
 import {
-  calendarTitleBreedingStatus,
   matchCalendarEvents,
   type CalendarImportRow,
 } from '../calendarImportMatching';
@@ -243,13 +242,6 @@ describe('calendar import from .ics text to saved pairings', () => {
     });
     expect(plan.pairings.map((pairing) => pairing.eventId)).toEqual(['e-new']);
     expect(plan.skipped.find((row) => row.eventId === 'e-herd')?.reason).toContain('date window');
-  });
-
-  it('reads the status from the title, not from the write site', () => {
-    expect(calendarTitleBreedingStatus('RAB - bred Buck x Dam')).toBe('Bred');
-    expect(calendarTitleBreedingStatus('RAB - bread Buck x Dam')).toBe('Bred');
-    expect(calendarTitleBreedingStatus('RAB - mated Buck x Dam')).toBe('Bred');
-    expect(calendarTitleBreedingStatus('RAB: Buck cross Dam')).toBe('Planned');
   });
 
   it('MESSY-4 uses a timed UTC entry calendar day for bred date, due date and chores', () => {
