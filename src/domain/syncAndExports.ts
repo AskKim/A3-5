@@ -988,22 +988,22 @@ export function formatTimestampedBackupSlug(date: Date = new Date(nowEpochMs()))
 
 /**
  * Single-animal transfer file: one animal's record, photos, tasks and care rows in a standard
- * backup JSON, with old settings/species stamps so a merge never overwrites the receiving herd.
+ * backup JSON, carrying the source's real settings and species stamps so a merge keeps the
+ * receiving herd's own newer settings and memo.
  */
 export function buildSingleAnimalTransferJson(snapshot: WorkspaceSnapshot, animalId: string): string {
   const animal = snapshot.animals.find((a) => a.id === animalId);
   if (!animal) throw new Error('Select an animal to export a single-animal transfer file.');
-  const old = '1970-01-01T00:00:00.000Z';
   return exportWorkspaceBackupJson({
     settings: {
       ...buildEmptyFallbackSettings(),
       workspaceName: snapshot.settings.workspaceName,
       breederName: snapshot.settings.breederName,
-      updatedAt: old,
+      updatedAt: snapshot.settings.updatedAt,
     },
-    speciesProfiles: snapshot.speciesProfiles
-      .filter((sp) => isSameSpecies(sp.name, animal.species))
-      .map((sp) => ({ ...sp, memoText: '', memoUpdatedAt: '', updatedAt: old })),
+    speciesProfiles: snapshot.speciesProfiles.filter((sp) =>
+      isSameSpecies(sp.name, animal.species)
+    ),
     animals: [animal],
     animalPhotos: (snapshot.animalPhotos ?? [])
       .filter((p) => p.animalId === animal.id && Boolean(p.dataUrl || p.thumbnailDataUrl))

@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: TAP-TARGETS-FOLLOWUP-1: raised the Include primary photo checkbox label in PreviewToolbar.tsx to 44 px with important min-height (30 -> 44 px) and the blank-template 3G/4G/5G/6G buttons in BlankTemplatePrintPreview.tsx from min-h-[28px] to min-h-[44px] (28 -> 44 px); measured in headless Chromium at 390 x 844 on production build assets/index-u5PFpGP7.js; dialog scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 6 suites (143 tests) PASS.
 - Ref: src/components/print-preview/PreviewToolbar.tsx, src/components/pedigree/BlankTemplatePrintPreview.tsx
 - Do not repeat: Nothing.
+### 2026-12-21 01:06 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1: checked every count word in AskKim/staging plans/workorder-after-tag-tidy.yaml against the steps listed under it; every count matches the listed steps (for example four clipped Development tab subtitles, two Home Week Ahead summary lines, one state page at both widths, both WebKit rulings with Option 1, one commit button, one plain sentence for Merge and Restore, 14+7=21 lines and 5+15=20 lines on Pedigree cards, the three HubImportsPanel strings, four-month task, REMAINING items 1 and 2). No edit and no staging commit; items that list steps with no count got no count (for example START GATE, DB-TIDY-1 work steps, WEBKIT real-device recheck, CSV-IMPORT-CLICKS-1, ICS-IMPORT-FIXES-1 slices and PEDIGREE-CARD-TEXT-1 measurements).
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing; no wrong count found and AskKim/staging workorder-after-tag-tidy.yaml unchanged.
 
 ### 2026-12-21 00:35 CST — dana
 

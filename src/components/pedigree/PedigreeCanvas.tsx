@@ -473,7 +473,7 @@ export function PedigreeCanvas(props: PedigreeCanvasProps) {
       <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden">
         <div className="px-3 sm:px-4 py-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/55 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-xs font-medium text-[var(--workspace-muted)] truncate">
+            <span className="text-xs font-medium text-[var(--workspace-muted)] break-words whitespace-normal">
               {subject.name} ·{' '}
               {drawnGenerations >= 4 && branchViewport.hiddenSlotsCount > 0 && expandedGen3Branches.size === 0
                 ? `Target ${drawnGenerations}-Gen (showing 3-Gen)`

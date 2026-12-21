@@ -122,25 +122,25 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 759 TypeScript/TSX/CSS files, 262,930 lines.
-- **Tests:** 852 test files, 260,455 lines, run by Vitest.
+- **Source files:** 759 TypeScript/TSX/CSS files, 262,965 lines.
+- **Tests:** 852 test files, 260,614 lines, run by Vitest.
 - **Module split:** 759 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 111,205 |
-| `src/domain/` | 175 | 75,998 |
-| `src/storage/` | 48 | 22,763 |
+| `src/components/` | 312 | 111,196 |
+| `src/domain/` | 175 | 76,011 |
+| `src/storage/` | 48 | 22,770 |
 | `src/hooks/` | 71 | 18,962 |
-| `src/engine/` | 48 | 13,575 |
+| `src/engine/` | 48 | 13,577 |
 | `src/app/` | 59 | 8,210 |
-| `src/utils/` | 17 | 4,825 |
+| `src/utils/` | 17 | 4,829 |
 | `src/features/` | 23 | 2,659 |
 | `src/App.tsx/` | 1 | 1,596 |
 | `src/native/` | 1 | 1,417 |
-| `src/index.css/` | 1 | 1,128 |
-| `src/sw.ts/` | 1 | 476 |
+| `src/index.css/` | 1 | 1,141 |
+| `src/sw.ts/` | 1 | 481 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 28 |
 
@@ -767,7 +767,7 @@ that the normal build would hide.
 | `codecs/archiveAndCsvUtils.ts`, `codecs/csvCells.ts`, `codecs/textFormats.ts` | ZIP/CSV primitives, RFC 4180 cell escaping kept out of the boot closure, RFC 5545 ICS lines. |
 | `render/htmlDocument.ts` | The one doctype/head/body wrapper every printable/exported document uses. |
 | `storage/storageAdapter.interface.ts` | `IStorageAdapter`: get/set/delete/keys/clear with optional streaming and metadata. |
-| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`. |
+| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`. |
 | `storage/sqliteWasmStorageAdapter.ts` | Adapter over a sql.js database image. |
 | `storage/nativeBridgeStorageAdapter.ts` | Delegates reads/writes to a native shell so WebKit cannot evict them. |
 | `storage/resilientStorageAdapter.ts` | Wraps an adapter with retry, quota recovery and fallback. |

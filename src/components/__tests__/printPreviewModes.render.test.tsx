@@ -9,6 +9,7 @@
  * nobody had clicked yet, and the copy-summary failure that has to reach diagnostics.
  */
 
+import fs from 'node:fs';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ComponentProps, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -616,6 +617,29 @@ describe('PrintPreviewModal phone toolbar', () => {
     const classes = heading.className.split(/\s+/);
     expect(classes).not.toContain('truncate');
     expect(classes).toContain('break-words');
+  });
+
+  it('wraps the primary-photo label and scrolls the panel at high zoom', () => {
+    render(
+      <PrintPreviewModal
+        title="Pedigree Preview"
+        filename="pedigree.htm"
+        htmlContent={BASE_HTML}
+        includePrimaryPhoto
+        onToggleIncludePrimaryPhoto={vi.fn()}
+        onClose={vi.fn()}
+      />
+    );
+    const label = screen.getByLabelText('Include primary photo').closest('label');
+    expect(label?.className).not.toContain('whitespace-nowrap');
+    expect(label?.closest('.pp-tb')).not.toBeNull();
+    const toolbar = document.querySelector('.pp-tb');
+    expect(toolbar?.querySelector('h2')).not.toBeNull();
+    expect(toolbar?.querySelector('.flex-wrap')).not.toBeNull();
+    const panel = document.querySelector('.print-preview-panel');
+    expect(panel?.className).toContain('overflow-y-auto');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/\.print-preview-panel label\s*\{[^}]*white-space:\s*normal/);
   });
 });
 

@@ -175,7 +175,7 @@ describe('SampleDataNotice removal menu', () => {
     expect(removeAll).not.toHaveBeenCalled();
   });
 
-  it('brings the confirmation into view when a species option opens it', () => {
+  it('brings the confirmation into view when a species option opens it', async () => {
     const scrollIntoView = vi.fn();
     const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
@@ -189,7 +189,7 @@ describe('SampleDataNotice removal menu', () => {
       );
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
-      expect(scrollIntoView).toHaveBeenCalled();
+      await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     } finally {
       Element.prototype.scrollIntoView = original;
     }

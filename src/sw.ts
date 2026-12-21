@@ -339,7 +339,7 @@ type RouteHandlerCallback = NonNullable<Parameters<typeof registerRoute>[1]>;
  * copy under the same cache name, and answers with it. The package still installs (workbox-precaching
  * depends on it) — it is simply no longer imported or bundled here.
  */
-function cacheFirst(cacheName: string): RouteHandlerCallback {
+function cacheFirst(cacheName: string, refuseWhenOffline = false): RouteHandlerCallback {
   return async ({ request }) => {
     let cached: Response | undefined;
     try {
@@ -349,6 +349,11 @@ function cacheFirst(cacheName: string): RouteHandlerCallback {
       cached = undefined;
     }
     if (cached) return cached;
+    // Manual Offline Mode holds the fetch for the OCR engine: a cache miss must not reach
+    // the network, so a scan started offline stops instead of downloading the engine.
+    if (refuseWhenOffline && (await isManualOffline())) {
+      return new Response('', { status: 503, statusText: 'Service Unavailable' });
+    }
     const response = await fetch(request);
     // Only a real answer is worth keeping: a 404 must not become the cached copy of an OCR engine
     // file or a diagnostics chunk.
@@ -410,7 +415,7 @@ registerRoute(
     /\/ocr\/(?:worker\.min\.js|tesseract-core-[\w.-]+\.wasm\.js|eng\.traineddata\.gz)$/.test(
       url.pathname
     ),
-  cacheFirst('ocr-engine')
+  cacheFirst('ocr-engine', true)
 );
 
 // A new worker waits after install until the page sends SKIP_WAITING. The page sends it only once

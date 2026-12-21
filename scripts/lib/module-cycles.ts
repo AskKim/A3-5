@@ -56,6 +56,8 @@ function resolveSpecifier(absFile: string, rootDir: string, spec: string): strin
   if (spec === '@engine') return path.join(rootDir, ENGINE_DIR, 'index');
   if (spec.startsWith('@features/')) return path.join(rootDir, FEATURES_DIR, spec.slice(10));
   if (spec === '@features') return path.join(rootDir, FEATURES_DIR, 'index');
+  if (spec.startsWith('@utils/')) return path.join(rootDir, UTILS_DIR, spec.slice(7));
+  if (spec === '@utils') return path.join(rootDir, UTILS_DIR, 'index');
   if (spec.startsWith('@app/')) return path.join(rootDir, 'src/app', spec.slice(5));
   if (spec === '@app') return path.join(rootDir, 'src/app/index');
   if (spec.startsWith('.')) return path.resolve(path.dirname(absFile), spec);

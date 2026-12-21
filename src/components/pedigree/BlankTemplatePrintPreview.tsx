@@ -85,8 +85,8 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
         }}
         extraToolbarContent={
           <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[var(--workspace-muted)] font-medium">Generations:</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-[var(--workspace-muted)] font-medium break-words">Generations:</span>
               <div className="inline-flex items-center p-0.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]">
                 {([3, 4, 5, 6] as const).map((g) => (
                   <button
