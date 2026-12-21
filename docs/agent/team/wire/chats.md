@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:29 CST — chats (chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21)
+
+- Did: Fixed the stale workspaceStoreFacadeResiduals paused-background test by clearing localStorage and sessionStorage between cases, so the full-storage marker persisted by the quota case cannot leak into the next case; no src product change.
+- Ref: The persisted full-storage marker is intentional at bf2eaa3cb (read at src/hooks/useWorkspaceStore.ts:279); the targeted test file and full npm test pass, and no gate, cap, ceiling, boot lock or deploy file changed.
+- Do not repeat: Nothing; row 16 remains not started.
+- Chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21
+
 ### 2026-12-21 15:04 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
 
 - Did: Landed STORAGE-FULL-ESTIMATE-MISMATCH-1 on A3-5 main as merge 740f6ba791d1648c00230c1b364b9647055c417e (queue queue-1797886876186-bf2eaa3cb, commit bf2eaa3cb): persisted the existing full-storage refusal state in scoped localStorage key sf (scopeStorageKey + getSafeLocalStorage, try/catch), reused the existing banner state at boot and on quota errors, added Settings full sentence and plain browser-estimate note plus estimate wording about N% of the space this browser reports, removed the bare N% of browser space phrase, and cleared the marker on the next successful save/import commit; red-first test storageEstimateTruth.render.test.tsx failed on the old percentage then focused 4 files / 65 tests, verify:gates, build and verify:chunks pass on keeper build base `/` at boot 23 chunks / 1213 KiB with no ceiling raised; browser check at 390x844 and 1280x900; state page docs/agent/state/STORAGE-ESTIMATE-2026-12-21.md; AskKim/staging plan moved to completed and claim deleted in commit 4373eb115.

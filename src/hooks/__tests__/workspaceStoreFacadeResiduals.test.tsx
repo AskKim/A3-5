@@ -21,6 +21,9 @@ import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 afterEach(() => {
   cleanup();
   setOpfsRootResolverForTest(null);
+  // The quota case persists the known-full marker by design; keep that state out of the next case.
+  window.localStorage.clear();
+  window.sessionStorage.clear();
 });
 
 async function bootStore() {
