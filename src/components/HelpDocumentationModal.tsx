@@ -127,7 +127,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '',
       '- **Merge (.JSON / .ZIP)**: adds new animals and photos and matches existing ones. A matched record is replaced only when the copy in the file is newer; otherwise the copy already here stays.',
       '- **Restore / Replace (.JSON / .ZIP)**: replaces the current workspace with the backup.',
-      '- **Load .SQLITE File**: loads a raw `.SQLITE` file.',
+      '- **Replace Workspace (.SQLITE)**: replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.',
       '',
       'Before anything changes, the Pre-Restore Inspector shows the file name and format, the workspace name, the mode (`Replace Current App Data` or `Merge Into Current App Data`), the animals (active and archived), photos, breedings and tasks, shows, and integrity checks. In Replace mode it shows the current workspace beside the incoming backup, names any existing animals that are not in the backup, and says `A safety backup of your current workspace is saved first.` Press `Confirm & Replace App Data` or `Confirm & Merge Into App Data`, or `Cancel`.',
       '',
