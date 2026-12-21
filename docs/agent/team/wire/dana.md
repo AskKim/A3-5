@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: the 05:10 entry holds two jobs under one heading and the W1-P7-CLOSE-1 line belongs with the PREFLIGHT-PLAN-LINES-2 line; both carry the same sentence
 - Ref: PREFLIGHT-PLAN-LINES-2 has no follow-up and needs no repeat work
 - Do not repeat: Nothing.
+### 2026-12-21 06:08 CST — dana
+
+- Did: OWNER-CALLS-CHECK-1: checked docs/agent/state/OWNER-CALLS-2026-12-21.md (base 00c570de6) on fresh origin/main 4b0676641. All 3 listed calls are still open: repeat-import duplicate-skip matching (ICS-RT-11/12; changes to calendarImportApply.ts and pedigreeImportEngine.ts since base are wording and PDF-skip only; ICS-IMPORT-FIXES page says stopped for Kim), CSV conflict default (CSV-IMPORT-CLICKS-1; conflictResolver.ts defaults and ImportReviewSection.tsx unchanged), Pedigree card text at 390 px (PEDIGREE-CARD-TEXT-1; PedigreeCanvas.tsx unchanged, the 24rem rule still does not reach 390; option D added to the state page in 63ad7e05b, merge 6957325f6). Correction: the hub Merge/Restore sentence (HubImportsPanel.tsx L550) already says Merge adds and Restore replaces all records since f8c1f357d (FIRST-IMPORT-COPY-1), so only the CSV match/add words and the button defaults are still missing. Added 5 owner calls from today's wire not on the page: fit-on-open preview default (held for Kim), ERROR-WORDS round 2 two messages (still in deepLinkRouteNotice.ts:40 and useSpeciesDataActions.ts:216,528), one-thing-two-names 10 wording pairs, TERMS-TWO-NAMES-1 15 wording pairs, and from BLOCKED-ROW-AUDIT-1 the engine and starter repos and the V3 tag.
+- Ref: OWNER-CALLS-CHECK-1; origin/main 4b0676641; docs/agent/state/OWNER-CALLS-2026-12-21.md base 00c570de6; state pages PHONE-WIDTH-PEDIGREE-2026-12-21.md, ERROR-WORDS-ROUND2-2026-12-21.md, PEDIGREE-CARD-TEXT-2026-12-21.md; findings ONE_THING_TWO_NAMES_2026-12-21.md and TERMS-TWO-NAMES-2026-12-21.md; commit 8e4f0ac99.
+- Do not repeat: Report only: no code or plan file changed, page not edited, nothing landed except this wire line. All three page calls and the added owner calls still wait on Kim.
 
 ### 2026-12-21 05:43 CST — dana
 
