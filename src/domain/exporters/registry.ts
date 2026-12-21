@@ -65,6 +65,7 @@ import {
   buildPdfReadyWorkspaceSnapshot,
   buildFormalPedigreeFileName,
   generateFormalPedigreeHtml,
+  buildSingleAnimalTransferJson,
 } from '../syncAndExports';
 import {
   buildGenericExporterCatalog,
@@ -101,19 +102,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'RFC-4180 UTF-8 BOM spreadsheet with human-readable sire/dam names, tattoos, weights, COI, genotypes, and carrier disclosures.',
-    compatibilityNote:
-      'Escapes spreadsheet formula prefixes; numeric signs and photo names survive.',
-    schemaFields: [
-      'Species',
-      'ID',
-      'Name',
-      'Breed & Variety',
-      'Sire / Dam Resolved Refs',
-      'Genotype & Carriers',
-      'Lifecycle & Financials',
-    ],
+    description: 'RFC-4180 UTF-8 BOM herd roster with sire/dam names, weights, COI and carriers.',
+    compatibilityNote: 'Escapes spreadsheet formula prefixes; signs and photo names survive.',
+    schemaFields: ['Species', 'ID'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -159,7 +150,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     status: 'ready',
     description: 'One row per litter: dam, sire, dates, kit counts, status and notes.',
     compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster.',
-    schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Kit counts', 'Status & Notes'],
+    schemaFields: ['Species', 'Sire / Dam', 'Dates'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -198,9 +189,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per task, including calendar-imported cascade tasks, with due date, status and linked animal or breeding.',
-    compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster; a spreadsheet is not a backup.',
-    schemaFields: ['Species', 'Title & Category', 'Priority & Due Date', 'Status', 'Linked Animal & Breeding'],
+    description: 'One row per task: due date, status and linked animal or breeding.',
+    compatibilityNote: 'RFC-4180 and UTF-8 BOM like the herd roster; not a backup.',
+    schemaFields: ['Species', 'Title & Category', 'Due Date'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -272,17 +263,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'single_animal',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Standalone multi-generation .HTM pedigree certificate formatted for external sharing, registry submission, and archival printing.',
-    compatibilityNote:
-      'Embeds optional subject photo and Breeder Certification signature block on clean light paper CSS.',
-    schemaFields: [
-      '3–8 Gen Ancestor Matrix',
-      'Wright COI %',
-      'Genotype & Carriers',
-      'Reg / GC / Legs',
-      'Certification Block',
-    ],
+    description: 'Multi-generation .HTM pedigree certificate for print and registry submission.',
+    compatibilityNote: 'Embeds optional photo and Breeder Certification signature block.',
+    schemaFields: ['Ancestor Matrix', 'Wright COI %'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, animalId, generations } = context;
       const subject =
@@ -342,17 +325,10 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'single_animal',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Lightweight standalone mobile-first HTML summary card with COI badge, honors, 3-generation tree, and optional collapsible Gen 4–8 lineage.',
+    description: 'Mobile-first HTML summary card: COI, honors, 3-gen tree and optional deeper lineage.',
     compatibilityNote:
-      'Zero external scripts or fonts; embeds optional portrait, workspace logo, and a QR link that only opens the profile in the app on the device that made the card. This .HTML file carries the pedigree.',
-    schemaFields: [
-      'Hero Portrait & Honors',
-      'Wright COI Badge',
-      '3-Gen Visual Grid',
-      'Collapsible Gen 4–8 Ancestry',
-      'Optional App Link QR (no pedigree)',
-    ],
+      'Zero external scripts; embeds optional portrait and logo. This .HTML file carries the pedigree.',
+    schemaFields: ['Optional App Link QR (no pedigree)'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, animalId, generations, appBaseUrl } = context;
       const subject =
@@ -412,17 +388,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Self-contained static HTML showcase page and printable buyer stock sheet built from animals marked For Sale—with photos, asking prices, 2-gen pedigrees, show honors, and breeder contact links.',
-    compatibilityNote:
-      'Zero external CDNs or server required; host free on GitHub Pages / Netlify / Neocities or share directly offline.',
-    schemaFields: [
-      'For-Sale Filter & Asking Prices',
-      'Embedded Portraits',
-      '2-Gen Pedigree & COI',
-      'Show & Carrier Highlights',
-      'Breeder Contact & Printable Sheet',
-    ],
+    description: 'Static HTML showcase and buyer sheet for For Sale animals.',
+    compatibilityNote: 'No server or CDN needed; host anywhere or share offline.',
+    schemaFields: ['For-Sale Filter', 'Embedded Portraits'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName, appBaseUrl } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -467,17 +435,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'species_required',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Complete per-species offline HTML reference book with TOC, herd sheets, embedded pedigrees, breedings, cages, shows, and memo.',
-    compatibilityNote:
-      'Strictly scoped to one livestock species so terminology, gestation schedules, and weight units stay consistent.',
-    schemaFields: [
-      'Cover & TOC',
-      'Species Schedule & Memo',
-      'Animal Profile Cards & Photos',
-      'Pedigrees & Kinship',
-      'Medical & Breeding Logs',
-    ],
+    description: 'Per-species offline HTML reference book: herd sheets, pedigrees, breedings, shows.',
+    compatibilityNote: 'Scoped to one species so terms, schedules and units stay consistent.',
+    schemaFields: ['Cover & TOC', 'Animal Cards & Photos'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName, includeArchived, generations } = context;
       const targetSpecies =
@@ -527,16 +487,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Clean flat JSON projection resolving formatted weights, Wright COI %, carrier disclosures, sire/dam summaries, and disposition dates.',
-    compatibilityNote:
-      'For reporting scripts and print pipelines, not for restore.',
-    schemaFields: [
-      'workspaceName / breederName',
-      'openTasksCount / activeBreedingsCount',
-      'Resolved Animal DTO Rows',
-      'COI % & Carrier Disclosures',
-    ],
+    description: 'Flat JSON report with weights, COI, carriers and sire/dam summaries.',
+    compatibilityNote: 'For reports and print pipelines, not for restore.',
+    schemaFields: ['workspaceName', 'Animal Rows'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -565,11 +518,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'open_tasks',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Standard RFC-5545 .ics calendar feed exporting all open dated tasks, palpations, kindling/birth due dates, and weaning reminders.',
-    compatibilityNote:
-      'Works 100% offline with VALARM reminders and stable UIDs so re-importing into external calendars updates cleanly.',
-    schemaFields: ['VCALENDAR 2.0', 'VEVENT DTSTART/DTEND', 'VALARM Trigger', 'App Deep Links'],
+    description: 'RFC-5545 .ics feed of open dated tasks, due dates and reminders.',
+    compatibilityNote: 'Offline export with VALARM reminders and stable UIDs.',
+    schemaFields: ['VCALENDAR 2.0'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName, appBaseUrl } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -619,11 +570,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Relational 4-table .ZIP file (animals.csv, breedings.csv, weights.csv, pedigree_links.csv) using HerdBoss-compatible columns for multi-table portability.',
-    compatibilityNote:
-      'Sanitizes spreadsheet formulas and re-imports cleanly through Section 2 HerdBoss importer with multi-gen ancestor linking.',
-    schemaFields: ['animals.csv', 'breedings.csv', 'weights.csv', 'pedigree_links.csv'],
+    description: 'Relational 4-table .ZIP (animals, breedings, weights, pedigree links).',
+    compatibilityNote: 'Sanitized CSVs that re-import through the Section 2 HerdBoss importer.',
+    schemaFields: ['animals.csv'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const scopedSpecies = speciesName?.trim() || undefined;
@@ -853,6 +802,33 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     },
   },
   {
+    id: 'single-animal-transfer-file',
+    name: 'Animal Transfer File',
+    formatExtension: '.JSON',
+    category: 'external_schema',
+    targetPlatform: 'Email / OS share sheet',
+    scopeMode: 'single_animal',
+    supportsSpeciesFilter: true,
+    status: 'ready',
+    description: 'One animal: record, ARBA number, pedigree links, photos, tasks, care.',
+    compatibilityNote: 'Opens with Merge (.JSON).',
+    exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
+      const { snapshot, animalId } = context;
+      const subject = snapshot.animals.find((a) => a.id === animalId);
+      if (!subject) throw new Error('Select an animal to export a single-animal transfer file.');
+      const filename = `${sanitizeFileSlug(snapshot.settings.workspaceName, 'pedigree')}-${sanitizeFileSlug(subject.tattoo || subject.name || subject.id, 'animal')}-transfer-${getLocalDateSlug()}.json`;
+      return {
+        exporterId: 'single-animal-transfer-file',
+        filename,
+        mimeType: 'application/json;charset=utf-8',
+        content: buildSingleAnimalTransferJson(snapshot, subject.id),
+        recordCount: 1,
+        summary: `Prepared the animal transfer file (${filename}) for ${subject.name}.`,
+        warnings: [],
+      };
+    },
+  },
+  {
     id: 'registry-worksheet-csv',
     name: 'Breed Registry & Show Worksheets',
     formatExtension: '.CSV',
@@ -861,11 +837,9 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'species_required',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description:
-      'Targeted per-species worksheet columns tailored for registration applications, show entry secretaries, and 3-generation ancestor transfers.',
-    compatibilityNote:
-      'Exports RFC-4180 UTF-8 BOM CSV scoped to one livestock species with animal ID, Reg #, GC #, Legs, 3-gen ancestor Reg #s, and breeder contact.',
-    schemaFields: ['Reg #', 'ID', '3-Gen Ancestor Reg #s', 'Legs / GC', 'Breeder Contact'],
+    description: 'Per-species worksheet for registration forms and show entries.',
+    compatibilityNote: 'RFC-4180 UTF-8 BOM CSV with ID, Reg #, GC #, Legs and 3-gen Reg #s.',
+    schemaFields: ['ID', 'Reg #', 'Legs / GC'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const targetSpecies =
