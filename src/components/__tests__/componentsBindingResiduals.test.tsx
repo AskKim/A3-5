@@ -1852,7 +1852,7 @@ describe('useExternalImporterBindings — staging, diagnostics and commit', () =
     // IMP-620: the worker's own words are replaced by the app's sentence, file named.
     await waitFor(() =>
       expect(result.current.previewParseError).toBe(
-        'Could not read "other.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+        'Could not read "other.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
       )
     );
     expect(result.current.previewParseError).not.toContain('unreadable archive');

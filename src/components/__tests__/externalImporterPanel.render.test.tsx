@@ -410,7 +410,7 @@ describe('ExternalImporterPanel', () => {
 
     await waitForParseFailed(callsBefore);
     expect(screen.getByRole('alert').textContent).toContain(
-      'Could not read "broken.csv" as a spreadsheet.'
+      'Could not read "broken.csv" as a spreadsheet: no readable table or JSON pedigree was found.'
     );
     expect(screen.getByRole('alert').textContent).not.toContain('Unreadable spreadsheet table');
     expect(screen.queryByRole('button', { name: /Merge 1 Animals/i })).toBeNull();

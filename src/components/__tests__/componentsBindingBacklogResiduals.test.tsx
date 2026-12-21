@@ -1228,7 +1228,7 @@ describe('external importer archive and commit arms', () => {
     await stageOneFile(result.current);
     await waitFor(() =>
       expect(result.current.effectiveParseError).toBe(
-        'Could not read "herd.csv" as a spreadsheet. Open it in a spreadsheet app to check it saves as CSV, then try again.'
+        'Could not read "herd.csv" as a spreadsheet: no readable table or JSON pedigree was found. Open it in a spreadsheet app to check it saves as CSV, then try again.'
       )
     );
     expect(result.current.effectiveParseError).not.toContain('unpack failed');
