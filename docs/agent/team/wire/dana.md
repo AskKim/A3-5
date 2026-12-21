@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
 - Ref: Same look/text; no modal, button, route or component added; no gate/budget/ceiling touched.
 - Do not repeat: Work order moved to plans/completed/ on staging (local commit 7216bf6; push to staging failed for auth).
+### 2026-12-21 09:17 CST — dana
+
+- Did: plans: PLAN-COUNTS-TO-JOBS-1 round 2 done on AskKim/staging main (commit 724996bd4). Added proof commands and 'was' wording to screenshot and image file counts in plans/workorder-unreachable-screens.yaml (U4 row 14 screenshots and U5 row 6 screenshots, both at 028d87e66, deleted 2026-12-20 by 06946595f; also verified row and next_action row) and plans/job-13-qr-handoff-2026-12-16.md (20 image files at 66ab73187, 7 deleted by cba13e83d, 13 remain on 93d6defa8). No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Round 3 takes the remaining plan files with tree figures: handoff-v4-engine-extraction.yaml (module counts in verified), workorder-unlanded-branches-2026-12-20.yaml (screenshot and deleted-file counts), windows-installer-phase-1-checklist-2026-12-21.md (zip and MSI file counts), workorder-durable-backup-now-1.yaml (focused test file counts).
 
 ### 2026-12-21 08:50 CST — dana
 
