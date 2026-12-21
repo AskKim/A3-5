@@ -386,7 +386,7 @@ export function buildPhotosOnlyZipArchive(
           : []),
         '',
         'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-        'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Sync, Install & Shortcuts -> Open Import/Export',
+        'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Import/Export',
         'to merge these photos back onto matching animals on any device.',
       ].join('\n')
     ),
@@ -551,7 +551,7 @@ export function buildCompleteBackupZipFiles(
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
         'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
-        'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
+        'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
       ].join('\n')
     ),
     { level: 6 },
@@ -817,7 +817,7 @@ export async function streamPhotosOnlyZipArchive(
         : []),
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-      'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Sync, Install & Shortcuts -> Open Import/Export',
+      'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Import/Export',
       'to merge these photos back onto matching animals on any device.',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
@@ -976,7 +976,7 @@ export async function streamCompleteBackupZipArchive(
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',
       'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
-      'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
+      'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
 

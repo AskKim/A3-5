@@ -177,6 +177,19 @@ describe('every refused backup file names its own reason', () => {
     expect(text).toContain('Choose a .JSON, .ZIP or .SQLITE backup');
   });
 
+  it('names a file from another product by its foreign format tag, and says it is not a backup from this app', () => {
+    const foreign = JSON.stringify({
+      format: 'other-product-export-v1',
+      animals: [{ id: 'cow-1', name: 'Buttercup' }],
+    });
+    const cause = caught(() => parseWorkspaceBackupHeader(foreign));
+    const text = describeUnreadableBackup('other-product.json', foreign, cause);
+
+    expect(text).toContain('"other-product.json" is not a backup file from this app');
+    expect(text).toContain('format tag is not one this app writes');
+    expect(text).toContain('Nothing in your records was changed.');
+  });
+
   it('OLD-FILE-5: names a SQLite database from another program and says the records were not changed', () => {
     const text = describeUnreadableBackup(
       'foreign-widgets.sqlite',
