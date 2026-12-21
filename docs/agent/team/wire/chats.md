@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:19 CST — chats (chat: error-messages-walk-2026-12-21)
+
+- Did: Idle work shape 5 error-message walk on fresh origin/main ed1fb1806 keeper build assets/index-D0jd49go.js: re-walk at 390x844 and 1280x900 after the ERROR-WORDS copy round fixed 35 earlier dead ends; found 3 remaining failures on this tip — worst is still the Google Calendar connect error with wrong cause/way out and Connected as Google Account contradiction; new skipped-PDF sentence points to the Paper & PDF Pedigree Scanner that is hidden in the keeper build; slow-boot notice remains a dead end; bad import, wrong file types, storage full, offline save and expired sign-in passed. Landed docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md with index rows and live-docs line; no app code changed.
+- Ref: Landing docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Nothing; report-only.
+- Chat: error-messages-walk-2026-12-21
+
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
 - Did: Recorded OFFLINE-SW-BROWSER-UPDATE-1 evidence in V3_TAG: no app-side hook for browser-owned GET /sw.js; row stays leaking
