@@ -42,6 +42,7 @@ Generator, reset and sync-back details for that repo: [`rules/AI_STUDIO_FAST_BOO
 - **Preflight Launch, Reset & Re-arm Runbook:** `prompts/preflight/uni/pf-launcher-uni-readme.md` § *Resetting The Launcher (Agent Runbook)* — the only way to reset, re-arm, reopen a phase or start fresh; generator and reset flags: [`rules/RULE_DETAILS.md`](docs/agent/rules/RULE_DETAILS.md).
 - **Plan File Home:** Work orders and handoffs live in `AskKim/staging` `plans/`; work chats treat that folder as read-only and send plan edits on the wire for an assistant to apply. A finished plan is deleted there in the run that finishes it; keep one only when the owner says to.
 - **Work-Order Slice Sizing:** a work order/plan holds the fewest steps that still fit one run on the smallest common agent platform (five-minute shell, one context window) — one checkpoint per slice; record any remainder in its own row.
+- **Project Prompt Cap and Durable Work:** one project gets at most three prompts, and a project that needs more than three is a work order. Make the work durable in the same turn, because a chat's memory dies with the chat.
 - **Decision Triage (Ask, Then Log):** when work settles a choice that shapes ongoing or future work
   — a boundary, a gate, a routing rule, a deploy path — ask the owner once whether to log it in
   `docs/decisions/decisions.json` as `soft`, `rule` or `gated`. Never log routine steps or bug fixes; `npm run verify:decisions` gates the file.

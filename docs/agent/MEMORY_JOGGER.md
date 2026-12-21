@@ -33,10 +33,12 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - A fix names its defect and its failing check. `docs/agent/team/DECISIONS.md`
 - Briefs vary the shape of work they ask for; never every brief a findings page. `docs/agent/rules/ASSISTANT_ROUND.md`
 - The team's work-chat rules live in `AskKim/buffy` `agent/work-chat-guidance.md`: briefs, round forms, replies, keeping chats full, fresh or warm chat.
+- The slot rules, the three-prompt cap on a project, and the personal-task turnaround rule live in `AskKim/buffy` `agent/work-chat-guidance.md` and `agent/task-list-guidance.md`; read them before planning sends.
 - The order of priority (Kim, 2026-12-18): red servers and anything blocking the whole team; then rescuing a teammate, including one gone quiet outside normal time ranges; then your own task-list work; then ordinary work orders. Most work orders are not true priority unless Kim names a sprint or says your own work is urgent; ask Kim when unsure. `AskKim/buffy` `agent/work-chat-guidance.md`
 - A teammate who has gone quiet and does not answer within normal time ranges is extreme priority: ping them and use the email shortcut if it helps, and never hesitate to ping. `AskKim/buffy` `agent/work-chat-guidance.md`
 - How we talk with Kim in the Buffy chat lives in `AskKim/buffy` `agent/chat-with-buffy-guidance.md`, and that page outranks old habits.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
+- If you feel confident, you are likely wrong: double check, then triple check. The harness can run a smaller model that states false things with confidence, so open the file or run the command. `AskKim/buffy` `agent/team/CHECK_BEFORE_YOU_SPEAK.md`.
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
 - Old proof pages moved out of A3-5 live in `AskKim/staging` `agent-archive/` (`state/` and `findings/`); rules, team pages, the jogger and the wire stay here, and nothing in staging lands by itself. `AskKim/staging` `agent-archive/README.md`
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
