@@ -24,6 +24,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Ref: W1-P7-CLOSE-1 re-check only; plan already closed and in plans/completed/; figures on cde112892; staging commit on main
 - Do not repeat: Nothing.
 
+### 2026-12-21 05:09 CST — dana
+
+- Did: TAP-SPACING-2: fixed Import/Export Default Species input/button overlap at 390x844; moved button beside field with 8 px gap, both 44 px tall; no new pairs under 8 px; checks pass; landed.
+- Ref: None.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 04:43 CST — dana
 
 - Did: Fixed TAP-SPACING-1 severe tap gaps at 390 x 844: added 8 px spacing to Species Hub task view and filter groups, Bench queue rows, Memo Pad view toggle and Pedigree generation buttons; left the Import/Export Default Species input and its chevron button alone because the button sits inside the field and spacing would change the layout shape. 23 of 25 severe controls are fixed; 2 severe controls (1 pair) remain. Re-measured in the built app: all touched gaps 8 px, scrollWidth 380. verify:gates, a11y targets, tsc, build and 10 focused suites pass.

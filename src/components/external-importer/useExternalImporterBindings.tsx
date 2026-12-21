@@ -58,6 +58,7 @@ import {
   todayDateIso,
   WorkspaceSnapshot,
 } from '../../domain/models';
+import { isAppRouteEnabled } from '../../app/ModuleHider';
 import {
   getImageOptimizerPort,
   type BatchImportPhotoProgress,
@@ -555,6 +556,7 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         Object.keys(csvColumnMapping).length > 0 ? csvColumnMapping : undefined,
       createPlaceholderAncestorsForUnlinked: createPlaceholdersForUnlinked,
       ...(csvDateWindow ? { csvDateWindow } : {}),
+      ocrScannerEnabled: isAppRouteEnabled('ocr-parser'),
     };
     void parseExternalImportOffThread(importer.id, stagedArchives, snapshot, runOptions)
       .then((parsed) => {
