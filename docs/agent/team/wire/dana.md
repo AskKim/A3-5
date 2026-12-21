@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:22 CST — dana
+
+- Did: PLAN-ORDER-FIX-1: checked the Bea-approved edit list (PLAN-fix-plan-orders.md) against fresh AskKim/staging main 459688e. All 10 edits were already in place (README retired-commands line; next_action claim commands cut in handoff-opfs-sahpool-hardening, handoff-v4-barrel-and-import-cleanup, handoff-v4-boot-lock-shims-and-cutover, handoff-v4-package-shell-and-gate-split, handoff-v4-post-extraction-launch-readiness, workorder-mvp-transfer-importers-and-photos, workorder-test-signals-and-fixtures, handoff-v4-engine-extraction; M1 row now 754 non-test modules (83 framework: 44 engine, 22 features, 17 utils; 671 content), re-counted 2026-12-20). No staging edit needed, so no staging commit. grep for plans:claim/plans:sync/plans:list in plans/ leaves 2 lines: README.md:7 and handoff-v4-engine-extraction.yaml:35, both saying the commands are retired. workorder-agent-struggle-ledger.yaml is in plans/completed/ and needs nothing (its next_action has no claim command).
+- Ref: PLAN-ORDER-FIX-1 verified already applied on staging main 459688e; working tree clean; wire entry only
+- Do not repeat: Nothing.
+
 ### 2026-12-21 05:10 CST — dana
 
 - Did: PREFLIGHT-PLAN-LINES-2: dropped retired plan commands from 4 preflight files — prompts/preflight/uni/run/agent-optimization-audit.md (lines 81, 126), prompts/preflight/uni/run/release-plan.md (line 27), prompts/preflight/uni/scripts/preflight-lint.mjs (line 475). preflight:gen, preflight:lint, verify:gates, tsc and git diff --check PASS; grep for plans:sync/plans:list/plans:claim in prompts/preflight/ now 0.
