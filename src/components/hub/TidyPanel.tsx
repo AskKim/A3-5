@@ -70,7 +70,9 @@ export function TidyPanel({
   useEffect(() => {
     if (reminderRequestedRef.current || !onSaveTask || !nextReminder) return;
     reminderRequestedRef.current = true;
-    void Promise.resolve(onSaveTask(nextReminder)).catch(() => undefined);
+    void Promise.resolve(onSaveTask(nextReminder)).catch(() => {
+      // best-effort: the task save reports its own failure; the panel still opens.
+    });
   }, [onSaveTask, nextReminder]);
 
   const runTidy = async () => {
@@ -106,6 +108,7 @@ export function TidyPanel({
       setFeedback(`${removedLine}${reminderLine}`);
       setConfirmOpen(false);
     } catch (err: unknown) {
+      // error is shown in the panel's own alert below; nothing is swallowed silently.
       setError(err instanceof Error ? err.message : 'Could not finish tidy. Try again.');
     } finally {
       setBusy(false);
