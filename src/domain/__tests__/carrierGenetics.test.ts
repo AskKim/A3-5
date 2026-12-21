@@ -173,7 +173,7 @@ describe('carrierGenetics & pedigree disclosure outputs', () => {
     expect(doesAnimalMatchCarrierFilter(buckAnalysis, 'any_risk', 'dilute')).toBe(true);
   });
 
-  it('discloses carrier entries in Evans .HTM pedigrees for both subject and ancestors across 3-gen and 6-gen charts', () => {
+  it('discloses carrier entries in formal .HTM pedigrees for both subject and ancestors across 3-gen and 6-gen charts', () => {
     const settings = makeSettings();
     const profiles = [makeSpeciesProfile('Rabbit')];
 

@@ -74,7 +74,7 @@ function escapeHtml(raw: string): string {
 /** Paper orientation for a printed pedigree. */
 export type PedigreePrintOrientation = 'landscape' | 'portrait';
 
-/** Options for an Evans-style HTML pedigree print. */
+/** Options for a formal HTML pedigree print. */
 export interface PedigreePrintOptions {
   /** Page orientation for 8.5" x 11" printing & PDF export (default: 'landscape'). */
   orientation?: PedigreePrintOrientation;

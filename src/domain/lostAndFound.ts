@@ -139,7 +139,7 @@ export const LOST_AND_FOUND_ITEMS: readonly LostAndFoundItem[] = Object.freeze([
   {
     id: 'files-hub',
     title: 'Files hub',
-    summary: 'Every import and export door: backups, spreadsheets, Evans charts, archives.',
+    summary: 'Every import and export door: backups, spreadsheets, formal pedigree prints, archives.',
     when: 'Now and then, at backup time.',
     door: { kind: 'route', route: 'importExport' },
   },

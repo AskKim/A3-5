@@ -10,7 +10,7 @@
  * Generates single-pass, self-contained printable `.HTM` / Print-to-PDF documents from
  * multi-selected herd animals across four breeder-ready formats:
  *   1. `cage_cards`        — 8-Up US Letter Kennel / Cage Cards (2x4 grid, optional cut guides)
- *   2. `stacked_pedigrees` — Stacked Formal Evans-Style Pedigrees (1 per landscape page, 3–6G)
+ *   2. `stacked_pedigrees` — Stacked Formal Pedigrees (1 per landscape page, 3–6G)
  *   3. `mini_pedigree_4up` — 1/4-Page (4-Up) Compact 3-Generation Mini Pedigree Sheets (2x2)
  *   4. `photo_cards_4x6`   — 3-Generation 4x6 Photo Cards (2-Up Letter cardstock or Direct 4x6)
  *
