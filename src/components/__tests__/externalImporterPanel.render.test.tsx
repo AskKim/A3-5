@@ -311,6 +311,34 @@ describe('ExternalImporterPanel', () => {
     );
   });
 
+  it('names an app .SQLITE backup at the CSV reader and points to the Replace Workspace door', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const sqliteBytes = new Uint8Array(4096);
+    sqliteBytes.set(new TextEncoder().encode('SQLite format 3\0'), 0);
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'pedigree-backup.sqlite', bytes: sqliteBytes }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.animals).toEqual([]);
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container } = renderPanel({ snapshot, availablePlatformIds: ['universal-pedigree'] });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([sqliteBytes], 'pedigree-backup.sqlite', { type: 'application/x-sqlite3' })],
+      },
+    });
+
+    await waitForParseSettled(callsBefore, preview);
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Skipped "pedigree-backup.sqlite": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.'
+    );
+    expect(text).not.toContain('Save Excel sheets as CSV');
+  });
+
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {
     const snapshot = buildFullPredefinedSampleSnapshot();
     const incoming: Animal = {
