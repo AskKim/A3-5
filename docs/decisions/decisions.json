@@ -1181,8 +1181,9 @@
       "decision": "A crossbred animal is named as a cross only while its outcross ancestor is inside the species' pedigree window (three generations, 1/8). One generation further on (1/16) the ancestor has left the pedigree and the animal registers as its breed again. Both parents may be 1/8 of the same outside line, but every partial parent must carry its highest share of the breed the offspring is listed as, and two different outside breeds are refused with a warning, never a block.",
       "why": "ARBA does not track percentages; it only requires the outcross ancestor to drop off the pedigree. The 1/2, 1/4 and 1/8 split is our own bookkeeping for that window, so it follows the ancestor rather than a fixed ratio, and the rule warns instead of blocking because a breeder may still want the record.",
       "level": "rule",
-      "status": "active",
-      "where": "src/domain/crossbreedFractions.ts"
+      "status": "superseded",
+      "supersededBy": "2026-12-15-hide-crossbreed-1",
+      "where": "src/components/__tests__/crossbreedHidden.render.test.tsx"
     },
     {
       "id": "2026-12-11-ear-number-uniqueness-by-sex",
@@ -1485,11 +1486,11 @@
     {
       "id": "2026-12-15-hide-crossbreed-1",
       "decidedOn": "2026-12-15",
-      "decision": "HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields and fractions still parse, round-trip and export unchanged; no schema change, no migration and no deletion of the crossbreed deduction code.",
+      "decision": "HIDE-CROSSBREED-1: all crossbreeding controls and sentences leave the keeper screens for V3. The Crossbreed Naming block, the animal editor split and parent-check lines, the profile crossbreed name and the pedigree HTML/PDF crossbreed name are hidden directly without a new module id, because crossbreeding is not a module of its own and its settings are shared by staying screens and stored records. Stored crossbreed fields still parse, round-trip and export unchanged; no schema change and no migration. The dead crossbreed fraction deduction module and its unit test were deleted (2026-12-20).",
       "why": "Kim's ruling, 2026-12-15 10:15 CST: crossbreeding cannot be finished for this release, all the crossbreeding stuff needs to vanish for now, and the animals do not need a V3-to-V4 migration. Crossbreeding has no screen, route or panel to stub, so hiding the controls and sentences directly is cheaper and safer than inventing a module id.",
       "level": "rule",
       "status": "active",
-      "where": "src/domain/crossbreedFractions.ts"
+      "where": "src/components/__tests__/crossbreedHidden.render.test.tsx"
     },
     {
       "id": "2026-12-15-wool-panel-moves-into-wool-module",

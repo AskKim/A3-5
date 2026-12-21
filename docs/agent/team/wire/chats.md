@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
 - Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to return verify:bundle-budget for real budget refusal lines: new format dev precache:/keeper boot:/dev chunks: and the older dev preview (base /A3-5/): / keeper (base /): text still on the 22 failed branches. Added two red-first tests in scripts/report-failed-branches.test.ts (red lines expected undefined to be verify:bundle-budget at lines 35 and 48); tests 16/16 green across reportFailedBranches and bundleBudgetGate suites, tsc exit 0, verify:gates 57/57 PASS. Report check on real failed-1797805764759-06e2e6392 shows failed gate verify:bundle-budget instead of dash. summariseBudgetFailure unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, cleanup report now names the gate for budget refusals.
+- Do not repeat: Nothing; staging claim claims/fix-extract-budget-gate.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, only the Merge Train budget message format.
+- Do not repeat: Nothing; staging claim claims/fix-budget-message.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
 
 ### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
