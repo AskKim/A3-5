@@ -74,13 +74,13 @@ A normal completed Complete Backup (.ZIP) in the same session wrote a new last-b
 
 ## TRIM-HALF-WRITE-NOTICE-1 — the notice now brings its own bytes
 
-Fresh `origin/main` `39a49e57134bafdebc53244a0d05f0c0297c17bc` measured in a temp worktree: keeper boot **1,242,106 B**, slack **6 B** under the unchanged **1,242,112 B** cap (1213 KiB).
+Fresh `origin/main` `b7580da715a195341ffa4d7f6a2666d3b031e076` measured in a temp worktree: keeper boot **1,242,106 B**, slack **6 B** under the unchanged **1,242,112 B** cap (1213 KiB).
 
-After the trim pass on this branch merged with fresh main `39a49e571`: keeper boot **1,241,931 B**, slack **181 B** — **175 B below fresh main** and **181 B under the cap**. Entry chunk delta on keeper is **-175 B** (main `index-CPS6fBL_.js` 376,908 B → branch `index-BAHLewcP.js` 376,733 B). No cap, ceiling, budget or gate file was changed.
+After the trim pass on this branch merged with fresh main `b7580da71`: keeper boot **1,241,931 B**, slack **181 B** — **175 B below fresh main** and **181 B under the cap**. Entry chunk delta on keeper is **-175 B** (main `index-CNgLjNZ1.js` 376,908 B → branch `index-B30BOPW4.js` 376,733 B). No cap, ceiling, budget or gate file was changed.
 
 - The pending mark and the three sentences stay out of boot: `src/hooks/workspaceStore/pendingKeeperActionLazy.ts` is a one-line dynamic loader; the call sites await its short lazy exports `b`, `c`, `r`. External-importer tests wait for the lazy mark write/clear with `waitFor` and keep the same assertions.
 - The lazy core rides the existing `speciesMigration` manual chunk (`pendingKeeperAction.ts` and `interruptedActionNotice.ts` added to that chunk group in `vite.config.ts`), so there is no new chunk, precache entry or static edge: keeper **107 chunks / 627 edges / 127 precache entries / 4635 KiB**, dev preview **115 chunks / 673 edges / 134 precache entries / 4946 KiB**.
 - `backupReminder.ts` exposes a small entry-side `backupContentFingerprint` wrapper, so the lazy core adds no direct edge from the `speciesMigration` chunk to `domain-foundations`.
 - Boot token trims with identical computed styles/values: spacing classes like `min-h-[44px]` → `min-h-11` and `sm:min-h-[32px]` → `sm:min-h-8`, CSS variable shorthand in `CrashErrorBoundary`, and repeated long class strings hoisted to constants in `App.tsx` and `AsyncErrorToastHost.tsx`.
 
-Checks: `npx tsc --noEmit` exit 0; focused notice suite 7 files / 100 tests exit 0; `npm run verify:bundle-budget` both directions exit 0; `npm run build` exit 0; `git diff --check` exit 0; `npm run verify:gates` exit 0. Keeper boot before (fresh main) 1,242,106 B → after 1,241,931 B; slack before 6 B → after 181 B. `npm run build` keeper entry `assets/index-BAHLewcP.js`.
+Checks: `npx tsc --noEmit` exit 0; focused notice suite 7 files / 100 tests exit 0; `npm run verify:bundle-budget` both directions exit 0; `npm run build` exit 0; `git diff --check` exit 0; `npm run verify:gates` exit 0. Keeper boot before (fresh main) 1,242,106 B → after 1,241,931 B; slack before 6 B → after 181 B. `npm run build` keeper entry `assets/index-B30BOPW4.js`.

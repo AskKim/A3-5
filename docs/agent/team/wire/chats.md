@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:38 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: T3-WORDS-1 landed Bea's one-line change: the measured ladder note is now Record limits come from a measured ladder; see the table below. in the photo port and the local DeviceCapabilityCard copy, with the state page quote and card test updated; no other keeper-visible word changed.
+- Ref: Merged to origin/main in e07ff4a6e46b69ad5ca67ed26ca290329cffa721 from commit 77d11b2cb (queue-1797892587626-77d11b2cb); red-first card test failed then 18 focused card tests pass; lint and verify:gates pass; dev preview (base /A3-5/) 115 chunks / 673 static edges / 4943 KiB precache; keeper build (base /) 107 chunks / 627 static edges / boot 1,242,106 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Nothing; Bea's read of the T3 words is closed.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 16:25 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
 
 - Did: Landed T3 photo tiers: Tier 1 keeps photos off with one plain sentence on the card, Settings storage panel, profile gallery and animal editor, and the tier card shows the measured-ladder table with blank counts waiting for device-real-device-smoke.
@@ -34,6 +41,12 @@ marker, newest first.
 - Ref: Focused browser/capability suites pass before (128) and after (131); verify:bundle-budget base 20066a76f dev 115 chunks/673 edges/134 entries/4940 KiB/boot 23/1216, keeper 107/627/127/4629/boot 23/1213, unchanged by step 1; step 2 candidate dev 115/673/134/4940/boot 23/1217 keeper 107/627/127/4630/boot 23/1214. tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs, agent/wire verifiers, git diff --check and full npm test pass. Staging row 2 update follows landing.
 - Do not repeat: Row 2 staging update after landing; row 14 next not started; Bea dot-date import summary wording follow-up untouched.
 - Chat: freebuff/r8-row2-browser-message-limits-2026-12-21
+### 2026-12-21 16:36 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Deduped R8 row 14 delimited-table parser on fresh origin/main 726965f52: parseCsvTable is now a thin wrapper over engine parseDelimitedTable; the engine gained UTF-8 byte input, caller-passed maxBytes/maxRows and exact caller messages, while both callers keep their current readings via options (feature keeps its no-preamble header read, extra-cell truncation, header/cell cleanup and NUL strip; engine keeps preamble, overflow warnings, blank-row count and key guard). Red-first test failed before on raw.charCodeAt at stripBom and passes after; existing CSV suites 11 files 286 tests before and 288 after; full npm test 894 files 9851 passed 1 skipped; verify:bundle-budget PASS with dev 673 static edges / 23 boot chunks / 1216 KiB and keeper 627 / 23 / 1213 KiB, no growth; tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs and doc/wire verifiers pass.
+- Ref: A3-5 branch fix/r8-row14-delimited-parser; commit and merge shas to follow; row 14 staging update follows landing.
+- Do not repeat: Row 14 staging update after landing; row 14 is not started elsewhere.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
 
 ### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
 
