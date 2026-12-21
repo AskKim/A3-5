@@ -20,6 +20,7 @@
 
 import { BookOpen, X } from 'lucide-react';
 
+import { localSaveNoticeStates } from '../app/localSaveNotice';
 import { getSpeciesParentLabels, type SpeciesProfile } from '../domain/models';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { DialogShell } from './DialogShell';
@@ -31,6 +32,9 @@ interface HelpDocumentationModalProps {
 }
 
 const rabbitParentLabels = getSpeciesParentLabels('Rabbit');
+const weightCheckSaveNotice = localSaveNoticeStates('Weight Check logged.');
+const careLogSaveNotice = localSaveNoticeStates('<type> logged.');
+const healthVetSaveNotice = localSaveNoticeStates('Health / Vet logged.');
 
 /** The one sentence the screen shows while the guides are unwritten. */
 export const DOCS_SECTION_NOTICE =
@@ -223,7 +227,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '5. Type the weight in the `Weight` box. The box uses the species unit. `Short summary` and `Optional notes` are optional.',
       '6. Press `Save Entry`.',
       '',
-      'The app says `Weight Check logged.` The entry shows the weight, date and type. The current weight becomes the new number.',
+      `The app says \`${weightCheckSaveNotice.online}\` when online and \`${weightCheckSaveNotice.offline}\` when offline. The entry shows the weight, date and type. The current weight becomes the new number.`,
       '',
       'If the Weight box has no readable weight, the app says one plain line and saves nothing. In `Pounds & Oz` it reads `Type a weight in pounds and ounces (for example 10.5 or 10#5 (10 lb 5 oz)). Nothing saved.` The form stays open with your typed entries.',
       '',
@@ -500,7 +504,7 @@ export const KEEPER_HELP_DOCS: readonly KeeperHelpDoc[] = Object.freeze([
       '6. Fill the boxes for the type you picked. The next section lists them. `Short summary` and `Optional notes` show for every type.',
       '7. Press `Save Entry`. It shows `Saving...` while it works.',
       '',
-      'The app says `<type> logged.` For example, `Health / Vet logged.` The form closes and clears. The type goes back to `Weight Check` and the date goes back to today. The new entry joins the list, newest date first.',
+      `The app says \`${careLogSaveNotice.online}\` when online and \`${careLogSaveNotice.offline}\` when offline. For example, \`${healthVetSaveNotice.online}\` online and \`${healthVetSaveNotice.offline}\` offline. The form closes and clears. The type goes back to \`Weight Check\` and the date goes back to today. The new entry joins the list, newest date first.`,
       '',
       'If the save fails, the form stays open with your typed entries. A line says `Not saved. Open the warning`. Nothing is added.',
       '',

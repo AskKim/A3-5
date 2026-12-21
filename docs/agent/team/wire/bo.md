@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:26 CST — bo
+
+- Did: Updated the Help save examples in src/components/HelpDocumentationModal.tsx to use the shared save-notice helper: the weights example now says Weight Check logged. when online and Weight Check saved on this device only. Not sent. when offline, and the care log example says <type> logged. online and <type> saved on this device only. Not sent. offline, with Health / Vet as the example; src/app/localSaveNotice.ts now exports localSaveNoticeStates so both forms come from one rule and cannot drift. Added one red-first test in HelpDocumentationModal.test.tsx that failed on today's main 7e7362ba5 then passed; focused file 11/11 tests, tsc, build, verify:gates and preflight:lint pass. Looked at the Help screen on the dev build (base /, repository 7e7362ba5, page 7e7362ba, entry dev) at 390x844 at 100% and 200%: the screen shows the honest notice and not the doc text because the documentation module ships hidden, and the example changes live in module data.
+- Ref: Help examples now pin online and offline wording to localSaveNoticeStates; no gate, ceiling, prompt, deploy file, keep-off row or AskKim/Pedigree changed; no branch deleted.
+- Do not repeat: Nothing from the owner. The Help screen still shows only the honest notice until the documentation module opens.
+
 ### 2026-12-21 13:14 CST — bo
 
 - Did: Fixed the species hub task row and the shared Species select at high zoom on origin/main b3b512e81: the row wraps its own layout at 200% and 400% (hub-task-row, hub-task-actions, hub-tasks-card) so copy-link and delete stay on the 98 px page with 44x44 px targets and can be pressed; the Species select on the species hub, Tasks and Pedigree toolbar now keeps Rabbit readable at 10 px (the 7 px !important rule had beaten the intended 10 px rule). Red-first 2 tests failed on main b3b512e81 then passed; focused 2 files / 35 tests, tsc, build, verify:gates, verify:bundle-budget both directions, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /, keeper direction) 1,241,907 B before and 1,241,907 B after (0 B added, cap 1,242,112 B unchanged). 390x844 browser walk at 100%, 200% and 400% on keeper build assets/index-D8gkQOUE.js (sha256 89e2d6237ebd), 14 screenshots, 0 console errors.
