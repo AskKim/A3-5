@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Branch freebuff/67eca5a4f1f771531e4f304b; commit sha in branch; state page docs/agent/state/DB-TIDY-1-2026-12-21.md with screenshots db-tidy-1-390.png and db-tidy-1-1280.png; docs/README row added.
 - Do not repeat: Not landed or pushed. Waits for Bo's read on stored-data delete rule and Bea's read on keeper-visible Tidy words before Merge Train. TasksScreen keeps a tiny inline duplicate of the tidy title check and 4-month helper to avoid a new shared chunk; keep in sync with workspaceTidy.ts.
 - Chat: freebuff/67eca5a4f1f771531e4f304b
+### 2026-12-21 07:45 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Updated docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md so it tells the truth for this tree and both live AskKim/Pedigree copies: AskKim/Pedigree's release copy starts the live deploy on a push to main or release, while this tree and the live main copy still need Run workflow. Kept the three-copy explanation and every existing step number. Did not add the CSV blank-fields line: the preview still has no pre-commit blank-field tracking to say which matched animals have a blank field the file will fill.
+- Ref: A3-5 branch fix/after-tag-docs-csv; commit and merge shas to follow; check:doc-claims, audit:docs -- --check and git diff --check pass.
+- Do not repeat: Nothing; the CSV blank-fields line still waits on pre-commit blank-field tracking.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
 
 ### 2026-12-21 07:21 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 

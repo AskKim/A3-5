@@ -19,7 +19,11 @@
  */
 import { useCallback } from 'react';
 import type { AnimalSaveDraft } from '../../domain/animalConflicts';
-import { ConcurrentEditConflictError, mergeConcurrentAnimalEdit } from '../../domain/animalConflicts';
+import {
+  ConcurrentEditConflictError,
+  STALE_ANIMAL_SAVE_MESSAGE,
+  mergeConcurrentAnimalEdit,
+} from '../../domain/animalConflicts';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type {
   Animal,
@@ -187,6 +191,31 @@ export async function saveAnimalAction(
       createdAt: cleanDraft.createdAt || previous?.createdAt || adjustedTs,
       updatedAt: adjustedTs,
     };
+
+    // An editor save carries the copy the form opened on. If another tab changed the herd state
+    // that owns this row (status or archive), offloaded or removed it, or restored the workspace
+    // after the form opened, the stale copy is refused instead of written over the newer state.
+    if (_concurrentBase) {
+      const openedBase = _concurrentBase;
+      const openedRestoreAtIso = openedBase._openedAtRestoreIso;
+      const currentRestoreAtIso = latestSnapshot?.settings.lastRestoreMeta?.restoredAtIso;
+      const restoreChanged =
+        (openedRestoreAtIso ?? undefined) !== (currentRestoreAtIso ?? undefined);
+      const herdStateChanged =
+        !previous ||
+        openedBase.status !== previous.status ||
+        Boolean(openedBase.archived) !== Boolean(previous.archived) ||
+        (openedBase.offloadedColdKey ?? '') !== (previous.offloadedColdKey ?? '') ||
+        (openedBase.offloadedAtIso ?? '') !== (previous.offloadedAtIso ?? '');
+      if (restoreChanged || herdStateChanged) {
+        throw new ConcurrentEditConflictError(
+          [],
+          previous ?? null,
+          STALE_ANIMAL_SAVE_MESSAGE,
+          { reloadOnly: true }
+        );
+      }
+    }
 
     let animal = candidateAnimal;
     let mergedRemoteLabels: string[] = [];

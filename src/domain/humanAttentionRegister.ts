@@ -255,6 +255,23 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-v3-tag-start-gate',
+        title: 'Say whether the alpha.3 release meets the V3 tag start gate',
+        summary:
+          'The after-tag tidy plan says no row starts until the V3 tag is cut and the tag commit is on main, and the tag is Kim’s call alone. On 2026-12-21 at 01:27 CST the release v0.1.0-alpha.3 was published on AskKim/Pedigree from tag v0.1.0-alpha.3 at commit baadeb22, while AskKim/A3-5 has no tags. Say which repository’s tag the gate means and whether the 37 tag-gated open plan rows may start.',
+        action:
+          'Say whether the AskKim/Pedigree tag v0.1.0-alpha.3 satisfies the start gate, or name the tag or commit AskKim/A3-5 needs. Then write the tag commit in the state page of the first row that starts.',
+        doneWhen:
+          'The answer is recorded, the start-gate rows say whether work may start, and the tag commit and date are written down.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/AFTER-TAG-TIDY-ARCHIVE-2026-12-21.md',
+            contains: 'The owner waived the V3 tag start gate for this run',
+          },
+        ],
+      },
+      {
         id: 'decision-v5-extras',
         title: 'Say whether you want the V5 extras',
         summary:
