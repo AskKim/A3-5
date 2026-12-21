@@ -103,6 +103,7 @@ rewritten; a newer report is a new page.
 | [`V3_TAG.md`](./V3_TAG.md) | What the V3 tag meant: gate, importers, durability, offline-fix block and the dated phone-check record. The tag is cut and published 2026-12-21 at `baadeb2`. |
 | [`AskKim/staging/plans/job-13-qr-handoff-2026-12-16.md`](https://github.com/AskKim/staging/blob/main/plans/job-13-qr-handoff-2026-12-16.md) | Moved to the staging plans home; QR images stay in A3-5. |
 | [`READING_CYCLE.md`](./rules/READING_CYCLE.md) | Reading cycle: pointer passes over eight groups in four days, the warm pointer sheet and the slot rule. |
+| [`EVANS-READER-1-2026-12-21.md`](./state/EVANS-READER-1-2026-12-21.md) | `EVANS-READER-1` part 1 of 2 on fresh `origin/main` `025b1b7b7`: pure Evans XML reader and mapping under `src/domain/importers/evans/`, invented-fixture tests with red-first proof; refuses malformed XML, unknown sections, missing CID, unresolved sire/dam keys and records with no ear number and no name; part 2 owns the screen entry, preview, keeper confirm and Evans writer. |
 
 ### rules/ — the detail behind a one-line rule
 

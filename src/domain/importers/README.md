@@ -30,9 +30,10 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
 | `universalPedigreeImporter.ts` | The old front door for the spreadsheet/JSON importer; re-exports it for existing imports, so nothing in the app graph reaches the reader through it. |
 
-There is no Evans `.HTM` reader. The hidden chart reader was removed on 2026-12-15 (Bea's ruling: it had
-only ever run on an invented sample and no real Evans `.HTM` file exists). Real Evans exports are
-`.XPEDX` flat files; a `.XPEDX` reader and exporter remain post-V3 work.
+The Evans XML export reader is `evans/evansReader.ts` with its XML tree reader `evans/evansXml.ts`
+(part 1 of `EVANS-READER-1`). It reads the `ExportedData` XML export only; the `.XPEDX` file is not
+read, and the retired `.HTM` chart reader (removed 2026-12-15 because no real file exists) is not
+back. The Import/Export entry, preview, keeper confirm and Evans XML writer are part 2.
 
 ## Rules
 
