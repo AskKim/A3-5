@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
+Alpha 3, the V3 tag and `v0.1.0-alpha.3` are one release and one gate.
+
 The code is green. The V3 gate is Kim's gate in the live row
 `2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`: CSV import works fully, a friend imports their own
 herd through the CSV path, uses the app for a day without a dead end, and gets their data out and in
