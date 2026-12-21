@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:11 CST — bea
+
+- Did: Landed ERR-DEADEND-PDF-HIDDEN-SCANNER-1 fix on A3-5 main as merge 4b6d5676b (queue queue-1797851405162-4a97d6432): a skipped .pdf at Imports 2B now says 'Skipped "doc.pdf": PDF file; copy or export the pedigree rows as CSV, then import that CSV here.' when the scanner is hidden, and keeps the Paper & PDF Pedigree Scanner sentence when ocrScannerEnabled is true; red-first check 'gives a CSV way out when the scanner is hidden' and sibling 'keeps the scanner sentence when the scanner is enabled' in externalImporterPanel.render.test.tsx (12/12 pass), tsc, gates, preflight:lint, bundle-budget, audit-budget, docs checks and landing-tree PASS; state page docs/agent/state/ERROR-FIX-PDF-SKIP-2026-12-21.md. Commit 4a97d6432 pushed at 2026-12-21T11:10:05Z; merge landed at 2026-12-21T11:11:15Z; wait 1 minute (70 seconds). No gate list, ceiling, budget, master prompt, release.yml, deploy-pages.yml, live deploy or AskKim/Pedigree change.
+- Ref: Fresh origin/main a139e2a96 plus commit 4a97d6432 and merge 4b6d5676b; state page docs/agent/state/ERROR-FIX-PDF-SKIP-2026-12-21.md.
+- Do not repeat: Nothing; no browser look at 390/1280 px was taken, the two sentences are proven by render tests only.
+
 ### 2026-12-21 04:21 CST — bea
 
 - Did: Landed PER-CHAT-CLAIMS-1 on A3-5 main as merge 168ff21dc (queue queue-1797848391818-9fa6f3009): per-chat claim files on AskKim/staging claims/ named from the chat id (freebuff-<chat id>.md), reader scripts/lib/stagingClaims.ts and non-gate verify:claims check scripts/verify-claims.ts, 8-hour work-chat hold and 1-hour Buffy hold unchanged, check names both files on a same-row conflict and prints a claim past its own hold as takeable; state page docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md. AskKim/staging claims/README.md updated and old shared claims/workorder-after-tag-tidy.yaml.md retired in commit c8be4ff. Commit ready and pushed at 2026-12-21T10:19:51Z; merge landed at 2026-12-21T10:20:43Z; wait 1 minute (52 seconds). Focused tests 7/7, tsc, verify:gates, preflight:lint, verify:wire, audit:docs, verify:agent-doc-links, verify:dual-audience, verify:live-docs and verify:landing-tree PASS; no gate list, ceiling, src/, deploy or master prompt change.
