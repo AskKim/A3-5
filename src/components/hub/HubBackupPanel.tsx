@@ -182,9 +182,11 @@ export function HubBackupPanel({
           System Backup
         </h2>
         <p className={HUB_CLASS_4}>
-          Download self-contained system backup files (.ZIP, .JSON, .CSV, or raw .SQLITE) and manage
-          redundant local snapshots across this browser and connected backup folders. Only the
-          .JSON and .ZIP backups can be restored; the .CSV is the same records in a spreadsheet.
+          Download backup files (.ZIP, .JSON, or raw .SQLITE) and manage redundant local snapshots
+          across this browser and connected backup folders. Only .JSON and .ZIP backups can be
+          restored. For the whole workspace or a full copy, use Complete Backup (.ZIP) or
+          Timestamped Full Backup (.JSON). Herd (.CSV) is the herd roster for a spreadsheet: it is
+          not a backup and cannot be restored.
         </p>
         <p className={HUB_CLASS_4}>
           Species Memo Pad notes are automatically included whenever you create a backup in .ZIP,

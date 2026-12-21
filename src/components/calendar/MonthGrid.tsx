@@ -132,7 +132,7 @@ export function MonthGrid({
 }: MonthGridProps) {
   return (
     <div className="min-w-0 sm:min-w-[560px] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
-      <div className="grid grid-cols-7 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
+      <div className="grid grid-cols-7 gap-2 border-b border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[10px] sm:text-[11px] font-semibold uppercase tracking-normal sm:tracking-wide text-[var(--workspace-muted)]">
         {WEEKDAY_HEADERS.map((d) => (
           <div key={d} className="px-0.5 py-1.5 sm:px-2 sm:py-2 text-center">
             {d}
@@ -140,9 +140,9 @@ export function MonthGrid({
         ))}
       </div>
 
-      <div className="divide-y divide-[var(--workspace-border)]">
+      <div className="flex flex-col gap-2">
         {weeks.map((week, wIdx) => (
-          <div key={wIdx} className="grid grid-cols-7 divide-x divide-[var(--workspace-border)]">
+          <div key={wIdx} className="grid grid-cols-7 gap-2">
             {week.map((cell) => {
               const isSelected = cell.dateIso === selectedDateIso;
               return (
@@ -155,7 +155,7 @@ export function MonthGrid({
                   aria-pressed={isSelected}
                   aria-label={monthGridDayLabel(cell)}
                   aria-description={cell.dateIso}
-                  className={`min-h-[68px] p-0.5 sm:min-h-[92px] sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
+                  className={`min-h-[68px] min-w-[44px] p-0.5 sm:min-h-[92px] sm:p-1.5 text-left flex flex-col justify-between gap-0.5 sm:gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-inset focus:ring-[var(--workspace-sage)] ${
                     isSelected
                       ? 'bg-[var(--workspace-sage-tint)]/75 ring-1 ring-inset ring-[var(--workspace-sage)]'
                       : cell.inCurrentMonth
