@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:38 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
+
+- Did: Claimed and closed workorder-android-sign-in-return: owner reported the A16 phone proof done, so the last row is DONE, the plan moved to plans/completed/ and the claim file was deleted (AskKim/staging 23da8ed91, f00363bee). verify:android PASS (26 checks).
+- Ref: Closed workorder-android-sign-in-return; no open row left.
+- Do not repeat: Nothing.
+- Chat: freebuff/bcadc7ef7713a33a08bb6cb0
+
 ### 2026-12-20 21:23 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Marked R6 group 8 kept by decision on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md: Casey decides from the standing rules (2026-12-21), the two prop sets stay apart because development requires deviceCapability, storageStatus and onRefreshStorageStatus while diagnostics has four extra UI props. Corrected open count to 16 in the count table, section 1 header and docs/README.md.
