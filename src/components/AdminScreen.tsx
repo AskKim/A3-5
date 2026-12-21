@@ -30,13 +30,15 @@
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
 import React, { Suspense, useState } from 'react';
 import type { ComponentType } from 'react';
-// Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
-// import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
-// fail the build or move the prose into a shared chunk.
-import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
-import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
-import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
-import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
+// The operator pages under `src/app/adminDocs/` and the owner register rows ride the compressed
+// `virtual:admin-data` payload (`@app/adminData`): prose and data cost far less in the precache
+// gzipped than as plain strings in this chunk.
+import {
+  AGENT_EXPECTATIONS_MARKDOWN,
+  HUMAN_REGISTER_OPEN_ITEMS,
+  PRE_RELEASE_VERIFICATION_MARKDOWN,
+  PROJECT_RULES_MARKDOWN,
+} from '../app/adminData';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
 import { RunPage } from './RunPage';

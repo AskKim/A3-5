@@ -13,7 +13,7 @@
  * (`window`, `document`, `navigator`, `indexedDB`) or Node dependencies.
  */
 
-import { strFromU8, strToU8, zipSync } from 'fflate';
+import { gunzipSync, strFromU8, strToU8, zipSync } from 'fflate';
 import { formatTagMatches } from './formatTags';
 
 import { utf8StringToBytes } from '@engine/binaryEncoding';
@@ -50,6 +50,19 @@ export {
   CURRENT_BACKUP_SCHEMA_VERSION,
 };
 export { isZipMagicBytes };
+
+/**
+ * Decodes a base64-encoded gzip JSON payload, such as the build's compressed Admin data.
+ *
+ * @param base64Gzip - The base64 gzip text.
+ * @returns The parsed JSON value.
+ */
+export function decodeBase64GzipJson<T>(base64Gzip: string): T {
+  const binary = atob(base64Gzip);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return JSON.parse(strFromU8(gunzipSync(bytes))) as T;
+}
 
 /** Kinds of vault backup the app can write. */
 export type VaultBackupKind =
