@@ -28,6 +28,26 @@ marker, newest first.
 - Ref: State page docs/agent/state/S2-WRITER-LEASE-AND-FOLLOWER-2026-12-21.md; focused tests 54/54 and new writerLeaseFollower 5/5 pass; tsc, verify:gates, build, verify:chunks, verify:bundle-budget, preflight:lint, gen-preflight, verify:landing-tree and git diff --check pass; landing through Merge Train, merge sha to follow.
 - Do not repeat: verify:coverage has one pre-existing red test on fresh origin/main (src/native/releaseSweepFreshness.test.ts stdout JSON truncation), untouched and outside S2; no gate, ceiling, budget, prompt, release/deploy file, App.tsx, AskKim/Pedigree or storage-sync chunk group touched.
 - Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 13:10 CST — chats (chat: freebuff/r8-row28-native-stubs-2026-12-21)
+
+- Did: R8 row 28: extracted src/native/__tests__/pedigreeBridgeDomFixture.ts with webWindow, androidWindow, iosWindow and installDom (returns win, doc, anchors, revoke); all four native bridge test files use the shared fixture; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Native bridge tests 4 files / 84 pass; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper). Full npm test on tip 8627b4e2e had 886 of 887 files pass; src/native/releaseSweepFreshness.test.ts failed identically on clean origin/main 8627b4e2e because preflight-state.mjs stdout was cut before the JSON end; the preflight stdout fix b1073aa0b landed after that tip, unrelated to row 28.
+- Do not repeat: Nothing waits on another chat; row 28 lands through the Merge Train.
+- Chat: freebuff/r8-row28-native-stubs-2026-12-21
+
+### 2026-12-21 12:56 CST — chats (chat: freebuff/r8-row22-web-file-fixture-2026-12-21)
+
+- Did: R8 row 22: extracted src/utils/__tests__/webFileActionsFixture.ts with buildOpfs, installShareApi (function or options), removeShareApi, setupWebFileBrowser and teardownWebFileBrowser; webFileActionsBranches.test.ts and webFileActionsRefusals.test.ts use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 22 lands through the Merge Train.
+- Chat: freebuff/r8-row22-web-file-fixture-2026-12-21
+
+### 2026-12-21 12:47 CST — chats (chat: freebuff/r8-row24-image-loader-2026-12-21)
+
+- Did: R8 row 24: extracted src/utils/__tests__/controlledImage.ts (ControlledImage with fail flag plus stubControlledImage); canvasUtilsBranches.test.ts and webPdfActions.test.ts now use it instead of inline fake Image classes; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 24 lands through the Merge Train.
+- Chat: freebuff/r8-row24-image-loader-2026-12-21
 
 ### 2026-12-21 12:28 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 

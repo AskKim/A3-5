@@ -109,6 +109,8 @@ const APP_TERRACOTTA_ROW_BANNER =
   "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
 const APP_LINK_BUTTON =
   "min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline";
+const APP_FOOTER_LINK =
+  "inline-flex items-center gap-1 min-h-6 hover:text-(--workspace-ink) underline underline-offset-2";
 const APP_MUTED_NOTE =
   "text-[11px] text-(--workspace-muted) break-words";
 const APP_ALERT_TEXT_BLOCK =
@@ -1438,7 +1440,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     type="button"
                     onClick={store.clearStatusMessage}
                     aria-label="Dismiss save notice"
-                    className="underline text-[11px] shrink-0"
+                    className="inline-flex items-center min-h-6 underline text-[11px] shrink-0"
                   >
                     Dismiss
                   </button>
@@ -1553,7 +1555,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     <button
                       type="button"
                       onClick={() => setShowHelpDocs(true)}
-                      className="inline-flex items-center gap-1 hover:text-(--workspace-ink) underline underline-offset-2"
+                      className={APP_FOOTER_LINK}
                     >
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       Docs &amp; Species Guides
@@ -1562,7 +1564,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setShowShortcutsHelp(true)}
-                    className="inline-flex items-center gap-1 hover:text-(--workspace-ink) underline underline-offset-2"
+                    className={APP_FOOTER_LINK}
                   >
                     <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     Shortcuts (?)

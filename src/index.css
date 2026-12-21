@@ -830,8 +830,33 @@ body:has([data-g]) [aria-label='Settings'] {
 
   .ass select {
     flex: 1 1 100%;
-    padding: 0;
+    padding-inline: 0.25rem;
     min-height: 44px;
+    font-size: 10px !important;
+  }
+
+  /* Species hub task row at high zoom: the row wraps its own parts instead of leaving the
+     copy-link and delete buttons off the page, and each action keeps a 44 px target. */
+  .hub-task-row,
+  .hub-task-row > div:first-child,
+  .hub-task-actions {
+    flex-wrap: wrap;
+  }
+
+  .hub-task-row > div:first-child > div,
+  .hub-task-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hub-task-actions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hub-tasks-card {
+    padding: 0.5rem;
   }
 
   .rpt-f > * {
@@ -1072,10 +1097,6 @@ body:has([data-g]) [aria-label='Settings'] {
   nav.safe-area-nav > button {
     flex-basis: 50%;
     font-size: 8px;
-  }
-
-  .ass select {
-    font-size: 10px;
   }
 
   .pbtn,
