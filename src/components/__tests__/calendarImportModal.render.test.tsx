@@ -440,6 +440,8 @@ describe('CalendarImportModal', () => {
     expect(text).toContain('Read 5 entries in Google Calendar — no breeding pairings ready.');
     expect(text).toContain('3 titles are not a pairing');
     expect(text).toContain('1 pairing title names an animal that is not in your herd');
+    expect(text).toMatch(/Names not in your herd \(\d+\)/);
+    expect(text).toContain('Dasey');
     expect(text).toContain('1 title names a species, but the herd does not match both animals');
     expect(text).not.toContain('0 matched');
     expect(text).not.toContain('Nothing matched');
@@ -471,6 +473,8 @@ describe('CalendarImportModal', () => {
     expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2026-08-16');
     expect((screen.getByLabelText('To date') as HTMLInputElement).value).toBe('2027-03-16');
     expect(document.body.textContent).toContain('The date window left out 3 entries.');
+    expect(document.body.textContent).toContain('Entries left out by the date window (3)');
+    expect(document.body.textContent).toContain('no date — RAB - bred Copper Creek Buck x Daisy');
     expect(document.body.textContent).toContain('2 entries');
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(2);

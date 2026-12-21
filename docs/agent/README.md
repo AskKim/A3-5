@@ -46,6 +46,7 @@ rewritten; a newer report is a new page.
 | [`TWO-TABS-ASLEEP-2026-12-21.md`](./state/TWO-TABS-ASLEEP-2026-12-21.md) | Asleep-tab catch-up test added and red-checked; no app code changed. |
 | [`EVERY-SCREEN-CLIPS-2026-12-21.md`](./state/EVERY-SCREEN-CLIPS-2026-12-21.md) | Clipped-line fixes and 390/1280 recheck; Pedigree card text still clips (next job). |
 | [`PEDIGREE-CARD-TEXT-2026-12-21.md`](./state/PEDIGREE-CARD-TEXT-2026-12-21.md) | Pedigree card text cut-line counts at 390/1280; stopped for Kim's choice. |
+| [`ICS-IMPORT-FIXES-2026-12-21.md`](./state/ICS-IMPORT-FIXES-2026-12-21.md) | Calendar-import fixes part 1; duplicate-skip matching waits for Kim. |
 | [`AskKim/staging/agent-archive/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md`](https://github.com/AskKim/staging/blob/main/agent-archive/state/DOC-CLAIMS-STALE-PATHS-2026-12-20.md) | Archived from A3-5 in the after-tag tidy. Stale path claims cleared: `check:doc-claims` 29 to 0; dead paths replaced with the deletion commits. |
 | [`w7-duplicate-helpers-2026-12-19.md`](./state/w7-duplicate-helpers-2026-12-19.md) | W7 cleanup: duplicate helper scan and safe merges; 85 names left apart with reasons; budget proof. |
 | [`AskKim/staging/agent-archive/state/google-oauth-redirect-setup-2026-12-19.md`](https://github.com/AskKim/staging/blob/main/agent-archive/state/google-oauth-redirect-setup-2026-12-19.md) | Archived from A3-5 in the after-tag tidy. Google OAuth redirect look and fix: `BASE_URL` redirects, console URIs and Android return; fix on `main`. |
