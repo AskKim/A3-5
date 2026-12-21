@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 17:43 CST — dana
+
+- Did: QR-HANDOFF-FACTS-PAGE-1: the three QR handoff code facts are written down and cited on a new page, AskKim/staging staging/docs/agent/state/QR-HANDOFF-FACTS-2026-12-21.md (staging c5b2338), plus one pointer line in the T1 row of staging/plans/workorder-mvp-transfer-importers-and-photos.yaml. The facts: the share card can print a QR today through includeQrCode and appBaseUrl (src/domain/shareablePedigreeCard.ts:118-127), which encodes a local app link of species and animal id (src/domain/qrCode.ts:56-66); PEDIGREE_QR_GENERATIONS = 3 (src/domain/pedigreeDepthRules.ts:39) is read by no running code, so 'QR stops at three' is a comment and not an enforced limit; every code carries local ids only, and a person holding only a code with no app reads nothing. Docs only. No A3-5 code, test, cap or gate touched.
+- Ref: QR-HANDOFF-FACTS-PAGE-1; AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml T1 row; staging c5b2338.
+- Do not repeat: The product call stays with Kim: should the share card print a QR at all. No code changed; nothing waits.
+
 ### 2026-12-21 17:11 CST — dana
 
 - Did: TRIM-HALF-WRITE-NOTICE-1 landed: the parked HALF-WRITE-NOTICE-1 notice now fits the keeper boot cap on fresh origin/main b7580da71. The pending mark and three exact sentences lazy-load through pendingKeeperActionLazy.ts and ride the existing speciesMigration chunk; the backupContentFingerprint wrapper adds no direct edge; boot token trims keep computed CSS and values. Keeper build base / boot 1,242,106 B with 6 B slack before, 1,241,931 B with 181 B slack after (175 B below fresh main, keeper entry index-B30BOPW4.js 376,733 B, -175 B); dev preview build base /A3-5/ 115 chunks / 673 edges / 134 precache entries / 4946 KiB and 1216 KiB boot. Checks exit 0: tsc, focused notice suite 7 files / 100 tests, verify:bundle-budget both directions, build, git diff --check, verify:gates. No cap, ceiling, budget or gate file changed.
