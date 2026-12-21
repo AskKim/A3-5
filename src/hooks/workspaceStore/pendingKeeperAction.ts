@@ -104,6 +104,7 @@ function parseMark(raw: string): PendingKeeperActionMark | null {
   try {
     parsed = JSON.parse(raw);
   } catch {
+    // Malformed JSON: the mark is unreadable, so it is removed and shows nothing.
     return null;
   }
   if (!parsed || typeof parsed !== 'object') return null;
@@ -142,6 +143,7 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
   try {
     raw = storage.getItem(PENDING_KEEPER_ACTION_STORAGE_KEY);
   } catch {
+    // Blocked storage: no mark can be read, so boot stays quiet.
     return null;
   }
   if (!raw) return null;
@@ -159,6 +161,7 @@ export function readInterruptedActionNotice(snapshot: WorkspaceSnapshot): string
       }
     }
   } catch {
+    // Unreadable mark or fingerprint failure: show nothing rather than a wrong line.
     notice = null;
   } finally {
     try {
