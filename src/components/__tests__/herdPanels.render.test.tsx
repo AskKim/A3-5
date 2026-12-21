@@ -89,6 +89,22 @@ describe('herd list card', () => {
     expect(screen.getByText(/Withdrawal:/)).toBeTruthy();
   });
 
+  it('keeps the herd list in the page scroll, with no height-capped nested scroll box', () => {
+    const archived = makeAnimal('a-archived', {
+      name: 'Autumn',
+      sex: 'Female',
+      status: 'Archived',
+      archived: true,
+    });
+    renderHerd(null, [willow, cedar, archived]);
+    for (const status of ['Active', 'Archived']) {
+      fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: status } });
+      const region = screen.getByRole('region', { name: 'Rabbit herd list' });
+      expect(region.className).not.toMatch(/\bmax-h-/);
+      expect(region.className).not.toMatch(/\boverflow-(?:x-|y-)?(?:auto|scroll)\b/);
+    }
+  });
+
   it('shows the taught empty state when nothing matches', () => {
     renderHerd();
     fireEvent.change(

@@ -397,13 +397,14 @@ export function recordIsNewerThanExport(
 }
 
 /**
- * One source for the never-backed-up sentence. Other screens name the hub screen and the button a
- * keeper sees on arrival; the hub itself names only the button already on that screen.
+ * One source for the no-copy-off-device sentence. Other screens name the hub screen and the
+ * button a keeper sees on arrival; the hub itself names only the button already on that screen.
+ * Local snapshots stay in this browser, so the sentence says that and asks for a copy off it.
  */
 function backupReminderDownloadDetail(surface: 'elsewhere' | 'hub'): string {
   return surface === 'hub'
-    ? 'Press Complete Backup (.ZIP) below to download a complete .ZIP backup and safeguard your records, database, and images.'
-    : 'Download a complete .ZIP backup (Import/Export → Complete Backup (.ZIP)) to safeguard your records, database, and images.';
+    ? 'Local snapshots stay in this browser. Press Complete Backup (.ZIP) below to download a complete .ZIP backup and keep a copy off this device.'
+    : 'Local snapshots stay in this browser. Download a complete .ZIP backup (Import/Export → Complete Backup (.ZIP)) to keep a copy off this device.';
 }
 
 /**
@@ -465,7 +466,7 @@ export function evaluateBackupStatus(
     ? `${formatLocalDateTimeReadable(lastBackup!.exportedAtIso)} (.${lastBackup!.format.toUpperCase()})`
     : hasValidRestore
     ? restoreLabel
-    : 'Never backed up';
+    : 'No copy saved off this device yet';
   const lastBackupSavedLabel = hasValidLastBackup
     ? formatLocalDateTimeReadable(lastBackup!.exportedAtIso)
     : '';
@@ -479,15 +480,15 @@ export function evaluateBackupStatus(
   let headline = 'Workspace data backed up externally';
   let detail = hasValidLastBackup
     ? `Your latest workspace edits are covered by your backup from ${lastBackupSavedLabel}.`
-    : 'No local backup file has been saved yet.';
+    : 'No copy saved off this device yet.';
   let detailOnHub = detail;
 
   if (hasValidRestore) {
     if (!restoredFromFile) {
       level = 'never_backed_up';
       headline = 'Restored from a local snapshot';
-      detail = `No backup file has been saved yet. ${backupReminderDownloadDetail('elsewhere')}`;
-      detailOnHub = `No backup file has been saved yet. ${backupReminderDownloadDetail('hub')}`;
+      detail = `No copy saved off this device yet. ${backupReminderDownloadDetail('elsewhere')}`;
+      detailOnHub = `No copy saved off this device yet. ${backupReminderDownloadDetail('hub')}`;
     } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
       level = 'overdue';
       const wholeDays = Math.floor(ageDays);
@@ -509,7 +510,7 @@ export function evaluateBackupStatus(
     }
   } else if (!hasValidLastBackup) {
     level = 'never_backed_up';
-    headline = 'No backup file saved yet';
+    headline = 'No copy saved off this device yet';
     detail = backupReminderDownloadDetail('elsewhere');
     detailOnHub = backupReminderDownloadDetail('hub');
   } else if (hasChangesSinceBackup && ageDays !== null && ageDays >= overdueDaysThreshold) {
