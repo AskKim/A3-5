@@ -26,7 +26,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { MODULE_STATUS, SHELL_ROUTE_IDS } from '../../app/moduleHiderIds';
+import { HIDDEN_MODULE_IDS, SHELL_ROUTE_IDS, isRouteVisibleWithHidden } from '../../app/moduleHiderIds';
 
 const ROOT = process.cwd();
 const ROUTES_DIR = path.join(ROOT, 'src/components/routes');
@@ -124,28 +124,31 @@ const ROUTE_DOORS: Readonly<Record<string, Door>> = {
     control: 'Prompts directory card on the Admin page',
     file: 'src/components/AdminScreen.tsx',
     needle: 'onOpenPrompts',
+    gatedBy: 'admin',
   },
   suggestions: {
     control: 'Suggestion backlog card on the Admin page',
     file: 'src/components/AdminScreen.tsx',
     needle: 'onOpenSuggestions',
+    gatedBy: 'admin',
   },
   workflows: {
     control: 'Workflows card on the Admin page',
     file: 'src/components/AdminScreen.tsx',
     needle: 'onOpenWorkflows',
+    gatedBy: 'admin',
   },
   'hider-helper': {
     control: 'Hide Module Helper card on the Admin page',
     file: 'src/components/AdminScreen.tsx',
     needle: 'Hide Module Helper',
+    gatedBy: 'admin',
   },
 };
 
-/** True when this route must be reachable: a shell page, or a module whose word is `active`. */
+/** True when this route must be reachable: the real pure visibility rule, including MODULE_OWNERS. */
 function isShipped(id: string): boolean {
-  if (SHELL_ROUTE_IDS.includes(id)) return true;
-  return (MODULE_STATUS as Record<string, string | undefined>)[id] === 'active';
+  return isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, id);
 }
 
 /** True when the control itself is hidden with a module, so no door renders at all. */
@@ -155,6 +158,13 @@ function isDoorHiddenWithModule(door: Door): boolean {
 
 describe('route doors', () => {
   const routes = routeIds();
+
+  it('counts an Admin-owned route as hidden while admin is hidden', () => {
+    for (const id of ['prompts', 'suggestions', 'workflows', 'hider-helper']) {
+      expect(isShipped(id), `${id} follows admin`).toBe(false);
+    }
+    expect(isRouteVisibleWithHidden(HIDDEN_MODULE_IDS, 'prompts')).toBe(false);
+  });
 
   it('finds every route in the folder', () => {
     expect(routes.length).toBeGreaterThan(20);
