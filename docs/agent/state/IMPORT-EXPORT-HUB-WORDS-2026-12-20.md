@@ -4,10 +4,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — Import / Export hub keeper words (2026-12-20)
 
 **Last-Edited Timestamp:** 2026-12-21
-**Job:** IMPORT-EXPORT-HUB-WORDS-1, parts 1 and 2, in `AskKim/A3-5`. Part 1 from Bea on 2026-12-20 19:20 CST: the raw `.SQLITE` door must say that it replaces the workspace on this device and cannot merge two herds, in the panel and the help page. Part 2 from Bea on 2026-12-20 19:33 CST: the restore inspection card must use plain keeper words for the abbreviated numbers.
-**Base:** part 1 on fresh `origin/main` `161336db5`; part 2 on fresh `origin/main` `8d944d4bf` (part 1 merge).
+**Job:** IMPORT-EXPORT-HUB-WORDS-1, all parts, in `AskKim/A3-5`. Part 1 from Bea on 2026-12-20 19:20 CST: the raw `.SQLITE` door must say that it replaces the workspace on this device and cannot merge two herds, in the panel and the help page. Part 2 from Bea on 2026-12-20 19:33 CST: the restore inspection card must use plain keeper words for the abbreviated numbers. Final part on 2026-12-21: finish the remaining row copy on the restore card (`net +N/-N` and where the safety copy lives) and the merge card (`photo(s)`); copy only, no new maths and no new screen.
+**Base:** part 1 on fresh `origin/main` `161336db5`; part 2 on fresh `origin/main` `8d944d4bf` (part 1 merge); final part on fresh `origin/main` `ad7e40a1f` (merged with `924f22bd6` before queue).
 
-**Row status.** `IMPORT-EXPORT-HUB-WORDS-1` stays `[TODO]` in `AskKim/staging` `plans/workorder-after-tag-tidy.yaml` because parts 1 and 2 are inside it and the rest is not done. In: part 1 (SQLite replace words) and part 2 (restore inspection card plain words). Waiting for their own briefs: `net -1` (not on this page on main; left alone), `animal(s)`, where the safety copy lives, merge-card photo name, backup-button line on what full `.JSON`, complete `.ZIP` and Database Only keep, Handover Pack spreadsheets-only wording, Complete Archive (.ZIP) in the Exporters intro, and moving the Extensible External Schema Registry footer off the keeper screen.
+**Row status.** `IMPORT-EXPORT-HUB-WORDS-1` landed on `AskKim/A3-5` main as merge `9a9ec2ed9c6fd0a02916a76e3e397e9865c5bb63` of queue `queue-1797835947326-b8a68ed` (commit `777215c721973c426278e646d5789c7006f09fd2`). The row is `[DONE]` in `AskKim/staging` `plans/workorder-after-tag-tidy.yaml` and moved to Done in `plans/pretag-waiver-2026-12-21.md`. All parts are covered: part 1 (SQLite replace words), part 2 (restore inspection card plain words), animal(s) keeper words (merge `5a99a83e4`), Handover Pack spreadsheets-only wording (merge `58ba69640`), backup-button line and Complete Archive (.ZIP) Exporters sentence (merge `39068a50d`), schema registry footer and merge matched photo names (merge `d52044c44f`), and the final copy part (restore delta plain words, safety-copy location, merge photo words). No open item remains.
 
 ## PART 1 — FOR HUMANS
 
@@ -26,7 +26,7 @@ Now it says:
 
 The old label `Load .SQLITE File` is gone from the panel and the help entry.
 
-**Why the third sentence is dropped.** Bea's draft line had a third sentence: `It asks for a safety copy first.` The brief says to say only what the code really does, and to drop the third sentence and say so here if there is no safety copy prompt on that path. There is no safety copy prompt on the raw `.SQLITE` path. The door opens the Pre-Restore Inspector in Replace mode; confirming it calls `onImportSqliteBytes`, which runs `importSqliteBytesAction`. That action replaces the workspace snapshot and, only when `hasWorkspaceDataToProtect(currentSnapshot)` is true, automatically saves an internal rolling safety backup with note `'Pre-SQLite-import safety snapshot'` (`src/hooks/workspaceStore/useBackupFileTransfers.ts:152-180`). The keeper is not asked to make, approve or choose a safety copy, and no separate safety copy file is requested first. The safety copy is real and kept in this browser, but it is automatic, not a prompt, so the line under the button does not promise a prompt. The existing panel note `Full Replaces automatically create a local safety backup first.` and the help page's `A safety backup of your current workspace is saved first.` already describe that automatic rolling safety backup and are unchanged.
+**Why the third sentence is dropped.** Bea's draft line had a third sentence: `It asks for a safety copy first.` The brief says to say only what the code really does, and to drop the third sentence and say so here if there is no safety copy prompt on that path. There is no safety copy prompt on the raw `.SQLITE` path. The door opens the Pre-Restore Inspector in Replace mode; confirming it calls `onImportSqliteBytes`, which runs `importSqliteBytesAction`. That action replaces the workspace snapshot and, only when `hasWorkspaceDataToProtect(currentSnapshot)` is true, automatically saves an internal rolling safety backup with note `'Pre-SQLite-import safety snapshot'` (`src/hooks/workspaceStore/useBackupFileTransfers.ts:152-180`). The keeper is not asked to make, approve or choose a safety copy, and no separate safety copy file is requested first. The safety copy is real and kept in this browser, but it is automatic, not a prompt, so the line under the button does not promise a prompt. The existing panel note `Full Replaces automatically create a local safety backup first.` and the help page's `A safety backup of your current workspace is saved first.` (updated in the final part below) already describe that automatic rolling safety backup; the panel note is unchanged.
 
 **Stop rules.** The raw `.SQLITE` path replaces rather than merges: `importSqliteBytesAction` calls `deps.setSnapshot(snap)` after import, with no merge door. The safety backup is saved automatically when there is workspace data to protect, so the code keeps a safety copy; the only mismatch is the draft's word `asks`, handled by dropping that sentence as the brief directs. No stop.
 
@@ -54,6 +54,20 @@ The numbers come from the same inspection fields in the same order: `animalCount
 At 390 the card is narrow, so the three Integrity Checks lines use the 11px sans semibold style (`HUB_CLASS_6` plus `tabular-nums` and inline `letterSpacing: '-0.05em'`) inside the same card instead of the old monospace value class. That keeps each fact on one line at 390 without a new key, a new component or a different grid. At 1280 the lines keep the same style.
 
 **Stop rules.** The label change needs no new key, no new component and no different grid. The numbers still read the same inspection fields. No stop.
+
+### Final part — restore delta, safety-copy location and merge photo words
+
+The restore card used to show the replace difference as arithmetic, such as `net +1`, `net -6` or `net +0`, and the safety sentence stopped at `saved first.` The merge card used to say `new photo(s)` and `photo(s)`.
+
+Now:
+
+- The restore card reads the delta in keeper words from the same `netAnimalDelta` value: `1 more animal` for +1, `6 fewer animals` for -6, and `same number of animals` for 0. No new number or calculation was added.
+- The safety sentence now reads `A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.` This says where the copy is kept and where to restore it. The same sentence is in the help page.
+- The merge card uses singular and plural words from the existing `countLabel` helper: `2 new animals & 1 new photo`, `1 new animal`, `1 existing animal`, `1 photo` and `2 photos`. The matched photo names and the rest of the card are unchanged.
+
+**Landing.** Merge Train landed the final copy part as merge `9a9ec2ed9c6fd0a02916a76e3e397e9865c5bb63` (queue `queue-1797835947326-b8a68ed`, commit `777215c721973c426278e646d5789c7006f09fd2`). The staging row moved to `[DONE]` after that landing. Merge Train ran the build checks; no ceiling was raised.
+
+**Scope.** Copy only. No route, data path, stored value, handler, gate, ceiling, prompt or live deploy changed. No new screen or new calculation. The empty-workspace case still omits the safety sentence.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -93,4 +107,16 @@ At 390 the card is narrow, so the three Integrity Checks lines use the 11px sans
 - Browser look at the Pre-Restore Inspector at 390 × 844 and 1280 × 900 with a real backup picked at the merge door (final trimmed build): Animals read `293 (11 active / 282 archived)`; the Integrity Checks card heading read `Integrity Checks` and its three lines read `Duplicate tattoos: 0`, `Parent sex mismatch: 0` and `Health issues: 0` (the sample workspace has no issues). At 390 the Animals card was `x 51, y 296, 135 × 66` and the Integrity Checks card was `x 51, y 429, 135 × 81`; each of the three lines was `11px` and `14.7px` tall (one line each), no sideways scroll (`scrollWidth 380` at `innerWidth 390`). At 1280 the Animals card was `x 67, y 359, 278 × 51` and the Integrity Checks card was `x 67, y 418, 278 × 81`; each line was `11px` and `14.7px` tall, no sideways scroll (`scrollWidth 1270` at `innerWidth 1280`). The computed font on the final build was Plus Jakarta Sans, 600 weight, `11px`, letter spacing `-0.55px`; the three lines stayed one line each at both widths. `arch)`, `dup ·` and `sex ·` were absent from the inspector at both widths. The first browser build wrapped `Parent sex` and `Duplicate tattoos` onto two lines at 390, so the value wrapper was tightened to `tracking-tighter` and re-checked; the screenshots quoted here are the fixed build.
 - `verify:android`: not run (no Android wrapper file touched).
 
-**Files changed.** `src/components/hub/HubImportsPanel.tsx`, `src/components/HelpDocumentationModal.tsx`, `src/components/__tests__/importExportHubSqliteWords.render.test.tsx`, `src/components/__tests__/importExportHubInspectionWords.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.states.render.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `docs/agent/state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md`, `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt`, and regenerated `KNOWLEDGE_BASE.md`.
+### Final part — restore delta, safety-copy location and merge photo words
+
+**Change.** `src/components/hub/HubImportsPanel.tsx`: the replace impact line now branches on the existing `replaceImpact.netAnimalDelta` (`=== 0` → `same number of animals`, `> 0` → `countLabel(delta, 'more animal')`, else `countLabel(-delta, 'fewer animal')`). The safety sentence uses the existing `hasWorkspaceDataToProtect(snapshot)` guard and now names `Local Backups, under Section 01` and `Restore it from there.` The merge impact line uses `countLabel` for `new animal`, `new photo`, `existing animal` and `photo`. `src/components/HelpDocumentationModal.tsx` uses the same safety sentence as the panel. No new maths, component, key or handler.
+
+**Checks.**
+
+- Focused suites `importExportHubBackupRestore.render.test.tsx`, `importExportHubInspectionWords.render.test.tsx`, `hubImportsPanel.render.test.tsx`, `hubImportsPanel.states.render.test.tsx` and `HelpDocumentationModal.test.tsx`: PASS — 5 files, 84 tests.
+- `npm run lint`: PASS.
+- `npm run verify:gates`: PASS.
+- `git diff --check`: clean.
+- Not run: full `npm run verify` (coverage half not run), `verify:bundle-budget` locally (the Merge Train runs it), browser look at 390/1280, `verify:android` (no Android wrapper file touched).
+
+**Files changed.** `src/components/hub/HubImportsPanel.tsx`, `src/components/HelpDocumentationModal.tsx`, `src/components/__tests__/importExportHubSqliteWords.render.test.tsx`, `src/components/__tests__/importExportHubInspectionWords.render.test.tsx`, `src/components/__tests__/importExportHubBackupRestore.render.test.tsx`, `src/components/__tests__/hubImportsPanel.render.test.tsx`, `src/components/__tests__/hubImportsPanel.states.render.test.tsx`, `src/components/__tests__/HelpDocumentationModal.test.tsx`, `docs/agent/state/IMPORT-EXPORT-HUB-WORDS-2026-12-20.md`, `docs/README.md`, `docs/agent/README.md`, `docs/agent/LIVE_DOCS.txt`, and regenerated `KNOWLEDGE_BASE.md`.

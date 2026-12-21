@@ -202,7 +202,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
               }}
               className="min-h-[42px] px-3 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
             >
-              {stagedArchives.length > 0 ? 'Clear Staged Files' : 'Clear Staged OCR Scan'}
+              {stagedArchives.length > 0 ? 'Remove all files' : 'Clear Staged OCR Scan'}
             </button>
           )}
         </div>
@@ -246,7 +246,7 @@ export function ArchiveStagingSection(props: ArchiveStagingSectionProps) {
         {stagedArchives.length > 0 && (
           <div className="space-y-1.5">
             <div className="text-xs font-medium text-[var(--workspace-muted)]">
-              {importer.id === 'herdboss' ? 'Staged Export Archives' : 'Staged Files'} ({stagedArchives.length}):
+              {importer.id === 'herdboss' ? 'Staged Export Archives' : 'Files to import'} ({stagedArchives.length}):
             </div>
             <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)]">
               {stagedArchives.map((arch, idx) => (

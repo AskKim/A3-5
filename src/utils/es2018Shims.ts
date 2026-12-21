@@ -14,6 +14,10 @@
  * - Array.prototype.flat / flatMap (ES2019 — Chrome 69+ -> Android 8 Chromium 61–68 fallback)
  * - Blob.prototype.arrayBuffer / Blob.prototype.text (Chrome 76+ / Safari 14+ -> FileReader fallback)
  * - String.prototype.trimStart / trimEnd (Chrome 66+ / Safari 12+)
+ * - Array.prototype.at / String.prototype.at (ES2022 — Chrome 92+ / Safari 15.4+)
+ * - String.prototype.replaceAll (ES2021 — Chrome 85+ / Safari 13.1+)
+ * - queueMicrotask (Chrome 71+ / Safari 12.1+)
+ * - Object.hasOwn (ES2022 — Chrome 93+ / Safari 15.4+)
  */
 
 type MarkedShimFn = ((...args: unknown[]) => unknown) & { __coreEs2018Shim?: boolean };

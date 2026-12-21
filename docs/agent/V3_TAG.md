@@ -152,7 +152,7 @@ plus the destructive tests and the database tests. *Kim's word.*
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
   the device, and all nine hold. *Team history.* On `origin/main`, after merge `1da22348d` ("guards
   for the offline switch"), of the five network paths named in the Development screen's Manual Offline
-  Mode note, three hold and two still leak in code, and the beyond-the-five Calendar reads also hold.
+  Mode note, four hold and one still leaks in code, and the beyond-the-five Calendar reads also hold.
   **Held:** (2) "Every page open asks the app's server for a newer page before it uses the copy on
   this phone" — the worker serves the cached shell while the switch is on (`isManualOffline()` in
   `src/sw.ts:263`, used at `src/sw.ts:287`; `OFFLINE-NET-1`, fix `e062ac391`), and the route-open
@@ -174,12 +174,13 @@ plus the destructive tests and the database tests. *Kim's word.*
   ("Manual Offline Mode navigation (OFFLINE-NET-1)"), `src/storage/__tests__/offlineNet2StaleShell.test.ts`,
   `src/storage/__tests__/offlineNet3ServiceWorkerRegistration.test.ts`,
   `src/engine/bridge/__tests__/platformBridgeOffline.test.ts`, and
-  `src/utils/__tests__/googleCalendarOffline.test.ts`. **Still leaking and left open:** (1) "The first
-  paper pedigree or feed-tag scan downloads the scan engine if this phone does not have it yet" — no
-  switch check in the `cacheFirst('ocr-engine')` route, which fetches on a cache miss
-  (`src/sw.ts:352`, route at `src/sw.ts:407`), or in the loader (`src/storage/feedTagOcr.ts:93`); it
-  is hidden in the keeper build because `ocr-parser` is `HIDDEN` (`src/app/moduleHiderIds.ts:154`) and
-  `public/ocr` is pruned; (4) "The app's offline helper (the service worker) can update itself in the
+  `src/utils/__tests__/googleCalendarOffline.test.ts`. **Held (1):** "The first paper pedigree or feed-tag scan downloads the scan engine if this phone does
+  not have it yet" — switch check added in the `cacheFirst('ocr-engine')` route, which no longer
+  fetches on a cache miss while Manual Offline Mode is on (`src/sw.ts:352`, route at `src/sw.ts:407`),
+  and in the loader (`src/storage/feedTagOcr.ts:93`, `MANUAL_OFFLINE_OCR_MESSAGE` in
+  `src/storage/storageProtection.ts`); it is still hidden in the keeper build because `ocr-parser` is
+  `HIDDEN` (`src/app/moduleHiderIds.ts:154`) and `public/ocr` is pruned. **Still leaking and left
+  open:** (4) "The app's offline helper (the service worker) can update itself in the
   background" — app-driven update checks and registration are held
   (`src/storage/pwaUpdateManager.ts:529` and `:615`), but the browser-owned `GET /sw.js` for an
   existing registration has no app hook that cancels it (`OFFLINE-SW-BROWSER-UPDATE-1`). That is a

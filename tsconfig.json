@@ -41,6 +41,12 @@
       ],
       "@app": [
         "./src/app/index.ts"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
+      ],
+      "@utils": [
+        "./src/utils"
       ]
     },
     "allowImportingTsExtensions": true,

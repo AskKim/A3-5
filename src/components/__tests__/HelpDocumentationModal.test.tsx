@@ -85,7 +85,9 @@ describe('HelpDocumentationModal', () => {
     expect(doc.markdown).toContain('A snapshot is no substitute for a backup.');
     expect(doc.markdown).toContain('Do not rely on snapshots to get records back.');
     expect(doc.markdown).toContain('A backup is a copy, not a promise.');
-    expect(doc.markdown).toContain('A safety backup of your current workspace is saved first.');
+    expect(doc.markdown).toContain(
+      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+    );
     expect(doc.markdown).toContain('**Replace Workspace (.SQLITE)**');
     expect(doc.markdown).toContain('replaces everything on this device with the raw `.SQLITE` file. It cannot merge two herds.');
     expect(doc.markdown).not.toContain('Load .SQLITE File');

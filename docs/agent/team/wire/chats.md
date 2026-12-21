@@ -22,6 +22,84 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 20-23
+- Do not repeat: R8 section 4 page closable; R6 rows 11-18 stay for Dana
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
+
+- Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
+- Ref: Land through the Merge Train; branch freebuff/ea90f3d152c4bb4908bfb4f8; finding docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing, then the AskKim/staging waiver row update.
+- Chat: zoom-control-walk
+### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
+- Ref: Commit pending; npm test full pass (859 files), verify:gates, verify:bundle-budget, check:doc-claims, git diff --check passed.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.
+- Ref: Landing docs/agent/state/ERROR-WORDS-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 3: section 4 rows 12, 13, 16-19 — row 12 pointed at formatPrintPreviewFileError in PrintPreviewModal (features README, printStagePresenters header, knowledge chapter); row 13 added @license header to icsLineFolding.test.ts per src/features/README.md:47 rule; rows 16-19 corrected in utils README and file headers (perfTiming always-on, keeperActionField users, webFileActions export-only, browser swap boundary) and knowledge chapter; R8 section 4 count 4 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 12, 13, 16-19
+- Do not repeat: rows 20-23 open
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
+
+- Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).
+- Ref: Refuses a foreign-tagged backup file with one plain sentence (format tag is not one this app writes); old v1/v2 JSON, v4 legacy fixture and ZIP-missing-pieces paths unchanged.
+- Do not repeat: Waits on Merge Train drain; no calendar, budgets, ceilings, prompt, scorecard or deploy-pages.yml touched.
+- Chat: idle-shape-24-foreign-backup
+### 2026-12-21 01:16 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 2: section 4 rows 9-15 — rows 9, 10, 11 already true on the tip (files left alone); rows 12 and 13 stopped (need a src/features edit); rows 14 and 15 corrected in src/utils/README.md, es2018Shims.ts, googleCalendarClient.ts; docs/knowledge/05-engine-features-app.md:54 updated (hand-written chapter source, not generated; KNOWLEDGE_BASE.md regenerated); R8 section 4 count 10 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 9-15
+- Do not repeat: rows 12-13 wait on src/features permission; rows 16-23 open
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 01:12 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: ZOOM-REFLOW-200-400-1 CSS-only high-zoom fix: widened the high-zoom media block to 640x512 (200%) as well as 320x512 (400%), shrank control text to 11px, stacked col-class form grids to one column, let .truncate wrap and gave the ledger search full row width; reused shared rules and removed now-duplicate declarations in that block so the unchanged bundle ceiling holds. Walk over built dist/ at 640x512@2x and 320x512@2x (12 screens, 0 page errors) leaves 4 detector flags at 200% (small selects, visible in screenshots) and 17 at 400% (long placeholder/select values named in docs/agent/state/ZOOM-REFLOW-200-400-1-2026-12-21.md).
+- Ref: Waiting on the Merge Train for this one landing; planning row evidence update on AskKim/staging after the merge sha; no ceiling, prompt, live deploy or AskKim/Pedigree change.
+- Do not repeat: Merge Train landing; then staging plan row ZOOM-REFLOW-200-400-1 evidence and claim landed line are updated by this chat.
+- Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 1-8
+- Do not repeat: section 4 rows 9-23 open; sections 1-3 untouched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 00:59 CST — chats (chat: freebuff/dddf215902f0d9584c69d225)
+
+- Did: Fixed both single-animal transfer file defects in buildSingleAnimalTransferJson: the file now carries the source snapshot's real settings and species stamps instead of the 1970-01-01T00:00:00.000Z sentinel, and the matching species memo is kept instead of blanked. Added a red-first test proving no 1970 stamp and the Rabbit species memo in the file; the round-trip merge test still keeps the receiving herd's settings and memo.
+- Ref: src/domain/syncAndExports.ts buildSingleAnimalTransferJson; src/domain/__tests__/singleAnimalTransfer.test.ts; wire index rebuilt
+- Do not repeat: Nothing; no backup, restore, calendar, prompt, scorecard, deploy, budget or ceiling change.
+- Chat: freebuff/dddf215902f0d9584c69d225
+### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1 row 21
+- Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 01:06 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed offline leak (1) on the tag page: added the manual-offline switch check to the cacheFirst('ocr-engine') route so a cache miss no longer fetches, and added the same guard in src/storage/feedTagOcr.ts before the tesseract fallback. Added tests in serviceWorker and feedTagOcr proving no fetch offline. Bundle unchanged (dev preview, base /A3-5/: 673 static edges, 134 precache entries, 4961 KiB; keeper, base /: 627 static edges, 127 precache entries, 4610 KiB). Updated V3_TAG.md to mark leak (1) held.
+- Ref: Commit pending; npm run verify:gates, verify:bundle-budget, build, verify:chunks, check:doc-claims, git diff --check passed; npm test has 4 pre-existing unrelated failures on clean main.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-21 00:45 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: Landed HERD-BANNER-WORDS-1 on A3-5 main as merge 6f840fbb5 of queue branch 8c2912af9 (code commit 257e7065a): boot-locked src/App.tsx Herd banner labels now say 'Save a backup' and 'Remind me in 24 hours'; same behavior, same boot lock, App hash re-pinned in bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; verify:gates, lint and relock:boot pass; verify:android skipped because no version, manifest, bridge or gradle file changed. Stopped at 2026-12-21T06:45:46Z.
@@ -94,6 +172,12 @@ marker, newest first.
 - Ref: P6 queued for the Merge Train; next row is P7 close.
 - Do not repeat: Nothing.
 - Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 01:28 CST — chats (chat: shape 23 one thing two names)
+
+- Did: Shape 23 look-and-record on fresh origin/main f9faa9329, keeper build assets/index-CdSIVfuw.js at 390 x 844 plus print sheets: wrote docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md with 10 keeper wording pairs, screens, which reads better, source lines and 31 screenshots; fix-first Archived (282) vs Active hides 282 retired.; no code or copy changed.
+- Ref: Findings page docs/agent/findings/ONE_THING_TWO_NAMES_2026-12-21.md on base f9faa9329; docs only.
+- Do not repeat: No repeat needed; wording calls are the owner's.
+- Chat: shape 23 one thing two names
 
 ### 2026-12-20 22:36 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
