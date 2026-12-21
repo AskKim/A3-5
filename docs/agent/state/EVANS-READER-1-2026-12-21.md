@@ -24,6 +24,15 @@ Each problem names the record and what is missing. A record with only a name or 
 
 **What part 2 will do.** Add the Import/Export screen entry for Evans, the preview the keeper checks, the keeper confirm that merges the animals into the herd, and the Evans export writer (Kim's rule: every format the app can import, it must also write out). Part 1 does not claim a real Evans export can be imported yet: that waits for part 2 and a real file test.
 
+## PART 2 ROWS (2026-12-21) — STOPPED AT THE KEEPER PRECACHE CEILING
+
+**Row 1 — Registry and Import/Export entry: built and tested, NOT landed.** The code is in commit `29fae7cae` (queue `queue-1797870018160-29fae7c`), preserved on remote branch `failed-1797870018160-29fae7c`.
+
+- **What it adds:** `src/domain/importers/evans/evansImporter.ts` registers the `evans-xml` format (`Evans XML export`, `.xml` files only) in `PLATFORM_IMPORTERS`, and `IMPORTER_MODULE_FLAGS` in `src/components/ImportExportHubScreen.tsx` offers it in the File type picker beside the spreadsheet importer module. A broken XML file comes back as a plain warning and nothing is written. Tests: `src/domain/__tests__/evansImporterEntry.test.ts` plus one case in `src/components/__tests__/backupExportSurfaces.render.test.tsx`, both written red first, then 3/3 pass. `npx tsc --noEmit`, `npm run lint`, `verify:readmes` and `verify:layers` pass.
+- **Why it did not land:** the Merge Train quarantined it at 2026-12-21 ~16:20 UTC with `merge-train failure failed-1797870018160-29fae7c: keeper precache: 4641KiB exceeds the 4639KiB budget — biggest file: sql-wasm-Bu87Kycj.wasm (673 KiB)`. Measured locally on the keeper build (base `/`): fresh `origin/main` `41e444c57` is 4621 KiB; the branch is 4641 KiB. The growth is 20 KiB because the Evans reader and entry are bundled twice: about 10 KiB in `archiveAndImport.worker-*.js` (worker parse path) and about 10 KiB in the `registry-*.js` chunk (the screen picker imports `PLATFORM_IMPORTERS`).
+- **Why rows 2–4 were not started:** the preview, keeper confirm and writer would add more code to the same two chunks (about 20–30 KiB more), so all of part 2 is blocked on the same ceiling. Per the job, no ceiling, budget, gate or existing test was changed, and no other code was trimmed to make room.
+- **Options put to Bea and Kim:** (a) ship Evans as a hidden module stubbed out of the keeper build until a real export proves it, as HerdBoss is and as the 2026-12-14 decision says for an unproven import — the keeper precache then stays flat; (b) free about 30 KiB of keeper precache in a separate change; (c) another ruling. Nothing waits on another chat now; the failed branch stays until its commits land or are dropped.
+
 ## PART 2 — FOR AI / DEVELOPERS
 
 - **Reader:** `src/domain/importers/evans/evansReader.ts` exports `parseEvansXml(source)` and `mapEvansAnimalsToImportRows(animals)`. It is pure TypeScript with no DOM, storage or React.
