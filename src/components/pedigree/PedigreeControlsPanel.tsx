@@ -241,7 +241,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex flex-wrap items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+            <div className="flex flex-wrap items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
               {generationOptions.map((g) => (
                 <button
                   key={g}

@@ -1346,7 +1346,7 @@ export function BenchScreen({
             </span>
           </div>
 
-          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)] space-y-2">
             {queue.map((row, idx) => {
               const isSelected = activeAnimal?.id === row.animal.id;
               const sessionSummaries = loggedSessionMap[row.animal.id];
