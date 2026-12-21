@@ -105,9 +105,14 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
   }),
 }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
+  };
+});
 
 vi.mock('@app/pedigreeCalendarClient', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@app/pedigreeCalendarClient')>()),
