@@ -752,6 +752,10 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // S1: the OPFS SAH-pool SQLite wasm binary is served same-origin from `public/sqlite-wasm/`
+            // for the lazy pool driver. The driver is still unreachable at runtime, so the ~888 KiB
+            // binary stays out of the precache and the install budget is unchanged.
+            'sqlite-wasm/**',
             // S5: the OPFS SAH-pool driver chunk and its @sqlite.org/sqlite-wasm payload load only
             // through `await import()` after the capability probe succeeds, so they stay out of the
             // service-worker precache (the syntax floor gate excludes this same chunk by name).
