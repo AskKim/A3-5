@@ -28,6 +28,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: plans: PLAN-COUNTS-TO-JOBS-1 round 2 done on AskKim/staging main (commit 724996bd4). Added proof commands and 'was' wording to screenshot and image file counts in plans/workorder-unreachable-screens.yaml (U4 row 14 screenshots and U5 row 6 screenshots, both at 028d87e66, deleted 2026-12-20 by 06946595f; also verified row and next_action row) and plans/job-13-qr-handoff-2026-12-16.md (20 image files at 66ab73187, 7 deleted by cba13e83d, 13 remain on 93d6defa8). No gate, ceiling, budget or gate-read number changed.
 - Ref: PLAN-COUNTS-TO-JOBS-1
 - Do not repeat: Round 3 takes the remaining plan files with tree figures: handoff-v4-engine-extraction.yaml (module counts in verified), workorder-unlanded-branches-2026-12-20.yaml (screenshot and deleted-file counts), windows-installer-phase-1-checklist-2026-12-21.md (zip and MSI file counts), workorder-durable-backup-now-1.yaml (focused test file counts).
+### 2026-12-21 09:35 CST — dana
+
+- Did: LISTBOX-ONE-TAB-1: Sire and Dam lists on the Edit animal form are each one Tab stop; ArrowDown/ArrowUp move through options, Enter or Space picks. 292 option buttons left the Tab order (328 to 38). Red-first test in parentPickerCases.render.test.tsx (options tabIndex -1, input tabIndex 0, ArrowDown/ArrowUp/Enter/Space) passes; focused tests 7/7, tsc, verify:gates, build and git diff --check pass. Browser walk at 390x844 and 1280x900: 38 forward stops, Sire stop 23 then Dam stop 26, no invisible/out-of-order/lost stops, no page or console errors, scrollWidth equals innerWidth; a real Sire (Redwood Sterling N3-7) and Dam (Timberline Velvet N4-14) were picked by keyboard and stayed saved after reopen and reload. State page docs/agent/state/LISTBOX-ONE-TAB-1-2026-12-21.md. Code commit 3de1c1bba already on main; this commit adds the red-first test, state page and doc rows.
+- Ref: LISTBOX-ONE-TAB-1 landed: one Tab stop per Sire/Dam list, Arrow keys move, Enter/Space pick, 328 to 38 stops, no keeper-visible look or text change.
+- Do not repeat: Nothing waits on another chat; small-stops and listbox target-size questions from TAB-ORDER-LONGEST-FORM-1 stay with the owner.
 
 ### 2026-12-21 08:50 CST — dana
 

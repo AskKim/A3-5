@@ -90,6 +90,7 @@ describe('SearchableParentPicker tab stop', () => {
       />
     );
     const input = screen.getByRole('combobox');
+    expect(input.tabIndex).toBe(0);
     fireEvent.focus(input);
     const options = screen.getAllByRole('option');
     expect(options.length).toBeGreaterThan(0);
@@ -97,7 +98,16 @@ describe('SearchableParentPicker tab stop', () => {
       expect((option as HTMLButtonElement).tabIndex).toBe(-1);
     }
     fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[1].id);
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id);
     fireEvent.keyDown(input, { key: ' ' });
     expect(onChange).toHaveBeenCalledWith(candidates[0].id);
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(candidates[1].id);
   });
 });
