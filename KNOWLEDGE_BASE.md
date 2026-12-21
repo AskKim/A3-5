@@ -122,17 +122,17 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 758 TypeScript/TSX/CSS files, 262,282 lines.
-- **Tests:** 848 test files, 259,106 lines, run by Vitest.
+- **Source files:** 758 TypeScript/TSX/CSS files, 262,356 lines.
+- **Tests:** 848 test files, 259,159 lines, run by Vitest.
 - **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 110,936 |
+| `src/components/` | 312 | 110,962 |
 | `src/domain/` | 175 | 75,857 |
 | `src/storage/` | 48 | 22,755 |
-| `src/hooks/` | 71 | 18,890 |
+| `src/hooks/` | 71 | 18,938 |
 | `src/engine/` | 48 | 13,528 |
 | `src/app/` | 59 | 8,182 |
 | `src/utils/` | 17 | 4,806 |
@@ -234,7 +234,7 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
-| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
+| `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 42 |
 | `shows` | Shows & Events | yes | hidden | `src/components/routes/shows.tsx` | 48 |
 | `calendar` | Calendar | no | hidden | `src/components/routes/calendar.tsx` | 46 |
 | `pedigree` | Pedigree Explorer | yes | active | `src/components/routes/pedigree.tsx` | 58 |
