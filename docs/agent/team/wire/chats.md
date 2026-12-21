@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:45 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Updated docs/HOW_TO_UPDATE_RELEASE_FROM_MAIN.md so it tells the truth for this tree and both live AskKim/Pedigree copies: AskKim/Pedigree's release copy starts the live deploy on a push to main or release, while this tree and the live main copy still need Run workflow. Kept the three-copy explanation and every existing step number. Did not add the CSV blank-fields line: the preview still has no pre-commit blank-field tracking to say which matched animals have a blank field the file will fill.
+- Ref: A3-5 branch fix/after-tag-docs-csv; commit and merge shas to follow; check:doc-claims, audit:docs -- --check and git diff --check pass.
+- Do not repeat: Nothing; the CSV blank-fields line still waits on pre-commit blank-field tracking.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
 ### 2026-12-21 07:21 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
 
 - Did: Moved Casey's human items into the owner queue: added soft rows decision-engine-package-name, device-galaxy-site-data-clear and device-webkit-select-keyboard-recheck. Cleanup-time comments already match the 17 */6 cleanup cron; repo creation is covered by settings-owner-created-repos; CSV blank-fields line, new-keeper starter-CSV defect, after-tag tidy order and HOW_TO_UPDATE live press are agent or doc work; Kim's second guidance page has no repo anchor.
