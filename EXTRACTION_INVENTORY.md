@@ -782,7 +782,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (60 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (61 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
@@ -844,6 +844,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/reminders.tsx` — `pedigree-domain` — Reminders capability port: composes the `@features/reminders` schedule with `src/storage/reminderScheduler` delivery, injectable with a provider (IMP-173).
 - `src/app/ports/webSqliteMaintenance.ts` — `pedigree-domain` — Web SQLite cache-purge capability port for the crash boundary (IMP-156).
 - `src/app/ports/welcomeBackBackups.ts` — `pedigree-domain` — Read-only backup summary port for the welcome-back door: reads OPFS vault and cold-store indexes with the rolling-snapshot port, catching every read to an empty list so no backup is invented.
+- `src/app/localSaveNotice.ts` — `pedigree-domain` — Shared save-notice helper: keeps the online sentence, and uses `getEffectiveOnlineStatus()` from storage protection to append `on this device only. Not sent.` when the app is not effectively online.
 
 ---
 

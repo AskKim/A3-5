@@ -19,6 +19,7 @@ import type { SnapshotWritePatch } from './snapshotWritePatch';
 import { applySnapshotWritePatch } from './snapshotWritePatch';
 import type { SyncOperation } from '../../domain/syncOutbox';
 import { diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   loadSyncAndExports,
   logBreedingExternalRuntime,
@@ -48,7 +49,11 @@ export async function logBreedingAction(
   } = logBreedingExternalRuntime;
   if (params.editBreeding) {
     const { default: editPairing } = await loadSyncAndExports();
-    return editPairing(deps, params.editBreeding, params);
+    return editPairing(
+      { ...deps, notify: (message: string) => deps.notify(localSaveNotice(message)) },
+      params.editBreeding,
+      params
+    );
   }
   return runMutation(deps, async () => {
     const currentSnapshot = deps.snapshotRef.current ?? deps.snapshot;
@@ -251,11 +256,13 @@ export async function logBreedingAction(
 
       if (!params.suppressStatusMessage) {
         deps.notify(
-          (taskCount > 0
-            ? calendarResultMsg
-              ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} tasks${calendarResultMsg}`
-              : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} tasks.`
-            : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
+          localSaveNotice(
+            (taskCount > 0
+              ? calendarResultMsg
+                ? `Logged ${resolvedSire.name} × ${resolvedDam.name}, cascaded ${taskCount} tasks${calendarResultMsg}`
+                : `Logged ${resolvedSire.name} × ${resolvedDam.name} and cascaded ${taskCount} tasks.`
+              : `Logged pairing ${resolvedSire.name} × ${resolvedDam.name}.`) + quickAddNote
+          )
         );
       }
       return true;

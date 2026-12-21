@@ -26,6 +26,7 @@ import type {
 } from '../../domain/speciesMigration';
 import { diffSnapshotsToSyncOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
 import { nextPaint } from './paintBeforeWrite';
@@ -162,7 +163,9 @@ export async function migrateAnimalsSpeciesAction(
 
       await deps.reloadFromAdapter();
       deps.notify(
-        `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
+        localSaveNotice(
+          `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
+        )
       );
       return result;
     } catch (err) {

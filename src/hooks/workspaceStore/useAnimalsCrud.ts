@@ -43,6 +43,7 @@ import {
 } from '../../domain/models';
 import { diffEntityFieldsToOperations, type SyncOperation } from '../../domain/syncOutbox';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 import { syncStaleAndReload } from './useSnapshotReload';
 
@@ -323,10 +324,11 @@ export async function saveAnimalAction(
       }
 
       await deps.reloadFromAdapter();
-      const baseNotify =
+      const baseNotify = localSaveNotice(
         initialPhotos && initialPhotos.length > 0
           ? `${animal.name} saved with ${initialPhotos.length} optimized photo(s).`
-          : `${animal.name} (${animal.tattoo || 'No ID'}) saved.`;
+          : `${animal.name} (${animal.tattoo || 'No ID'}) saved.`
+      );
       deps.notify(
         mergedRemoteLabels.length > 0
           ? `${baseNotify} Merged concurrent updates (${mergedRemoteLabels.join(', ')}).`
@@ -425,9 +427,11 @@ export async function archiveAnimalsAction(
             } in Tasks, marked Sold or Archived.`
           : '';
       deps.notify(
-        archived
-          ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
-          : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+        localSaveNotice(
+          archived
+            ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).`
+            : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+        ) + (archived ? choreNote : '')
       );
     } catch (err) {
       deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
@@ -580,7 +584,13 @@ export async function deleteAnimalsBatchAction(
       if (deps.pedigreeAnimalId && ids.has(deps.pedigreeAnimalId)) deps.clearPedigreeAnimal();
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify(describeDeletedAnimals(snap, doomed, ids));
+      const deletedMessage = describeDeletedAnimals(snap, doomed, ids);
+      deps.notify(
+        localSaveNotice(
+          deletedMessage,
+          `Deleted on this device only. Not sent. ${deletedMessage}`
+        )
+      );
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);

@@ -27,6 +27,7 @@ import {
   type SyncOperation,
 } from '../../domain/syncOutbox';
 import { calculateSavingsPercent, formatByteSizePure } from '../../domain/imageOptimizationSpec';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { runMutation } from './slicePorts';
 
 const NO_BLOB_FIELDS = ['dataUrl', 'thumbnailDataUrl'] as const;
@@ -125,11 +126,13 @@ export async function addOptimizedAnimalPhotosAction(
       const totalAfter = existingPhotos.length + records.length;
       const pct = calculateSavingsPercent(origSum, storedSum);
       deps.notify(
-        pct > 0
-          ? `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${
-              animal.name
-            } (${formatByteSizePure(origSum)} → ${formatByteSizePure(storedSum)} · saved ${pct}%).`
-          : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${animal.name}.`
+        localSaveNotice(
+          pct > 0
+            ? `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${
+                animal.name
+              } (${formatByteSizePure(origSum)} → ${formatByteSizePure(storedSum)} · saved ${pct}%).`
+            : `Added ${records.length} photo${records.length === 1 ? '' : 's'} to ${animal.name}.`
+        )
       );
       return totalAfter;
     } catch (err) {
@@ -184,7 +187,9 @@ export async function setPrimaryAnimalPhotoAction(
       );
       await deps.recordOutboxOps(photoOps);
       await deps.reloadFromAdapter();
-      deps.notify('Primary cover photo updated (available for pedigrees).');
+      deps.notify(
+        localSaveNotice('Primary cover photo updated (available for pedigrees).')
+      );
     } catch (err) {
       deps.reportPersistenceFailure('update primary cover photo', err);
     }
@@ -293,7 +298,7 @@ export async function deleteAnimalPhotoAction(
       }
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
-      deps.notify('Photo removed.');
+      deps.notify(localSaveNotice('Photo removed.'));
     } catch (err) {
       deps.reportPersistenceFailure('delete photo', err);
     }

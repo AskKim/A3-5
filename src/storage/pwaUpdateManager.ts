@@ -58,8 +58,8 @@ export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
 export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
-const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again or reload the page.';
-const APPLY_UPDATE_OFFLINE_MESSAGE = 'Connect to the internet, then try again.';
+const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again.';
+const APPLY_UPDATE_OFFLINE_MESSAGE = 'Go online, then try again.';
 
 export interface PwaUpdateState {
   updateAvailable: boolean;
@@ -866,7 +866,7 @@ export async function applyPwaUpdateNow(options?: ApplyPwaUpdateOptions): Promis
       return reloaded;
     }
 
-    return stop({ applyError: 'No update is ready. Reload the page.' });
+    return stop({ applyError: 'No update is ready. Reload.' });
   } catch {
     // Any apply failure clears busy state and shows the retry/reload fallback.
     return stop({ applyError: APPLY_UPDATE_FAILED_MESSAGE });
