@@ -20,6 +20,7 @@ import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { createSha256Stream, sha256HexTextStream } from '@engine/primitives/crypto';
 import { iterateJsonTextChunks } from '@engine/primitives/jsonStream';
 import {
+  isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchive,
@@ -48,6 +49,7 @@ export {
   buildEmptyShellSnapshot,
   CURRENT_BACKUP_SCHEMA_VERSION,
 };
+export { isZipMagicBytes };
 
 /** Kinds of vault backup the app can write. */
 export type VaultBackupKind =
@@ -346,17 +348,6 @@ export function verifyPreUpgradeJsonBackup(
 
 /** Entry name of the JSON payload inside a vault ZIP. */
 const VAULT_ZIP_ENTRY_NAME = 'vault-backup.json';
-
-/** True when bytes start with the ZIP magic header. */
-export function isZipMagicBytes(bytes: Uint8Array): boolean {
-  return (
-    bytes.byteLength >= 4 &&
-    bytes[0] === 0x50 &&
-    bytes[1] === 0x4b &&
-    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07) &&
-    (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08)
-  );
-}
 
 /**
  * Serializes a schema-v6 vault backup envelope into a compact deflate-compressed `.vault.zip` archive,

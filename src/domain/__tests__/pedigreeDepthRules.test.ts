@@ -3,7 +3,6 @@ import {
   PEDIGREE_BLANK_WRITE_IN_GENERATIONS,
   PEDIGREE_DOCUMENT_FLOOR_GENERATIONS,
   PEDIGREE_DOCUMENT_TARGET_GENERATIONS,
-  PEDIGREE_QR_GENERATIONS,
   resolveBlankWriteInPedigreeDepth,
   resolveDocumentPedigreeDepth,
 } from '../pedigreeDepthRules';
@@ -39,10 +38,6 @@ function card(generations: number): string {
 }
 
 describe('ruled drawing depth for documents', () => {
-  it('stops a QR code at three generations', () => {
-    expect(PEDIGREE_QR_GENERATIONS).toBe(3);
-  });
-
   it('draws a document at four generations', () => {
     expect(PEDIGREE_DOCUMENT_FLOOR_GENERATIONS).toBe(4);
     expect(PEDIGREE_DOCUMENT_TARGET_GENERATIONS).toBe(8);

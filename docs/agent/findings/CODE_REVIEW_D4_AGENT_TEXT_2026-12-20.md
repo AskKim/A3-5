@@ -3,9 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Code review: agent text (D4), 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Now:** 2026-12-20 15:14 CST
 **Base:** fresh `origin/main` `4708255af`, fetched 2026-12-20.
+
+**State today (2026-12-21):** The three highest-value cuts landed in `31c798705`: the five dated scheduled-job state pages were archived, `PLAN_LIFECYCLE.md`, `REFACTOR_PLAN_WORKSPACE_STORE.md` and `START_HERE.md` were retired or archived, the `docs/plans/` lines in `HANDS_OFF.md` and `platforms/freebuff.md` were fixed, and the `docs/agent/README.md` rows were shortened. The 29 dead path claims were cleared by `4a1348227` (`check:doc-claims` reported 29 before and 0 after). Docs-only; no test pins the edits. Line numbers below stay on the base `4708255af`.
 
 ## PART 1 — FOR HUMANS
 
@@ -33,7 +35,7 @@ The difference from the brief is the two large wire logs (`docs/agent/team/wire/
 | 2. Repetition | **8 groups** |
 | 3. Stale pages | **11 pages or patterns** |
 | 4. Pages nothing reads | **0** meet all three tests; **21** are index-only; **1** retired wake card is flagged by the weekly orphan job |
-| 5. Broken links inside these pages | **0** broken Markdown links or anchors; **29** dead path claims from `check:doc-claims` (26 in R3/R4 review pages, untouched; 3 in `COVERAGE.md`) |
+| 5. Broken links inside these pages | **0** broken Markdown links or anchors; **29** dead path claims from `check:doc-claims` (26 in R3/R4 review pages, untouched; 3 in `COVERAGE.md`) — cleared by `4a1348227` (`check:doc-claims` 0 after) |
 | 6. Leftovers | **7 items** |
 
 ### 1. Boot cost — what a brand-new agent must read, in order
@@ -70,7 +72,7 @@ Pages that teach a path, command or chat name that no longer exists: `PLAN_LIFEC
 
 ### 5. Broken links inside these pages
 
-`npm run verify:agent-doc-links` passes: 672 Markdown links across 150 files and 138 `#fragment`s resolve. An independent scan of the 118 pages found 0 dead Markdown link targets; the two odd hits in `PLATFORM_RULES_FINDINGS.md:213,274` are the literal `@[label](...)` example, not links. Dead **backticked repo paths** do exist and are listed in the table: `npm run check:doc-claims` reports 29 claims — 26 in the R3/R4 review pages (files those pages list for deletion; untouched) and 3 in `COVERAGE.md` lines 44 and 92. Other dead path strings are in `SWEEP_RULED_OUT_AND_PHASES.md`, dated state pages and append-only ask entries.
+`npm run verify:agent-doc-links` passes: 672 Markdown links across 150 files and 138 `#fragment`s resolve. An independent scan of the 118 pages found 0 dead Markdown link targets; the two odd hits in `PLATFORM_RULES_FINDINGS.md:213,274` are the literal `@[label](...)` example, not links. Dead **backticked repo paths** did exist and are listed in the table: `npm run check:doc-claims` reported 29 claims — 26 in the R3/R4 review pages and 3 in `COVERAGE.md` lines 44 and 92. Commit `4a1348227` cleared them (`check:doc-claims` 29 before, 0 after). Other dead path strings are in `SWEEP_RULED_OUT_AND_PHASES.md`, dated state pages and append-only ask entries.
 
 ### 6. Leftovers
 
@@ -103,6 +105,8 @@ Old or superseded pages: `SWEEP_RULED_OUT_AND_PHASES.md` (two 2026-12-03/05 arch
 | Boot path (info) | Boot cost | A3-5 path 73,538 B ≈18,384 tokens; with buffy pages 133,187 B ≈33,297 tokens; largest chunk page `wire/chats.md` 498,032 B ≈124,508 tokens; largest A3-5 boot page `AGENTS.md` 22,186 B ≈5,547 tokens; largest buffy boot page `START_AS_A_NEW_ASSISTANT.md` 30,376 B ≈7,594 tokens | 0 B saved by this review; the `START_HERE` and reply-shape rows save ≈3,361 B ≈840 tokens per boot | Info | Keep the required path; do not add pages to it. |
 
 ### Three highest-value cuts
+
+**State today (2026-12-21): all three cuts are fixed by `31c798705`.** The five state pages are archived, the three stale pages are retired or archived, the `docs/plans/` lines are fixed and the README state/findings rows are shortened. Docs-only; no test pins the edits.
 
 1. **Archive the five dated scheduled-job state pages.** `nightly-upkeep-2026-12-16.md`, `doc-index-check-2026-12-17.md`, `weekly-doc-sweep-2026-12-17.md`, `orphan-docs-retired-cards-2026-12-17.md` and `owner-register-digest-2026-12-17.md`: **27,345 B ≈6,836 tokens**. Their rule pages hold the current specs; the state pages repeat them, carry stale counts and paths, and no check or test reads them. Repoint the five rule-page links to the buffy archive paths and update the README rows and `LIVE_DOCS.txt` lines. Risk Medium.
 2. **Retire the three stale pages in place or to the archive.** `PLAN_LIFECYCLE.md` (keep the path for the decisions ledger `where` rows; replace the retired claim mechanics with a short retired notice, ≈5,800 B saved), `REFACTOR_PLAN_WORKSPACE_STORE.md` (archive to buffy, 9,593 B) and `START_HERE.md` (keep the path for `start:here`; reduce to a pointer, ≈2,500 B saved): **19,441 B ≈4,860 tokens**. Also fix the `docs/plans/` lines in `HANDS_OFF.md` and `platforms/freebuff.md`. Risk Medium.

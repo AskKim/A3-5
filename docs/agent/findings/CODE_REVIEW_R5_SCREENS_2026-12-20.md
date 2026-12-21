@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Code review: screens chunk (R5), 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Now:** 2026-12-20 13:17 CST
 **Base:** fresh `origin/main` `8603d41d8`, fetched 2026-12-20 (review rebased onto this tip; the root chunk is unchanged from `0bf1cf118`).
 
@@ -23,7 +23,7 @@ No source, test, workflow, deploy setting or other review page was changed in th
 | 4. Screen code and its doc disagree | **7 screens** |
 | 5. Measured optimization table and highest-value cuts | **8 rows, 3 cuts** |
 
-The one file with no production reader is `PWAInstallButton.tsx`: the live shell uses `PwaInstallBanner.tsx` instead, and only three test files import `PWAInstallButton.tsx`. All other 115 root production files have at least one production importer. The largest measured cut is that file plus its two exclusive test files: **310 lines / 12,669 bytes / 9 test cases**. The next two measured cuts are repeated screen copy and helpers (**1,566 bytes** of duplicate text removed) and duplicate/stale README rows plus the 14 stale or conflicting claims below.
+**State today (2026-12-21):** the one file with no production reader, `PWAInstallButton.tsx`, is removed by `9a64d3a1a`, with its two exclusive test files; the live shell still uses `PwaInstallBanner.tsx`. No test pins the absence; docs-only rows below stay as dated base findings. All other 115 root production files had at least one production importer on `8603d41d8`. The largest measured cut was that file plus its two exclusive test files: **310 lines / 12,669 bytes / 9 test cases**. The next two measured cuts are repeated screen copy and helpers (**1,566 bytes** of duplicate text removed) and duplicate/stale README rows plus the 14 stale or conflicting claims below.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -63,7 +63,7 @@ The one file with no production reader is `PWAInstallButton.tsx`: the live shell
 
 | # | File | Proof nothing points at it | Reader need and disposition |
 | ---: | --- | --- | --- |
-| 1 | `src/components/PWAInstallButton.tsx` | `git grep -n PWAInstallButton -- src ':!*__tests__*' ':!*.test.*'` finds only its own definition (`:23`), comments in `src/app/ports/installPrompt.tsx:9` and `PwaInstallBanner.tsx:18`, and README text; no production import. The production shell imports and mounts `PwaInstallBanner` (`src/App.tsx:52,1111`). Its only importers are three test files: `desktopTauriInstallPrompts.render.test.tsx`, `pwaInstallDialog.render.test.tsx` and `pwaInstallPort.render.test.tsx`. | No production reader; `PwaInstallBanner.tsx` is the live install offer. Not deleted in this review round. Candidate for removal after Kim agrees; if no other platform needs it, the file leaves A3-5 for `AskKim/staging` or `AskKim/buffy` and does not come back. The production import graph finds no other zero-importer root source file. |
+| 1 | `src/components/PWAInstallButton.tsx` | `git grep -n PWAInstallButton -- src ':!*__tests__*' ':!*.test.*'` finds only its own definition (`:23`), comments in `src/app/ports/installPrompt.tsx:9` and `PwaInstallBanner.tsx:18`, and README text; no production import. The production shell imports and mounts `PwaInstallBanner` (`src/App.tsx:52,1111`). Its only importers were three test files: `desktopTauriInstallPrompts.render.test.tsx`, `pwaInstallDialog.render.test.tsx` and `pwaInstallPort.render.test.tsx`. | No production reader; `PwaInstallBanner.tsx` is the live install offer. **Fixed by `9a64d3a1a`**: the file and its two exclusive tests are removed, the shared desktop test is trimmed to its live cases, and the stale doc rows are dropped. No test pins the absence. |
 
 ### 3. Stale or contradictory statements — 7 statements
 

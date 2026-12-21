@@ -414,22 +414,27 @@ export function HubImportsPanel({
               e.target.value = '';
             }}
           />
-          <button
-            type="button"
-            disabled={
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-            }
-            aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
-            onClick={() => sqliteFileRef.current?.click()}
-            className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
-              isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
-                ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
-                : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
-            }`}
-          >
-            <Database className={HUB_CLASS_12} aria-hidden="true" />
-            <span>Load .SQLITE File</span>
-          </button>
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              disabled={
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+              }
+              aria-describedby={isSqliteUnavailable ? `${baseId}-import-sqlite-reason` : undefined}
+              onClick={() => sqliteFileRef.current?.click()}
+              className={`min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium inline-flex items-center justify-center gap-1.5 ${
+                isSqliteUnavailable || restoreInspectBusy || restoreCommitLock.isSubmitting
+                  ? 'bg-[var(--workspace-canvas)] text-[var(--workspace-muted)] opacity-55 cursor-not-allowed'
+                  : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
+              }`}
+            >
+              <Database className={HUB_CLASS_12} aria-hidden="true" />
+              <span>Replace Workspace (.SQLITE)</span>
+            </button>
+            <p className={HUB_CLASS_5}>
+              This replaces everything on this device. It cannot merge two herds.
+            </p>
+          </div>
 
           {csvImportEnabled && (
             <>
@@ -670,7 +675,7 @@ export function HubImportsPanel({
                 <div className={HUB_CLASS_2}>
                   {pendingRestoreInspection.inspection.animalCount} (
                   {pendingRestoreInspection.inspection.activeAnimalCount} active /{' '}
-                  {pendingRestoreInspection.inspection.archivedAnimalCount} arch)
+                  {pendingRestoreInspection.inspection.archivedAnimalCount} archived)
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
@@ -697,10 +702,10 @@ export function HubImportsPanel({
               </div>
               <div className={STAT_CARD_CLASS}>
                 <div className={HUB_CLASS_3}>Integrity Checks</div>
-                <div className={HUB_CLASS_2}>
-                  {pendingRestoreInspection.inspection.duplicateTattooCount} dup ·{' '}
-                  {pendingRestoreInspection.inspection.parentSexMismatchCount} sex ·{' '}
-                  {pendingRestoreInspection.inspection.healthIssueCount} health
+                <div className={`${HUB_CLASS_6} tabular-nums`} style={{ letterSpacing: '-0.05em' }}>
+                  <div>{`Duplicate tattoos: ${pendingRestoreInspection.inspection.duplicateTattooCount}`}</div>
+                  <div>{`Parent sex mismatch: ${pendingRestoreInspection.inspection.parentSexMismatchCount}`}</div>
+                  <div>{`Health issues: ${pendingRestoreInspection.inspection.healthIssueCount}`}</div>
                 </div>
               </div>
             </div>
@@ -710,7 +715,7 @@ export function HubImportsPanel({
               pendingRestoreInspection.inspection.ledgerEntryCount > 0 ||
               pendingRestoreInspection.inspection.processingLogCount > 0 ||
               pendingRestoreInspection.inspection.youthProjectBookCount > 0) && (
-              <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1">
+              <div className={`${STAT_CARD_CLASS} text-[11px] font-mono tabular-nums text-[var(--workspace-muted)] flex flex-wrap gap-x-4 gap-y-1`}>
                 <span>Feed Lots: {pendingRestoreInspection.inspection.feedBatchCount}</span>
                 <span>Feed Logs: {pendingRestoreInspection.inspection.feedAllocationCount}</span>
                 <span>Ledger: {pendingRestoreInspection.inspection.ledgerEntryCount}</span>
@@ -720,7 +725,7 @@ export function HubImportsPanel({
             )}
 
             {pendingRestoreInspection.inspection.speciesBreakdown.length > 0 && (
-              <div className="rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] p-2.5 space-y-1 text-[11px]">
+              <div className={`${STAT_CARD_CLASS} space-y-1 text-[11px]`}>
                 <div className="font-semibold text-[var(--workspace-muted)]">
                   Species Breakdown in Archive
                 </div>

@@ -178,7 +178,6 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/cloudAppFolderSync.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/coldStoreGlossary.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/coldStoreNotice.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
-| `src/domain/crossbreedFractions.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/csvExport.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/dataHealthCheck.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/deepLinkRoutes.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
@@ -261,6 +260,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/pdfPrintability.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalysis.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeAnalytics.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
+| `src/domain/pedigreeAncestorCell.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeCalculator.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreeDepthRules.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/pedigreePrintStyles.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |

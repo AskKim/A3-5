@@ -148,6 +148,7 @@ describe('models helpers — species words', () => {
       })
     ).toBe('Kidded');
     expect(formatBreedingStatusForSpecies('Planned')).toBe('Planned');
+    expect(formatBreedingStatusForSpecies('Born')).toBe('Born');
     expect(getSpeciesIdentifierLabels('Rabbit').fieldLabel).toBe('ID');
     expect(getSpeciesIdentifierLabels('goat').fieldLabel).toBe('ID');
   });

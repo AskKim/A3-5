@@ -22,13 +22,6 @@ describe('binaryEncoding — pure RFC 3629 UTF-8 & base64 helpers', () => {
     '🐇🐐🐑 Workspace #42 — Ω≈100%',
   ];
 
-  it('round-trips UTF-8 strings with native TextEncoder/TextDecoder', () => {
-    for (const s of sampleStrings) {
-      const bytes = utf8StringToBytes(s);
-      expect(bytesToUtf8String(bytes)).toBe(s);
-    }
-  });
-
   it('round-trips UTF-8 strings identically via pure RFC 3629 fallback without TextEncoder/TextDecoder', () => {
     const origEncoder = globalThis.TextEncoder;
     const origDecoder = globalThis.TextDecoder;
@@ -49,6 +42,9 @@ describe('binaryEncoding — pure RFC 3629 UTF-8 & base64 helpers', () => {
     } finally {
       (globalThis as unknown as Record<string, unknown>).TextEncoder = origEncoder;
       (globalThis as unknown as Record<string, unknown>).TextDecoder = origDecoder;
+    }
+    for (const s of sampleStrings) {
+      expect(bytesToUtf8String(utf8StringToBytes(s))).toBe(s);
     }
   });
 

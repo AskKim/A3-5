@@ -30,6 +30,7 @@ import {
   ShowAwardCode,
   ShowELegAttachment,
   ShowEvent,
+  YMD_DATE,
 } from './models';
 
 /** Legs needed for a Grand Champion certificate. */
@@ -48,8 +49,6 @@ export function formatLegCount(count: number): string {
 export const SHOW_RESULTS_FUTURE_DATE_MESSAGE =
   'Results cannot be saved for a show dated after today.';
 
-const SHOW_DATE_YMD = /^\d{4}-\d{2}-\d{2}$/;
-
 /** Refuses results on a future show date; an upcoming show with no results is fine. */
 export function showResultsAfterTodayMessage(
   eventDateIso: string,
@@ -59,7 +58,7 @@ export function showResultsAfterTodayMessage(
   if (!hasResults) return null;
   const event = (eventDateIso || '').trim();
   const today = (todayIso || '').trim();
-  if (!SHOW_DATE_YMD.test(event) || !SHOW_DATE_YMD.test(today)) return null;
+  if (!YMD_DATE.test(event) || !YMD_DATE.test(today)) return null;
   return event > today ? SHOW_RESULTS_FUTURE_DATE_MESSAGE : null;
 }
 

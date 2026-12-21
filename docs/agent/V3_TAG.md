@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Dev — What the V3 Tag Means Now
 
-**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-19
+**Kim's decision:** 2026-12-14 · **Last-Edited Timestamp:** 2026-12-21
 
 ## PART 1 — FOR HUMANS
 
@@ -12,6 +12,8 @@ including the Evans and Everbreed importers, which move to after V3 and before V
 export are in it and must work fully. That is Kim's decision of 2026-12-14, and this page is the one the
 team works from.
 This tag is `v0.1.0-alpha.3`, and the plan rows that wait for `0.1.0-alpha.3` are this same gate.
+Rows that wait for the V3 tag start once it is cut and run before V4, and the engine-extraction plans
+sit in that gap.
 
 Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
 history means the team's own record — the chat box and the reports of the run. The tree may not hold a
@@ -61,7 +63,7 @@ Settings after a failed refresh. It adds no new backup format. Import/restore wa
 The boot ceilings stay unchanged: 1,213 KiB keeper, and 1,217 KiB dev preview (the same 1,213 KiB
 plus the recorded 4 KiB allowance in `scripts/lib/chunk-budget-dev-preview.ts`). Back Up Now raised
 only the dev-preview precache ceiling, by the measured +4 KiB from 4,935 to 4,939 KiB, with the ruling
-recorded in both build blocks; later landings have taken that ceiling to 4,955 KiB in
+recorded in both build blocks; later landings have taken that ceiling to 4,957 KiB in
 `scripts/chunk-budget.json`. The keeper precache ceiling stays 4,639 KiB. The plan row D1 of
 `AskKim/staging/plans/workorder-durable-backup-now-1.yaml` is DONE; D2 waits after the tag. Kim's note
 that the future Admin installer-builds page may link the rescue entry and the backup is recorded, not
@@ -117,13 +119,17 @@ plus the destructive tests and the database tests. *Kim's word.*
   [`ONE_OWNER_STORE.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/state/ONE_OWNER_STORE.md); no `npm run` command prints the figures yet, and
   that row is still owed.
 
-- **Closed in the animal editor, open for a one-click save.** Two tabs editing the same animal in the
+- **Closed in the animal editor and for one-click saves.** Two tabs editing the same animal in the
   editor no longer keep the later save in silence: the second save stops on a field typed in both,
   the keeper is told in one sentence, and a **Reload This Animal** button brings in the newer record
   with the typed entries still on screen. *Code, checks and [`TWO_TABS.md`](https://github.com/AskKim/buffy/blob/main/agent/archive/findings/TWO_TABS.md).*
-  A one-click animal save from a stale tab is still unguarded; the page gives the measured bundle
-  ceiling that blocks it and the next step. The proof is two tabs in a Node test, not two real
-  browser windows.
+  A one-click animal save from a stale tab is also guarded: the copy this tab had on screen is the
+  merge base, a field only the other tab changed is kept, and a field changed in both writes nothing
+  and shows `Not saved: another tab changed this record. Reload the page to retry.` *Fix commit
+  `ccf92ccb7`; tests `keeps the first tab’s edit when the second tab saves a whole record in one
+  click` and `refuses a one-click save that would overwrite the same field, and says so` in
+  `src/hooks/__tests__/twoTabsSameAnimal.test.ts`.* The proof is two tabs in a Node test, not two
+  real browser windows.
 
 - **Landed.** The full-storage message now says "This app's storage in this browser is full." and then
   gives the way out: free some space, or export a backup first. *Team history; the sentence is in
@@ -132,7 +138,10 @@ plus the destructive tests and the database tests. *Kim's word.*
 - **Landed on 2026-12-19.** The three full-storage fixes from the offline and near-full-storage walk:
   the animal editor's save-failure alert has its own **Open Recovery & Backups** button, the editor
   alert and the backup error alert scroll into view, and the ZIP fallback names **Timestamped Full
-  Backup (.JSON)**. The minor console-only `FULL-STORAGE-CRASHLOG-1` stays open. *`AskKim/buffy`
+  Backup (.JSON)**. The minor `FULL-STORAGE-CRASHLOG-1` is fixed by `203202da8`: when a full browser
+  store blocks the IndexedDB diagnostic write, one plain line names the lost entry in the crash log
+  the keeper can read. *Test `names a full-store history loss in the crash log the keeper can read` in
+  `src/storage/__tests__/crashLoggerSelfReporting.test.ts`; `AskKim/buffy`
   `agent/archive/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md`; fix commit `d7c68fc85`.*
 
 - **Proved, wording settled.** The save-failure warning now shows wherever the keeper is scrolled.
@@ -141,8 +150,35 @@ plus the destructive tests and the database tests. *Kim's word.*
   warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
-  the device, and all nine hold. *Team history.* With Manual App Offline Mode on, five network paths
-  still leave. That is a code read, not a seen screen.
+  the device, and all nine hold. *Team history.* On `origin/main` `703315801`, of the five network
+  paths named in the Development screen's Manual Offline Mode note, two hold and three still leak in
+  code. **Held:** (2) "Every page open asks the app's server for a newer page before it uses the copy
+  on this phone" — the worker serves the cached shell while the switch is on (`isManualOffline()` in
+  `src/sw.ts:263`, used at `src/sw.ts:287`; `OFFLINE-NET-1`, fix `e062ac391`), and the route-open
+  stale-shell check no longer fetches `/build.json` (`isOnline` gate in `src/utils/lazyRoute.tsx:336`,
+  wired at `src/app/pedigreeAppWiring.ts:153`; `OFFLINE-NET-2`, fix `db9aaacf7`); (3) "The app's
+  offline helper (the service worker) downloads its own files when it first installs" — registration
+  is deferred while the switch is on (`getEffectiveOnlineStatus()` guard in
+  `src/storage/pwaUpdateManager.ts:626`; `OFFLINE-NET-3`, fix `af5913951`). Tests:
+  `src/__tests__/serviceWorker.test.ts` ("Manual Offline Mode navigation (OFFLINE-NET-1)"),
+  `src/storage/__tests__/offlineNet2StaleShell.test.ts`, and
+  `src/storage/__tests__/offlineNet3ServiceWorkerRegistration.test.ts`. **Still leaking and left open:**
+  (1) "The first paper pedigree or feed-tag scan downloads the scan engine if this phone does not have
+  it yet" — no switch check in the `cacheFirst('ocr-engine')` route, which fetches on a cache miss
+  (`src/sw.ts:352`, route at `src/sw.ts:407`), or in the loader (`src/storage/feedTagOcr.ts:93`); it
+  is hidden in the keeper build because `ocr-parser` is `HIDDEN` (`src/app/moduleHiderIds.ts:154`) and
+  `public/ocr` is pruned; (4) "The app's offline helper (the service worker) can update itself in the
+  background" — app-driven update checks and registration are held
+  (`src/storage/pwaUpdateManager.ts:529` and `:615`), but the browser-owned `GET /sw.js` for an
+  existing registration has no app hook that cancels it (`OFFLINE-SW-BROWSER-UPDATE-1`); (5) "Outside
+  links, sign-in pages, and shares sent to the app" — outside links open with no switch check
+  (`openExternalUrl` in `src/engine/bridge/platformBridge.ts:529`), and a pending Google Calendar
+  sign-in callback still exchanges its token with no switch check (`src/utils/googleCalendarClient.ts:647`),
+  while the Google Calendar Connect redirect is held by the caller's check
+  (`src/hooks/workspaceStore/useTaskCalendarActions.ts:138`) and shares sent to the app make no
+  outbound request (`handleSharedFiles` in `src/sw.ts:131` writes to Cache Storage only). Beyond the
+  five named paths, the four Google Calendar read calls in `src/utils/googleCalendarClient.ts`
+  (`:153`, `:729`, `:813`, `:868`) also have no switch check. That is a code read, not a seen screen.
 
 - **Held by a decision.** The eleven modules on the keep-off list stay hidden and off. Of those eleven, five are
   the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a

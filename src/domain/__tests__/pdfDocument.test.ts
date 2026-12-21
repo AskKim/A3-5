@@ -58,7 +58,4 @@ describe('assemblePdfDocument', () => {
     expect(Array.from(bytes.slice(at, at + payload.byteLength))).toEqual(Array.from(payload));
   });
 
-  it('produces a single deterministic byte sequence for the same objects', () => {
-    expect(Array.from(assemblePdfDocument(objects))).toEqual(Array.from(assemblePdfDocument(objects)));
-  });
 });

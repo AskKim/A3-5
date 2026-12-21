@@ -504,6 +504,11 @@ export function HubBackupPanel({
         )}
       </div>
 
+      <p className={HUB_CLASS_3}>
+        Full .JSON and Complete .ZIP keep photos and archived records. Database Only keeps the
+        records without photos.
+      </p>
+
       {preUpgradeFeedback && (
         <p
           role="status"

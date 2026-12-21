@@ -3,9 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Standing checks audit — 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Base:** fresh `origin/main` from `AskKim/A3-5`, `0887baa05`, fetched 2026-12-20 03:27 UTC. Gate timings below were measured locally on `6e79169c5`; no check script or `package.json` changed between those tips.
 **Shape:** 15 of `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: the most expensive standing checks, what each protects, and which proves only that a path or name exists.
+
+**State today (2026-12-21):** The `check:doc-claims` red claim is fixed by `fe6cba2bc` ("clear the 18 stale doc claims on main", on `main`); the check now passes on this tip with 0 stale claims. The check itself pins the fix; no test file was added.
 
 ## PART 1 — FOR HUMANS
 
@@ -47,7 +49,7 @@ The weekly repo-health digest stays in `repo-ops.yml`. It covers live site probe
 
 **Other findings from the pass:**
 
-- `check:doc-claims` is currently red on fresh `main` with 18 stale claims, including removed plans commands and moved paths. It is path/name-only, costs 3.4s, and runs only in the nightly slice and weekly report; it cannot block a landing. Fix or retire the claims separately.
+- `check:doc-claims` was red at this read with 18 stale claims, including removed plans commands and moved paths. Commit `fe6cba2bc` cleared them (`check:doc-claims` passes on this tip). It is path/name-only, costs 3.4s, and runs only in the nightly slice and weekly report; it cannot block a landing.
 - `check:doc-index` prints clean on the tree but exits 1 when `REPO` and `GITHUB_REPOSITORY` are missing because it tries to publish a rolling issue. The merge gate uses `verify:agent-index` instead.
 - Several cheap checks prove paths or names only, but cost under 2s each (`verify:agent-doc-links`, `verify:agent-index`, `verify:live-docs`, `verify:readmes`, `verify:structure`, `verify:boot-shims`, `verify:framework-manifest`, `verify:fixtures`). They are not cost problems; they simply must not be read as proof that the linked page or named item is true.
 - The original audit changed no check. The follow-up change above replaced the per-landing history scan with the cheap landing-merge check while keeping the deep audit available.

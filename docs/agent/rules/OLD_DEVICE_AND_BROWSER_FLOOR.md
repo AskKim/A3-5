@@ -101,6 +101,12 @@ dated acknowledgement for any gap between floors 2 and 3. The current acknowledg
 owner's 2026-12-03 decision to keep the degraded band rather than raise the warning floors. When the
 gap closes, a leftover acknowledgement fails as stale.
 
+Each machine-readable floor has one exported name the build or app and the gate both import:
+`BUILD_SYNTAX_TARGETS` and `BUILD_CSS_TARGETS` in `scripts/buildTargets.ts` (used by `vite.config.ts`)
+and `BROWSER_WARNING_FLOORS` in `src/engine/primitives/deviceCapabilityProfile.ts` (used by
+`assessGenericBrowserCompatibility()`). The gate reads no config or source text, so an equivalent
+rewrite of either file keeps the same answer.
+
 ### 2. Gap 1 — the middle band (Medium)
 
 The acknowledgement states the risk in its own words: between the warning floor and the CSS baseline

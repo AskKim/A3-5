@@ -26,6 +26,7 @@ import {
   generateSpeciesBinderHtml,
 } from '../binder';
 import { buildBreederShowcaseResult } from '../breederShowcase';
+import { slugifySegment as sanitizeFileSlug } from '../inputSanitization';
 import { buildIcsCalendarForTasks } from '../calendarExport';
 import {
   analyzeAnimalCarrierLineage,
@@ -74,15 +75,6 @@ import type {
   ExporterExecutionContext,
   ExternalExporterDescriptor,
 } from './exporterTypes';
-
-function sanitizeFileSlug(raw: string | undefined, fallback: string): string {
-  const cleaned = (raw || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return cleaned || fallback;
-}
 
 function getLocalDateSlug(): string {
   // The date a keeper sees on the file is the keeper's own calendar day, the same `todayDateIso()`

@@ -3,15 +3,17 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Site field guide read — 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Base:** fresh `origin/main` `3d2f6f4e04a99103da19432cdde81baa7c70e0fd` (`git fetch origin +refs/heads/main:refs/remotes/origin/main` before reading). The target page was last changed at `55f2b23f3` and is 485 lines.
-**Job:** fresh cold read of [`docs/agent/state/SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md). Read-only on the guide: no line of `SITE_FIELD_GUIDE.md` was edited in this round. Docs only: no source, test, workflow, deploy, rule, gate or budget file changed. No source line below is a proposed fix; this table is the input for the fix round.
+**Job:** fresh cold read of [`docs/agent/state/SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md). Read-only on the guide in this round: no line of `SITE_FIELD_GUIDE.md` was edited in this round. Docs only: no source, test, workflow, deploy, rule, gate or budget file changed. No source line below is a proposed fix; this table is the input for the fix round.
+
+**State today (2026-12-21):** All 19 breaks (B1–B19) are fixed in `docs/agent/state/SITE_FIELD_GUIDE.md` by `50e7ff18c` (on `main`). Docs-only fix; no test pins it; `npm run check:doc-claims` and `npm run audit:docs -- --check` pass on this tip. The rows and line numbers below stay on the base `3d2f6f4e0`.
 
 ## PART 1 — FOR HUMANS
 
 I checked the guide's screen, field, button, route, module, data and proof claims against the same commit's source. I checked **39 claim groups**: **20 hold** and **19 break**. Six more claims in the guide are dated browser observations or cross-repository statements that this repository cannot prove; they are listed at the end and are not counted.
 
-The breaks are real, not stylistic. The most misleading are:
+The breaks were real, not stylistic, at the base `3d2f6f4e0`; all 19 are fixed by `50e7ff18c`. The most misleading were:
 
 - The Settings button story is backwards: the guide's header table and oddity 9 say the button turns into **Back** and `s` cannot return to Settings. Current `src/App.tsx:859-873` keeps the button labelled **Settings**, marks it current, and opens Settings; the screen's own **Back to All Species** control is the way back.
 - The guide says `src/App.tsx` owns four app-level lazy dialogs. `src/components/ShellModals.tsx:20-63` declares five and renders five (`:132,174,211,236,311`); `ShortcutsHelpDialog` is the fifth. This is the same stale count R5 recorded for `src/components/README.md`.
@@ -55,6 +57,8 @@ The breaks are real, not stylistic. The most misleading are:
 
 ### Breaks — one row per break (19)
 
+All 19 rows are fixed in the guide by `50e7ff18c`; page and source line numbers below are on the base `3d2f6f4e0`.
+
 | # | Page line(s) | Source line(s) on `3d2f6f4e0` | What is wrong |
 | --- | --- | --- | --- |
 | B1 | 35 | `src/components/development/RuntimeSyncWorkspace.tsx:174-191` | "The only network paths are optional" is incomplete. The Manual Offline Mode note lists five paths that still use the network: scan-engine download, per-page server check for a newer page, service-worker install, service-worker background update, and outside links/sign-in/shares. The guide lists only four optional features and omits the page check, worker install/update and outside links. |
@@ -95,7 +99,7 @@ The breaks are real, not stylistic. The most misleading are:
 - `docs/agent/LIVE_DOCS.txt` — live-reader line for this page.
 - `docs/agent/team/wire/chats.md` and regenerated `docs/agent/team/wire/INDEX.md` — one wire entry (author: `chats`).
 
-`docs/agent/state/SITE_FIELD_GUIDE.md` was not edited. No source, test, rule, gate, workflow, deploy, ceiling or bundle file changed.
+`docs/agent/state/SITE_FIELD_GUIDE.md` was not edited in this read; it was fixed later by `50e7ff18c`. No source, test, rule, gate, workflow, deploy, ceiling or bundle file changed.
 
 ### Checks for this landing
 

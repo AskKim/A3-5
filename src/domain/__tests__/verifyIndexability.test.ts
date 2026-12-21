@@ -92,4 +92,24 @@ describe('verify-indexability', () => {
       true
     );
   });
+
+  it('flags a 404 page without a phone viewport meta', () => {
+    const dir = makeDist();
+    fs.writeFileSync(
+      path.join(dir, '404.html'),
+      '<html><head><meta name="robots" content="noindex"></head><body>404</body></html>'
+    );
+    const { problems } = verifyIndexability(dir, '/');
+    expect(problems).toContain('404.html: no viewport meta, so a phone lays it out at 980 px.');
+  });
+
+  it('accepts a 404 page with a phone viewport meta', () => {
+    const dir = makeDist();
+    fs.writeFileSync(
+      path.join(dir, '404.html'),
+      '<html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body>404</body></html>'
+    );
+    const { problems } = verifyIndexability(dir, '/');
+    expect(problems.some((p) => p.startsWith('404.html: no viewport meta'))).toBe(false);
+  });
 });

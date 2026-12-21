@@ -10,7 +10,7 @@
  * Generates single-pass, self-contained printable `.HTM` / Print-to-PDF documents from
  * multi-selected herd animals across four breeder-ready formats:
  *   1. `cage_cards`        — 8-Up US Letter Kennel / Cage Cards (2x4 grid, optional cut guides)
- *   2. `stacked_pedigrees` — Stacked Formal Evans-Style Pedigrees (1 per landscape page, 3–6G)
+ *   2. `stacked_pedigrees` — Stacked Formal Pedigrees (1 per landscape page, 3–6G)
  *   3. `mini_pedigree_4up` — 1/4-Page (4-Up) Compact 3-Generation Mini Pedigree Sheets (2x2)
  *   4. `photo_cards_4x6`   — 3-Generation 4x6 Photo Cards (2-Up Letter cardstock or Direct 4x6)
  *
@@ -19,12 +19,13 @@
  * so identical printable HTML documents run on Web PWA, Android WebView, and React Native / Expo.
  */
 
-import { formatCompactCarrierDisclosure } from './carrierGenetics';
+import { buildPedigreeSubjectGenetics, formatCompactCarrierDisclosure } from './carrierGenetics';
+import { renderPedigreeAncestorCell } from './pedigreeAncestorCell';
 import { formatGenotypeArray } from './geneticsEngine';
 import { formatGrandChampionNumber } from './grandChampionLabel';
 import { formatLegCount } from './showResults';
 import {
-  escapeSafeHtml,
+  escapeSafeHtml as escapeHtml,
   sanitizeSafeRasterImageDataUrl,
   slugifySegment,
 } from './inputSanitization';
@@ -51,7 +52,7 @@ import {
   PedigreeSlot,
 } from './pedigreeCalculator';
 import { buildAnimalProfileDeepLink, renderQrSvg } from './qrCode';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 
 type BatchPrintLayout =
   | 'cage_cards'
@@ -292,10 +293,6 @@ function chunkArray<T>(items: readonly T[], size: number): T[][] {
     chunks.push(items.slice(i, i + safeSize));
   }
   return chunks;
-}
-
-function escapeHtml(raw: string | undefined | null): string {
-  return escapeSafeHtml(raw);
 }
 
 function resolveSafePhoto(
@@ -586,9 +583,7 @@ function buildCageCardsDocument(params: {
     body: `
 ${pagesHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }
 
@@ -629,51 +624,6 @@ function buildStackedPedigreesDocument(params: {
       }
 
       let anyAncestorGeno = false;
-      const renderAncestorCell = (gen: number, slotIdx: number, rowspan: number): string => {
-        const slot = slotMap.get(`${gen}:${slotIdx}`);
-        const a = slot?.animal;
-        const roleTag = slotIdx % 2 === 0 ? sp.maleLabel : sp.femaleLabel;
-        if (!a) {
-          return `<td rowspan="${rowspan}" class="cell empty">
-            <div class="role">${escapeHtml(roleTag)} &mdash; Unknown</div>
-          </td>`;
-        }
-        const geno = options.showGenotypes
-          ? a.genotypeRaw || formatGenotypeArray(a.genotype)
-          : '';
-        if (options.showGenotypes && !compactMode && geno) {
-          anyAncestorGeno = true;
-        }
-        const carrierText = formatCompactCarrierDisclosure(a, {
-          herdById,
-          includeCleared: true,
-          ultraCompact: compactMode,
-          maxItemsPerGroup: compactMode ? 2 : 4,
-        });
-        const metaParts = [
-          a.tattoo ? `ID: ${escapeHtml(a.tattoo)}` : '',
-          !compactMode && a.variety ? escapeHtml(a.variety) : '',
-          options.showWeights && !compactMode && a.weightGrams > 0
-            ? escapeHtml(formatWeight(a.weightGrams, weightUnit))
-            : '',
-        ].filter(Boolean);
-        const regParts = [
-          a.registrationNumber ? `Reg: ${escapeHtml(a.registrationNumber)}` : '',
-          formatGrandChampionNumber(a.grandChampionNumber)
-            ? escapeHtml(formatGrandChampionNumber(a.grandChampionNumber))
-            : '',
-          a.legsCount > 0 ? escapeHtml(formatLegCount(a.legsCount)) : '',
-        ].filter(Boolean);
-
-        return `<td rowspan="${rowspan}" class="cell ${slotIdx % 2 === 0 ? 'sire' : 'dam'}">
-          <div class="name">${escapeHtml(a.name)}</div>
-          ${metaParts.length ? `<div class="meta">${metaParts.join(' &middot; ')}</div>` : ''}
-          ${!compactMode && a.birthDateIso ? `<div class="meta">DOB: ${escapeHtml(formatReadableDate(a.birthDateIso))}</div>` : ''}
-          ${!compactMode && regParts.length ? `<div class="meta">${regParts.join(' &middot; ')}</div>` : ''}
-          ${options.showGenotypes && !compactMode && geno ? `<div class="geno">${escapeHtml(geno)}</div>` : ''}
-          ${carrierText ? `<div class="carrier">${escapeHtml(carrierText)}</div>` : ''}
-        </td>`;
-      };
 
       const rowsHtml: string[] = [];
       for (let r = 0; r < totalRows; r++) {
@@ -681,20 +631,31 @@ function buildStackedPedigreesDocument(params: {
         for (let g = 1; g <= generations; g++) {
           const span = 1 << (generations - g);
           if (r % span === 0) {
-            cells.push(renderAncestorCell(g, Math.floor(r / span), span));
+            const cell = renderPedigreeAncestorCell({
+              style: 'batch',
+              gen: g,
+              idx: Math.floor(r / span),
+              rowspan: span,
+              slotMap,
+              sp,
+              compactMode,
+              showGenotypes: options.showGenotypes,
+              showWeights: Boolean(options.showWeights),
+              effectiveWeightUnit: weightUnit,
+              herdById,
+            });
+            if (cell.showsGenotype) anyAncestorGeno = true;
+            cells.push(cell.html);
           }
         }
         rowsHtml.push(`<tr>${cells.join('')}</tr>`);
       }
 
-      const subjectGeno = options.showGenotypes
-        ? subject.genotypeRaw || formatGenotypeArray(subject.genotype)
-        : '';
-      const subjectCarriers = formatCompactCarrierDisclosure(subject, {
+      const { genotype: subjectGeno, carriers: subjectCarriers } = buildPedigreeSubjectGenetics(
+        subject,
         herdById,
-        includeLineage: true,
-        includeCleared: true,
-      });
+        options.showGenotypes
+      );
       const safePhoto = resolveSafePhoto(
         subject.id,
         options.includePhotos,
@@ -799,9 +760,7 @@ function buildStackedPedigreesDocument(params: {
     body: `
 ${pagesHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }
 
@@ -960,9 +919,7 @@ function buildMiniPedigree4UpDocument(params: {
     body: `
 ${pagesHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }
 
@@ -1143,9 +1100,7 @@ function buildPhotoCards4x6Document(params: {
     body: `
 ${pagesHtml}
 `,
-    metaTags: [
-      `<meta name="color-scheme" content="light only" />`,
-    ],
+    metaTags: defaultHtmlMetaTags(),
   });
 }
 
@@ -1199,9 +1154,7 @@ export function generateBatchPrintHtml(params: {
       body: `
   <p>No ${escapeHtml(sp.name)} animals are selected for batch printing.</p>
 `,
-      metaTags: [
-        `<meta name="color-scheme" content="light only" />`,
-      ],
+      metaTags: defaultHtmlMetaTags(),
     });
   }
 

@@ -16,12 +16,11 @@
  * sentence to show next to the field, or `null` when the field is fine.
  */
 
-/** Longest a date field may run: a YMD ISO string, so a string compare is a date compare. */
-const YMD = /^\d{4}-\d{2}-\d{2}$/;
+import { YMD_DATE } from './helpers';
 
 /** A rabbit cannot be born after today. Returns the sentence for the birth-date field. */
 export function futureBirthDateMessage(birthDateIso: string, todayIso: string): string | null {
-  if (!YMD.test(birthDateIso) || !YMD.test(todayIso)) return null;
+  if (!YMD_DATE.test(birthDateIso) || !YMD_DATE.test(todayIso)) return null;
   return birthDateIso > todayIso ? 'Birth date cannot be in the future.' : null;
 }
 
@@ -32,14 +31,14 @@ export function parentBirthOrderMessage(
   sireId: string | undefined,
   damId: string | undefined
 ): string | null {
-  if (!birthDateIso || !YMD.test(birthDateIso)) return null;
+  if (!birthDateIso || !YMD_DATE.test(birthDateIso)) return null;
   const roles: Array<['Sire' | 'Dam', string | undefined]> = [
     ['Sire', sireId],
     ['Dam', damId],
   ];
   const late = roles.flatMap(([role, id]) => {
     const parent = id ? animals.find((animal) => animal.id === id) : undefined;
-    return parent?.birthDateIso && YMD.test(parent.birthDateIso) && parent.birthDateIso > birthDateIso
+    return parent?.birthDateIso && YMD_DATE.test(parent.birthDateIso) && parent.birthDateIso > birthDateIso
       ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
       : [];
   });

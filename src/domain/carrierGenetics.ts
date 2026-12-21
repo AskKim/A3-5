@@ -19,7 +19,7 @@
  * alongside health disclosures such as Megacolon / Charlie Risk or G6S).
  */
 
-import { getGeneticsSpecForSpecies, parseGenotypeString } from './geneticsEngine';
+import { formatGenotypeArray, getGeneticsSpecForSpecies, parseGenotypeString } from './geneticsEngine';
 
 // Re-exported for the screens that already read carrier risks through this module: they get allele
 // inference from the same lazy chunk instead of a second import edge, and the boot closure is not
@@ -1059,4 +1059,20 @@ export function formatCompactCarrierDisclosure(
   ].filter(Boolean);
 
   return parts.join(' · ');
+}
+
+/** Builds a pedigree subject's genotype and full lineage carrier disclosure together. */
+export function buildPedigreeSubjectGenetics(
+  subject: Animal,
+  herdById: Map<string, Animal>,
+  showGenotypes: boolean
+): { genotype: string; carriers: string } {
+  return {
+    genotype: showGenotypes ? subject.genotypeRaw || formatGenotypeArray(subject.genotype) : '',
+    carriers: formatCompactCarrierDisclosure(subject, {
+      herdById,
+      includeLineage: true,
+      includeCleared: true,
+    }),
+  };
 }

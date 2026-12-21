@@ -22,6 +22,111 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:18 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Swept docs/agent/team/: checked npm run names and paths; fixed stale docs/plans/ path in ask/bo.md and ask/bea.md
+- Ref: Text-only team docs sweep; check:doc-claims, audit:docs, agent-doc-links, agent-index, verify:gates and bundle-budget pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
+### 2026-12-20 20:12 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Swept src/app/adminDocs/: fixed retired plan commands in PROJECT_RULES.md and docs/plans/ reference in AGENT_EXPECTATIONS.md; checked npm run names and paths in all pages
+- Ref: Text-only admin docs sweep; doc-claims, audit:docs, agent-doc-links, verify:gates and bundle-budget pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+### 2026-12-20 20:08 CST — chats (chat: freebuff-offline-gcal-links)
+
+- Did: Fixed OFFLINE-GCAL-READ-1, OFFLINE-GCAL-TOKEN-1 and OFFLINE-EXTERNAL-LINKS-1: the four Google Calendar reads and the pending sign-in token exchange make no fetch call while Manual Offline Mode is on, openExternalUrl refuses outside links, and About, Settings, Health Reference and Diagnostics show one short shared keeper sentence. Shared the duplicate device-tier copy between the engine and domain chunks to trim 1443 B on base `/A3-5/` (dev preview) (deviceCapabilityDetector -1730 B, deviceCapabilityProfile +287 B vs 790217958), so dev preview measures 4956.421 KiB against 4957 KiB at 790217958; focused tests 354 pass, verify:gates, both bundle directions, build/chunks, check:doc-claims and diff check pass; no ceiling changed by this branch.
+- Ref: Land through the Merge Train.
+- Do not repeat: Merge Train landing.
+- Chat: freebuff-offline-gcal-links
+### 2026-12-20 20:18 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed M5 404 viewport meta gap: scripts/verify-indexability.ts now requires a phone viewport meta (name=viewport, content width=device-width) on 404.html and reports '404.html: no viewport meta, so a phone lays it out at 980 px.' when absent. Added two red-first tests in src/domain/__tests__/verifyIndexability.test.ts (red line: AssertionError expected [...23] to include '404.html: no viewport meta...'); 6/6 tests green; verify:indexability PASS on dist; one file and one fact only.
+- Ref: Fix lands on queue branch; M5's fixed symptom now has a standing gate check. Shape 19 note in AskKim/staging agent-notes/DEFECT_DONE_WITHOUT_CHECK_2026-12-21.md keeps M9 and C6 as written notes only (not keeper-reachable; a check would cost more machinery than it is worth).
+- Do not repeat: Nothing; staging claim claims/fix-404-viewport-meta.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to return verify:bundle-budget for real budget refusal lines: new format dev precache:/keeper boot:/dev chunks: and the older dev preview (base /A3-5/): / keeper (base /): text still on the 22 failed branches. Added two red-first tests in scripts/report-failed-branches.test.ts (red lines expected undefined to be verify:bundle-budget at lines 35 and 48); tests 16/16 green across reportFailedBranches and bundleBudgetGate suites, tsc exit 0, verify:gates 57/57 PASS. Report check on real failed-1797805764759-06e2e6392 shows failed gate verify:bundle-budget instead of dash. summariseBudgetFailure unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, cleanup report now names the gate for budget refusals.
+- Do not repeat: Nothing; staging claim claims/fix-extract-budget-gate.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 19:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Corrected retired plan commands in src/app/adminDocs/AGENT_EXPECTATIONS.md: removed npm run plans:index, verify:remaining-work and plans:claim; explained staging plans/claims now; checks green
+- Ref: Text-only admin doc fix; doc-claims, audit:docs, agent-doc-links, verify:gates and git diff --check pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, only the Merge Train budget message format.
+- Do not repeat: Nothing; staging claim claims/fix-budget-message.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to name the inner gate from a verify:gates refusal: real status description 'failed-1797814764519-ccaf079: verify:gates: [verify:gates] FAIL verify:wire' now returns verify:wire instead of verify:gates; outer verify:gates kept when no inner FAIL is present and conflicts still read merge conflict. Added scripts/report-failed-branches.test.ts (3 tests, red-first on line 23 expected verify:wire received verify:gates); focused reportFailedBranches suites 8/8 green; regenerated KNOWLEDGE_BASE.md; tsc exit 0; verify:gates 57/57 PASS.
+- Ref: Fix landed on queue branch; no keeper-visible change, only the failed-branch cleanup report cell names the real gate.
+- Do not repeat: Nothing; staging claim claims/fix-extract-failed-gate.md removed when merging lands.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
+### 2026-12-20 19:30 CST — chats (chat: freebuff-offline-five-paths-truth)
+
+- Did: Rewrote the Manual Offline Mode five-path claim in docs/agent/V3_TAG.md on origin/main 703315801: two named paths hold (page navigation and route-open stale-shell check: OFFLINE-NET-1 e062ac391, OFFLINE-NET-2 db9aaacf7; first service-worker install: OFFLINE-NET-3 af5913951), three still leak and stay open (OCR scan-engine fetch, browser-owned GET /sw.js, outside links and pending Google Calendar OAuth token exchange; four Google Calendar read calls also leak). Also corrected the matching row in docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. The offline-switch walk finding page (OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) is archived out of A3-5 to AskKim/staging agent-archive/findings and does not make the blanket five-path claim, so it was not edited. Wire author: chats.
+- Ref: V3_TAG.md and V3_TAG_PAGE_CHECK_2026-12-19.md now match the code on 703315801; no source or test changed; leaks left open for their own work orders.
+- Do not repeat: nothing from Kim; land through the Merge Train
+- Chat: freebuff-offline-five-paths-truth
+### 2026-12-20 19:32 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Claimed workorder-w1-store-split and built rows P1-P2 plus the start of P3. P1: src/hooks/__tests__/storeReplayGate.test.ts boots the real useWorkspaceStore over createMemoryStorageAdapter and replays eight keeper flows (boot, parent edit, breeding with cascaded chores, litter outcome with two kits, backup export, restore, CSV-path breeding import, cross-tab commit), recording the ordered adapter write log, per-step results and the final persisted snapshot in storeReplay.fixtures.json with ISO timestamps, UUIDs and device ids normalised; 17 writes, 1/1 pass twice. P2: one mutated notify line in useWorkspaceStore.ts made the gate red on the save-parent and cross-tab-commit status messages, then restored and green (diff 0). P3 baseline on 161336db5: audit:long-functions 1,474 / 1,051 / 951; verify:fast PASS, build PASS; dev-server Chromium walks with the private browser libraries at 390x844 and 1280x900 had 0 console errors and kept the sample data after reload. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md with screenshots; no line in useWorkspaceStore.ts, sampleData.ts or LitterOutcomeModal.tsx changed.
+- Ref: A3-5 commit 9c55a5b0f (tests, fixtures, state page, README and LIVE_DOCS rows); AskKim/staging 5d8ed0b (plan P1/P2 DONE, P3 WIP, heartbeat); no gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P3 still open: drive add/save animal, breeding + litter outcome, and backup export/restore through the browser at both widths, then start P4; the claim stays with this chat.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
+### 2026-12-20 19:19 CST — chats (chat: freebuff-v3-tag-fix)
+
+- Did: fixed docs/agent/V3_TAG.md: FULL-STORAGE-CRASHLOG-1 marked fixed by 203202da8 with its crashLoggerSelfReporting test; two-tab one-click animal save marked fixed by ccf92ccb7 with the twoTabsSameAnimal tests; dev-preview precache ceiling (base `/A3-5/`, dev preview direction) re-read to 4,957 KiB
+- Ref: open owner rows, offline five-path claim, desktop measurement command debt and post-V3 .XPEDX work left as they are
+- Do not repeat: waits on Merge Train landing
+- Chat: freebuff-v3-tag-fix
+
+### 2026-12-20 19:08 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: C2 of workorder-agent-struggle-ledger (Buffy, owner said ignore the V3 gating): wrote the gates.json decision-source inventory as a new section in docs/agent/rules/MEASURING.md covering all 57 entries with build-derived / config-loaded / text-with-a-reason / not-a-shipped-fact labels; converted verify:browser-floor and verify:reflow to import the values the build and app use (new scripts/buildTargets.ts read by vite.config.ts; BROWSER_WARNING_FLOORS exported from src/engine/primitives/deviceCapabilityProfile.ts; ROUTE_TITLES and DEEP_LINKABLE_ROUTE_NAMES imported from their modules); before/after proof on equivalent rewrites: rewriting the build targets as an IIFE made the old verify:browser-floor fail 2 floor problems, rewriting the warning floors as named constants failed 5, wrapping ROUTE_TITLES in a spread made the old verify:reflow fail, and the same rewrites pass both gates after the change; updated OLD_DEVICE_AND_BROWSER_FLOOR.md and regenerated KNOWLEDGE_BASE.md; verify:gates PASS 57/57, build PASS, tsc PASS, deviceCapability and gateScriptsFailClosed tests 15/15.
+- Ref: Commit cddb9a55f in AskKim/A3-5; AskKim/staging d5cac4f moves workorder-agent-struggle-ledger.yaml to plans/completed/ with C2 [DONE], no open row left and no claim held.
+- Do not repeat: Nothing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+### 2026-12-20 19:08 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Owner said yes on 2026-12-21 to owner row decision-w1-store-split (start W1 of workorder-spaghetti-shape-residuals). Wrote AskKim/staging plans/workorder-w1-store-split.yaml: P1 builds a recorded-replay proof gate over keeper flows, P2 proves the gate can fail by mutation, P3 records the baseline, P4-P6 split useWorkspaceStore, sampleData and LitterOutcomeModal one landing each, P7 closes on the audit:long-functions before/after with the command. Closed workorder-spaghetti-shape-residuals (all rows DONE, moved to plans/completed/). Removed the finished decision-w1-store-split row from src/domain/humanAttentionRegister.ts and bumped HUMAN_REGISTER_REVIEWED_ON to 2026-12-21. No source in the three named files was touched.
+- Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+### 2026-12-20 19:10 CST — chats (chat: zoom-reflow-8 reports preview show editor)
+
+- Did: Fixed Reports mobile preview and Show editor modal at 390 wide, 200% and 400% zoom: Reports back/export buttons wrap and search/Breed With controls stack (.rpt-*); Show editor reuses the .aad-* whole-sheet overlay with wrapped header/footer and stacked results cards (.shw-rc/.shw-r3); 100% unchanged. Added red-first 195/98 px tests in reportsJournalBench and showsScreen suites (8 failed before, 50 tests pass after); npx tsc --noEmit, verify:gates, verify:bundle-budget both directions, verify:wire, verify:wire-index and verify:landing-tree PASS; updated ZOOM_REFLOW_2026-12-20.md with walk tables, limits and 10 screenshots.
+- Ref: Branch freebuff/bef8eb512895b3440fb924a3 based on fresh origin/main cfb47a2ec (merged newer origin/main da26afe1b); exact precache base /A3-5/ (dev preview) 5,075,951 B of 5,075,968 B (17 B headroom), base / (keeper) 4,714,973 B of 4,750,336 B (35,363 B headroom); growth paid by removing duplicate/unused CSS selectors (.font-display, .tabular-nums, .scrollbar-hidden, .kb-sheet-70/76/88vh, .kb-h-88vh, @supports fallbacks for h/max-h 92/88dvh, duplicate .header-admin-button); no ceiling or budget file changed.
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Reports search placeholder, Breed With option copy, summary labels and table scroll, Show editor native select/date/placeholder copy and checkbox-name ellipsis remain copy limits without copy changes; other screens remain out of scope.
+- Chat: zoom-reflow-8 reports preview show editor
+### 2026-12-20 19:12 CST — chats (chat: freebuff-findings-sweep)
+
+- Did: did: findings sweep round: corrected 10 findings pages where fixes landed (V3_TAG_PAGE_CHECK_2026-12-19, BOOT_NAMES_SWEEP_2026-12-20, CODE_REVIEW_D4_AGENT_TEXT_2026-12-20, CODE_REVIEW_R1_DOMAIN_2026-12-20, CODE_REVIEW_R5_SCREENS_2026-12-20, CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20, DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20, MEMORY_MAP_PAGE_CHECK_2026-12-20, SITE_FIELD_GUIDE_READ_2026-12-20, STANDING_CHECKS_2026-12-20)
+- Ref: claim: those findings pages now name the landed commits and tests where present; OFFLINE-SWITCH-NETWORK-WALK, KEEPER-ERROR-MESSAGES, docs-no-reader-2026-12-19 and R6/R7/R8/T1 reviews stay open because no fix landed or the repo cannot settle them
+- Do not repeat: waits: Merge Train landing of this branch
+- Chat: freebuff-findings-sweep
+
+### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
+
+- Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
+- Ref: Ref: docs/agent/state/SITE_FIELD_GUIDE.md; fixes follow docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md B1-B19; no source, test, workflow, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: the six not-checkable or browser-observation claims stay as they are; MEMORY_MAP.md:244 pre-existing check:doc-claims failure is not part of this round.
+- Chat: freebuff/site-field-guide-fix-2026-12-20
+
 ### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
 
 - Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
@@ -3105,3 +3210,9 @@ marker, newest first.
 - Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff-stock-sheet
+### 2026-12-20 19:52 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: W1 P3 repo baseline and P4 first safe slice. P3: baseline commands repeated, then the two existing browser scripts ran on the pre-P4 tree and both failed before any W1 source change — verify:click-through failed 3/3 journeys because setup now lands on All Species while the script expects Dashboard/Herd, and screens:walk passed bundle-hash then timed out on the Herd search box. The full keeper UI walk (add animal, breeding + litter outcome, backup export/restore at 390x844 and 1280x900) is requested from the owner as row P3b and does not block P4 on the owner's word. P4: moved only the inline feedAutoPurgeRanRef + 2.5 s useEffect out of useWorkspaceStore into src/hooks/workspaceStore/useFeedAutoPurge.ts, called at the same spot right after useShowAndFeedActions; same hook order, guards, timer, hidden-tab skip and dependency list. No state, setter, sliceCorePorts member, wiring call or return key moved; useWorkspaceStore body 1,474 to 1,454 lines. Stopped there: remaining inline effects touch state/ref ownership or call order and were not moved. sampleData.ts and LitterOutcomeModal.tsx unchanged. State page updated; README hook-map row, module count 66 to 67, MODULES.md, KNOWLEDGE_BASE.md, AGENT_READING_MAP regenerated.
+- Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
+- Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe

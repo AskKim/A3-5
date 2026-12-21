@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-20';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-21';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -358,24 +358,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
           { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
-        ],
-      },
-      {
-        id: 'decision-w1-store-split',
-        title: 'Say whether the workspace store split starts',
-        summary:
-          'The shape pass measured the store at 1,422 lines, with 51 files over 1,000 lines and 14 functions of 500 or more. A split moves state, closures and call order, and no diff can prove that unchanged, so it cannot be a refactor a chat takes on its own.',
-        action:
-          'Say yes or no to starting row W1 of `workorder-spaghetti-shape-residuals`. If yes, the split gets its own work order with its own gates and lands nothing until those gates exist.',
-        doneWhen: 'The plan row says started with its work order, or parked, and no chat has touched the store.',
-        tier: 'hard',
-        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
-        evidence: [
-          {
-            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
-            contains: "W1: waits on Buffy's",
-          },
-          { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
         ],
       },
       {

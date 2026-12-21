@@ -16,7 +16,7 @@
  */
 
 import { escapeSafeHtml, slugifySegment } from '@engine/primitives';
-import { renderHtmlDocument } from '@engine/render/htmlDocument';
+import { defaultHtmlMetaTags, renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   formatReadableDate,
   todayDateIso,
@@ -177,11 +177,12 @@ body{margin:0;font-family:Helvetica,Arial,sans-serif}
 .animal-cell{width:112px;font-size:10.5px}
 .empty-note{font-size:12px;padding:8px 0;border-bottom:0}
 .sheet-footer{border-top:1px solid #000;margin-top:12px;padding-top:4px;font-size:9.5px}`,
-    metaTags: [
-      '<meta name="color-scheme" content="light only" />',
-      '<meta name="workspace-page-orientation" content="portrait" />',
-      `<meta name="workspace-print-sheet" content="${TASKS_SCREEN_PRINT_SHEET_WIDTH_PX}" />`,
-    ],
+    metaTags: defaultHtmlMetaTags({
+      orientation: 'portrait',
+      extra: [
+        `<meta name="workspace-print-sheet" content="${TASKS_SCREEN_PRINT_SHEET_WIDTH_PX}" />`,
+      ],
+    }),
     body: `<div class="pedigree-frame tasks-sheet"><header class="sheet-header"><div><h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1><p class="sheet-subject">${subject}</p></div><div class="sheet-stamp"><div>Printed ${escapeSafeHtml(printedLabel)}</div><div>${escapeSafeHtml(countLabel)}</div></div></header><table class="tasks-table"><thead><tr><th scope="col" class="tick-cell">Done</th><th scope="col">Task</th><th scope="col" class="due-cell">Due</th><th scope="col" class="category-cell">Category</th><th scope="col" class="priority-cell">Priority</th><th scope="col" class="animal-cell">Animal</th></tr></thead><tbody>${rowsHtml}</tbody></table><footer class="sheet-footer">Printed from ${escapeSafeHtml(appName)} on ${escapeSafeHtml(printedLabel)}.</footer></div>`,
   });
 

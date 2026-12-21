@@ -72,7 +72,7 @@ export function ConsoleWorkspaceTabs({ baseId, activeTab, setActiveTab, setLastS
                   )}
                 </div>
                 <div
-                  className={`text-[10px] truncate mt-0.5 ${
+                  className={`text-[10px] break-words whitespace-normal mt-0.5 ${
                     isActive ? 'text-[var(--workspace-on-sage)]/85' : 'text-[var(--workspace-muted)]'
                   }`}
                 >

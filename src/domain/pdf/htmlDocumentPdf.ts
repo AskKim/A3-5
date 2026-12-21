@@ -12,7 +12,7 @@ import {
 import {
   PT_LETTER_LONG,
   PT_LETTER_SHORT,
-  concatUint8Arrays,
+  buildPdfBaseObjects,
   encodeAsciiBytes,
   escapePdfLiteral,
   estimateTextWidthPt,
@@ -163,47 +163,12 @@ export function buildHtmlDocumentPdfBytes(options: HtmlDocumentPdfOptions): Uint
   }
 
   const fontBaseId = 3 + pageCount * 2;
-  const objects: Array<{ id: number; bytes: Uint8Array }> = [
-    { id: 1, bytes: encodeAsciiBytes('<< /Type /Catalog /Pages 2 0 R >>') },
-    {
-      id: 2,
-      bytes: encodeAsciiBytes(
-        `<< /Type /Pages /Kids [${pageStreams.map((_, i) => `${3 + i * 2} 0 R`).join(' ')}] /Count ${pageCount} >>`
-      ),
-    },
-  ];
-  pageStreams.forEach((stream, index) => {
-    const pageId = 3 + index * 2;
-    objects.push(
-      {
-        id: pageId,
-        bytes: encodeAsciiBytes(
-          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 ${fontBaseId} 0 R /F2 ${fontBaseId + 1} 0 R >> >> /Contents ${pageId + 1} 0 R >>`
-        ),
-      },
-      {
-        id: pageId + 1,
-        bytes: concatUint8Arrays([
-          encodeAsciiBytes(`<< /Length ${stream.byteLength} >>\nstream\n`),
-          stream,
-          encodeAsciiBytes('\nendstream'),
-        ]),
-      }
-    );
+  const objects = buildPdfBaseObjects({
+    pageWidth,
+    pageHeight,
+    pageIds: pageStreams.map((_, i) => 3 + i * 2),
+    pageStreams,
+    fonts: { regular: fontBaseId, bold: fontBaseId + 1 },
   });
-  objects.push(
-    {
-      id: fontBaseId,
-      bytes: encodeAsciiBytes(
-        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>'
-      ),
-    },
-    {
-      id: fontBaseId + 1,
-      bytes: encodeAsciiBytes(
-        '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
-      ),
-    }
-  );
   return assemblePdfDocument(objects);
 }

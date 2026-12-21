@@ -4,13 +4,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # Zoom reflow look, 2026-12-20: Pedigree, Add animal, Shows and Reports at 200% and 400%
 
 **Last-Edited Timestamp:** 2026-12-21
-**Job:** seventh job on form controls at 390 wide and 200% / 400% browser zoom: `Species` and filter selects, date inputs, search boxes and page-card controls on the finding page's four screens. Earlier jobs in the same finding fixed the app header and bottom nav, ancestor cards, report list rows, the Add animal dialog container and show card actions.
-**Base:** fresh `origin/main` `a7053e2db` (fetched from `AskKim/A3-5`; branch `freebuff/bef8eb512895b3440fb924a3`). After merging newer `origin/main` `fa43472a9` and `cc6ec31d0` (which grew the precache and removed tests), the seventh job's tree is measured after its CSS trim at dev-preview precache `5,075,956 B` of `5,075,968 B` (base `/A3-5/`), leaving `12 B` headroom; the keeper direction (base `/`) is also under its ceiling. No ceiling, budget file, prompt, scorecard or deploy file changed.
+**Job:** eighth job on the Reports mobile preview state and the Show editor modal at 390 wide and 200% / 400% browser zoom. The seventh job covered `Species` and filter selects, date inputs, search boxes and page-card controls; earlier jobs fixed the app header and bottom nav, ancestor cards, report list rows, the Add animal dialog container and show card actions.
+**Base:** fresh `origin/main` `cfb47a2ec` (fetched from `AskKim/A3-5`; branch `freebuff/bef8eb512895b3440fb924a3`), which still carried the seventh job's dev-preview precache `5,075,956 B` of `5,075,968 B` (base `/A3-5/`), leaving `12 B` headroom. After merging newer `origin/main` `da26afe1b` (domain refactor, docs archive tidy) and regenerating, the eighth job's tree is measured at dev-preview precache `5,075,951 B` of `5,075,968 B` (base `/A3-5/`), leaving `17 B` headroom (its own branch before the merge measured `5,075,957 B`, so its CSS/JS net was +1 B against the fresh base and its removed selectors paid the growth); the keeper direction (base `/`) is `4,714,973 B` of `4,750,336 B`, leaving `35,363 B` headroom. No ceiling, budget file, prompt, scorecard or deploy file changed.
 **Build walked:** `npm run build:audit` from this tree (`dist/` base `/`), with Shows and Reports enabled through the browser-local override `pedigree.dev.moduleStatusOverrides.v1` because the keeper build hides those two modules (`src/app/moduleHiderIds.ts`).
 
 ## PART 1 — FOR HUMANS
 
-The job walked Pedigree, Reports and Shows at 100%, 200% and 400% in the browser, and rechecked the Add animal form numbers already recorded below (its dialog CSS was not changed by this job). At 200% the page has 195 CSS pixels to lay out in; at 400% it has 98 CSS pixels.
+The eighth job walked Reports mobile preview (Rabbit Roster Report and Breed With Compatibility Report) and the Show editor modal (Add Show and Edit Show with entered animals and results) at 100%, 200% and 400% in the browser. Earlier screens remain as recorded below. At 200% the page has 195 CSS pixels to lay out in; at 400% it has 98 CSS pixels.
 
 ### Screenshots and counts at a glance
 
@@ -20,6 +20,9 @@ The job walked Pedigree, Reports and Shows at 100%, 200% and 400% in the browser
 | Add animal | 12 existing in `docs/agent/state/add-animal-zoom-fix-2026-12-20/`: `add-animal-390-{100,200,400}.png` and the `-{details,parents,bottom}` views | 0 control boxes. `Sire (Buck)` and `Dam (Doe)` native selected text still cut. | 0 control boxes. `Herd Status`, `Sire (Buck)` and `Dam (Doe)` native selected text still cut; birth-date inputs fit. | No (`scrollWidth` equals 390 / 195 / 98) |
 | Shows | 6 updated in `docs/agent/state/zoom-reflow-2026-12-20/`: `shows-390-100.png`, `shows-390-100-top.png`, `shows-390-200.png`, `shows-390-200-top.png`, `shows-390-400.png`, `shows-390-400-top.png` | 0 remaining on the list screen: header/nav, `Species`, `Add Show`, show action buttons and all 5 entry buttons fit and read. | 0 remaining on the list screen: header/nav, `Species`, `Add Show`, show action buttons and all 5 entry buttons fit and read; entry buttons wrap to 44 × 100/132 px. | No (`scrollWidth` equals 390 / 195 / 98) |
 | Reports | 6 updated in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-390-100.png`, `reports-390-100-top.png`, `reports-390-200.png`, `reports-390-200-top.png`, `reports-390-400.png`, `reports-390-400-top.png` | 0 offscreen/under-44 boxes. 1 native select text cut: `Sex & Age Filter`; `Species`, category/date boxes and search box fit; catalog search placeholder still cut. | 0 offscreen/under-44 boxes. 1 native select text cut: `Sex & Age Filter`; `Species`, category/date/search boxes fit; category/date/search native text still cut. | No (`scrollWidth` equals 390 / 195 / 98) |
+| Reports mobile preview (Roster and Breed With) | 4 added in `docs/agent/state/zoom-reflow-2026-12-20/`: `reports-preview-390-{100,200,400}.png`, `reports-breed-390-400.png` | 0 clipped boxes; preview section `scrollWidth` 169 = client 169. Search placeholder and the Breed With select option text are still cut (copy limits); table scrolls sideways inside its own region (169 of 976 px). | 0 clipped boxes; preview section `scrollWidth` 72 = client 72; back/export buttons wrap (56 × 78 / 56 × 88 / 56 × 86 px). Search placeholder, Breed With option text, summary metric labels and long words are cut/wrapped at the 98 px width (copy limits); table scrolls sideways inside its own region (72 of 976 px). | No (`scrollWidth` equals 390 / 195 / 98) |
+| Show editor modal (Add and Edit with results) | 6 added in `docs/agent/state/zoom-reflow-2026-12-20/`: `shows-editor-390-{100,200,400}.png`, `shows-edit-390-{100,200,400}.png` | 0 clipped boxes; form 374 × 776.5, internal scroll body 538.5 px, header 137, footer 73/125 (unchanged). | 0 clipped boxes; whole form scrolls in the overlay (Add 179 × 1094; Edit 179 × 2911); fields 161 × 44; footer buttons wrap; long placeholders/text inputs cut (copy limits). | No (`scrollWidth` equals 390 / 195 / 98) |
+| Show editor modal at 400% | same 6 | — | — | 0 clipped boxes; whole form scrolls in the overlay (Add 82 × 1630; Edit 82 × 4369); fields 64 × 44; results 3-column grid stacked to one column; footer buttons wrap inside 64 px; native select/date/placeholder copy still cut. | No (`scrollWidth` equals 98) |
 
 ### Method
 
@@ -99,7 +102,7 @@ Route `/?route=shows`, `Shows & Events` for Rabbit, sample herd with two shows. 
 
 At 200% and 400% the page scroll widths are 195 and 98; page heights are 1832 and 3551 px.
 
-**Shows reflows cleanly?** Yes for the list screen controls: 0 clipped boxes and 0 cut control labels at 200% and 400%; every control box is inside the viewport with a 44 × 44 px minimum. (The Show editor modal is not part of this finding page's list rows; see out of scope below.)
+**Shows reflows cleanly?** Yes for the list screen controls: 0 clipped boxes and 0 cut control labels at 200% and 400%; every control box is inside the viewport with a 44 × 44 px minimum. (The Show editor modal is covered in its own section below.)
 
 Screenshots for this screen (updated after the seventh job):
 
@@ -148,21 +151,90 @@ Screenshots for this screen (updated after the seventh job):
 | [reports-390-400.png](../state/zoom-reflow-2026-12-20/reports-390-400.png) | Reports at 400%, full page; each filter box inside the viewport |
 | [reports-390-400-top.png](../state/zoom-reflow-2026-12-20/reports-390-400-top.png) | Reports at 400%, top of viewport |
 
+### Reports mobile preview state
+
+Route `/?route=reports`, Rabbit Roster Report and Breed With Compatibility Report, sample herd. This job adds `rpt-b` (back bar), `rpt-k` (back button), `rpt-p` (preview header), `rpt-x` (export group), `rpt-c` (controls row), `rpt-g` (Breed With focus row) and `rpt-s` (row search wrapper) in `src/components/ReportsScreen.tsx`; inside the existing `max-width: 24rem` block, `.rpt-b` wraps and tightens padding, `.rpt-k` wraps and allows anywhere breaks, `.rpt-p h2, .rpt-p p` allow anywhere breaks, `.rpt-x > button` takes `flex: 1 1 100%` and wraps, `.rpt-g` wraps and clears `min-width: 0`, `.rpt-g select` takes `flex: 1 1 100%`, and `.rpt-s input` tightens horizontal padding. The `whitespace-nowrap` class was removed from the back button and the `Focus Animal:` label. At 390 px none of these rules apply, so 100% is unchanged. The filter strip above the preview remains fixed by the seventh job's `.rpt-f`.
+
+| Zoom | Control | Box | What is true now |
+| --- | --- | --- | --- |
+| 100% | All Reports preview controls | unchanged | back 145 × 44, exports 139 × 44 and 146 × 44, search 332 × 44, Breed With select 245 × 44; same as before this job. |
+| 200% | `All Rabbit Reports` back button | 133 × 44 at x=21–154 | fits on one line; no clipping. |
+| 200% | `Download CSV` / `Print / Save PDF` | 153 × 44 each at x=21–174 | boxes fit header; labels read. |
+| 200% | Table search | 153 × 44 at x=21–174, content 123 | box fits; placeholder 203 px is cut (`Search rows in`); copy limit, left unchanged. |
+| 200% | Breed With `Focus Animal:` select | 153 × 44 at x=21–174, content 131 | box fits under a stacked label; selected option copy is 197 px and cut; copy limit, left unchanged. |
+| 200% | Preview section and table region | section 171 wide, scrollWidth 169 = client 169; table region 169 wide, scrollWidth 976, `overflow-x: auto` | no page sideways scroll; table scrolls inside its own region; 0 clipped control boxes. |
+| 400% | `All Rabbit Reports` back button | 56 × 78 at x=21–77, scrollWidth 54 = client 54 | wraps to 3 lines; no clipped text; label unchanged. |
+| 400% | `Download CSV` | 56 × 88 at x=21–77 | wraps icon and text; no clipped text; label unchanged. |
+| 400% | `Print / Save PDF` | 56 × 86 at x=21–77 | wraps icon and text; no clipped text; label unchanged. |
+| 400% | Table search | 56 × 44 at x=21–77, content 26 | box fits; only the first part of the 203 px placeholder can show; copy limit, left unchanged. |
+| 400% | Breed With `Focus Animal:` select | 56 × 44 at x=21–77, content 34 | box fits; select shows `All` + arrow; the 197 px option copy cannot fit at 400% without shortening copy; left per rule 3. |
+| 400% | Preview section and table region | section 74 wide, scrollWidth 72 = client 72; table region 72 wide, scrollWidth 976, `overflow-x: auto` | no page sideways scroll; table scrolls inside its own region; 0 clipped control boxes. |
+| 400% | Preview title, description, summary metrics | text wraps/truncates at 56 px content | `overflow-wrap: anywhere` prevents title/description overflow; existing summary `truncate` still trims labels; not controls, left unchanged. |
+
+At 200% and 400% the preview page scroll widths stay 195 and 98 (page heights 1659 and about 2170–2400 px depending on report). **Reports mobile preview reflows cleanly?** Yes for controls: all back/export/search/Breed With select boxes fit inside 195 and 98 along with a 44 × 44 px minimum; no control text is clipped. Search placeholder, Breed With option text, native table columns and summary labels remain copy-width limits.
+
+Screenshots for this state:
+
+| File | What it shows |
+| --- | --- |
+| [reports-preview-390-100.png](../state/zoom-reflow-2026-12-20/reports-preview-390-100.png) | Roster preview at 390 wide, 100% (unchanged) |
+| [reports-preview-390-200.png](../state/zoom-reflow-2026-12-20/reports-preview-390-200.png) | Roster preview at 200%; wrapped back bar, full-width export buttons and controls |
+| [reports-preview-390-400.png](../state/zoom-reflow-2026-12-20/reports-preview-390-400.png) | Roster preview at 400%; back/export buttons wrapped, search and table region inside 98 px |
+| [reports-breed-390-400.png](../state/zoom-reflow-2026-12-20/reports-breed-390-400.png) | Breed With preview at 400%; stacked `Focus Animal:` row and wrapped header/exports |
+
+### Show editor modal
+
+Route `/?route=shows` → `Add Show` and → `Results` on a sample show with entered animals. The modal now reuses the Add animal dialog container classes: `aad-ov` on `DialogShell`, `aad-p aad-f` on the form, `aad-h`/`aad-t` in `SpeciesShowEditorHeader`, `aad-b` on `DialogScrollBody` and `aad-foot` + `data-dialog-footer` on `SpeciesShowFooter`. At `max-width: 24rem` the existing `.aad-*` rules make the overlay scroll the whole sheet, let the header wrap, keep inputs inside the panel (`.aad-p input, .aad-p select, .aad-p textarea`), and let footer actions wrap. The per-animal results cards get `shw-rc` (0.5rem padding) and `shw-r3` (single-column grid) so the 3-column Legs/Points/Cert grid stacks instead of overlapping. The footer's Cancel/Save group uses Tailwind `flex-wrap`. At 390 px none of these media rules apply, so 100% is unchanged.
+
+| Zoom / state | Control or container | Box | What is true now |
+| --- | --- | --- | --- |
+| 100% Add/Edit | form, header, body, footer, close, actions | form 374 × 776.5 at y=33.8–810.2; header 137; internal scroll body 538.5 (Add) / 486.5 (Edit) `overflow-y: auto`; footer 73/125 | unchanged: still the original sheet cap with internal body scroll; all controls inside viewport. |
+| 200% Add | form + overlay | form 179 × 1094 at x=8–187, y=8–1102; overlay `scrollHeight` 1110 vs client 422; body overflow visible 177 × 702 | whole sheet scrolls in overlay instead of a 40 px inner slot; footer follows body; no "More below" cut-off. |
+| 200% Add | close button | 44 × 44 at x=17–61, y=213–257 | inside header and viewport. |
+| 200% Add | show fields (`Show Name`, `Location`, `Sanctioning Body`, `Event Date`, `Entry Deadline`, `Notes`) | 161 × 44 each at x=17–178 | boxes fit; `ARBA` 41 px in 135 px content reads; long placeholders/notes copy cut (e.g. 303 px show name hint), copy limits left unchanged. |
+| 200% Add | `Cancel` / `Save Show` | 74 × 44 at x=17–91; 96 × 44 at x=17–113 | footer stacks/wraps inside 177 px; readable, no clipping. |
+| 200% Edit | form, header, body, footer | form 179 × 2911 at x=8–187; header 177 × 261; body visible 177 × 2425; footer 177 × 223; overlay scrollHeight 2927 vs 422 | whole editor and results list scroll as one body. |
+| 200% Edit | results row controls | `Remove from Show` 102 × 44; class placement/judge inputs 143 × 44; awards 44 × 44; legs/points/cert 143 × 44; remarks 143 × 56.7; footer `Entry Form` 108 × 44, `Remark Cards` 126 × 44, `Cancel` 74 × 44, `Save Show & Results` 151 × 44 | all inside viewport; results grid stacked to one column; long placeholders cut by copy width only. |
+| 400% Add | form + overlay | form 82 × 1630 at x=8–90, y=8–1638; overlay scrollHeight 1646 vs client 211; header 80 × 589; body visible 80 × 910; footer 80 × 129 | whole sheet scrolls in overlay; header title wraps; no inner 40 px slot. |
+| 400% Add | close button | 44 × 44 at x=17–61, y=541–585 | inside viewport and header. |
+| 400% Add | show fields | 64 × 44 each at x=17–81 | boxes fit; selected `ARBA` 41 px in 38 px content is cut; date inputs and 303/399 px placeholders show only the front; native copy limits, left per rule 3. |
+| 400% Add | `Cancel` / `Save Show` | 53.2 × 44 at x=17–70.2; 64 × 44 at x=17–81 | wrapped inside footer; no clipped labels. |
+| 400% Edit | form, header, body, footer | form 82 × 4369 at x=8–90; header 80 × 533; body visible 80 × 3551; footer 80 × 283; overlay scrollHeight 4369 vs 211 | all results rows in flow; overlay scrolls everything. |
+| 400% Edit | results row controls | `Remove from Show` 46 × 58.6; class placement/judge inputs 46 × 44; awards 44 × 44; legs/points/cert 46 × 44; remarks 46 × 56.7; footer `Entry Form` 64 × 66, `Remark Cards` 64 × 66, `Cancel` 53.2 × 44, `Save Show & Results` 64 × 60 | boxes fit inside viewport; results cards keep 46 px inner controls; labels wrap; placeholders and native text are cut by copy width at 98 px. |
+| 400% Edit | results 3-column grid | `.shw-r3` single column | Legs/Points/Cert each get their own row (46 px wide) instead of overlapping 44 px boxes; 0 offscreen boxes. |
+| 200% / 400% | checkboxes in show string list | native 13 × 13 dot inside labels | box not resized (existing pattern); wrapping labels keep the touch target and names ellipsize with existing `truncate`; not changed. |
+
+At 200% and 400% the modal overlay scroll widths equal 195 / 98 (form 179 / 82 inside 8 px padding), so the dialog never pushes the page sideways. **Show editor modal reflows cleanly?** Yes for control boxes: 0 offscreen or under-44 control boxes at 200% and 400% in both Add and Edit states; all buttons keep at least 44 × 44 px and the whole form scrolls as one body. Native select/date/input copy and long placeholders still cut at 400% (and some at 200%) without shortening copy; the show-string checkbox names keep their existing ellipsis.
+
+Screenshots for this modal:
+
+| File | What it shows |
+| --- | --- |
+| [shows-editor-390-100.png](../state/zoom-reflow-2026-12-20/shows-editor-390-100.png) | Add Show editor at 390 wide, 100% (unchanged sheet with inner scroll body) |
+| [shows-editor-390-200.png](../state/zoom-reflow-2026-12-20/shows-editor-390-200.png) | Add Show editor at 200%; whole sheet in overlay, stacked header and wrapped footer |
+| [shows-editor-390-400.png](../state/zoom-reflow-2026-12-20/shows-editor-390-400.png) | Add Show editor at 400%; all fields/controls inside 98 px, footer stacked |
+| [shows-edit-390-100.png](../state/zoom-reflow-2026-12-20/shows-edit-390-100.png) | Edit Show & Results at 390 wide, 100% (unchanged) |
+| [shows-edit-390-200.png](../state/zoom-reflow-2026-12-20/shows-edit-390-200.png) | Edit Show & Results at 200%; results grid stacked, footer actions wrapped |
+| [shows-edit-390-400.png](../state/zoom-reflow-2026-12-20/shows-edit-390-400.png) | Edit Show & Results at 400%; results cards and footer in flow inside 98 px |
+
 ### Add animal form
 
-Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The dialog container/touch rules from the earlier fix remain unchanged this job. Recheck at 200% and 400%: 0 control boxes pass the viewport edges or fall under 44 × 44 px; the birth-date/day inputs and `Choose a birth date` button wrap inside the card; `Cancel` and `Save Rabbit` sit below the form in flow. Native select text limits stay: `Sire (Buck)` and `Dam (Doe)` selected text is cut at 200% and 400%, and `Herd Status` can cut at 400%; text was not shrunk, as agreed. Screenshots remain the 12 files in `docs/agent/state/add-animal-zoom-fix-2026-12-20/` (`add-animal-390-100.png`, `-100-details.png`, `-100-parents.png`, `-100-bottom.png`, and the same four at 200 and 400).
+Route `/herd/` → `Add Rabbit` → `Keep both` in the sample-data dialog. The dialog container/touch rules from the earlier fix were not edited this job. The two new `.aad-p` containment rules (header flex-wrap, input/select/textarea max/min-width) share the Add animal scope but only wrap/contain controls that are already inside the panel at high zoom; Add animal was not re-walked this job. Earlier recheck at 200% and 400%: 0 control boxes pass the viewport edges or fall under 44 × 44 px; the birth-date/day inputs and `Choose a birth date` button wrap inside the card; `Cancel` and `Save Rabbit` sit below the form in flow. Native select text limits stay: `Sire (Buck)` and `Dam (Doe)` selected text is cut at 200% and 400%, and `Herd Status` can cut at 400%; text was not shrunk, as agreed. Screenshots remain the 12 files in `docs/agent/state/add-animal-zoom-fix-2026-12-20/` (`add-animal-390-100.png`, `-100-details.png`, `-100-parents.png`, `-100-bottom.png`, and the same four at 200 and 400).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 ### Bytes and tests
 
-- **CSS additions:** `.ass` (shared Species switcher), `.rpt-f` (Reports filter strip), `.pbtn`/`.ped-k` (Pedigree page-card controls), `.shw-e` (Shows entry buttons).
-- **Bytes paid inside the job:** after merging newer `origin/main` `fa43472a9` and `cc6ec31d0`, the merged dev-preview tree (base `/A3-5/`) is `5,075,956 B` of `5,075,968 B`, leaving `12 B`; the keeper tree (base `/`) is `4,714,967 B` of `4,750,336 B`, leaving `35,369 B`. The job's CSS/JS growth is paid inside this job, and the merge overage was cleared without moving the ceiling. No existing selector was removed; the freed bytes come from merging the duplicate `@media (max-width: 24rem)` and `@media (max-width: 12rem)` blocks, removing the duplicate `flex-basis: 15rem` declaration from `.flex-wrap > div.flex-1.min-w-0`, and trimming the new rules: `.ass` uniform 0.25rem padding, `.ass select` zero padding, shared `.pbtn`/`.ped-k`/`.shw-e` `overflow-wrap`/zero padding, and dropped redundant `gap`, `width`, `justify-content`, `white-space` and `max-width` declarations. No ceiling or budget file changed.
-- **Red-first tests:** added at 195 px and 98 px in `src/components/__tests__/activeSpeciesSwitcher.render.test.tsx`, `reportsJournalBench.render.test.tsx`, `pedigreeExplorer.render.test.tsx` and `showsScreen.render.test.tsx`; all four files failed before the CSS/JSX fix (8 failing assertions across 4 files) and passed after (74 tests passed). `npx tsc --noEmit` passed; focused tests, `verify:gates`, `verify:bundle-budget` both directions, `verify:wire` and `verify:landing-tree` are run before landing.
+- **CSS additions (eighth job):** `.rpt-b`, `.rpt-k`, `.rpt-p`, `.rpt-x`, `.rpt-c`, `.rpt-g`, `.rpt-s` for the Reports mobile preview; `.shw-rc`, `.shw-r3` for Show results cards; shared `.aad-ov`/`.aad-p`/`.aad-h`/`.aad-t`/`.aad-f`/`.aad-b`/`.aad-foot` reused by the Show editor; new `.aad-p .aad-h` flex-wrap and `.aad-p input, .aad-p select, .aad-p textarea` containment. The seventh job's `.ass`, `.rpt-f`, `.pbtn`, `.ped-k` and `.shw-e` remain.
+- **Bytes paid inside the job:** the final merged eighth-job tree (base `/A3-5/`) is `5,075,951 B` of `5,075,968 B`, leaving `17 B`; the keeper tree (base `/`) is `4,714,973 B` of `4,750,336 B`, leaving `35,363 B`. The pre-job tree was `5,075,956 B` (12 B headroom); the job branch before merging `da26afe1b` measured `5,075,957 B` (+1 B after trims), and the merged main refactor brought the final tree to `5,075,951 B`. No ceiling or budget file changed. Freed bytes come from redundant/duplicate CSS selectors removed from `src/index.css`: duplicate custom `.font-display` and `.tabular-nums` rules (identical Tailwind utilities remain generated), unused `.scrollbar-hidden` and `.scrollbar-hidden::-webkit-scrollbar`, unused `.kb-sheet-70`, `.kb-sheet-76`, `.kb-sheet-88vh` and `.kb-h-88vh` in the base utilities and `@supports` fallbacks, unused `@supports` fallback `.h-\[92dvh\]`, `.max-h-\[92dvh\]` and `.max-h-\[88dvh\]`, and a merged duplicate `.header-admin-button` rule; plus trimming the new rules (dropped the redundant `white-space` declaration, wrapper `.rpt-s` rule, media-scoped header wrap and compact selector lists).
+- **Red-first tests:** added at 195 px and 98 px in `src/components/__tests__/reportsJournalBench.render.test.tsx` (Roster preview controls and Breed With focus row) and `src/components/__tests__/showsScreen.render.test.tsx` (whole-sheet scroll and results/footer stacking); 8 tests failed before the fix (4 in Reports, 4 in Shows) and all 8 focused tests passed after. `npx tsc --noEmit` passed; `verify:gates`, `verify:bundle-budget` both directions, `verify:wire` and `verify:landing-tree` are run before landing.
 
 ### What this look could not check / out of scope
 
 - **A real phone or real browser zoom menu.** 200% and 400% are emulated by shrinking the CSS viewport with touch emulation on; real font fallback rendering was not checked.
 - **Keeper build for Shows and Reports.** Those modules are hidden in the keeper build (`shows` and `reports` hidden), so the audit build is the one that shows them.
 - **Native select/date/search text limits.** The long selected values on Pedigree's subject select, Reports' `Sex & Age Filter` select (and tight 400% category/date controls), the catalog search placeholder, and Add animal's `Sire (Buck)`/`Dam (Doe)`/`Herd Status` selects cannot show their full copy at 400% (and some at 200%) without shortening labels or changing the control; they are recorded and left, as rule 3 requires. Boxes themselves fit and keep 44 × 44 px minimums.
-- **Out of scope this job:** the Reports mobile preview state and the Show editor modal were not part of the finding page's current rows and were not changed; other app screens beyond this finding page that own selects, date inputs, search boxes or card buttons were not walked or changed in this job.
+- **Reports mobile preview text limits:** the table search placeholder (203 px) and Breed With selected option copy (197 px) cannot show at 200%/400%; the preview title/description wrap anywhere at 400%; summary metric labels keep existing `truncate`; the report table keeps its own horizontal scroll (976 px) inside the 169/72 px region; these are copy/data display limits, not control boxes, and were left.
+- **Show editor modal text limits:** at 400% native select/date/input text and long placeholders cannot show in 64 × 44 px boxes (Sanctioning `ARBA` 41 px in 38 px content; Event Date/Deadline, show name/location/notes hints, results placeholders and judge remarks); the show-string checkbox names keep their existing `truncate` ellipsis; labels/title wrap anywhere at 400%. Boxes fit and keep 44 × 44 px minimums; copy was not shortened.
+- **Add animal scope:** its dialog container rules were not edited; the two new `.aad-p` header/input containment rules also match its scope at high zoom but Add animal itself was not re-walked this job.
+- **Out of scope this job:** other app screens beyond this finding page that own selects, date inputs, search boxes or card buttons were not walked or changed in this job.

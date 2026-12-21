@@ -68,7 +68,7 @@ export function SpeciesBreedingsBlock({
           </span>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="font-display text-lg font-semibold truncate">
+              <h2 className="font-display text-lg font-semibold break-words whitespace-normal">
                 Upcoming {speciesProfile.birthEventLabel}s &amp; Active Pairings
               </h2>
               <span className="text-[11px] font-mono text-[var(--workspace-muted)] tabular-nums shrink-0">

@@ -226,6 +226,8 @@ export interface SettingsAndSyncScreenProps {
   saveCalendarAnimal?: WorkspaceStore['saveAnimal'];
   /** Deletes one task from the calendar review's Clear outdated tasks button. */
   deleteCalendarTask?: WorkspaceStore['deleteTask'];
+  /** Deletes the review's outdated tasks in one store write. */
+  deleteCalendarTasks?: WorkspaceStore['deleteTasks'];
   googleAuthConnected?: boolean;
   googleUserEmail?: string | null;
   googleCalendars?: GoogleCalendarOption[];

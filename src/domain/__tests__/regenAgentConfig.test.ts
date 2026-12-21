@@ -282,14 +282,8 @@ describe('regen:agent-config', () => {
     expect(page).toContain(`that prompt = **${fmt(route)} bytes**`);
     expect(page).toContain(`\`FREEBUFF.md\` spends **${fmt(route + primerSizes[2])} bytes**`);
     expect(page).toContain(`\`AGENTS.md\` is ${fmt(primerSizes[0])} bytes but`);
-    expect(renderAll(root).problems).toEqual([]);
-  });
-
-  it('measures exactly the scoped files the gate checks', () => {
-    // One list, two readers: adding a fifth scoped rule file must not leave the survey page measuring
-    // four of them, so the page's list is derived rather than repeated.
     expect(FINDINGS_SCOPED).toEqual(SCOPED_RULES.map((rule) => rule.path));
-    expect(FINDINGS_SCOPED).toHaveLength(SCOPED_RULES.length);
+    expect(renderAll(root).problems).toEqual([]);
   });
 
   it('reports a survey sentence whose figure it can no longer place', () => {

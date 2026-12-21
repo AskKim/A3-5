@@ -43,10 +43,8 @@ import type {
   WorkspaceSnapshot,
 } from '../../domain/models';
 import { todayDateIso } from '../../domain/models';
-import {
-  countSpeciesRecordBreakdown,
-  formatSpeciesRecordBreakdown,
-} from '../../domain/speciesRecordBreakdown';
+import { countSpeciesRecordBreakdown } from '../../domain/models';
+import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import {
   resetImageOptimizerPort,

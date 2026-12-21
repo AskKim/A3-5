@@ -21,6 +21,7 @@ import {
   BreedingRecord,
   CageLocation,
   CareLog,
+  diffCalendarDaysIso as diffCalendarDaysIsoOrNull,
   doesAnimalNeedAttention,
   formatReadableDate,
   isAnimalArchived,
@@ -28,6 +29,7 @@ import {
   pluralizeSpeciesLabel,
   SpeciesProfile,
   todayDateIso,
+  YMD_DATE,
   selectOpenTasks,
 } from './models';
 
@@ -60,12 +62,7 @@ interface ArrivingBabiesAlertEvaluation {
  * Positive means `toIso` is in the future; `0` means same day; negative means past.
  */
 export function diffCalendarDaysIso(fromIso: string, toIso: string): number {
-  const [fy, fm, fd] = fromIso.split('-').map(Number);
-  const [ty, tm, td] = toIso.split('-').map(Number);
-  if (!fy || !fm || !fd || !ty || !tm || !td) return Number.NaN;
-  const fromUtc = Date.UTC(fy, fm - 1, fd);
-  const toUtc = Date.UTC(ty, tm - 1, td);
-  return Math.round((toUtc - fromUtc) / 86_400_000);
+  return diffCalendarDaysIsoOrNull(fromIso, toIso) ?? Number.NaN;
 }
 
 /**
@@ -292,8 +289,6 @@ export function evaluateSpeciesMemoReminderAlert(
 // Active Medication Withdrawal Countdowns & Livestock Safety Alerts
 // ============================================================================
 
-const ISO_CALENDAR_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
 /** One care log with an active medication withdrawal. */
 interface ActiveWithdrawalLogItem {
   log: CareLog;
@@ -359,12 +354,12 @@ export function resolveCareLogWithdrawalClearDateIso(
 ): string {
   const explicit =
     typeof log.withdrawalClearDateIso === 'string' ? log.withdrawalClearDateIso.trim() : '';
-  if (ISO_CALENDAR_DATE_RE.test(explicit)) {
+  if (YMD_DATE.test(explicit)) {
     return explicit;
   }
   const wDays = Number(log.withdrawalDays) || 0;
   const dateIso = typeof log.dateIso === 'string' ? log.dateIso.trim() : '';
-  if (wDays > 0 && ISO_CALENDAR_DATE_RE.test(dateIso)) {
+  if (wDays > 0 && YMD_DATE.test(dateIso)) {
     return addDaysIso(dateIso, Math.round(wDays));
   }
   return '';
@@ -610,7 +605,7 @@ export function evaluateShowWithdrawalConflicts(
   }
 ): ShowWithdrawalConflictEvaluation {
   const cleanDate = typeof showDateIso === 'string' ? showDateIso.trim() : '';
-  if (!ISO_CALENDAR_DATE_RE.test(cleanDate) || selectedAnimalIds.length === 0) {
+  if (!YMD_DATE.test(cleanDate) || selectedAnimalIds.length === 0) {
     return { showDateIso: cleanDate, conflicts: [], hasConflict: false };
   }
 
