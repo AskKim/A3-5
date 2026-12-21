@@ -22,6 +22,7 @@ import {
   decodeTextBytes,
   detectDelimiter,
   extractVirtualEntries,
+  hasBinaryMagicHeader,
   normalizeColumnKey,
   normalizeFlexibleDateIso,
   parseDelimitedTable,
@@ -106,6 +107,18 @@ describe('virtual archive entries', () => {
     const entries = extractVirtualEntries([{ fileName: 'pedigree-readme', bytes: ascii('tag\nA1') }]);
 
     expect(entries[0]).toMatchObject({ extension: 'txt', isMediaOrBinary: false, baseName: 'pedigree-readme' });
+  });
+
+  it.each([
+    ['empty', new Uint8Array(0)],
+    ['short ZIP prefix', new Uint8Array([0x50, 0x4b])],
+    ['short PDF prefix', new Uint8Array([0x25, 0x50, 0x44])],
+    ['zero-filled bytes', new Uint8Array(16)],
+    ['SQLite prefix shorter than its 16-byte magic', ascii('SQLi')],
+    ['PK followed by a non-local-header marker', new Uint8Array([0x50, 0x4b, 0x05, 0x06])],
+    ['wrong PDF signature', ascii('%PDG')],
+  ])('refuses a short or wrong magic header: %s', (_name, bytes) => {
+    expect(hasBinaryMagicHeader(bytes)).toBe(false);
   });
 });
 

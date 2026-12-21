@@ -18,10 +18,22 @@
 
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { NEWER_DATABASE_RELOAD_SENTENCE } from '../databaseChange';
 
 vi.mock('sql.js/dist/sql-wasm.wasm?url', () => ({
   default: path.resolve(process.cwd(), 'node_modules/sql.js/dist/sql-wasm.wasm'),
 }));
+
+const schemaSupport = vi.hoisted(() => ({ version: 0 }));
+vi.mock('../webSqliteSchema', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../webSqliteSchema')>();
+  return {
+    ...real,
+    get SQLITE_SCHEMA_VERSION() {
+      return schemaSupport.version || real.SQLITE_SCHEMA_VERSION;
+    },
+  };
+});
 
 import type { IStorageAdapter } from '../../engine/storage/storageAdapter.interface';
 import type { WorkspaceSnapshot } from '../../domain/models';
@@ -140,6 +152,58 @@ describe('WebSqliteAdapter schema-version boot', () => {
     expect(adapter.getNewerSchemaNotice()).toContain('Update the app before editing records');
     expect(snapshot.animals).toEqual([]);
     expect(adapter.engineName).toBe('Local SQLite (WASM + Newer Build Vault)');
+  });
+
+  it('refuses a save on a database from a newer build and names the reload action', async () => {
+    const source = new FakeVault('Newer Save Seed');
+    const seed = new WebSqliteAdapter('newer-save-seed', source);
+    await seed.initialize();
+    await seed.saveAnimal(makeAnimal('existing-1', { name: 'Existing Doe' }));
+    const bytes = await seed.exportRawSqliteBytes();
+    const future = await withSchemaVersion(bytes as Uint8Array, SQLITE_SCHEMA_VERSION + 1);
+
+    const vault = new FakeVault('Newer Save Vault');
+    primeVault(vault, future);
+    const adapter = new WebSqliteAdapter('newer-save-tab', vault);
+    await adapter.initialize();
+
+    await expect(
+      adapter.saveAnimal(makeAnimal('blocked-1', { name: 'Blocked Doe' }))
+    ).rejects.toThrow(NEWER_DATABASE_RELOAD_SENTENCE);
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.name)).toEqual(['Existing Doe']);
+  });
+
+  it('allows the save again after a reload into the newer build that supports the database', async () => {
+    const source = new FakeVault('Reload Seed');
+    const seed = new WebSqliteAdapter('reload-seed', source);
+    await seed.initialize();
+    await seed.saveAnimal(makeAnimal('before-reload-1', { name: 'Existing Doe' }));
+    const future = await withSchemaVersion(
+      await seed.exportRawSqliteBytes() as Uint8Array,
+      SQLITE_SCHEMA_VERSION + 1
+    );
+
+    const vault = new FakeVault('Reload Vault');
+    primeVault(vault, future);
+    const oldTab = new WebSqliteAdapter('old-tab', vault);
+    await oldTab.initialize();
+    await expect(
+      oldTab.saveAnimal(makeAnimal('blocked-before-reload', { name: 'Blocked Doe' }))
+    ).rejects.toThrow(NEWER_DATABASE_RELOAD_SENTENCE);
+
+    const newerSchemaVersion = SQLITE_SCHEMA_VERSION + 1;
+    schemaSupport.version = newerSchemaVersion;
+    try {
+      const reloaded = new WebSqliteAdapter('reloaded-tab', vault);
+      await reloaded.initialize();
+      await reloaded.saveAnimal(makeAnimal('after-reload-1', { name: 'After Reload Doe' }));
+      const names = (await reloaded.loadSnapshot()).animals.map((a) => a.name);
+      expect(names).toContain('Existing Doe');
+      expect(names).toContain('After Reload Doe');
+      expect(names).toHaveLength(2);
+    } finally {
+      schemaSupport.version = 0;
+    }
   });
 
   it('migrates a database written by an older build without losing the herd', async () => {

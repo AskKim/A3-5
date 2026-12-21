@@ -45,7 +45,10 @@ describe('KindlingCsvImportCard', () => {
     render(
       <KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />
     );
-    fireEvent.change(screen.getByLabelText(/Choose kindling CSV/), {
+    expect(screen.getByText('Import Litter Records Spreadsheet (CSV)')).toBeTruthy();
+    expect(screen.getByText(/Load the Litter Records Spreadsheet from Exporters\./)).toBeTruthy();
+    expect(screen.queryByText(/kindling CSV/i)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
       target: { files: [fileWithText(csv)] },
     });
 
@@ -71,7 +74,7 @@ describe('KindlingCsvImportCard', () => {
     render(
       <KindlingCsvImportCard animals={animals} breedings={[]} onSave={onSave} />
     );
-    fireEvent.change(screen.getByLabelText(/Choose kindling CSV/), {
+    fireEvent.change(screen.getByLabelText(/Choose Litter Records Spreadsheet/), {
       target: { files: [fileWithText(csv)] },
     });
 

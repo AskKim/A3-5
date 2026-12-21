@@ -37,7 +37,7 @@ function renderDialog(overrides: {
       tattoo="CP-1"
       level={overrides.level ?? 'Sex'}
       collisions={collisions}
-      idLabel="Ear Tag / Tattoo"
+      idLabel="ID"
       speciesName="Rabbit"
       onEdit={onEdit}
       onOpenSpeciesSettings={overrides.withSettings ? onOpenSpeciesSettings : undefined}
@@ -52,7 +52,7 @@ describe('EarNumberCollisionDialog', () => {
   it('names the number, the level and every clashing animal', () => {
     const { onClose } = renderDialog();
     expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByText(/Ear number already used/)).toBeTruthy();
+    expect(screen.getByText(/ID already used/)).toBeTruthy();
     expect(screen.getByText(/CP-1/)).toBeTruthy();
     expect(screen.getByText(EAR_NUMBER_UNIQUENESS_EXAMPLES.Sex)).toBeTruthy();
     expect(screen.getByText('Copper · New Zealand · Red · Female')).toBeTruthy();
@@ -69,7 +69,7 @@ describe('EarNumberCollisionDialog', () => {
 
   it('returns to the ear-number field on Edit', () => {
     const { onEdit, onAddAnyway } = renderDialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Edit ear number' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit ID' }));
     expect(onEdit).toHaveBeenCalledTimes(1);
     expect(onAddAnyway).not.toHaveBeenCalled();
   });

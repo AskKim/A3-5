@@ -13,7 +13,7 @@
  */
 
 import { AlertCircle, AlertTriangle, CalendarDays, Loader2, ShieldAlert, X, type LucideIcon } from 'lucide-react';
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { useAnimalEditorForm } from './animalEditor/useAnimalEditorForm';
 import { EarNumberCollisionDialog } from './animalEditor/EarNumberCollisionDialog';
 import { AnimalEditorOffloadPrompt } from './animalEditor/AnimalEditorOffloadPrompt';
@@ -191,6 +191,7 @@ interface EditorWarningAction {
   label: string;
   onClick: () => void;
   primary?: boolean;
+  buttonRef?: RefObject<HTMLButtonElement | null>;
 }
 
 /** One shared warning box for the editor's save-time alerts. */
@@ -202,6 +203,7 @@ function EditorWarning({
   actions,
   disabled,
   className = '',
+  style,
 }: {
   icon: LucideIcon;
   tone?: 'danger';
@@ -210,11 +212,13 @@ function EditorWarning({
   actions: EditorWarningAction[];
   disabled?: boolean;
   className?: string;
+  style?: React.CSSProperties;
 }) {
   const danger = tone === 'danger';
   return (
     <div
       role="alert"
+      style={style}
       className={`${className} p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border ${danger ? 'border-[var(--workspace-danger)]' : 'border-[var(--workspace-terracotta)]'} space-y-3 text-xs`}
     >
       <div className="flex items-start gap-2.5">
@@ -231,6 +235,7 @@ function EditorWarning({
         {actions.map((action, index) => (
           <button
             key={index}
+            ref={action.buttonRef}
             type="button"
             disabled={disabled}
             onClick={action.onClick}
@@ -445,6 +450,21 @@ export function AnimalEditorModal({
   const [legsFieldError, setLegsFieldError] = useState<string | null>(null);
   const [pendingDuplicateTattoo, setPendingDuplicateTattoo] = useState<string | null>(null);
   const [pendingBlankBreedWarning, setPendingBlankBreedWarning] = useState(false);
+  const duplicateTattooAlertRef = useRef<HTMLDivElement | null>(null);
+  const duplicateTattooSaveAnywayRef = useRef<HTMLButtonElement | null>(null);
+  const blankBreedGoBackRef = useRef<HTMLButtonElement | null>(null);
+  // The duplicate ear-number warning shows near the top of the form, away from Save Rabbit;
+  // bring it into view and put focus on its Save anyway choice when it appears.
+  useEffect(() => {
+    if (!pendingDuplicateTattoo) return;
+    duplicateTattooAlertRef.current?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+    duplicateTattooSaveAnywayRef.current?.focus({ preventScroll: true });
+  }, [pendingDuplicateTattoo]);
+  // The blank-breed warning asks for a choice before saving; start on the safe Go Back choice.
+  useEffect(() => {
+    if (!pendingBlankBreedWarning) return;
+    blankBreedGoBackRef.current?.focus();
+  }, [pendingBlankBreedWarning]);
   const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
@@ -552,6 +572,17 @@ export function AnimalEditorModal({
   const openedSnapshotRef = useRef(typedSnapshot);
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [deletedNotice, setDeletedNotice] = useState<string | null>(null);
+  const confirmDiscardRowRef = useRef<HTMLDivElement | null>(null);
+  const lastEditedFieldRef = useRef<HTMLElement | null>(null);
+  // The unsaved-changes ask joins the footer outside the form order; move focus into the ask row.
+  useEffect(() => {
+    if (!confirmDiscard) return;
+    confirmDiscardRowRef.current?.focus();
+  }, [confirmDiscard]);
+  const returnToEditedField = () => {
+    const field = lastEditedFieldRef.current;
+    if (field && field.isConnected) field.focus();
+  };
 
   const requestClose = () => {
     if (deletedNotice) {
@@ -560,6 +591,7 @@ export function AnimalEditorModal({
     }
     if (confirmDiscard) {
       setConfirmDiscard(false);
+      returnToEditedField();
       return;
     }
     if (typedSnapshot !== openedSnapshotRef.current) {
@@ -1132,13 +1164,10 @@ export function AnimalEditorModal({
       setPendingBlankBreedWarning(true);
       return;
     }
-    // A reused number is a warning, never a wall: the first press asks, the second saves. An ear
-    // number the species rules already flag keeps its own dialog, so it is asked first.
-    if (
-      allSameSpeciesTattooPeers.length > 0 &&
-      pendingDuplicateTattoo === null &&
-      earNumberCollisions.length === 0
-    ) {
+    // A reused number is a warning, never a wall: Save asks and focuses the warning, and the
+    // keeper answers with Save anyway. Pressing Save again asks again instead of saving past it.
+    // An ear number the species rules already flag keeps its own dialog, so it is asked first.
+    if (allSameSpeciesTattooPeers.length > 0 && earNumberCollisions.length === 0) {
       setPendingDuplicateTattoo(
         duplicateTattooMessage(tattoo.trim(), allSameSpeciesTattooPeers[0]?.name || '')
       );
@@ -1243,6 +1272,17 @@ export function AnimalEditorModal({
         <form
           noValidate
           onSubmit={(e) => void handleSubmit(e)}
+          onFocusCapture={(e) => {
+            const target = e.target;
+            if (
+              target instanceof HTMLElement &&
+              target.matches(
+                'input:not([type="hidden"]):not([aria-hidden="true"]), textarea, select, [role="combobox"]'
+              )
+            ) {
+              lastEditedFieldRef.current = target;
+            }
+          }}
           className="aad-f flex-1 flex flex-col min-h-0"
         >
           <DialogScrollBody className="aad-b p-6" contentClassName="space-y-5">
@@ -1278,11 +1318,13 @@ export function AnimalEditorModal({
 
           {pendingDuplicateTattoo && (
             <div
+              ref={duplicateTattooAlertRef}
               role="alert"
               className="p-3 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-xs font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-2"
             >
               <span>{pendingDuplicateTattoo}</span>
               <button
+                ref={duplicateTattooSaveAnywayRef}
                 type="button"
                 onClick={() => void checkCapacityThenSave()}
                 className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
@@ -1879,40 +1921,21 @@ export function AnimalEditorModal({
 
           <div
             data-dialog-footer=""
-            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4"
+            className="aad-foot shrink-0 border-t border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-6 py-4 flex flex-col"
           >
             {ageWarning && (
-              <p role="status" className="mb-3 text-xs text-[var(--workspace-terracotta)]">
+              <p
+                role="status"
+                style={{ order: 1 }}
+                className="mb-3 text-xs text-[var(--workspace-terracotta)]"
+              >
                 {ageWarning}
               </p>
             )}
-            {pendingBlankBreedWarning && (
-              <EditorWarning
-                icon={AlertTriangle}
-                className="mb-3"
-                headline="No breed or variety/color — save without a breed?"
-                detail="This animal will not show under a breed in herd viewing and will be left out of breed pedigrees. Go Back to add one, or Save Anyway. Your entries are unchanged."
-                disabled={submitLock.isSubmitting}
-                actions={[
-                  {
-                    label: 'Go Back',
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      document.getElementById(`${baseId}-breed`)?.focus();
-                    },
-                  },
-                  {
-                    label: 'Save Anyway',
-                    onClick: () => {
-                      setPendingBlankBreedWarning(false);
-                      void submitAnimalForm(true);
-                    },
-                    primary: true,
-                  },
-                ]}
-              />
-            )}
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              style={{ order: 3 }}
+              className="flex flex-wrap items-center justify-between gap-3"
+            >
             {isEditing && onDelete ? (
               confirmDelete && initialAnimal ? (
                 <DeleteAnimalDialog
@@ -1963,7 +1986,11 @@ export function AnimalEditorModal({
             {confirmDiscard && (
               // The same ask row the list screens use (ConfirmDeletePrompt), drawn here so the editor
               // chunk graph gains no chunk of its own.
-              <div className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2">
+              <div
+                ref={confirmDiscardRowRef}
+                tabIndex={-1}
+                className="basis-full flex flex-wrap items-center gap-2 rounded-lg border border-[var(--workspace-danger)]/60 bg-[var(--workspace-terracotta-tint)]/40 p-2 outline-none"
+              >
                 <span
                   role="alert"
                   className="flex-1 min-w-[180px] text-[11px] font-medium text-[var(--workspace-danger)]"
@@ -1979,7 +2006,10 @@ export function AnimalEditorModal({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConfirmDiscard(false)}
+                  onClick={() => {
+                    setConfirmDiscard(false);
+                    returnToEditedField();
+                  }}
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] text-[11px]"
                 >
                   Keep editing
@@ -2011,6 +2041,36 @@ export function AnimalEditorModal({
               </button>
             </div>
             </div>
+            {pendingBlankBreedWarning && (
+              // Drawn after the action row in DOM order so forward Tab from Save Rabbit reaches
+              // Go Back and Save Anyway, while flex order keeps the warning above the row.
+              <EditorWarning
+                icon={AlertTriangle}
+                className="mb-3"
+                style={{ order: 2 }}
+                headline="No breed or variety/color — save without a breed?"
+                detail="This animal will not show under a breed in herd viewing and will be left out of breed pedigrees. Go Back to add one, or Save Anyway. Your entries are unchanged."
+                disabled={submitLock.isSubmitting}
+                actions={[
+                  {
+                    label: 'Go Back',
+                    buttonRef: blankBreedGoBackRef,
+                    onClick: () => {
+                      setPendingBlankBreedWarning(false);
+                      document.getElementById(`${baseId}-breed`)?.focus();
+                    },
+                  },
+                  {
+                    label: 'Save Anyway',
+                    onClick: () => {
+                      setPendingBlankBreedWarning(false);
+                      void submitAnimalForm(true);
+                    },
+                    primary: true,
+                  },
+                ]}
+              />
+            )}
           </div>
         </form>
         )}

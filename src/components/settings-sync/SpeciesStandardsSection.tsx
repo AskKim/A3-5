@@ -2,29 +2,8 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: One panel of the settings screen, moved out verbatim so the screen is a
- * composition of the panels it renders.
+ * PART 1 — FOR HUMANS: The species and pedigree standards panel: the species roster, preferred weight unit, default generations, report currency and the judge/pedigree toggles.
  * PART 2 — FOR AI / DEVELOPERS: IMP-597; the bindings slice this panel reads is its props type.
- */
-/**
- * @license
- * SPDX-License-Identifier: AGPL-3.0-or-later
- *
- * PART 1 — FOR HUMANS: Preferences, calendar setup, appearance, and the buttons that launch backups and tools.
- * PART 2 — FOR AI / DEVELOPERS:
- *
- * Workspace Preferences, Calendar Integration, Appearance Studio & Backup/Tool Launchers (`Settings`).
- * Logically organized with a default-open Top Navigation & Status Hub plus 6 collapsible subunits
- * (all defaulting to collapsed until expanded individually or via "Open All"):
- * - Top Unit (Open by default): Title, "Open All / Collapse All" control, unified Quick Launchers
- *   (Backup Hub, Health Library, Help Guides, Developer, About, Prompts), Jump-to-Section nav,
- *   and Live Status strip.
- * 1. Farm & Breeder Details (Workspace name, Breeder name, Logo, Contact & Address with 100% Local Privacy)
- * 2. Species & Pedigree Standards (Merged Species Setup + Units, Currency & Pedigree)
- * 3. Appearance & Custom Color Studio (Theme mode, Warm presets, Custom color pickers)
- * 4. Calendar Integration & Task Alarms (Destination modes, Google calendar, Automated dispatch, Alarms)
- * 5. Device Storage, Photos & Memory (Storage meter, Compression presets, OPFS auto-offload, Device tier)
- * 6. Backup, Install & Shortcuts (Merged Backup/Sync/Install/Health + Keyboard Shortcuts)
  */
 
 import { ChevronDown, ChevronUp, Plus, Sparkles } from 'lucide-react';

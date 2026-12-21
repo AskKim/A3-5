@@ -36,7 +36,8 @@ describe('SampleDataNudges', () => {
 
     expect(screen.getByText('Real records sit beside sample animals')).toBeTruthy();
     expect(screen.getByText(/Rabbit: 1 real record, 2 sample animals/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /remove sample animals/i }));
+    expect(screen.getByRole('button', { name: /remove sample data/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /remove sample data/i }));
     expect(onRemove).toHaveBeenCalledTimes(1);
   });
 
@@ -88,6 +89,8 @@ describe('SampleDataNotice removal menu', () => {
       />
     );
 
+    expect(screen.getByText(/sample animals, not your own/i)).toBeTruthy();
+    expect(screen.queryByText(/demo records/i)).toBeNull();
     expect(screen.queryByRole('menu')).toBeNull();
     expect(removalButton().getAttribute('aria-expanded')).toBe('false');
     openMenu();

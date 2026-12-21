@@ -96,6 +96,38 @@ export function validateUploadFileSize(
   return { ok: true };
 }
 
+export function hasBinaryMagicHeader(bytes: Uint8Array): boolean {
+  if (bytes.byteLength >= 4) {
+    // PDF: %PDF
+    if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+      return true;
+    }
+    // PNG: 89 50 4E 47
+    if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+      return true;
+    }
+    // ZIP/XLSX/DOCX: PK 03 04
+    if (bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04) {
+      return true;
+    }
+    // OLE2 (.xls / .doc): D0 CF 11 E0
+    if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0) {
+      return true;
+    }
+  }
+  // SQLite 3
+  if (
+    bytes.byteLength >= 16 &&
+    bytes[0] === 0x53 &&
+    bytes[1] === 0x51 &&
+    bytes[2] === 0x4c &&
+    bytes[3] === 0x69
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function validateSqliteFileHeader(
   bytes: Uint8Array,
   fileName = 'database.sqlite'

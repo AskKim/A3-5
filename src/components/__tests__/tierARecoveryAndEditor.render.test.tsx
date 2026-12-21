@@ -678,7 +678,7 @@ describe('UnifiedBackupVaultPanel', () => {
     fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
     await waitFor(() =>
       expect(onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')
     );
@@ -690,7 +690,7 @@ describe('UnifiedBackupVaultPanel', () => {
     });
     renderPanel({ onSaveManualVaultBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
         'Could not save this backup snapshot. Try again.'

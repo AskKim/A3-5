@@ -429,7 +429,7 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
                 {statusChoices.map((st) => (
                   <option key={st} value={st}>
                     {st === 'Bred'
-                      ? 'Bred today / mating confirmed'
+                      ? 'Bred'
                       : st === 'Planned'
                         ? 'Planned pairing'
                         : st === 'Palpated Positive'

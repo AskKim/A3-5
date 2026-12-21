@@ -40,7 +40,7 @@ export function MobileBottomNav({
       // DEFECT "TWO NAVS": `display: grid` used to be inline here, and an inline style outranks the
       // `md:hidden` utility, so a wide screen showed this bar under the header's Primary Navigation —
       // two navigations on one screen. The grid is a class now, so the breakpoint can hide it.
-      className="md:hidden grid fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-[var(--workspace-surface)]/95 backdrop-blur-md border-t border-[var(--workspace-border)] items-center"
+      className="md:hidden grid fixed bottom-0 left-0 right-0 z-30 safe-area-nav safe-area-bottom safe-area-edges bg-(--workspace-surface)/95 backdrop-blur-md border-t border-(--workspace-border) items-center"
       // One track per rendered button: the bar always fills its width, whatever is hidden.
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}
     >
@@ -53,12 +53,12 @@ export function MobileBottomNav({
             onClick={() => onNavigate(id)}
             aria-current={active ? 'page' : undefined}
             className={`h-full min-w-0 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
-              active ? 'text-[var(--workspace-ink)] font-semibold' : 'text-[var(--workspace-muted)]'
+              active ? 'text-(--workspace-ink) font-semibold' : 'text-(--workspace-muted)'
             }`}
           >
             <span
               className={`px-2 py-0.5 rounded-full transition-colors ${
-                active ? 'bg-[var(--workspace-accent-fill)] text-[var(--workspace-accent-on-fill)]' : ''
+                active ? 'bg-(--workspace-accent-fill) text-(--workspace-accent-on-fill)' : ''
               }`}
             >
               <Icon className="w-4 h-4" aria-hidden="true" />

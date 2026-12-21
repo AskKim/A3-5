@@ -1361,7 +1361,7 @@ describe('HerdScreen first-animal door', () => {
 
     renderHerd({ logs: [], roster: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull();
   });
 
@@ -1377,15 +1377,14 @@ describe('HerdScreen first-animal door', () => {
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
     expect(rowNames()).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Rabbit' }));
     const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull());
 
     expect(selectedStatus()).toBe('Active (0)');
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     expect(rowNames()).toEqual([]);
     expect(harness.onSaveAnimal).not.toHaveBeenCalled();
   });

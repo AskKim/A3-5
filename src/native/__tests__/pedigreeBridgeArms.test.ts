@@ -335,7 +335,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     bridge.destroy();
   });
 
-  it('sends an empty base64 payload when the WebView has no btoa', async () => {
+  it('encodes the payload with the pure encoder even when the WebView has no btoa', async () => {
     const post = vi.fn();
     vi.stubGlobal('window', iosWindow(post));
     vi.stubGlobal('btoa', undefined);
@@ -350,7 +350,7 @@ describe('PedigreeBridge reachable dark arms', () => {
       })
     ).resolves.toEqual({ ok: true, handledBy: 'ios' });
     const sent = post.mock.calls[0][0] as { payload: { base64Data: string } };
-    expect(sent.payload.base64Data).toBe('');
+    expect(sent.payload.base64Data).toBe('AQI=');
     bridge.destroy();
   });
 

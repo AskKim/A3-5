@@ -490,14 +490,14 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     const handlers = renderVault();
     const note = screen.getByLabelText('Optional backup snapshot note');
     fireEvent.change(note, { target: { value: ' Pre-show check ' } });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith('Pre-show check'));
     expect((note as HTMLInputElement).value).toBe('');
   });
 
   it('saves an unlabelled snapshot and reports a save failure', async () => {
     const handlers = renderVault();
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(handlers.onSaveManualVaultBackup).toHaveBeenCalledWith(undefined));
 
     cleanup();
@@ -505,7 +505,7 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
       throw new Error('Disk full');
     });
     renderVault({ onSaveManualVaultBackup: failingSave });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/ }));
     await waitFor(() => expect(failingSave).toHaveBeenCalledTimes(1));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(

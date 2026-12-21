@@ -68,9 +68,9 @@ describe('SpeciesTaskListPrintButton', () => {
     fireEvent.click(screen.getByRole('button', { name: /Print list/i }));
 
     const dialog = await screen.findByRole('dialog', {}, { timeout: 5000 });
-    expect(dialog.textContent).toContain('Rabbit Master Task List');
+    expect(dialog.textContent).toContain('Tasks — Rabbit');
 
-    const sheet = await screen.findByTitle('Rabbit Master Task List', {}, { timeout: 5000 });
+    const sheet = await screen.findByTitle('Tasks — Rabbit', {}, { timeout: 5000 });
     const html = sheet.getAttribute('srcdoc') ?? '';
     expect(html).toContain('Breed this doe');
     expect(html).not.toContain('Chore already finished');

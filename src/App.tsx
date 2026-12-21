@@ -94,23 +94,23 @@ import {
 } from "./components/ShellModals";
 
 const APP_TERRACOTTA_BANNER =
-  "bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5";
+  "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5";
 const APP_TERRACOTTA_ICON =
-  "w-4 h-4 text-[var(--workspace-terracotta)] shrink-0 mt-0.5";
+  "w-4 h-4 text-(--workspace-terracotta) shrink-0 mt-0.5";
 const APP_ALERT_ACTIONS =
   "flex flex-wrap items-center gap-2 max-w-full";
 const APP_ALERT_BODY =
   "flex items-start gap-2 min-w-0 flex-1";
 const APP_TERRACOTTA_STACK_BANNER =
-  "w-full bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3";
+  "w-full bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-col md:flex-row md:items-center md:justify-between gap-3";
 const APP_ALERT_BUTTON =
-  "min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap";
+  "min-h-[44px] sm:min-h-[32px] px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-medium hover:bg-(--workspace-subtle) whitespace-nowrap";
 const APP_TERRACOTTA_ROW_BANNER =
-  "bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
+  "bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3";
 const APP_LINK_BUTTON =
   "min-h-[44px] sm:min-h-[32px] px-2 text-[11px] underline";
 const APP_MUTED_NOTE =
-  "text-[11px] text-[var(--workspace-muted)] break-words";
+  "text-[11px] text-(--workspace-muted) break-words";
 const APP_ALERT_TEXT_BLOCK =
   "min-w-0 space-y-0.5";
 
@@ -559,11 +559,11 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (store.isLoading) {
     return (
-      <main className="min-h-dvh bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-3">
-          <div className="h-5 w-44 rounded bg-[var(--workspace-subtle)]" />
-          <div className="h-4 w-64 rounded bg-[var(--workspace-subtle)]" />
-          <p className="text-xs text-[var(--workspace-muted)] pt-1">
+      <main className="min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl p-6 space-y-3">
+          <div className="h-5 w-44 rounded bg-(--workspace-subtle)" />
+          <div className="h-4 w-64 rounded bg-(--workspace-subtle)" />
+          <p className="text-xs text-(--workspace-muted) pt-1">
             Opening local offline database...
           </p>
         </div>
@@ -573,12 +573,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
   if (!store.snapshot || !store.activeSpeciesData) {
     return (
-      <main className="min-h-dvh bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex items-center justify-center p-6">
-        <div className="max-w-md w-full bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-4">
+      <main className="min-h-dvh bg-(--workspace-canvas) text-(--workspace-ink) flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl p-6 space-y-4">
           <h1 className="font-display text-lg font-semibold">
             Local Database Recovery Needed
           </h1>
-          <p className="text-xs text-[var(--workspace-muted)]">
+          <p className="text-xs text-(--workspace-muted)">
             {store.errorMessage ||
               "The local offline database did not finish loading. You can reconnect or purge stale browser caches safely."}
           </p>
@@ -592,7 +592,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   store.resetDatabaseConnection(),
                 )
               }
-              className="min-h-[40px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-60"
+              className="min-h-[40px] px-4 py-2 rounded-xl bg-(--workspace-sage) text-(--workspace-on-sage) text-xs font-semibold disabled:opacity-60"
             >
               {reconnectDbLock.isSubmitting
                 ? "Reconnecting..."
@@ -604,7 +604,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 markCleanSessionExit();
                 window.location.reload();
               }}
-              className="min-h-[40px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] text-xs font-medium"
+              className="min-h-[40px] px-4 py-2 rounded-xl border border-(--workspace-border) text-xs font-medium"
             >
               Reload App
             </button>
@@ -754,7 +754,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
   };
   return (
     <PlatformBridgeProvider bridge={activeBridge}>
-      <div className="min-h-dvh overflow-x-clip bg-[var(--workspace-canvas)] text-[var(--workspace-ink)] flex flex-col safe-area-content">
+      <div className="min-h-dvh overflow-x-clip bg-(--workspace-canvas) text-(--workspace-ink) flex flex-col safe-area-content">
         {/* Keep this link first in the shell so it is the first Tab stop on every route. */}
         <a
           href="#main-content"
@@ -772,7 +772,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
       {import.meta.env.DEV && <DevBuildBanner />}
 
         {/* 3-Zone Top Navigation Bar */}
-        <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-[var(--workspace-surface)]/95 backdrop-blur-md border-b border-[var(--workspace-border)] flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
+        <header className="sticky top-0 z-30 min-h-14 safe-area-top safe-area-header w-full bg-(--workspace-surface)/95 backdrop-blur-md border-b border-(--workspace-border) flex items-center justify-between gap-2 md:gap-3 lg:gap-6 overflow-x-clip">
           {/* Zone 1: Single-line Brand Wordmark */}
           <a
             href={routeHrefFor("home", import.meta.env.BASE_URL)}
@@ -813,7 +813,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       ? "Network probe could not reach origin — click to probe in Development"
                       : "Operating in offline workspace mode — click to inspect connectivity"
                 }
-                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-[var(--workspace-sage)] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] hover:opacity-90"
+                className="hidden lg:inline-flex items-center gap-1.5 text-xs font-medium text-(--workspace-sage) px-2.5 py-1 rounded-lg bg-(--workspace-sage-tint) border border-(--workspace-sage) hover:opacity-90"
               >
                 <WifiOff className="w-3.5 h-3.5" aria-hidden />
                 {manualOffline
@@ -837,7 +837,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                 }}
                 title="Reload app preview (stays in full screen)"
                 aria-label="Reload app preview"
-                className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)] items-center justify-center transition-colors text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+                className="hidden sm:flex min-h-[44px] min-w-[44px] rounded-xl border border-(--workspace-border) hover:bg-(--workspace-subtle) items-center justify-center transition-colors text-(--workspace-muted) hover:text-(--workspace-ink)"
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -849,7 +849,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               title="Keyboard shortcuts help (?)"
               aria-label="Keyboard shortcuts help"
               aria-keyshortcuts="?"
-              className="hidden sm:inline-flex header-icon-button p-1 text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]"
+              className="hidden sm:inline-flex header-icon-button p-1 text-(--workspace-muted) hover:text-(--workspace-ink)"
             >
               <HelpCircle className="w-4 h-4" />
             </button>
@@ -867,7 +867,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               aria-keyshortcuts="s"
               title="Settings (Shortcut: S)"
               aria-label="Settings"
-              className="min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-[var(--workspace-border)] hover:bg-[var(--workspace-subtle)]"
+              className="min-h-[44px] sm:min-h-[38px] px-2.5 sm:px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 border border-(--workspace-border) hover:bg-(--workspace-subtle)"
             >
               <Settings className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               Settings
@@ -887,7 +887,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               role="alert"
               data-save-failure-banner=""
               tabIndex={-1}
-              className="bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+              className="bg-(--workspace-terracotta-tint) border border-(--workspace-terracotta) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
             >
               <div className={APP_ALERT_BODY}>
                 <AlertTriangle
@@ -901,7 +901,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => openImportExportHub("backup")}
-                    className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                    className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                   >
                     Open Recovery &amp; Backups
                   </button>
@@ -951,10 +951,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Offline Workspace Mode Banner on Mobile */}
               {!isOnline && (
-                <div className="lg:hidden bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
+                <div className="lg:hidden bg-(--workspace-sage-tint) border border-(--workspace-sage) rounded-xl px-3.5 py-2 text-xs font-medium flex items-center justify-between gap-2">
                   <span className="flex items-center gap-2 min-w-0">
                     <WifiOff
-                      className="w-4 h-4 text-[var(--workspace-sage)] shrink-0"
+                      className="w-4 h-4 text-(--workspace-sage) shrink-0"
                       aria-hidden="true"
                     />
                     <span className="min-w-0">
@@ -977,9 +977,10 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               )}
 
               {/* Release Status / Upgrade Gate Block Warning */}
-              {pwaUpdate.policy !== "pinned" &&
-                pwaUpdate.gateDecision &&
-                !pwaUpdate.gateDecision.canProceedWithDirectSwSwap && (
+              {pwaUpdate.gateDecision &&
+                !pwaUpdate.gateDecision.canProceedWithDirectSwSwap &&
+                (pwaUpdate.policy !== "pinned" ||
+                  pwaUpdate.gateDecision.status === "blocked_newer_database") && (
                   <div
                     role="alert"
                     className={APP_TERRACOTTA_BANNER}
@@ -993,12 +994,25 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <div className="font-semibold">
                           {pwaUpdate.gateDecision.headline}
                         </div>
-                        <div className="text-[11px] text-[var(--workspace-muted)]">
+                        <div className="text-[11px] text-(--workspace-muted)">
                           {pwaUpdate.gateDecision.detail}
                         </div>
                       </div>
                     </div>
                     <div className={APP_ALERT_ACTIONS}>
+                      {pwaUpdate.gateDecision.status ===
+                        "blocked_newer_database" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            markCleanSessionExit();
+                            window.location.reload();
+                          }}
+                          className={APP_ALERT_BUTTON}
+                        >
+                          Reload
+                        </button>
+                      )}
                       {pwaUpdate.gateDecision.status ===
                         "requires_verified_backup" && (
                         <button
@@ -1006,7 +1020,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                           onClick={() =>
                             void store.createAndVerifyPreUpgradeBackup()
                           }
-                          className="min-h-[34px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                          className="min-h-[34px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                         >
                           Verify &amp; Download Safety Backup
                         </button>
@@ -1015,7 +1029,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => setRoute(ROUTES.settings)}
-                          className="min-h-[34px] max-w-full px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold"
+                          className="min-h-[34px] max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) text-[11px] font-semibold"
                         >
                           Manage Updates in Settings
                         </button>
@@ -1032,15 +1046,15 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+                    className="bg-(--workspace-surface) border border-(--workspace-border) text-(--workspace-ink) rounded-xl px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
                   >
-                    <span className="flex items-center gap-2 text-[var(--workspace-muted)]">
+                    <span className="flex items-center gap-2 text-(--workspace-muted)">
                       <RefreshCw
-                        className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0"
+                        className="w-3.5 h-3.5 text-(--workspace-sage) shrink-0"
                         aria-hidden="true"
                       />
                       <span>
-                        <strong className="text-[var(--workspace-ink)]">
+                        <strong className="text-(--workspace-ink)">
                           App Update Available
                         </strong>{" "}
                         (passive notify mode).
@@ -1051,7 +1065,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => setRoute(ROUTES.settings)}
-                          className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+                          className="min-h-[30px] max-w-full px-2.5 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
                         >
                           Review in Settings
                         </button>
@@ -1069,18 +1083,18 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
+                    className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2.5"
                   >
                     <div className={APP_ALERT_BODY}>
                       <RefreshCw
-                        className="w-4 h-4 text-[var(--workspace-sage)] shrink-0 mt-0.5"
+                        className="w-4 h-4 text-(--workspace-sage) shrink-0 mt-0.5"
                         aria-hidden="true"
                       />
                       <div className={APP_ALERT_TEXT_BLOCK}>
                         <div className="font-semibold">
                           App Update Ready Offline
                         </div>
-                        <div className="text-[11px] text-[var(--workspace-muted)]">
+                        <div className="text-[11px] text-(--workspace-muted)">
                           {hasOpenModal
                             ? "Update deferred while a dialog or editor is open. Save and close your open window before applying so unsaved edits are protected."
                             : pwaUpdate.applyError ||
@@ -1098,7 +1112,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Close the active editor dialog first to protect unsaved changes"
                             : "Activate waiting update and reload cleanly"
                         }
-                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {pwaUpdate.applying
                           ? "Applying Update..."
@@ -1150,7 +1164,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <button
                         type="button"
                         onClick={() => openImportExportHub("backup")}
-                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                        className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                       >
                         Open Backups
                       </button>
@@ -1202,7 +1216,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("sync")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-terracotta-button)] text-white text-[11px] font-semibold"
+                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-terracotta-button) text-white text-[11px] font-semibold"
                         >
                           Review Cloud Sync
                         </button>
@@ -1231,7 +1245,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <div className="font-semibold leading-snug">
                         {store.backupStatus.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
                         {store.backupStatus.detail}
                       </div>
                     </div>
@@ -1248,7 +1262,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                               ),
                             )
                           }
-                          className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
+                          className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                         >
                           {vaultBannerLock.isSubmitting
                             ? "Saving..."
@@ -1260,8 +1274,8 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         onClick={() => openImportExportHub("backup")}
                         className={`min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${
                           store.opfsSupported
-                            ? "border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)]"
-                            : "bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)]"
+                            ? "border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle)"
+                            : "bg-(--workspace-sage) text-(--workspace-on-sage)"
                         }`}
                       >
                         Open Backups
@@ -1288,7 +1302,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                       <div className="font-semibold leading-snug">
                         {vetDocsReminder.headline}
                       </div>
-                      <div className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
+                      <div className="text-[11px] leading-relaxed text-(--workspace-muted)">
                         {vetDocsReminder.detail}
                       </div>
                     </div>
@@ -1300,14 +1314,14 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             mod.markVetDocsBackedUpNow();
                           });
                         }}
-                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Mark Backed Up Today
                       </button>
                       <button
                         type="button"
                         onClick={() => setHealthReferenceSection("pdfs")}
-                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold whitespace-nowrap"
+                        className="min-h-[44px] sm:min-h-[32px] px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-surface) hover:bg-(--workspace-subtle) text-[11px] font-semibold whitespace-nowrap"
                       >
                         Open Vet PDF Folder
                       </button>
@@ -1342,7 +1356,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         {`This device's clock is about ` +
                           formatClockSkewHuman(connectivity.clockSkewMs)}
                       </div>
-                      <div className="text-[11px] text-[var(--workspace-muted)]">
+                      <div className="text-[11px] text-(--workspace-muted)">
                         Your edits are still saved in the right order. Set this
                         device&apos;s date and time to automatic so due-date
                         alerts ring on time.
@@ -1366,7 +1380,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   deviceCapability.browserCompatibility.isOutdatedBrowser) && (
                   <div
                     role="status"
-                    className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-[var(--workspace-ink)] rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
+                    className="bg-(--workspace-surface) border border-(--workspace-border) text-(--workspace-ink) rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-3"
                   >
                     <div className={APP_ALERT_BODY}>
                       <AlertTriangle
@@ -1381,7 +1395,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                             ? "Compatibility Storage Mode Active (IndexedDB JSON)"
                             : "Older Browser Compatibility Mode Active"}
                         </div>
-                        <div className="text-[11px] text-[var(--workspace-muted)]">
+                        <div className="text-[11px] text-(--workspace-muted)">
                           {deviceCapability.browserCompatibility
                             .wasmFallbackActive ||
                           /json fallback/i.test(store.engineName)
@@ -1395,7 +1409,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         <button
                           type="button"
                           onClick={() => openImportExportHub("backup")}
-                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold hover:bg-[var(--workspace-subtle)]"
+                          className="min-h-[44px] sm:min-h-[32px] max-w-full px-3 py-1 rounded-lg border border-(--workspace-border) bg-(--workspace-canvas) text-[11px] font-semibold hover:bg-(--workspace-subtle)"
                         >
                           Open Backups &amp; Compatibility
                         </button>
@@ -1415,7 +1429,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
               {store.statusMessage && (
                 <div
                   role="status"
-                  className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
+                  className="bg-(--workspace-sage-tint) border border-(--workspace-sage) text-(--workspace-ink) rounded-xl px-4 py-2.5 text-xs font-medium flex flex-wrap items-center justify-between gap-3"
                 >
                   <span className="min-w-0 flex-1 break-words">
                     {store.statusMessage}
@@ -1467,7 +1481,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                         store.locateConflictsInHerd(targetSpecies);
                         store.dismissImportConflictAlert();
                       }}
-                      className="min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                      className="min-h-[32px] max-w-full px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
                     >
                       Locate Conflicted Animals
                     </button>
@@ -1519,12 +1533,12 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
 
               {/* Quiet Desktop Keyboard Shortcuts Hint Footer — on every route, so the frame never
             changes shape between screens (owner's decision, 2026-12-12). */}
-              <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-[var(--workspace-border)]/60 text-[11px] text-[var(--workspace-muted)]">
+              <footer className="hidden md:flex items-center justify-between gap-4 pt-3 pb-1 border-t border-(--workspace-border)/60 text-[11px] text-(--workspace-muted)">
                 <span>
                   Shortcuts:{" "}
                   {footerHints.map((hint, index) => (
                     <span key={hint.key}>
-                      <kbd className="font-mono font-semibold text-[var(--workspace-ink)]">
+                      <kbd className="font-mono font-semibold text-(--workspace-ink)">
                         {hint.key}
                       </kbd>{" "}
                       {hint.label}
@@ -1539,7 +1553,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                     <button
                       type="button"
                       onClick={() => setShowHelpDocs(true)}
-                      className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
+                      className="inline-flex items-center gap-1 hover:text-(--workspace-ink) underline underline-offset-2"
                     >
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
                       Docs &amp; Species Guides
@@ -1548,7 +1562,7 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
                   <button
                     type="button"
                     onClick={() => setShowShortcutsHelp(true)}
-                    className="inline-flex items-center gap-1 hover:text-[var(--workspace-ink)] underline underline-offset-2"
+                    className="inline-flex items-center gap-1 hover:text-(--workspace-ink) underline underline-offset-2"
                   >
                     <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     Shortcuts (?)
@@ -1566,9 +1580,9 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-16 md:bottom-5 right-4 z-40 pointer-events-none bg-[var(--workspace-surface)] border border-[var(--workspace-sage)] text-[var(--workspace-ink)] shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
+            className="fixed bottom-16 md:bottom-5 right-4 z-40 pointer-events-none bg-(--workspace-surface) border border-(--workspace-sage) text-(--workspace-ink) shadow-lg rounded-xl px-3.5 py-2 text-xs font-medium flex items-center gap-2"
           >
-            <kbd className="px-1.5 py-0.5 rounded bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)]/40 font-mono text-[11px] font-semibold text-[var(--workspace-sage)]">
+            <kbd className="px-1.5 py-0.5 rounded bg-(--workspace-sage-tint) border border-(--workspace-sage)/40 font-mono text-[11px] font-semibold text-(--workspace-sage)">
               {shortcutToast.key}
             </kbd>
             <span>

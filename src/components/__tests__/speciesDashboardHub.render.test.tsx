@@ -258,7 +258,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
 
     expect(reorderLabels()).toEqual([
       `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
-      `Reorder ${species.name} Master Task List block`,
+      `Reorder Tasks — ${species.name} block`,
       `Reorder ${species.name} Cages & Pens block`,
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
@@ -311,17 +311,17 @@ describe('SpeciesDashboardScreen module blocks', () => {
     expect(reorderLabels()).toEqual([
       `Reorder ${species.name} Feed & Lot Ledger block`,
       'Reorder Shows & Events block',
-      `Reorder ${species.name} Master Task List block`,
+      `Reorder Tasks — ${species.name} block`,
       `Reorder Upcoming ${species.birthEventLabel}s & Active Pairings block`,
       `Reorder ${species.name} Cages & Pens block`,
     ]);
 
     const tasksGroup = screen.getByRole('group', {
-      name: `Reorder ${species.name} Master Task List block`,
+      name: `Reorder Tasks — ${species.name} block`,
     });
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List up` }));
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List down` }));
-    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move ${species.name} Master Task List to top` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} up` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} down` }));
+    fireEvent.click(within(tasksGroup).getByRole('button', { name: `Move Tasks — ${species.name} to top` }));
 
     expect(handlers.moveSpeciesHubBlock.mock.calls).toEqual([
       [species.name, 'tasks', 'up'],
@@ -342,7 +342,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
 
     const dataTransfer = { effectAllowed: '', setData: vi.fn() };
     const feedSection = blockSection(/Feed Inventory & Lot Ledger/);
-    const tasksSection = blockSection(new RegExp(`${species.name} Master Task List`));
+    const tasksSection = blockSection(new RegExp(`Tasks — ${species.name}`));
 
     fireEvent.dragStart(feedSection, { dataTransfer });
     expect(dataTransfer.effectAllowed).toBe('move');
@@ -899,12 +899,12 @@ describe('SpeciesDashboardScreen empty species', () => {
       )
     ).toBeTruthy();
     expect(screen.queryByText(/Master Task List cascading/)).toBeNull();
-    expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Add Rabbit/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);
 
     const register = screen.getByRole('button', {
-      name: new RegExp(`Register First ${species.name}`),
+      name: `Add ${species.name}`,
     });
     const sample = screen.getAllByRole('button', { name: 'Add sample data' })[0]!;
     expect(
@@ -931,7 +931,7 @@ describe('SpeciesDashboardScreen empty species', () => {
     });
 
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`Register First ${species.name}`) })
+      screen.getByRole('button', { name: `Add ${species.name}` })
     );
 
     // The herd screen reads this one-shot ask on arrival and opens the register form, so the keeper

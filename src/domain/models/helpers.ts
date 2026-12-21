@@ -961,7 +961,7 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
     return {
       fieldLabel: 'ID',
       shortLabel: 'ID',
-      placeholder: 'Ear number, e.g. NZR-301',
+      placeholder: 'ID, e.g. NZR-301',
     };
   }
   return {
@@ -1202,6 +1202,9 @@ export function isAnimalNonAdult(
 
 /** JSON backup schema version written by current exports. */
 export const CURRENT_BACKUP_SCHEMA_VERSION = 6;
+/** Keeper sentence for a database newer than this copy; no codes and no schema numbers. */
+export const NEWER_DATABASE_RELOAD_SENTENCE =
+  'This app is behind the database on this device, so saving is stopped until you reload.';
 /** Envelope `version` every backup writer stamps — the container format revision, not the schema. */
 export const BACKUP_ENVELOPE_FORMAT_VERSION = 5;
 /** Schema build tag stored in backups and checked by the upgrade gate. */

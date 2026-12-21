@@ -26,17 +26,17 @@ import {
   stripFreshReloadMarker,
 } from './staleShell';
 
-const CN0 = 'text-[var(--ui-muted)]';
+const CN0 = 'text-(--ui-muted)';
 const CN1 = 'animate-pulse';
 const CN2 = 'font-semibold';
 const CN3 = 'items-center';
 const CN4 = 'min-h-[40px]';
 
-const CL0 = 'border-[var(--ui-border)]';
-const CL1 = 'bg-[var(--ui-subtle)]';
-const CB0 = `bg-[var(--ui-surface)] border ${CL0} rounded-2xl p-6 space-y-4`;
-const CB1 = `${CN4} px-4 py-2 rounded-xl bg-[var(--ui-primary)] text-[var(--ui-on-primary)] text-xs ${CN2} inline-flex ${CN3} gap-1.5`;
-const CB2 = `${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`;
+const CL0 = 'border-(--ui-border)';
+const CL1 = 'bg-(--ui-subtle)';
+const CB0 = `bg-(--ui-surface) border ${CL0} rounded-2xl p-6 space-y-4`;
+const CB1 = `${CN4} px-4 py-2 rounded-xl bg-(--ui-primary) text-(--ui-on-primary) text-xs ${CN2} inline-flex ${CN3} gap-1.5`;
+const CB2 = `${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs ${CN2} inline-flex ${CN3} gap-1.5 hover:bg-(--ui-subtle)`;
 
 type NamedModule = Record<string, unknown>;
 
@@ -625,11 +625,11 @@ export class RouteErrorBoundary extends React.Component<
     return (
       <section
         role="alert"
-        className="bg-[var(--ui-surface)] border border-[var(--ui-accent)] rounded-2xl p-6 space-y-4"
+        className="bg-(--ui-surface) border border-(--ui-accent) rounded-2xl p-6 space-y-4"
       >
         <div className="flex items-start gap-3">
-          <div className={`w-10 h-10 rounded-xl bg-[var(--ui-accent-tint)] border border-[var(--ui-accent)] flex ${CN3} justify-center shrink-0`}>
-            <AlertTriangle className="w-5 h-5 text-[var(--ui-accent)]" aria-hidden="true" />
+          <div className={`w-10 h-10 rounded-xl bg-(--ui-accent-tint) border border-(--ui-accent) flex ${CN3} justify-center shrink-0`}>
+            <AlertTriangle className="w-5 h-5 text-(--ui-accent)" aria-hidden="true" />
           </div>
           <div className="space-y-1 min-w-0">
             <h2 className={`font-display text-lg ${CN2}`}>
@@ -640,7 +640,7 @@ export class RouteErrorBoundary extends React.Component<
                 ? 'This screen module did not finish loading (often due to an offline connection before caching or a fresh app update). Your saved offline database is intact.'
                 : 'An unexpected error interrupted this screen. Your saved offline database remains safe.'}
             </p>
-            <p className="text-[11px] font-mono text-[var(--ui-danger)] break-words pt-1">
+            <p className="text-[11px] font-mono text-(--ui-danger) break-words pt-1">
               {message}
             </p>
           </div>
@@ -685,7 +685,7 @@ export class RouteErrorBoundary extends React.Component<
               activeChunkReloadDefaults.onCleanSessionExit();
               reloadWindowFresh();
             }}
-            className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 hover:bg-[var(--ui-subtle)]`}
+            className={`${CN4} px-4 py-2 rounded-xl border ${CL0} text-xs font-medium inline-flex ${CN3} gap-1.5 hover:bg-(--ui-subtle)`}
           >
             <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             Reload App

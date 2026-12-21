@@ -70,8 +70,8 @@ export function PrimaryNav({
             title={shortcut ? `${label} (Shortcut: ${shortcut.toUpperCase()})` : label}
             className={`py-1 transition-colors whitespace-nowrap shrink-0 border-b-2 ${responsiveClass} ${
               active
-                ? 'border-[var(--workspace-sage)] text-[var(--workspace-ink)] font-semibold'
-                : 'border-transparent text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
+                ? 'border-(--workspace-sage) text-(--workspace-ink) font-semibold'
+                : 'border-transparent text-(--workspace-muted) hover:text-(--workspace-ink)'
             }`}
           >
             {label}
