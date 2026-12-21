@@ -43,6 +43,97 @@ function matchesParentCandidateQuery(candidate: Animal, lowerQuery: string): boo
   );
 }
 
+interface ParentPickerProps {
+  id: string;
+  label: string;
+  value: string;
+  candidates: Animal[];
+  includeArchivedParents: boolean;
+  placeholder: string;
+  /** Text of the blank first option in the plain select. */
+  emptyOptionLabel: string;
+  /** Optional "Unknown or outside herd" option in the searchable picker. */
+  unknownLabel?: string;
+  /** Archived animal kept selected while Include Archived is off. */
+  archivedSelection?: Animal | null;
+  /** Animal the current id points to, for the missing or sex-mismatch option. */
+  currentParent?: Animal | undefined;
+  /** Parent role noun used in the missing-id option: `Sire` or `Dam`. */
+  missingIdLabel: string;
+  /** Keep the empty parentheses on a candidate with no tattoo (breeding logger format). */
+  showBlankTattooParens?: boolean;
+  onChange: (animalId: string) => void;
+}
+
+/**
+ * One parent picker for both the animal editor and the breeding logger: the searchable picker
+ * when archived animals are included, otherwise the plain select. The select names an archived
+ * selection, a sex-mismatch selection and an unlisted id, modeled on the animal editor copy.
+ */
+export function ParentPicker({
+  id,
+  label,
+  value,
+  candidates,
+  includeArchivedParents,
+  placeholder,
+  emptyOptionLabel,
+  unknownLabel,
+  archivedSelection,
+  currentParent,
+  missingIdLabel,
+  showBlankTattooParens = false,
+  onChange,
+}: ParentPickerProps) {
+  if (includeArchivedParents) {
+    return (
+      <SearchableParentPicker
+        id={id}
+        label={label}
+        value={value}
+        candidates={candidates}
+        unknownLabel={unknownLabel}
+        placeholder={placeholder}
+        onChange={onChange}
+      />
+    );
+  }
+
+  const showMissingSelection =
+    Boolean(value) &&
+    !candidates.some((c) => c.id === value) &&
+    archivedSelection?.id !== value;
+
+  return (
+    <select
+      id={id}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      className="w-full min-h-[42px] px-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+    >
+      <option value="">{emptyOptionLabel}</option>
+      {archivedSelection && (
+        <option value={archivedSelection.id}>
+          {archivedSelection.name} ({archivedSelection.tattoo}) [Archived]
+        </option>
+      )}
+      {showMissingSelection && (
+        <option value={value}>
+          {currentParent
+            ? `[Sex Mismatch: ${currentParent.name} (${currentParent.sex}) — unlink or change parent sex]`
+            : `[Unlisted / Missing ${missingIdLabel} ID: ${value.slice(0, 8)} — select Unknown to unlink]`}
+        </option>
+      )}
+      {candidates.map((c) => (
+        <option key={c.id} value={c.id}>
+          {c.name} {showBlankTattooParens || c.tattoo ? `(${c.tattoo})` : ''}
+          {isAnimalArchived(c) ? ' [Archived]' : ''}
+        </option>
+      ))}
+    </select>
+  );
+}
+
 export function SearchableParentPicker({
   id,
   label,
