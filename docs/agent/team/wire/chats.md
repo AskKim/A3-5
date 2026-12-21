@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
+
+- Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
+- Ref: Land through the Merge Train; branch freebuff/ea90f3d152c4bb4908bfb4f8; finding docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing, then the AskKim/staging waiver row update.
+- Chat: zoom-control-walk
+
 ### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
 
 - Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. After merging the newer origin/main (which added 340 B of app code), trimmed redundant CSS selectors (low-power blur list and base/keyboard-open kb-sheet lists) to keep the merged tree inside the unchanged ceiling. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
