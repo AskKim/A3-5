@@ -18,6 +18,18 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:52 CST — dana
+
+- Did: T3-POINTER-SENTENCE-1: the measured-limits pointer on the Tier 2 device text. Option 3 landed, "Measured limits: see the device ladder.", because the ladder table (CapabilityMatrix) renders only on DevelopmentScreen and not below the Tier 2 text on Home, Settings or Getting Started. One sentence added to Tier 2 workloadProfile in src/domain/deviceCapability.ts; red-first test, 13 to 14. Code d773a3f80, merge 08aa1913.
+- Ref: landed 08aa1913
+- Do not repeat: none
+
+### 2026-12-21 15:52 CST — dana
+
+- Did: SAMPLE-NUDGES-FLAKE-1: the sampleDataNudges.render.test.tsx scrollIntoView flake. Cause: the confirmation scroll ran in useEffect, so under jsdom its timing against the act() flush was not deterministic. Fix: useLayoutEffect in src/components/SampleDataNotice.tsx; test untouched and the assertion kept. Checks: tsc, the file five times (20/20), full run 9794 pass with the 5 pre-existing wasm-env failures, gates PASS. Code 1307b8711, merge 0877863.
+- Ref: landed 0877863
+- Do not repeat: none
+
 ### 2026-12-21 15:47 CST — dana
 
 - Did: T1-HANDOFF-8-SLICE-1: an Animal Transfer File no longer writes the sender's species memo into the receiver's species Memo Pad; parseWorkspaceBackupJsonWithStamp moves that memo onto the imported animal's notes as a labelled note 'Species memo from the transfer file:', and the animal's own note stays, labelled 'Animal notes:'; red-first tests in singleAnimalTransfer.test.ts; checks tsc 0, focused 5 files/33 tests pass, verify:gates 0, build 0, verify:bundle-budget 0, git diff --check 0; browser walk at 1280 and 390 merged a transfer file and saw the labelled notes on Maple Kit's profile while Rabbit Memo Pad kept its own text; landed.
