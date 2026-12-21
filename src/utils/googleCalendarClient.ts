@@ -8,7 +8,7 @@
  * Client-Side Google Calendar API Helpers & Offline-First Fallback.
  *
  * - Firebase Auth has been removed so the app has zero external auth/cloud SDK dependencies.
- * - Callers fall back cleanly to offline `.ics` generation and web calendar links.
+ * - Callers fall back cleanly to offline `.ics` generation and web calendar links built in `src/domain/calendarExport.ts`.
  */
 
 import { detectDesktopShellType, type DesktopHostLike } from '@engine/bridge/desktopBridgeAdapter';

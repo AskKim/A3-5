@@ -11,9 +11,9 @@ into storage or the domain to get its work done.
 | `canvasUtils.ts` | Offscreen `<canvas>` / `OffscreenCanvas` teardown and safe area clamping, so image work cannot leak GPU/RAM on Safari or a low-memory tier. |
 | `comboboxListPlacement.ts` | Pure dropdown-list placement geometry: five-row height cap, below/above choice, and clamping to the visible band above a dialog footer. |
 | `comboboxNav.ts` | Pure WAI-ARIA combobox/listbox index math: arrow/Home/End movement, enabled-option skipping, index clamping. |
-| `es2018Shims.ts` | Minimal zero-dependency ES2018 runtime patches (`globalThis`, `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Blob.arrayBuffer`/`text`, `trimStart`/`trimEnd`) without core-js. |
+| `es2018Shims.ts` | Minimal zero-dependency ES2018 runtime patches (`globalThis`, `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Blob.arrayBuffer`/`text`, `trimStart`/`trimEnd`, plus later additions `Array.prototype.at`, `String.prototype.at`, `String.prototype.replaceAll`, `queueMicrotask` and `Object.hasOwn`) without core-js. |
 | `freshShellReload.ts` | The one stale-shell recovery reload: the `?fresh=` address marker, its session key and the page↔worker precache message names, shared by the route loader, the worker and the update manager (IMP-618). |
-| `googleCalendarClient.ts` | Opt-in Google Calendar API helpers with a clean offline fallback (`.ics` generation and web calendar links); no Firebase or cloud SDK. |
+| `googleCalendarClient.ts` | Opt-in Google Calendar API helpers and OAuth redirect/callback with no Firebase or cloud SDK; offline `.ics` generation and web calendar links live in `src/domain/calendarExport.ts`, and callers fall back to them. |
 | `keeperActionField.tsx` | The optional "What were you doing?" box and reader shared by the crash and recovery report screens (`CRASH-REPORT-6`). |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Development-only labelled duration ring for restores, offloads and exports; never throws into the operation it measures. |
