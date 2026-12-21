@@ -67,12 +67,12 @@ export function DevBuildBanner() {
   return (
     <div
       role="status"
-      className="w-full bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-ink)] border-b border-[var(--workspace-terracotta)] px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
+      className="w-full bg-(--workspace-terracotta-tint) text-(--workspace-ink) border-b border-(--workspace-terracotta) px-3 py-1.5 text-[11px] font-medium flex flex-wrap items-center gap-x-2 gap-y-1"
     >
       <span className="font-mono font-semibold">dev build</span>
       <span className="font-mono">uncommitted changes</span>
-      <span className="text-[var(--workspace-muted)]">{why}</span>
-      <span className="font-mono text-[var(--workspace-muted)]">
+      <span className="text-(--workspace-muted)">{why}</span>
+      <span className="font-mono text-(--workspace-muted)">
         repo {sha}
         {behind ? ` · page ${state.commit}` : ''}
       </span>

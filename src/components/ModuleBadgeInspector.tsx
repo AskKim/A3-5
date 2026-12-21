@@ -50,60 +50,55 @@ export function isAppModuleId(id: string): id is AppModuleId {
 
 type BadgeListener = () => void;
 
-const listeners = new Set<BadgeListener>();
-
-let cachedEnabled: boolean | null = null;
-
-/**
- * Reads the stored switch. A blocked or corrupt storage answers `false`: the inspector is a
- * convenience, and its failure must never be the thing that breaks a screen.
- */
-export function readModuleBadgeEnabled(): boolean {
-  if (cachedEnabled !== null) return cachedEnabled;
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    cachedEnabled = window.localStorage.getItem(MODULE_BADGE_STORAGE_KEY) === '1';
-    return cachedEnabled;
-  } catch {
-    // Absence is the answer: blocked or corrupt storage reads as "inspector off".
-    return false;
-  }
-}
-
-function notify(): void {
-  for (const listener of listeners) listener();
-}
-
-/** Writes the switch and tells every mounted badge about it. */
-export function setModuleBadgeEnabled(enabled: boolean): void {
-  cachedEnabled = enabled;
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(MODULE_BADGE_STORAGE_KEY, enabled ? '1' : '0');
+/** Shared localStorage-backed switch used by the inspector preferences below. */
+function createBooleanPreference(storageKey: string) {
+  const listeners = new Set<BadgeListener>();
+  let cached: boolean | null = null;
+  const read = (): boolean => {
+    if (cached !== null) return cached;
+    try {
+      if (typeof window === 'undefined' || !window.localStorage) return false;
+      cached = window.localStorage.getItem(storageKey) === '1';
+      return cached;
+    } catch {
+      // Absence is the answer: blocked or corrupt storage reads as off.
+      return false;
     }
-  } catch {
-    // Remembering the switch across reloads is the whole loss; the run still toggles in place.
-  }
-  notify();
-}
-
-/** Subscribes to the switch; returns the unsubscribe the store contract expects. */
-export function subscribeModuleBadgeEnabled(listener: BadgeListener): () => void {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
   };
+  const set = (enabled: boolean): void => {
+    cached = enabled;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        window.localStorage.setItem(storageKey, enabled ? '1' : '0');
+      }
+    } catch {
+      // Local-only preference; ignore blocked storage.
+    }
+    for (const listener of listeners) listener();
+  };
+  const subscribe = (listener: BadgeListener): (() => void) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  };
+  return [read, set, subscribe, () => { cached = null; }] as const;
 }
 
-/** The current value, for `useSyncExternalStore` and for a one-off read. */
-export function getModuleBadgeEnabled(): boolean {
-  return readModuleBadgeEnabled();
-}
-
-/** Test-only: forget the cached value so the next read comes from storage again. */
-export function resetModuleBadgeCache(): void {
-  cachedEnabled = null;
-}
+const [
+  readModuleBadgeEnabled,
+  setModuleBadgeEnabled,
+  subscribeModuleBadgeEnabled,
+  resetModuleBadgeCache,
+] = createBooleanPreference(MODULE_BADGE_STORAGE_KEY);
+const getModuleBadgeEnabled = readModuleBadgeEnabled;
+export {
+  readModuleBadgeEnabled,
+  setModuleBadgeEnabled,
+  subscribeModuleBadgeEnabled,
+  resetModuleBadgeCache,
+  getModuleBadgeEnabled,
+};
 
 /**
  * The badge switch and its setter, shared by the Admin toggle and every badge on screen.
@@ -111,68 +106,32 @@ export function resetModuleBadgeCache(): void {
  * @returns `[enabled, setEnabled]`
  */
 export function useModuleBadgeEnabled(): readonly [boolean, (next: boolean) => void] {
-  const enabled = useSyncExternalStore(
-    subscribeModuleBadgeEnabled,
-    getModuleBadgeEnabled,
-    () => false
-  );
-  const setEnabled = useCallback((next: boolean) => setModuleBadgeEnabled(next), []);
-  return [enabled, setEnabled] as const;
+  return [
+    useSyncExternalStore(subscribeModuleBadgeEnabled, getModuleBadgeEnabled, () => false),
+    useCallback(setModuleBadgeEnabled, []),
+  ] as const;
 }
 
 /** Dev/audit-only switch: renders hidden `ModuleOwned` panels in place so the inspector can tag them red. */
 const PREVIEW_HIDDEN_PANELS_STORAGE_KEY = 'pedigree.previewHiddenPanels.v1';
-
-const previewHiddenListeners = new Set<BadgeListener>();
-let cachedPreviewHidden: boolean | null = null;
-
-export function readPreviewHiddenPanelsEnabled(): boolean {
-  if (cachedPreviewHidden !== null) return cachedPreviewHidden;
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    cachedPreviewHidden = window.localStorage.getItem(PREVIEW_HIDDEN_PANELS_STORAGE_KEY) === '1';
-    return cachedPreviewHidden;
-  } catch {
-    // Absence is the answer: blocked or corrupt storage reads as "preview off".
-    return false;
-  }
-}
-
-export function setPreviewHiddenPanelsEnabled(enabled: boolean): void {
-  cachedPreviewHidden = enabled;
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(PREVIEW_HIDDEN_PANELS_STORAGE_KEY, enabled ? '1' : '0');
-    }
-  } catch {
-    // Local-only dev preference; ignore blocked storage.
-  }
-  for (const listener of previewHiddenListeners) listener();
-}
-
-function subscribePreviewHiddenPanelsEnabled(listener: BadgeListener): () => void {
-  previewHiddenListeners.add(listener);
-  return () => {
-    previewHiddenListeners.delete(listener);
-  };
-}
-
-function getPreviewHiddenPanelsEnabled(): boolean {
-  return readPreviewHiddenPanelsEnabled();
-}
-
-export function resetPreviewHiddenPanelsCache(): void {
-  cachedPreviewHidden = null;
-}
+const [
+  readPreviewHiddenPanelsEnabled,
+  setPreviewHiddenPanelsEnabled,
+  subscribePreviewHiddenPanelsEnabled,
+  resetPreviewHiddenPanelsCache,
+] = createBooleanPreference(PREVIEW_HIDDEN_PANELS_STORAGE_KEY);
+const getPreviewHiddenPanelsEnabled = readPreviewHiddenPanelsEnabled;
+export {
+  readPreviewHiddenPanelsEnabled,
+  setPreviewHiddenPanelsEnabled,
+  resetPreviewHiddenPanelsCache,
+};
 
 export function usePreviewHiddenPanels(): readonly [boolean, (next: boolean) => void] {
-  const enabled = useSyncExternalStore(
-    subscribePreviewHiddenPanelsEnabled,
-    getPreviewHiddenPanelsEnabled,
-    () => false
-  );
-  const setEnabled = useCallback((next: boolean) => setPreviewHiddenPanelsEnabled(next), []);
-  return [enabled, setEnabled] as const;
+  return [
+    useSyncExternalStore(subscribePreviewHiddenPanelsEnabled, getPreviewHiddenPanelsEnabled, () => false),
+    useCallback(setPreviewHiddenPanelsEnabled, []),
+  ] as const;
 }
 
 /** Reactive view of browser-local sandbox module status overrides. */
@@ -186,57 +145,24 @@ export function useSandboxModuleOverrides(): Readonly<Partial<Record<AppModuleId
 
 /** One versioned key for highlighting heavy/tall sections on active screens. */
 const HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY = 'pedigree.heavyPanels.v1';
-
-const highlightHeavyListeners = new Set<BadgeListener>();
-let cachedHighlightHeavy: boolean | null = null;
-
-export function readHighlightHeavyPanelsEnabled(): boolean {
-  if (cachedHighlightHeavy !== null) return cachedHighlightHeavy;
-  try {
-    if (typeof window === 'undefined' || !window.localStorage) return false;
-    cachedHighlightHeavy = window.localStorage.getItem(HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY) === '1';
-    return cachedHighlightHeavy;
-  } catch {
-    // Absence is the answer: blocked or corrupt storage reads as off.
-    return false;
-  }
-}
-
-export function setHighlightHeavyPanelsEnabled(enabled: boolean): void {
-  cachedHighlightHeavy = enabled;
-  try {
-    if (typeof window !== 'undefined' && window.localStorage) {
-      window.localStorage.setItem(HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY, enabled ? '1' : '0');
-    }
-  } catch {
-    // Local-only dev preference; ignore blocked storage.
-  }
-  for (const listener of highlightHeavyListeners) listener();
-}
-
-function subscribeHighlightHeavyPanelsEnabled(listener: BadgeListener): () => void {
-  highlightHeavyListeners.add(listener);
-  return () => {
-    highlightHeavyListeners.delete(listener);
-  };
-}
-
-function getHighlightHeavyPanelsEnabled(): boolean {
-  return readHighlightHeavyPanelsEnabled();
-}
-
-export function resetHighlightHeavyPanelsCache(): void {
-  cachedHighlightHeavy = null;
-}
+const [
+  readHighlightHeavyPanelsEnabled,
+  setHighlightHeavyPanelsEnabled,
+  subscribeHighlightHeavyPanelsEnabled,
+  resetHighlightHeavyPanelsCache,
+] = createBooleanPreference(HIGHLIGHT_HEAVY_PANELS_STORAGE_KEY);
+const getHighlightHeavyPanelsEnabled = readHighlightHeavyPanelsEnabled;
+export {
+  readHighlightHeavyPanelsEnabled,
+  setHighlightHeavyPanelsEnabled,
+  resetHighlightHeavyPanelsCache,
+};
 
 export function useHighlightHeavyPanels(): readonly [boolean, (next: boolean) => void] {
-  const enabled = useSyncExternalStore(
-    subscribeHighlightHeavyPanelsEnabled,
-    getHighlightHeavyPanelsEnabled,
-    () => false
-  );
-  const setEnabled = useCallback((next: boolean) => setHighlightHeavyPanelsEnabled(next), []);
-  return [enabled, setEnabled] as const;
+  return [
+    useSyncExternalStore(subscribeHighlightHeavyPanelsEnabled, getHighlightHeavyPanelsEnabled, () => false),
+    useCallback(setHighlightHeavyPanelsEnabled, []),
+  ] as const;
 }
 
 interface ElementOwnershipInfo {
@@ -409,8 +335,8 @@ export function ModuleOwnershipPointerPill({ fallbackRouteId }: ModuleOwnershipP
   const isHidden = info.status === 'hidden';
   const ownerText = info.status ? `${info.ownerId} (${info.status})` : info.ownerId;
   const colourClass = isHidden
-    ? 'border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-danger)]'
-    : 'border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)]';
+    ? 'border-(--workspace-danger) bg-(--workspace-terracotta-tint) text-(--workspace-danger)'
+    : 'border-(--workspace-border) bg-(--workspace-surface) text-(--workspace-ink)';
 
   return (
     <div
@@ -527,7 +453,7 @@ export function ModuleBadge({ moduleId, placement = 'panel' }: ModuleBadgeProps)
       <span
         data-module-badge={moduleId}
         aria-hidden="true"
-        className={`pointer-events-none ${position} inline-flex items-center rounded-full border border-[var(--workspace-border)] bg-[var(--workspace-surface)] px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-[var(--workspace-ink)] shadow-sm`}
+        className={`pointer-events-none ${position} inline-flex items-center rounded-full border border-(--workspace-border) bg-(--workspace-surface) px-2 py-0.5 font-mono text-[10px] font-semibold whitespace-nowrap text-(--workspace-ink) shadow-sm`}
       >
         {moduleId}
       </span>

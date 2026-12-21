@@ -55,6 +55,8 @@ import { isAppRouteEnabled } from '@app/ModuleHider';
 import { ArrowRight, X } from 'lucide-react';
 import { Suspense, useEffect } from 'react';
 
+const MODAL_OVERLAY = 'fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center';
+
 const ShortcutsHelpDialog = lazyNamedRoute<{
   dialogRef: React.RefObject<HTMLDivElement | null>;
   onClose: () => void;
@@ -122,7 +124,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+              <div className={MODAL_OVERLAY}>
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Calendar Sync" />
                 </div>
@@ -201,7 +203,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+              <div className={MODAL_OVERLAY}>
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Health Reference Library" />
                 </div>
@@ -226,7 +228,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
         >
           <Suspense
             fallback={
-              <div className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center">
+              <div className={MODAL_OVERLAY}>
                 <div className="w-full max-w-md">
                   <RouteLoadingFallback label="Documentation & Species Guides" />
                 </div>
@@ -253,15 +255,15 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
           onClick={(e) => {
             if (e.target === e.currentTarget) setShowHerdSpeciesPicker(false);
           }}
-          className="fixed inset-0 kb-overlay z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center"
+          className={MODAL_OVERLAY}
         >
-          <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
+          <div className="bg-(--workspace-surface) border border-(--workspace-border) rounded-2xl w-full max-w-lg p-6 space-y-4 focus:outline-none">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 id="herd-species-picker-title" className="font-display text-xl font-semibold">
                   Select Livestock Herd
                 </h2>
-                <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
+                <p className="text-xs text-(--workspace-muted) mt-0.5">
                   Each species keeps its own separate herd, pedigree tree, and records.
                 </p>
               </div>
@@ -269,7 +271,7 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
                 type="button"
                 onClick={() => setShowHerdSpeciesPicker(false)}
                 aria-label="Close species picker"
-                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center"
+                className="min-h-[38px] min-w-[38px] rounded-lg hover:bg-(--workspace-subtle) flex items-center justify-center"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -284,15 +286,15 @@ export function AppShellModals({ deps }: { deps: AppShellModalDeps }) {
                     setShowHerdSpeciesPicker(false);
                     store.selectSpeciesWorkspace(sp.name, ROUTES.herd);
                   }}
-                  className="min-h-[48px] px-4 py-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)] text-left flex items-center justify-between gap-2 transition-colors"
+                  className="min-h-[48px] px-4 py-3 rounded-xl bg-(--workspace-canvas) border border-(--workspace-border) hover:border-(--workspace-sage) hover:bg-(--workspace-subtle) text-left flex items-center justify-between gap-2 transition-colors"
                 >
                   <div>
                     <div className="text-sm font-semibold">{sp.name}</div>
-                    <div className="text-[11px] text-[var(--workspace-muted)]">
+                    <div className="text-[11px] text-(--workspace-muted)">
                       {sp.maleLabel}s &amp; {sp.femaleLabel}s
                     </div>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" />
+                  <ArrowRight className="w-4 h-4 text-(--workspace-sage) shrink-0" />
                 </button>
               ))}
             </div>

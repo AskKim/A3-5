@@ -566,6 +566,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
         const prevSchemaVer = readSqliteUserVersion(this.db);
         reportObservedDatabaseUserVersion(prevSchemaVer, SQLITE_SCHEMA_VERSION);
         if (prevSchemaVer > SQLITE_SCHEMA_VERSION) {
+          reportNewerDatabaseInOpenTab(prevSchemaVer, SQLITE_SCHEMA_VERSION);
           this.newerSchemaNotice = `This device's database was written by a newer version of the app (SQLite schema v${prevSchemaVer}; this build reads up to v${SQLITE_SCHEMA_VERSION}). Update the app before editing records — saving from this older build can discard fields the newer one added.`;
           logDiagnosticEvent({
             level: 'warn',

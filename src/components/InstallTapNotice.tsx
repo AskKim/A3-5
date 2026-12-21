@@ -28,7 +28,7 @@ export function InstallTapNotice({
   return (
     <div
       role="status"
-      className="w-full mx-auto max-w-xl flex items-start gap-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] p-2.5 text-xs text-[var(--workspace-ink)] shadow-lg"
+      className="w-full mx-auto max-w-xl flex items-start gap-2 rounded-xl border border-(--workspace-border) bg-(--workspace-surface) p-2.5 text-xs text-(--workspace-ink) shadow-lg"
     >
       <p className="flex-1">{line}</p>
       <button
@@ -36,7 +36,7 @@ export function InstallTapNotice({
         onClick={onDismiss}
         aria-label="Dismiss install note"
         title="Dismiss install note"
-        className="shrink-0 rounded-lg p-1 text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)]"
+        className="shrink-0 rounded-lg p-1 text-(--workspace-muted) hover:bg-(--workspace-subtle)"
       >
         <X className="w-3.5 h-3.5" aria-hidden="true" />
       </button>

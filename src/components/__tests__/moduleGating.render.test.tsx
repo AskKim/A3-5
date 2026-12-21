@@ -344,8 +344,8 @@ describe('module gating in the shell', () => {
           // that carries the same 44/38 px square, radius, border, hover and transition.
           for (const token of [
             'rounded-xl',
-            'border border-[var(--workspace-border)]',
-            'hover:bg-[var(--workspace-subtle)]',
+            'border border-(--workspace-border)',
+            'hover:bg-(--workspace-subtle)',
             'min-h-[44px]',
             'sm:min-h-[38px]',
           ]) {
@@ -404,7 +404,7 @@ describe('module gating in the shell', () => {
     const settings = within(banner).getByRole('button', { name: 'Settings' });
     expect(settings.getAttribute('aria-current')).toBe('page');
     expect(settings.textContent).toBe('Settings');
-    expect(settings.className).not.toContain('bg-[var(--workspace-sage)]');
+    expect(settings.className).not.toContain('bg-(--workspace-sage)');
 
     mocks.route = HIDDEN_MODULE_ID;
   });

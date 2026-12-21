@@ -92,8 +92,8 @@ export function PwaInstallBanner({
   return (
     <>
       {/* Phone: one line, 44 px touch targets from the shell rule in `src/index.css`. */}
-      <div className="sm:hidden flex items-center gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-2.5 py-1 text-xs">
-        <Download className="w-4 h-4 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+      <div className="sm:hidden flex items-center gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-2.5 py-1 text-xs">
+        <Download className="w-4 h-4 shrink-0 text-(--workspace-sage)" aria-hidden="true" />
         {canPromptInstall ? (
           <button
             type="button"
@@ -102,7 +102,7 @@ export function PwaInstallBanner({
               onInstall();
             }}
             title={hint}
-            className="flex-1 min-w-0 rounded-lg text-left text-[11px] font-semibold text-[var(--workspace-ink)] truncate"
+            className="flex-1 min-w-0 rounded-lg text-left text-[11px] font-semibold text-(--workspace-ink) truncate"
           >
             Install app
           </button>
@@ -125,15 +125,15 @@ export function PwaInstallBanner({
           onClick={dismiss}
           aria-label="Dismiss install offer"
           title="Dismiss install offer"
-          className="shrink-0 rounded-lg px-1.5 text-[var(--workspace-muted)] hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center"
+          className="shrink-0 rounded-lg px-1.5 text-(--workspace-muted) hover:bg-(--workspace-subtle) inline-flex items-center justify-center"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* `sm` and up: the full line, with the same two controls. */}
-      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-xl px-4 py-2.5 text-xs">
-        <span className="text-[var(--workspace-muted)]">{hint}</span>
+      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 bg-(--workspace-surface) border border-(--workspace-border) rounded-xl px-4 py-2.5 text-xs">
+        <span className="text-(--workspace-muted)">{hint}</span>
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           {canPromptInstall && (
             <button
@@ -142,7 +142,7 @@ export function PwaInstallBanner({
                 setTapLine(ANDROID_INSTALL_PROMPT_LINE);
                 onInstall();
               }}
-              className="px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+              className="px-3 py-1 rounded-lg bg-(--workspace-sage) text-(--workspace-on-sage) text-[11px] font-semibold"
             >
               Install app
             </button>
@@ -150,7 +150,7 @@ export function PwaInstallBanner({
           <button
             type="button"
             onClick={dismiss}
-            className="px-2 text-[11px] text-[var(--workspace-muted)] underline"
+            className="px-2 text-[11px] text-(--workspace-muted) underline"
           >
             Dismiss
           </button>

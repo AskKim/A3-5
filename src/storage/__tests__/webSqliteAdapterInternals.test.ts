@@ -175,6 +175,7 @@ import {
 import type { IStorageAdapter } from '@engine/storage';
 import { createSqlJsStatic } from '../webSqliteRuntime';
 import { SQLITE_SCHEMA_VERSION } from '../webSqliteSchema';
+import { NEWER_DATABASE_RELOAD_SENTENCE } from '../databaseChange';
 import { WebSqliteAdapter } from '../webSqliteAdapter';
 
 interface MockRequest<T = unknown> {
@@ -486,7 +487,9 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
     kv.set(IDB_WRITE_EPOCH_KEY, { epoch: 8, writerTabId: 'other', updatedAtIso: '2026-12-17' });
     kv.set(IDB_PRIMARY_KEY, newerBytes);
 
-    await expect(reader.saveAnimal(makeAnimal('newer-blocked-1'))).rejects.toThrow(/reload/i);
+    await expect(reader.saveAnimal(makeAnimal('newer-blocked-1'))).rejects.toThrow(
+      NEWER_DATABASE_RELOAD_SENTENCE
+    );
   });
 
   it('reports no newer copy when both the database and the mirror reads fail', async () => {
