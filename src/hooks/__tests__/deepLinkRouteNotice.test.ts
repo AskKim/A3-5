@@ -21,10 +21,11 @@ import { useStartupHydration } from '../workspaceStore/useStartupHydration';
 import { setSandboxModuleOverride } from '../../app/moduleHiderIds';
 
 describe('explainUnavailableRouteHint', () => {
-  it('names a switched-off module and says the first screen opened instead', () => {
+  it('says a link needs a screen this app does not include and opens on home instead', () => {
     const notice = explainUnavailableRouteHint('herd', () => false);
-    expect(notice).toContain('Herd');
-    expect(notice).toContain('switched off');
+    expect(notice).toBe(
+      'That link needs a screen this app does not include. It opens on the home screen instead.'
+    );
   });
 
   it('explains a screen that cannot be opened from a link alone', () => {
@@ -41,7 +42,9 @@ describe('explainUnavailableRouteHint', () => {
   });
 
   it('trims the hint the way the allowlist does', () => {
-    expect(explainUnavailableRouteHint('  herd  ', () => false)).toContain('Herd');
+    expect(explainUnavailableRouteHint('  herd  ', () => false)).toBe(
+      'That link needs a screen this app does not include. It opens on the home screen instead.'
+    );
   });
 });
 
@@ -138,11 +141,13 @@ describe('the startup notice follows the screen that opened', () => {
     }
   });
 
-  it('says a hidden module is switched off', async () => {
+  it('says a hidden module link needs a screen this app does not include', async () => {
     const { setStatusMessage } = mountBootAt('/?route=reports');
 
     await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
-    expect(setStatusMessage.mock.calls[0][0]).toContain('switched off on this device');
+    expect(setStatusMessage.mock.calls[0][0]).toBe(
+      'That link needs a screen this app does not include. It opens on the home screen instead.'
+    );
   });
 
   it('says nothing on a bare landing load', async () => {
@@ -156,10 +161,11 @@ describe('the startup notice follows the screen that opened', () => {
     const { setRoute, setStatusMessage } = mountBootAt('/admin/');
 
     await waitFor(() => expect(setStatusMessage).toHaveBeenCalled());
-    // `admin` ships hidden (`MODULE_STATUS`), so the honest sentence is the switched-off one, not
+    // `admin` ships hidden (`MODULE_STATUS`), so the honest sentence is the not-included one, not
     // the link-only one that belongs to a module the build keeps.
-    expect(setStatusMessage.mock.calls[0][0]).toContain('Admin');
-    expect(setStatusMessage.mock.calls[0][0]).toContain('switched off on this device');
+    expect(setStatusMessage.mock.calls[0][0]).toBe(
+      'That link needs a screen this app does not include. It opens on the home screen instead.'
+    );
     expect(setRoute).toHaveBeenCalledWith('home');
   });
 

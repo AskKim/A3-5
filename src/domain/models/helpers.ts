@@ -961,7 +961,7 @@ export function getSpeciesIdentifierLabels(speciesName?: string): {
     return {
       fieldLabel: 'ID',
       shortLabel: 'ID',
-      placeholder: 'Ear number, e.g. NZR-301',
+      placeholder: 'ID, e.g. NZR-301',
     };
   }
   return {

@@ -31,7 +31,7 @@ fun escapeBuildConfigString(value: String): String {
 }
 
 val wrapperApplicationId = wrapperProp("pedigree.wrapper.applicationId", "org.askkim.pedigree.wrapper")
-val wrapperVersionCode = wrapperProp("pedigree.wrapper.versionCode", "2").toIntOrNull() ?: 1
+val wrapperVersionCode = wrapperProp("pedigree.wrapper.versionCode", "3").toIntOrNull() ?: 1
 val wrapperVersionNameOverride = (project.findProperty("pedigree.wrapper.versionName") as String?)
     ?.trim()
     ?.takeIf { it.isNotEmpty() }
@@ -57,7 +57,7 @@ android {
         minSdk = 26
         targetSdk = 36
         versionCode = wrapperVersionCode
-        versionName = "0.1.0-alpha.3"
+        versionName = "0.1.0-alpha.4"
         if (wrapperVersionNameOverride != null) {
             versionName = wrapperVersionNameOverride
         }

@@ -1,7 +1,7 @@
 # The Free Pedigree Project Roadmap
 
-**Current Active Phase:** Alpha 3 (`0.1.0-alpha.3`)  
-**Previous Milestone:** Alpha 2 (`0.1.0-alpha.2` — Released & Validated)  
+**Current Active Phase:** Alpha 4 (`0.1.0-alpha.4`)  
+**Previous Milestone:** Alpha 3 (`0.1.0-alpha.3` — tagged and published 2026-12-21)  
 **Repository:** `ask-kim/pedigree`
 
 ---
@@ -12,13 +12,14 @@ The Free Pedigree Project is an offline-first, multi-species pedigree, breeding,
 
 - **Alpha 1 (Completed):** Initial core functionality, pedigree tree calculation, offline storage prototypes, basic breeding tracking.
 - **Alpha 2 (Released):** Hardened multi-species registry (rabbits, goats, sheep, cavies, poultry, cattle, equines, swine, dogs, cats), full offline SQLite WASM / OPFS / IndexedDB storage engine, offline P2P sync and cloud folder sync, automated backup vault with encrypted backups, breeding calendar and scheduler, carrier genetics engine, OCR pedigree card scanner, PDF generation and alternative pedigree certificates, 4-H/FFA youth project books and economics ledger, Android WebView hybrid packaging with offscreen native printing, and robust crash recovery.
-- **Alpha 3 (Active Phase):** Architectural modularization, shared animal profile contracts, universal CSV importer enhancements, and content-agnostic engine scaffold preparation.
+- **Alpha 3 (Tagged and published 2026-12-21):** the tag `v0.1.0-alpha.3` is on `AskKim/Pedigree` `release` at `baadeb2`, and the pre-release published 2026-12-21 01:27 CST with the PWA zip, APKs and Windows installers. Delivered architectural modularization, shared animal profile contracts, universal CSV importer enhancements, content-agnostic engine scaffold preparation, per-species printable exports, all-day dates, and Settings/Import-Export Hub polish. Rows that waited for the tag can start.
+- **Alpha 4 (Active Phase):** the next installer version after `v0.1.0-alpha.3`: device-to-device QR exchange, structural chunk debt, standalone `engine` extraction, the four V4 personal-barn must-haves, and the Evans and Everbreed imports.
 
 ---
 
-## 2. Active Alpha 3 Goals
+## 2. Alpha 3 Goals (Delivered)
 
-The primary objective of Alpha 3 is to prepare the architecture for long-term scalability, clean separation of concerns, and data interoperability without altering or destabilizing working Alpha 2 user features.
+These goals were delivered for Alpha 3 and tagged as `v0.1.0-alpha.3` on 2026-12-21. The architecture stays the baseline for Alpha 4: prepare for long-term scalability, clean separation of concerns, and data interoperability without altering or destabilizing working Alpha 2 user features.
 
 ### 2.1 Modularity & Layered Separation
 - Implement a strict three-layer architectural boundary across the codebase:
@@ -54,33 +55,29 @@ The primary objective of Alpha 3 is to prepare the architecture for long-term sc
 
 ---
 
-## For This Version (v0.1.0-alpha.3)
+## For This Version (v0.1.0-alpha.4)
 
-The gate for this release is `docs/agent/V3_TAG.md`, and this scope list is not the gate.
+The gate for the tagged `v0.1.0-alpha.3` release was `docs/agent/V3_TAG.md`. That tag is cut and
+published on 2026-12-21, on `AskKim/Pedigree` `release` at `baadeb2`; rows that waited for it can
+start.
 
-The scope being cut for this release. Everything here either ships in `v0.1.0-alpha.3` or is moved
-out of this section before the tag exists; finished items move up into the milestone history.
+The scope being cut for `v0.1.0-alpha.4`:
 
-- **Modularity pass:** engine, feature and domain layers separated, with layer, cycle, extraction and
-  Android gates enforcing the direction (see §2.1).
-- **Shared animal profile contract:** one profile shape across species instead of per-species types
-  (see §2.2).
-- **Universal CSV and tabular importer:** preview-and-map flow with per-column type inference
-  (see §2.3).
-- **Automated-tested module surfaces:** the 33 modules the Admin module chart marks `tested` are on
-  this release's list because a suite in this repo drives each one (18 framework, 15 content — see
-  `src/app/adminModuleReference.ts`). The chart's `p2p-sync` entry is the LAN sync protocol, not the
-  unbuilt QR exchange. Automated coverage is not human sign-off: none of these modules has passed
-  human-level testing on real data yet, so that check stays open for every one of them.
-- **Per-species printable exports and all-day calendar entries:** certificates and herd sheets use
-  each species' own terms, and a breeding, kindling or weaning date no longer shifts by timezone.
-- **Hidden-module release flip (owner's own release edit, deferred 2026-11-30):** the hide switch,
-  the build-time screen omission and both build gates are in place (`IMP-340`), and a seven-id trial
-  build was measured and booted; the owner makes the flip themselves as part of the release process
-  when ready, so `MODULE_STATUS` stays all-active in this tree until they do.
+- **Device-to-device QR exchange:** the tagged build prints QR deep links on certificates and cage
+  cards; this version adds scanning to receive a herd.
+- **Structural chunk debt:** the allowlisted circular chunk edges and the dead store-facade layer.
+- **Standalone `engine` extraction:** create the separate engine package once its licence is settled
+  (see §4).
+- **V4 personal-barn must-haves** (`AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`): Google Calendar
+  import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable
+  CSV/backup export.
+- **Evans and Everbreed (Hutch) imports:** Kim placed these after V3 and before V4 on 2026-12-14, in a
+  gap to be kept short (`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`). The **Alpha Preview Import**
+  notice applies to them (core fields only; unmapped fields wait for Beta).
+- **Post-tag work orders:** rows that waited for the `v0.1.0-alpha.3` tag, such as
+  `handoff-opfs-sahpool-hardening`, can start now.
 
-Explicitly out of scope for this version: extracting a standalone `engine` package (§4) and any
-repository or branch split (§3).
+Explicitly out of scope for this version: any repository or branch split (§3).
 
 ### Deferred past this version
 
@@ -89,13 +86,10 @@ Shelf work goes on when someone picks it up. Nothing here is a commitment.
 - **Wool gating (later cleanup):** the Wool / Fiber and IAGARB panel stays on every animal page of every
   breed for now (`docs/decisions/decisions.json`, `2026-12-12-wool-panel-stays-global-until-its-own-module`).
   Give wool its own module id in `src/app/moduleHiderIds.ts` before gating the panel by species or breed.
-- **V4 candidates (`v0.1.0-alpha.4`):** device-to-device QR exchange (Alpha 3 only prints QR deep
-  links on certificates and cage cards; nothing scans one or receives a herd), structural chunk debt
-  (the allowlisted circular chunk edges and the dead store-facade layer), the standalone `engine`
-  extraction, and the four **V4 personal-barn must-haves** in `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`
-  (Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons,
-  and reliable CSV/backup export), and the **Evans and Everbreed (Hutch) imports**, which Kim placed after
-  V3 and before V4 on 2026-12-14, in a gap to be kept short (`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`).
+- **Hidden-module release flip (owner's own release edit, deferred 2026-11-30):** the hide switch,
+  the build-time screen omission and both build gates are in place (`IMP-340`), and a seven-id trial
+  build was measured and booted; the owner makes the flip themselves as part of the release process
+  when ready, so `MODULE_STATUS` stays all-active in this tree until they do.
 - **V5–V6 / Open Public Alpha (`AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`):** build-time `MODULE_STATUS` hiding keeps
   unfinished modules/tables out of the public build; the **Alpha Preview Import** notice (core fields only,
   and unmapped fields wait for Beta) applies to the Evans and Everbreed imports when they land, which is

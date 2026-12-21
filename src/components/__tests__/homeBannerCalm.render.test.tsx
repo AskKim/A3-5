@@ -162,7 +162,7 @@ describe('HOME-BANNER-CALM-1 home notices', () => {
     const warning = within(notices).getByLabelText('Sample data beside real records');
     expect(within(warning).getByText('Real records sit beside sample animals')).toBeTruthy();
     expect(within(warning).getByText(/Rabbit: 1 real record, 2 sample animals/)).toBeTruthy();
-    expect(within(warning).getByRole('button', { name: /Remove sample animals/i })).toBeTruthy();
+    expect(within(warning).getByRole('button', { name: /Remove sample data/i })).toBeTruthy();
     expect(within(warning).getByRole('button', { name: /Hide this sample-data reminder/i })).toBeTruthy();
     expect(within(warning).queryByText(/Sample data is demo-only/)).toBeNull();
 

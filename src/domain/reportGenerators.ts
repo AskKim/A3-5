@@ -188,7 +188,7 @@ export function generateSpeciesReport(
     emptyMessage:
       built.emptyMessage ||
       (speciesAnimals.length === 0
-        ? `The ${speciesProfile.name.toLowerCase()} herd is empty. Use Register First ${speciesProfile.name} in Herd to add the first record.`
+        ? `The ${speciesProfile.name.toLowerCase()} herd is empty. Use Add ${speciesProfile.name} in Herd to add the first record.`
         : `This report has nothing to list yet${
             filter !== 'All' ? ` for ${filter}` : ''
           }. Add ${speciesProfile.name.toLowerCase()} records in the workspace, then check this report again.`),

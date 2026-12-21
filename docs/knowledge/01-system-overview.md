@@ -90,8 +90,8 @@ memo, journal, judge, importExport, settings, development, prompts, suggestions,
 Each species owns its data; animals, breedings, tasks, cages, care logs and shows all carry a
 `species` field and the store narrows to the active one.
 
-**Version and release identity.** `package.json` `version` is `0.1.0-alpha.3`; `public/version.json`
-carries `appVersion` 0.1.0-alpha.3, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
+**Version and release identity.** `package.json` `version` is `0.1.0-alpha.4`; `public/version.json`
+carries `appVersion` 0.1.0-alpha.4, `schemaVersion` 6 and `minDirectUpgradeSchema` 4; `upgradeGate.ts`
 holds `CURRENT_APP_VERSION`, and the Android `versionName` must match. `verify:versions` fails on any
 drift, and `public/status.json` / `version.json` are fetched uncached so a stale cached shell cannot
 claim to be current.

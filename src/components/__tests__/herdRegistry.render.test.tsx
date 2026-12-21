@@ -830,6 +830,25 @@ describe('HerdScreen animal page care log', () => {
     expect(screen.getByText(/via SubQ/)).toBeTruthy();
   });
 
+  it('hides the weight trend chart while growth is hidden and keeps the weight entries and log button', () => {
+    HIDDEN_MODULES.add('growth');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.queryByRole('img', { name: /Weight trend chart/ })).toBeNull();
+    expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
+    cleanup();
+
+    HIDDEN_MODULES.delete('growth');
+    renderHerd({ selectedAnimalId: 'a-doe' });
+
+    expect(screen.getByRole('img', { name: /Weight trend chart/ })).toBeTruthy();
+    expect(screen.getAllByText('Weigh-in').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText('Respiratory check')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
+  });
+
   it('hides the show-leg button, count and type when shows and e-legs are hidden', () => {
     HIDDEN_MODULES.add('shows');
     HIDDEN_MODULES.add('e-legs');
@@ -1361,7 +1380,7 @@ describe('HerdScreen first-animal door', () => {
 
     renderHerd({ logs: [], roster: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull();
   });
 
@@ -1377,15 +1396,14 @@ describe('HerdScreen first-animal door', () => {
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
     expect(rowNames()).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Register First Rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add Rabbit' }));
     const dialog = await screen.findByRole('dialog', { name: /Add Rabbit/ }, { timeout: 5_000 });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: /Add Rabbit/ })).toBeNull());
 
     expect(selectedStatus()).toBe('Active (0)');
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     expect(rowNames()).toEqual([]);
     expect(harness.onSaveAnimal).not.toHaveBeenCalled();
   });

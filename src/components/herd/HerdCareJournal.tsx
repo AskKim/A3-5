@@ -241,7 +241,7 @@ export function HerdCareJournal({
         </div>
       </div>
 
-      {weightPoints.length >= 2 && (
+      {isAppRouteEnabled('growth') && weightPoints.length >= 2 && (
         <WeightTrendSvg points={weightPoints} unit={effectiveWeightUnit} />
       )}
 

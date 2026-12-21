@@ -672,18 +672,17 @@ describe('HerdScreen animal-page show honors', () => {
     expect(harness.onSelectAnimal).toHaveBeenCalledWith('a-clover');
   });
 
-  it('offers to register the first animal when the species roster is empty', () => {
+  it('offers to add the first animal when the species roster is empty', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
   });
 
-  it('keeps one add door on an empty herd: no toolbar Add button beside Register First', () => {
+  it('keeps one add door on an empty herd', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: /Add Rabbit/ })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
   it('keeps the toolbar Add button when the empty herd is showing Archived', () => {
@@ -691,8 +690,7 @@ describe('HerdScreen animal-page show honors', () => {
 
     fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
 
-    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
-    expect(screen.getByRole('button', { name: /Add Rabbit/ })).toBeTruthy();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 });
 
@@ -978,11 +976,10 @@ describe('HERD-ADD-BELOW-LIST-1 Add Rabbit on a phone', () => {
     expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
-  it('keeps the empty-herd Register First door without a duplicate Add button', () => {
+  it('keeps the empty-herd Add Rabbit door without a duplicate toolbar button', () => {
     renderHerd({ animals: [] });
 
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add Rabbit' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
   });
 
   it('keeps the Add Rabbit button on the empty Archived view', () => {
@@ -1005,14 +1002,13 @@ describe('HerdScreen empty state under the Archived status', () => {
       )
     ).toBeTruthy();
     expect(screen.queryByText('No rabbit in your herd yet. Add the first one to start.')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Register First Rabbit' })).toBeNull();
   });
 
-  it('leaves the empty herd words and its register button unchanged', () => {
+  it('leaves the empty herd words and its add button unchanged', () => {
     renderHerd({ animals: [] });
 
     expect(screen.getByText('No rabbit in your herd yet. Add the first one to start.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Register First Rabbit' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Add Rabbit' })).toBeTruthy();
     expect(
       screen.queryByText(
         'No rabbit has been archived yet. Open a rabbit and press Move to Archived to keep its record here.'
