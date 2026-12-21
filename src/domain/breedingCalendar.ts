@@ -17,16 +17,16 @@
 import {
   addDaysIso,
   Animal,
+  isValidYmdIso,
   WorkspaceTask,
   BreedingRecord,
-  isValidYmdIso,
   ShowEvent,
   SpeciesProfile,
   TemperatureUnit,
   todayDateIso,
 } from './models';
 
-export { isValidYmdIso };
+export { isValidYmdIso } from './models';
 
 // Reference astronomical New Moon: 2000-01-06T18:14:00Z
 const EPOCH_NEW_MOON_UTC_MS = Date.UTC(2000, 0, 6, 18, 14, 0);

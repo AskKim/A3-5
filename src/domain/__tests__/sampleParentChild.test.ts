@@ -8,13 +8,16 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { countSpeciesTestingAnimals, countSpeciesTestingRecords } from '../models';
+import {
+  countSpeciesRecordBreakdown,
+  countSpeciesTestingAnimals,
+  countSpeciesTestingRecords,
+} from '../models';
 import { evaluateSetupState } from '../onboarding';
 import { hasNonTestingWorkspaceData } from '../backupStatus';
 import { evaluateSampleDataNudges } from '../sampleDataNudges';
 import { purgeSpeciesNonTestingDataPure, purgeSpeciesTestingDataPure } from '../sampleDataPurge';
 import { exportWorkspaceBackupJson } from '../syncAndExports';
-import { countSpeciesRecordBreakdown } from '../speciesRecordBreakdown';
 import { clearStorageStressRows } from '../storageStress';
 import { makeAnimal, makeEmptySnapshot, makeSpeciesProfile } from './testFixtures';
 
