@@ -1,5 +1,13 @@
 # Windows shell Phase 2/3 state (2026-12-21)
 
+## PART 1 — FOR HUMANS
+
+The Windows shell's first Phase 2 extras are built on Linux: start minimized, a taskbar Jump List,
+`.json` file associations and drag-and-drop import. The real Windows checks for these extras still
+need a Windows run.
+
+## PART 2 — FOR AI / DEVELOPERS
+
 Workorder: `AskKim/staging` `plans/workorder-windows-installer.yaml`, claimed by `buffy` on 2026-12-21.
 The owner reported the real Windows 11 Phase 1 testing is done, and OAuth registration stays after
 the build as decided.
