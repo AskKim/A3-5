@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:28 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: Idle shape 20 screen-reader walk of add rabbit -> edit rabbit -> save backup on fresh origin/main f01423cc9 at 390 with Chromium accessibility tree; wrote docs/agent/state/SCREEN-READER-2026-12-21.md with index rows; no code changed.
+- Ref: 7 bad-name controls across 3 defects: five bare Restore buttons on Import/Export local backups, one empty Subject Animal picker in Animal Transfer File, one doubled Subject Animal Subject Animal picker in Formal Pedigree (duplicate DOM id); onboarding, add/edit, Herd, record, quick backup banner and other backup controls read clean; no bare number, single letter or punctuation-only names.
+- Do not repeat: Fix row for duplicate Subject Animal id and Restore button names; real screen-reader speech and native date picker not run.
+- Chat: chat 2ebbed1c6a88
+
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 3 rows 1-15 verdicts on c9bf15e9e: 11 stand, 0 gone, 4 changed; row 14 is not a duplicate and leaves the count (52)
