@@ -852,6 +852,45 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-master-prompt-plan-lifecycle-line',
+        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
+        summary:
+          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
+        action:
+          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
+        doneWhen:
+          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
+        evidence: [
+          {
+            path: 'prompts/master_system_prompt.md',
+            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
+          },
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
+        id: 'decision-pedigree-branch-listing-workflow',
+        title: 'Say yes or no to a read-only Pedigree branch listing workflow',
+        summary:
+          'Of the workflow offload candidates of 2026-12-17, seven report-only jobs landed. Candidate 8, a branch listing for AskKim/Pedigree, was left for you because the home repo is live and any deletion there is your call. A listing would be read-only and would delete nothing.',
+        action:
+          'Say yes to a report-only workflow that only lists AskKim/Pedigree branches, or no to keep every workflow off the home repo.',
+        doneWhen: 'You said yes or no, and if yes the listing workflow is on main.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21; candidate 8 of the 2026-12-17 workflow offload.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
         id: 'decision-offline-switch-stops-updates',
         title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
