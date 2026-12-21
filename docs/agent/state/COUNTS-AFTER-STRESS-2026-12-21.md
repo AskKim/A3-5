@@ -7,13 +7,13 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Job:** `COUNTS-AFTER-STRESS-1`, idle work shape 12 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: make a stress workspace with the real controls, read every count reader, compare each with the true number from the data, fix only a count that plainly lies, and check that Clear takes only its own rows.
 **Base:** fresh `AskKim/A3-5` `origin/main` `47f0c30de` (`47f0c30de`), branch `freebuff/counts-after-stress-1`.
 **Build stamp (walk):** keeper build served from `dist/` at base `/`: `assets/index-BUiUdIez.js`, `commit: 47f0c30d`, `builtAt: 2026-12-21T14:07:10.332Z`, `appVersion: 0.1.0-alpha.4`, `dev: false`. Walked at 390 × 844 in headless Chromium through Playwright with touch and phone emulation.
-**Code changed:** none. No count plainly lied; the differences found are wording differences and are listed for the owner.
+**Code changed:** none. No count plainly lied; the 4 wording differences and 2 context notes are listed for the owner.
 
 ## PART 1 — FOR HUMANS
 
 ### Result in one line
 
-Every count reader agreed with the true number from the data, before and after the Clear. No count lied. The 4 differences found are wording differences: "animals" sometimes counts archived animals, sometimes only active animals; "Kindlings" counts Bred pairings; "Open Tasks" counts only open tasks; local backup snapshot rows show the numbers at snapshot time. Clear took only its own 18 rows.
+Every count reader agreed with the true number from the data, before and after the Clear. No count lied. The 4 wording differences (W1–W4) are listed below with 2 context notes (W5–W6): "animals" sometimes counts archived animals, sometimes only active animals; "Kindlings" counts Bred pairings; "Open Tasks" counts only open tasks; local backup snapshot rows show the numbers at snapshot time. Clear took only its own 18 rows.
 
 ### Exact stress run steps (390 × 844, real controls)
 
