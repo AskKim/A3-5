@@ -62,8 +62,8 @@ was moved or edited.
 | File | Old string | New string |
 | --- | --- | --- |
 | `src/domain/batchPrint.ts:13` | `Stacked Formal Evans-Style Pedigrees` | `Stacked Formal Pedigrees` |
-| `src/domain/syncExportBuilders.ts:77` | `Options for an Evans-style HTML pedigree print.` | `Options for a formal HTML pedigree print.` |
-| `src/domain/pdf/pedigreePdf.ts:94` | `3–8 generation ARBA/Evans pedigrees` | `3–8 generation ARBA formal pedigrees` |
+| `src/domain/syncExportBuilders.ts:73` | `Options for an Evans-style HTML pedigree print.` | `Options for a formal HTML pedigree print.` |
+| `src/domain/pdf/pedigreePdf.ts:95` | `3–8 generation ARBA/Evans pedigrees` | `3–8 generation ARBA formal pedigrees` |
 | `src/domain/lostAndFound.ts:142` | `backups, spreadsheets, Evans charts, archives.` | `backups, spreadsheets, formal pedigree prints, archives.` |
 | `src/domain/__tests__/carrierGenetics.test.ts:176` | `discloses carrier entries in Evans .HTM pedigrees` | `discloses carrier entries in formal .HTM pedigrees` |
 | `src/domain/__tests__/showResults.test.ts:250` | `feeds show results into Evans .HTM, Shareable Card,` | `feeds show results into the formal .HTM pedigree, Shareable Card,` |
