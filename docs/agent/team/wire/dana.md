@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:01 CST — dana
+
+- Did: Measured UNIT-SUITE-TWO-SHARD-1 on origin/main 9c7d15eb4: npm test 184.953s; npm run test:shards 281.432s (2 shards, 2 workers each). Not landed: slower.
+- Ref: Same 2 known-red failures in both shapes (9747 tests, 2 failed, 1 skipped); no check loosened.
+- Do not repeat: Row ticked in AskKim/staging with both numbers; no code landing.
+
 ### 2026-12-21 08:30 CST — dana
 
 - Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.
