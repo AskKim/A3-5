@@ -52,6 +52,12 @@ marker, newest first.
 - Ref: docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md; docs only; no app code changed
 - Do not repeat: nothing.
 - Chat: freebuff/0c64c27d4a6f93d4ac21528c
+### 2026-12-21 03:20 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Cut R6 section 3 row 13 archivedCullKind hard-cull test, covered by cullCounts.test.ts:108-112; kept rows 1, 2, 3, 4, 5, 7, 10 and 15; 8 tests remain
+- Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; src/components/herd/__tests__/archivedCullKind.test.ts; docs/README.md
+- Do not repeat: R6 section 3 cut round done; no source changed
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
