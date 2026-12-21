@@ -259,7 +259,7 @@ describe('backupArchive — legacy snapshots, skipped photos and scoped streams'
     const built = buildCompleteBackupZipArchive(snapshot);
     expect(built.skippedPhotoCount).toBe(1);
     expect(strFromU8(unzipSync(built.bytes)['README.txt'])).toContain(
-      'Skipped: 1 photo(s) whose image data could not be read.'
+      'Skipped: 1 unreadable photo(s). Add them again.'
     );
 
     const chunks: Uint8Array[] = [];
@@ -268,7 +268,7 @@ describe('backupArchive — legacy snapshots, skipped photos and scoped streams'
     });
     expect(streamed.skippedPhotoCount).toBe(1);
     expect(strFromU8(unzipSync(concatChunks(chunks))['README.txt'])).toContain(
-      'Skipped: 1 photo(s) whose image data could not be read.'
+      'Skipped: 1 unreadable photo(s). Add them again.'
     );
   });
 

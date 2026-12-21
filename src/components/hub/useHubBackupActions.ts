@@ -438,7 +438,7 @@ export function useHubBackupActions({
           await includeColdStoreForExport(hydratedSnapshot);
         const exportSnapshot = applySampleBackupChoice(coldSnapshot);
         if ((exportSnapshot.animalPhotos ?? []).length === 0 && allPhotos.length === 0) {
-          setBackupError('No animal photos stored yet to archive.');
+          setBackupError('No animal photos to archive yet. Add a photo first.');
           return;
         }
         const stampSlug = formatTimestampedBackupSlug();
@@ -803,7 +803,7 @@ export function useHubBackupActions({
       );
     } catch (err: unknown) {
       // Surfaced to user via setBackupError.
-      setBackupError(err instanceof Error ? err.message : 'Could not prepare records CSV.');
+      setBackupError(`${err instanceof Error ? err.message : 'Could not prepare records CSV.'} Try again.`);
     } finally {
       setZipExportBusy(null);
     }

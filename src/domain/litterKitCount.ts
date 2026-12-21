@@ -86,7 +86,7 @@ export function litterKitCount(
 export function litterKitCountMessage(result: LitterKitCountResult, youngSingular = 'kit'): string {
   const young = Math.abs(result.unaccountedCount) === 1 ? youngSingular : `${youngSingular}s`;
   if (result.unaccountedCount < 0) {
-    return `More ${young} are weaned or died than were born alive.`;
+    return `More ${young} are weaned or died than were born alive. Lower Weaned or Died to fit Born alive.`;
   }
   return `${result.unaccountedCount} ${young} ${result.unaccountedCount === 1 ? 'is' : 'are'} not accounted for. What happened to the missing ${young}? Record the death, record the foster-out, or set Weaned to 0 if still nursing.`;
 }

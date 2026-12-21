@@ -99,7 +99,7 @@ export function HerdListCard({
         <p className="text-sm text-[var(--workspace-muted)]">
           {/* An empty herd is not a filter result: the sentence should say what to do first. */}
           {nothingArchived && !query.trim()
-            ? `No ${speciesName} has been archived yet. Archived records show here.`
+            ? `No ${speciesName} has been archived yet. Open a ${speciesName} and press Move to Archived to keep its record here.`
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : `No ${speciesName} records match this filter.`}

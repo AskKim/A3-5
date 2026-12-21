@@ -28,6 +28,18 @@ marker, newest first.
 - Ref: Accessible names on Home Week Ahead toggle and species reorder buttons; native date sub-controls are Chromium-owned
 - Do not repeat: Merge Train landing when main is green; native date duplicates wait on Chromium
 - Chat: a11y-name-repeat-fixes
+### 2026-12-21 02:06 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: ERROR-WORDS fix: gave 35 of 36 dead-end keeper messages a plain way out (copy only, no new screen, behaviour or check). Slow-boot notice left as written because a keeper has no action; new error-page count 101 sentences with a way out, 1 dead end. Updated 36 pinned test files, error page and index rows. 390x844 walk reached six changed messages (sample parent, empty file, no-rows sheet, XPEDX importer, XPEDX backup refusal, calendar no-title) with no horizontal scroll and 0 page errors. lint, verify:bundle-budget PASS in both directions (dev preview base /A3-5/ and keeper base / pass; no ceiling change), verify:gates, landing-tree, preflight PASS; App.tsx untouched.
+- Ref: Land the copy fixes, updated error page and new state page through the Merge Train; no ceiling or budget change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+### 2026-12-21 02:12 CST — chats (chat: refusal-focus)
+
+- Did: Fixed early-save refusals on Add animal and Log weight or care: weight refusal in Add animal now has a linked role=alert message and scrolls into view with focus on Weight; care journal now uses noValidate, puts focus on the refused Entry date or Weight row, gives Entry date its own error id/aria-invalid/describedby, and keeps weight-only error state on Weight. Red-first tests added in animalEditorModal.render.test.tsx and herdScreenResiduals.render.test.tsx; 45 focused tests pass; tsc, build, verify:gates, gen-preflight green; 390 screenshots in docs/agent/state/refusal-focus-2026-12-21/.
+- Ref: both forms now show one plain sentence per refused field, move the caret to the first refused row, keep the sentence until the field changes, and link the sentence for one screen-reader announcement; Add animal empty form was already correct and its name sibling code was not changed.
+- Do not repeat: nothing; ready for Merge Train.
+- Chat: refusal-focus
 
 ### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
 
@@ -41,6 +53,13 @@ marker, newest first.
 - Ref: Branch freebuff/924e15b202ce8a5866179b43; .ap class in src/components/AnimalEditorModal.tsx and .ap rules in src/index.css plus test in src/components/__tests__/animalEditor.render.test.tsx; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and 14 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20; no field, label, validation or save change, no other screen, module hider, gate, ceiling, prompt, scorecard or deploy file touched.
 - Do not repeat: Nothing; landing through the Merge Train.
 - Chat: add-animal-zoom-touch-2026-12-21
+### 2026-12-21 02:14 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 1-10 verdicts on d07090d08: 0 gone, 10 stand (rows 1, 2, 5 changed lines)
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: rows 11-20 next; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched

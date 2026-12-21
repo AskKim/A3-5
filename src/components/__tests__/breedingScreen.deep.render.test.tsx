@@ -1030,7 +1030,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(within(dialog).getByLabelText('Kindling date'), {
       target: { value: '2099-01-25' },
     });
-    expect(within(dialog).getAllByText('Kindling cannot come after today.')).toHaveLength(1);
+    expect(within(dialog).getAllByText('Kindling cannot come after today. Pick today or earlier.')).toHaveLength(1);
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
     expect(screen.getByRole('dialog', { name: 'Update Kindling' })).toBeTruthy();

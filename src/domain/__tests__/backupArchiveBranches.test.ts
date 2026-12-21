@@ -180,7 +180,7 @@ describe('backupArchive — complete archives and sparse restore', () => {
     expect(parsed.kind).toBe('full_snapshot');
     if (parsed.kind !== 'full_snapshot') return;
     expect((parsed.readWarnings ?? []).join(' ')).toContain(
-      '1 photo file(s) named in "missing-photo.zip" were missing, so they were left out. Every other record was restored.'
+      '1 photo file(s) named in "missing-photo.zip" were missing and left out. Every other record was restored; add them again.'
     );
     expect(parsed.snapshot.animals).toHaveLength(1);
   });

@@ -70,7 +70,7 @@ describe('sanitization byte limits', () => {
     expect(empty.ok).toBe(false);
     expect(empty).toEqual({
       ok: false,
-      error: 'File "herd.zip" is empty (0 bytes) and cannot be imported.',
+      error: 'File "herd.zip" is empty (0 bytes). Pick another file.',
     });
 
     expect(validateUploadFileSize('herd.zip', 10, 1024, 'a ZIP archive')).toEqual({ ok: true });
@@ -81,14 +81,14 @@ describe('sanitization byte limits', () => {
     expect(empty.ok).toBe(false);
     expect(empty).toEqual({
       ok: false,
-      error: 'File "herd.sqlite" is empty (0 bytes) and cannot be imported.',
+      error: 'File "herd.sqlite" is empty (0 bytes). Pick another file.',
     });
 
     const tooSmall = validateSqliteFileHeader(new Uint8Array(40), 'herd.sqlite');
     expect(tooSmall.ok).toBe(false);
     expect(tooSmall).toEqual({
       ok: false,
-      error: 'File "herd.sqlite" is too small (40 bytes) to be a valid SQLite database.',
+      error: 'File "herd.sqlite" is too small (40 bytes) for a SQLite backup. Pick a full .SQLITE backup.',
     });
 
     const wrongHeader = new Uint8Array(200).fill(65);

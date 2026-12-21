@@ -517,7 +517,7 @@ describe('chore save and calendar export residuals', () => {
 
     expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
     expect(h.notify).toHaveBeenCalledWith(
-      'Selected task(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date. Add a due date first.'
     );
   });
 

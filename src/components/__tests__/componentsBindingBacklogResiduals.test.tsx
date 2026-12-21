@@ -627,7 +627,7 @@ describe('useHubBackupActions backlog arms', () => {
     await act(async () => {
       await result.current.handleDownloadPhotosOnlyZip();
     });
-    expect(params.setBackupError).toHaveBeenCalledWith('No animal photos stored yet to archive.');
+    expect(params.setBackupError).toHaveBeenCalledWith('No animal photos to archive yet. Add a photo first.');
   });
 
   it('ignores an empty SQLite pick and clears the pending restore state', async () => {

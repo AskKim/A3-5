@@ -1093,6 +1093,9 @@ export function AnimalEditorModal({
     }
     if (weightError) {
       document.getElementById(`${baseId}-weight`)?.focus();
+      document
+        .getElementById(`${baseId}-weight-error`)
+        ?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
       return;
     }
     const parentOrderError = parentBirthOrderMessage(birthDateIso, speciesAnimals, sireId, damId);
@@ -1507,9 +1510,15 @@ export function AnimalEditorModal({
                 onValueChange={setWeightInput}
                 onUnitChange={setWeightUnit}
                 placeholder={weightMeta.placeholder}
+                ariaInvalid={Boolean(weightError)}
+                ariaDescribedBy={weightError ? `${baseId}-weight-error` : undefined}
               />
               {weightError && (
-                <p>
+                <p
+                  id={`${baseId}-weight-error`}
+                  role="alert"
+                  className="mt-1 text-[11px] font-medium text-[var(--workspace-terracotta)]"
+                >
                   {weightError}
                 </p>
               )}
