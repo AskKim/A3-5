@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:24 CST — dana
+
+- Did: DEFECT-DONE-NO-CHECK-1: swept defect list (AskKim/buffy agent/FRIEND_READY_FLOOR.md) on fresh origin/main 13162b966. 44 proved, 5 done without a check (S1, S2, S4, B1, B2), 68 not marked done. State page docs/agent/state/DEFECT-DONE-NO-CHECK-2026-12-21.md. Commit f59dd0882, merge e33a4e62c, wait 65s.
+- Ref: Nothing.
+- Do not repeat: none
+
 ### 2026-12-21 07:02 CST — dana
 
 - Did: EVERY-SCREEN-CLIPS-CHECK-1: checked each clip finding in docs/agent/state/EVERY-SCREEN-CLIPS-2026-12-21.md on the built keeper app at 390 x 844 (assets/index-C68nQd_P.js). Fixed already: Home All Species alert summary lines and Week Ahead title, Dashboard heading and pulse strip labels, Development tab descriptions, Animal record GC label and photo dropzone helper, Edit animal selected sire and dam chips, Settings alarm lead-time chip, Pedigree subject helper line (332 px wide, full label shown; native select still 16 px as documented). Still cut: Pedigree card names and detail lines on the phone stacked tree (4 Gen default 14 names and 14 detail lines, widest detail 224 px in 140 px, 84 px over; 5 and 8 Gen compact 7 names). Fixed in src/index.css with a max-width 40rem rule that wraps .ped-t .ped-name and .ped-t .ped-id (white-space normal, overflow visible, overflow-wrap anywhere); type sizes stay 12 px names and 11 px detail (10.5 px compact), touch targets stay 44 px, cards grow 166 x 82 to 166 x 118 at 390. At 390 no clips and scrollWidth 390; at 320 no clips, scrollWidth 320, one column cards 270 wide. Desktop 1280 canvas left unchanged (20 clipped lines). KNOWLEDGE_BASE.md regenerated. tsc 0; pedigreeExplorer.render.test.tsx 27 pass; verify:a11y-targets 0; verify:gates 0; build 0; git diff --check 0.
