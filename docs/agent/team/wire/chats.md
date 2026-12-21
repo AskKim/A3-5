@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:13 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Marked R6 group 1 fixed in 942a49d16 on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md after confirming all six feature modules call createFeatureModule in src/features/featureModule.interface.ts; corrected open count to 17 in the count table, section 1 header and docs/README.md.
+- Ref: Docs-only R6 page update; no code, test, gate or budget file changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 21:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 group 5 fixed in 427c65444: replaced 20 inline submit-lock prop shapes with ReturnType<typeof useAsyncSubmitLock> in src/components/herd/AnimalProfileView.tsx, src/components/hub/HubImportsPanel.tsx, src/components/hub/HubBackupPanel.tsx, src/components/hub/useHubBackupActions.ts, src/components/hub/useHubImportActions.ts, src/components/hub/HubSyncPanel.tsx, src/components/judge/JudgeAssignmentModal.tsx, src/components/judge/JudgeClubModal.tsx, src/components/judge/JudgeExpenseModal.tsx, src/components/economics/ProjectsTab.tsx and src/components/economics/EconomicsModals.tsx; docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md row 5 and count updated to 18 open; docs/README.md count updated to match.
