@@ -80,6 +80,8 @@ const NOT_KEEPER_COPY: Record<string, string> = {
   'Installing from outside the store requires allowing unknown sources':
     'capability description, not an error',
   'Some features may be unavailable without warning': 'capability description, not an error',
+  'Direct folder access (showDirectoryPicker) is unsupported in this browser.':
+    'capability description, not an error',
   'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.':
     'capability description, not an error',
   'OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.':

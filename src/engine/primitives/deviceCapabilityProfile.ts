@@ -12,7 +12,10 @@
  */
 
 import type { DeviceCapabilityTierNumber } from './deviceCapabilityTiers';
-import { parseBrowserMajorVersion } from './browserRuntimeSurfaces';
+import {
+  BROWSER_FEATURE_RUNTIME_PROFILES,
+  parseBrowserMajorVersion,
+} from './browserRuntimeSurfaces';
 
 /**
  * The browser engines whose major version the compatibility assessment compares.
@@ -76,6 +79,89 @@ export interface UnavailableBrowserFeature {
   reason: string;
   fallback: string;
 }
+
+type BrowserFeatureSignalFlag =
+  | 'wasmSupported'
+  | 'moduleWorkerSupported'
+  | 'opfsSupported'
+  | 'directoryPickerSupported'
+  | 'persistStorageSupported'
+  | 'clipboardWriteSupported'
+  | 'webShareFilesSupported'
+  | 'webpEncodeSupported';
+
+interface BrowserFeatureProfile extends UnavailableBrowserFeature {
+  l?: string;
+  s?: BrowserFeatureSignalFlag;
+}
+
+/**
+ * One table for the feature-gap cards and the runtime report's prose limit list. The structured
+ * entries are the keeper copy; `l` is the shorter sentence the runtime report uses.
+ */
+export const BROWSER_FEATURE_PROFILES: readonly BrowserFeatureProfile[] = [
+  {
+    key: 'wasm',
+    label: 'WebAssembly SQLite Engine',
+    reason: 'WebAssembly is disabled or unsupported in this browser environment.',
+    fallback: 'Running safely in IndexedDB JSON mode; use Timestamped Backup (.JSON).',
+    l: 'WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.',
+  },
+  {
+    key: 'worker',
+    label: 'Background Archive Worker',
+    reason: 'Background module Web Workers are unavailable or blocked here.',
+    fallback: 'Processing archives asynchronously on the main browser tab thread.',
+    l: 'Background archive workers are disabled, so .ZIP exports run in the page tab.',
+    s: 'moduleWorkerSupported',
+  },
+  {
+    key: 'opfs',
+    label: 'OPFS On-Device Vault',
+    reason: 'Origin Private File System storage is unsupported in this browser version.',
+    fallback: 'Retaining rolling fallback snapshots inside IndexedDB instead.',
+    l: 'OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.',
+  },
+  {
+    key: 'directoryPicker',
+    label: 'Direct Local Folder Picker',
+    reason: 'Direct folder access (showDirectoryPicker) is unsupported in this browser.',
+    fallback: 'Use Share / Export Worker Delta and Timestamped Backup (.JSON) files instead.',
+    l: 'No direct folder picker, so a Backup Sync Folder cannot be connected here.',
+  },
+  {
+    key: 'persistStorage',
+    label: 'Persistent Storage Lock',
+    reason: 'Manual persistent storage locking is not exposed by this browser.',
+    fallback: 'Storage eviction protection is managed automatically by your browser/OS.',
+    l:
+      'Persistent-storage locking is not offered, so the browser may clear data under pressure.',
+  },
+  {
+    key: 'clipboard',
+    label: 'One-Tap Clipboard Access',
+    reason: 'Programmatic clipboard access is blocked or unsupported in this context.',
+    fallback: 'Download the text/Markdown report file or copy from the inline text box.',
+    s: 'clipboardWriteSupported',
+  },
+  {
+    key: 'webShare',
+    label: 'Native Share Sheet (Files)',
+    reason: 'Native file sharing is unavailable on this browser.',
+    fallback: 'Buttons automatically trigger a standard file download instead.',
+    l: 'No native file share sheet; exports download as files instead.',
+    s: 'webShareFilesSupported',
+  },
+  {
+    key: 'webp',
+    label: 'WebP Photo Compression',
+    reason: 'Canvas WebP encoding is unavailable on this browser version.',
+    fallback: 'Automatically compressing photos to compatible JPEG format.',
+    s: 'webpEncodeSupported',
+  },
+];
+
+BROWSER_FEATURE_RUNTIME_PROFILES.push(...BROWSER_FEATURE_PROFILES);
 
 export interface BrowserCompatibilityAssessment {
   isOutdatedBrowser: boolean;
@@ -143,74 +229,14 @@ export function assessGenericBrowserCompatibility(
   const isOutdatedBrowser = outdatedReasons.length > 0;
   const wasmFallbackActive = !signals.wasmSupported;
   const workerFallbackActive =
-    !signals.moduleWorkerSupported || Boolean(signals.workerRuntimeDisabled);
+    !signals.moduleWorkerSupported || !!signals.workerRuntimeDisabled;
 
-  const unavailableFeatures: UnavailableBrowserFeature[] = [];
-
-  if (!signals.wasmSupported) {
-    unavailableFeatures.push({
-      key: 'wasm',
-      label: 'WebAssembly SQLite Engine',
-      reason: 'WebAssembly is disabled or unsupported in this browser environment.',
-      fallback: 'Running safely in IndexedDB JSON mode; use Timestamped Backup (.JSON).',
-    });
-  }
-  if (workerFallbackActive) {
-    unavailableFeatures.push({
-      key: 'worker',
-      label: 'Background Archive Worker',
-      reason: 'Background module Web Workers are unavailable or blocked here.',
-      fallback: 'Processing archives asynchronously on the main browser tab thread.',
-    });
-  }
-  if (!signals.opfsSupported) {
-    unavailableFeatures.push({
-      key: 'opfs',
-      label: 'OPFS On-Device Vault',
-      reason: 'Origin Private File System storage is unsupported in this browser version.',
-      fallback: 'Retaining rolling fallback snapshots inside IndexedDB instead.',
-    });
-  }
-  if (!signals.directoryPickerSupported) {
-    unavailableFeatures.push({
-      key: 'directoryPicker',
-      label: 'Direct Local Folder Picker',
-      reason: 'Direct folder access (showDirectoryPicker) is unsupported in this browser.',
-      fallback: 'Use Share / Export Worker Delta and Timestamped Backup (.JSON) files instead.',
-    });
-  }
-  if (!signals.persistStorageSupported) {
-    unavailableFeatures.push({
-      key: 'persistStorage',
-      label: 'Persistent Storage Lock',
-      reason: 'Manual persistent storage locking is not exposed by this browser.',
-      fallback: 'Storage eviction protection is managed automatically by your browser/OS.',
-    });
-  }
-  if (!signals.clipboardWriteSupported) {
-    unavailableFeatures.push({
-      key: 'clipboard',
-      label: 'One-Tap Clipboard Access',
-      reason: 'Programmatic clipboard access is blocked or unsupported in this context.',
-      fallback: 'Download the text/Markdown report file or copy from the inline text box.',
-    });
-  }
-  if (!signals.webShareFilesSupported) {
-    unavailableFeatures.push({
-      key: 'webShare',
-      label: 'Native Share Sheet (Files)',
-      reason: 'Native file sharing is unavailable on this browser.',
-      fallback: 'Buttons automatically trigger a standard file download instead.',
-    });
-  }
-  if (!signals.webpEncodeSupported) {
-    unavailableFeatures.push({
-      key: 'webp',
-      label: 'WebP Photo Compression',
-      reason: 'Canvas WebP encoding is unavailable on this browser version.',
-      fallback: 'Automatically compressing photos to compatible JPEG format.',
-    });
-  }
+  const unavailableFeatures: UnavailableBrowserFeature[] = BROWSER_FEATURE_PROFILES.filter(
+    (profile) =>
+      !signals[
+        profile.s ?? (`${profile.key}Supported` as BrowserFeatureSignalFlag)
+      ] || (profile.key === 'worker' && workerFallbackActive)
+  ).map(({ key, label, reason, fallback }) => ({ key, label, reason, fallback }));
 
   const shouldConfirmHeavyZipExport =
     deviceTier === 1 || isOutdatedBrowser || workerFallbackActive;

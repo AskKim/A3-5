@@ -11,6 +11,12 @@
  */
 
 import { parseAndroidMajorVersion, parseIosMajorVersion } from './deviceCapabilityTiers';
+interface BrowserFeatureRuntimeProfile {
+  key: string;
+  l?: string;
+}
+
+export const BROWSER_FEATURE_RUNTIME_PROFILES: BrowserFeatureRuntimeProfile[] = [];
 export type BrowserEngineFamily = 'chromium' | 'gecko' | 'webkit' | 'unknown';
 
 export type BrowserPlatformId =
@@ -880,26 +886,16 @@ export function getBrowserPlatformOptions(
 
 function collectBrowserFeatureLimits(signals: BrowserRuntimeSignals): string[] {
   const limits: string[] = [];
-  if (signals.wasmSupported === false) {
-    limits.push('WebAssembly is blocked, so the database runs in the slower IndexedDB JSON mode.');
-  }
-  if (signals.opfsSupported === false) {
-    limits.push('OPFS vault storage is unavailable, so rolling snapshots stay inside IndexedDB.');
-  }
-  if (signals.directoryPickerSupported === false) {
-    limits.push('No direct folder picker, so a Backup Sync Folder cannot be connected here.');
-  }
-  if (signals.webShareFilesSupported === false) {
-    limits.push('No native file share sheet; exports download as files instead.');
-  }
-  if (signals.persistStorageSupported === false) {
-    limits.push(
-      'Persistent-storage locking is not offered, so the browser may clear data under pressure.'
-    );
-  }
-  if (signals.workerRuntimeDisabled === true) {
-    limits.push('Background archive workers are disabled, so .ZIP exports run in the page tab.');
-  }
+  const pushLimit = (key: string) => {
+    const limit = BROWSER_FEATURE_RUNTIME_PROFILES.find((profile) => profile.key === key)?.l;
+    if (limit) limits.push(limit);
+  };
+  if (signals.wasmSupported === false) pushLimit('wasm');
+  if (signals.opfsSupported === false) pushLimit('opfs');
+  if (signals.directoryPickerSupported === false) pushLimit('directoryPicker');
+  if (signals.webShareFilesSupported === false) pushLimit('webShare');
+  if (signals.persistStorageSupported === false) pushLimit('persistStorage');
+  if (signals.workerRuntimeDisabled === true) pushLimit('worker');
   return limits;
 }
 

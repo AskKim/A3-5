@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: T3 parts (b) and (c) landed on origin/main in merge e779f6cbb559a28471491741fdf42becb602206d (queue-1797891846919-9c715769c); red-first test then 7 focused files / 179 tests, lint, verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 115 chunks / 673 static edges at the unchanged budget, keeper build (base `/`) boot 1,241,923 B under the unchanged 1,242,112 B ceiling.
 - Do not repeat: Bea's read of the keeper-visible words; the owner row device-real-device-smoke for real ladder numbers.
 - Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 16:22 CST — chats (chat: freebuff/r8-row2-browser-message-limits-2026-12-21)
+
+- Did: Fixed R8 row 2 browser feature-gap and heavy-ZIP copy: the structured BROWSER_FEATURE_PROFILES entries in src/engine/primitives/deviceCapabilityProfile.ts are the one source for the feature-gap cards and the runtime report prose limits in src/engine/primitives/browserRuntimeSurfaces.ts; the hub no-device fallback now calls getHeavyZipExportGate. Every message string, order and punctuation stays identical. Red-first test src/engine/__tests__/browserFeatureCopy.test.ts pins the table entries, runtime prose list, all 14 per-surface limit arrays and every heavy-ZIP gate text. Step 2 per-surface limit derivation candidate was measured and kept by decision: keeper boot 1214 KiB over the 1213 ceiling with edges and boot chunks unchanged; step 1 landed alone.
+- Ref: Focused browser/capability suites pass before (128) and after (131); verify:bundle-budget base 20066a76f dev 115 chunks/673 edges/134 entries/4940 KiB/boot 23/1216, keeper 107/627/127/4629/boot 23/1213, unchanged by step 1; step 2 candidate dev 115/673/134/4940/boot 23/1217 keeper 107/627/127/4630/boot 23/1214. tsc, lint, lint:code, verify:gates, verify:knowledge-base, audit:docs, agent/wire verifiers, git diff --check and full npm test pass. Staging row 2 update follows landing.
+- Do not repeat: Row 2 staging update after landing; row 14 next not started; Bea dot-date import summary wording follow-up untouched.
+- Chat: freebuff/r8-row2-browser-message-limits-2026-12-21
 
 ### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
 
