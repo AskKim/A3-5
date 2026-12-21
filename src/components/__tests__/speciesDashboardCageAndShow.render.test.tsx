@@ -668,9 +668,9 @@ describe('SpeciesDashboardScreen species settings section', () => {
     ).toBeTruthy();
 
     fireEvent.click(
-      screen.getByRole('button', {
-        name: `Download Timestamped ${species.name} Safety Backup`,
-      })
+      screen.getAllByRole('button', {
+        name: `Backup ${species.name} (.ZIP)`,
+      }).at(-1) as HTMLElement
     );
     expect(onDownloadTimestampedSpeciesBackup).toHaveBeenCalledWith(
       species.name,
@@ -824,7 +824,7 @@ describe('SpeciesDashboardScreen non-testing clear and facility board', () => {
 
     fireEvent.click(screen.getByRole('button', { name: buttonName }));
     fireEvent.click(
-      screen.getByRole('button', { name: `Download Timestamped ${species.name} Safety Backup` })
+      screen.getAllByRole('button', { name: `Backup ${species.name} (.ZIP)` }).at(-1) as HTMLElement
     );
     expect(onDownloadTimestampedSpeciesBackup).toHaveBeenCalledWith(
       species.name,

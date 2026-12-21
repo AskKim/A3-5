@@ -356,7 +356,7 @@ export function UnifiedBackupVaultPanel({
           className="min-h-[42px] max-w-full px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center justify-center gap-1.5 sm:shrink-0"
         >
           <Plus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-          <span>{savingVault ? 'Saving Snapshot...' : 'Save Snapshot Now'}</span>
+          <span>{savingVault ? 'Saving Local Backup...' : 'Save Local Backup Now'}</span>
         </button>
       </div>
 

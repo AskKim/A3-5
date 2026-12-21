@@ -779,7 +779,7 @@ export function SpeciesDashboardScreen({
               }}
               className="min-h-[44px] px-5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
             >
-              Register First {speciesProfile.name}
+              Add {speciesProfile.name}
             </button>
             )}
             <button

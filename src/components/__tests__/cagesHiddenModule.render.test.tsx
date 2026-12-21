@@ -230,7 +230,7 @@ describe('HIDE-CAGES-1: species hub while cages are hidden', () => {
     expect(
       screen.getByRole('heading', { name: /Upcoming Kindlings & Active Pairings/i })
     ).toBeTruthy();
-    expect(screen.getByRole('heading', { name: /Rabbit Master Task List/i })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Tasks — Rabbit/i })).toBeTruthy();
     expect(screen.queryByRole('heading', { name: /Cages & Pens/i })).toBeNull();
     expect(document.getElementById('species-cages-block')).toBeNull();
     expect(screen.queryByRole('button', { name: /Review Cages/i })).toBeNull();

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 06:39 CST — bea
+
+- Did: Landed TERMS-TWO-NAMES-1 fix row on fresh origin/main 5782dc24b: 14 of the 15 keeper term pairs now use one name from the finding page Keep column (Breeding Record import card and helper now say Litter Records Spreadsheet; Remove sample data; Verified Pre-Upgrade Backup; Backup Rabbit (.ZIP); sample animals and sample records; Save Local Backup Now; breeding records; Add Rabbit on Bench and empty Herd; Tasks — Rabbit; ID placeholder; Pedigree; Bred; empty Herd Add Rabbit). Row 3 TERMS-BENCH-1 Task Date left for Kim. 26 focused test files red-first (43 failures) then 641/641 pass; tsc, verify:gates and preflight:lint pass; browser re-walk on keeper build assets/index-BLPXMyE5.js at 390x844 and 1280x900 22/22 checks each, 0 page errors, Task Date untouched. State page docs/agent/state/TERMS-TWO-NAMES-FIX-2026-12-21.md; finding rows marked fixed.
+- Ref: No AskKim/staging plan claimed or closed; no row owns this job.
+- Do not repeat: Kim: decide the new Bench date label for TERMS-BENCH-1 (page proposed Entry date).
+
 ### 2026-12-21 05:55 CST — bea
 
 - Did: Landed EMPTY-STATES-WORDS-1 fix on A3-5 main: five failing empty states from docs/agent/findings/EMPTY-STATES-WALK-2026-12-21.md now name the next step (SchedulerGantt Gantt empty, hub Master Task List Open and Done), and two add reset controls (HerdListCard Reset Herd Filters clears status, sex, age and breed; ColdStoreModal Reset Offloaded Filter clears search and species filter to All Species). All five re-read on fresh origin/main d8aba8c91 before the edit and still showed the old words. Red-first checks in the four existing test files: 5 new checks failed on old code, 4 files 111/111 pass after fix; npx tsc --noEmit PASS. Browser walk at 390x844 and 1280x900 on keeper build assets/index-CSrpgMat.js commit fe3a966d built 2026-12-21T11:51:22.170Z drove each state again: exact proposed words and visible Add Task / Reset Herd Filters / Reset Offloaded Filter controls recorded, resets clear filters and bring Test Doe back, 0 page errors. No other empty state changed, no gate, ceiling, budget, master prompt, release.yml, live deploy, AskKim/Pedigree or AskKim/A3-6 change.

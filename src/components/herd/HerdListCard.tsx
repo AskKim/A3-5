@@ -135,7 +135,7 @@ export function HerdListCard({
             }}
             className="min-h-[40px] px-4 py-2 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold"
           >
-            Register First {speciesProfile.name}
+            Add {speciesProfile.name}
           </button>
         )}
       </div>

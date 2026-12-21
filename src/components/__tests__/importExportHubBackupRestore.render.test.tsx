@@ -1274,7 +1274,7 @@ describe('encrypted exports and archive guards', () => {
     }));
     renderHub({}, { onCreateVerifiedPreUpgradeBackup: verified });
 
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Snapshot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Verified Pre-Upgrade Backup saved \(pre-upgrade-2026-12-02\.json, SHA-256 aaaaaaaaaaaa/
@@ -1293,7 +1293,7 @@ describe('encrypted exports and archive guards', () => {
       }
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Snapshot/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Verified Pre-Upgrade Backup/i }));
 
     expect((await screen.findByRole('status')).textContent).toMatch(
       /Pre-upgrade backup verification failed/

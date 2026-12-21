@@ -380,7 +380,7 @@ describe('BenchScreen residuals', () => {
 
   it('opens and closes the quick-add sheet', () => {
     renderBench();
-    fireEvent.click(screen.getByRole('button', { name: /Quick Add Animal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Add Rabbit/i }));
     expect(screen.getByRole('dialog')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Close/i }));
     expect(screen.queryByRole('dialog')).toBeNull();

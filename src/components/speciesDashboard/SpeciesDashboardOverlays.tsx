@@ -455,7 +455,7 @@ export function SpeciesDashboardSettingsSection({
                 className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                Download Timestamped {speciesProfile.name} Safety Backup
+                Backup {speciesProfile.name} (.ZIP)
               </button>
             )}
             <button

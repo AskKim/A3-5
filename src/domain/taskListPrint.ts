@@ -231,7 +231,7 @@ function renderTaskListPrintHeader(params: {
   return `<header class="list-header">
       <div>
         <h1 class="workspace-name">${escapeSafeHtml(workspaceName)}</h1>
-        <p class="list-subject">${escapeSafeHtml(speciesName)} &mdash; Master Task List</p>
+        <p class="list-subject">Tasks &mdash; ${escapeSafeHtml(speciesName)}</p>
       </div>
       <div class="list-stamp">
         <div>Printed ${escapeSafeHtml(printedLabel)}</div>
@@ -332,7 +332,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   ];
 
   const html = renderHtmlDocument({
-    title: `${speciesName} Master Task List - ${workspaceName}`,
+    title: `Tasks — ${speciesName} - ${workspaceName}`,
     styles: `
   @page { size: letter portrait; margin: ${TASK_LIST_PRINT_MARGIN_MM}mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: #000000; }
@@ -373,7 +373,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   });
 
   return {
-    title: `${speciesName} Master Task List`,
+    title: `Tasks — ${speciesName}`,
     filename: buildTaskListPrintFileName(workspaceName, speciesName, printedOnIso),
     html,
     rows,

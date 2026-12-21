@@ -588,6 +588,7 @@ describe('BreedingScreen ledger', () => {
   it('filters the ledger by query and status, then resets an empty filter', () => {
     renderScreen();
     expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();
+    expect(screen.getByText(/Showing 1–3 of 3 breeding records/)).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText('Filter breeding ledger'), {
       target: { value: 'east nestbox' },
@@ -600,10 +601,17 @@ describe('BreedingScreen ledger', () => {
       target: { value: 'Missed' },
     });
     expect(
-      screen.getByText(`No ${profile.name.toLowerCase()} pairings matched your filter.`)
+      screen.getByText(`No ${profile.name.toLowerCase()} breeding records matched your filter.`)
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reset Ledger Filter' }));
     expect(screen.getByRole('heading', { level: 2, name: /Breeding & Kindling Ledger \(3\)/ })).toBeTruthy();
+  });
+
+  it('names the ledger rows as breeding records, never pairings', () => {
+    renderScreen({ activeData: makeActiveData({ breedings: [] }) });
+    expect(
+      screen.getByText('No rabbit breeding records yet. Use the pairing logger above to log the first one.')
+    ).toBeTruthy();
   });
 
   it('deletes a ledger record and recalculates stale post-birth chores', async () => {

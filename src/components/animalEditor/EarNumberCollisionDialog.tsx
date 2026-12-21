@@ -71,7 +71,7 @@ export function EarNumberCollisionDialog({
             <AlertTriangle className="w-5 h-5 shrink-0 text-amber-500" aria-hidden="true" />
             <div>
               <h2 id={headingId} className="font-display text-lg font-semibold">
-                Ear number already used
+                {idLabel} already used
               </h2>
               <p className="text-xs text-[var(--workspace-muted)]">
                 {idLabel} “{tattoo.trim()}” in {speciesName}
@@ -91,7 +91,7 @@ export function EarNumberCollisionDialog({
         <DialogScrollBody
           // The list is read-only, so the scroll region itself takes focus for keyboard scrolling.
           tabIndex={0}
-          ariaLabel="Ear number collisions"
+          ariaLabel={`${idLabel} collisions`}
           className="px-5 py-4"
           contentClassName="space-y-3"
         >
@@ -116,7 +116,7 @@ export function EarNumberCollisionDialog({
             onClick={onEdit}
             className="min-h-[40px] rounded-lg bg-[var(--workspace-accent,#2563eb)] px-3 text-sm font-semibold text-white whitespace-nowrap"
           >
-            Edit ear number
+            Edit {idLabel}
           </button>
           <button
             type="button"
