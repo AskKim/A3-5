@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Exact keeper-visible words:**
 
 - Photo-off sentence, on the Tier 1 card, Settings storage panel, animal profile gallery and animal editor: `Photos are off on this device because it has very little memory, and photos can make the app slow or close.`
-- Ladder note under the workload profile on tiers whose profile has no pointer sentence (Tiers 1, 3, 4, 5): `Record limits come from a measured ladder, not a guess. See the measured ladder below.` Tier 2 already carries the landed sentence `Measured limits: see the device ladder.` from `T3-POINTER-SENTENCE-1`, so the card does not repeat the note there.
+- Ladder note under the workload profile on tiers whose profile has no pointer sentence (Tiers 1, 3, 4, 5): `Record limits come from a measured ladder; see the table below.` Tier 2 already carries the landed sentence `Measured limits: see the device ladder.` from `T3-POINTER-SENTENCE-1`, so the card does not repeat the note there.
 - Tier 1 active label on the card: `Low-memory protection active (Photos off · 3-Gen default)` (Tier 2 keeps `Compact photos`).
 - Table heading: `Measured ladder`. Table note: `The numbers stay blank until one photo-heavy workspace is run on the oldest device and more animals are added until the app cracks.`
 
