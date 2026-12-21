@@ -567,7 +567,7 @@ describe('CalendarImportModal', () => {
     const input = screen.getByLabelText(/Calendar file \(\.ics\)/) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
     expect(screen.getByText(/Reading long-export\.ics/)).toBeTruthy();
-    expect(screen.queryByText(/no calendar entries/)).toBeNull();
+    expect(screen.queryByText(/is not a calendar export|is a calendar file with no events/)).toBeNull();
     await act(async () => {
       resolveText?.(ICS);
     });
@@ -575,7 +575,7 @@ describe('CalendarImportModal', () => {
     expect(screen.queryByText(/Reading long-export\.ics/)).toBeNull();
   });
 
-  it('says a file that is not a calendar could not be read, instead of going blank', async () => {
+  it('says a file that is not a calendar export, instead of going blank', async () => {
     render(<Harness />);
     openFromTheButton();
     await screen.findByRole('dialog');
@@ -586,7 +586,9 @@ describe('CalendarImportModal', () => {
       },
     });
     await waitFor(() => expect(document.body.textContent).toContain('notes-renamed.ics'));
-    expect(document.body.textContent).toContain('no calendar entries');
+    expect(document.body.textContent).toContain(
+      '“notes-renamed.ics” is not a calendar export, so pick a .ics calendar file from your calendar app.'
+    );
   });
 
   it('MESSY-3 counts an untitled entry and recovers an unclosed entry from the messy fixture', async () => {

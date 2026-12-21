@@ -90,8 +90,30 @@ describe('CalendarImportModal file refusals', () => {
     renderModal({ initialIcsText: EMPTY_ICS, onCreateBreedings: vi.fn() });
 
     const status = screen.getByRole('status');
-    expect(status.textContent).toContain('“Sample calendar” has no calendar entries that could be read.');
-    expect(status.textContent).toContain('check that this one is a .ics export');
+    expect(status.textContent).toBe(
+      '“Sample calendar” is a calendar file with no events, so pick a calendar file that has events.'
+    );
+    expect(status.textContent).not.toContain('check that this one is a .ics export');
+    expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();
+  });
+
+  it('names an old or foreign calendar export with no events at the calendar file picker', async () => {
+    const { view } = renderModal({ onCreateBreedings: vi.fn() });
+    const input = view.container.querySelector('#calendar-import-file') as HTMLInputElement;
+    const oldExport = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Old Calendar//EN', 'END:VCALENDAR'].join('\r\n');
+    const file = new File([oldExport], 'old-calendar-export.ics', { type: 'text/calendar' });
+
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByRole('status').textContent).not.toContain('Reading');
+    });
+    const status = screen.getByRole('status');
+    expect(status.textContent).toBe(
+      '“old-calendar-export.ics” is a calendar file with no events, so pick a calendar file that has events.'
+    );
+    expect(status.textContent).not.toContain('has no calendar entries that could be read');
+    expect(status.textContent).not.toContain('check that this one is a .ics export');
     expect(screen.queryByRole('button', { name: /Create \d+ pairing/ })).toBeNull();
   });
 
