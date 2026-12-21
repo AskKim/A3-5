@@ -9,7 +9,9 @@
  */
 
 import { bytesToUtf8String } from '@engine/binaryEncoding';
-import { detectDelimiter } from '@engine/codecs/archiveAndCsvUtils';
+import { detectDelimiter, normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
+
+export { normalizeColumnKey as normalizeHeaderKey };
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const DEFAULT_MAX_CSV_BYTES = 50 * 1024 * 1024;
@@ -22,13 +24,6 @@ export interface ParsedCsvTable {
 
 export function isSafeHeaderKey(key: string): boolean {
   return Boolean(key) && !DANGEROUS_KEYS.has(key);
-}
-
-export function normalizeHeaderKey(header: string): string {
-  return header
-    .toLowerCase()
-    .replace(/#/g, 'number')
-    .replace(/[^a-z0-9]+/g, '');
 }
 
 export function decodeCsvInput(input: string | Uint8Array): string {

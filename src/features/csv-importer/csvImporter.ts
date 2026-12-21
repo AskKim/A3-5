@@ -8,12 +8,12 @@
  * Schema-Agnostic CSV Importer Engine (`@features/csv-importer/csvImporter.ts`).
  */
 
+import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
 import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 import {
   isSafeHeaderKey,
   normalizeDateStringIso,
-  normalizeHeaderKey,
   parseCsvNumber,
   parseCsvTable,
 } from './csvParser';
@@ -33,16 +33,16 @@ function buildAliasLookup<TFieldKey extends string>(
 ): Map<string, TFieldKey> {
   const lookup = new Map<string, TFieldKey>();
   for (const field of fields) {
-    const keyNorm = normalizeHeaderKey(field.key);
+    const keyNorm = normalizeColumnKey(field.key);
     if (keyNorm && !lookup.has(keyNorm)) {
       lookup.set(keyNorm, field.key);
     }
-    const labelNorm = normalizeHeaderKey(field.label);
+    const labelNorm = normalizeColumnKey(field.label);
     if (labelNorm && !lookup.has(labelNorm)) {
       lookup.set(labelNorm, field.key);
     }
     for (const alias of field.aliases) {
-      const aliasNorm = normalizeHeaderKey(alias);
+      const aliasNorm = normalizeColumnKey(alias);
       if (aliasNorm && !lookup.has(aliasNorm)) {
         lookup.set(aliasNorm, field.key);
       }
@@ -70,7 +70,7 @@ export function resolveColumnMappings<TFieldKey extends string>(
   const validFieldKeys = new Set<string>(fields.map((f) => f.key));
 
   return headers.map((header) => {
-    const normalizedHeader = normalizeHeaderKey(header);
+    const normalizedHeader = normalizeColumnKey(header);
     const autoMatchedField = aliasLookup.get(normalizedHeader) ?? '';
     const override = overrides?.[header];
 
