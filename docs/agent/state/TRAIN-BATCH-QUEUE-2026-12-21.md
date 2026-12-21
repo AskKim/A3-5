@@ -26,7 +26,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Real-run proof**
 - Batch success (two or more queue branches in one train run): recorded after the real run.
-- Batch with one failing branch: recorded after the real run.
+- Batch with one failing branch: GitHub Actions run `50777756742` (2026-12-21 10:12:32 to 10:15:17 UTC, conclusion failure) processed the two-branch push from `land:batch`: code branch `queue-1797847998334-fc1aeda` (`fc1aeda`) and state-page branch `queue-1797847998335-827920b` (`827920b`). The log says `Combined batch check failed across 2 branches (verify:gates: [verify:gates] FAIL verify:silent-catches); falling back to one-by-one landing.` and `Bisecting 2 branches into [1, 1].` It then logged `QUARANTINED queue-1797847998334-fc1aeda -> failed-1797847998334-fc1aeda (verify:gates: [verify:gates] FAIL verify:silent-catches)`, skipped build checks on the surviving docs-only branch, and logged `LANDED queue-1797847998335-827920b (827920b) -> main (db520aa)`. The run ended with `NOT GREEN` lines and non-zero exit, so the bad branch stayed off `main` and the clean branch still landed. The two silent catches were fixed and `npm run verify:gates` passed locally before the next queue.
 - Single-branch path: recorded after the real run.
 
 **Checks**
