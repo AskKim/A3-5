@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 19 marked fixed (all eight feed-ledger files carry own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx now written from their contents); row 4 confirmed fixed in 601832ce9 across all ten files; section 1 count 8 groups; docs/README matched
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1
+- Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:30 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 20 marked fixed (dbf07a809 + 1afbfca63); row 2 kept by decision (Casey, 2026-12-21); six feed-ledger files get own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx wait (PART 2 too thin); section 1 count 10 groups; docs/README matched
