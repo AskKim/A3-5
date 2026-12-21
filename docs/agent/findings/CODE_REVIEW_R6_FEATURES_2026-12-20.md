@@ -21,7 +21,7 @@ This page reviews both together: **234 files** = 219 production code files + 14 
 
 | Section | Count |
 | --- | --- |
-| 1. Duplicate code and repeated text | **17 groups** (rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`) |
+| 1. Duplicate code and repeated text | **16 groups** (row 8 kept by decision; rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`) |
 | 2. Files nothing references and no reader needs | **0 files** |
 | 3. Tests that prove nothing a reader would miss | **16 tests** |
 | 4. Doc statements out of date, wrong or contradictory | **6 statements** (4 README quotes, 2 repeated headers; one README row appears 4 times, one header appears 9 times) |
@@ -32,7 +32,7 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 
 **Method.** Read-only scan of all 234 files on `feff9585d`: import/reference graph across the tracked repo for Section 2; normalized declaration, literal and repeated-block matching plus line reads for Sections 1, 3 and 4; doc claims checked against code and the truth pages named in Section 4. Paths are repo-root relative and line numbers are the baseline tip. No fix is proposed in this round.
 
-### 1. Duplicate code and repeated text — 17 groups (rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`)
+### 1. Duplicate code and repeated text — 16 groups (row 8 kept by decision; rows 1, 3, 5 and 12 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 5 in `427c65444`, row 12 in `0f8c05d35`)
 
 | # | Duplicate group | Copies (file:line) | Copy a fix should keep |
 | ---: | --- | --- | --- |
@@ -43,7 +43,7 @@ No file in the chunk can go whole. The largest find is inside live files: seven 
 | 5 | Submit-lock prop type written inline (11 files, 20 fields) — **fixed in `427c65444`** | `src/components/herd/AnimalProfileView.tsx:92`; `src/components/hub/HubImportsPanel.tsx:90`; `src/components/hub/HubBackupPanel.tsx:42,77,92`; `src/components/hub/useHubBackupActions.ts:60,74,90`; `src/components/hub/useHubImportActions.ts:37,43`; `src/components/hub/HubSyncPanel.tsx:38,39,44`; `src/components/judge/JudgeAssignmentModal.tsx:31`; `src/components/judge/JudgeClubModal.tsx:27`; `src/components/judge/JudgeExpenseModal.tsx:29`; `src/components/economics/ProjectsTab.tsx:56`; `src/components/economics/EconomicsModals.tsx:67,74,79` | `ReturnType<typeof useAsyncSubmitLock>` from `src/utils/useAsyncSubmitLock.ts:135`. |
 | 6 | Pending restore state shapes | `src/components/hub/HubImportsPanel.tsx:85-94` (three state + setter pairs incl. `pendingLargeRestore`); `src/components/hub/useHubBackupActions.ts:72-73,85-88` (two state + setter pairs) | Named types exported from `src/components/hub/HubImportsPanel.tsx:85-94`, which holds the fuller set. |
 | 7 | Preview document shape | `src/components/herd/HerdOverlays.tsx:103,117`; `src/components/herd/AnimalProfileView.tsx:146` | One named `PreviewDocument` type from `src/components/herd/HerdOverlays.tsx:103`; `:117` and the other file reuse it. |
-| 8 | Shared development/diagnostics callback props | `src/components/development/developmentTypes.ts:60-78`; `src/components/diagnostics/diagnosticsTypes.ts:22-33` | The diagnostics subset in `src/components/diagnostics/diagnosticsTypes.ts:18` (`DiagnosticsAndSupportPanelProps`); make the development props extend or import it. |
+| 8 | Shared development/diagnostics callback props — **kept by decision: Casey decides from the standing rules (2026-12-21)** | `src/components/development/developmentTypes.ts:34-93` (`DevelopmentScreenProps`); `src/components/diagnostics/diagnosticsTypes.ts:18-51` (`DiagnosticsAndSupportPanelProps`) | Kept apart: the two prop sets differ in strictness — `deviceCapability`, `storageStatus` and `onRefreshStorageStatus` are required in development and optional in diagnostics — and diagnostics carries four UI props development does not have (`visibleSections`, `collapsible`, `expanded`, `onToggleExpanded`), so merging them would widen one screen's types. |
 | 9 | Effective pedigree print options | `src/components/herd/HerdOverlays.tsx:418-428`; `src/components/pedigree/PedigreeLinkParentDialog.tsx:269-279` | One helper extracted from `src/components/herd/HerdOverlays.tsx:418`. |
 | 10 | Candidate-animal partition for a pen/cage | `src/components/facility/FacilityPenCard.tsx:100-104`; `src/components/speciesDashboard/SpeciesCagesList.tsx:104-112` | One helper (`candidateAnimals`, unassigned, other-cage lists), modeled on `src/components/facility/FacilityPenCard.tsx:99-104`. |
 | 11 | Reducer `resolve<T>` helper | `src/components/animalEditor/useAnimalEditorForm.ts:216-218`; `src/components/herd/useHerdFilterState.ts:92-94` | One shared `resolveStateValue`; model on `src/components/animalEditor/useAnimalEditorForm.ts:216`. |
