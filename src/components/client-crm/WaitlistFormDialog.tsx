@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { CrmOptionList } from './CrmOptionList';
 import { WAITLIST_INTENTS, WAITLIST_STATUSES, WaitlistIntent, WaitlistStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
 import { X } from 'lucide-react';
@@ -80,12 +81,11 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                     }}
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    <option value="">-- Enter name directly --</option>
-                    {clientContacts.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.fullName}
-                      </option>
-                    ))}
+                    <CrmOptionList
+                      kind="client"
+                      emptyLabel="-- Enter name directly --"
+                      records={clientContacts}
+                    />
                   </select>
                 </label>
 
@@ -215,12 +215,11 @@ export function WaitlistFormDialog({ bindings }: { bindings: Pick<
                     }
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    <option value="">-- Any pairing --</option>
-                    {activeBreedings.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.sireName || 'Sire'} × {b.damName || 'Dam'} ({b.status})
-                      </option>
-                    ))}
+                    <CrmOptionList
+                      kind="breeding"
+                      emptyLabel="-- Any pairing --"
+                      records={activeBreedings}
+                    />
                   </select>
                 </label>
 

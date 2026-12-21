@@ -13,6 +13,7 @@
  */
 
 import type { CrmBindings } from './crmTypes';
+import { CrmOptionList } from './CrmOptionList';
 import { RESERVATION_STATUSES, ReservationStatus } from '../../domain/models';
 import { DialogShell } from '../DialogShell';
 import { Check, X } from 'lucide-react';
@@ -114,12 +115,11 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                     }}
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    <option value="">-- Enter buyer name directly --</option>
-                    {clientContacts.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.fullName}
-                      </option>
-                    ))}
+                    <CrmOptionList
+                      kind="client"
+                      emptyLabel="-- Enter buyer name directly --"
+                      records={clientContacts}
+                    />
                   </select>
                 </label>
 
@@ -179,12 +179,11 @@ export function ReservationFormDialog({ bindings }: { bindings: Pick<
                     }
                     className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
                   >
-                    <option value="">-- Optional litter pick pairing --</option>
-                    {breedings.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {b.sireName || 'Sire'} × {b.damName || 'Dam'} ({b.status})
-                      </option>
-                    ))}
+                    <CrmOptionList
+                      kind="breeding"
+                      emptyLabel="-- Optional litter pick pairing --"
+                      records={breedings}
+                    />
                   </select>
                 </label>
 

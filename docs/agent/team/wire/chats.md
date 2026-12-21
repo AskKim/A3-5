@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Rejected token (Google 401 / GOOGLE_AUTH_EXPIRED) uses The Google session expired; reconnect or paste a fresh access token. and clears connected, email and calendars; no new field, screen, module or storage lane.
 - Do not repeat: Merge Train landing; report merge sha and next main tip.
 - Chat: freebuff/6de48d30591e86f78f17a54b
+### 2026-12-21 05:09 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Shared the CRM dialog option lists (R6 section 1 row 15): extracted src/components/client-crm/CrmOptionList.tsx with separate client and breeding branches behind kind plus each dialog's leading option label, pointed ReservationFormDialog and WaitlistFormDialog at it, added crmOptionList.render.test.tsx, tidied row 16 to fixed in 88e177aa2 and marked row 15 fixed in this round with checks and counts updated.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md rows 15 and 16, counts and heading; docs/README.md count; src/components/README.md new row; checks: npm test exit 0, verify:coverage exit 0, build PASS, verify:chunks PASS (dev 673, keeper 627 unchanged), doc gates PASS; branch queue pushed through Merge Train, commit and merge shas to follow.
+- Do not repeat: No other R6 row or R8 touched; no dialog submit, validation, wiring, engine, domain or storage change.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
