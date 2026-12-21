@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:20 CST — bo
+
+- Did: Fixed the two red unit tests on main: animalEditorModal weight refusal test now checks aria-describedby contains both the hint id and the error id in any order (code was right, test was stale), and workspaceTidy now calls isTaskOpen from models/helpers for the tidy remove filter and the open-tidy check (code was the defect; tidy behaviour unchanged). Focused animalEditorModal + openTaskRule + workspaceTidy 3 files / 46 tests pass, tasksScreen drift 21 pass, tsc, build, verify:bundle-budget both directions and verify:gates pass. Keeper boot bytes (base `/`, keeper direction) before and after 1,242,089 B (23 boot chunks, 23 B headroom under unchanged 1,242,112 B ceiling).
+- Ref: State page docs/agent/state/TWO-RED-TESTS-FIXED-2026-12-21.md; open-chore owner is src/domain/models/helpers.ts isTaskOpen (there is no src/domain/openTaskRule.ts); TasksScreen drift test kept.
+- Do not repeat: Nothing; Merge Train landing only. Do not raise ceilings or touch prompts/master_system_prompt.md, the scorecard, deploy files, the keep-off list or AskKim/Pedigree.
+
 ### 2026-12-21 11:12 CST — bo
 
 - Did: Landed the restore verification line fix on main as merge 3f21c4ce2 (branch commit a13bf9a6c, queue-1797873003174-a13bf9a on base da7eb6ae8): reportPersistenceFailure keeps statusMessage for Restore verification errors so both banners are readable; red-first render test failed at getByRole('status') then passed, focused 3 files / 22 tests, tsc, build, verify:bundle-budget both directions and verify:gates pass. Post-merge keeper boot bytes (base /, keeper direction, readBootClosure, entry index-l0j_-De-.js, 23 boot chunks) are 1,242,089 B, 23 B headroom under ceiling 1,242,112 B unchanged. Main still has two red tests not from this change: animalEditorModal.render.test.tsx > AnimalEditorModal weight unit > puts the caret on Weight and announces its refusal once with a linked message, and openTaskRule.test.ts > one definition, not two > leaves the open-chore filter in the owner and nowhere else (src/domain/workspaceTidy.ts:75).

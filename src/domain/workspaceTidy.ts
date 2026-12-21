@@ -11,7 +11,7 @@
  * changes animals, breedings, care logs, photos, shows, feed, ledger or journal records. The
  * repeating reminder is an ordinary chore in the task list, due four calendar months out.
  */
-import type { WorkspaceSnapshot, WorkspaceTask } from './models';
+import { isTaskOpen, type WorkspaceSnapshot, type WorkspaceTask } from './models';
 
 export const TIDY_TASK_TITLE = 'Tidy app data';
 export const TIDY_RETENTION_MONTHS = 12;
@@ -73,7 +73,7 @@ export function planWorkspaceTidy(
   const cutoff = addMonthsToIsoDate(todayIso, -TIDY_RETENTION_MONTHS);
   const tasks = snapshot.tasks ?? [];
   const removedTasks = tasks.filter((task) => {
-    if (!task.completed) return false;
+    if (isTaskOpen(task)) return false;
     const day = completedTaskDay(task);
     return Boolean(day) && day < cutoff;
   });
@@ -136,7 +136,7 @@ export function nextTidyTaskDraftIfMissing(
   const cleanSpecies = species.trim().toLowerCase();
   const hasOpenTidy = tasks.some(
     (task) =>
-      !task.completed &&
+      isTaskOpen(task) &&
       isTidyTask(task) &&
       task.species.trim().toLowerCase() === cleanSpecies
   );
