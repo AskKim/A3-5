@@ -122,24 +122,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.4` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 769 TypeScript/TSX/CSS files, 265,084 lines.
-- **Tests:** 869 test files, 263,984 lines, run by Vitest.
-- **Module split:** 769 non-test modules — 89 reusable framework modules (engine, features, reusable utils) and 680 content-specific modules.
-- **npm scripts:** 123 declared in `package.json`.
+- **Source files:** 776 TypeScript/TSX/CSS files, 266,478 lines.
+- **Tests:** 883 test files, 265,405 lines, run by Vitest.
+- **Module split:** 776 non-test modules — 92 reusable framework modules (engine, features, reusable utils) and 684 content-specific modules.
+- **npm scripts:** 124 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 315 | 111,656 |
-| `src/domain/` | 179 | 77,156 |
-| `src/storage/` | 48 | 22,883 |
-| `src/hooks/` | 72 | 19,212 |
-| `src/engine/` | 49 | 13,557 |
-| `src/app/` | 60 | 8,278 |
-| `src/utils/` | 17 | 4,883 |
-| `src/features/` | 23 | 2,660 |
-| `src/App.tsx/` | 1 | 1,610 |
+| `src/components/` | 315 | 111,765 |
+| `src/domain/` | 182 | 77,524 |
+| `src/storage/` | 48 | 22,898 |
+| `src/hooks/` | 72 | 19,285 |
+| `src/engine/` | 52 | 14,201 |
+| `src/app/` | 61 | 8,358 |
+| `src/utils/` | 17 | 4,884 |
+| `src/features/` | 23 | 2,655 |
+| `src/App.tsx/` | 1 | 1,612 |
 | `src/native/` | 1 | 1,399 |
-| `src/index.css/` | 1 | 1,183 |
+| `src/index.css/` | 1 | 1,290 |
 | `src/sw.ts/` | 1 | 481 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 38 |
@@ -150,17 +150,17 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 49 | 6.4% |
+| Engine foundation (`src/engine/`) | 52 | 6.7% |
 | Non-content features (`src/features/`) | 23 | 3.0% |
 | Reusable utilities (`src/utils/`) | 17 | 2.2% |
-| Domain engines (`src/domain/`) | 179 | 23.3% |
-| App composition (`src/app/`) | 60 | 7.8% |
+| Domain engines (`src/domain/`) | 182 | 23.5% |
+| App composition (`src/app/`) | 61 | 7.9% |
 | Storage adapters (`src/storage/`) | 48 | 6.2% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 72 | 9.4% |
-| UI screens (`src/components/`) | 315 | 41.0% |
-| Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 769 | 100% |
+| State hooks (`src/hooks/`) | 72 | 9.3% |
+| UI screens (`src/components/`) | 315 | 40.6% |
+| Root entry & styles (`src/`) | 5 | 0.6% |
+| **Total** | 776 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
@@ -1140,7 +1140,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 
 **The gate chain (generated).**
 
-`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 52 commands:
+`npm run verify` is two halves so each fits a five-minute shell: `verify:gates` (fast, no build output) and `verify:coverage` (the whole suite under the coverage floors). Neither half alone is a full pass. `verify:gates` currently runs 53 commands:
 
 - `npm run lint`
 - `npm run lint:code`
@@ -1170,6 +1170,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:browser-floor`
+- `npm run verify:syntax-floor`
 - `npm run verify:reflow`
 - `npm run verify:human-register`
 - `npm run verify:agent-config`
@@ -1199,11 +1200,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-123 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+124 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (70)**
+**Verification gates (71)**
 
 | Script | Command |
 | --- | --- |
@@ -1247,6 +1248,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
 | `npm run verify:static` | `tsx scripts/verify-contrast.ts && tsx scripts/verify-facades.ts` |
 | `npm run verify:browser-floor` | `tsx scripts/verify-browser-floor.ts` |
+| `npm run verify:syntax-floor` | `tsx scripts/verify-syntax-floor.ts` |
 | `npm run verify:reflow` | `tsx scripts/verify-reflow.ts` |
 | `npm run verify:reflow-browser` | `tsx scripts/verify-reflow-browser.ts` |
 | `npm run verify:print-pages` | `tsx scripts/verify-blank-print-pages.ts && tsx scripts/verify-task-list-print-pages.ts` |
@@ -1360,10 +1362,11 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 Every package in `package.json` is listed below with the reason it is there and the number of source files that name it. The install is `npm ci` from the committed lockfile; `.npmrc` sets `legacy-peer-deps=true`, `audit=false` and `fund=false`. The `workbox-build` override pins its `glob` dependency.
 
-### Runtime dependencies (8)
+### Runtime dependencies (9)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
+| `@sqlite.org/sqlite-wasm` | `^3.55.0-build1` | 3 | SQLite compiled to WebAssembly with the OPFS SAH-pool VFS: the S1 pool driver, loaded only through `await import()` inside its capability-probe branch; the wasm binary is served from `public/sqlite-wasm/`, never a CDN. |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
 | `react` | `^19.3.1` | 273 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
@@ -1373,7 +1376,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `workbox-precaching` | `^7.4.1` | 2 | Precache of the built shell from `self.__WB_MANIFEST`, plus outdated-cache cleanup. |
 | `workbox-routing` | `^7.4.1` | 2 | Runtime route registration for the navigation fallback and the two cache-first routes. |
 
-### Development dependencies (19)
+### Development dependencies (20)
 
 | Package | Declared | Files naming it | Why it is here |
 | --- | --- | --- | --- |
@@ -1386,6 +1389,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `@types/sql.js` | `^1.16.1` | 1 | Type definitions for the `sql.js` WASM API. |
 | `@vitejs/plugin-react` | `^6.3.0` | 2 | JSX transform and the React refresh runtime for `npm run dev`; production builds use the same transform. |
 | `@vitest/coverage-v8` | `^5.1.2` | 1 | V8 coverage provider behind `verify:coverage` and the coverage floors. |
+| `es-check` | `^9.9.2` | 2 | Checks built eager chunks against the ES2018 syntax floor (`npm run verify:syntax-floor`), so a dependency cannot slip modern syntax past the build target. |
 | `fake-indexeddb` | `^6.2.8` | 1 | An in-memory IndexedDB implementation so adapter and restore tests run in Node. |
 | `jsdom` | `^31.0.1` | 1 | The DOM environment the component and hook suites run in. |
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
