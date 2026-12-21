@@ -31,7 +31,7 @@ import {
   HUMAN_REGISTER_REVIEWED_ON,
   HUMAN_REGISTER_SECTIONS,
   HUMAN_REGISTER_SOFT_ITEM_IDS,
-} from '../domain/humanAttentionRegister';
+} from '../app/adminData';
 
 interface HumanAttentionRegisterPageProps {
   onBackToAdmin: () => void;

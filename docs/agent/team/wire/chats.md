@@ -28,6 +28,32 @@ marker, newest first.
 - Ref: docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md; docs only; branch freebuff/7feb510bdece2339e3a7f113; main has red unit files so branch left unlanded
 - Do not repeat: land when main is green
 - Chat: offline-signal-loss-walk-2026-12-21
+### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 3 rows 1-15 verdicts on c9bf15e9e: 11 stand, 0 gone, 4 changed; row 14 is not a duplicate and leaves the count (52)
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: section 3 rows 16-53 next; no test deleted
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 02:43 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 21-29 verdicts on 20ed4bdc9: 0 gone, 9 stand; rows 1-29 now 1 gone and 28 stand; section 1 done
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: section 1 code queue has 28 rows; sections 3 and 4 wait; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 02:32 CST — chats (chat: zoom-clip-320-1)
+
+- Did: Fixed ZOOM-CLIP-320-1 on fresh origin/main 1b728abfd: high-zoom side padding on the Pedigree subject select and full-row 44 px inputs for the Birth certificate Companion and Keepsake fields; added docs/agent/state/ZOOM-CLIP-320-2026-12-21.md with README and LIVE_DOCS rows; re-walked the listed controls at 390/1280 px at 200%/400%: the finding page's 9 listed controls went 3/9 -> 0/9 clipped at 1280 px/400% (fresh-main total 4/172 -> 1/172, Weight hint still clips), 390 px widths unchanged.
+- Ref: Land through the Merge Train; branch freebuff/zoom-clip-320-1; state docs/agent/state/ZOOM-CLIP-320-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: zoom-clip-320-1
+### 2026-12-21 02:35 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Recorded R8 section 1 rows 11-20 verdicts on 215954b3c: row 13 gone (a0f4e137c), rows 1-20 now 1 gone and 19 stand
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md; docs/README.md
+- Do not repeat: rows 21-29 next; duplicate fixes need a code round in the other chat
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 02:25 CST — chats (chat: a11y-name-repeat-fixes)
 

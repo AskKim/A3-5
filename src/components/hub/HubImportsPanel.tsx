@@ -334,7 +334,7 @@ export function HubImportsPanel({
           </h3>
           <p className="text-xs text-[var(--workspace-muted)]">
             Inspect and restore native <span className="font-mono">.JSON</span>,{' '}
-            <span className="font-mono">.ZIP</span> (Complete or Photos-Only), or raw{' '}
+            <span className="font-mono">.ZIP</span> (Complete Backup or Photos Folder Backup), or raw{' '}
             <span className="font-mono">.SQLITE</span> backups. Import the app’s own Herd
             (<span className="font-mono">.CSV</span>) here; other programs’ spreadsheets
             go in 2B below.
@@ -654,7 +654,7 @@ export function HubImportsPanel({
                       : 'Add to this app'}
                   </strong>
                   {restoreInspection.isPhotosOnly
-                    ? ' · Photos-Only Archive'
+                    ? ' · Photos Folder Backup'
                     : ''}
                 </p>
               </div>
