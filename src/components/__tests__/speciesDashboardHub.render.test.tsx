@@ -874,6 +874,12 @@ describe('SpeciesDashboardScreen empty species', () => {
     });
 
     expect(screen.getByText(`${species.name} Hub is Ready`)).toBeTruthy();
+    expect(
+      screen.getByText(
+        /No rabbit records are logged yet\. Register your first buck or doe to start your own herd, or load a sample herd to look around\./
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText(/Master Task List cascading/)).toBeNull();
     expect(screen.getAllByText(/Register First/).length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole('button', { name: 'Add sample data' })[0]);
     expect(handlers.seedSpeciesSampleData).toHaveBeenCalledWith(species.name);

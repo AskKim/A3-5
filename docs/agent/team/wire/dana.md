@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:47 CST — dana
+
+- Did: ICS-IMPORT-FIXES-1 recheck: read docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md on fresh origin/main b8ad1377b and checked every fix it names; all present (part 1 left-out and unknown-name lists, Cancel labels, milestone timing in place; part 2 bulk deleteTasks in one store write; part 3 species-unknown pairing rows by default); no code edits; appended one dated recheck line at the end of the page (notes: Keep tasks in CalendarImportModal.tsx is line 787 not 791; part 1 visibility sentence superseded by part 3); tsc PASS; 13 ICS import suites 123 tests PASS; verify:gates PASS; build PASS.
+- Ref: docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md
+- Do not repeat: Nothing.
+
 ### 2026-12-21 03:25 CST — dana
 
 - Did: ZOOM-REFLOW-390-1: measured built app at 390 x 844 at 100 percent and 150 percent browser zoom (260 x 563 CSS) on the pedigree explorer, certificate print preview, Style panel, blank-template dialog, Import/Export hub, calendar import dialog and Settings; every document scrollWidth equalled clientWidth; fixed two layout faults at 150 percent: CalendarImportModal.tsx Close button squeezed to 28 x 75 px with its label on five lines (added min-w-0 to the text column and shrink-0 to the button, now 57 x 36 px on one line), and PedigreeStylePanel.tsx breeder contact input squeezed to 30 px wide by the high-zoom min-width: 0 rule (min-w-[200px] to min-w-[200px]!, now 203 px wide on its own line); built build assets/index-BSy1G7hh.js; tsc, verify:a11y-targets, verify:gates and 6 suites (113 tests) PASS.

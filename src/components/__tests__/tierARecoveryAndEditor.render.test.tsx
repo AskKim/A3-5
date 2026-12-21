@@ -652,7 +652,7 @@ describe('UnifiedBackupVaultPanel', () => {
     const onRestoreOpfsBackup = vi.fn(async () => undefined);
     renderPanel({ opfsBackups: [makeVaultBackup()], onRestoreOpfsBackup });
 
-    fireEvent.click(screen.getByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(screen.getByRole('button', { name: /^Restore Manual Backup from /i }));
     expect(onRestoreOpfsBackup).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: /Confirm Restore/i }));
     await waitFor(() => expect(onRestoreOpfsBackup).toHaveBeenCalledWith(makeVaultBackup().key));
