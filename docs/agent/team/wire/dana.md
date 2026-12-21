@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:10 CST — dana
+
+- Did: S6: portability proof and written rule. Added portableBundlePortability.test.ts round-tripping a portable bundle pool -> sql.js -> pool with the driver field preserved; added src/engine/storage/README.md with the snapshot-as-interchange rule and driver roles; added the @sqlite.org/sqlite-wasm (Apache-2.0) licence line; synced KNOWLEDGE_BASE.md and docs index. Verified: tsc pass, focused tests pass (portableBundlePortability 1, lanWebRtcTransport 18), verify:gates pass, verify:readmes and verify:knowledge-base pass, build and verify:chunks pass, git diff --check clean.
+- Ref: S6 landed: storage portability proof and written rule.
+- Do not repeat: Nothing waits on another chat.
+
 ### 2026-12-21 09:52 CST — dana
 
 - Did: P3: created vitest.engine.config.ts at the repo root. It runs the framework suites under src/engine, src/features and src/utils on their own, with node and jsdom projects, native v8 coverage, fake-indexeddb-aware isolation, and only the @, @engine, @features and @utils aliases (no @domain or @app aliases). Pinned src/engine/** thresholds at 85/75/90/88 and src/features/** at the isolated run's measured value minus one point (74/72/77/76). Verified: npx tsc --noEmit (pass), npx vitest run --config vitest.engine.config.ts (68 files, 925 tests pass), npm run verify:gates (pass), git diff --check (clean). No change to vitest.config.ts, app code, tests, gates or aliases there.
