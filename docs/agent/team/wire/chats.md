@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 14:13 CST — chats (chat: freebuff/r8-row1-ua-major-2026-12-21)
+
+- Did: R8 row 1: moved browser major-version parsing into browserRuntimeSurfaces parseBrowserMajorVersion, which takes an engine family or brand; deviceCapabilityProfile parseBrowserEngineMajors calls it for all five numbers, and browserRuntimeSurfaces engine and brand readers call it unchanged; added table tests pinning the five outputs and compatibility reasons for ten browser UAs; KNOWLEDGE_BASE regenerated.
+- Ref: Red table test failed before source change; focused tests 4 files / 142 pass; full npm test 889 files / 9814 pass / 1 skipped; lint and lint:code 0 errors; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (dev preview base /A3-5/ 115 chunks / 673 edges / boot 23, keeper base / 107 chunks / 627 edges / boot 23).
+- Do not repeat: Nothing waits on another chat; row 1 lands through the Merge Train.
+- Chat: freebuff/r8-row1-ua-major-2026-12-21
+
 ### 2026-12-21 13:48 CST — chats (chat: freebuff/r8-row20-build-stamp-2026-12-21)
 
 - Did: R8 row 20: AdminBuildStamp reuses staleShell runningShellCommit, runningShellEntry, exported baseName and compareShellBuild, keeping only the thin four-state mapping; added a test pinning both comparers for dev, missing field, unknown running commit, commit mismatch, entry mismatch and missing running entry; KNOWLEDGE_BASE regenerated.

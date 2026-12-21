@@ -12,7 +12,7 @@
  */
 
 import type { DeviceCapabilityTierNumber } from './deviceCapabilityTiers';
-import { parseAndroidMajorVersion, parseIosMajorVersion } from './deviceCapabilityTiers';
+import { parseBrowserMajorVersion } from './browserRuntimeSurfaces';
 
 /**
  * The browser engines whose major version the compatibility assessment compares.
@@ -95,33 +95,19 @@ export interface HeavyZipExportGate {
   advice: string;
 }
 
-function parseBrowserEngineMajors(ua: string): {
+export function parseBrowserEngineMajors(ua: string): {
   chromeMajor: number | null;
   firefoxMajor: number | null;
   safariMajor: number | null;
   iosMajor: number | null;
   androidMajor: number | null;
 } {
-  const iosMajor = parseIosMajorVersion(ua);
-  const androidMajor = parseAndroidMajorVersion(ua);
-
-  const fxMatch = ua.match(/firefox\/(\d+)/i);
-  const firefoxMajor = fxMatch ? Number(fxMatch[1]) : null;
-
-  const crMatch = ua.match(/(?:chrome|crios|edg|edga|edgios)\/(\d+)/i);
-  const chromeMajor = crMatch ? Number(crMatch[1]) : null;
-
-  const isSafariLike =
-    /safari/i.test(ua) && !/chrome|crios|chromium|edg|edga|edgios|fxios|firefox|opr\//i.test(ua);
-  const sfMatch = isSafariLike ? ua.match(/version\/(\d+)/i) : null;
-  const safariMajor = sfMatch ? Number(sfMatch[1]) : null;
-
   return {
-    chromeMajor: chromeMajor !== null && Number.isFinite(chromeMajor) ? chromeMajor : null,
-    firefoxMajor: firefoxMajor !== null && Number.isFinite(firefoxMajor) ? firefoxMajor : null,
-    safariMajor: safariMajor !== null && Number.isFinite(safariMajor) ? safariMajor : null,
-    iosMajor,
-    androidMajor,
+    chromeMajor: parseBrowserMajorVersion(ua, 'chromium'),
+    firefoxMajor: parseBrowserMajorVersion(ua, 'gecko'),
+    safariMajor: parseBrowserMajorVersion(ua, 'webkit'),
+    iosMajor: parseBrowserMajorVersion(ua, 'ios'),
+    androidMajor: parseBrowserMajorVersion(ua, 'android'),
   };
 }
 
