@@ -168,7 +168,7 @@ export function describeUnreadableBackup(
   // an app backup: say what it is and where it belongs instead of sending the keeper back to the
   // same file.
   if (/\.csv$/i.test(fileName)) {
-    return `"${fileName}" is a spreadsheet, not an app backup. Other programs' spreadsheets go in section 2B below, or pick the app's own JSON/ZIP/SQLITE backup.${NOTHING_CHANGED_TEXT}`;
+    return `"${fileName}" is a spreadsheet, not an app backup. The app's 41-column Herd export goes in Import Herd (.CSV) in 2A. The 15-column starter template and other programs' spreadsheets belong in section 2B below. Or pick the app's own JSON/ZIP/SQLITE backup.${NOTHING_CHANGED_TEXT}`;
   }
   if (/\.xpedx$/i.test(fileName)) {
     return `"${fileName}" is an Evans .XPEDX pedigree file, not an app backup. Pick an app backup instead; nothing was changed.`;
