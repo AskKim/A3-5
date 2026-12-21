@@ -52,7 +52,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
             htmlFor={`${baseId}-platform`}
             className="block text-xs font-medium text-[var(--workspace-muted)] mb-1"
           >
-            Source Platform
+            File type
           </label>
           <select
             id={`${baseId}-platform`}
@@ -293,9 +293,10 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
       <div className="text-xs text-[var(--workspace-muted)] bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] rounded-xl px-3.5 py-2.5 space-y-1">
         <p>{importer.instructions}</p>
         <p className="text-[11px]">
-          <strong className="text-[var(--workspace-ink)]">Smart Merge &amp; Image Compression:</strong>{' '}
-          New custom species get a dedicated schedule, preexisting workspace animals let you resolve any
-          contradicting fields side-by-side, and incoming photos are automatically WebP-optimized.
+          <strong className="text-[var(--workspace-ink)]">What happens on import:</strong>{' '}
+          New species get their own schedule. If an animal is already in this workspace, compare both
+          records side by side and choose which fields to keep. Photos in the file are made smaller to
+          save space.
         </p>
       </div>
     </>

@@ -706,9 +706,6 @@ export function HerdScreen({
   // Whole-herd status totals for the sentence that names what the Active scope leaves out.
   const {
     archivedCount,
-    retiredCount,
-    soldCount,
-    deceasedCount,
     cullCount: wholeHerdCullCount,
   } = useMemo(
     () =>
@@ -726,21 +723,14 @@ export function HerdScreen({
   // what it keeps. Empty when nothing is hidden, and only printed while Active is selected.
   const hiddenFromActiveLabel = useMemo(() => {
     if (statusFilter !== 'Active') return '';
-    // Archived also counts retired, sold and deceased records; the rest are records set to the
-    // Archived herd status or marked archived, which the sentence below must name too.
-    const archivedOnlyCount = Math.max(
-      0,
-      archivedCount - retiredCount - soldCount - deceasedCount
-    );
+    // Every record outside Active is either in the Archived tab or waiting on a cull, and the
+    // sentence below names those two states with the words the filters use.
     const parts = [
-      retiredCount ? `${retiredCount} retired` : '',
-      archivedOnlyCount ? `${archivedOnlyCount} archived` : '',
+      archivedCount ? `${archivedCount} archived` : '',
       wholeHerdCullCount ? `${wholeHerdCullCount} cull-pending` : '',
-      soldCount ? `${soldCount} sold` : '',
-      deceasedCount ? `${deceasedCount} deceased` : '',
     ].filter(Boolean);
     return parts.length > 0 ? `Active hides ${parts.join(', ')}.` : '';
-  }, [statusFilter, archivedCount, retiredCount, wholeHerdCullCount, soldCount, deceasedCount]);
+  }, [statusFilter, archivedCount, wholeHerdCullCount]);
 
   const speciesGeneticsSpec = useMemo(
     () => getGeneticsSpecForSpecies(speciesProfile.name),

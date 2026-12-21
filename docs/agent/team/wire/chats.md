@@ -22,6 +22,26 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 20-23
+- Do not repeat: R8 section 4 page closable; R6 rows 11-18 stay for Dana
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 01:41 CST — chats (chat: zoom-control-walk)
+
+- Did: Walked the leftover ZOOM-REFLOW-200-400-1 per-control zoom check at 200% and 400% on 390 px and 1280 px on fresh origin/main 7178641c5: 195 controls checked (690 checks), 81 clipped checks across 55 controls; wrote docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md, added README and LIVE_DOCS rows and updated the staging waiver row next; top bar, bottom nav and sample dialog clean, preview panel hidden overflow the worst cause; no app code changed.
+- Ref: Land through the Merge Train; branch freebuff/ea90f3d152c4bb4908bfb4f8; finding docs/agent/findings/ZOOM-CONTROL-WALK-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing, then the AskKim/staging waiver row update.
+- Chat: zoom-control-walk
+### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
+- Ref: Commit pending; npm test full pass (859 files), verify:gates, verify:bundle-budget, check:doc-claims, git diff --check passed.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.

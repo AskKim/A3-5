@@ -597,7 +597,7 @@ describe('ExternalImporterPanel species and template controls', () => {
     fireEvent.click(switchButton);
 
     expect(
-      (screen.getByRole('combobox', { name: /Source Platform/i }) as HTMLSelectElement).value
+      (screen.getByRole('combobox', { name: /File type/i }) as HTMLSelectElement).value
     ).toBe('universal-pedigree');
     expect(screen.queryByRole('button', { name: /Switch to Spreadsheet Importer/i })).toBeNull();
   });
