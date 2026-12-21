@@ -438,6 +438,7 @@ The layer and folder READMEs describe the code inside them:
 - [`../src/domain/exporters/README.md`](../src/domain/exporters/README.md) — export formats and their registry.
 - [`../src/domain/genetics/README.md`](../src/domain/genetics/README.md) — coat-colour genetics steps (species specs, parsing, inference, simulation).
 - [`../src/engine/README.md`](../src/engine/README.md) — content-agnostic engine rules and map.
+- [`../src/engine/storage/README.md`](../src/engine/storage/README.md) — storage contract, adapters, portable bundle interchange.
 - [`../src/features/README.md`](../src/features/README.md) — reusable feature modules.
 - [`../src/hooks/README.md`](../src/hooks/README.md) — the workspace store and its actions.
 - [`../src/hooks/workspaceStore/README.md`](../src/hooks/workspaceStore/README.md) — the workspace-store slices.
