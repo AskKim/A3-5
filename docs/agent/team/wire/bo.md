@@ -18,10 +18,10 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
-### 2026-12-21 12:35 CST — bo
+### 2026-12-21 12:48 CST — bo
 
-- Did: Extended offline save truth from care logs to Bench, herd edits, notes, tasks, legs, shows, settings and related saves through one localSaveNotice helper using getEffectiveOnlineStatus; added 7 red-first tests that fail on origin/main 8ad0be9c1; browser proof at 390x844 on keeper build assets/index-DXeMEcfp.js with blocked requests and navigator.onLine true.
-- Ref: Every save notice now says saved on this device only. Not sent. when requests fail while the browser says online; online copy unchanged; keeper boot (base /, keeper direction) 1,242,069 B before and 1,241,985 B after (84 B less, cap unchanged); focused 8 files / 145 tests, tsc, build pass.
+- Did: Extended offline save truth from care logs to Bench, herd edits, notes, tasks, legs, shows, settings and related saves through one localSaveNotice helper in src/app/localSaveNotice.ts that reuses getEffectiveOnlineStatus; added 7 red-first tests that fail on origin/main 8ad0be9c1; browser proof at 390x844 on keeper build assets/index-BC7wk3i5.js with blocked requests and navigator.onLine true.
+- Ref: Every save notice now says saved on this device only. Not sent. when requests fail while the browser says online; online copy unchanged; keeper boot (base /, keeper direction) 1,242,069 B before and 1,241,879 B after (190 B less, cap unchanged); focused 8 files / 145 tests, tsc, build pass.
 - Do not repeat: Nothing from the owner. Imports, local backups/exports, local-only actions and help text were left alone on purpose; no ceiling or locked file moved.
 
 ### 2026-12-21 11:54 CST — bo

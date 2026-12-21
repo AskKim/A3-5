@@ -32,8 +32,8 @@ existing tests and copy do not change while the app is online.
 the live repo `AskKim/Pedigree`, the keep-off list, and every ceiling or budget. `src/App.tsx`,
 `src/main.tsx` and `index.html` stay locked and unchanged. No branch was deleted.
 
-**Browser proof at 390x844 on the keeper build.** Build entry `assets/index-DXeMEcfp.js` (sha256
-prefix `59959cdf2272`, `builtAt 2026-12-21T18:15:48.256Z`, `commit` `abb5d938`, base `/`, keeper
+**Browser proof at 390x844 on the keeper build.** Build entry `assets/index-BC7wk3i5.js` (sha256
+prefix `35b2146d0860`, `builtAt 2026-12-21T18:45:52.525Z`, `commit` `0c76ecdf`, base `/`, keeper
 direction). Served a fresh copy of `dist/` on the chat preview host. Onboarded `Offline Truth Farm`,
 Rabbit only, added `Bramble`. Then blocked requests with Playwright `route.abort()` while
 `navigator.onLine` stayed `true`, and dispatched `focus` so the app's update check requests failed;
@@ -55,8 +55,8 @@ Screens:
 **Base.** Branch started at `abb5d9384` (includes `56df9b3e0`); fetched current `origin/main`
 `8ad0be9c1` first and merged it before landing.
 
-**Shared rule.** `src/storage/storageProtection.ts:728` adds `localSaveNotice(message,
-offlineMessage?)`. It reuses the existing `getEffectiveOnlineStatus()` from the same file and does not
+**Shared rule.** `src/app/localSaveNotice.ts:17` adds `localSaveNotice(message, offlineMessage?)`. It
+reuses the existing `getEffectiveOnlineStatus()` from `src/storage/storageProtection.ts` and does not
 duplicate the rule. Online returns `message` unchanged. Offline returns `offlineMessage` when given,
 else removes trailing punctuation, turns trailing ` logged` into ` saved` and leading `Logged` into
 `Saved`, and appends ` on this device only. Not sent.`.
@@ -118,8 +118,8 @@ passes on this branch:
 **Keeper boot bytes (base `/`, keeper direction, `readBootClosure`, cap 1,242,112 B = 1213 KiB,
 ceiling unchanged).**
 - Before this change: **1,242,069 B** (23 boot chunks, 43 B headroom), entry `index-C2XWw7x4.js`.
-- After this change before landing: **1,241,985 B** (23 boot chunks, 127 B headroom), entry
-  `index-DXeMEcfp.js` — **84 B less** than before. Trims in the same change: shortened probe and
+- After this change before landing: **1,241,879 B** (23 boot chunks, 233 B headroom), entry
+  `index-BC7wk3i5.js` — **190 B less** than before. Trims in the same change: shortened probe and
   rolling-backup detail strings in `src/storage/storageProtection.ts`, three messages in
   `src/storage/pwaUpdateManager.ts`, and six diagnostic log strings in
   `src/hooks/workspaceStore/useStartupHydration.ts` (all substrings asserted by tests kept). No
