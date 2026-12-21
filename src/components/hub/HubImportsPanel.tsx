@@ -33,6 +33,7 @@ import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
 import { countLabel } from './HubHeader';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
+import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
 const HUB_CLASS_1 =
@@ -87,7 +88,7 @@ export interface HubImportsPanelProps {
   pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
   platformImporterIds: string[];
   replaceFileRef: RefObject<HTMLInputElement | null>;
-  restoreCommitLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  restoreCommitLock: ReturnType<typeof useAsyncSubmitLock>;
   restoreInspectBusy: boolean;
   setPendingLargeRestore: Dispatch<SetStateAction<{ file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null>>;
   setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
