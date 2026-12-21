@@ -791,10 +791,18 @@ export function HubImportsPanel({
                     &rarr; Incoming (
                     {countLabel(pendingRestoreInspection.inspection.animalCount, 'animal')}:{' '}
                     {pendingRestoreInspection.inspection.activeAnimalCount} active,{' '}
-                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived, net{' '}
-                    {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta >= 0
-                      ? `+${pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}`
-                      : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta}
+                    {pendingRestoreInspection.inspection.archivedAnimalCount} archived,{' '}
+                    {pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta === 0
+                      ? 'same number of animals'
+                      : pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta > 0
+                        ? countLabel(
+                            pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
+                            'more animal'
+                          )
+                        : countLabel(
+                            -pendingRestoreInspection.inspection.replaceImpact.netAnimalDelta,
+                            'fewer animal'
+                          )}
                     ).{' '}
                     {pendingRestoreInspection.inspection.replaceImpact
                       .currentAnimalsNotInIncoming > 0 && (
@@ -812,7 +820,7 @@ export function HubImportsPanel({
                       </strong>
                     )}{' '}
                     {hasWorkspaceDataToProtect(snapshot) &&
-                      'A safety backup of your current workspace is saved first.'}
+                      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'}
                   </p>
                   {droppedRestCount > 0 && (
                     <button
@@ -843,17 +851,29 @@ export function HubImportsPanel({
                   <p className={HUB_CLASS_3}>
                     Will add{' '}
                     <strong className={HUB_CLASS_8}>
-                      {pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd}
+                      {countLabel(
+                        pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd,
+                        'new animal'
+                      )}
                     </strong>{' '}
-                    new animals &amp;{' '}
+                    &amp;{' '}
                     <strong className={HUB_CLASS_8}>
-                      {pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd}
-                    </strong>{' '}
-                    new photo(s), while matching{' '}
-                    {pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched}{' '}
-                    existing animals and{' '}
-                    {pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched}{' '}
-                    photo(s){matchedPhotoNames.length > 0 && !showAllMatchedPhotos
+                      {countLabel(
+                        pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd,
+                        'new photo'
+                      )}
+                    </strong>
+                    , while matching{' '}
+                    {countLabel(
+                      pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched,
+                      'existing animal'
+                    )}{' '}
+                    and{' '}
+                    {countLabel(
+                      pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched,
+                      'photo'
+                    )}
+                    {matchedPhotoNames.length > 0 && !showAllMatchedPhotos
                       ? `: ${matchedPhotoPreview.join(', ')}${matchedPhotoRestCount > 0 ? `, and ${matchedPhotoRestCount} more` : ''}`
                       : ''}. A matched record is replaced only when the file copy is newer;
                     otherwise the copy already here stays.

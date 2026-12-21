@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: section 4 rows 9-23 open; sections 1-3 untouched
 - Chat: freebuff/8810271dbeaffb28f55537c0
 
+### 2026-12-21 00:59 CST — chats (chat: freebuff/dddf215902f0d9584c69d225)
+
+- Did: Fixed both single-animal transfer file defects in buildSingleAnimalTransferJson: the file now carries the source snapshot's real settings and species stamps instead of the 1970-01-01T00:00:00.000Z sentinel, and the matching species memo is kept instead of blanked. Added a red-first test proving no 1970 stamp and the Rabbit species memo in the file; the round-trip merge test still keeps the receiving herd's settings and memo.
+- Ref: src/domain/syncAndExports.ts buildSingleAnimalTransferJson; src/domain/__tests__/singleAnimalTransfer.test.ts; wire index rebuilt
+- Do not repeat: Nothing; no backup, restore, calendar, prompt, scorecard, deploy, budget or ceiling change.
+- Chat: freebuff/dddf215902f0d9584c69d225
 ### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated

@@ -459,7 +459,10 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Merge Into Current App Data/);
-    expect(region.textContent).toMatch(/Will add/);
+    expect(region.textContent).toContain(
+      'Will add 2 new animals & 1 new photo, while matching 10 existing animals and 4 photos.'
+    );
+    expect(region.textContent).not.toContain('photo(s)');
 
     fireEvent.click(within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i }));
 
@@ -498,7 +501,7 @@ describe('restore preview and commit', () => {
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toContain('Rabbit: 1 animal, 1 photo');
     expect(region.textContent).toMatch(
-      /Current workspace \(0 animals: 0 active, 0 archived\) → Incoming \(1 animal: 1 active, 0 archived, net \+1\)/
+      /Current workspace \(0 animals: 0 active, 0 archived\) → Incoming \(1 animal: 1 active, 0 archived, 1 more animal\)/
     );
     expect(region.textContent).not.toMatch(/\b1 (animals|photos)\b/);
   });
@@ -528,8 +531,12 @@ describe('restore preview and commit', () => {
 
     const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
     expect(region.textContent).toMatch(/Replace Current App Data/);
+    expect(region.textContent).toMatch(/6 fewer animals/);
+    expect(region.textContent).not.toContain('net -');
     expect(region.textContent).toMatch(/6\s+existing local animals are not in this backup/);
-    expect(region.textContent).toMatch(/A safety backup of your current workspace is saved first/);
+    expect(region.textContent).toMatch(
+      /A safety backup of your current workspace is saved first in Local Backups, under Section 01\. Restore it from there\./
+    );
     // Nothing is written before the keeper presses the confirm button.
     expect(onImportJson).not.toHaveBeenCalled();
 
@@ -612,7 +619,9 @@ describe('restore preview and commit', () => {
     expect(region.textContent).toContain('Dropped Animal 3');
     expect(region.textContent).not.toContain('Dropped Animal 4');
     expect(region.textContent).toMatch(/3437 more/);
-    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
+    expect(region.textContent).toContain(
+      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+    );
     const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
     expect(confirm).toBeTruthy();
     expect(within(region).getByRole('button', { name: 'Cancel' })).toBeTruthy();
@@ -626,7 +635,9 @@ describe('restore preview and commit', () => {
     fireEvent.click(showAll);
     expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
     expect(region.textContent).toContain('Dropped Animal 3440');
-    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
+    expect(region.textContent).toContain(
+      'A safety backup of your current workspace is saved first in Local Backups, under Section 01. Restore it from there.'
+    );
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
