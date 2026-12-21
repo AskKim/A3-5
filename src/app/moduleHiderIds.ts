@@ -55,6 +55,7 @@
  */
 export const FRAMEWORK_MODULE_IDS = [
   'herdboss',
+  'evans',
   'csv-importer',
   'csv-exporter',
   'pedigree-print',
@@ -142,6 +143,12 @@ const ACTIVE: AppModuleStatus = 'active';
 
 export const MODULE_STATUS: Readonly<Record<AppModuleId, AppModuleStatus>> = Object.freeze({
   herdboss: HIDDEN,
+  // Bea, 2026-12-21 10:28 CST (EVANS-READER-1 part 2 ruling): the Evans XML import and export ship
+  // hidden until a real Evans XML export has been imported and proves the reader, under Kim's
+  // 2026-12-14 rule that no Evans import is claimed on invented files. The keeper build stubs it
+  // out (see MODULE_BUILD_STUBS), so the keeper precache carries none of its bytes. Unhiding is a
+  // separate landing after the real-file proof; the keep-off list holds this word until then.
+  evans: HIDDEN,
   'csv-importer': ACTIVE,
   'csv-exporter': ACTIVE,
   'pedigree-print': ACTIVE,
@@ -318,6 +325,16 @@ export const MODULE_BUILD_STUBS: Readonly<
     {
       modulePath: 'src/domain/importers/herdBossImporter',
       exportName: 'HerdBossImporter',
+    },
+  ],
+  // The Evans XML entry, preview, keeper confirm and writer are one format family, hidden until a
+  // real Evans XML export proves the import. The redirect replaces the entry with an empty
+  // stand-in, so the registry drops it, the File type picker never lists it, and the reader and
+  // preview leave the keeper graph with it. The writer gets its own stub row when it lands.
+  evans: [
+    {
+      modulePath: 'src/domain/importers/evans/evansImporter',
+      exportName: 'EvansXmlImporter',
     },
   ],
   // The importer panel is one mount for both remaining formats; it leaves only when no importer is

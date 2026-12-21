@@ -55,7 +55,7 @@ Earlier alpha releases predate this file; `IMPROVEMENTS.md` carries the full eng
 - FFA project books is not in this build (`youth-ffa-books` is switched off for now).
 - Wool & fiber harvests and IAGARB scoring is not in this build (`wool` is switched off for now).
 - Cages, pens & the facility board is not in this build (`cages` is switched off for now).
-
+- Evans XML import and export is not in this build (`evans` is switched off for now).
 
 ## v0.1.0-alpha.3 - 2026-11-28
 

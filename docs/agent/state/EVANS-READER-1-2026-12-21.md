@@ -24,6 +24,18 @@ Each problem names the record and what is missing. A record with only a name or 
 
 **What part 2 will do.** Add the Import/Export screen entry for Evans, the preview the keeper checks, the keeper confirm that merges the animals into the herd, and the Evans export writer (Kim's rule: every format the app can import, it must also write out). Part 1 does not claim a real Evans export can be imported yet: that waits for part 2 and a real file test.
 
+## PART 2 — THE HIDDEN `evans` MODULE (2026-12-21)
+
+**The ruling.** On 2026-12-21 at 10:28 CST Bea chose option (a) for `EVANS-READER-1` part 2: Evans becomes its own module, `evans`, hidden and stubbed out of the keeper build the same way HerdBoss is. Kim's 2026-12-14 rule is that no Evans import is claimed until a real Evans export has been imported, so the keeper build carries none of its bytes until that proof exists. The ceiling, budget, every gate and every existing test stay unchanged.
+
+**What the module does.** `evans` is a framework module in `src/app/moduleHiderIds.ts`, set to `hidden` in `MODULE_STATUS`, with a `MODULE_BUILD_STUBS` row that replaces `src/domain/importers/evans/evansImporter` with an empty stand-in. The registry drops a stubbed entry (it holds no id), so the File type picker never lists Evans in the keeper build, and the reader, preview and writer leave the keeper graph with the entry. `IMPORTER_MODULE_FLAGS` in `src/components/ImportExportHubScreen.tsx` names `evans` as the importer's module, so the picker offers it only while that module is on. The `evans` row is on the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md`, with `verify:keep-off` holding it hidden. Admin's module chart and changelog copy name the module and say why it is hidden.
+
+**What unhides it.** A separate landing after a real Evans XML export has been imported and proves the reader, the preview, the keeper confirm and the writer. That landing needs a new decision recorded, the `evans` row removed from the keep-off list, `MODULE_STATUS.evans` set to `active`, and the stubs deleted in the same change. The real export is Kim's to supply from her Evans program (an `.XML` export, not her `.XPEDX` files); no real file goes in the repo or in a message.
+
+**Row 1 — Registry and Import/Export entry, behind the hidden `evans` module.** `src/domain/importers/evans/evansImporter.ts` registers the `evans-xml` format (`Evans XML export`, `.xml` files only) in `PLATFORM_IMPORTERS`; a broken XML file comes back as a plain warning and nothing is written. Tests: `src/domain/__tests__/evansImporterEntry.test.ts` plus `src/components/__tests__/evansXmlEntry.render.test.tsx` (offered while `evans` is on, absent when hidden), written red first. The first landing attempt, commit `29fae7cae` (queue `queue-1797870018160-29fae7c`), was quarantined as `failed-1797870018160-29fae7c` because the keeper precache reached 4641 KiB against the unchanged 4639 KiB ceiling; that branch is superseded by this module change.
+
+**Keeper precache, measured on the keeper build (base `/`):** before this change, fresh `origin/main` `41e444c57` measured 4621 KiB (127 entries). After the hidden-module change, the keeper build measures 4621 KiB (127 entries, 627 static edges, boot 1213 KiB), with `dist/hidden-omitted.json` recording the `EvansXmlImporter` stub. Rows 2–4 follow the same rule, each landed on its own with the keeper precache measured.
+
 ## PART 2 ROWS (2026-12-21) — STOPPED AT THE KEEPER PRECACHE CEILING
 
 **Row 1 — Registry and Import/Export entry: built and tested, NOT landed.** The code is in commit `29fae7cae` (queue `queue-1797870018160-29fae7c`), preserved on remote branch `failed-1797870018160-29fae7c`.

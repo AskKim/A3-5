@@ -108,11 +108,14 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
 /**
  * Registered external importers, in the order the panel offers them. HerdBoss imports and exports
  * the same transfer tables, so both directions sit behind its one module; the spreadsheet/JSON
- * importer ships separately so it can be hidden on its own.
+ * importer ships separately so it can be hidden on its own. The Evans XML export sits behind its
+ * own hidden module (`evans`): the picker offers it only while that module is on, so the keeper
+ * build shows the entry to nobody until a real Evans XML export proves the import.
  */
 const IMPORTER_MODULE_FLAGS: ReadonlyArray<{ importerId: string; moduleId: string }> = Object.freeze([
   { importerId: 'herdboss', moduleId: 'herdboss' },
   { importerId: 'universal-pedigree', moduleId: 'csv-importer' },
+  { importerId: 'evans-xml', moduleId: 'evans' },
 ]);
 
 export type ImportExportHubSection = 'all' | 'sync' | 'backup' | 'imports' | 'exporters';

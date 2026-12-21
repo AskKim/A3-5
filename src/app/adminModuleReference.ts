@@ -280,6 +280,17 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     hideNote:
       'Both directions leave together — the HerdBoss entry in the File type selector and the HerdBoss Transfer Tables card leave the hub, and its reader is stubbed out of the build at the next build, taking the four-table parsing files with it. The transfer-table exporter descriptor stays in the shared exporters registry, where the hub still lists it.',
   },
+  evans: {
+    id: 'evans',
+    title: 'Evans XML import and export',
+    summary:
+      'Reads an Evans XML export (the ExportedData .XML file, not a .XPEDX file) into a review, installs the animals with their sire and dam links, and writes the same XML shape back out.',
+    suite: 'src/domain/__tests__/evansImporterEntry.test.ts',
+    evidence: 'tested',
+    hideEffect: 'launcher',
+    hideNote:
+      'Hidden until a real Evans XML export proves the import (Bea, 2026-12-21, under Kim’s 2026-12-14 rule). The Evans XML entry leaves the File type selector and the export card leaves the hub; the reader, preview and writer are stubbed out of the keeper build, so the keeper precache carries none of its bytes. Unhiding is a separate landing after the real-file proof.',
+  },
   'pedigree-print': {
     id: 'pedigree-print',
     title: 'Formal pedigree certificate',
