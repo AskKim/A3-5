@@ -230,6 +230,7 @@ export function ExportersSection({
               isSingleAnimal && scopedExporterAnimals.length === 0
                 ? 'Add or select an animal first.'
                 : null;
+            const subjectAnimalSelectId = `${baseId}-pedigree-animal-select-${exp.id}`;
 
             return (
               <article
@@ -274,13 +275,13 @@ export function ExportersSection({
                   {isSingleAnimal && (
                     <div className="pt-1">
                       <label
-                        htmlFor={`${baseId}-pedigree-animal-select`}
+                        htmlFor={subjectAnimalSelectId}
                         className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
                       >
                         Subject Animal
                       </label>
                       <select
-                        id={`${baseId}-pedigree-animal-select`}
+                        id={subjectAnimalSelectId}
                         value={exporterAnimalId}
                         onChange={(e) => setExporterAnimalId(e.target.value)}
                         disabled={scopedExporterAnimals.length === 0}

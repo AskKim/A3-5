@@ -649,7 +649,7 @@ describe('backup vault actions', () => {
     const onRestoreOpfsVaultBackup = vi.fn(async () => undefined);
     renderHub({ initialSection: 'backup' }, { opfsBackups: [opfsBackup('vault-1')], onRestoreOpfsVaultBackup });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Restore Manual Backup from /i }));
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() =>
@@ -680,7 +680,9 @@ describe('backup vault actions', () => {
       { rolling: [rollingBackup('rolling-1')], onRestoreRollingBackup }
     );
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Restore$/i }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: /^Restore Rolling IndexedDB Snapshot \(Fallback\) from /i })
+    );
     fireEvent.click(await screen.findByRole('button', { name: /Confirm Restore/i }));
 
     await waitFor(() => expect(onRestoreRollingBackup).toHaveBeenCalledWith('rolling-1'));

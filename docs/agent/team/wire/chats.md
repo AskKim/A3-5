@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:43 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: Fix row for shape 20 screen-reader findings on fresh origin/main 48554acc8: gave all five backup Restore buttons accessible names from each row's kind/date/size and gave each single-animal exporter Subject Animal picker a unique DOM id and label; updated SCREEN-READER-2026-12-21.md to 0 bad names; names, ids and labels only, no visual redesign, App.tsx untouched.
+- Ref: Fresh Chromium AX read at 390 x 844 on the fixed dev build confirms 5 named Restore buttons and 2 named Subject Animal pickers with values Clover Edited - Rabbit, 5 snapshots, 0 duplicate DOM ids; focused 4 files / 117 tests, lint, verify:bundle-budget both directions and verify:gates pass; new count 0 bad names.
+- Do not repeat: Real screen-reader speech, native date picker, Restore/Delete actions and coverage floor not run.
+- Chat: chat 2ebbed1c6a88
+
 ### 2026-12-21 03:28 CST — chats (chat: chat 2ebbed1c6a88)
 
 - Did: Idle shape 20 screen-reader walk of add rabbit -> edit rabbit -> save backup on fresh origin/main f01423cc9 at 390 with Chromium accessibility tree; wrote docs/agent/state/SCREEN-READER-2026-12-21.md with index rows; no code changed.
