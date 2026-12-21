@@ -1495,7 +1495,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.month}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('month', e.target.value)}
-                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
                     /
@@ -1510,7 +1510,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.day}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('day', e.target.value)}
-                    className="w-[2.5ch] bg-transparent text-center outline-none"
+                    className="w-[2.5ch] min-h-6 min-w-6 bg-transparent text-center outline-none"
                   />
                   <span aria-hidden="true" className="px-0.5 text-[var(--workspace-muted)]">
                     /
@@ -1525,7 +1525,7 @@ export function AnimalEditorModal({
                     value={birthDateParts.year}
                     onFocus={selectBirthDatePart}
                     onChange={(e) => handleBirthDatePartChange('year', e.target.value)}
-                    className="w-[4.5ch] bg-transparent outline-none"
+                    className="w-[4.5ch] min-h-6 bg-transparent outline-none"
                   />
                   <button
                     type="button"

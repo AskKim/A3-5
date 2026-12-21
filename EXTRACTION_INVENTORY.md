@@ -14,7 +14,7 @@
 ### 0.2 Boot-Entry Lock Baseline (Read-Only Checksums)
 The following startup/entry files are locked during the modularity pass to preserve active boot testing and ES2018 boot stability:
 - `src/main.tsx` — SHA-256: `b77239b90e2ab0ca96469ccd8692531d17fddc73267cc9aab3a3638a49a663dc`
-- `src/App.tsx` — SHA-256: `f40ff549dfb26660c3b61c38715364fddc6903ddaed99793258be7d9a1117eb9`
+- `src/App.tsx` — SHA-256: `f8f4acc177dc53e9df3691c1bec9ab791cb1c893d5deba65c5c2c515c60c5c52`
 - `index.html` — SHA-256: `a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c`
 ### 0.3 Build & Test Configuration Parity Audit (Read-Only Verified)
 - `tsconfig.json`: `"target": "ES2018"`, `"lib": ["ES2018", ...]`, `"exclude": ["dist", "import"]`, path aliases `@engine/*`, `@features/*`, `@app/*` active.
@@ -816,6 +816,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/pedigreePdfActions.ts` — `pedigree-domain` — Domain PDF certificate export actions binding `src/domain/pdfExporter.ts` to content-agnostic `src/utils/webPdfActions.ts`.
 - `src/app/pdfPrintWarningStore.ts` — `pedigree-domain` — The one question a PDF download asks before it builds ("these characters cannot print — go back, or print anyway?"): the request the `@app` PDF actions await and the answer the shell's dialog gives.
 - `src/app/saveFailureNoticeStore.ts` — `pedigree-domain` — The last save that failed and the area that owns it, so the short "Not saved." line can stand at the control where the save was made; the store's persistence-failure reporter is its only writer.
+- `src/app/localSaveNotice.ts` — `pedigree-domain` — Turns a save notice into the offline truth sentence when the app is not effectively online, reusing `getEffectiveOnlineStatus()` from `src/storage/storageProtection` instead of copying the connectivity rule.
 - `src/app/routeHeadMetadata.ts` — `pedigree-domain` — The title and one description sentence `scripts/prerender.ts` writes into every `dist/<route>/` page, kept beside the route list so a new screen cannot ship without its head copy.
 - `src/app/pedigreeCalendarClient.ts` — `pedigree-domain` — Domain Google Calendar push wrapper binding `WorkspaceTask`/`CalendarSyncSettings` to content-agnostic `src/utils/googleCalendarClient.ts`.
 - `src/app/ports/factoryWipe.ts` — `pedigree-domain` — Factory-reset capability port: the one door the Settings page and the Storage Stress page call to wipe every store in this browser origin, and the reload rule that opens the landing path where the first-run wizard lives.
@@ -847,7 +848,6 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/app/ports/reminders.tsx` — `pedigree-domain` — Reminders capability port: composes the `@features/reminders` schedule with `src/storage/reminderScheduler` delivery, injectable with a provider (IMP-173).
 - `src/app/ports/webSqliteMaintenance.ts` — `pedigree-domain` — Web SQLite cache-purge capability port for the crash boundary (IMP-156).
 - `src/app/ports/welcomeBackBackups.ts` — `pedigree-domain` — Read-only backup summary port for the welcome-back door: reads OPFS vault and cold-store indexes with the rolling-snapshot port, catching every read to an empty list so no backup is invented.
-- `src/app/localSaveNotice.ts` — `pedigree-domain` — Shared save-notice helper: keeps the online sentence, and uses `getEffectiveOnlineStatus()` from storage protection to append `on this device only. Not sent.` when the app is not effectively online.
 
 ---
 

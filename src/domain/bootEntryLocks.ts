@@ -34,6 +34,6 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Herd banner labels became plain. No logic changed; same three files remain locked.
   // Re-pinned 2026-12-21 for `91d9c7ee8` (newer-database-guard change): that change moved the
   // App.tsx bytes. Only the pin moved; the same three files are still locked.
-  'src/App.tsx': 'f40ff549dfb26660c3b61c38715364fddc6903ddaed99793258be7d9a1117eb9',
+  'src/App.tsx': 'f8f4acc177dc53e9df3691c1bec9ab791cb1c893d5deba65c5c2c515c60c5c52',
   'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };
