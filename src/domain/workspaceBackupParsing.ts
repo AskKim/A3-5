@@ -143,6 +143,19 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
   const isEnvelopeRoot =
     formatTagMatches(raw.format, 'pedigree-vault-backup') ||
     (typeof raw.snapshot === 'object' && raw.snapshot !== null);
+  // A file from another product can carry an `animals` or `settings` key too. A format tag that is
+  // not one this app writes for a backup proves it is not ours, so refuse it before reading rows.
+  const rawFormat = raw.format;
+  if (
+    typeof rawFormat === 'string' &&
+    rawFormat.length > 0 &&
+    !formatTagMatches(rawFormat, 'pedigree-backup') &&
+    !formatTagMatches(rawFormat, 'pedigree-vault-backup')
+  ) {
+    throw new Error(
+      'This backup file has a format this app does not read as a backup, so nothing was imported.'
+    );
+  }
   const declaredSchemaVersion = readDeclaredSchemaVersion(raw, {
     legacyVersionField: !isEnvelopeRoot,
   });

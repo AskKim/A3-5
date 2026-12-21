@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 # State — Owner calls that hold the most rows (2026-12-21)
 
 **Last-Edited Timestamp:** 2026-12-21
-**Base:** fresh `AskKim/A3-5` `origin/main` `dfbc6186b`.
+**Base:** fresh `AskKim/A3-5` `origin/main` `4886979f0`.
 **Purpose:** three open owner calls. This page gives Kim the choice, what a keeper sees either way, and what waits. It makes no decision for her.
 
 ## PART 1 — FOR HUMANS
@@ -35,7 +35,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Source checked on fresh `origin/main` `dfbc6186b`:**
+**Source checked on fresh `origin/main` `4886979f0`:**
 
 - Repeat imports: `src/domain/calendarImportApply.ts` (`resolveCalendarImportPlan`, `seenPairings`, `CALENDAR_IMPORT_DUPLICATE_REASON`) dedupes only rows in one import, by species + sire ID/name + dam ID/name + bred date. `src/components/calendarImportWrite.ts` writes each confirmed row through `logBreedingWithCascade` with `dedupeCascadedTasks: true` only; it does not read existing `breedings`. Own-CSV rows go through `resolveOrInsertAnimal` in `src/domain/importers/pedigreeImportEngine.ts`, which falls back to `findPreexistingAnimalMatch` in `src/domain/importers/conflictResolver.ts` (exact ID, registration number, tag/tattoo, exact name + birth date, then unique name only if at least one side lacks a tag and dates do not conflict). A repeated name returns no match in that last step and the row becomes a new animal. Earlier round-trip measurement in `ICS-IMPORT-FIXES-2026-12-21.md`: 15 of 106 own-CSV rows matched; 35 names over 106 rows; `B478` appeared 24 times.
 - CSV conflicts: defaults in `src/domain/importers/conflictResolver.ts` and `resolveAnimalsWithConflictChoices` are notes `combine`, weight `incoming`, archived `incoming` when the file says archived else `existing`, and all other listed fields `existing`. UI in `src/components/external-importer/ImportReviewSection.tsx` uses `item.defaultChoice` and shows per-field Current/Incoming/Combine and per-animal All Current/All Incoming. 2A hub text is `src/components/hub/HubImportsPanel.tsx` (Import Herd note and the Merge/Restore paragraph).
