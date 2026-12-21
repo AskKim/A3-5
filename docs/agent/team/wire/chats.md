@@ -65,6 +65,12 @@ marker, newest first.
 - Ref: A3-5 branch on origin/main e97be9b93428357e8428f6d00ba898bdb7e04f4c; commit and merge shas to follow.
 - Do not repeat: nothing.
 - Chat: freebuff/c9a8b71690ca4c2c32189fa2
+### 2026-12-21 05:19 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Extracted the duplicated youthBooksLabel expression into formatYouthBooksLabel in src/components/economics/EconomicsHeaderBar.tsx, pointed EconomicsHeaderBar and ProjectsTab at it, added economicsYouthBooksLabel.test.ts for all four switch pairs, and recorded R6 section 1 row 13.
+- Ref: A3-5 branch freebuff/8810271dbeaffb28f55537c0; commit and merge shas to follow; R6 row 13.
+- Do not repeat: R6 row 15 and R8 rows 3 and 4 stay with their other chats.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
