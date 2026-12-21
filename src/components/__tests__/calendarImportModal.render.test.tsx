@@ -535,6 +535,26 @@ describe('CalendarImportModal', () => {
     expect((screen.getByLabelText('From date') as HTMLInputElement).value).toBe('2026-01-02');
   });
 
+  it('keeps the sage focus ring on the inner date-picker stop where the host stops matching :focus-visible', () => {
+    renderModal();
+    for (const label of ['From date', 'To date']) {
+      const input = screen.getByLabelText(label) as HTMLInputElement;
+      expect(input.type).toBe('date');
+      // The ring comes from the global rule, not per-field focus classes.
+      expect(input.className).not.toContain('focus-visible');
+      expect(input.className).not.toContain('focus-within');
+    }
+    const css = fs.readFileSync(path.resolve('src/index.css'), 'utf8');
+    const globalRule = css.indexOf(':focus-visible {\n  outline: 2px solid var(--workspace-sage);\n  outline-offset: 2px;\n}');
+    expect(globalRule).toBeGreaterThan(-1);
+    const selector = "input[type='date']:focus-within:not(:focus-visible)";
+    const dateRule = css.indexOf(`${selector} {`);
+    expect(dateRule).toBeGreaterThan(globalRule);
+    const body = css.slice(dateRule, css.indexOf('}', dateRule));
+    expect(body).toMatch(/outline:\s*2px solid var\(--workspace-sage\)/);
+    expect(body).toMatch(/outline-offset:\s*2px/);
+  });
+
   it('asks with the count and clears every open outdated task from the review, imported or not', async () => {
     const onDeleteTask = vi.fn(async (_taskId: string) => undefined);
     const onDeleteTasks = vi.fn(async (_taskIds: string[]) => undefined);
