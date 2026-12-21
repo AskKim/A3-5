@@ -18,18 +18,26 @@ the release build. This page says what "ready" means here, and what that means f
 These are the tools a V3 user gets:
 
 1. **Backup out.** Save a copy of the whole workspace off the device.
-2. **Restore in.** Bring a copy back, safely.
-3. **CSV in.** Import a herd from a CSV file.
-4. **CSV out.** Export the herd to a CSV file.
-5. **The herd.** Animals exist, with their basic details: identity, sex, species, and who their
+2. **CSV in.** Import a herd from a CSV file.
+3. **CSV out.** Export the herd to a CSV file.
+4. **The herd.** Animals exist, with their basic details: identity, sex, species, and who their
    parents are.
-6. **The pedigree.** Show the current pedigree. Print or save it as a document.
-7. **Breedings.** Record that two animals were bred. That is the record: sire, dam, date.
-8. **Tasks.** Create the tasks that follow a breeding, pull tasks in from a calendar feed, and
+5. **The pedigree.** Show the current pedigree. Print or save it as a document.
+6. **Breedings.** Record that two animals were bred. That is the record: sire, dam, date.
+7. **Tasks.** Create the tasks that follow a breeding, pull tasks in from a calendar feed, and
    write tasks out to a calendar file.
 
 If a screen does more than this list, the extra is either proven and included on purpose, or it is
 meant to be hidden.
+
+### After the tag
+
+These come after the V3 tag, not in it:
+
+1. **Restore in.** Bring a copy back, safely.
+
+[`agent/V3_TAG.md`](agent/V3_TAG.md) puts import and restore after the tag and names **Back Up Now**
+as the one durable backup action before it.
 
 ### Imports that are not in V3
 

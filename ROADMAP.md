@@ -56,6 +56,8 @@ The primary objective of Alpha 3 is to prepare the architecture for long-term sc
 
 ## For This Version (v0.1.0-alpha.3)
 
+The gate for this release is `docs/agent/V3_TAG.md`, and this scope list is not the gate.
+
 The scope being cut for this release. Everything here either ships in `v0.1.0-alpha.3` or is moved
 out of this section before the tag exists; finished items move up into the milestone history.
 

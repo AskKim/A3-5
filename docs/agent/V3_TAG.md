@@ -9,7 +9,8 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 The V3 tag is a much narrower MVP than V3 was planned to be. The importers and the exporters will not be
 near it, and several other things will not be either. That is Kim's decision of 2026-12-14, and this page
-is the one the team works from.
+is the one the team works from. Rows that wait for the V3 tag start once it is cut and run before V4,
+and the engine-extraction plans sit in that gap.
 
 Each fact below says where it came from: **Kim's word**, a **measurement**, or **team history**. Team
 history means the team's own record — the chat box and the reports of the run. The tree may not hold a
