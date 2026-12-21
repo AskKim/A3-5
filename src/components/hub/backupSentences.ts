@@ -88,6 +88,16 @@ function describeDamagedSqliteRefusal(fileName: string, cause: unknown): string 
 }
 
 /**
+ * The file declares a format tag this app does not write for a backup, so it came from another
+ * product (or a retired header) even when it carries an `animals` or `settings` key.
+ */
+function describeForeignFormatRefusal(fileName: string, cause: unknown): string | null {
+  if (!(cause instanceof Error)) return null;
+  if (!/format this app does not read as a backup/i.test(cause.message)) return null;
+  return `"${fileName}" is not a backup file from this app: its format tag is not one this app writes. Choose a .JSON, .ZIP or .SQLITE backup.${NOTHING_CHANGED_WAS}`;
+}
+
+/**
  * The file parsed and is not a backup from this app: the wrong file, not a damaged one. Each message
  * below is thrown by the reader itself, so the cause is proved, never guessed.
  */
@@ -146,6 +156,8 @@ export function describeUnreadableBackup(
   if (cutShortSqlite) return cutShortSqlite;
   const damagedSqlite = describeDamagedSqliteRefusal(fileName, cause);
   if (damagedSqlite) return damagedSqlite;
+  const foreignFormat = describeForeignFormatRefusal(fileName, cause);
+  if (foreignFormat) return foreignFormat;
   const wrongFile = describeWrongFileRefusal(fileName, cause);
   if (wrongFile) return wrongFile;
   const damagedArchive = describeDamagedArchiveRefusal(fileName, cause);

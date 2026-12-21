@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
+
+- Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).
+- Ref: Refuses a foreign-tagged backup file with one plain sentence (format tag is not one this app writes); old v1/v2 JSON, v4 legacy fixture and ZIP-missing-pieces paths unchanged.
+- Do not repeat: Waits on Merge Train drain; no calendar, budgets, ceilings, prompt, scorecard or deploy-pages.yml touched.
+- Chat: idle-shape-24-foreign-backup
+
 ### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated

@@ -150,6 +150,38 @@ describe('JSON backups — the stamp the file declares', () => {
   });
 });
 
+describe('a file from another product — its own format tag is refused, not imported', () => {
+  it('refuses a foreign JSON that happens to carry animals or settings collections', () => {
+    const foreign = JSON.stringify({
+      format: 'other-product-export-v1',
+      version: 1,
+      animals: [{ id: 'cow-1', name: 'Buttercup' }],
+      settings: { workspaceName: 'Another App' },
+    });
+
+    expect(() => parseWorkspaceBackupJson(foreign, makeSettings())).toThrow(
+      /format this app does not read as a backup/i
+    );
+  });
+
+  it('refuses a foreign-tagged backup JSON stored inside a ZIP archive', () => {
+    const zipBytes = zipSync({
+      'pedigree-backup.json': strToU8(
+        JSON.stringify({
+          format: 'other-product-export-v1',
+          version: 1,
+          animals: [{ id: 'cow-1', name: 'Buttercup' }],
+          settings: { workspaceName: 'Another App' },
+        })
+      ),
+    });
+
+    expect(() => parseWorkspaceBackupJson(strFromU8(unzipSync(zipBytes)['pedigree-backup.json']), makeSettings())).toThrow(
+      /format this app does not read as a backup/i
+    );
+  });
+});
+
 describe('vault envelopes — `version` is the container, `_schemaVersion` the schema', () => {
   it('ignores a container version far above the schema ceiling', () => {
     const { envelope } = serializeVaultBackupEnvelope(makeEmptySnapshot(), { kind: 'manual' });
