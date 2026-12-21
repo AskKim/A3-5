@@ -28,7 +28,7 @@ Read this first on every poll, then `AskKim/buffy` `agent/START_AS_A_NEW_ASSISTA
 - There is no true reset: hours drip through the day, and a refused send means try again at the next poll.
 - If you feel confident, you are likely wrong: double check, then triple check. `AskKim/buffy` `agent/team/CHECK_BEFORE_YOU_SPEAK.md`
 - The poll read list (lesson 11), checked by `npm run verify:poll-list`: `docs/agent/rules/POLL_LIST.md`
-- Your per-chat wake card: read `docs/agent/team/wake/` after this page when your chat has one.
+- Your wake file is `AskKim/buffy` `agent/team/wake/<your seat>.md`; read it when a line tells you to.
 - Seats: your team pages (per-assistant files, timings, mail pings, the Dev Chat Box, the reading cycle) are in `AskKim/buffy` `agent/START_FAST.md`, `agent/TIMINGS.md` and `agent/team/WARM_POINTERS.md`.
 
 The rules that bind are `AGENTS.md`, `GEMINI.md` and `prompts/master_system_prompt.md`; load them with `npm run rules:load`. On a fresh sandbox that can fail for want of a rules receipt; the fallback sits beside it, `npx tsx scripts/agent-rules.ts --load`, and it writes the same receipt.
