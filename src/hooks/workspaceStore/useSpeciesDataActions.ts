@@ -33,6 +33,7 @@ import { nextPaint } from './paintBeforeWrite';
 import type { SpeciesBackupReason } from '../../domain/syncAndExports';
 import type { SpeciesMigrationOptions, SpeciesMigrationResult } from '../../domain/speciesMigration';
 import { diffSnapshotsToSyncOperations } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { sanitizeSpeciesMemo } from '../../domain/speciesMemo';
 import { downloadTempOpfsExport } from '../../utils/webFileActions';
 import { isAppRouteEnabled } from '../../app/ModuleHider';
@@ -189,7 +190,9 @@ export async function migrateAnimalsSpeciesAction(
 
       await deps.reloadFromAdapter();
       deps.notify(
-        `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
+        localSaveNotice(
+          `Moved ${result.animalsMigrated} animal${result.animalsMigrated === 1 ? '' : 's'} to ${result.targetSpecies}.`
+        )
       );
       return result;
     } catch (err) {

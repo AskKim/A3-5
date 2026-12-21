@@ -28,6 +28,10 @@ import {
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
 import { activeDataFrom } from './activeSpeciesDataFixture';
+import {
+  markNetworkUnreachable,
+  resetConnectivityStateForTests,
+} from '../../storage/storageProtection';
 
 // `pedigree-cards` (share card & breeder showcase), `shows`, `e-legs` and `growth` (HIDE-GROWTH-1)
 // are off in the shipped build, so this suite forces them back on to drive the herd controls they
@@ -238,6 +242,7 @@ async function waitForWrite<T>(
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   HIDDEN_MODULES.clear();
   clearSandboxModuleOverrides();
   resetSandboxModuleOverridesCache();
@@ -896,6 +901,17 @@ describe('HerdScreen animal page care log', () => {
     );
     const message = screen.getByText(/Show leg recorded\. Willow now has 2 legs\./);
     expect(message.closest('[role="status"]')).toBeTruthy();
+  });
+
+  it('OFFLINE-SAVE-TRUTH: says an offline show leg is saved on this device only and not sent', async () => {
+    markNetworkUnreachable();
+    const harness = renderHerd({ selectedAnimalId: 'a-doe' });
+    openLogForm();
+    fireEvent.click(screen.getByRole('button', { name: /Earned Official Show Leg/ }));
+    await waitForWrite<boolean>(harness.onAddCareLog);
+    expect(
+      screen.getByText(/Show leg saved on this device only\. Not sent\. Willow now has 2 legs\./)
+    ).toBeTruthy();
   });
 
   it('says beside the show-leg button that pressing saves the leg now and leaving it alone adds no leg (C10)', () => {

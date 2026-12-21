@@ -20,6 +20,7 @@
 import type { WorkspaceSnapshot } from '../../domain/models';
 import type { SyncEntityType, SyncOperation } from '../../domain/syncOutbox';
 import { createOutboxOperation, diffEntityFieldsToOperations } from '../../domain/syncOutbox';
+import { localSaveNotice } from '../../app/localSaveNotice';
 
 /** Minimum shape every synced collection row shares. */
 interface SyncableRow {
@@ -164,7 +165,9 @@ export async function saveEntityRecord<TRow extends SyncableRow, TDraft>(
       await ports.recordOutboxOps(context.ops);
       await ports.reloadFromAdapter();
       const suffix = await spec.afterSave?.(context);
-      ports.notify(suffix ? `${spec.describe(row)} ${suffix}` : spec.describe(row));
+      ports.notify(
+        localSaveNotice(suffix ? `${spec.describe(row)} ${suffix}` : spec.describe(row))
+      );
       return row;
     } catch (err) {
       ports.reportPersistenceFailure(spec.failureLabel(row), err);
@@ -204,7 +207,7 @@ export async function deleteEntityRecord<TRow extends SyncableRow>(
       await spec.cascade?.(context);
       await ports.recordOutboxOps(context.ops);
       await ports.reloadFromAdapter();
-      if (spec.message) ports.notify(spec.message);
+      if (spec.message) ports.notify(localSaveNotice(spec.message));
     } catch (err) {
       ports.reportPersistenceFailure(spec.failureLabel, err);
     }

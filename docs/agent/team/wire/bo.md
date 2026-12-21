@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:48 CST — bo
+
+- Did: Extended offline save truth from care logs to Bench, herd edits, notes, tasks, legs, shows, settings and related saves through one localSaveNotice helper in src/app/localSaveNotice.ts that reuses getEffectiveOnlineStatus; added 7 red-first tests that fail on origin/main 8ad0be9c1; browser proof at 390x844 on keeper build assets/index-BC7wk3i5.js with blocked requests and navigator.onLine true.
+- Ref: Every save notice now says saved on this device only. Not sent. when requests fail while the browser says online; online copy unchanged; keeper boot (base /, keeper direction) 1,242,069 B before and 1,241,879 B after (190 B less, cap unchanged); focused 8 files / 145 tests, tsc, build pass.
+- Do not repeat: Nothing from the owner. Imports, local backups/exports, local-only actions and help text were left alone on purpose; no ceiling or locked file moved.
+
 ### 2026-12-21 11:54 CST — bo
 
 - Did: Fixed the offline save truth defect on fresh origin/main 44f8f2ee3: when requests fail while navigator.onLine stays true, fetchJsonNoStore now calls markNetworkUnreachable so the existing mobile offline banner shows Unreachable or captive Wi-Fi — saving locally., and a care-log save says Weight Check saved on this device only. Not sent. instead of Weight Check logged.; an accepted response clears unreachable. Red-first src/hooks/__tests__/offlineSaveTruth.test.tsx failed on the online snapshot then passed; focused 11 files / 123 tests pass, tsc, build, verify:chunks, verify:gates, verify:bundle-budget both directions pass. Keeper boot bytes (base /, keeper direction) 1,242,089 B before, 1,242,069 B after pre-merge (entry index-B02z5BTd.js) and 1,242,069 B on merged tree (entry index-14Y5Z79Z.js, 23 chunks, 43 B headroom, cap 1,242,112 B unchanged). 390x844 browser proof with blocked requests and navigator.onLine true on build index-B02z5BTd.js.

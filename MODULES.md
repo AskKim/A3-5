@@ -5,14 +5,14 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 773
+- **Total Non-Test Source Modules:** 774
 - **Reusable Framework (non-content-specific):** 92 (11.9%)
   - Engine Foundation (`src/engine/`): 52
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 681 (88.1%)
+- **Content-Specific Modules:** 682 (88.1%)
   - Domain Engines (`src/domain/`): 181
-  - App Composition & Configs (`src/app/`): 60
+  - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
   - Native Bridge (`src/native/`): 1
   - State Store Hook (`src/hooks/`): 71
@@ -143,7 +143,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 2. Content-Specific Modules (681)
+## 2. Content-Specific Modules (682)
 
 ### Domain Engines & Compatibility Facades (`src/domain/`) (181)
 
@@ -331,7 +331,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/domain/workspaceBackupParsing.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 | `src/domain/workspaceTidy.ts` | Domain-specific business logic, catalog, or Alpha 2 compatibility facade. |
 
-### Application Composition & Configs (`src/app/`, `@app/*`) (60)
+### Application Composition & Configs (`src/app/`, `@app/*`) (61)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -349,6 +349,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/app/engineExtractionReport.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/index.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/installerBuilds.ts` | Application-level species/domain configuration or dependency-injection wiring. |
+| `src/app/localSaveNotice.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleChangelog.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/moduleCrosstalk.ts` | Application-level species/domain configuration or dependency-injection wiring. |
 | `src/app/ModuleHider.ts` | Application-level species/domain configuration or dependency-injection wiring. |
