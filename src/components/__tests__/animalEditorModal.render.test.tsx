@@ -340,6 +340,25 @@ describe('AnimalEditorModal weight unit', () => {
     await waitFor(() => expect(onSave).not.toHaveBeenCalled());
   });
 
+  it('puts the caret on Weight and announces its refusal once with a linked message', async () => {
+    const { onSave } = renderEditor({ preferredUnit: 'lbs_oz' });
+    const name = screen.getByLabelText(/Animal Name/);
+    await waitFor(() => expect(document.activeElement).toBe(name));
+    fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Bad Ounce Doe' } });
+    const weight = screen.getByLabelText('Weight') as HTMLInputElement;
+    fireEvent.change(weight, { target: { value: '10.20' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    await waitFor(() => expect(onSave).not.toHaveBeenCalled());
+    expect(document.activeElement).toBe(weight);
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts).toHaveLength(1);
+    expect(alerts[0].textContent).toBe('Ounces must be 15 or less. Use 11.0.');
+    expect(weight.getAttribute('aria-invalid')).toBe('true');
+    expect(weight.getAttribute('aria-describedby')).toBe(alerts[0].id);
+    expect(alerts[0].id).toBeTruthy();
+  });
+
   it('saves the weight in the unit the keeper picks', async () => {
     const { onSave } = renderEditor();
     fireEvent.change(screen.getByLabelText(/Animal Name/), { target: { value: 'Unit Doe' } });

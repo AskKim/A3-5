@@ -665,12 +665,12 @@ describe('CalendarImportModal', () => {
     fireEvent.click(screen.getByLabelText(/Show every calendar entry/));
     expect(document.querySelectorAll('[aria-label^="Decision for"]').length).toBe(6);
     expect(document.body.textContent).toContain('Entry with no title');
-    expect(document.body.textContent).toContain('This calendar entry has no title, so there is nothing to save.');
+    expect(document.body.textContent).toContain('No title, so nothing can be saved. Fix it or skip it.');
     expect(document.body.textContent).toContain(
-      'This calendar entry has a date that could not be read, so there is nothing to save.'
+      'Date could not be read, so nothing can be saved. Fix it or skip it.'
     );
     expect(document.body.textContent).toContain('Skipped Entry with no title');
-    expect(document.body.textContent).toContain('Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.');
+    expect(document.body.textContent).toContain('Skipped Bred - Firestorm x Tansy — Date could not be read, so nothing can be saved. Fix it or skip it.');
   });
 
   it('MESSY-6 names an impossible calendar date as a date that could not be read', async () => {
@@ -706,7 +706,7 @@ describe('CalendarImportModal', () => {
     expect(text).toContain('The date window left out no entries.');
     expect(text).toContain('6 entries in calendar-defects.ics · 3 matched · 3 ready · 3 skipped');
     expect(text).toContain(
-      'Skipped Bred - Firestorm x Tansy — This calendar entry has a date that could not be read, so there is nothing to save.'
+      'Skipped Bred - Firestorm x Tansy — Date could not be read, so nothing can be saved. Fix it or skip it.'
     );
   });
 });

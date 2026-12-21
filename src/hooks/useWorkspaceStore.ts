@@ -405,9 +405,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       // The save's own success notice clears `errorMessage`, so the outbox failure needs a
       // notice of its own: the edit is durable locally, but nothing queued it for a peer.
       emitAsyncErrorToast({
-        title: 'Sync queue write failed',
+        title: 'Could not queue this edit for other devices',
         detail:
-          'This edit was saved on this device, but the sync outbox could not store it, so peers will not receive it from this save.',
+          'This edit was saved here. Export a backup to move it.',
         severity: 'error',
         category: 'storage',
         sticky: true,

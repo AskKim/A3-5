@@ -146,7 +146,7 @@ export function UnifiedBackupVaultPanel({
           <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
             {opfsSupported
               ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual backups, plus ${tierPolicy.rollingIdbCap} rolling safety copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
-              : `Local file storage is unavailable in this browser; retaining up to ${tierPolicy.rollingIdbCap} IndexedDB rolling fallback snapshot(s).`}
+              : `This browser has no local file storage; up to ${tierPolicy.rollingIdbCap} IndexedDB fallback snapshot(s) are kept. Download a backup to keep a copy off this device.`}
           </p>
         </div>
 

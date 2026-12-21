@@ -102,7 +102,7 @@ describe('a keeper file that is not shaped like our sample file', () => {
   it('reads a file with no header row as no animals, and says why', () => {
     const preview = parseOne('herd.csv', 'Bramble,BR-1\nClover,CL-2\n');
     expect(preview.animals).toHaveLength(0);
-    expect(preview.warnings.join(' ')).toMatch(/No name or ear tag column was found/);
+    expect(preview.warnings.join(' ')).toMatch(/No Name or ID column/);
   });
 
   it('reads weights written as text, and refuses nothing it can read', () => {
@@ -173,7 +173,7 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(empty.warnings.join(' ')).toMatch(/Skipped the empty file "blank\.csv"/);
     const oneLine = parseOne('one-line.csv', 'Name,Ear Tag');
     expect(oneLine.animals).toHaveLength(0);
-    expect(oneLine.warnings.join(' ')).toMatch(/contained no data rows/);
+    expect(oneLine.warnings.join(' ')).toMatch(/has no rows/);
   });
 
   it('imports the other files when one file in the drop is empty (IMP-622)', () => {
@@ -267,7 +267,7 @@ describe('a keeper file that is not shaped like our sample file', () => {
     expect(preview.animals[0].name).toBe('Number Sex');
     expect(preview.animals[0].sex).toBe('Unknown');
     expect(preview.warnings).toContain(
-      'In "number-as-word.csv", 1 sex value could not be read and was saved as Unknown.'
+      'In "number-as-word.csv", 1 sex value could not be read and was saved as Unknown. Set sex in Edit.'
     );
   });
 
@@ -291,7 +291,7 @@ describe('a keeper file that is not shaped like our sample file', () => {
       'Female',
     ]);
     expect(preview.warnings).toContain(
-      'In "bad-sexes.csv", 2 sex values could not be read and were saved as Unknown.'
+      'In "bad-sexes.csv", 2 sex values could not be read and were saved as Unknown. Set sex in Edit.'
     );
     expect(preview.warnings.filter((w) => /sex value/.test(w))).toHaveLength(1);
   });

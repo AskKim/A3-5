@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Last-Edited Timestamp:** 2026-12-21
 **Job:** idle work shape 7 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: *A new keeper's first ten minutes: the core loop end to end. Done when the file lists every point where a keeper would stop and ask a question.*
 **Loop walked:** bring your herd in, use the app for a day, then get your data out and back in whole.
-**Base:** fresh `AskKim/A3-5` `origin/main` `dffa93d129a0b1fbf9fb26badadbfb6b075b8fab`.
+**Base:** fresh `AskKim/A3-5` `origin/main` `dffa93d129a0b1fbf9fb26badadbfb6b075b8fab`; `origin/main` moved to `294cea41c` before landing, so this docs page merged `294cea41c` and was checked on that tree; the walk and build stamp are `dffa93d12`.
 **Build stamp:** dev preview base `/A3-5/`, entry `assets/index-Dmu4SGBA.js`; Chromium Playwright at 390 × 844; fresh browser context with empty storage.
 **Chat / branch:** Freebuff chat `freebuff/e94068b7902311c0b27aa7cc`.
 **Scope:** read-only walk. No app code, copy, test, gate, ceiling, prompt or release file changed.

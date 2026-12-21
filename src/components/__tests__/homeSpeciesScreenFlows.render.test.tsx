@@ -346,13 +346,18 @@ describe('HomeSpeciesScreen — card ordering', () => {
     const { handlers } = renderHome();
     const rabbitCard = cardFor('Rabbit');
     const group = within(rabbitCard).getByRole('group', { name: 'Reorder Rabbit card' });
-    fireEvent.click(within(group).getByRole('button', { name: 'Move Rabbit down' }));
+    const moveDown = within(group).getByRole('button', { name: 'Move Rabbit down' });
+    fireEvent.click(moveDown);
     expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(rabbit.id, 'down');
+    expect(moveDown.getAttribute('title')).toBeNull();
+    expect(within(group).getByRole('button', { name: 'Move Rabbit up' }).getAttribute('title')).toBeNull();
 
     const goatCard = cardFor('Goat');
     const goatGroup = within(goatCard).getByRole('group', { name: 'Reorder Goat card' });
-    fireEvent.click(within(goatGroup).getByRole('button', { name: 'Move Goat to top' }));
+    const moveTop = within(goatGroup).getByRole('button', { name: 'Move Goat to top' });
+    fireEvent.click(moveTop);
     fireEvent.click(within(goatGroup).getByRole('button', { name: 'Move Goat up' }));
+    expect(moveTop.getAttribute('title')).toBeNull();
     expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(goat.id, 'top');
     expect(handlers.onMoveSpeciesCard).toHaveBeenCalledWith(goat.id, 'up');
   });
@@ -368,6 +373,15 @@ describe('HomeSpeciesScreen — card ordering', () => {
 });
 
 describe('HomeSpeciesScreen — agenda', () => {
+  it('names the agenda toggle once, without the Clear status tag', () => {
+    renderHome({
+      snapshot: baseSnapshot({ tasks: [], breedings: [] }),
+    });
+    expect(screen.getByText('Clear')).toBeTruthy();
+    const toggle = screen.getByRole('button', { name: 'Week Ahead — Next 7 Days' });
+    expect(toggle.textContent).toContain('Clear');
+  });
+
   it('opens the agenda, widens the horizon and filters by species', () => {
     renderHome();
     const toggle = screen.getByRole('button', { name: /Week Ahead/ });

@@ -93,7 +93,7 @@ describe('calendar import from .ics text to saved pairings', () => {
     expect(plan.pairings).toHaveLength(2);
     expect(plan.skipped).toHaveLength(1);
     expect(plan.skipped[0].summary).toContain('ZZZ');
-    expect(plan.skipped[0].reason).toContain('not assigned to a species');
+    expect(plan.skipped[0].reason).toContain('has no species');
 
     const [herd, created] = plan.pairings;
     expect(herd).toMatchObject({

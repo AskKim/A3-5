@@ -8,8 +8,7 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * A table with no name column and no tag column cannot produce an animal, so the "named after its tag"
- * sentence is replaced by the one that fits: "No name or ear tag column was found in <file>, so no
- * animal could be read." A table that has a tag column keeps the current sentence. Run with
+ * sentence is replaced by the one that fits: "No Name or ID column in <file>. Add one, or skip the file." A table that has a tag column keeps the current sentence. Run with
  * `npx vitest run src/domain/__tests__/csvNoNameColumnSentence.test.ts`.
  */
 
@@ -33,7 +32,7 @@ describe('the no-name-column warning matches the review list', () => {
 
     expect(preview.animals).toHaveLength(0);
     expect(preview.warnings).toEqual([
-      'No name or ear tag column was found in import-audit-no-name-or-tag.csv, so no animal could be read.',
+      'No Name or ID column in import-audit-no-name-or-tag.csv. Add one, or skip the file.',
     ]);
   });
 

@@ -108,9 +108,11 @@ function toGoogleEventSummaries(events: GoogleCalendarEventRecord[]): GoogleCale
 
 function formatGoogleCalendarError(err: unknown, fallback: string): string {
   const message = err instanceof Error ? err.message : fallback;
-  return message === 'GOOGLE_AUTH_EXPIRED'
-    ? 'The Google session expired; reconnect or paste a fresh access token.'
-    : message;
+  if (message === 'GOOGLE_AUTH_EXPIRED')
+    return 'The Google session expired; reconnect or paste a fresh access token.';
+  if (/Google Calendar/.test(message))
+    return `${message} Check your connection; try again.`;
+  return message;
 }
 
 export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
@@ -262,7 +264,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       setGoogleCalendarAccessToken(clean);
     } catch (err) {
       // Reported, not swallowed: the failure reaches the owner and the draft is kept.
-      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used.');
+      setGoogleEventsError(err instanceof Error ? err.message : 'That token could not be used. Paste a fresh token or reconnect.');
       return;
     }
     setGoogleTokenDraft('');

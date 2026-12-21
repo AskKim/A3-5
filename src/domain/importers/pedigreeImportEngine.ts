@@ -819,7 +819,7 @@ export function buildPedigreeImportPreview(
       for (const name of binaryUnsupportedNames) {
         const skip = (reason: string) => warnings.push(`Skipped "${name}": ${reason}`);
         if (/\.xpedx$/i.test(name)) {
-          skip(`Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`);
+          skip(`Evans .XPEDX pedigree file; pick a CSV or JSON file instead.`);
         } else if (/\.(?:sqlite3?|db)$/i.test(name)) {
           skip(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
         } else if (/\.pdf$/i.test(name)) {
@@ -853,7 +853,7 @@ export function buildPedigreeImportPreview(
       // read is looking at a blank screen that the warning says is full.
       warnings.push(
         diagnostic.animalsRead === 0
-          ? `No name or ear tag column was found in ${diagnostic.entryPath}, so no animal could be read.`
+          ? `No Name or ID column in ${diagnostic.entryPath}. Add one, or skip the file.`
           : `No name column was found in ${diagnostic.entryPath}. Each animal from that table is named after its tag (tattoo or registration number); check the review list before merging.`
       );
     }
