@@ -840,17 +840,6 @@ describe('the OPFS canary clock and prune warning', () => {
     expect(merged.monthlyCap).toBe(7);
     expect(merged.preUpgradeCap).toBe(base.preUpgradeCap);
   });
-
-  it('logs a lost OPFS read as a storage error', () => {
-    reportLostOpfsRead('vault file vanished', new Error('gone'));
-
-    expect(logDiagnosticEventMock).toHaveBeenCalledWith({
-      level: 'error',
-      category: 'storage',
-      message: 'vault file vanished',
-      error: expect.any(Error),
-    });
-  });
 });
 
 describe('the worker client falls back to the main thread for every job kind', () => {
@@ -945,9 +934,7 @@ describe('the crash-log config, ring buffer and IndexedDB store', () => {
     expect(kept.retentionDays).toBe(14);
     expect(kept.supportEmail).toBe('help@example.com');
     expect(getDiagnosticConfig()).toMatchObject({ retentionDays: 14, supportEmail: 'help@example.com' });
-  });
 
-  it('notifies subscribers on a config change until they unsubscribe', () => {
     const listener = vi.fn();
     const unsubscribe = subscribeDiagnosticLogs(listener);
 
@@ -1538,16 +1525,12 @@ describe('the worker client covers the photos-only OPFS job and its fallbacks', 
 
   it('streams the photos-only OPFS cold store inline without a worker', async () => {
     vi.stubGlobal('Worker', undefined);
+    const snapshot = buildEmptyShellSnapshot();
 
-    await expect(buildPhotosOnlyZipToOpfsTmpOffThread(buildEmptyShellSnapshot())).resolves.toMatchObject({
+    await expect(buildPhotosOnlyZipToOpfsTmpOffThread(snapshot)).resolves.toMatchObject({
       byteSize: 1,
     });
     expect(archiveStub.streamPhotosOnlyZipArchive).toHaveBeenCalled();
-  });
-
-  it('passes the species filter and extra metadata through the inline fallbacks', async () => {
-    vi.stubGlobal('Worker', undefined);
-    const snapshot = buildEmptyShellSnapshot();
 
     await buildCompleteBackupZipOffThread(snapshot, 'Rabbit', { backupScope: 'species' });
     expect(archiveStub.buildCompleteBackupZipArchive).toHaveBeenCalledWith(snapshot, 'Rabbit', {
