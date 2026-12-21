@@ -757,12 +757,13 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 
 ---
 
-## 3. `src/app/` File-by-File Inventory (59 Non-Test Files — All `pedigree-domain`)
+## 3. `src/app/` File-by-File Inventory (60 Non-Test Files — All `pedigree-domain`)
 
 - `src/app/index.ts` — `pedigree-domain` — Application layer barrel export.
 - `src/app/activeNavParent.ts` — `pedigree-domain` — `ACTIVE_NAV_PARENT` and `resolveActiveNavRoute`: the one nested-route → nav-button map both navigation bars read so a parent stays lit.
 - `src/app/appConfig.interface.ts` — `pedigree-domain` — Re-exports the sterilized `IAppConfiguration` contract from `@engine/primitives/appConfig`, keeps `AppRuntimeServices`, and adds the `IPedigreeAppConfiguration` domain fields.
 - `src/app/backupNowAction.ts` — `pedigree-domain` — Admin rescue Back Up Now action: hydrates the snapshot, merges OPFS cold-store bundles, blocks an empty export over a non-empty live herd, and streams the existing full workspace backup through the local save with no network.
+- `src/app/adminData.ts` — `pedigree-domain` — Unpacks the build-compressed Admin payload (`virtual:admin-data`): the owner register rows with their reviewed-on stamp and the operator markdown pages, inflated once when the lazy Admin chunk loads.
 - `src/app/moduleHiderIds.ts` — `pedigree-domain` — Dependency-free leaf: framework/content module ids, the `MODULE_STATUS` hide switch, `HIDDEN_MODULE_IDS` for the build plugin, the ownership map and the shared visibility rule.
 - `src/app/moduleCrosstalk.ts` — `pedigree-domain` — `MODULE_TALKS_TO`: for each registered module, the other modules it mounts, reads records from or hands data to, shown as the reference chart's "Talks to" column. Read only by the Admin chart, so the edges stay out of the boot graph.
 - `src/app/engineExtractionReport.ts` — `pedigree-domain` — Read-only data behind the “Engine extraction readiness” panel: `EXTRACTION_SURFACES` for the extractable `@engine`/`@features` packages with their proving gate, `moduleExtractionTier` splitting the chart into reusable, app-shell and content, and `summarizeEngineExtraction`/`describeEngineExtraction` counting it from `MODULE_STATUS`. No `fs`, no storage, no screen.

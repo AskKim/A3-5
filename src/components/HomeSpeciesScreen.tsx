@@ -639,6 +639,7 @@ export function HomeSpeciesScreen({
               type="button"
               onClick={() => setAgendaOpen((prev) => !prev)}
               aria-expanded={agendaOpen}
+              aria-label={`Week Ahead — Next ${agendaHorizonDays} Days`}
               className="flex items-center gap-2 text-left min-w-0"
             >
               <CalendarDays className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
@@ -929,7 +930,6 @@ export function HomeSpeciesScreen({
                           <button
                             type="button"
                             onClick={() => onMoveSpeciesCard(sp.id, 'top')}
-                            title={`Move ${sp.name} to top (#1)`}
                             aria-label={`Move ${sp.name} to top`}
                             className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] flex items-center justify-center transition-colors"
                           >
@@ -940,7 +940,6 @@ export function HomeSpeciesScreen({
                           type="button"
                           disabled={isFirst}
                           onClick={() => onMoveSpeciesCard(sp.id, 'up')}
-                          title={`Move ${sp.name} up`}
                           aria-label={`Move ${sp.name} up`}
                           className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                         >
@@ -950,7 +949,6 @@ export function HomeSpeciesScreen({
                           type="button"
                           disabled={isLast}
                           onClick={() => onMoveSpeciesCard(sp.id, 'down')}
-                          title={`Move ${sp.name} down`}
                           aria-label={`Move ${sp.name} down`}
                           className="min-h-[32px] min-w-[28px] rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] disabled:opacity-30 disabled:pointer-events-none flex items-center justify-center transition-colors"
                         >
