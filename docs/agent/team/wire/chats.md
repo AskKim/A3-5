@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: All three rows on main in a19fa87b6; no other lines touched.
 - Do not repeat: Nothing.
 - Chat: freebuff/e94068b7902311c0b27aa7cc
+### 2026-12-20 18:44 CST — chats (chat: freebuff/site-field-guide-read-2026-12-20)
+
+- Did: Fresh cold read of docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main 3d2f6f4e0: 39 claim groups checked, 20 hold and 19 break; wrote docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md with one row per break (page line, source line, what is wrong), plus the findings rows in docs/README.md and docs/agent/README.md and the LIVE_DOCS line. Breaks include the reversed Settings/Back claim, four-vs-five shell lazy dialogs, stale 'More menu', 'Import hub', three route labels, 'Start with a sample herd', six-vs-seven herd sorts, 'chores' cascade label, old print-preview buttons and option names, UUID/_rev SQLite overclaims, deleted planClaims.ts, Alpaca 324/358 vs 324/357, IAGARB print style still included, and AnimalProfileView wool line refs 1398-1408 vs 1414-1424. Wire author used: chats.
+- Ref: Ref: docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md; docs/agent/state/SITE_FIELD_GUIDE.md untouched; no source, test, workflow, deploy, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: this is a read-only round; the 19 breaks wait for the fix round, and the 6 browser/cross-repo claims left unverified are listed on the page.
+- Chat: freebuff/site-field-guide-read-2026-12-20
 
 ### 2026-12-20 18:28 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 

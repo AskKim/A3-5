@@ -158,6 +158,7 @@ docs/plans/README.md — rule: moved to AskKim/staging plans/README.md; plans st
 docs/plans/claims/README.md — check: docs/plans/claims/ is the A3-5 claims folder read by plan-claim and scripts/lib/plans-root.ts
 docs/plans/suggestions-backlog.md — live reader: the app bundles it through SuggestionsBacklogScreen.tsx and suggestionsBacklog.ts; suggestionsBacklog.test.ts reads it
 docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md — live reader: dated fresh-eyes evidence for the open memory-map fixes; indexed in docs/agent/README.md and docs/README.md
+docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md — live reader: dated cold read of SITE_FIELD_GUIDE.md with 39 claim groups checked, 20 holds, 19 breaks and page/source lines; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md — live reader: dated W2 unused-export report with safe-removal evidence, keep reasons and measured coverage effect; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/IMPORT-RECEIPT-TOTAL-2026-12-20.md — live reader: dated state page for IMPORT-RECEIPT-TOTAL-1 with red-first proof, 390/1280 receipt screenshots and check results; indexed in docs/agent/README.md and docs/README.md
 docs/agent/state/EMPTY-STATES-2026-12-20.md — live reader: dated state page for EMPTY-STATES-1 with each file's old and new sentence/prop, red-first proof and check results; indexed in docs/agent/README.md and docs/README.md
