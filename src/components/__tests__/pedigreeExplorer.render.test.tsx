@@ -519,6 +519,16 @@ describe('PedigreeScreen high zoom page-card controls', () => {
   );
 });
 
+describe('PedigreeScreen high zoom summary line', () => {
+  it('wraps the subject summary line instead of clipping it', () => {
+    renderPedigree({ generations: 4, selectedSubjectId: kit.id });
+
+    const summary = screen.getByText(/^Kit ·/);
+    expect(summary.className).not.toContain('truncate');
+    expect(summary.className).toContain('break-words');
+  });
+});
+
 describe('PedigreeScreen parent assignment dialog', () => {
   it('links a chosen candidate into the empty slot', async () => {
     const handlers = renderPedigree();
