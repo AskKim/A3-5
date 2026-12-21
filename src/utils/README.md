@@ -16,7 +16,7 @@ into storage or the domain to get its work done.
 | `googleCalendarClient.ts` | Opt-in Google Calendar API helpers and OAuth redirect/callback with no Firebase or cloud SDK; offline `.ics` generation and web calendar links live in `src/domain/calendarExport.ts`, and callers fall back to them. |
 | `keeperActionField.tsx` | The optional "What were you doing?" box and reader used by the crash and route error boundaries (`CRASH-REPORT-6`); `WipedStorageRecoveryModal` keeps its own inline copy. |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
-| `perfTiming.ts` | Labelled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs in every build, and the destructive restore is its one caller today. |
+| `perfTiming.ts` | Labelled duration ring (last 50 samples) for restores, offloads and exports; never throws into the operation it measures. The app-wide recorder runs only in development builds (inert in production), and the destructive restore is its one caller today. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
 | `useAccessibleDialog.ts` | Shared modal behaviour: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |

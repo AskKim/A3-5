@@ -54,3 +54,17 @@ describe('createPerfTimingRecorder', () => {
     expect(recorder.samples()).toHaveLength(1);
   });
 });
+
+describe('createPerfTimingRecorder disabled', () => {
+  it('does not record when disabled', async () => {
+    const recorder = createPerfTimingRecorder({ enabled: false });
+
+    await expect(recorder.time('restore', async () => 'ok')).resolves.toBe('ok');
+
+    expect(recorder.samples()).toEqual([]);
+    recorder.record('x', 1);
+    expect(recorder.samples()).toEqual([]);
+    recorder.clear();
+    expect(recorder.samples()).toEqual([]);
+  });
+});

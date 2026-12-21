@@ -3525,3 +3525,10 @@ marker, newest first.
 - Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
 - Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
+### 2026-12-21 07:58 UTC — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Guarded `src/utils/perfTiming.ts` so the recorder is inert in production builds (default `enabled` follows `import.meta.env.DEV`, copied from `src/storage/webSqliteAdapter.ts`); added an inert-when-disabled test; fixed a stale Settings section name in `src/domain/humanAttentionRegister.ts`; regenerated `KNOWLEDGE_BASE.md`.
+- Ref: A3-5 branch queue-1797839927502-6fd4b67d1; commit and merge shas to follow.
+- Do not repeat: nothing.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
