@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:59 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / DUP-HELPERS-1-5: re-applied the branch groups 1-5 plus guard test on current main (failed-1797757574426-bad3bf144). Kept both fixed budgets: the species count core and the ISO date-part/month-shift helpers live once in models/helpers (speciesRecordBreakdown keeps only the lazy wording, count callers import from models), createMissingSpeciesProfile lives in herdBossNormalization, diffCalendarDaysIso lives in models/helpers with thin adapters, and duplicateCodeSingletons.test.ts pins the five groups. Commit e9fde26ad ready and pushed 2026-12-21 00:56:30 UTC, landed on main as 4ec811028 at 00:56:34 UTC (wait 4 s; two earlier attempt branches failed-1797812460657-5963952 and failed-1797813551440-235e0ea stayed preserved after keeper boot 1215 KiB and dev preview chunk 116 failures). Checks: npx tsc --noEmit PASS; focused vitest 33 files / 569 tests plus 7 files / 76 tests PASS including duplicateCodeSingletons, speciesRecordBreakdown, calendarImportMatching, csvDateWindow, alerts, scheduler, woolFiber, growthAnalytics, facilityBoard, reportGenerators, domain importers, sample data and species dashboard; npm run verify:gates PASS; npm run verify:landing-tree PASS; npm run verify:bundle-budget PASS in both directions (keeper boot 1212 KiB, dev preview precache 4957 KiB, chunks 115). Invalid-input edge only: alerts and woolFiber day diffs now return NaN/null for impossible or non-padded dates where the old loose parse returned a number.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open rows are DUP-HELPERS-6-10 and DUP-HELPERS-11-18.
+
 ### 2026-12-20 18:30 CST — dana
 
 - Did: Fixed four repo-checkable breaks in docs/agent/state/repeat-questions-2026-12-16.md, ref REPEAT-QUESTIONS-FIX-1: Q1 now quotes both ask entries (23:11 says your jogger, 01:02 says the jogger) and drops the verbatim word; Q3 first answer now 17:39 CST with 23:31 replacing it; Q7 test path now src/components/__tests__/pedigreeScreenModes.render.test.tsx:465; Q9 now names the PART 1 paragraph instead of a heading; AGENTS paragraph now says WIRE_HOWTO is named as code text; Files changed adds docs/agent/state/IDLE_WORK.md (retired 2026-12-18) from merge d7b3cb9ba. Docs only.
