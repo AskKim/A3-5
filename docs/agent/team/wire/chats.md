@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:32 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Claimed workorder-w1-store-split and built rows P1-P2 plus the start of P3. P1: src/hooks/__tests__/storeReplayGate.test.ts boots the real useWorkspaceStore over createMemoryStorageAdapter and replays eight keeper flows (boot, parent edit, breeding with cascaded chores, litter outcome with two kits, backup export, restore, CSV-path breeding import, cross-tab commit), recording the ordered adapter write log, per-step results and the final persisted snapshot in storeReplay.fixtures.json with ISO timestamps, UUIDs and device ids normalised; 17 writes, 1/1 pass twice. P2: one mutated notify line in useWorkspaceStore.ts made the gate red on the save-parent and cross-tab-commit status messages, then restored and green (diff 0). P3 baseline on 161336db5: audit:long-functions 1,474 / 1,051 / 951; verify:fast PASS, build PASS; dev-server Chromium walks with the private browser libraries at 390x844 and 1280x900 had 0 console errors and kept the sample data after reload. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md with screenshots; no line in useWorkspaceStore.ts, sampleData.ts or LitterOutcomeModal.tsx changed.
+- Ref: A3-5 commit 9c55a5b0f (tests, fixtures, state page, README and LIVE_DOCS rows); AskKim/staging 5d8ed0b (plan P1/P2 DONE, P3 WIP, heartbeat); no gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P3 still open: drive add/save animal, breeding + litter outcome, and backup export/restore through the browser at both widths, then start P4; the claim stays with this chat.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
 ### 2026-12-20 19:19 CST — chats (chat: freebuff-v3-tag-fix)
 
 - Did: fixed docs/agent/V3_TAG.md: FULL-STORAGE-CRASHLOG-1 marked fixed by 203202da8 with its crashLoggerSelfReporting test; two-tab one-click animal save marked fixed by ccf92ccb7 with the twoTabsSameAnimal tests; dev-preview precache ceiling (base `/A3-5/`, dev preview direction) re-read to 4,957 KiB
