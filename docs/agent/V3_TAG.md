@@ -150,35 +150,41 @@ plus the destructive tests and the database tests. *Kim's word.*
   warning." is settled by Bea as a team ruling on 2026-12-14; it is not Kim's approval.
 
 - **Proved by a code read.** Nine recorded keeper actions were traced to the write that keeps them on
-  the device, and all nine hold. *Team history.* On `origin/main` `703315801`, of the five network
-  paths named in the Development screen's Manual Offline Mode note, two hold and three still leak in
-  code. **Held:** (2) "Every page open asks the app's server for a newer page before it uses the copy
-  on this phone" — the worker serves the cached shell while the switch is on (`isManualOffline()` in
+  the device, and all nine hold. *Team history.* On `origin/main`, after merge `1da22348d` ("guards
+  for the offline switch"), of the five network paths named in the Development screen's Manual Offline
+  Mode note, three hold and two still leak in code, and the beyond-the-five Calendar reads also hold.
+  **Held:** (2) "Every page open asks the app's server for a newer page before it uses the copy on
+  this phone" — the worker serves the cached shell while the switch is on (`isManualOffline()` in
   `src/sw.ts:263`, used at `src/sw.ts:287`; `OFFLINE-NET-1`, fix `e062ac391`), and the route-open
   stale-shell check no longer fetches `/build.json` (`isOnline` gate in `src/utils/lazyRoute.tsx:336`,
   wired at `src/app/pedigreeAppWiring.ts:153`; `OFFLINE-NET-2`, fix `db9aaacf7`); (3) "The app's
   offline helper (the service worker) downloads its own files when it first installs" — registration
   is deferred while the switch is on (`getEffectiveOnlineStatus()` guard in
-  `src/storage/pwaUpdateManager.ts:626`; `OFFLINE-NET-3`, fix `af5913951`). Tests:
-  `src/__tests__/serviceWorker.test.ts` ("Manual Offline Mode navigation (OFFLINE-NET-1)"),
-  `src/storage/__tests__/offlineNet2StaleShell.test.ts`, and
-  `src/storage/__tests__/offlineNet3ServiceWorkerRegistration.test.ts`. **Still leaking and left open:**
-  (1) "The first paper pedigree or feed-tag scan downloads the scan engine if this phone does not have
-  it yet" — no switch check in the `cacheFirst('ocr-engine')` route, which fetches on a cache miss
+  `src/storage/pwaUpdateManager.ts:626`; `OFFLINE-NET-3`, fix `af5913951`); (5) "Outside links,
+  sign-in pages, and shares sent to the app" — outside links now refuse while the switch is off
+  (`openExternalUrl` in `src/engine/bridge/platformBridge.ts:549-550`, sentence constant
+  `MANUAL_OFFLINE_LINK_MESSAGE` in `src/storage/storageProtection.ts:711`;
+  `OFFLINE-EXTERNAL-LINKS-1`, merge `1da22348d`), the pending Google Calendar sign-in token exchange
+  now refuses while the switch is off (`src/utils/googleCalendarClient.ts:650`;
+  `OFFLINE-GCAL-TOKEN-1`, merge `1da22348d`), and shares sent to the app make no outbound request
+  (`handleSharedFiles` in `src/sw.ts:131` writes to Cache Storage only); beyond the five, the four
+  Google Calendar read calls now refuse while the switch is off (`assertGoogleCalendarOnline()` defined
+  in `src/utils/googleCalendarClient.ts:47` and called at `:164`, `:730`, `:823`, `:872`, `:961`;
+  `OFFLINE-GCAL-READ-1`, merge `1da22348d`). Tests: `src/__tests__/serviceWorker.test.ts`
+  ("Manual Offline Mode navigation (OFFLINE-NET-1)"), `src/storage/__tests__/offlineNet2StaleShell.test.ts`,
+  `src/storage/__tests__/offlineNet3ServiceWorkerRegistration.test.ts`,
+  `src/engine/bridge/__tests__/platformBridgeOffline.test.ts`, and
+  `src/utils/__tests__/googleCalendarOffline.test.ts`. **Still leaking and left open:** (1) "The first
+  paper pedigree or feed-tag scan downloads the scan engine if this phone does not have it yet" — no
+  switch check in the `cacheFirst('ocr-engine')` route, which fetches on a cache miss
   (`src/sw.ts:352`, route at `src/sw.ts:407`), or in the loader (`src/storage/feedTagOcr.ts:93`); it
   is hidden in the keeper build because `ocr-parser` is `HIDDEN` (`src/app/moduleHiderIds.ts:154`) and
   `public/ocr` is pruned; (4) "The app's offline helper (the service worker) can update itself in the
   background" — app-driven update checks and registration are held
   (`src/storage/pwaUpdateManager.ts:529` and `:615`), but the browser-owned `GET /sw.js` for an
-  existing registration has no app hook that cancels it (`OFFLINE-SW-BROWSER-UPDATE-1`); (5) "Outside
-  links, sign-in pages, and shares sent to the app" — outside links open with no switch check
-  (`openExternalUrl` in `src/engine/bridge/platformBridge.ts:529`), and a pending Google Calendar
-  sign-in callback still exchanges its token with no switch check (`src/utils/googleCalendarClient.ts:647`),
-  while the Google Calendar Connect redirect is held by the caller's check
-  (`src/hooks/workspaceStore/useTaskCalendarActions.ts:138`) and shares sent to the app make no
-  outbound request (`handleSharedFiles` in `src/sw.ts:131` writes to Cache Storage only). Beyond the
-  five named paths, the four Google Calendar read calls in `src/utils/googleCalendarClient.ts`
-  (`:153`, `:729`, `:813`, `:868`) also have no switch check. That is a code read, not a seen screen.
+  existing registration has no app hook that cancels it (`OFFLINE-SW-BROWSER-UPDATE-1`). That is a
+  code read, not a seen screen.
+
 
 - **Held by a decision.** The eleven modules on the keep-off list stay hidden and off. Of those eleven, five are
   the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a
