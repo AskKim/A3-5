@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:35 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Marked CODE_REVIEW_R6 row 12 fixed in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
+- Ref: Seven unused lazy FounderAndHeritabilityPanel declarations fixed in 0f8c05d35; two used sites left alone; open duplicate groups now 20
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-20 20:29 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Rewrote the five-network-path row in docs/agent/V3_TAG.md for merge 1da22348d
