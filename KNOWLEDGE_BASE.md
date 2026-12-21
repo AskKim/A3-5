@@ -122,24 +122,24 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 759 TypeScript/TSX/CSS files, 262,935 lines.
-- **Tests:** 852 test files, 260,568 lines, run by Vitest.
+- **Source files:** 759 TypeScript/TSX/CSS files, 262,970 lines.
+- **Tests:** 853 test files, 260,658 lines, run by Vitest.
 - **Module split:** 759 non-test modules — 88 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
 - **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 312 | 111,187 |
-| `src/domain/` | 175 | 75,998 |
+| `src/components/` | 312 | 111,199 |
+| `src/domain/` | 175 | 76,011 |
 | `src/storage/` | 48 | 22,770 |
 | `src/hooks/` | 71 | 18,962 |
 | `src/engine/` | 48 | 13,577 |
 | `src/app/` | 59 | 8,210 |
-| `src/utils/` | 17 | 4,825 |
-| `src/features/` | 23 | 2,659 |
+| `src/utils/` | 17 | 4,830 |
+| `src/features/` | 23 | 2,660 |
 | `src/App.tsx/` | 1 | 1,596 |
 | `src/native/` | 1 | 1,417 |
-| `src/index.css/` | 1 | 1,137 |
+| `src/index.css/` | 1 | 1,141 |
 | `src/sw.ts/` | 1 | 481 |
 | `src/main.tsx/` | 1 | 88 |
 | `src/virtualModules.d.ts/` | 1 | 28 |
@@ -767,7 +767,7 @@ that the normal build would hide.
 | `codecs/archiveAndCsvUtils.ts`, `codecs/csvCells.ts`, `codecs/textFormats.ts` | ZIP/CSV primitives, RFC 4180 cell escaping kept out of the boot closure, RFC 5545 ICS lines. |
 | `render/htmlDocument.ts` | The one doctype/head/body wrapper every printable/exported document uses. |
 | `storage/storageAdapter.interface.ts` | `IStorageAdapter`: get/set/delete/keys/clear with optional streaming and metadata. |
-| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`. |
+| `storage/browserStorageAdapters.ts` | `MemoryStorageAdapter`, `IndexedDbStorageAdapter`, `OpfsStorageAdapter`. |
 | `storage/sqliteWasmStorageAdapter.ts` | Adapter over a sql.js database image. |
 | `storage/nativeBridgeStorageAdapter.ts` | Delegates reads/writes to a native shell so WebKit cannot evict them. |
 | `storage/resilientStorageAdapter.ts` | Wraps an adapter with retry, quota recovery and fallback. |
@@ -792,7 +792,7 @@ Each folder is an engine with one public entry. No sibling imports, no React, no
 | `csv-importer` | `csvImporter.ts`, `csvParser.ts` | Schema-driven import: header normalisation, column mapping, type inference, preview rows. |
 | `csv-exporter` | `csvExporter.ts` | RFC 4180 output with formula-injection escaping. |
 | `backup-vault` | `portableVault.ts` | Portable vault framing with SHA-256 payload verification before restore. |
-| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping and failure wording. |
+| `document-export` | `htmlPrintPackage.ts`, `printStagePresenters.ts` | Self-contained HTML print package handed to a platform print bridge; CSS scoping, `@page` detection and the abort check. Export-failure wording lives in `src/components/PrintPreviewModal.tsx` (`formatPrintPreviewFileError`). |
 | `ics-calendar` | `icsBuilder.ts`, `icsReader.ts` | RFC 5545 event writing (including all-day entries) and VEVENT reading with line unfolding and text unescaping. |
 | `ocr-parser` | `ocrTextPipeline.ts` | 2D line grouping and rule-based field extraction over OCR text. |
 | `reminders` | `reminderSchedule.ts` | Which reminders are due within a horizon, minus delivered ones, with snoozes pushed to their wake time. Delivery belongs to `@app/ports/reminders`. |
@@ -846,12 +846,13 @@ Permitted import direction: `utils: ['engine']`. Files: `canvasUtils` (offscreen
 safe-area clamping), `comboboxNav` (WAI-ARIA index maths), `es2018Shims` (zero-dependency runtime
 patches), `googleCalendarClient` (optional API helpers with an offline fallback and no SDK),
 `lazyRoute.tsx` (route splitting, retry, chunk reload recovery, route error boundary), `perfTiming`
-(dev-only duration ring), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
+(duration ring that runs in every build), `useAccessibleDialog`, `useAsyncSubmitLock`, `useSpeciesReset`,
 `useVirtualWindow`, `webFileActions` and `webPdfActions`.
 
-`src/utils/` is the layer a native port replaces wholesale: files and PDF output are deliberately
+`src/utils/` is the layer a native port reviews first: files and PDF output are deliberately
 concentrated in `webFileActions.ts` and `webPdfActions.ts`, so a shell swaps those two for native
-sharing/printing and keeps everything else a browser or native build unchanged.
+sharing/printing. Other files here also touch browser APIs (`lazyRoute`, `staleShell`, `canvasUtils`,
+the browser hooks, `googleCalendarClient`, `es2018Shims`) and need a native check.
 
 #### Layer verification
 

@@ -945,12 +945,12 @@ describe('litter outcome modal finished arms', () => {
     const harness = renderHook(() => useBreedingBindings(props));
     act(() => harness.result.current.openOutcomeModal(record!));
     const { rerender } = render(<LitterOutcomeModal {...harness.result.current} />);
-    const birth = screen.getByLabelText(/Actual .* Date/) as HTMLInputElement;
+    const birth = screen.getByLabelText(/Kindling date/) as HTMLInputElement;
     fireEvent.change(birth, { target: { value: '' } });
     rerender(<LitterOutcomeModal {...harness.result.current} />);
     fireEvent.change(screen.getByLabelText('Status'), { target: { value: 'Weaned' } });
     rerender(<LitterOutcomeModal {...harness.result.current} />);
-    expect((screen.getByLabelText(/Actual .* Date/) as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText(/Kindling date/) as HTMLInputElement).value).toBe(
       todayDateIso()
     );
   });

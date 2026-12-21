@@ -71,7 +71,7 @@ export function wrapEncryptedZipContainer(
     originalFileNameLabel: originalArchiveName,
     restoreHint: [
       'To restore or merge this encrypted backup:',
-      'Open Settings -> Backup, Sync, Install & Shortcuts -> Open Import/Export',
+      'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export',
       '-> Restore / Replace (.JSON / .ZIP) or Merge (.JSON / .ZIP), then enter your passphrase.',
     ].join('\n'),
   });
