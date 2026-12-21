@@ -85,6 +85,14 @@ and was not sent`. It boots the real `useWorkspaceStore`, stubs `fetch` to rejec
 **Keeper boot bytes (base `/`, keeper direction, `readBootClosure`, cap 1,242,112 B = 1213 KiB,
 ceiling unchanged).**
 - Before this change: **1,242,089 B** (23 boot chunks, 23 B headroom), entry `index-DNCDWfVn.js`.
-- After this change: **1,242,069 B** (23 boot chunks, 43 B headroom), entry `index-B02z5BTd.js` — **20 B
-  less** than the base, still the same 23 boot chunks. Trims were the shortened `probeDetail` strings
-  in `src/storage/storageProtection.ts`; no ceiling, budget, chunk list or gate moved.
+- After this change before landing: **1,242,069 B** (23 boot chunks, 43 B headroom), entry
+  `index-B02z5BTd.js` — **20 B less** than the base, still the same 23 boot chunks. Trims were the
+  shortened `probeDetail` strings in `src/storage/storageProtection.ts`; no ceiling, budget, chunk
+  list or gate moved.
+- After merging `origin/main` `44f8f2ee3` and after landing: **1,242,069 B** (23 boot chunks, 43 B
+  headroom), entry `index-14Y5Z79Z.js` on the merged tree (`verify:chunks` PASS, `verify:bundle-budget`
+  PASS both directions on the pre-merge tree). The 390x844 browser proof was captured on the pre-merge
+  commit `56df9b3e0` build `index-B02z5BTd.js`; no source file of this fix changed in the merge.
+
+**Landed.** Branch commit `56df9b3e0`, merge of `origin/main` `44e79f032`, landed on `main` in merge
+`911ea657e` (queue `queue-1797875560768-44e79f032`).
