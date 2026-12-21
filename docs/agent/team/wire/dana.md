@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: Idle shape 11 (ONE-RECORD-END-TO-END-1): followed sample rabbit Copper Creek Crimson Clover (NZR-202) across 15 keeper screens at 390x844 on keeper build assets/index-BQc-gW9b.js (commit 59cd15ce); named 11 seams; fixed formal pedigree .HTM breed line to New Zealand — Red via formatBreedVariety (red-first test, 44/44 pass) and wrote docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md.
 - Ref: ONE-RECORD-END-TO-END-1; docs/agent/state/ONE-RECORD-END-TO-END-2026-12-21.md
 - Do not repeat: Do not re-walk this sample record on 59cd15ce or re-fix syncExportBuilders.ts line 445; open seams in the state page need a wording call.
+### 2026-12-21 07:43 CST — dana
+
+- Did: STOOD-BACK-CHECKS-1: standing checks sweep on fresh origin/main c6f7eb05e. 52 gates + 7 CI checks + 5 slowest test files measured. 13 earn their time, 1 overlaps (verify:import-copy, 3.6 s), 45 protect nothing found. Proposed removal: verify:import-copy saves 3.6 s (same 3 tests run in the unit suite). State page docs/agent/state/STOOD-BACK-CHECKS-2026-12-21.md. Commit e425249d3, merge 6666ddf60, wait 66 s.
+- Ref: Nothing.
+- Do not repeat: none
 
 ### 2026-12-21 07:24 CST — dana
 
