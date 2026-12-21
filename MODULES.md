@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 775
-- **Reusable Framework (non-content-specific):** 93 (12.0%)
-  - Engine Foundation (`src/engine/`): 53
+- **Total Non-Test Source Modules:** 776
+- **Reusable Framework (non-content-specific):** 94 (12.1%)
+  - Engine Foundation (`src/engine/`): 54
   - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 682 (88.0%)
+- **Content-Specific Modules:** 682 (87.9%)
   - Domain Engines (`src/domain/`): 181
   - App Composition & Configs (`src/app/`): 61
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,9 +32,9 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (93)
+## 1. Reusable Framework / Non-Content-Specific Modules (94)
 
-### Engine Foundation (`src/engine/`, `@engine/*`) (53)
+### Engine Foundation (`src/engine/`, `@engine/*`) (54)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -54,6 +54,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/primitives/appConfig.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/boundedCache.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/browserRuntimeSurfaces.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
+| `src/engine/primitives/canvasAreaClamp.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/crypto.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/deviceCapabilityProfile.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/primitives/deviceCapabilityTiers.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |

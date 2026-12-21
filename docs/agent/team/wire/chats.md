@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
+
+- Did: Landed R8 row 19: one shared canvas area clamp in engine primitives, both callers keep their own ceiling defaults, helper grouped with offThreadWorkerClient so bundle numbers stayed unchanged.
+- Ref: canvasAreaClamp test pins both callers; lint, gates, budget and full suite green.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row19-canvas-clamp-2026-12-21
+
 ### 2026-12-21 14:26 CST — chats (chat: freebuff/r8-row17-local-date-2026-12-21)
 
 - Did: R8 row 17: added src/engine/primitives/localDate.ts localDateIsoFromDate(dt), exported from @engine/primitives; csvExporter localDateSlug calls it with new Date() and todayDateIso calls it with new Date(nowEpochMs()), keeping both clocks unchanged; added localDate.test.ts pinning both callers for a fixed local day, the UTC/local day split and zero-padded month and day; inventory, engine README, MODULES, agent reading map and KNOWLEDGE_BASE updated.
