@@ -28,6 +28,19 @@ marker, newest first.
 - Ref: R6 duplicate groups 2 (part) and 3; no new file, dependency or cast; bundle unchanged.
 - Do not repeat: Nothing.
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-20 20:46 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: W1 P4 landed and P3b keeper walk done; P5 attempted and stopped. P4: moved the feed auto-purge ref and 2.5 s effect out of useWorkspaceStore into useShowAndFeedActions (three short optional flags loading/ready/wiped, one merged guard, same hook order and deps), store body 1,449 lines. Trim: precache 4958 -> 4957 KiB on the dev preview build (base /A3-5/, 53 B slack) and 4606 KiB on the keeper build (base /); landed as merge db65e4166. P3b: headless Chromium at 390x844 and 1280x900 on fresh profiles over built dist/: setup ok, add rabbit + Save Anyway + reload kept, litter outcome dialog closed and Herd Kits 0->1, backup JSON export 597,328/597,329 B, restore via Pre-Restore Inspector + Confirm & Replace kept the herd; 0 console errors. Only the native file-picker dialog and real Downloads disk landing need Kim. P5: extracted attachAncestors to attachSampleAncestors (buildSampleDataForSpecies 1,051 -> 971 lines; 8 files / 42 tests pass, tsc 0) but precache measured 4961 KiB on the dev preview build (base /A3-5/), 3,382 B over the fixed 4957 KiB boundary, so it was reverted and not landed; no ceiling moved.
+- Ref: State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md; P4 landed on main db65e4166 (02:26:37 UTC); AskKim/staging plan updated.
+- Do not repeat: P5 needs about 3.4 KiB of headroom or a smaller extraction; P3b native file-picker/disk check waits for Kim; claim stays with this chat.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
+### 2026-12-20 20:43 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Replaced inline keyed-lock prop type with ReturnType<typeof useAsyncKeyedLock> in ten files
+- Ref: All ten shapes matched the hook return type; no file left alone
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 20:35 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
