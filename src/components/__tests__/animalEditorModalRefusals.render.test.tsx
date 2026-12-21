@@ -25,6 +25,7 @@ import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtu
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
 
 vi.mock('../../app/ports/imageOptimizer', () => ({
+  detectCurrentDeviceTier: () => 5,
   getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
 }));
 

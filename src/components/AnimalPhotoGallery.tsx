@@ -39,7 +39,14 @@ import {
 import { Animal, AnimalPhoto } from '../domain/models';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
-import { getImageOptimizerPort } from '../app/ports/imageOptimizer';
+import {
+  detectCurrentDeviceTier,
+  getImageOptimizerPort,
+} from '../app/ports/imageOptimizer';
+import {
+  PHOTO_OFF_DEVICE_SENTENCE,
+  photoOffNoticeForAssessment,
+} from '../domain/photoMaintenance';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';
@@ -70,6 +77,8 @@ interface AnimalPhotoGalleryProps {
    * must not reopen a viewer the keeper just closed.
    */
   inspectRequest?: { photoId: string; token: number } | null;
+  /** Set by a low-tier check when animal photos are off on this device. */
+  photosOff?: boolean;
 }
 
 /**
@@ -92,6 +101,7 @@ export function AnimalPhotoGallery({
   onUpdateCaption,
   onDeletePhoto,
   inspectRequest,
+  photosOff,
 }: AnimalPhotoGalleryProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   // Ref lock, not state: two picker events in one frame both run before React re-renders, so a state
@@ -115,6 +125,12 @@ export function AnimalPhotoGallery({
   const [loadingPhotoId, setLoadingPhotoId] = useState<string | null>(null);
 
   const preset = resolveImageOptimizationPreset(optimizationPresetId);
+  const photoOffNotice =
+    photosOff === undefined
+      ? photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() })
+      : photosOff
+        ? PHOTO_OFF_DEVICE_SENTENCE
+        : null;
 
   const activePhoto: AnimalPhoto | null =
     photos.find((p) => p.id === selectedPhotoId) || photos[0] || null;
@@ -327,6 +343,7 @@ export function AnimalPhotoGallery({
   const totalSavingsPct = calculateSavingsPercent(totalOrigBytes, totalStoredBytes);
 
   const processFiles = async (fileList: FileList | File[]) => {
+    if (photoOffNotice) return;
     // Keep the picked files before the input clears its live FileList during the first await.
     const pickedFiles = Array.from(fileList ?? []).filter((f): f is File => Boolean(f));
     try {
@@ -475,7 +492,7 @@ export function AnimalPhotoGallery({
       onDrop={(e) => {
         e.preventDefault();
         setIsDragOver(false);
-        if (e.dataTransfer.files?.length) {
+        if (!photoOffNotice && e.dataTransfer.files?.length) {
           void processFiles(e.dataTransfer.files);
         }
       }}
@@ -483,19 +500,21 @@ export function AnimalPhotoGallery({
         isDragOver ? 'bg-[var(--workspace-sage-tint)]/30 rounded-xl p-3 -mx-3' : ''
       }`}
     >
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        className="hidden"
-        onChange={(e) => {
-          if (e.target.files?.length) {
-            void processFiles(e.target.files);
-          }
-          e.target.value = '';
-        }}
-      />
+      {!photoOffNotice && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files?.length) {
+              void processFiles(e.target.files);
+            }
+            e.target.value = '';
+          }}
+        />
+      )}
 
       {/* Section Header & Upload Action */}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -518,17 +537,25 @@ export function AnimalPhotoGallery({
           )}
         </div>
 
-        <button
-          ref={addPhotosButtonRef}
-          type="button"
-          disabled={isOptimizing}
-          onClick={() => fileInputRef.current?.click()}
-          className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
-        >
-          <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-          {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
-        </button>
+        {!photoOffNotice && (
+          <button
+            ref={addPhotosButtonRef}
+            type="button"
+            disabled={isOptimizing}
+            onClick={() => fileInputRef.current?.click()}
+            className="min-h-[44px] px-3 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold hover:opacity-95 disabled:opacity-50 inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+            {isOptimizing ? optimizeStatus || 'Optimizing...' : '+ Add Photos'}
+          </button>
+        )}
       </div>
+
+      {photoOffNotice && photos.length > 0 && (
+        <p className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] px-3 py-2 text-xs leading-relaxed text-[var(--workspace-ink)]">
+          {photoOffNotice}
+        </p>
+      )}
 
       {/* The photo saves (add, cover, caption, delete) report here, under the photo controls. */}
       <SaveFailureNotice scope="photos" />
@@ -544,6 +571,11 @@ export function AnimalPhotoGallery({
 
       {/* Empty State Dropzone */}
       {photos.length === 0 ? (
+        photoOffNotice ? (
+          <p className="w-full p-4 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs leading-relaxed text-[var(--workspace-ink)]">
+            {photoOffNotice}
+          </p>
+        ) : (
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
@@ -564,6 +596,7 @@ export function AnimalPhotoGallery({
           </div>
           <Sparkles className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
         </button>
+        )
       ) : (
         activePhoto && (
           <div className="space-y-2.5">

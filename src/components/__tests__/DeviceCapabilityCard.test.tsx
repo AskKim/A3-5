@@ -166,13 +166,39 @@ describe('DeviceCapabilityCard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));
     expect(
       screen.getByText(
-        'Low-memory protection active (Compact photos · 3-Gen default)',
+        'Low-memory protection active (Photos off · 3-Gen default)',
       ),
     ).toBeTruthy();
     expect(
       screen.queryByText('Apply Recommended Low-Memory Settings'),
     ).toBeNull();
     expect(onApplyLowMemorySettings).not.toHaveBeenCalled();
+  });
+
+  it('turns photos off on a low-tier phone, says why, and shows the measured ladder with blank measured numbers', () => {
+    render(
+      <DeviceCapabilityCard
+        location="settings"
+        controller={makeController(1)}
+        settings={buildEmptyFallbackSettings()}
+        totalWorkspaceRecords={12}
+      />,
+    );
+
+    const text = document.body.textContent ?? '';
+    expect(text).toContain(
+      'Photos are off on this device because it has very little memory, and photos can make the app slow or close.',
+    );
+    expect(text).toContain(
+      'Record limits come from a measured ladder, not a guess. See the measured ladder below.',
+    );
+    expect(screen.getByText('Measured ladder')).toBeTruthy();
+    expect(screen.getByRole('table', { name: 'Measured ladder' })).toBeTruthy();
+    const row = screen
+      .getAllByRole('row')
+      .find((candidate) => candidate.textContent?.includes('Tier 1 · Very small phone'));
+    expect(row?.textContent).toContain('Waiting for the owner row device-real-device-smoke');
+    expect(row?.textContent).not.toMatch(/\b\d+\s*(animals?|photos?)\b/i);
   });
 
   it('opens the tier and browser matrices on demand', () => {

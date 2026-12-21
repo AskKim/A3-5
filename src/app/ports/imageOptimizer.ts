@@ -17,6 +17,7 @@ import {
   optimizeStagedImporterPhotos,
   type BatchImportPhotoProgress,
 } from '../../storage/webImageOptimizer';
+import { detectCurrentDeviceCapability } from '../../storage/deviceCapabilityDetector';
 
 export type { BatchImportPhotoProgress };
 
@@ -47,4 +48,9 @@ export function setImageOptimizerPort(next: ImageOptimizerPort): ImageOptimizerP
 
 export function resetImageOptimizerPort(): void {
   activePort = browserImageOptimizerPort;
+}
+
+/** The detected tier for this device, so a photo surface can apply the photo-off policy. */
+export function detectCurrentDeviceTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
+  return detectCurrentDeviceCapability().tier;
 }

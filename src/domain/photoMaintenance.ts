@@ -18,6 +18,7 @@ import {
   resolveImageOptimizationPreset,
 } from './imageOptimizationSpec';
 import { AnimalPhoto, WorkspaceSnapshot, nowIsoUtc } from './models';
+import type { DeviceCapabilityTierNumber } from '@engine/primitives/deviceCapabilityTiers';
 
 export const OVERSIZED_PHOTO_BYTES_THRESHOLD = 450 * 1024; // 450 KB stored photo threshold
 const FULL_RES_PRUNABLE_MIN_BYTES = 20 * 1024; // >20 KB full payload worth pruning down to thumbnail
@@ -261,4 +262,35 @@ export function pruneFullResPayloadsFromSnapshotPure(
     reclaimedBytes,
     updatedPhotos,
   };
+}
+// Photo tier policy: Tier 1 (very small phone) keeps photos off because photos can make the app
+// slow or close; Tiers 2 to 5 keep photos with the tier's own recommended image preset. The one
+// plain photo-off sentence is shown on the tier card, Settings, and the photo add controls.
+
+export const PHOTO_OFF_DEVICE_SENTENCE =
+  'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
+
+export const PHOTO_MEASURED_LADDER_NOTE =
+  'Record limits come from a measured ladder, not a guess. See the measured ladder below.';
+
+export const PHOTO_LADDER_WAITING_TEXT =
+  'Waiting for the owner row device-real-device-smoke';
+
+/** True only on Tier 1, the very small phone. Tiers 2 to 5 keep photos. */
+export function photosAreOffForTier(tier: DeviceCapabilityTierNumber): boolean {
+  return tier === 1;
+}
+
+/** True when the assessed device is the low tier that keeps no photos. */
+export function photosAreOffForAssessment(assessment: {
+  tier: DeviceCapabilityTierNumber;
+}): boolean {
+  return photosAreOffForTier(assessment.tier);
+}
+
+/** The one photo-free sentence for a low-tier assessment, or null on the other tiers. */
+export function photoOffNoticeForAssessment(assessment: {
+  tier: DeviceCapabilityTierNumber;
+}): string | null {
+  return photosAreOffForAssessment(assessment) ? PHOTO_OFF_DEVICE_SENTENCE : null;
 }

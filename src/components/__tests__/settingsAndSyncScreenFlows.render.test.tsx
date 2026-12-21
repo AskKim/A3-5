@@ -106,6 +106,7 @@ vi.mock('../../app/ports/storageProtection', async (importOriginal) => ({
 }));
 
 vi.mock('../../app/ports/imageOptimizer', () => ({
+  detectCurrentDeviceTier: () => 5,
   getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
 }));
 

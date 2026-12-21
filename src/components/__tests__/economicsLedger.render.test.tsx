@@ -40,6 +40,7 @@ const optimizerState = vi.hoisted(() => ({
 }));
 
 vi.mock('../../app/ports/imageOptimizer', () => ({
+  detectCurrentDeviceTier: () => 5,
   getImageOptimizerPort: () => ({ optimizeImageFile: optimizerState.optimizeImageFile }),
 }));
 

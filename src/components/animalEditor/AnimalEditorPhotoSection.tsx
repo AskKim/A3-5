@@ -18,6 +18,7 @@ import {
   formatByteSizePure,
   OptimizedImagePayload,
 } from '../../domain/imageOptimizationSpec';
+import { PHOTO_OFF_DEVICE_SENTENCE } from '../../domain/photoMaintenance';
 
 export interface AnimalEditorPhotoSectionProps {
   inputRef: RefObject<HTMLInputElement | null>;
@@ -27,6 +28,7 @@ export interface AnimalEditorPhotoSectionProps {
   maxDimension: number;
   onSelectFiles: (files: FileList | null) => void;
   onRemovePhoto: (index: number) => void;
+  photosOff?: boolean;
 }
 
 export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> = ({
@@ -37,8 +39,17 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
   maxDimension,
   onSelectFiles,
   onRemovePhoto,
+  photosOff = false,
 }) => (
   <>
+          {photosOff ? (
+            <div className="border-t border-[var(--workspace-border)] pt-4">
+              <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">
+                {PHOTO_OFF_DEVICE_SENTENCE}
+              </p>
+            </div>
+          ) : (
+          <>
           {/* Direct Photo Upload & Compression Strip */}
           <div className="border-t border-[var(--workspace-border)] pt-4 space-y-2.5">
             <input
@@ -117,6 +128,7 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
               </div>
             )}
           </div>
-
+          </>
+          )}
   </>
 );

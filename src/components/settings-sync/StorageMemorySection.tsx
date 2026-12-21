@@ -14,6 +14,7 @@ import {
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import { STORAGE_FULL_SETTINGS_NOTE } from './settingsSyncTypes';
+import { photoOffNoticeForAssessment } from '../../domain/photoMaintenance';
 import { DeviceCapabilityCard } from '.././DeviceCapabilityCard';
 import { ImageCompressionNotice } from '.././ImageCompressionNotice';
 
@@ -43,6 +44,9 @@ export type StorageMemorySectionProps = Pick<
 
 export function StorageMemorySection(props: StorageMemorySectionProps) {
   const { allPhotos, autoOffloadRetiredToOpfs, baseId, deviceCapability, imageOptimizationPreset, onUpdateSettings, opfsSupported, setAutoOffloadRetiredToOpfs, setImageOptimizationPreset, settings, storageFullKnown, storageQuotaSummary, storageStatus, subunitOpen, toggleSubunit, totalPhotoSavingsPct, totalStoredPhotoBytes, totalWorkspaceRecords } = props;
+  const photoOffNotice = deviceCapability
+    ? photoOffNoticeForAssessment(deviceCapability.assessment)
+    : null;
 
   return (
     <>
@@ -170,26 +174,34 @@ export function StorageMemorySection(props: StorageMemorySectionProps) {
                       </span>
                     </div>
 
-                    <select
-                      id={`${baseId}-imageOptimizationPreset`}
-                      value={imageOptimizationPreset}
-                      onChange={(e) =>
-                        setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
-                      }
-                      className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
-                    >
-                      {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
-                        <option key={preset.id} value={preset.id}>
-                          {preset.shortBadge} — {preset.typicalSizeHint}
-                        </option>
-                      ))}
-                    </select>
+                    {photoOffNotice ? (
+                      <p className="text-xs leading-relaxed text-[var(--workspace-ink)]">
+                        {photoOffNotice}
+                      </p>
+                    ) : (
+                      <>
+                        <select
+                          id={`${baseId}-imageOptimizationPreset`}
+                          value={imageOptimizationPreset}
+                          onChange={(e) =>
+                            setImageOptimizationPreset(e.target.value as ImageOptimizationPresetId)
+                          }
+                          className="w-full min-h-[42px] px-3.5 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-medium"
+                        >
+                          {Object.values(IMAGE_OPTIMIZATION_PRESETS).map((preset) => (
+                            <option key={preset.id} value={preset.id}>
+                              {preset.shortBadge} — {preset.typicalSizeHint}
+                            </option>
+                          ))}
+                        </select>
 
-                    <p className="text-[11px] text-[var(--workspace-muted)]">
-                      {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
-                    </p>
+                        <p className="text-[11px] text-[var(--workspace-muted)]">
+                          {IMAGE_OPTIMIZATION_PRESETS[imageOptimizationPreset].description}
+                        </p>
 
-                    <ImageCompressionNotice />
+                        <ImageCompressionNotice />
+                      </>
+                    )}
                   </div>
 
                   {/* OPFS Retired Animals Auto-Offload */}
