@@ -18,7 +18,7 @@ import {
   bytesToUtf8String,
   utf8StringToBytes,
 } from '../binaryEncoding';
-import { MAX_JSON_BACKUP_BYTES, safeUnzipArchive } from './sanitization';
+import { MAX_JSON_BACKUP_BYTES, hasBinaryMagicHeader, safeUnzipArchive } from './sanitization';
 
 export function fnv1a64Hex(bytes: Uint8Array): string {
   let h1 = 0x811c9dc5;
@@ -296,10 +296,6 @@ export function tryParseGenericEncryptedEnvelopeJson(
   }
 }
 
-function isZipMagicHeader(bytes: Uint8Array): boolean {
-  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
-}
-
 export function tryExtractGenericEncryptedEnvelopeFromZip(
   bytes: Uint8Array,
   options?: {
@@ -309,7 +305,7 @@ export function tryExtractGenericEncryptedEnvelopeFromZip(
     maxPayloadBytes?: number;
   }
 ): GenericEncryptedEnvelope | null {
-  if (!isZipMagicHeader(bytes)) return null;
+  if (!hasBinaryMagicHeader(bytes)) return null;
   const payloadEntryName = options?.payloadEntryName || 'ENCRYPTED-PAYLOAD.json';
   const maxPayloadBytes = options?.maxPayloadBytes ?? MAX_JSON_BACKUP_BYTES;
   try {

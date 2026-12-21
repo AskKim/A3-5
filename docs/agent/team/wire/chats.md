@@ -34,6 +34,12 @@ marker, newest first.
 - Ref: Fresh origin/main 123cdf253 plus commit bb2871d27 and merge d8aba8c91; findings page docs/agent/findings/FOCUS-TAB-ORDER-2026-12-21.md.
 - Do not repeat: Nothing; real phone on-screen keyboard, native date picker and conditional Sold/Deceased/Cull fields were not driven.
 - Chat: freebuff/ea90f3d152c4bb4908bfb4f8
+### 2026-12-21 05:39 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 4: one hasBinaryMagicHeader predicate in sanitization.ts shared by archiveAndCsvUtils.ts and crypto.ts; weaker isZipMagicHeader (PK only) deleted; stricter PK 03 04 ZIP check changes only PK-other buffers that unzip already rejected; short-buffer and wrong-signature table test added; keeper (base /) 627 and dev preview (base /A3-5/) 673 static edges unchanged; keeper boot 1213 KiB (base /) held; guards kept
+- Ref: Shared predicate placed in sanitization.ts instead of archiveAndCsvUtils.ts because a direct crypto -> archiveAndCsvUtils import pulled archive code into the boot crypto chunk (+1 static edge, keeper boot 1213 -> 1222 KiB (base /)); sanitization.ts is already in both chunk closures
+- Do not repeat: Row 4 fixed in this commit; section 1 count 24 groups (5 gone, 1 kept by decision, 23 open); findings page and docs/README row updated
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
