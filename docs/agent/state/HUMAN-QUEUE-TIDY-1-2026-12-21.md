@@ -63,6 +63,6 @@ All 59 rows are sorted into topic groups named for the work Kim does. The five o
 
 The row objects stay in one flat list and each section lists its row ids, so a row cannot be silently left out: an unknown id throws, and `verify:human-register` checks every row and anchor. No single-row group was created.
 
-## H4 — admin screen, docs and tests (planned after H3)
+## H4 — admin screen, docs and tests
 
-Keeper-visible intro and section words will be sent to Bea before landing. Pending.
+Keeper-visible words sent to Bea for read before landing; Bea approved with changes on 2026-12-21. The admin screen intro says the rows are sorted into topic groups and reads "Each row is marked hard (it blocks something or risks a lockout) or soft (it never blocks a build)."; the release intro says "The one row here that only you can do is the press itself."; the accounts intro keeps its words; the twelve titles and other intros stand. The screen wording avoids "human queue", "workspace" and "Needs You". Updated to match the new file: `src/components/HumanAttentionRegisterPage.tsx` intro and header comment, `src/components/README.md` page row, `docs/agent/rules/ALPHA_3_RELEASE_READINESS.md` count and search-engine row name, `EXTRACTION_INVENTORY.md` count and section count, `docs/agent/findings/DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20.md` count note, and `src/domain/__tests__/ownerRegisterDigest.test.ts` fake row (dropped `decision-licence` and old section replaced with surviving `decision-v4-start` and `Version, V4 and modules`). `HUMAN_REGISTER_REVIEWED_ON` is `2026-12-21`, today's reconciliation date.
