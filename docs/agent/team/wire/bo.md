@@ -18,6 +18,54 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:32 CST — bo
+
+- Did: Added two MEMORY_JOGGER lines for Kim's 2026-12-21 12:56 notes: slot rules, the three-prompt cap on a project and the personal-task turnaround rule in AskKim/buffy work-chat-guidance.md and task-list-guidance.md, and the confidence rule with CHECK_BEFORE_YOU_SPEAK.md; added the Project Prompt Cap and Durable Work bullet to AGENTS.md §1 and regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md byte figures
+- Ref: AGENTS.md now carries the three-prompt project cap and durable-work turn rule; MEMORY_JOGGER.md points at both AskKim/buffy pages; docs only, no prompt, scorecard, deploy file, ceiling or keep-off change
+- Do not repeat: Nothing from the owner; lands through the Merge Train if main is green
+
+### 2026-12-21 13:26 CST — bo
+
+- Did: Updated the Help save examples in src/components/HelpDocumentationModal.tsx to use the shared save-notice helper: the weights example now says Weight Check logged. when online and Weight Check saved on this device only. Not sent. when offline, and the care log example says <type> logged. online and <type> saved on this device only. Not sent. offline, with Health / Vet as the example; src/app/localSaveNotice.ts now exports localSaveNoticeStates so both forms come from one rule and cannot drift. Added one red-first test in HelpDocumentationModal.test.tsx that failed on today's main 7e7362ba5 then passed; focused file 11/11 tests, tsc, build, verify:gates and preflight:lint pass. Looked at the Help screen on the dev build (base /, repository 7e7362ba5, page 7e7362ba, entry dev) at 390x844 at 100% and 200%: the screen shows the honest notice and not the doc text because the documentation module ships hidden, and the example changes live in module data.
+- Ref: Help examples now pin online and offline wording to localSaveNoticeStates; no gate, ceiling, prompt, deploy file, keep-off row or AskKim/Pedigree changed; no branch deleted.
+- Do not repeat: Nothing from the owner. The Help screen still shows only the honest notice until the documentation module opens.
+
+### 2026-12-21 13:14 CST — bo
+
+- Did: Fixed the species hub task row and the shared Species select at high zoom on origin/main b3b512e81: the row wraps its own layout at 200% and 400% (hub-task-row, hub-task-actions, hub-tasks-card) so copy-link and delete stay on the 98 px page with 44x44 px targets and can be pressed; the Species select on the species hub, Tasks and Pedigree toolbar now keeps Rabbit readable at 10 px (the 7 px !important rule had beaten the intended 10 px rule). Red-first 2 tests failed on main b3b512e81 then passed; focused 2 files / 35 tests, tsc, build, verify:gates, verify:bundle-budget both directions, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /, keeper direction) 1,241,907 B before and 1,241,907 B after (0 B added, cap 1,242,112 B unchanged). 390x844 browser walk at 100%, 200% and 400% on keeper build assets/index-D8gkQOUE.js (sha256 89e2d6237ebd), 14 screenshots, 0 console errors.
+- Ref: State page docs/agent/state/ZOOM-HUB-TASK-SELECT-2026-12-21.md; commit 63ba89dde on branch freebuff/9eb7c2dc580ee45e2b153baf, landed through the Merge Train (merge hash in final report).
+- Do not repeat: Other finding controls stay clipped on purpose: Home hub strip and memo buttons, Tasks Back to Rabbit Hub and Last filter, Pedigree Choose a rabbit select, Add Rabbit hints/selects, and the Birth certificate and Print preview dialogs; each needs its own layout change. Do not touch prompts/master_system_prompt.md, the scorecard, deploy files, ceilings, the keep-off list or AskKim/Pedigree; do not delete a branch.
+
+### 2026-12-21 12:48 CST — bo
+
+- Did: Extended offline save truth from care logs to Bench, herd edits, notes, tasks, legs, shows, settings and related saves through one localSaveNotice helper in src/app/localSaveNotice.ts that reuses getEffectiveOnlineStatus; added 7 red-first tests that fail on origin/main 8ad0be9c1; browser proof at 390x844 on keeper build assets/index-BC7wk3i5.js with blocked requests and navigator.onLine true.
+- Ref: Every save notice now says saved on this device only. Not sent. when requests fail while the browser says online; online copy unchanged; keeper boot (base /, keeper direction) 1,242,069 B before and 1,241,879 B after (190 B less, cap unchanged); focused 8 files / 145 tests, tsc, build pass.
+- Do not repeat: Nothing from the owner. Imports, local backups/exports, local-only actions and help text were left alone on purpose; no ceiling or locked file moved.
+
+### 2026-12-21 11:54 CST — bo
+
+- Did: Fixed the offline save truth defect on fresh origin/main 44f8f2ee3: when requests fail while navigator.onLine stays true, fetchJsonNoStore now calls markNetworkUnreachable so the existing mobile offline banner shows Unreachable or captive Wi-Fi — saving locally., and a care-log save says Weight Check saved on this device only. Not sent. instead of Weight Check logged.; an accepted response clears unreachable. Red-first src/hooks/__tests__/offlineSaveTruth.test.tsx failed on the online snapshot then passed; focused 11 files / 123 tests pass, tsc, build, verify:chunks, verify:gates, verify:bundle-budget both directions pass. Keeper boot bytes (base /, keeper direction) 1,242,089 B before, 1,242,069 B after pre-merge (entry index-B02z5BTd.js) and 1,242,069 B on merged tree (entry index-14Y5Z79Z.js, 23 chunks, 43 B headroom, cap 1,242,112 B unchanged). 390x844 browser proof with blocked requests and navigator.onLine true on build index-B02z5BTd.js.
+- Ref: State page docs/agent/state/OFFLINE-SAVE-NOT-SENT-2026-12-21.md; screenshots docs/agent/state/offline-save-not-sent-2026-12-21-banner-390.png and offline-save-not-sent-2026-12-21-toast-390.png; commit 56df9b3e0, branch merge 44e79f032, landed on main in merge 911ea657e via queue-1797875560768-44e79f032.
+- Do not repeat: Nothing from the owner. Only the care-log save notice got the new wording; the herd Bench toast was left as before to save boot bytes. Do not raise ceilings or touch prompts/master_system_prompt.md, the scorecard, deploy files, the keep-off list or AskKim/Pedigree; no branch was deleted.
+
+### 2026-12-21 11:20 CST — bo
+
+- Did: Fixed the two red unit tests on main: animalEditorModal weight refusal test now checks aria-describedby contains both the hint id and the error id in any order (code was right, test was stale), and workspaceTidy now calls isTaskOpen from models/helpers for the tidy remove filter and the open-tidy check (code was the defect; tidy behaviour unchanged). Focused animalEditorModal + openTaskRule + workspaceTidy 3 files / 46 tests pass, tasksScreen drift 21 pass, tsc, build, verify:bundle-budget both directions and verify:gates pass. Keeper boot bytes (base `/`, keeper direction) before and after 1,242,089 B (23 boot chunks, 23 B headroom under unchanged 1,242,112 B ceiling).
+- Ref: State page docs/agent/state/TWO-RED-TESTS-FIXED-2026-12-21.md; open-chore owner is src/domain/models/helpers.ts isTaskOpen (there is no src/domain/openTaskRule.ts); TasksScreen drift test kept.
+- Do not repeat: Nothing; Merge Train landing only. Do not raise ceilings or touch prompts/master_system_prompt.md, the scorecard, deploy files, the keep-off list or AskKim/Pedigree.
+
+### 2026-12-21 11:12 CST — bo
+
+- Did: Landed the restore verification line fix on main as merge 3f21c4ce2 (branch commit a13bf9a6c, queue-1797873003174-a13bf9a on base da7eb6ae8): reportPersistenceFailure keeps statusMessage for Restore verification errors so both banners are readable; red-first render test failed at getByRole('status') then passed, focused 3 files / 22 tests, tsc, build, verify:bundle-budget both directions and verify:gates pass. Post-merge keeper boot bytes (base /, keeper direction, readBootClosure, entry index-l0j_-De-.js, 23 boot chunks) are 1,242,089 B, 23 B headroom under ceiling 1,242,112 B unchanged. Main still has two red tests not from this change: animalEditorModal.render.test.tsx > AnimalEditorModal weight unit > puts the caret on Weight and announces its refusal once with a linked message, and openTaskRule.test.ts > one definition, not two > leaves the open-chore filter in the owner and nowhere else (src/domain/workspaceTidy.ts:75).
+- Ref: State page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md; screenshot docs/agent/state/restore-verification-line-390.png.
+- Do not repeat: Do not fix those two red tests in this branch; the restore wording and both banners must stay; do not raise ceilings.
+
+### 2026-12-21 10:42 CST — bo
+
+- Did: Fixed the restore verification line that never painted: restoreOrchestrator notified the check result then reportPersistenceFailure cleared the status line in the same tick; reportPersistenceFailure now keeps statusMessage for Restore verification errors so the failure banner and the check-result line are both readable, and the two repeated verification sentences were factored into one to pay for the guard. Keeper boot (base /, keeper direction) is 1,241,909 B before and 1,241,898 B after, 11 B less, ceiling 1,242,112 B unchanged. Red-first render test restoreVerificationNotice.render.test.tsx failed at getByRole('status') then passed with 3 focused files / 23 tests; tsc, build, verify:chunks and verify:bundle-budget pass. Browser proof on dev preview build (base /A3-5/, entry assets/index-DhBoaxiD.js) at 390x844 shows both banners; screenshot docs/agent/state/restore-verification-line-390.png; state page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md.
+- Ref: Commit on branch freebuff/7bfe398231596693a90e7d1b; state page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md; screenshot docs/agent/state/restore-verification-line-390.png.
+- Do not repeat: Do not clear statusMessage in reportPersistenceFailure for restore verification errors; the failure wording stays unchanged and both banners stay readable. Do not add a new failure copy or touch prompts/master_system_prompt.md, the scorecard, deploy files, budget ceilings, the keep-off list, or AskKim/Pedigree.
+
 ### 2026-12-21 07:35 CST — bo
 
 - Did: Moved two owner calls from Bo's task list into the human queue: the held master-prompt Plan Lifecycle rewrite and the Pedigree branch listing. Signed Bo (Buffy B).

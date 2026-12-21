@@ -13,6 +13,7 @@ import { useSyncExternalStore } from 'react';
 import { Loader2, Search, UserPlus } from 'lucide-react';
 import { ActionNotice } from '../ActionNotice';
 import { useActionNotice } from '../../utils/useActionNotice';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import {
   addDaysIso,
   BreedingStatus,
@@ -166,13 +167,15 @@ export function PairingLoggerSection(props: PairingLoggerSectionProps) {
       const sireName = usingQuickSire ? quickSireName.trim() : selectedSireName;
       const damName = usingQuickDam ? quickDamName.trim() : selectedDamName;
       if (wasEditing) {
-        actionNotice.showSuccess(`Updated ${damName} × ${sireName}.`);
+        actionNotice.showSuccess(localSaveNotice(`Updated ${damName} × ${sireName}.`));
       } else {
         const cascade =
           autoCascade && previewTasks.length > 0
             ? ` and scheduled ${previewTasks.length} tasks`
             : '';
-        actionNotice.showSuccess(`Logged ${damName} × ${sireName}${cascade}.`);
+        actionNotice.showSuccess(
+          localSaveNotice(`Logged ${damName} × ${sireName}${cascade}.`)
+        );
       }
     } else if (result === false) {
       actionNotice.showError(

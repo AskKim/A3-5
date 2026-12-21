@@ -212,8 +212,6 @@ function renderLab(overrides: Partial<LabProps> = {}) {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  // The scroll stub is installed per test; removing it keeps jsdom back to its own shape.
-  delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
 });
 
 describe('GrowthAndSurvivalLab residuals', () => {
@@ -294,12 +292,17 @@ describe('GrowthAndSurvivalLab residuals', () => {
 
   it('scrolls a preselected comparison into view', () => {
     const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      renderLab({ preselectedAnimalIds: [bella.id, thumper.id] });
 
-    renderLab({ preselectedAnimalIds: [bella.id, thumper.id] });
-
-    expect(scrollIntoView).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(screen.getByText('Select Rabbits to Compare (2/8)')).toBeTruthy();
+    } finally {
+      Element.prototype.scrollIntoView =
+        typeof original === 'function' ? original : () => {};
+    }
   });
 
   it('hides the goal editor when the panel has no save callback', () => {

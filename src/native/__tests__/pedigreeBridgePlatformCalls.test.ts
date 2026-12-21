@@ -10,90 +10,18 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformCapabilities } from '../../engine/bridge';
+import { createPedigreeBridge } from '../pedigreeBridge';
 import {
-  ANDROID_ASSET_ORIGIN,
-  createPedigreeBridge,
-  createPedigreeBridgePlatformAdapter,
-  type PedigreeBridge,
-} from '../pedigreeBridge';
-
-/**
- * The concrete adapter implements every optional member of `IPlatformBridge`; the interface keeps
- * them optional only because other shells may not. Narrowing here lets a test call the member it is
- * asserting instead of optional-chaining every call site.
- */
-type AdapterFullSurface = IPlatformBridge & {
-  openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
-  invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
-  getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;
-  openDevPanel: NonNullable<IPlatformBridge['openDevPanel']>;
-  onDiagnostic: NonNullable<IPlatformBridge['onDiagnostic']>;
-};
-
-const createAdapter = (
-  ...args: Parameters<typeof createPedigreeBridgePlatformAdapter>
-): AdapterFullSurface => createPedigreeBridgePlatformAdapter(...args) as AdapterFullSurface;
-
-interface FakeAnchor {
-  href: string;
-  target: string;
-  rel: string;
-  download: string;
-  style: { display: string };
-  click: ReturnType<typeof vi.fn>;
-}
-
-interface FakeWindow {
-  location: { origin: string; href: string };
-  print?: ReturnType<typeof vi.fn>;
-  pedigreeNative?: {
-    postMessage: ReturnType<typeof vi.fn>;
-    addEventListener?: ReturnType<typeof vi.fn>;
-    removeEventListener?: ReturnType<typeof vi.fn>;
-  };
-  webkit?: { messageHandlers: { pedigreeNative: { postMessage: ReturnType<typeof vi.fn> } } };
-  __pedigreeBridgeReceive?: unknown;
-}
-
-function webWindow(origin = 'https://example.test'): FakeWindow {
-  return { location: { origin, href: origin + '/' }, print: vi.fn() };
-}
-
-function installDom(win: FakeWindow) {
-  const anchors: FakeAnchor[] = [];
-  const doc = {
-    body: { appendChild: vi.fn(), removeChild: vi.fn() },
-    createElement: vi.fn(() => {
-      const anchor: FakeAnchor = {
-        href: '',
-        target: '',
-        rel: '',
-        download: '',
-        style: { display: '' },
-        click: vi.fn(),
-      };
-      anchors.push(anchor);
-      return anchor;
-    }),
-  };
-  vi.stubGlobal('window', win);
-  vi.stubGlobal('document', doc);
-  return { anchors, doc };
-}
-
-function installAndroid(postMessage: ReturnType<typeof vi.fn>): FakeWindow {
-  const win = webWindow(ANDROID_ASSET_ORIGIN);
-  win.pedigreeNative = { postMessage, addEventListener: vi.fn(), removeEventListener: vi.fn() };
-  installDom(win);
-  return win;
-}
-
-function installIos(postMessage: ReturnType<typeof vi.fn>): FakeWindow {
-  const win = webWindow('capacitor://localhost');
-  win.webkit = { messageHandlers: { pedigreeNative: { postMessage } } };
-  installDom(win);
-  return win;
-}
+  androidWindow,
+  installDom,
+  iosWindow,
+  webWindow,
+} from './pedigreeBridgeDomFixture';
+import {
+  createAdapter,
+  diagnosticCodes as diagnostics,
+  sentEnvelopes,
+} from './pedigreeBridgeTestHelpers';
 
 function capabilities(overrides: Partial<PlatformCapabilities> = {}): PlatformCapabilities {
   return {
@@ -134,15 +62,6 @@ function fakeBase(overrides: Partial<IPlatformBridge> = {}): IPlatformBridge {
   };
 }
 
-const sentEnvelopes = (post: ReturnType<typeof vi.fn>): Array<Record<string, unknown>> =>
-  post.mock.calls
-    .map((call) => call[0])
-    .filter((arg): arg is string => typeof arg === 'string')
-    .map((raw) => JSON.parse(raw) as Record<string, unknown>);
-
-const diagnostics = (bridge: PedigreeBridge): string[] =>
-  bridge.getDiagnosticEvents().map((event) => event.code);
-
 describe('PedigreeBridge platform adapter', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -150,12 +69,12 @@ describe('PedigreeBridge platform adapter', () => {
   });
 
   it('names the shell it is wrapped in, and falls back to the base shell', () => {
-    installAndroid(vi.fn());
+    installDom(androidWindow(vi.fn()));
     expect(createAdapter(createPedigreeBridge()).shellType).toBe(
       'android-webview'
     );
 
-    installIos(vi.fn());
+    installDom(iosWindow(vi.fn()));
     expect(createAdapter(createPedigreeBridge()).shellType).toBe(
       'ios-wkwebview'
     );
@@ -171,7 +90,7 @@ describe('PedigreeBridge platform adapter', () => {
   });
 
   it('merges the base capabilities with what the native shell provides', async () => {
-    installAndroid(vi.fn());
+    installDom(androidWindow(vi.fn()));
     const adapter = createAdapter(
       createPedigreeBridge(),
       fakeBase({ shellType: 'web-browser' })
@@ -182,7 +101,7 @@ describe('PedigreeBridge platform adapter', () => {
     expect(detected.hasHardwareBackNavigation).toBe(true);
     expect(detected.requiresIosStorageBridge).toBe(false);
 
-    installIos(vi.fn());
+    installDom(iosWindow(vi.fn()));
     const ios = createAdapter(createPedigreeBridge(), fakeBase());
     const iosCaps = ios.getCapabilities();
     expect(iosCaps.shell).toBe('ios-wkwebview');
@@ -203,7 +122,7 @@ describe('PedigreeBridge platform adapter', () => {
 
   it('maps the native export result onto the engine vocabulary, and delegates on web', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const native = createPedigreeBridge();
     const adapter = createAdapter(native, fakeBase());
     const result = await adapter.exportBinary({
@@ -214,7 +133,7 @@ describe('PedigreeBridge platform adapter', () => {
     });
     expect(result).toEqual({ ok: true, handledBy: 'native-android' });
 
-    installIos(vi.fn());
+    installDom(iosWindow(vi.fn()));
     const ios = createAdapter(createPedigreeBridge(), fakeBase());
     await expect(
       ios.exportBinary({
@@ -241,7 +160,7 @@ describe('PedigreeBridge platform adapter', () => {
 
   it('routes printing, external links, back handlers and the dev panel to the native side', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const native = createPedigreeBridge();
     const adapter = createAdapter(native);
     expect(
@@ -269,7 +188,7 @@ describe('PedigreeBridge platform adapter', () => {
   });
 
   it('falls back to the native link opener when the base bridge has none', () => {
-    installAndroid(vi.fn());
+    installDom(androidWindow(vi.fn()));
     const base = fakeBase({ openExternalUrl: undefined });
     const adapter = createAdapter(createPedigreeBridge(), base);
     expect(adapter.openExternalUrl('https://example.test/x')).toBe(true);
@@ -277,7 +196,7 @@ describe('PedigreeBridge platform adapter', () => {
 
   it('turns a vault snapshot operation into the native backup call with sane defaults', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const native = createPedigreeBridge();
     const adapter = createAdapter(native);
 
@@ -365,7 +284,7 @@ describe('PedigreeBridge platform adapter', () => {
 
   it('delegates the container query to the native bridge', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const adapter = createAdapter(createPedigreeBridge());
     const pending = adapter.getContainerInfo?.(30);
     expect(pending).toBeInstanceOf(Promise);
@@ -387,7 +306,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     );
 
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     expect(
       bridge.scheduleNativeReminders([
@@ -472,7 +391,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
 
   it('streams a binary export to Android, including the legacy base64 envelope', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     await expect(
       bridge.exportOrShareBinary({
@@ -502,7 +421,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
 
   it('sends the iOS binary envelope, and reports a refused native export', async () => {
     const post = vi.fn();
-    installIos(post);
+    installDom(iosWindow(post));
     const bridge = createPedigreeBridge();
     await expect(
       bridge.exportOrShareBinary({
@@ -517,7 +436,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     const refusing = vi.fn(() => {
       throw new Error('handler offline');
     });
-    installIos(refusing);
+    installDom(iosWindow(refusing));
     await expect(
       createPedigreeBridge().exportOrShareBinary({
         filename: 'herd.json',
@@ -592,7 +511,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     await expect(createPedigreeBridge().getNativeContainerInfo()).resolves.toBeNull();
 
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     const timedOut = bridge.getNativeContainerInfo(20);
     await vi.advanceTimersByTimeAsync(25);
@@ -617,12 +536,12 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
     const refusing = vi.fn(() => {
       throw new Error('bridge gone');
     });
-    installAndroid(refusing);
+    installDom(androidWindow(refusing));
     await expect(createPedigreeBridge().getNativeContainerInfo(10)).resolves.toBeNull();
   });
 
   it('ignores a native message from a foreign origin, and a body that is not an envelope', () => {
-    installAndroid(vi.fn());
+    installDom(androidWindow(vi.fn()));
     const bridge = createPedigreeBridge();
     bridge.handleIncomingNativeMessage({ type: 'NATIVE_BACK' }, 'https://evil.test');
     expect(diagnostics(bridge)).toContain('REJECTED_UNTRUSTED_ORIGIN');
@@ -638,7 +557,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
 
   it('delivers an incoming file to every listener and reports an incomplete envelope', () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     const seen: string[] = [];
     bridge.onIncomingFile((file) => seen.push(file.filename));
@@ -660,7 +579,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
 
   it('answers a native back press and reports the reminder result', async () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     bridge.registerBackHandler(() => true);
     bridge.handleIncomingNativeMessage({ type: 'NATIVE_BACK', requestId: 'back-1' });
@@ -677,7 +596,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
 
   it('delivers an OAuth result, parks one until a listener appears, and rejects an incomplete one', () => {
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const bridge = createPedigreeBridge();
     const seen: unknown[] = [];
 
@@ -712,7 +631,7 @@ describe('PedigreeBridge native channels and browser fallbacks', () => {
   it('releases a pending container request and its blob URL when destroyed', async () => {
     vi.useFakeTimers();
     const post = vi.fn();
-    installAndroid(post);
+    installDom(androidWindow(post));
     const revoke = vi.fn();
     vi.stubGlobal('URL', { createObjectURL: vi.fn(() => 'blob:destroy'), revokeObjectURL: revoke });
     const bridge = createPedigreeBridge();

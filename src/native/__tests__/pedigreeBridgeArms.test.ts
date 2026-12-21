@@ -10,107 +10,27 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { IPlatformBridge, PlatformCapabilities } from '../../engine/bridge';
 import {
-  ANDROID_ASSET_ORIGIN,
   createPedigreeBridge,
   createPedigreeBridgePlatformAdapter,
   MAX_INCOMING_BASE64_CHARS,
   pedigreeBridge,
   subscribeOAuthRedirect,
-  type PedigreeBridge,
 } from '../pedigreeBridge';
-
-type AdapterFullSurface = IPlatformBridge & {
-  openExternalUrl: NonNullable<IPlatformBridge['openExternalUrl']>;
-  invokeStorageBridge: NonNullable<IPlatformBridge['invokeStorageBridge']>;
-  getDiagnosticEvents: NonNullable<IPlatformBridge['getDiagnosticEvents']>;
-  openDevPanel: NonNullable<IPlatformBridge['openDevPanel']>;
-  onDiagnostic: NonNullable<IPlatformBridge['onDiagnostic']>;
-};
-
-const asAdapter = (adapter: IPlatformBridge): AdapterFullSurface => adapter as AdapterFullSurface;
-
-interface FakeAnchor {
-  href: string;
-  target: string;
-  rel: string;
-  download: string;
-  style: { display: string };
-  click: ReturnType<typeof vi.fn>;
-}
-
-interface AndroidHost {
-  postMessage: ReturnType<typeof vi.fn>;
-  addEventListener?: ReturnType<typeof vi.fn>;
-  removeEventListener?: ReturnType<typeof vi.fn>;
-  onmessage?: ((event: unknown) => void) | null;
-}
-
-interface FakeWindow {
-  location?: { origin: string; href: string };
-  print?: ReturnType<typeof vi.fn>;
-  pedigreeNative?: AndroidHost;
-  webkit?: { messageHandlers: { pedigreeNative: { postMessage: ReturnType<typeof vi.fn> } } };
-  __pedigreeBridgeReceive?: (message: unknown) => void;
-}
-
-function webWindow(origin = 'https://example.test'): FakeWindow {
-  return { location: { origin, href: origin + '/' }, print: vi.fn() };
-}
-
-function androidWindow(postMessage: ReturnType<typeof vi.fn>): FakeWindow {
-  const win = webWindow(ANDROID_ASSET_ORIGIN);
-  win.pedigreeNative = { postMessage, addEventListener: vi.fn(), removeEventListener: vi.fn() };
-  return win;
-}
-
-function iosWindow(postMessage: ReturnType<typeof vi.fn>): FakeWindow {
-  const win = webWindow('capacitor://localhost');
-  win.webkit = { messageHandlers: { pedigreeNative: { postMessage } } };
-  return win;
-}
-
-function installDom(
-  win: FakeWindow,
-  options: { document?: unknown; withUrl?: boolean } = {}
-): { anchors: FakeAnchor[]; doc: Record<string, unknown> | undefined; revoke: ReturnType<typeof vi.fn> } {
-  const anchors: FakeAnchor[] = [];
-  const revoke = vi.fn();
-  const doc = {
-    body: { appendChild: vi.fn(), removeChild: vi.fn() },
-    createElement: vi.fn(() => {
-      const anchor: FakeAnchor = {
-        href: '',
-        target: '',
-        rel: '',
-        download: '',
-        style: { display: '' },
-        click: vi.fn(),
-      };
-      anchors.push(anchor);
-      return anchor;
-    }),
-  };
-  vi.stubGlobal('window', win);
-  vi.stubGlobal('document', 'document' in options ? options.document : doc);
-  if (options.withUrl !== false) {
-    vi.stubGlobal('URL', {
-      createObjectURL: vi.fn(() => 'blob:pedigree'),
-      revokeObjectURL: revoke,
-    });
-  }
-  return {
-    anchors,
-    doc: 'document' in options ? (options.document as Record<string, unknown> | undefined) : doc,
-    revoke,
-  };
-}
-
-function envelopes(post: ReturnType<typeof vi.fn>): Array<Record<string, unknown>> {
-  return post.mock.calls
-    .map((call) => call[0])
-    .filter((arg): arg is string => typeof arg === 'string')
-    .map((raw) => JSON.parse(raw) as Record<string, unknown>);
-}
+import {
+  androidWindow,
+  installDom,
+  iosWindow,
+  webWindow,
+  type AndroidHost,
+  type FakeAnchor,
+  type FakeWindow,
+} from './pedigreeBridgeDomFixture';
+import {
+  asAdapter,
+  diagnosticCodes,
+  diagnosticEvents as diagnostics,
+  sentEnvelopes as envelopes,
+} from './pedigreeBridgeTestHelpers';
 
 function caps(overrides: Partial<PlatformCapabilities> = {}): PlatformCapabilities {
   return {
@@ -151,9 +71,6 @@ function baseBridge(overrides: Partial<IPlatformBridge> = {}): IPlatformBridge {
   };
 }
 
-const diagnostics = (bridge: PedigreeBridge): Array<{ level: string; code: string; message: string }> =>
-  bridge.getDiagnosticEvents();
-
 async function flushMicrotasks(): Promise<void> {
   for (let i = 0; i < 6; i += 1) await Promise.resolve();
 }
@@ -184,7 +101,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     });
     bare.destroy();
 
-    installDom(webWindow(), { document: undefined });
+    installDom(webWindow(), { document: undefined, withUrl: true });
     const windowNoDoc = createPedigreeBridge();
     expect(windowNoDoc.openExternalUrl('https://example.test/x')).toBe(false);
     windowNoDoc.destroy();
@@ -502,7 +419,7 @@ describe('PedigreeBridge reachable dark arms', () => {
   });
 
   it('rejects a legacy message from a source window with no location', () => {
-    const win: FakeWindow = {};
+    const win: Partial<FakeWindow> = {};
     vi.stubGlobal('window', win);
     const bridge = createPedigreeBridge();
 
@@ -532,7 +449,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     win.__pedigreeBridgeReceive?.({ type: 'NATIVE_BACK', requestId: 'back-web' });
     await flushMicrotasks();
     expect(bridge.isNativeWrapper()).toBe(false);
-    expect(diagnostics(bridge).map((event) => event.code)).toEqual([
+    expect(diagnosticCodes(bridge)).toEqual([
       'UNKNOWN_NATIVE_ENVELOPE',
       'MALFORMED_NATIVE_ENVELOPE',
     ]);
@@ -711,7 +628,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     stopSecond();
 
     bridge.handleIncomingNativeMessage({ type: 'OPEN_EXTERNAL_FILE' });
-    expect(diagnostics(bridge).map((event) => event.code)).toEqual(['INCOMING_FILE_REJECTED']);
+    expect(diagnosticCodes(bridge)).toEqual(['INCOMING_FILE_REJECTED']);
 
     bridge.handleIncomingNativeMessage({
       type: 'OPEN_EXTERNAL_FILE',
@@ -783,7 +700,7 @@ describe('PedigreeBridge reachable dark arms', () => {
   });
 
   it('follows the shell-reported capabilities and maps web export errors when no base bridge answers', async () => {
-    installDom(webWindow());
+    installDom(webWindow(), { withUrl: true });
     const native = createPedigreeBridge();
     const base = baseBridge({
       shellType: 'desktop-electron',
@@ -838,7 +755,7 @@ describe('PedigreeBridge reachable dark arms', () => {
     const unsubscribe = noBase.onDiagnostic((event) => seen.push(event.code));
     native.openExternalUrl('not a url');
     expect(seen).toEqual(['BLOCKED_MALFORMED_URL']);
-    expect(noBase.getDiagnosticEvents().map((event) => event.code)).toEqual([
+    expect(diagnosticCodes(noBase)).toEqual([
       'BLOCKED_MALFORMED_URL',
     ]);
     unsubscribe();
@@ -882,7 +799,7 @@ describe('PedigreeBridge reachable dark arms', () => {
   });
 
   it('skips blob revocation on destroy when URL is gone', async () => {
-    installDom(webWindow());
+    installDom(webWindow(), { withUrl: true });
     const bridge = createPedigreeBridge();
     await expect(
       bridge.exportOrShareBinary({

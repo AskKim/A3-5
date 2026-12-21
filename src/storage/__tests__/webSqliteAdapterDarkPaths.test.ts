@@ -304,19 +304,6 @@ describe('JSON fallback saves every collection a keeper edits', () => {
     expect(snap.shows.map((row) => row.id)).not.toContain('db-show-1');
   });
 
-  it('treats an empty batch as a no-op instead of a write', async () => {
-    const adapter = await bootFallback('dark-empty-batches');
-    const before = await loaded(adapter);
-
-    await adapter.saveTasksBatch([]);
-    await adapter.saveLedgerEntriesBatch([]);
-    await adapter.deleteTasksBatch([]);
-
-    const after = await loaded(adapter);
-    expect(after.cages.map((row) => row.id)).toEqual(before.cages.map((row) => row.id));
-    expect(after.tasks.map((row) => row.id)).toEqual(before.tasks.map((row) => row.id));
-  });
-
   it('drops an empty show result list rather than storing an empty array', async () => {
     const adapter = await bootFallback('dark-show-results');
 

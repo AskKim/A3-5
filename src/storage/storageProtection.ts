@@ -224,9 +224,9 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
       logDiagnosticEvent({
         level: 'warn',
         category: 'storage',
-        message: `Rolling backup IndexedDB open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
+        message: `Rolling backup open timed out (${ROLLING_IDB_TIMEOUT_MS}ms)`,
       });
-      reject(new Error('Rolling backup IndexedDB open timeout'));
+      reject(new Error('Rolling backup open timeout'));
     }, ROLLING_IDB_TIMEOUT_MS);
 
     const finishReject = (err: unknown) => {
@@ -248,7 +248,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
           // Recorded via triggerIndexedDbOpfsDump and finishReject.
           triggerIndexedDbOpfsDump(
             dbName,
-            'Rolling backup IndexedDB schema upgrade failed'
+            'Rolling backup schema upgrade failed'
           );
           finishReject(upgradeErr);
         }
@@ -257,7 +257,7 @@ function openRollingIdbNamed(dbName: string): Promise<IDBDatabase> {
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Rolling backup IndexedDB upgrade blocked by another tab',
+          message: 'Rolling backup upgrade blocked by another tab',
         });
       };
       req.onsuccess = () => {
@@ -658,6 +658,11 @@ export function recordAcceptedResponseDateSkew(
   response: Pick<Response, 'ok' | 'headers'> | null | undefined
 ): number | null {
   if (!response?.ok) return null;
+  if (probeStatusState === 'unreachable') {
+    probeStatusState = 'idle';
+    probeDetailState = '';
+    notifyConnectivityListeners();
+  }
   return recordServerDateHeaderSkew(response.headers?.get?.('date'));
 }
 
@@ -716,6 +721,14 @@ export function getEffectiveOnlineStatus(): boolean {
   return getConnectivitySnapshot().isEffectivelyOnline;
 }
 
+/** Marks the network unreachable after a request failed while the browser still says online. */
+export function markNetworkUnreachable(): void {
+  if (manualOfflineState || probeStatusState === 'unreachable') return;
+  probeStatusState = 'unreachable';
+  probeDetailState = 'Request failed — local.';
+  notifyConnectivityListeners();
+}
+
 /** Tells the controlling service worker whether Manual Offline Mode is on (OFFLINE-NET-1). */
 function notifyServiceWorkerManualOffline(enabled: boolean): void {
   const sw = navigator.serviceWorker;
@@ -734,7 +747,7 @@ export function setManualOfflineMode(enabled: boolean): void {
     // Non-fatal in private browsing
   }
   if (manualOfflineState) {
-    probeDetailState = 'Manual App Offline Mode active — network actions held locally.';
+    probeDetailState = 'Manual App Offline Mode active.';
   } else {
     if (probeStatusState === 'unreachable') {
       probeStatusState = 'idle';
@@ -775,13 +788,13 @@ export async function probeNetworkConnectivity(options?: {
   const snapBefore = getConnectivitySnapshot();
   if (snapBefore.manualOffline) {
     probeStatusState = 'idle';
-    probeDetailState = 'Skipped probe: Manual App Offline Mode is enabled.';
+    probeDetailState = 'Skipped probe.';
     notifyConnectivityListeners();
     return getConnectivitySnapshot();
   }
   if (!snapBefore.navigatorOnline) {
     probeStatusState = 'unreachable';
-    probeDetailState = 'Browser reports no network interface connection.';
+    probeDetailState = 'No connection.';
     lastProbeAtIsoState = getAdjustedNowIsoUtc();
     notifyConnectivityListeners();
     return getConnectivitySnapshot();
@@ -790,13 +803,13 @@ export async function probeNetworkConnectivity(options?: {
   const fetchFn = options?.fetchImpl ?? (typeof fetch === 'function' ? fetch.bind(globalThis) : null);
   if (!fetchFn) {
     probeStatusState = 'unreachable';
-    probeDetailState = 'Fetch API unavailable to probe connectivity.';
+    probeDetailState = 'Fetch API unavailable.';
     notifyConnectivityListeners();
     return getConnectivitySnapshot();
   }
 
   probeStatusState = 'probing';
-  probeDetailState = 'Checking live reachability...';
+  probeDetailState = 'Checking...';
   notifyConnectivityListeners();
 
   const timeoutMs = Math.max(500, options?.timeoutMs ?? 3500);
@@ -818,12 +831,12 @@ export async function probeNetworkConnectivity(options?: {
 
     if (!res.ok) {
       probeStatusState = 'unreachable';
-      probeDetailState = `Probe returned HTTP ${res.status} (offline or captive Wi-Fi portal).`;
+      probeDetailState = `HTTP ${res.status} — offline or captive portal.`;
     } else {
       const contentType = res.headers?.get?.('content-type') || '';
       if (contentType && !/json|text\/plain/i.test(contentType)) {
         probeStatusState = 'unreachable';
-        probeDetailState = 'Unexpected captive portal or proxy response instead of app manifest.';
+        probeDetailState = 'Unexpected captive portal.';
       } else {
         await res.json();
         recordAcceptedResponseDateSkew(res);
@@ -836,8 +849,8 @@ export async function probeNetworkConnectivity(options?: {
     probeStatusState = 'unreachable';
     const isAbort = err instanceof Error && err.name === 'AbortError';
     probeDetailState = isAbort
-      ? `Connectivity probe timed out after ${timeoutMs}ms (captive Wi-Fi or dead zone).`
-      : 'Network unreachable during connectivity probe — holding edits locally.';
+      ? `Probe timed out after ${timeoutMs}ms.`
+      : 'Unreachable — holding edits locally.';
   } finally {
     if (timer !== null) {
       clearTimeout(timer);

@@ -1090,10 +1090,6 @@ const ALL_REGISTER_ITEMS: readonly HumanRegisterItem[] = Object.freeze([
             path: 'src/utils/useKeyboardInset.ts',
             contains: 'Safari ignores that meta: the layout viewport keeps its full height',
           },
-          {
-            path: 'docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md',
-            contains: 'WEBKIT_SELECT_AND_VIEWPORT_2026-12-16.md',
-          },
         ],
       },
       {

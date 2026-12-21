@@ -121,6 +121,41 @@ describe('SampleDataNotice removal menu', () => {
     expect(screen.queryByRole('menuitem', { name: /Remove Dog sample data/ })).toBeNull();
   });
 
+  it('moves through menu items with ArrowDown, ArrowUp, Home and End, and Enter picks', () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
+    const button = removalButton();
+    button.focus();
+    openMenu();
+
+    const items = screen.getAllByRole('menuitem');
+    expect(items).toHaveLength(3);
+    expect(document.activeElement).toBe(items[0]);
+
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[1]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+    expect(document.activeElement).toBe(items[0]);
+    fireEvent.keyDown(document.activeElement!, { key: 'End' });
+    expect(document.activeElement).toBe(items[2]);
+    fireEvent.keyDown(document.activeElement!, { key: 'Home' });
+
+    fireEvent.keyDown(document.activeElement!, { key: 'Enter' });
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByText(/sample records in Rabbit/)).toBeTruthy();
+  });
+
   it('gives each species row its own count, and the total row their sum', () => {
     // Measured in a browser on 2026-12-14: two species with samples read 327 and 325, and the
     // header said 652. The rows are per-species counts, not one number printed twice.
@@ -179,22 +214,23 @@ describe('SampleDataNotice removal menu', () => {
   });
 
   it('brings the confirmation into view when a species option opens it', async () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
     const scrollIntoView = vi.fn();
     const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
     try {
-      render(
-        <SampleDataNotice
-          snapshot={snapshot}
-          onRemoveAllSampleData={vi.fn()}
-          onRemoveSpeciesSampleData={vi.fn()}
-        />
-      );
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     } finally {
-      Element.prototype.scrollIntoView = original;
+      Element.prototype.scrollIntoView =
+        typeof original === 'function' ? original : () => {};
     }
   });
 

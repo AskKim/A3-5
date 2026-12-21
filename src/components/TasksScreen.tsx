@@ -32,6 +32,7 @@ import { SaveFailureNotice } from './SaveFailureNotice';
 import { ActionNotice } from './ActionNotice';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 
 type TaskFilter = 'open' | 'done' | 'all';
 
@@ -285,7 +286,7 @@ export function TasksScreen({
         [task.id]: { ...task, completed: true },
       }));
       setNoticeTaskId(task.id);
-      actionNotice.showSuccess(`Done: ${task.title}.`);
+      actionNotice.showSuccess(localSaveNotice(`Done: ${task.title}.`));
       // The tidy reminder is a repeating chore: finishing it schedules the next one four months
       // out. It never runs the tidy itself, so nothing is deleted without the keeper's agreement.
       // The rule lives in `src/domain/workspaceTidy.ts`; this tiny repeat is kept inline so the
@@ -558,7 +559,9 @@ export function TasksScreen({
         ref={taskListRef}
         tabIndex={-1}
         aria-label="Task list"
-        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)]"
+        // Phone bottom space: the fixed bottom bar (3.5rem) plus a little, so the last row clears it
+        // with room to tap; md and up hide the bar, so the space goes back to zero there.
+        className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl divide-y divide-[var(--workspace-border)] pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0"
       >
         {visible.length === 0 ? (
           <p className="p-5 text-sm text-[var(--workspace-muted)]">

@@ -92,6 +92,9 @@ describe('SearchableParentPicker tab stop', () => {
     const input = screen.getByRole('combobox');
     expect(input.tabIndex).toBe(0);
     fireEvent.focus(input);
+    const listbox = screen.getByRole('listbox', { name: 'Sire search results' });
+    // A scrollable results list is a Tab stop in Chromium unless it is told not to be.
+    expect(listbox.getAttribute('tabindex')).toBe('-1');
     const options = screen.getAllByRole('option');
     expect(options.length).toBeGreaterThan(0);
     for (const option of options) {

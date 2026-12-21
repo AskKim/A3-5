@@ -31,6 +31,8 @@
  * Fixed by raising the warning floors to the baseline, never by lowering the CSS baseline here: the
  * baseline is a fact about the stylesheet's dependencies, not a knob this repo owns.
  */
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   BROWSER_WARNING_FLOORS,
   type BrowserWarningEngine,
@@ -79,6 +81,26 @@ const ACKNOWLEDGED_GAP = {
   ownerDecision: 'decided 2026-12-03 — keep the degraded band: the warning floors stay below the CSS baseline and are not raised, because that raise would drop the older browsers the app still supports to "outdated"',
 } as const;
 
+/**
+ * Accepted ad-hoc syntax-floor allowance (S5, 2026-12-21).
+ *
+ * One chunk is allowed past the ES2018 syntax sweep: the lazily loaded OPFS SAH-pool driver
+ * (`sqliteOpfsVfsAdapter`) and its `@sqlite.org/sqlite-wasm` payload. It is reached only through
+ * `await import()` after the capability probe succeeds, so a browser below the floor never fetches
+ * or parses it, and the service worker keeps it out of the precache. `scripts/verify-syntax-floor.ts`
+ * reads this record to exclude the chunk by name; `scripts/audit-layers.ts` blocks any static import
+ * of the driver or the package. The floor itself is not widened: every eager chunk stays ES2018.
+ */
+export const SYNTAX_FLOOR_ALLOWANCE = {
+  chunk: 'sqliteOpfsVfsAdapter',
+  checkedOn: '2026-12-21',
+  reason:
+    'The OPFS SAH-pool driver and @sqlite.org/sqlite-wasm ship syntax above ES2018. They load only through await import() inside the feature-probe branch, are excluded from the service-worker precache, and are never fetched by a browser that fails the probe, so excluding this one lazy chunk from the ES2018 sweep keeps every eager chunk on the floor without raising build.target.',
+  ownerDecision:
+    'accepted 2026-12-21 as an ad-hoc allowance for row S5 of the OPFS SAH-pool hardening plan; remove it when the driver is rewritten to ES2018 or the floor moves by an owner decision.',
+} as const;
+
+function runBrowserFloorGate(): void {
 const problems: string[] = [];
 const warnings: string[] = [];
 
@@ -201,6 +223,18 @@ if (gaps.length > 0) {
   );
 }
 
+if (
+  typeof SYNTAX_FLOOR_ALLOWANCE.chunk !== 'string' ||
+  !/^[A-Za-z0-9_-]+$/.test(SYNTAX_FLOOR_ALLOWANCE.chunk) ||
+  SYNTAX_FLOOR_ALLOWANCE.reason.trim() === '' ||
+  SYNTAX_FLOOR_ALLOWANCE.ownerDecision.trim() === '' ||
+  Number.isNaN(Date.parse(SYNTAX_FLOOR_ALLOWANCE.checkedOn))
+) {
+  fail(
+    'SYNTAX_FLOOR_ALLOWANCE must name the chunk, a dated checkedOn, a reason and an owner decision — an allowance with no sentence is a quiet widening of the floor.'
+  );
+}
+
 if (problems.length > 0) {
   console.error(`[verify:browser-floor] FAIL — ${problems.length} floor problem(s):`);
   for (const problem of problems) console.error(`  - ${problem}`);
@@ -215,5 +249,10 @@ console.log(
     .map(([engine, floor]) => `${engine}${floor}`)
     .join('/')}, CSS baseline ${Object.entries(CSS_BASELINE.engines)
     .map(([engine, floor]) => `${engine}${floor}`)
-    .join('/')} recorded.`
+    .join('/')} recorded; accepted ad-hoc syntax-floor allowance: ${SYNTAX_FLOOR_ALLOWANCE.chunk} chunk (checked ${SYNTAX_FLOOR_ALLOWANCE.checkedOn}).`
 );
+}
+
+if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runBrowserFloorGate();
+}

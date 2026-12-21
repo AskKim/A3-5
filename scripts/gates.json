@@ -27,6 +27,7 @@
   "verify:a11y-keyboard",
   "verify:a11y-targets",
   "verify:browser-floor",
+  "verify:syntax-floor",
   "verify:reflow",
   "verify:human-register",
   "verify:agent-config",

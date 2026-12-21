@@ -35,6 +35,7 @@ import {
 } from '../../domain/models/weightInput';
 import { WeightField } from '../WeightUnitSelect';
 import { useActionNotice } from '../../utils/useActionNotice';
+import { localSaveNotice } from '../../app/localSaveNotice';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { WeightTrendSvg } from './WeightTrendSvg';
 import {
@@ -178,7 +179,7 @@ export function HerdCareJournal({
     if (result.value.ok) {
       const count = result.value.legCount;
       showLegNotice.showSuccess(
-        `Show leg recorded. ${activeAnimal.name} now has ${formatLegCount(count)}.`
+        `${localSaveNotice('Show leg recorded.', 'Show leg saved on this device only. Not sent.')} ${activeAnimal.name} now has ${formatLegCount(count)}.`
       );
     } else {
       showLegNotice.showError(result.value.reason);

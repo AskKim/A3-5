@@ -23,6 +23,87 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
 - Ref: HALF-WRITE-NOTICE-1; docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; branch freebuff/half-write-notice-1 pushed
 - Do not repeat: Kim ruling on keeping the new boot code and raising the keeper boot ceiling by the measured 2 KiB, or a ruling to lazy-load part of it; then land the branch.
+### 2026-12-21 13:20 CST — dana
+
+- Did: T3A-DROP-25-PERCENT-1: dropped the unmeasured 25-percent photo estimate from the Tier 2 workload profile
+- Ref: landed 7e973ea00
+- Do not repeat: none
+
+### 2026-12-21 13:12 CST — dana
+
+- Did: RELEASE-SWEEP-FRESHNESS-FLAKE-1: flushed stdout before exit in preflight-state.mjs so --require-sweep JSON is not truncated when piped
+- Ref: landed ac0026fad
+- Do not repeat: none
+
+### 2026-12-21 12:38 CST — dana
+
+- Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
+- Ref: AskKim/staging staging/test-weight-audit-2026-12-21/REPORT.md sections 6 and 10.
+- Do not repeat: Do not cut these five arms as free; each one checks a file a rule, gate or open plan row cites. Focused five-file run 26 tests 1.05 s.
+### 2026-12-21 12:56 CST — dana
+
+- Did: T1-QR-HANDOFF-1: QR profile deep links (route=herd with an animalId) now parse with isHandoff=true, so the receiving app can tell a scanned QR handoff apart from other deep links. No URL, word, budget or gate change; tsc 0, 66 focused tests pass, verify:gates 0, verify:bundle-budget 0, build 0, git diff --check 0.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (QR handoff); code commit 4d68649aa landed as merge 6c5ac39b1 on origin/main (83 s wait), registry rebuild b3b512e81.
+- Do not repeat: Left in T1: the three open scope questions for Kim (whether the share card prints a QR at all, whether PEDIGREE_QR_GENERATIONS applies to it, whether the QR is reachable in the keeper build), the buyer-facing wording for Bea (a scanned QR is only a link carrying no pedigree data), HANDOFF-8 species memo, the preview's 'Health issues: 2' not naming parents, and a fresh two-device walk of the new sentences.
+
+### 2026-12-21 12:16 CST — dana
+
+- Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
+- Ref: AskKim/staging staging/a11y-audit-2026-12-21/REPORT.md section 12 (audit report, next staging commit).
+- Do not repeat: No per-field focus class, no layout change, no keeper-visible words; do not add a wrapper around date inputs or import a shared focus helper.
+### 2026-12-21 12:24 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-MERGETRAIN-1: cached the seed bare repo in getTemplateBare() and cloned from it in setupBareFixture instead of rebuilding seed files per test; 28 tests still pass; file time 12.60 s -> 12.02 s. Fixture isolation preserved (per-test clones). Template kept local to this file.
+- Ref: commit 083b64e50 landed as merge edcf37bb8 on origin/main (98 s wait); no gate, ceiling or threshold changed; no product code; tsc, focused file, verify:gates and git diff --check passed.
+- Do not repeat: none.
+
+### 2026-12-21 12:12 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
+- Ref: commit 61d9f59ff landed as merge 75744da25 on origin/main (82 s wait); no gate, ceiling or threshold changed; no product code.
+- Do not repeat: none.
+
+### 2026-12-21 11:28 CST — dana
+
+- Did: A11Y-P3-BATCH-1 landed: Pedigree stacked-tree generation headings changed from h3 to h2 (finding 5, PedigreeCanvas.tsx:678), and the Edit animal Sire/Dam results list got tabIndex -1 so it is no longer an extra Tab stop (finding 6, SearchableParentPicker.tsx:376); red tests first in pedigreeExplorer and parentPickerCases, 4 focused files / 68 tests pass, 1280 and 390 keyboard walks clean; audit report section 11 added (staging 6643cf35f).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 11:04 CST — dana
+
+- Did: A11Y-P3-ARROW-KEYS-1 landed: the sample-data removal menu now follows the BreedPicker arrow pattern; ArrowDown and ArrowUp move focus through the items with wrap, Home and End go to first and last, Enter picks, Escape closes and returns focus to the button; new keyboard test in sampleDataNudges.render.test.tsx (code a6a2760b7, merge bfb0c255f); audit report section 8 updated (staging b541a5bb5).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
+### 2026-12-21 10:55 CST — dana
+
+- Did: TEST-WEIGHT-CUT-LAND-1 landed ten duplicate test arms in two Merge Train runs and removed pair 6's empty describe
+- Ref: Suite stays green with the same two known-red failures; 203.13 s then 187.65 s
+- Do not repeat: nothing waits
+
+### 2026-12-21 10:49 CST — dana
+
+- Did: T1-HANDOFF-7-SLICE-1: the animal profile now shows a plain repair sentence beside an empty Sire or Dam card when Notes carry the repair marker from an import (missing parent ID not in the herd); small red-first test in animalProfileView.render.test.tsx; checks tsc 0, focused 50 tests pass, verify:gates 0, build 0, git diff --check 0; browser walk at 390 merged a transfer file with missing parents and saw both sentences; landed.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (HANDOFF-7); code commit 146a81338 ready 2026-12-21T16:47:35Z, merged 5d319ba46 at 2026-12-21T16:49:13Z (Merge Train wait 98s).
+- Do not repeat: Only HANDOFF-7 is sliced; HANDOFF-8 (species memo), the QR handoff, the full backup path and the preview's 'Health issues: 2' wording are untouched. New keeper sentence for Bea's read: 'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.' (dam version swaps sire for dam).
+
+### 2026-12-21 10:17 CST — dana
+
+- Did: S3: snapshot as interchange format, epoch compare and downgrade. PortableStorageBundle now carries epoch and formatVersion; export stamps them; restore compares and refuses older epochs and lower format versions. Added snapshotInterchange.test.ts (3 tests). Updated storage README. Verified: tsc pass, 3 tests pass, verify:gates pass, build pass, git diff --check clean. Note: VFS-adapter parts (pauseVfs, pool meta, write on pause/close/hidden/throttle) blocked because sqliteOpfsVfsAdapter.ts (S1 deliverable) is absent from A3-5.
+- Ref: S3 landed: portable-bundle epoch compare and downgrade refusal.
+- Do not repeat: Nothing waits on another chat.
+
+### 2026-12-21 10:10 CST — dana
+
+- Did: S6: portability proof and written rule. Added portableBundlePortability.test.ts round-tripping a portable bundle pool -> sql.js -> pool with the driver field preserved; added src/engine/storage/README.md with the snapshot-as-interchange rule and driver roles; added the @sqlite.org/sqlite-wasm (Apache-2.0) licence line; synced KNOWLEDGE_BASE.md and docs index. Verified: tsc pass, focused tests pass (portableBundlePortability 1, lanWebRtcTransport 18), verify:gates pass, verify:readmes and verify:knowledge-base pass, build and verify:chunks pass, git diff --check clean.
+- Ref: S6 landed: storage portability proof and written rule.
+- Do not repeat: Nothing waits on another chat.
+
+### 2026-12-21 11:33 CST — dana
+
+- Did: FLAKE-SCROLL-STUB-1 landed: acf2231 (merge 2d9a163f4). Removed the scrollIntoView global leak in three jsdom-shared tests: sampleDataNudges renders before installing the stub and restores to a no-op fallback; growthAndSurvivalLabResiduals and moduleReferenceScreen restore the prototype instead of deleting it. tsc, the three focused files together, verify:gates, and git diff --check all green.
+- Ref: Tests only; no product code, gate, ceiling, budget, release or deploy-pages change. KNOWLEDGE_BASE.md regenerated.
+- Do not repeat: Nothing.
 
 ### 2026-12-21 09:52 CST — dana
 

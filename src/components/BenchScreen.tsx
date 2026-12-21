@@ -77,6 +77,7 @@ import { WeightField } from './WeightUnitSelect';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { useActionNotice } from '../utils/useActionNotice';
+import { localSaveNotice } from '../app/localSaveNotice';
 import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import { ActionNotice } from './ActionNotice';
 import { BenchQuickAddModal } from './bench/BenchQuickAddModal';
@@ -474,13 +475,14 @@ export function BenchScreen({
       const merged = Array.from(new Set([...existing, ...result.summary]));
       return { ...prev, [currentAnimalId]: merged };
     });
+    const savedNotice = localSaveNotice(`Saved ${currentAnimalName}.`);
     if (!advanceAfter) {
-      actionNotice.showSuccess(`Saved ${currentAnimalName}.`);
+      actionNotice.showSuccess(savedNotice);
     } else if (queueFinishedAfterSave || !nextTargetAnimal) {
-      actionNotice.showSuccess(`Saved ${currentAnimalName}. Queue finished.`);
+      actionNotice.showSuccess(`${savedNotice} Queue finished.`);
     } else {
       actionNotice.showSuccess(
-        `Saved ${currentAnimalName}. Next: ${nextTargetAnimal.animal.name}.`
+        `${savedNotice} Next: ${nextTargetAnimal.animal.name}.`
       );
     }
 

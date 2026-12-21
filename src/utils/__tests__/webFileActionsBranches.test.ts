@@ -31,41 +31,15 @@ import {
   shareTextFileOrDownload,
   shouldBypassOpfsForIosGesture,
 } from '../webFileActions';
+import {
+  buildOpfs,
+  installShareApi,
+  removeShareApi,
+  setupWebFileBrowser,
+  teardownWebFileBrowser,
+} from './webFileActionsFixture';
 
 type OpfsHooks = Parameters<typeof configureWebFileRuntime>[0]['opfsTemp'];
-
-function installShareApi(options: { canShare?: boolean | (() => never); share?: () => Promise<void> } = {}) {
-  const share = vi.fn(async (..._args: unknown[]) => {
-    await options.share?.();
-  });
-  const canShare = vi.fn(() => {
-    if (typeof options.canShare === 'function') return options.canShare();
-    return options.canShare ?? true;
-  });
-  Object.defineProperty(navigator, 'share', { value: share, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: canShare, configurable: true });
-  return { share, canShare };
-}
-
-function removeShareApi() {
-  Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'canShare', { value: undefined, configurable: true });
-}
-
-function buildOpfs(): NonNullable<OpfsHooks> {
-  return {
-    isSupported: vi.fn(() => true),
-    markActive: vi.fn(),
-    unmarkActive: vi.fn(),
-    readAsBlob: vi.fn(async () => new Blob(['staged'])),
-    remove: vi.fn(async () => undefined),
-    write: vi.fn(async () => ({ fileName: 'export-staged.txt' })),
-    writeStreamed: vi.fn(async (_prefix, _ext, writer) => {
-      await writer(async () => undefined);
-      return { fileName: 'export-streamed.txt', blob: new Blob(['streamed']) };
-    }),
-  };
-}
 
 function createBridge(overrides: Partial<Parameters<typeof configureWebFileBridge>[0]> = {}) {
   const bridge = {
@@ -82,24 +56,11 @@ let revokeObjectURL: ReturnType<typeof vi.fn>;
 let anchorClick: ReturnType<typeof vi.spyOn>;
 
 beforeEach(() => {
-  resetWebFileConfiguration();
-  removeShareApi();
-  createObjectURL = vi.fn(() => 'blob:mock-url');
-  revokeObjectURL = vi.fn();
-  Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true });
-  Object.defineProperty(URL, 'revokeObjectURL', { value: revokeObjectURL, configurable: true });
-  anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
-  Object.defineProperty(window, 'matchMedia', { value: undefined, configurable: true });
-  Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (X11; Linux x86_64)', configurable: true });
-  Object.defineProperty(navigator, 'standalone', { value: undefined, configurable: true });
-  vi.useFakeTimers();
+  ({ createObjectURL, revokeObjectURL, anchorClick } = setupWebFileBrowser());
 });
 
 afterEach(() => {
-  vi.useRealTimers();
-  anchorClick.mockRestore();
-  resetWebFileConfiguration();
-  removeShareApi();
+  teardownWebFileBrowser(anchorClick);
 });
 
 describe('the anchor download', () => {

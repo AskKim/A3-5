@@ -13,6 +13,7 @@ import { bytesToUtf8String, utf8StringToBytes } from '../binaryEncoding';
 import { isQuotaExceededError, getSafeIndexedDb as getSafeIdbFactory } from './browserProbes';
 import { filterAndSliceKeys } from './storageKeyFilter';
 export { filterAndSliceKeys } from './storageKeyFilter';
+import { createStagedStorageTransaction } from './storageAdapter.interface';
 import type {
   IStorageAdapter,
   StorageBatchOperation,
@@ -119,27 +120,7 @@ export class MemoryStorageAdapter implements IStorageAdapter {
   }
 
   public async beginTransaction(): Promise<StorageTransaction> {
-    const staged: StorageBatchOperation[] = [];
-    let settled = false;
-    return {
-      put: async (key, value) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'put', key, value });
-      },
-      delete: async (key) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'delete', key });
-      },
-      commit: async () => {
-        if (settled) throw new Error('Transaction already settled');
-        settled = true;
-        await this.batch(staged);
-      },
-      rollback: async () => {
-        settled = true;
-        staged.length = 0;
-      },
-    };
+    return createStagedStorageTransaction((staged) => this.batch(staged));
   }
 }
 
@@ -414,27 +395,7 @@ export class IndexedDbStorageAdapter implements IStorageAdapter {
   }
 
   public async beginTransaction(): Promise<StorageTransaction> {
-    const staged: StorageBatchOperation[] = [];
-    let settled = false;
-    return {
-      put: async (key, value) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'put', key, value });
-      },
-      delete: async (key) => {
-        if (settled) throw new Error('Transaction already settled');
-        staged.push({ type: 'delete', key });
-      },
-      commit: async () => {
-        if (settled) throw new Error('Transaction already settled');
-        settled = true;
-        await this.batch(staged);
-      },
-      rollback: async () => {
-        settled = true;
-        staged.length = 0;
-      },
-    };
+    return createStagedStorageTransaction((staged) => this.batch(staged));
   }
 
   public async close(): Promise<void> {

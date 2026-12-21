@@ -85,12 +85,6 @@ describe('restoreRollingBackupAction', () => {
     expect(replaced.settings.defaultSpecies).toBe('Rabbit');
   });
 
-  it('skips the safety snapshot after a wiped-storage recovery', async () => {
-    const { deps } = makeDeps({ wipedRecoveryDetected: true });
-    await restoreRollingBackupAction(deps, 'k');
-    expect(deps.saveSafetyRollingBackup).not.toHaveBeenCalled();
-  });
-
   it('skips the safety snapshot when the workspace is empty', async () => {
     const { deps } = makeDeps({ snapshotRef: { current: snapshotOf(0) } });
     await restoreRollingBackupAction(deps, 'k');

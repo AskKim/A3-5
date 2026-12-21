@@ -75,6 +75,12 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     expect(DEVICE_CAPABILITY_TIER_LIST).toHaveLength(5);
   });
 
+  it('drops the unmeasured 25-percent photo estimate from the Tier 2 workload profile (T3A-DROP-25-PERCENT-1)', () => {
+    const profile = DEVICE_CAPABILITY_TIERS[2].workloadProfile;
+    expect(profile).not.toContain('25%');
+    expect(profile).not.toContain('compact photos for about 25% of the photo set');
+  });
+
   it('classifies mobile and tablet RAM profiles across Tiers 1 through 4 and desktops into Tier 5', () => {
     const tier1 = classifyDeviceCapability(
       makeSignals({

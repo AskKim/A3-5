@@ -1055,6 +1055,26 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(screen.queryByText(/Kits recorded/)).not.toBeTruthy();
   });
 
+  it('shows a plain sentence where an imported animal has an unlinked missing sire and dam', () => {
+    const imported = makeAnimal('a-imported', {
+      name: 'Maple Kit',
+      notes:
+        'Calm.\n[Health Repair: unlinked missing sire ID 1c47e770-e85d-4437-b77e-4c6494853066]\n[Health Repair: unlinked missing dam ID 930bdf59-8094-47ea-b226-a8a963c7bb7a]',
+    });
+    renderView({ activeAnimal: imported, offspring: [] });
+
+    expect(
+      screen.getByText(
+        'The file named a sire that was not in the file. The sire is not linked, and the old ID is kept in Notes.'
+      )
+    ).toBeTruthy();
+    expect(
+      screen.getByText(
+        'The file named a dam that was not in the file. The dam is not linked, and the old ID is kept in Notes.'
+      )
+    ).toBeTruthy();
+  });
+
   it('shows the show honours, awards and the E-Leg vault lightbox', () => {
     // Opening a certificate full-screen is the `e-legs` module's affordance, and that id ships
     // hidden until the `module-wiring` row switches it on.

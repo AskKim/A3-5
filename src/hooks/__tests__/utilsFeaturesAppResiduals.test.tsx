@@ -59,11 +59,11 @@ import {
   signOutGoogleCalendar,
   startGoogleCalendarOAuthRedirect,
 } from '../../utils/googleCalendarClient';
+import { normalizeColumnKey } from '@engine/codecs/archiveAndCsvUtils';
 import {
   decodeCsvInput,
   isSafeHeaderKey,
   normalizeDateStringIso,
-  normalizeHeaderKey,
   parseCsvNumber,
   parseCsvTable,
 } from '@features/csv-importer/csvParser';
@@ -983,7 +983,7 @@ describe('csvParser', () => {
   });
 
   it('normalizes and validates header keys', () => {
-    expect(normalizeHeaderKey('Ear #Tag')).toBe('earnumbertag');
+    expect(normalizeColumnKey('Ear #Tag')).toBe('earnumbertag');
     expect(isSafeHeaderKey('name')).toBe(true);
     expect(isSafeHeaderKey('__proto__')).toBe(false);
     expect(isSafeHeaderKey('')).toBe(false);

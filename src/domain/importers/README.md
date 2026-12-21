@@ -30,10 +30,14 @@ which column is a tattoo, how a sire link is resolved, what counts as a contradi
 | `registry.ts` | The list of import formats, so a new source can be added without touching the screens. |
 | `universalPedigreeImporter.ts` | The old front door for the spreadsheet/JSON importer; re-exports it for existing imports, so nothing in the app graph reaches the reader through it. |
 
-The Evans XML export reader is `evans/evansReader.ts` with its XML tree reader `evans/evansXml.ts`
-(part 1 of `EVANS-READER-1`). It reads the `ExportedData` XML export only; the `.XPEDX` file is not
+The Evans XML export is `evans/evansReader.ts` with its XML tree reader `evans/evansXml.ts`, its
+registered Import/Export entry `evans/evansImporter.ts` and its preview `evans/evansPreview.ts`
+(part 2 of `EVANS-READER-1`). It reads the `ExportedData` XML export only; the `.XPEDX` file is not
 read, and the retired `.HTM` chart reader (removed 2026-12-15 because no real file exists) is not
-back. The Import/Export entry, preview, keeper confirm and Evans XML writer are part 2.
+back. The whole family sits behind the hidden `evans` module, stubbed out of the keeper build until
+a real Evans XML export proves the import. The parent links to herd ids are set in the preview and
+saved through the shared keeper confirm; `evans/evansWriter.ts` writes the same `ExportedData` XML
+shape for one species through the Exporters card (also behind the hidden `evans` module).
 
 ## Rules
 

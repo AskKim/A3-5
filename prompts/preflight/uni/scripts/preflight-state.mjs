@@ -244,4 +244,4 @@ const summary = {
 };
 
 console.log(JSON.stringify(summary, null, 2));
-if (!summary.ok) process.exit(1);
+if (!summary.ok) process.exitCode = 1;

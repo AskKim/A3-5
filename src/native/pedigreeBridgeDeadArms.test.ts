@@ -8,50 +8,14 @@
  */
 
 import { describe, it, expect, afterEach, vi } from 'vitest';
-import { ANDROID_ASSET_ORIGIN, createPedigreeBridge, type PedigreeBridge } from './pedigreeBridge';
-
-type DiagnosticEvent = { level: string; code: string; message: string };
-
-function setupWindow(origin: string): Record<string, unknown> {
-  const win: Record<string, unknown> = {
-    location: { origin, href: origin + '/' },
-    print: vi.fn(),
-  };
-  const doc = {
-    body: { appendChild: vi.fn(), removeChild: vi.fn() },
-    createElement: vi.fn(() => ({
-      href: '',
-      target: '',
-      rel: '',
-      download: '',
-      style: { display: '' },
-      click: vi.fn(),
-    })),
-  };
-  vi.stubGlobal('window', win);
-  vi.stubGlobal('document', doc);
-  return win;
-}
-
-function setupAndroid(postMessage: (message: unknown) => void): Record<string, unknown> {
-  const win = setupWindow(ANDROID_ASSET_ORIGIN);
-  win.pedigreeNative = {
-    postMessage: vi.fn(postMessage),
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  };
-  return win;
-}
-
-function setupIos(postMessage: (message: unknown) => void): Record<string, unknown> {
-  const win = setupWindow('capacitor://localhost');
-  win.webkit = { messageHandlers: { pedigreeNative: { postMessage: vi.fn(postMessage) } } };
-  return win;
-}
-
-function codes(bridge: PedigreeBridge): string[] {
-  return (bridge.getDiagnosticEvents() as DiagnosticEvent[]).map((event) => event.code);
-}
+import { createPedigreeBridge, type PedigreeBridge } from './pedigreeBridge';
+import {
+  androidWindow,
+  installDom,
+  iosWindow,
+  webWindow,
+} from './__tests__/pedigreeBridgeDomFixture';
+import { diagnosticCodes, diagnosticEvents } from './__tests__/pedigreeBridgeTestHelpers';
 
 const snapshot = {
   snapshotId: 'snap-1',
@@ -71,7 +35,7 @@ describe('PedigreeBridge reporting arms', () => {
   });
 
   it('records BACK_HANDLER_ERROR when a back handler throws and keeps looking', async () => {
-    setupAndroid(() => {});
+    installDom(androidWindow(vi.fn(() => {})), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
     const laterHandler = vi.fn(async () => true);
     bridge.registerBackHandler(laterHandler, 0);
@@ -82,16 +46,16 @@ describe('PedigreeBridge reporting arms', () => {
     await expect(bridge.dispatchBackPress()).resolves.toBe(true);
 
     expect(laterHandler).toHaveBeenCalledTimes(1);
-    const events = bridge.getDiagnosticEvents() as DiagnosticEvent[];
+    const events = diagnosticEvents(bridge);
     const recorded = events.find((event) => event.code === 'BACK_HANDLER_ERROR');
     expect(recorded?.message).toBe('handler exploded');
     expect(recorded?.level).toBe('error');
   });
 
   it('reports ANDROID_BINARY_EXPORT_FAILED and returns the error when the Android channel throws', async () => {
-    setupAndroid(() => {
+    installDom(androidWindow(vi.fn(() => {
       throw new Error('WebMessageListener detached');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     const result = await bridge.exportOrShareBinary({
@@ -106,13 +70,13 @@ describe('PedigreeBridge reporting arms', () => {
       handledBy: 'error',
       error: 'WebMessageListener detached',
     });
-    expect(codes(bridge)).toContain('ANDROID_BINARY_EXPORT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('ANDROID_BINARY_EXPORT_FAILED');
   });
 
   it('reports IOS_BINARY_EXPORT_FAILED and returns the error when the iOS handler throws', async () => {
-    setupIos(() => {
+    installDom(iosWindow(vi.fn(() => {
       throw new Error('message handler gone');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     const result = await bridge.exportOrShareBinary({
@@ -123,11 +87,11 @@ describe('PedigreeBridge reporting arms', () => {
     });
 
     expect(result).toEqual({ ok: false, handledBy: 'error', error: 'message handler gone' });
-    expect(codes(bridge)).toContain('IOS_BINARY_EXPORT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_BINARY_EXPORT_FAILED');
   });
 
   it('records WEB_SHARE_FALLBACK and still downloads when navigator.share rejects', async () => {
-    setupWindow('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     vi.stubGlobal('navigator', {
       share: vi.fn(async () => {
         throw new Error('share sheet failed');
@@ -144,46 +108,46 @@ describe('PedigreeBridge reporting arms', () => {
     });
 
     expect(result).toEqual({ ok: true, handledBy: 'web-download' });
-    expect(codes(bridge)).toContain('WEB_SHARE_FALLBACK');
+    expect(diagnosticCodes(bridge)).toContain('WEB_SHARE_FALLBACK');
   });
 
   it('reports SYNC_SNAPSHOT_FAILED when the Android vault channel throws', async () => {
-    setupAndroid(() => {
+    installDom(androidWindow(vi.fn(() => {
       throw new Error('vault channel closed');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     await expect(bridge.syncBackupSnapshotToNative(snapshot)).resolves.toBe(false);
-    expect(codes(bridge)).toContain('SYNC_SNAPSHOT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('SYNC_SNAPSHOT_FAILED');
   });
 
   it('reports IOS_SYNC_SNAPSHOT_FAILED when the iOS handler throws', async () => {
-    setupIos(() => {
+    installDom(iosWindow(vi.fn(() => {
       throw new Error('vault handler closed');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     await expect(bridge.syncBackupSnapshotToNative(snapshot)).resolves.toBe(false);
-    expect(codes(bridge)).toContain('IOS_SYNC_SNAPSHOT_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_SYNC_SNAPSHOT_FAILED');
   });
 
   it('reports ANDROID_POST_MESSAGE_FAILED when a control envelope cannot be posted', () => {
-    setupAndroid(() => {
+    installDom(androidWindow(vi.fn(() => {
       throw new Error('postMessage unavailable');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     expect(bridge.requestPrint({ title: 'Records' })).toBe(false);
-    expect(codes(bridge)).toContain('ANDROID_POST_MESSAGE_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('ANDROID_POST_MESSAGE_FAILED');
   });
 
   it('reports IOS_POST_MESSAGE_FAILED when a control envelope cannot be posted', () => {
-    setupIos(() => {
+    installDom(iosWindow(vi.fn(() => {
       throw new Error('wk handler unavailable');
-    });
+    })), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     expect(bridge.requestPrint({ title: 'Records' })).toBe(false);
-    expect(codes(bridge)).toContain('IOS_POST_MESSAGE_FAILED');
+    expect(diagnosticCodes(bridge)).toContain('IOS_POST_MESSAGE_FAILED');
   });
 });

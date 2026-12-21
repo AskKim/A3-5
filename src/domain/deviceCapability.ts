@@ -160,7 +160,7 @@ export const DEVICE_CAPABILITY_TIERS: Record<DeviceCapabilityTierNumber, DeviceT
     targetHardware: GENERIC_TIER_SHARED_COPY.t2Target,
     browserReality: GENERIC_TIER_SHARED_COPY.t2Browser,
     workloadProfile:
-      'Up to about 3,000 records — roughly 4–5 animals with full 8-generation family trees, with compact photos for about 25% of the photo set.',
+      'Up to about 3,000 records — roughly 4–5 animals with full 8-generation family trees, with compact photos.',
     cautionNotice: GENERIC_TIER_SHARED_COPY.t2Caution,
     maxRecommendedRecords: 3000,
     recommendedImagePreset: 'compact',

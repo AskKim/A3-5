@@ -22,6 +22,88 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:37 CST — chats (chat: freebuff/r8-row29-bridge-helpers-2026-12-21)
+
+- Did: R8 row 29: extracted src/native/__tests__/pedigreeBridgeTestHelpers.ts with AdapterFullSurface, createAdapter, asAdapter, sentEnvelopes, diagnosticEvents and diagnosticCodes; PlatformCalls, Arms and DeadArms use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Native bridge tests 4 files / 84 pass; full npm test 888 files / 9803 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph.
+- Do not repeat: Nothing waits on another chat; row 29 lands through the Merge Train.
+- Chat: freebuff/r8-row29-bridge-helpers-2026-12-21
+
+### 2026-12-21 13:10 CST — chats (chat: freebuff/r8-row28-native-stubs-2026-12-21)
+
+- Did: R8 row 28: extracted src/native/__tests__/pedigreeBridgeDomFixture.ts with webWindow, androidWindow, iosWindow and installDom (returns win, doc, anchors, revoke); all four native bridge test files use the shared fixture; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Native bridge tests 4 files / 84 pass; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper). Full npm test on tip 8627b4e2e had 886 of 887 files pass; src/native/releaseSweepFreshness.test.ts failed identically on clean origin/main 8627b4e2e because preflight-state.mjs stdout was cut before the JSON end; the preflight stdout fix b1073aa0b landed after that tip, unrelated to row 28.
+- Do not repeat: Nothing waits on another chat; row 28 lands through the Merge Train.
+- Chat: freebuff/r8-row28-native-stubs-2026-12-21
+
+### 2026-12-21 12:56 CST — chats (chat: freebuff/r8-row22-web-file-fixture-2026-12-21)
+
+- Did: R8 row 22: extracted src/utils/__tests__/webFileActionsFixture.ts with buildOpfs, installShareApi (function or options), removeShareApi, setupWebFileBrowser and teardownWebFileBrowser; webFileActionsBranches.test.ts and webFileActionsRefusals.test.ts use it; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 22 lands through the Merge Train.
+- Chat: freebuff/r8-row22-web-file-fixture-2026-12-21
+
+### 2026-12-21 12:47 CST — chats (chat: freebuff/r8-row24-image-loader-2026-12-21)
+
+- Did: R8 row 24: extracted src/utils/__tests__/controlledImage.ts (ControlledImage with fail flag plus stubControlledImage); canvasUtilsBranches.test.ts and webPdfActions.test.ts now use it instead of inline fake Image classes; KNOWLEDGE_BASE regenerated; every test case and assertion unchanged.
+- Ref: Full npm test 886 files / 9790 pass / 1 skipped; verify:gates PASS; verify:bundle-budget PASS with unchanged production graph (115 chunks / 673 edges dev preview, 107 / 627 keeper); no production file changed.
+- Do not repeat: Nothing waits on another chat; row 24 lands through the Merge Train.
+- Chat: freebuff/r8-row24-image-loader-2026-12-21
+
+### 2026-12-21 12:28 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: R8 section 1 row 10 landed: removed both ForTests resource-count getters. Kept getActiveOpfsHandleCount and getTrackedActiveResourceCounts, removed their facade re-exports, repointed browserProbesArms and restrictedBrowserAndBfcache tests to the kept getters, and updated row 10 in AskKim/staging plans/workorder-r8-duplicate-rows.yaml.
+- Ref: Batch diff only; storage plus engine tests 138 files / 1450 tests green, verify:gates green, verify:chunks 107 chunks / 627 edges / boot 23 unchanged, git diff --check clean.
+- Do not repeat: Nothing.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
+### 2026-12-21 12:18 CST — chats (chat: freebuff/r8-row15-header-normalizer-2026-12-21)
+
+- Did: R8 row 15: deleted normalizeHeaderKey copy in src/features/csv-importer/csvParser.ts; csvImporter.ts now imports normalizeColumnKey from @engine/codecs/archiveAndCsvUtils; csvParser re-exports normalizeColumnKey as normalizeHeaderKey to keep the feature public name; test utilsFeaturesAppResiduals.test.tsx points at normalizeColumnKey; KNOWLEDGE_BASE regenerated.
+- Ref: Both header normalizer bodies were byte-identical. Chunk edges unchanged 627 keeper (base /) and 673 dev preview (base /A3-5/); boot 23 chunks; verify:bundle-budget PASS; npm test 885 files / 9784 pass; verify:gates PASS.
+- Do not repeat: Nothing waits on another chat; row 15 landing through the Merge Train.
+- Chat: freebuff/r8-row15-header-normalizer-2026-12-21
+
+### 2026-12-21 12:01 CST — chats (chat: freebuff/r8-section1-ledger-2026-12-21)
+
+- Did: Reconciled R8 section 1 ledger in AskKim/staging plans/workorder-r8-duplicate-rows.yaml on tip abb5d9384: rows 29, fixed 12, kept by decision 2, open 15; re-found all 15 open rows as still duplicated; removed 23 docs/agent/LIVE_DOCS.txt lines naming findings pages deleted by prune 308e8f0f3; docs/README.md and docs/agent/README.md had no links to deleted pages.
+- Ref: Counts taken on tip abb5d93845801aca3d4732f6895a743e8e303fd7; row 6 landed as 562a4b483ae8ee2fa044de785e3635e4d817574f; staging count fixed 11 to 12; no src change.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/r8-section1-ledger-2026-12-21
+### 2026-12-21 12:03 CST — chats (chat: freebuff/7c53ecec9895029fb25f25be)
+
+- Did: Built S1 OPFS SAH-pool driver: probeOpfsSahPoolVfs, SqliteOpfsVfsAdapter (clearOnInit false, fake-VFS test), probe-gated loader whose only door is await import(), @sqlite.org/sqlite-wasm wasm in public/sqlite-wasm ignored by precache, docs and notices updated; runtime selection untouched; tsc, 7 focused tests, verify:gates, build, chunks, syntax-floor, audit-budget and bundle-budget pass.
+- Ref: State page docs/agent/state/S1-OPFS-SAH-POOL-DRIVER-2026-12-21.md; merge sha to follow.
+- Do not repeat: No gate, ceiling or budget raised; driver remains unreachable from createResilientStorageAdapter by design.
+- Chat: freebuff/7c53ecec9895029fb25f25be
+
+### 2026-12-21 11:40 CST — chats (chat: freebuff/7c53ecec9895029fb25f25be)
+
+- Did: S5 syntax gate and precache exclusion: verify:layers fails any static import of sqliteOpfsVfsAdapter or @sqlite.org/sqlite-wasm (dynamic await import() allowed; red-first probed in a temp copy, exit 1 for both static forms and exit 0 for dynamic), vite.config.ts gives the driver and sqlite-wasm a named chunk and keeps it out of the service-worker precache, new scripts/verify-syntax-floor.ts runs es-check es2018 over the build's eager chunks and excludes only the lazy driver chunk recorded as SYNTAX_FLOOR_ALLOWANCE in scripts/verify-browser-floor.ts, with es-check added as a devDependency and its DEPENDENCY_PURPOSE row; es-check red-first probe (appended optional chaining to an eager chunk) failed then passed on 23 chunks; build.target stays ES2018; driver and probe remain absent from A3-5.
+- Ref: State page docs/agent/state/S5-SYNTAX-FLOOR-AND-PRECACHE-EXCLUSION-2026-12-21.md; tsc, verify:gates, build, verify:syntax-floor and verify:chunks pass; git diff --check clean; landing through the Merge Train.
+- Do not repeat: Driver sqliteOpfsVfsAdapter and probeOpfsSahPoolVfs (S1 deliverables) are still absent from A3-5, so the probe-branch call site has nothing to move yet; when they land, the gates are in place.
+- Chat: freebuff/7c53ecec9895029fb25f25be
+### 2026-12-21 11:46 CST — chats (chat: freebuff/r8-row6-begin-transaction-2026-12-21)
+
+- Did: R8 single-row fix: three identical beginTransaction bodies now call one createStagedStorageTransaction helper beside StorageTransaction in storageAdapter.interface.ts; Memory, IndexedDB, and SQLite WASM adapters pass this.batch as the commit action; stagedStorageTransaction.test.ts adds a two-row table proving commit/rollback and settled errors; KNOWLEDGE_BASE inventory regenerated.
+- Ref: Storage folder 138/138 tests pass; verify:chunks and verify:bundle-budget pass both directions; keeper (base `/`) boot 1,242,089 B before and 1,242,089 B after; behaviour and error text unchanged.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/r8-row6-begin-transaction-2026-12-21
+
+### 2026-12-21 10:34 CST — chats (chat: freebuff/b044035a89351c7633cc92b6)
+
+- Did: E7: recorded the fixed lists one new screen must edit, with file:line, in docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md §2.5 and ARCHITECTURE_PASS.md finding 3. Master is the WorkspaceRoute union; none of the 15 lists is reachable from a package outside the app.
+- Ref: 15 lists (14 named + one new route file) with current file:line; master named; reachability stated. audit:docs, verify:readmes and git diff --check pass. No src/ change.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/b044035a89351c7633cc92b6
+
+### 2026-12-21 10:09 CST — chats (chat: freebuff/a5645157cf38452ff8af65e3)
+
+- Did: Fixed the Tasks list phone bottom clearance on branch freebuff/a5645157cf38452ff8af65e3, commit 6b80cb043: on a keeper build at 390x844 a 5-task list ended at 778.5 px with the bottom bar starting at 788 px (9.5 px gap, no overlap seen); the Task list section now carries pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0 so the last row ends at 714.5 px (73.5 px clear). One-task and empty state checked at 390 and 1280, no sideways scroll. One class test added, tasksScreen.render.test.tsx 21/21 pass. Keeper boot (base `/`) unchanged at 1,241,909 B (203 B room under 1,242,112 B cap; brief's 834 B was from an earlier landing, no ceiling moved).
+- Ref: State page docs/agent/state/TASKS-LIST-BOTTOM-SPACE-2026-12-21.md; merge sha recorded after the Merge Train lands it.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/a5645157cf38452ff8af65e3
+
 ### 2026-12-21 09:52 CST — chats (chat: freebuff/596edc4b1ed900ea8a1788cc)
 
 - Did: Landed refused-save-no-dismissal on A3-5 main as merge 769f06f1dc252d8e843884088591e3d7e439600f (queue queue-1797868020008-4dc2e423a, commit 4dc2e423a). updateSettingsInternalAction now returns Promise<boolean> and callers toast only on true: Home task alert actions Ignore Permanently and Clear Alert (and togglePinSpeciesLanding) show the refusal reason and keep the alert on a refused settings save; no Dismissed or Cleared words. Red-first test alertDismissalRefusal.test.tsx failed on 2 tests with Dismissed/Cleared text, then 2 pass. Focused 10 files 178 tests pass, tsc 0, verify:gates PASS, verify:bundle-budget PASS both directions, preflight:lint and gen-preflight PASS. Keeper boot (base /) on fresh main 3e6497aad: 1,241,372 B before, 1,241,278 B after (94 B less, 834 B under the 1,242,112 B cap, 1213 KiB ceiling unchanged). 390x844 keeper look with refused OPFS write: refusal banner only, alert stayed. First queue push was quarantined on docs/README rows; merged fresh main 6e24a0696 and resubmitted.

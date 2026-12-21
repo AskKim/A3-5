@@ -11,10 +11,12 @@
  * CattleMax, etc.) registers cleanly in one array with zero UI rewrite.
  *
  * HerdBoss exports and spreadsheet/JSON tables are separate entries, so the app module registry can
- * hide one format without taking its sibling with it. An Evans `.XPEDX` reader is post-V3 work.
+ * hide one format without taking its sibling with it. The Evans XML export entry reads the
+ * `ExportedData` .XML export only; the `.XPEDX` flat file is not read here.
  */
 
 import { createGenericImporterRegistry } from '@engine/primitives/genericRegistries';
+import { EvansXmlImporter } from './evans/evansImporter';
 import { HerdBossImporter } from './herdBossImporter';
 import { PlatformImporter } from './importerTypes';
 import { UniversalPedigreeImporter } from './csvPedigreeImporter';
@@ -24,6 +26,7 @@ export const PLATFORM_IMPORTERS: PlatformImporter[] = [
   // The spreadsheet/JSON reader stays first: the panel opens on the platform listed first, and most
   // keepers bring a spreadsheet.
   UniversalPedigreeImporter,
+  EvansXmlImporter,
   // A hidden module's reader is stubbed to `() => null` at build time, so an entry with no id is
   // dropped here; otherwise `getById` would fall back to it and hand a function back as an importer.
 ].filter((importer) => typeof importer.id === 'string');

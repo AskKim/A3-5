@@ -752,6 +752,14 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // S1: the OPFS SAH-pool SQLite wasm binary is served same-origin from `public/sqlite-wasm/`
+            // for the lazy pool driver. The driver is still unreachable at runtime, so the ~888 KiB
+            // binary stays out of the precache and the install budget is unchanged.
+            'sqlite-wasm/**',
+            // S5: the OPFS SAH-pool driver chunk and its @sqlite.org/sqlite-wasm payload load only
+            // through `await import()` after the capability probe succeeds, so they stay out of the
+            // service-worker precache (the syntax floor gate excludes this same chunk by name).
+            'assets/sqliteOpfsVfsAdapter-*.js',
             // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
             // AdminScreen and never part of a keeper build. It stays out of the precache so the
             // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
@@ -986,6 +994,16 @@ export default defineConfig(() => {
                 name: 'vendor-sql',
                 test: /[\\/]node_modules[\\/]sql\.js[\\/]/,
                 priority: 20,
+              },
+              {
+                // S5: the OPFS SAH-pool driver and its @sqlite.org/sqlite-wasm payload get a named
+                // chunk of their own. It is reached only by `await import()` inside the feature probe
+                // and is ignored by the precache glob below, so a browser below the floor never
+                // fetches it. `scripts/verify-syntax-floor.ts` excludes this chunk name from es-check.
+                name: 'sqliteOpfsVfsAdapter',
+                test: /[\\/]src[\\/]engine[\\/]storage[\\/]sqliteOpfsVfsAdapter\.ts$|[\\/]node_modules[\\/]@sqlite\.org[\\/]sqlite-wasm[\\/]/,
+                includeDependenciesRecursively: false,
+                priority: 22,
               },
               {
                 name: 'vendor-zip',

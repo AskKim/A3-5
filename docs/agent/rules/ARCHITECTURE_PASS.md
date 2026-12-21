@@ -281,9 +281,9 @@ A route id has to be added to, at minimum:
 
 - `src/hooks/workspaceStore/workspaceRoutes.ts:16` (the `WorkspaceRoute` union) and `:62` (`ROUTE_TITLES`).
 - `src/components/routes/index.tsx:74` (`ROUTES`), `:105` (`ROUTE_VIEWS`), `:136` (`ROUTE_LABELS`), plus a new file in `src/components/routes/` (29 there today).
-- `src/app/moduleHiderIds.ts:140` (`MODULE_STATUS`), `:82` (`CONTENT_MODULE_IDS` when it is a content screen), `:510` (`MODULE_OWNERS` when it belongs to another module).
+- `src/app/moduleHiderIds.ts:143` (`MODULE_STATUS`), `:82` (`CONTENT_MODULE_IDS` when it is a content screen), `:519` (`MODULE_OWNERS` when it belongs to another module).
 - `src/domain/deepLinkRoutes.ts:16` when a `?route=` link may open it; `scripts/reflow-app-routes.ts:110` (`APP_ROUTE_PLANS`) when no link may.
-- `src/app/routeHeadMetadata.ts`, `src/app/moduleCrosstalk.ts:45`, `src/app/moduleSharedCode.ts:49` (gate-enforced), `src/app/moduleChangelog.ts`.
+- `src/app/routeHeadMetadata.ts:44` (`ROUTE_DESCRIPTIONS`), `src/app/moduleCrosstalk.ts:45` (`MODULE_TALKS_TO`), `src/app/moduleSharedCode.ts:49` (`MODULE_SHARED_CODE`, gate-enforced), `src/app/moduleChangelog.ts:45` (`MODULE_CHANGELOG_COPY`).
 
 **Cost:** large. Every one of those lists is a `Record<WorkspaceRoute, …>`, so a missed entry is a
 type error, not a quiet bug — but the work is ten coordinated edits before a screen can be switched,
@@ -291,6 +291,13 @@ hidden or measured, and a package outside the app has no way to contribute any o
 
 **How I would check:** on a scratch branch, add one throwaway route and run `npx tsc --noEmit` and
 `npm run verify:module-hidability`; count the files the compiler and the gate name.
+
+**Master (E7):** the `WorkspaceRoute` union in `src/hooks/workspaceStore/workspaceRoutes.ts:16`.
+Every other list above is a `Record<WorkspaceRoute, ...>` keyed by it, so a missed entry is a type
+error. Start every new screen there. None of the 15 lists is reachable from a package outside the
+app: all live in `src/hooks`, `src/components`, `src/app`, `src/domain` or `scripts`. The four a
+plugin could never reach at all are the route table, `MODULE_STATUS`, the deep-link allowlist and the
+crosstalk map. Full file:line table: `docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md` §2.5.
 
 ###### 4. The storage package cannot load without React, though most of it is pure — cost: medium
 
@@ -450,6 +457,6 @@ migrations and quota paths, the prerender and chunk graph, and the screens' empt
 
 1. Layer 1, boot and entry — cold boot, deep link, empty storage; `src/main.tsx`, `src/App.tsx`, `src/domain/bootEntryLocks.ts` (report only, never edit).
 2. Findings 1 and 2 are fixed in this round (see the dated blocks above); nothing else was touched.
-3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `AskKim/staging/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
+3. Finding 3 (ten lists per screen) landed as row `E7`: the fixed lists with file:line live in `docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md` §2.5 and in finding 3 above; the master is the `WorkspaceRoute` union.
 4. Storage's three React imports (finding 4) stay open; they are the first cut before an engine package can load alone.
 5. `isValidYmdIso` is still written twice (`src/domain/models/helpers.ts:1541`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here.

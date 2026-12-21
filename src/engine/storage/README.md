@@ -9,6 +9,9 @@ The engine's storage contract, its adapters and the portable bundle that moves d
 | `storageAdapter.interface.ts` | `IStorageAdapter`, `StorageCapabilities`, and the operation guards. |
 | `browserStorageAdapters.ts` | Memory, IndexedDB and OPFS adapters. |
 | `sqliteWasmStorageAdapter.ts` | SQLite WASM (`sql.js`) adapter over a backing store. |
+| `sqliteOpfsVfsAdapter.ts` | Lazy OPFS SAH-pool VFS driver (`@sqlite.org/sqlite-wasm`, `clearOnInit: false`); still unreachable from adapter selection. |
+| `sqliteOpfsVfsLoader.ts` | Probe-gated lazy loader (`createSqliteOpfsVfsAdapterOnProbe`), the only branch that `await import()`s the pool driver. |
+| `opfsSahPoolProbe.ts` | `probeOpfsSahPoolVfs()` capability probe for the pool driver. |
 | `nativeBridgeStorageAdapter.ts` | Native (iOS/desktop) bridge adapter. |
 | `resilientStorageAdapter.ts` | Adapter selection, portable bundle export/restore. |
 | `opfsStream.ts` | OPFS streaming helpers. |
@@ -32,7 +35,10 @@ can be exported from one driver and restored into another without losing or rewr
 The roles:
 
 - **Pool driver** (`opfs`, and `sqlite-wasm` over OPFS): holds the raw database image in the
-  origin-private file system.
+  origin-private file system. `sqliteOpfsVfsAdapter.ts` is the `opfs-sahpool` driver over
+  `@sqlite.org/sqlite-wasm`; its wasm binary is served from `public/sqlite-wasm/sqlite3.wasm` with
+  no CDN fallback, and the driver is reached only by `await import()` inside the probe branch of
+  `sqliteOpfsVfsLoader.ts` (`verify:layers` refuses static imports of it or the package).
 - **sql.js driver** (`sqlite-wasm`): runs SQLite in WebAssembly over a backing store.
 - **Other drivers** (`memory`, `indexeddb`, `native-bridge`): fallback or platform-specific stores.
 
@@ -42,3 +48,9 @@ cannot open must fall back, not erase.
 
 The LAN WebRTC transport (`lanWebRtcTransport.ts`) is unrelated to storage and must stay untouched by
 any storage change.
+
+## Epoch and format version
+
+A portable bundle carries an `epoch` and a `formatVersion`. `restorePortableStorageBundle` compares
+them with the pool it targets: an older epoch is refused as a downgrade, and a bundle whose format
+version is below the pool's is refused so a newer pool is never migrated downward.

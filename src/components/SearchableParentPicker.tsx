@@ -348,7 +348,7 @@ export function SearchableParentPicker({
               <button
                 type="button"
                 onClick={() => handleSelect('')}
-                className="text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
+                className="inline-flex items-center min-h-6 text-[11px] text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] underline shrink-0"
               >
                 Clear
               </button>
@@ -374,6 +374,7 @@ export function SearchableParentPicker({
           }}
           id={listboxId}
           role="listbox"
+          tabIndex={-1}
           aria-label={`${label} search results`}
           className="absolute left-0 right-0 z-30 mt-1 max-h-52 overflow-y-auto rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] shadow-lg scrollbar-themed"
         >

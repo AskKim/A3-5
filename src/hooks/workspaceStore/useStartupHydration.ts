@@ -272,7 +272,7 @@ export async function loadStartupWorkspace(
     logDiagnosticEvent({
       level: 'fatal',
       category: isMemoryLikeError(err) ? 'memory' : 'storage',
-      message: 'Database initialization failed during app startup — attempting emergency recovery',
+      message: 'Database initialization failed — trying recovery',
       error: err,
     });
 
@@ -352,7 +352,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Persistent storage status check failed on startup — continuing with standard storage probe',
+          'Persistent storage status check failed',
         error: err,
       });
     });
@@ -378,7 +378,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Failed loading sync conflicts on startup — initialized empty conflict list',
+          'Failed loading sync conflicts on startup',
         error: err,
       });
     });
@@ -406,7 +406,7 @@ async function runDeferredStartupProbes(
         logDiagnosticEvent({
           level: 'warn',
           category: 'storage',
-          message: 'Corrective action: Startup auto-repair applied in memory (disk re-save deferred)',
+          message: 'Startup auto-repair applied in memory',
           error: persistRepairErr,
           details: repaired.repairsApplied,
         });
@@ -427,7 +427,7 @@ async function runDeferredStartupProbes(
         level: 'warn',
         category: 'storage',
         message:
-          'Corrective action: Startup health scan skipped due to unexpected error — kept loaded snapshot intact',
+          'Startup health scan skipped',
         error: healthErr,
       });
     }
@@ -638,7 +638,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
             level: 'warn',
             category: 'runtime',
             message:
-              'Corrective action: Could not clean deep-link URL query parameters via history.replaceState — continuing normally',
+              'Could not clean deep-link URL query parameters',
             error: historyErr,
           });
         }
