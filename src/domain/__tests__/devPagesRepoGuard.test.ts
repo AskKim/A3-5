@@ -37,6 +37,42 @@ describe('dev Pages repo guard', () => {
     expect(verdict.ok).toBe(true);
   });
 
+  it('refuses the live repo with no event name', () => {
+    const verdict = devPagesRepoVerdict({
+      repository: 'AskKim/Pedigree',
+    });
+    expect(verdict.ok).toBe(false);
+    if (verdict.ok) return;
+    expect(verdict.message).toContain('cannot prove its trigger');
+  });
+
+  it('refuses the live repo with an empty event name', () => {
+    const verdict = devPagesRepoVerdict({
+      repository: 'AskKim/Pedigree',
+      eventName: '',
+    });
+    expect(verdict.ok).toBe(false);
+  });
+
+  it('refuses the dev repo with no event name', () => {
+    const verdict = devPagesRepoVerdict({
+      repository: 'AskKim/A3-5',
+      declaredDevRepo: 'AskKim/A3-5',
+    });
+    expect(verdict.ok).toBe(false);
+    if (verdict.ok) return;
+    expect(verdict.message).toContain('cannot prove its trigger');
+  });
+
+  it('refuses the dev repo with an empty event name', () => {
+    const verdict = devPagesRepoVerdict({
+      repository: 'AskKim/A3-5',
+      declaredDevRepo: 'AskKim/A3-5',
+      eventName: '',
+    });
+    expect(verdict.ok).toBe(false);
+  });
+
   it('refuses the live repo for push or any other event', () => {
     for (const eventName of ['push', 'schedule', '']) {
       const verdict = devPagesRepoVerdict({
