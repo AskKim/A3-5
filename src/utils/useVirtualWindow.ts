@@ -131,6 +131,11 @@ interface UseVirtualWindowOptions {
   initialFallbackCount?: number;
   /** Change this key (e.g. search query, filter, category) to reset scrollTop to 0 and clear stale row heights. */
   resetKey?: string;
+  /**
+   * `'element'` (default): the attached container is its own scroll box. `'window'`: the page scrolls
+   * and the container grows to the full list height, with rows windowed against the viewport.
+   */
+  scrollTarget?: 'element' | 'window';
 }
 
 interface UseVirtualWindowResult {
@@ -141,7 +146,15 @@ interface UseVirtualWindowResult {
 }
 
 export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWindowResult {
-  const { itemCount, estimateSize, overscan = 6, initialFallbackCount = 20, resetKey = '' } = options;
+  const {
+    itemCount,
+    estimateSize,
+    overscan = 6,
+    initialFallbackCount = 20,
+    resetKey = '',
+    scrollTarget = 'element',
+  } = options;
+  const windowScrolled = scrollTarget === 'window';
 
   const containerElRef = useRef<HTMLDivElement | null>(null);
   const measuredHeightsRef = useRef<Map<number, number>>(new Map());
@@ -159,8 +172,18 @@ export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWi
   const syncMetricsNow = useCallback(() => {
     const el = containerElRef.current;
     if (!el) return;
-    const nextTop = el.scrollTop || 0;
-    const nextHeight = el.clientHeight || 0;
+    let nextTop = 0;
+    let nextHeight = 0;
+    if (windowScrolled) {
+      const doc = window.document;
+      const scrollY = window.scrollY ?? doc.documentElement?.scrollTop ?? 0;
+      const listTop = el.getBoundingClientRect().top + scrollY;
+      nextTop = Math.max(0, scrollY - listTop);
+      nextHeight = window.innerHeight || doc.documentElement?.clientHeight || 0;
+    } else {
+      nextTop = el.scrollTop || 0;
+      nextHeight = el.clientHeight || 0;
+    }
     setScrollMetrics((prev) => {
       if (
         Math.abs(prev.scrollTop - nextTop) < 4 &&
@@ -170,7 +193,7 @@ export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWi
       }
       return { scrollTop: nextTop, viewportHeight: nextHeight };
     });
-  }, []);
+  }, [windowScrolled]);
 
   const scheduleMetricsSync = useCallback(() => {
     if (typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
@@ -186,6 +209,11 @@ export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWi
 
   const scrollToTop = useCallback(() => {
     const el = containerElRef.current;
+    if (windowScrolled) {
+      el?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      setScrollMetrics((prev) => ({ scrollTop: 0, viewportHeight: prev.viewportHeight }));
+      return;
+    }
     if (el) {
       el.scrollTop = 0;
     }
@@ -193,14 +221,18 @@ export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWi
       scrollTop: 0,
       viewportHeight: el?.clientHeight ?? prev.viewportHeight,
     }));
-  }, []);
+  }, [windowScrolled]);
 
   // Reset cached row measurements & scroll offset when filter/category/query changes
   useEffect(() => {
     measuredHeightsRef.current.clear();
     setMeasureVersion((v) => v + 1);
-    scrollToTop();
-  }, [resetKey, scrollToTop]);
+    if (windowScrolled) {
+      syncMetricsNow();
+    } else {
+      scrollToTop();
+    }
+  }, [resetKey, scrollToTop, syncMetricsNow, windowScrolled]);
 
   // Trim stale high-index measurements if itemCount shrinks
   useEffect(() => {
@@ -264,37 +296,43 @@ export function useVirtualWindow(options: UseVirtualWindowOptions): UseVirtualWi
     (node: HTMLDivElement | null) => {
       const prev = containerElRef.current;
       if (prev && prev !== node) {
-        prev.removeEventListener('scroll', scheduleMetricsSync);
+        if (!windowScrolled) prev.removeEventListener('scroll', scheduleMetricsSync);
         if (resizeObserverRef.current) {
           resizeObserverRef.current.unobserve(prev);
         }
       }
       containerElRef.current = node;
       if (node) {
-        node.addEventListener('scroll', scheduleMetricsSync, { passive: true });
+        if (!windowScrolled) node.addEventListener('scroll', scheduleMetricsSync, { passive: true });
         if (resizeObserverRef.current) {
           resizeObserverRef.current.observe(node);
         }
         syncMetricsNow();
       }
     },
-    [scheduleMetricsSync, syncMetricsNow]
+    [scheduleMetricsSync, syncMetricsNow, windowScrolled]
   );
 
   useEffect(() => {
     if (typeof window === 'undefined') return undefined;
     window.addEventListener('resize', scheduleMetricsSync, { passive: true });
+    if (windowScrolled) {
+      window.addEventListener('scroll', scheduleMetricsSync, { passive: true });
+    }
     return () => {
       window.removeEventListener('resize', scheduleMetricsSync);
+      if (windowScrolled) {
+        window.removeEventListener('scroll', scheduleMetricsSync);
+      }
       if (rafIdRef.current !== null && typeof window.cancelAnimationFrame === 'function') {
         window.cancelAnimationFrame(rafIdRef.current);
         rafIdRef.current = null;
       }
-      if (containerElRef.current) {
+      if (!windowScrolled && containerElRef.current) {
         containerElRef.current.removeEventListener('scroll', scheduleMetricsSync);
       }
     };
-  }, [scheduleMetricsSync]);
+  }, [scheduleMetricsSync, windowScrolled]);
 
   const rowCallbacksRef = useRef<Map<number, (node: HTMLElement | null) => void>>(new Map());
 

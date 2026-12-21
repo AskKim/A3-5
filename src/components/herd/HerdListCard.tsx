@@ -149,7 +149,6 @@ export function HerdListCard({
           role="region"
           tabIndex={0}
           aria-label={`${speciesProfile.name} herd list`}
-          className="max-h-[72vh] overflow-y-auto scrollbar-themed"
         >
           {herdVirtual.windowRange.paddingTop > 0 && (
             <div
@@ -166,12 +165,13 @@ export function HerdListCard({
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
               const photoCount = photosByAnimalId.get(a.id)?.length || 0;
-              const sexColor =
-                a.sex === 'Male'
-                  ? 'text-[var(--workspace-slate)]'
-                  : a.sex === 'Female'
-                  ? 'text-[var(--workspace-terracotta)]'
-                  : 'text-[var(--workspace-muted)]';
+              const sexColor = isChecked
+                ? 'text-[var(--workspace-ink)]'
+                : a.sex === 'Male'
+                ? 'text-[var(--workspace-slate)]'
+                : a.sex === 'Female'
+                ? 'text-[var(--workspace-terracotta)]'
+                : 'text-[var(--workspace-muted)]';
 
               // One string for the line under the name, so its tooltip can never drift from its
               // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
