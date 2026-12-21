@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 1-8
+- Do not repeat: section 4 rows 9-23 open; sections 1-3 untouched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:53 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 21 marked fixed; eight development panel files already had own PART 1 lines, so the repeated shared PART 2 paragraph at line 8 was replaced on each with its own PART 2 line; section 1 count 7 groups; docs/README matched; KNOWLEDGE_BASE.md regenerated
