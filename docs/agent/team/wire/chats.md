@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: none
 - Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
+### 2026-12-20 20:19 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Cold read of docs/agent/rules/LANDING.md on fresh origin/main 7fffb5771: 36 claim groups checked, 26 hold, 10 breaks; page/source rows written to docs/agent/findings/LANDING_RULE_READ_2026-12-20.md, with README and LIVE_DOCS rows; LANDING.md untouched.
+- Ref: Read-only rule audit; no source, test, workflow, gate or budget change. Fix round follows.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
 ### 2026-12-20 20:18 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Swept docs/agent/team/: checked npm run names and paths; fixed stale docs/plans/ path in ask/bo.md and ask/bea.md
