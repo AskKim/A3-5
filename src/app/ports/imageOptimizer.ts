@@ -59,7 +59,7 @@ export const PHOTO_OFF_DEVICE_SENTENCE =
   'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
 
 export const PHOTO_MEASURED_LADDER_NOTE =
-  'Record limits come from a measured ladder, not a guess. See the measured ladder below.';
+  'Record limits come from a measured ladder; see the table below.';
 
 export const PHOTO_LADDER_WAITING_TEXT =
   'Waiting for the owner row device-real-device-smoke';

@@ -191,7 +191,7 @@ describe('DeviceCapabilityCard', () => {
       'Photos are off on this device because it has very little memory, and photos can make the app slow or close.',
     );
     expect(text).toContain(
-      'Record limits come from a measured ladder, not a guess. See the measured ladder below.',
+      'Record limits come from a measured ladder; see the table below.',
     );
     expect(screen.getByText('Measured ladder')).toBeTruthy();
     expect(screen.getByRole('table', { name: 'Measured ladder' })).toBeTruthy();
