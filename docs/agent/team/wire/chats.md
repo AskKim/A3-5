@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:19 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Cold read of docs/agent/rules/LANDING.md on fresh origin/main 7fffb5771: 36 claim groups checked, 26 hold, 10 breaks; page/source rows written to docs/agent/findings/LANDING_RULE_READ_2026-12-20.md, with README and LIVE_DOCS rows; LANDING.md untouched.
+- Ref: Read-only rule audit; no source, test, workflow, gate or budget change. Fix round follows.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to name the inner gate from a verify:gates refusal: real status description 'failed-1797814764519-ccaf079: verify:gates: [verify:gates] FAIL verify:wire' now returns verify:wire instead of verify:gates; outer verify:gates kept when no inner FAIL is present and conflicts still read merge conflict. Added scripts/report-failed-branches.test.ts (3 tests, red-first on line 23 expected verify:wire received verify:gates); focused reportFailedBranches suites 8/8 green; regenerated KNOWLEDGE_BASE.md; tsc exit 0; verify:gates 57/57 PASS.

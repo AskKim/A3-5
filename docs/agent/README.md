@@ -111,6 +111,7 @@ rewritten; a newer report is a new page.
 
 | Page | What it holds |
 | --- | --- |
+| [`LANDING_RULE_READ_2026-12-20.md`](./findings/LANDING_RULE_READ_2026-12-20.md) | Cold read of `LANDING.md`: 36 claim groups, 26 hold and 10 breaks, with page and source lines; page untouched. |
 | [`SITE_FIELD_GUIDE_READ_2026-12-20.md`](./findings/SITE_FIELD_GUIDE_READ_2026-12-20.md) | Cold read of `SITE_FIELD_GUIDE.md`: 39 claim groups, 20 hold and 19 breaks, with page and source lines; guide untouched. |
 | [`ICS_TITLE_VARIANTS_2026-12-20.md`](./findings/ICS_TITLE_VARIANTS_2026-12-20.md) | Calendar ICS title shapes: skipped rows stay for the keeper, `?` parents skip, matching and wording proposal only. |
 | [`ZOOM_REFLOW_2026-12-20.md`](./findings/ZOOM_REFLOW_2026-12-20.md) | Report-only zoom reflow look at 200% and 400% on Pedigree, Add animal, Shows and Reports; clipped controls listed. |
