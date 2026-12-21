@@ -15,6 +15,7 @@
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import type { IPlatformBridge, PlatformExportResult } from '@engine/bridge';
 import { escapeSafeHtml, sanitizeSingleLineText } from '@engine/primitives';
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 
 export type DocumentOrientation = 'portrait' | 'landscape';
@@ -135,27 +136,21 @@ export function createDocumentExportFeatureModule(): IFeatureModule<
   { defaultOrientation?: DocumentOrientation },
   { ready: boolean; defaultOrientation: DocumentOrientation }
 > {
-  let ready = false;
-  let defaultOrientation: DocumentOrientation = 'portrait';
-
-  return {
+  return createFeatureModule<
+    { defaultOrientation?: DocumentOrientation },
+    { ready: boolean; defaultOrientation: DocumentOrientation }
+  >({
     metadata: {
       id: 'document-export',
       name: 'Printable Document Export',
       version: '1.0.0',
       description: 'Content-agnostic HTML document builder wired to IPlatformBridge printing and export.',
     },
-    async initialize(context) {
-      if (context.config?.defaultOrientation === 'landscape') {
-        defaultOrientation = 'landscape';
+    initialState: { defaultOrientation: 'portrait' },
+    applyConfig: (state, config) => {
+      if (config?.defaultOrientation === 'landscape') {
+        state.defaultOrientation = 'landscape';
       }
-      ready = true;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, defaultOrientation };
-    },
-  };
+  });
 }
