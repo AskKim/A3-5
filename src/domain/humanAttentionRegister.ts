@@ -195,11 +195,67 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
     ],
   },
   {
-    id: 'decisions',
-    title: 'Decisions only you can make',
+    id: 'decisions-release',
+    title: 'Release and version calls',
     intro:
-      'These are choices, not chores. Each one changes behaviour or commits the project to something, so no agent can settle it for you — and none of them breaks a build while it is open.',
+      'Calls about which version line starts and what ships with it. None of them blocks a build.',
     items: [
+      {
+        id: 'decision-v4-start',
+        title: 'Say whether V4 work starts',
+        summary:
+          'Every V4 plan is written as post-`0.1.0-alpha.3` work. Starting it is a release and licence call, not a scheduling detail an agent can pick.',
+        action: 'Say when V4 starts, or leave the plans parked until you do.',
+        doneWhen: 'The V4 plans say whether they are active, or the answer is recorded.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md',
+            contains: 'tag still gates any extraction work',
+          },
+        ],
+      },
+      {
+        id: 'decision-v5-extras',
+        title: 'Say whether you want the V5 extras',
+        summary:
+          'The Android splash theme and the optional biometric app lock were shelved for V5 because this audience is privacy-sensitive and may reject a biometric prompt.',
+        action: 'Say yes to reopen them for V5, or leave them shelved.',
+        doneWhen: 'The deferral note says which way you decided.',
+        tier: 'soft',
+        evidence: [{ path: 'ROADMAP.md', contains: 'biometric' }],
+      },
+    ],
+  },
+  {
+    id: 'decisions-build',
+    title: 'Build and budget',
+    intro:
+      'Build floors, browser support, budgets and other build-shape choices.',
+    items: [
+      {
+        id: 'decision-engine-package-name',
+        title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
+        summary:
+          'The draft engine manifest carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. The repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner’s choice. Repo creation is covered by `settings-owner-created-repos`.',
+        action:
+          'Say whether the engine package keeps the name `@askkim/pedigree-engine`, or name the package you want. The draft manifest and the manifest gate follow your answer before any npm release.',
+        doneWhen:
+          'The engine package name is confirmed or changed in the draft manifest, and any npm release can use it.',
+        tier: 'soft',
+        note:
+          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. `docs/agent/rules/ENGINE_REPO_SETUP.md` names the repo names as the owner’s choice and an npm release as deferred.',
+        evidence: [
+          {
+            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
+            contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
+          },
+          {
+            path: 'src/engine/package.framework.json',
+            contains: '"name": "@askkim/pedigree-engine"',
+          },
+        ],
+      },
       {
         id: 'decision-soft-404-gate-direction',
         title: 'Decide whether the soft-404 gate change stands',
@@ -230,50 +286,67 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: 'android-wrapper/app/src/main/AndroidManifest.xml', contains: 'android:exported' }],
       },
       {
-        id: 'decision-licence',
-        title: 'Settle the framework licence before extraction',
+        id: 'decision-legacy-browser-session',
+        title: 'Run one real old-browser session per release',
         summary:
-          'The shared engine is AGPL-3.0-or-later today, and every adopter inherits that. Change it before strangers build on it, not after.',
-        action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
-        doneWhen: 'The extraction milestone starts with the licence already chosen.',
-        tier: 'soft',
-        evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
-      },
-      {
-        id: 'decision-v4-start',
-        title: 'Say whether V4 work starts',
-        summary:
-          'Every V4 plan is written as post-`0.1.0-alpha.3` work. Starting it is a release and licence call, not a scheduling detail an agent can pick.',
-        action: 'Say when V4 starts, or leave the plans parked until you do.',
-        doneWhen: 'The V4 plans say whether they are active, or the answer is recorded.',
+          'The build targets engines as old as Safari 12 and Chrome 68, and no desktop preview here runs one. The free open-source services are already listed in the pre-release page, so this costs time rather than money.',
+        action:
+          'Before each release, open the dev preview in one real old browser: Browserling for a quick desktop engine, or the BrowserStack or TestingBot open-source programmes for an old phone. Confirm the app mounts with no white screen and that modals fall back to `vh` where `dvh` is missing.',
+        doneWhen: 'One old-browser session is recorded against the release, with what it showed.',
         tier: 'soft',
         evidence: [
           {
-            path: 'docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md',
-            contains: 'tag still gates any extraction work',
+            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
+            contains: 'BrowserStack Open Source Program',
           },
         ],
       },
       {
-        id: 'decision-v5-extras',
-        title: 'Say whether you want the V5 extras',
+        id: 'decision-install-budget-room',
+        title: 'Say what room a new feature gets in the install budget',
         summary:
-          'The Android splash theme and the optional biometric app lock were shelved for V5 because this audience is privacy-sensitive and may reject a biometric prompt.',
-        action: 'Say yes to reopen them for V5, or leave them shelved.',
-        doneWhen: 'The deferral note says which way you decided.',
-        tier: 'soft',
-        evidence: [{ path: 'ROADMAP.md', contains: 'biometric' }],
+          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
+        action:
+          'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
+        doneWhen:
+          'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
+        tier: 'hard',
+        evidence: [
+          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
+          { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
+        ],
       },
       {
-        id: 'decision-personal-branch',
-        title: 'Decide whether to cut a personal test branch',
+        id: 'decision-blank-print-six-generations',
+        title: 'Say whether a blank write-in sheet keeps six generations',
         summary:
-          'A private copy for your own hands-on setup is planned but not created. It would inherit the workflows of the branch it is cut from.',
+          'A blank write-in pedigree prints on one page at 3, 4, 5 and 6 generations now. At six it prints at 49% portrait and 37% landscape, so the hand-written lines are very small. The modal names the depth and warns, but nothing stops a keeper choosing it.',
         action:
-          'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
-        doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
+          'Look at a six-generation blank sheet on paper and say whether 6G stays a choice, becomes a choice behind the existing warning, or is dropped.',
+        doneWhen:
+          'The depths the blank modal offers match your answer, and the reason under the picker says the same thing.',
         tier: 'soft',
-        evidence: [{ path: 'docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
+        note: 'Raised by the 2026-12-13 blank-print proof; bea’s wire entry of 21:47 that day says the same.',
+        evidence: [
+          { path: 'src/domain/pedigreeDepthRules.ts', contains: 'PEDIGREE_BLANK_WRITE_IN_GENERATIONS' },
+          { path: 'src/components/pedigree/BlankTemplatePrintPreview.tsx', contains: 'generations' },
+        ],
+      },
+      {
+        id: 'decision-first-run-device-card',
+        title: 'Say what a brand-new keeper reads first',
+        summary:
+          'On a desktop the first setup step expands a device card under the form: the tier, browser memory, CPU threads, a heap limit, vault caps and a browser line. On a phone the same card is one collapsed line. The facts are true and useful to us; as the first thing a keeper reads they are hardware words.',
+        action:
+          'Decide whether the card stays expanded on a desktop, starts collapsed at every width, or becomes one plain sentence plus a Details button.',
+        doneWhen:
+          'The first screen a new keeper sees says the same thing at both widths in the words they use.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
+        evidence: [
+          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
+          { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
+        ],
       },
       {
         id: 'decision-ios-home',
@@ -294,33 +367,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-browser-middle-band',
-        title: 'Confirm the out-of-date warning stays below the CSS baseline',
-        summary:
-          'On 2026-12-03 you decided to keep the warning floor where it is: Safari 15, Chrome 95, Firefox 102. A browser in the band between that floor and the CSS baseline is told it is current while some generated styles may not apply. The gate records that gap rather than closing it.',
-        action:
-          'Read the acknowledged gap in `scripts/verify-browser-floor.ts` and confirm the 2026-12-03 decision, or say the warning floors should rise to Safari 16.4, Chrome 111 and Firefox 128 — which drops the older browsers you still support into "outdated".',
-        doneWhen: 'The decision is confirmed as recorded, or replaced, and `npm run verify:browser-floor` is green.',
-        tier: 'soft',
-        evidence: [{ path: 'scripts/verify-browser-floor.ts', contains: 'keep the degraded band' }],
-      },
-      {
-        id: 'decision-legacy-browser-session',
-        title: 'Run one real old-browser session per release',
-        summary:
-          'The build targets engines as old as Safari 12 and Chrome 68, and no desktop preview here runs one. The free open-source services are already listed in the pre-release page, so this costs time rather than money.',
-        action:
-          'Before each release, open the dev preview in one real old browser: Browserling for a quick desktop engine, or the BrowserStack or TestingBot open-source programmes for an old phone. Confirm the app mounts with no white screen and that modals fall back to `vh` where `dvh` is missing.',
-        doneWhen: 'One old-browser session is recorded against the release, with what it showed.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'src/app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md',
-            contains: 'BrowserStack Open Source Program',
-          },
-        ],
-      },
-      {
         id: 'decision-sweep-campaign-calls',
         title: 'Settle the four sweep campaign calls',
         summary:
@@ -331,240 +377,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         evidence: [{ path: 'docs/agent/rules/SWEEP_RULED_OUT_AND_PHASES.md', contains: 'Still open' }],
       },
-      {
-        id: 'decision-install-budget-room',
-        title: 'Say what room a new feature gets in the install budget',
-        summary:
-          'Kim ruled on 2026-12-17 that Admin and Developer must stay reachable offline and after an update, so their six rescue chunks are now precached under measured raised ceilings (keeper 4,639 KiB / 133 entries, dev preview 4,935 KiB / 137 entries). The wider question stays: the install budget had no slack and the import summary queued as W3 needs 2,947 B for its own chunk, so say what room a new feature gets.',
-        action:
-          'Say what the rule should be: a cut somewhere else before a feature lands, a lower ceiling that every feature must fit inside, or a stated size of room a feature may take. No agent can pick this, because each answer changes what the app promises offline.',
-        doneWhen:
-          'The rule is written down beside the budget note, and the next feature is measured against it instead of against a ceiling that is already full.',
-        tier: 'hard',
-        evidence: [
-          { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
-          { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
-        ],
-      },
-      {
-        id: 'decision-lean-build-trial-gate',
-        title: 'Say what the lean build’s trial gate is',
-        summary:
-          'The pull request that adds AGENTS.md §5.5 defers the lean-build split "until Kim says the trial gate is met", and nothing in the tree says what that gate is. The deferral cannot end while the gate has no definition.',
-        action:
-          'Say what the trial gate is, or give the deferral a test the repo states in §5.5. Until then the rule names a gate no reader can find.',
-        doneWhen: 'The trial gate is defined in one place, or §5.5 no longer names one.',
-        tier: 'soft',
-        evidence: [
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'trial gate is met' },
-          { path: 'docs/archive/agent/PR_REVIEW_27_AND_31.md', contains: 'The lean build is not in scope' },
-        ],
-      },
-      {
-        id: 'decision-w7-helper-bodies',
-        title: 'Pick the winning body for the 34 doubled helper names',
-        summary:
-          'Thirty-four helper names are defined in two files with different bodies, and the pass measured the worst of them: parseDollarsToCents is 6 lines in one file and 5 in the other, safeNonNegNumber 6 and 10, getTouchMetrics 9 and 11. Merging two different bodies changes behaviour by definition, so only you can rule.',
-        action:
-          'For each of the 34 names, say which body wins, or say the two stay apart. A ruling per budget area is enough if that is easier than per name.',
-        doneWhen: 'Every doubled name has a ruling recorded, and row W7 of the plan says what it was.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
-        evidence: [
-          {
-            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
-            contains: "W7: wait on the owner's choice",
-          },
-          { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
-        ],
-      },
-      {
-        id: 'decision-first-run-device-card',
-        title: 'Say what a brand-new keeper reads first',
-        summary:
-          'On a desktop the first setup step expands a device card under the form: the tier, browser memory, CPU threads, a heap limit, vault caps and a browser line. On a phone the same card is one collapsed line. The facts are true and useful to us; as the first thing a keeper reads they are hardware words.',
-        action:
-          'Decide whether the card stays expanded on a desktop, starts collapsed at every width, or becomes one plain sentence plus a Details button.',
-        doneWhen:
-          'The first screen a new keeper sees says the same thing at both widths in the words they use.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 keeper walk, row 21 of docs/agent/reports/WALK_FINDINGS.md.',
-        evidence: [
-          { path: 'docs/agent/reports/WALK_FINDINGS.md', contains: 'JS heap limit' },
-          { path: 'src/engine/primitives/deviceCapabilityTiers.ts', contains: 'JS heap limit' },
-        ],
-      },
-      {
-        id: 'decision-blank-print-six-generations',
-        title: 'Say whether a blank write-in sheet keeps six generations',
-        summary:
-          'A blank write-in pedigree prints on one page at 3, 4, 5 and 6 generations now. At six it prints at 49% portrait and 37% landscape, so the hand-written lines are very small. The modal names the depth and warns, but nothing stops a keeper choosing it.',
-        action:
-          'Look at a six-generation blank sheet on paper and say whether 6G stays a choice, becomes a choice behind the existing warning, or is dropped.',
-        doneWhen:
-          'The depths the blank modal offers match your answer, and the reason under the picker says the same thing.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-13 blank-print proof; bea’s wire entry of 21:47 that day says the same.',
-        evidence: [
-          { path: 'src/domain/pedigreeDepthRules.ts', contains: 'PEDIGREE_BLANK_WRITE_IN_GENERATIONS' },
-          { path: 'src/components/pedigree/BlankTemplatePrintPreview.tsx', contains: 'generations' },
-        ],
-      },
-      {
-        id: 'decision-shows-delete-confirm',
-        title: 'Decide how deleting a show asks first and says what goes',
-        summary:
-          'On Shows & Events the trash icon has no visible label and no confirmation. One click deletes the show, its awards, judge notes and show-earned legs, and the only notice is “Show removed.” The 2026-12-15 keeper walk lost a BOB award, a judge and a show leg this way and was never told what the delete would take.',
-        action:
-          'Say whether deleting a show must ask for confirmation, name everything it will remove (awards, judge notes, show legs, certificates), or be undoable.',
-        doneWhen: 'The Shows list either asks and names what goes with the show, or the finding page records that one-click delete is accepted.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
-        ],
-      },
-      {
-        id: 'decision-shows-legs-count-rule',
-        title: 'Settle the leg count rule and the double count between Show Results and E-Legs',
-        summary:
-          'E-Legs says legs are “the highest of the imported count, show legs and logged legs”, but the store increments Animal.legsCount for a care-log leg and applies another delta for a show result leg, so the max sees an additive field. One leg dated Dec 20 with the same judge and cert, entered on a show result and logged in E-Legs, showed 2/3 legs to GC. Care-log legs also never count as judges or certificate numbers.',
-        action:
-          'Decide whether a leg logged in Show Results and via Log a leg is one leg or two, whether care-log legs count for judges, and which field/rule computes the displayed leg count; then make the store and the E-Legs sentence agree.',
-        doneWhen: 'One documented rule decides the count and both screens show the same number for one leg recorded both ways.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
-        ],
-      },
-      {
-        id: 'decision-shows-gc-eligibility-and-copy',
-        title: 'Settle what earns Grand Champion status and what the award words mean',
-        summary:
-          'Typing 3 in Show Legs Won with Shows: 0 and no judge gave “GC Eligible (3/3)” and “100% toward 3-leg GC”; the code checks effectiveLegs >= 3 and collects distinct judges without requiring them. Setting Grand Champion # to GC-20418 with 0 shows and 1 leg gave “Grand Champion #GC-20418 (1 leg)” while E-Legs counted 0 at 3 legs or more, and the GCH award toggle alone is treated as Grand Champion. The seven award codes (BOB, BOS, BIS, GCH, BOV, BOSV, RIS) are never expanded and the intro names only four.',
-        action:
-          'State the real GC rule (legs, distinct judges, ARBA GC number), whether Show Legs Won or Grand Champion # may create champion status without a show, and the award/certificate wording; then change the rule and copy together.',
-        doneWhen: 'The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/domain/showResults.ts', contains: 'const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
-        ],
-      },
-      {
-        id: 'decision-shows-elegs-door-and-certificate-entry',
-        title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
-        summary:
-          'Turning on e-legs alone left the Herd with no E-Legs button; the button used to live behind the separate hidden leg-entry stub, which was retired in 56b6e153e so e-legs owns both the screen and the button (MODULE_FIELD_HOMES.md). Separately, E-Legs Add certificate defaulted to sortedShows[0] when the animal was not entered in any show, said “slots left for this animal at this show”, and saving the photo silently added the animal to the show string (fixed in 56b6e153e).',
-        action:
-          'Confirm the Herd E-Legs button stays owned by e-legs (leg-entry is retired) and that Add certificate may pick only entered shows; both changes landed in 56b6e153e.',
-        doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
-          { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
-        ],
-      },
-      {
-        id: 'decision-shows-module-routes-address',
-        title: 'Decide whether Shows and E-Legs screens should change the address bar',
-        summary:
-          'The Shows & Events screen keeps the URL /dashboard/ and E-Legs keeps /herd/, so reloading E-Legs opened the Herd and a keeper cannot bookmark either screen.',
-        action:
-          'Say whether shows and e-legs should be deep-linkable routes with their own address (or accepted as in-place screens that return to the parent on reload).',
-        doneWhen: 'The route behaviour is recorded, and if addressable, both screens survive a reload at their own address.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
-        ],
-      },
-      {
-        id: 'decision-shows-identity-field-placement',
-        title: 'Decide where the ARBA registration and Grand Champion numbers belong in the animal editor',
-        summary:
-          'The ARBA registration number is identity and survives hidden modules on the profile and in exports, but in the editor it sits inside a collapsed “More details (optional) — genetics, registry numbers and notes” section under the generic label “Registration #”, beside Grand Champion #.',
-        action:
-          'Say whether registration and Grand Champion numbers belong at the top of the animal editor as identity fields (with ARBA wording) or stay in the optional details section, and confirm the labels.',
-        doneWhen: 'The editor placement and labels are agreed and the findings page records the choice.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
-          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
-        ],
-      },
-      {
-        id: 'decision-import-show-fields',
-        title: 'Say whether two importer-only show fields can be removed',
-        summary:
-          'The animal schema, importer merge and backup restore carry `importShowName` and `importShowAward`: two pieces of chart text written before the importer made a ShowEvent. No screen shows them and no CSV, PDF or certificate export writes them. A restored backup keeps both values invisible to the keeper.',
-        action:
-          'Choose whether to remove both fields from the animal schema, importer merge and backup reader, or to show them on a keeper screen. If you choose removal, say whether restoring an old backup may drop the stored values silently.',
-        doneWhen:
-          'The schema, importer, backup reader and finding page agree on one answer for both fields.',
-        tier: 'soft',
-        note: 'Found by the 2026-12-15 animal-field audit; no stored data was deleted.',
-        evidence: [
-          { path: 'src/domain/models/herdRecords.ts', contains: 'importShowName' },
-          { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
-        ],
-      },
-      {
-        id: 'decision-herd-bulk-delete-honesty',
-        title: 'Say what bulk delete removes and that a named stub stays in Archived',
-        summary:
-          'On the Herd screen, ticking animals and pressing Delete Selected then Confirm Delete asks no question and names nothing that goes with them. After confirming, the toast says “Zed is gone for good. … Kits keep a marker.” while the same Zed with name, tattoo, breed and status still appears in Archived as a stub (DEF-DEL-INUSE). A keeper is told the animal is gone and then sees it in the Archived list.',
-        action:
-          'Decide what bulk delete does with the record stub (keep it, mark it as deleted, or remove it) and make the confirm step and the toast say what is removed and what stays in plain words.',
-        doneWhen:
-          'The confirm step, the post-delete toast and the Archived list tell the keeper the same story about a deleted animal.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
-        ],
-      },
-      {
-        id: 'decision-herd-archive-restore-controls',
-        title: 'Decide when Move to Archived and Restore to Active apply to a selection',
-        summary:
-          'The Herd bulk bar shows both Move to Archived and Restore to Active in every scope. Pressing Restore to Active on an active animal says “Restored 1 animal back to Active herd.” and changes nothing. The store also skips a finished hard cull on restore without saying so, while the toast still counts it.',
-        action:
-          'Decide whether each button appears only when it can act on the ticked animals, or stays and refuses in words when it cannot; and make the store report a skipped hard cull.',
-        doneWhen:
-          'A button is either absent or honest for every ticked selection, and the toast matches what changed.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
-        ],
-      },
-      {
-        id: 'decision-herd-for-sale-control-owner',
-        title: 'Say where a keeper marks an animal for sale while pedigree-cards is hidden',
-        summary:
-          'Mark Available For Sale is rendered only inside the hidden pedigree-cards module, so a keeper build has no control to set forSale. The Herd toolbar and row still read forSale and render the For Sale chip, badge and catalog for imported or restored data, but a keeper cannot create that state.',
-        action:
-          'Decide whether the sale marking belongs to a staying module or screen, and what the Herd should show while the only control lives in a hidden module.',
-        doneWhen:
-          'A keeper can either mark an animal for sale on a shipping screen, or the Herd no longer offers a state a keeper cannot set.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
-        ],
-      },
+    ],
+  },
+  {
+    id: 'decisions-herd',
+    title: 'Herd screen',
+    intro:
+      'Choices about the Herd screen, its controls and its wording.',
+    items: [
       {
         id: 'decision-herd-search-copy',
         title: 'Settle the Herd search hint, field list and no-match sentence',
@@ -582,21 +402,68 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-herd-backup-alert-above-list',
-        title: 'Decide whether the backup alert sits above the Herd list on a phone',
+        id: 'decision-pedigree-card-text',
+        title: 'Decide the Pedigree card layout at 390 and 1280',
         summary:
-          'On the Herd screen at 390 the “No external backup exported yet” alert with Save to Vault, Open Backups and Snooze 24h fills about 170 px above the toolbar, and the saved toast sits under it, so the first list row starts below the fold and a no-match Clear Search button starts behind the fixed bottom bar until the page is scrolled. At 1280 the first row is visible on open.',
+          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
         action:
-          'Decide whether the backup alert stays above every screen, becomes a compact strip on phones, or moves below the Herd toolbar/list.',
+          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
         doneWhen:
-          'A fresh keeper at 390 sees the first Herd row and the no-match Clear Search button without scrolling past the alert.',
+          'The card layout choice is recorded and the layout work can start.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
         evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No copy saved off this device yet' },
-          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
+          {
+            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
+            contains: "A taller card or a longer phone list is Kim's call.",
+          },
         ],
       },
+    ],
+  },
+  {
+    id: 'decisions-shows',
+    title: 'Shows and e-legs',
+    intro:
+      'Shows, awards, legs and the e-legs door.',
+    items: [
+      {
+        id: 'decision-shows-gc-eligibility-and-copy',
+        title: 'Settle what earns Grand Champion status and what the award words mean',
+        summary:
+          'Typing 3 in Show Legs Won with Shows: 0 and no judge gave “GC Eligible (3/3)” and “100% toward 3-leg GC”; the code checks effectiveLegs >= 3 and collects distinct judges without requiring them. Setting Grand Champion # to GC-20418 with 0 shows and 1 leg gave “Grand Champion #GC-20418 (1 leg)” while E-Legs counted 0 at 3 legs or more, and the GCH award toggle alone is treated as Grand Champion. The seven award codes (BOB, BOS, BIS, GCH, BOV, BOSV, RIS) are never expanded and the intro names only four.',
+        action:
+          'State the real GC rule (legs, distinct judges, ARBA GC number), whether Show Legs Won or Grand Champion # may create champion status without a show, and the award/certificate wording; then change the rule and copy together.',
+        doneWhen: 'The rule is written down, the screens agree on who is GC Eligible, and every award code is named where a keeper reads it.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/domain/showResults.ts', contains: 'const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
+        ],
+      },
+      {
+        id: 'decision-shows-identity-field-placement',
+        title: 'Decide where the ARBA registration and Grand Champion numbers belong in the animal editor',
+        summary:
+          'The ARBA registration number is identity and survives hidden modules on the profile and in exports, but in the editor it sits inside a collapsed “More details (optional) — genetics, registry numbers and notes” section under the generic label “Registration #”, beside Grand Champion #.',
+        action:
+          'Say whether registration and Grand Champion numbers belong at the top of the animal editor as identity fields (with ARBA wording) or stay in the optional details section, and confirm the labels.',
+        doneWhen: 'The editor placement and labels are agreed and the findings page records the choice.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
+        evidence: [
+          { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'decisions-reports',
+    title: 'Reports and economics',
+    intro:
+      'Reports catalogue, economics and youth wording.',
+    items: [
       {
         id: 'decision-reports-catalogue-hidden-modules',
         title: 'Decide whether Reports filters the catalogue by hidden modules',
@@ -744,74 +611,73 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+    ],
+  },
+  {
+    id: 'decisions-imports',
+    title: 'Imports and backups',
+    intro:
+      'Import matching, CSV conflicts and importer-only fields.',
+    items: [
       {
-        id: 'decision-qr-module-scope',
-        title: 'Settle three QR module scope questions when the QR module is next worked on',
+        id: 'decision-import-show-fields',
+        title: 'Say whether two importer-only show fields can be removed',
         summary:
-          'The share card prints a QR that decodes to a local address and carries no pedigree data, so it opens nothing on a buyer’s phone: onboarding, a five-second not-found banner, or a browser error. The card words now say this honestly (landed 7c470ae21). The QR module is not in the V3 tag, so nothing here blocks the tag or needs a decision today.',
+          'The animal schema, importer merge and backup restore carry `importShowName` and `importShowAward`: two pieces of chart text written before the importer made a ShowEvent. No screen shows them and no CSV, PDF or certificate export writes them. A restored backup keeps both values invisible to the keeper.',
         action:
-          'Answer three questions when the QR module is next worked on: (a) should the share card print a QR at all; (b) should PEDIGREE_QR_GENERATIONS = 3 apply to the share card or be retired; (c) should the pedigree QR be reachable in the keeper build.',
+          'Choose whether to remove both fields from the animal schema, importer merge and backup reader, or to show them on a keeper screen. If you choose removal, say whether restoring an old backup may drop the stored values silently.',
         doneWhen:
-          'The three scope questions have recorded answers and the share card and keeper reach follow them.',
+          'The schema, importer, backup reader and finding page agree on one answer for both fields.',
         tier: 'soft',
-        note: 'OPEN — no decision needed today; waits on Kim, not urgent.',
+        note: 'Found by the 2026-12-15 animal-field audit; no stored data was deleted.',
+        evidence: [
+          { path: 'src/domain/models/herdRecords.ts', contains: 'importShowName' },
+          { path: 'src/domain/workspaceBackupParsing.ts', contains: 'importShowName' },
+        ],
+      },
+      {
+        id: 'decision-repeat-import-duplicate-skip',
+        title: 'Decide the repeat-import duplicate-skip matching rule',
+        summary:
+          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
+        action:
+          "Write the matching rule in the register item's terms so both rows can be built.",
+        doneWhen:
+          "The rule is written in the register item's terms and the two rows can be built.",
+        tier: 'soft',
         evidence: [
           {
-            path: 'docs/app/admin/QR_HANDOFF_2026-12-16.md',
-            contains: 'OPEN — no decision needed today',
-          },
-          {
-            path: 'src/domain/shareablePedigreeCard.ts',
-            contains: 'The QR code is a link into the app on the device that made this card.',
+            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
+            contains:
+              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
           },
         ],
       },
       {
-        id: 'decision-misc-staging-folders',
-        title: 'Say whether to delete or archive the five old staging folders',
+        id: 'decision-csv-conflict-default',
+        title: 'Decide the CSV conflict default: current herd value or incoming value',
         summary:
-          'The public `AskKim/staging` staging shelf holds five stale folders: `staging/after-tag-tidy-2026-12-15`, `cold-start-page-2026-12-15`, `jogger-lines-2026-12-15`, `windows-workorder-rebuild-2026-12-15` and `resume-briefs-2026-12-16`. The docs-move inventory marks them UNCLEAR because the staging rule does not cover them.',
+          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
         action:
-          'Say whether to delete the five folders from `AskKim/staging` or archive them in `AskKim/buffy`. No agent moves or deletes them until you choose.',
-        doneWhen: 'The five folders are deleted or archived in `AskKim/buffy` as you chose.',
+          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
+        doneWhen:
+          'The default is recorded and the CSV conflict controls say which value they start on.',
         tier: 'soft',
-        note: 'Raised by the 2026-12-17 docs-move inventory.',
         evidence: [
           {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'all UNCLEAR: staging shelf rule does not cover it',
-          },
-          {
-            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
-            contains: 'an archive in `AskKim/buffy`',
+            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
+            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
           },
         ],
       },
-      {
-        id: 'decision-backup-branches-and-screenshot-rule',
-        title: 'Say whether to keep or delete the two A3-5 backup branches',
-        summary:
-          'Two backup branches wait on your call: `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. Your 2026-12-16 screenshot cleanup rule: keep only images a current page or the app uses; findings do not count; unused images go after about 24 hours; `export/`, `import/`, `upload/` and `old/` stay untouched.',
-        action:
-          'Say keep or delete for `backup/nightly-upkeep-state` and `backup/screenshots-before-cleanup-2026-12-16`. No agent deletes either branch until you choose.',
-        doneWhen: 'Each backup branch is kept or deleted as you chose.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-17 register reconciliation.',
-        evidence: [
-          {
-            path: 'docs/agent/rules/NIGHTLY_UPKEEP.md',
-            contains: '`backup/nightly-upkeep-state`',
-          },
-          {
-            path: 'docs/app/admin/screenshot-cleanup-2026-12-16.md',
-            contains: '`backup/screenshots-before-cleanup-2026-12-16`',
-          },
-          {
-            path: 'scripts/nightly-upkeep.ts',
-            contains: 'Protected paths are never touched: `export/`, `import/`, `upload/`, `old/`',
-          },
-        ],
-      },
+    ],
+  },
+  {
+    id: 'decisions-offline',
+    title: 'Offline and updates',
+    intro:
+      'The offline outbox and the manual offline switch.',
+    items: [
       {
         id: 'decision-offline-outbox-drain-or-stop',
         title: 'Decide what the keeper build does with the offline outbox',
@@ -835,16 +701,86 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-dependabot-dev-dependencies-branch',
-        title: 'Keep or dismiss the old Dependabot dev-dependencies branch',
+        id: 'decision-offline-switch-stops-updates',
+        title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
-          'The branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e` still exists on `origin` in AskKim/A3-5. The 2026-12-19 branch triage left it for Kim: keep it or dismiss it. It is a small decision, not urgent.',
+          'With the switch on and build B deployed, a reload at `/settings/` updated the app from build A to build B and auto-reloaded it, and a stale-shell 404 on Developer forced a `?fresh=` reload from build B to build C, with the switch still on. With the switch off the app updated exactly once. The switch still holds the focus check and the manual update button.',
         action:
-          'Say keep or dismiss for `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`. No agent deletes or dismisses it until you choose.',
-        doneWhen: 'The branch is kept or dismissed as you chose.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-19 branch triage; the branch lives on the remote, so the only in-repo record is the wire entry it came from.',
+          'Say whether the switch should stop the app updating and reloading on a new build (gate the service worker and reload paths), or whether its on-screen promise should say that an update can still arrive. The two defect ids OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 are recorded and no code changed.',
+        doneWhen:
+          'The answer is recorded, and either the switch gates updates and reloads or the on-screen promise says that an update can still arrive.',
+        tier: 'hard',
         evidence: [
+          {
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'the done condition is NOT met on the reload path',
+          },
+          {
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'decisions-housekeeping',
+    title: 'Housekeeping calls',
+    intro:
+      'Staging folders, backup branches, Dependabot, master prompt and similar small calls.',
+    items: [
+      {
+        id: 'decision-personal-branch',
+        title: 'Decide whether to cut a personal test branch',
+        summary:
+          'A private copy for your own hands-on setup is planned but not created. It would inherit the workflows of the branch it is cut from.',
+        action:
+          'If you want it, cut it and exclude the publishing and Android-build workflows so a test copy cannot release anything.',
+        doneWhen: 'The branch exists with the publishing workflows excluded, or you have decided against it.',
+        tier: 'soft',
+        evidence: [{ path: 'docs/agent/rules/LIVE_HOSTING_AND_TOPOLOGY.md', contains: 'Personal/test branch' }],
+      },
+      {
+        id: 'decision-qr-module-scope',
+        title: 'Settle three QR module scope questions when the QR module is next worked on',
+        summary:
+          'The share card prints a QR that decodes to a local address and carries no pedigree data, so it opens nothing on a buyer’s phone: onboarding, a five-second not-found banner, or a browser error. The card words now say this honestly (landed 7c470ae21). The QR module is not in the V3 tag, so nothing here blocks the tag or needs a decision today.',
+        action:
+          'Answer three questions when the QR module is next worked on: (a) should the share card print a QR at all; (b) should PEDIGREE_QR_GENERATIONS = 3 apply to the share card or be retired; (c) should the pedigree QR be reachable in the keeper build.',
+        doneWhen:
+          'The three scope questions have recorded answers and the share card and keeper reach follow them.',
+        tier: 'soft',
+        note: 'OPEN — no decision needed today; waits on Kim, not urgent.',
+        evidence: [
+          {
+            path: 'docs/app/admin/QR_HANDOFF_2026-12-16.md',
+            contains: 'OPEN — no decision needed today',
+          },
+          {
+            path: 'src/domain/shareablePedigreeCard.ts',
+            contains: 'The QR code is a link into the app on the device that made this card.',
+          },
+        ],
+      },
+      {
+        id: 'decision-backup-branches-and-screenshot-rule',
+        title: 'Settle the three cleanup calls: staging folders, backup branches, Dependabot branch',
+        summary:
+          'Three small keep-or-delete calls: the five stale `AskKim/staging` folders, the two A3-5 backup branches (`backup/nightly-upkeep-state`, `backup/screenshots-before-cleanup-2026-12-16`) under the 2026-12-16 screenshot cleanup rule, and the old Dependabot dev-dependencies branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`.',
+        action:
+          'Say delete or archive for the five staging folders, keep or delete for each backup branch, and keep or dismiss for the Dependabot branch. No agent moves or deletes anything until you choose.',
+        doneWhen: 'All three cleanup calls are settled as you chose.',
+        tier: 'soft',
+        note: 'Absorbs decision-misc-staging-folders and decision-dependabot-dev-dependencies-branch.',
+        evidence: [
+          {
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            contains: 'all UNCLEAR: staging shelf rule does not cover it',
+          },
+          {
+            path: 'docs/agent/rules/NIGHTLY_UPKEEP.md',
+            contains: '`backup/nightly-upkeep-state`',
+          },
           {
             path: 'docs/agent/team/wire/chats.md',
             contains: 'Owner decides the old Dependabot dev-dependencies branch',
@@ -890,102 +826,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
-      {
-        id: 'decision-offline-switch-stops-updates',
-        title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
-        summary:
-          'With the switch on and build B deployed, a reload at `/settings/` updated the app from build A to build B and auto-reloaded it, and a stale-shell 404 on Developer forced a `?fresh=` reload from build B to build C, with the switch still on. With the switch off the app updated exactly once. The switch still holds the focus check and the manual update button.',
-        action:
-          'Say whether the switch should stop the app updating and reloading on a new build (gate the service worker and reload paths), or whether its on-screen promise should say that an update can still arrive. The two defect ids OFFLINE-BUILD-UPDATE-ON-1 and OFFLINE-STALE-FRESH-RELOAD-ON-1 are recorded and no code changed.',
-        doneWhen:
-          'The answer is recorded, and either the switch gates updates and reloads or the on-screen promise says that an update can still arrive.',
-        tier: 'hard',
-        evidence: [
-          {
-            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
-            contains: 'the done condition is NOT met on the reload path',
-          },
-          {
-            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
-            contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
-          },
-        ],
-      },
-      {
-        id: 'decision-repeat-import-duplicate-skip',
-        title: 'Decide the repeat-import duplicate-skip matching rule',
-        summary:
-          'Repeat imports in the calendar import currently skip only rows repeated inside the same import. Decide how a row matches an animal or breeding already saved: same species, sire and dam (name or ID) and bred date, and whether own-CSV rows with blank tattoo or birth date may match by exact name even when the name repeats (`ICS-RT-11`, `ICS-RT-12`).',
-        action:
-          "Write the matching rule in the register item's terms so both rows can be built.",
-        doneWhen:
-          "The rule is written in the register item's terms and the two rows can be built.",
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains:
-              '### 1. Repeat imports: duplicate-skip matching (`ICS-RT-11`, `ICS-RT-12`)',
-          },
-        ],
-      },
-      {
-        id: 'decision-csv-conflict-default',
-        title: 'Decide the CSV conflict default: current herd value or incoming value',
-        summary:
-          'When an imported CSV row matches an animal already in the herd, choose whether each conflicting field starts on the current herd value or the incoming file value. Weight and notes keep their own current defaults unless Kim says otherwise (`CSV-IMPORT-CLICKS-1`).',
-        action:
-          'Set the starting default for each conflicting CSV field and record it so the conflict controls can say which value they start on.',
-        doneWhen:
-          'The default is recorded and the CSV conflict controls say which value they start on.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/OWNER-CALLS-2026-12-21.md',
-            contains: '### 2. CSV conflict default (`CSV-IMPORT-CLICKS-1`)',
-          },
-        ],
-      },
-      {
-        id: 'decision-pedigree-card-text',
-        title: 'Decide the Pedigree card layout at 390 and 1280',
-        summary:
-          "At 390 px, Pedigree cards cut 21 lines on 14 of 15 cards. Choose either wrapping long names and details in the current two-column cards (taller cards) or one full-width card per row on the phone; the 1280 desktop layout is also Kim's call (`PEDIGREE-CARD-TEXT-1`). No code changes until she picks.",
-        action:
-          'Choose wrapping or one full-width card per row at 390 px, and the 1280 desktop layout. No code changes until you pick.',
-        doneWhen:
-          'The card layout choice is recorded and the layout work can start.',
-        tier: 'soft',
-        evidence: [
-          {
-            path: 'docs/agent/state/PEDIGREE-CARD-TEXT-2026-12-21.md',
-            contains: "A taller card or a longer phone list is Kim's call.",
-          },
-        ],
-      },
-      {
-        id: 'decision-engine-package-name',
-        title: 'Say whether the engine package name stays `@askkim/pedigree-engine` before an npm release',
-        summary:
-          'The draft engine manifest carries `@askkim/pedigree-engine`, and `scripts/verify-framework-manifest.ts` fails on any other name. The repository names are part of creating the engine and starter repositories; the package name inside the engine repository is separate, and an npm `@askkim/...` release stays deferred and is the owner’s choice. Repo creation is covered by `settings-owner-created-repos`.',
-        action:
-          'Say whether the engine package keeps the name `@askkim/pedigree-engine`, or name the package you want. The draft manifest and the manifest gate follow your answer before any npm release.',
-        doneWhen:
-          'The engine package name is confirmed or changed in the draft manifest, and any npm release can use it.',
-        tier: 'soft',
-        note:
-          'Raised by Casey’s task list in `AskKim/buffy` `agent/per-assistant/casey/tasks.md` via Kim. `docs/agent/rules/ENGINE_REPO_SETUP.md` names the repo names as the owner’s choice and an npm release as deferred.',
-        evidence: [
-          {
-            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
-            contains: "an npm `@askkim/...` release stays deferred and is the owner's choice.",
-          },
-          {
-            path: 'src/engine/package.framework.json',
-            contains: '"name": "@askkim/pedigree-engine"',
-          },
-        ],
-      },
     ],
   },
   {
@@ -1006,42 +846,16 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [{ path: '.github/workflows/build-android-apk.yml', contains: 'ANDROID_KEYSTORE_BASE64' }],
       },
       {
-        id: 'account-search-console',
-        title: 'Verify the site in Google Search Console',
-        summary:
-          'The crawl audit scores verification and monitoring at 2 out of 10, and no amount of code moves that number: the property has to be claimed by you. Absorbs HUM-11.',
-        action:
-          'Verify the live property with DNS or the meta element the build emits from `GOOGLE_SITE_VERIFICATION`, submit the 12-URL sitemap, and read the status back as Success.',
-        doneWhen: 'Search Console shows the property verified and the sitemap status Success.',
-        tier: 'soft',
-        note: 'HUM-11, the crawl-verification row, is now split between this row and `account-bing`.',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
-        id: 'account-bing',
-        title: 'Verify the site in Bing Webmaster Tools',
-        summary:
-          'The same crawl dimension counts Bing as well as Google; an unverified property is 2 out of 10 for both.',
-        action:
-          'Verify the property with DNS, `msvalidate.01` or `BingSiteAuth.xml`, and submit the same 12-URL sitemap.',
-        doneWhen: 'Bing reports the property verified and the sitemap accepted.',
-        tier: 'soft',
-        evidence: [
-          { path: 'prompts/preflight/uni/reports/crawl-audit.md', contains: 'account-search-console' },
-        ],
-      },
-      {
         id: 'account-verification-strings',
-        title: 'Supply the search-engine verification strings',
+        title: 'Supply and verify the search-engine setup',
         summary:
-          'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file, all from repository secrets at build time, so no value ever lives in the tree.',
+          'The indexability gate injects the Google and Bing verification tags, writes the Bing auth file and the IndexNow key file from repository secrets at build time, and the property then has to be claimed in both search engines. No value ever lives in the tree.',
         action:
-          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then run the Release workflow or Deploy to GitHub Pages, which pass them into the build. Never commit the values or paste them into a chat.',
+          'Add `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` and `INDEXNOW_KEY` under repository Settings → Secrets and variables → Actions, then run the Release workflow or Deploy to GitHub Pages. Verify the live property in Google Search Console and in Bing Webmaster Tools and submit the same 12-URL sitemap to both. Never commit the values or paste them into a chat.',
         doneWhen:
-          'A build with the secrets present carries both meta tags and the Bing auth file, and `npm run verify:indexability` stays green.',
+          'A build with the secrets present carries both meta tags and the Bing auth file, `npm run verify:indexability` stays green, and both search engines report the property verified with the sitemap accepted.',
         tier: 'hard',
+        note: 'Absorbs account-search-console and account-bing: one search-engine setup (secrets plus verification).',
         evidence: [{ path: 'scripts/verify-indexability.ts', contains: 'GOOGLE_SITE_VERIFICATION' }],
       },
       {
