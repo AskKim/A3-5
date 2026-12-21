@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:35 CST — dana
+
+- Did: PRINT-TOOLBAR-44-1: measured every visible PreviewToolbar button in the 4-Generation Pedigree certificate dialog and the Blank 3-Generation Pedigree Template dialog in headless Chromium at 390 x 844 on production build assets/index-DH5BirBx.js (commit 0fa94093): Close preview, Zoom out preview, 36%, Zoom in preview, Share HTML File, Save HTML File, Save PDF and Print are all 44 px; desktop Close preview is hidden at 390; no code change; closed the open item on TAP-TARGETS-44-2026-12-20.md with one dated line; verify:gates PASS.
+- Ref: docs/agent/state/TAP-TARGETS-44-2026-12-20.md
+- Do not repeat: Nothing.
+
 ### 2026-12-21 00:21 CST — dana
 
 - Did: W1-MERGE-HASH-1: corrected docs/agent/state/w1-store-split-replay-gate-2026-12-21.md:12, which named merge db65e4166; the real merge for that P4 branch is e0c696f0008b7ac4c8cd2a35d78898988b82d26e. Commit 41f37e0211eb9e389a10789f8db4f4218533b02a, merge bc49e7132e2fe76795b075e34fd5c2344c631837, commit ready to merged 52 s.
