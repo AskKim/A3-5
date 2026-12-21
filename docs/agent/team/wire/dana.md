@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:33 CST — dana
+
+- Did: Idle shape 12 (COUNTS-AFTER-STRESS-1): built a 390x844 stress workspace with real controls on keeper build assets/index-BUiUdIez.js (commit 47f0c30d) - 12 added rabbits (2 archived), 8 breedings, 9 care entries, 2 photos, a 20-row 15-column import in 2B (replaced 327 sample Rabbit records as previewed), 50 tasks (49 open, 1 done, 18 overdue); every count reader agreed with the backup JSON truth; 4 wording differences named (animals incl. archived, Bench active-only, Kindlings = Bred pairings, open vs all tasks, snapshot rows); Clear removed only its own 18 overdue open tasks; no code change.
+- Ref: COUNTS-AFTER-STRESS-1; docs/agent/state/COUNTS-AFTER-STRESS-2026-12-21.md
+- Do not repeat: Do not re-run this stress workspace on 47f0c30d; wording calls W1-W6 wait on the owner.
+
 ### 2026-12-21 08:02 CST — dana
 
 - Did: Idle shape 6 (TAB-ORDER-LONGEST-FORM-1): walked the Edit animal / Add Rabbit dialog with Tab and Shift+Tab at 390x844 and 1280x900 on keeper build assets/index-Cns7XKCz.js (commit 3ac61009); 36 base stops, 328 total with both optional folds open (292 Sire/Dam listbox option buttons); no invisible, out-of-order, skipped, lost or off-screen stops; dialog traps focus, header and sample banner do not trap; no code changed; order notes left for the owner.
