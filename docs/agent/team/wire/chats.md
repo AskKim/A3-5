@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:38 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: T3-WORDS-1 landed Bea's one-line change: the measured ladder note is now Record limits come from a measured ladder; see the table below. in the photo port and the local DeviceCapabilityCard copy, with the state page quote and card test updated; no other keeper-visible word changed.
+- Ref: Merged to origin/main in e07ff4a6e46b69ad5ca67ed26ca290329cffa721 from commit 77d11b2cb (queue-1797892587626-77d11b2cb); red-first card test failed then 18 focused card tests pass; lint and verify:gates pass; dev preview (base /A3-5/) 115 chunks / 673 static edges / 4943 KiB precache; keeper build (base /) 107 chunks / 627 static edges / boot 1,242,106 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Nothing; Bea's read of the T3 words is closed.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 16:25 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
 
 - Did: Landed T3 photo tiers: Tier 1 keeps photos off with one plain sentence on the card, Settings storage panel, profile gallery and animal editor, and the tier card shows the measured-ladder table with blank counts waiting for device-real-device-smoke.
