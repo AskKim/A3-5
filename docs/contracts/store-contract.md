@@ -26,10 +26,12 @@ runtime break. `src/hooks/__tests__/storeContract.test.ts` freezes the key set;
 
 ## Current
 
-- Keys: 210
-- SHA-256: 708384642285581fdc3d9fad6a4cc836fb8137dca102757a61b9ca5e3c4c4db8
+- Keys: 211
+- SHA-256: cf0a9f1ff5f18d78a1cf34184df803965608e9ed2480971f3f5faa3150209d18
 
 ## Changelog
+
+- 2026-12-21 · 211 keys · `deleteTasks` joins the surface with the bulk task deletion work (ICS-IMPORT-FIXES-1 RT-10): one store key that clears overdue and outdated tasks in a single bulk write instead of a per-task loop, passed as onDeleteTasks to TasksScreen and CalendarImportModal. Nothing removed. · sha256:cf0a9f1ff5f1
 
 - 2026-12-20 · 210 keys · `updateCareLog` joins the surface so a keeper can edit an existing care journal entry in place through `HerdScreenStore`; the entry keeps its id and place, and the edit is diffed into the outbox like every other write. Nothing removed. · sha256:708384642285
 - 2026-12-18 · 209 keys · `memoScope` and `openAllSpeciesMemo` join the surface with MEMO-ALL-SPECIES-1: the memo pad scope dropdown switches to the shared All species pad, the Home button opens it directly, and the shared notes persist in workspace settings separate from species pads. Nothing removed. · sha256:2a4bb5d36138
