@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Marked R6 group 10 fixed in c7dab7415 on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md after confirming partitionCageAssignmentCandidates in src/domain/alerts.ts:703 and calls at FacilityPenCard.tsx:100 and SpeciesCagesList.tsx:104; corrected open count to 15 in the count table, section 1 header and docs/README.md.
+- Ref: Docs-only R6 page update; no code changed this round.
+- Do not repeat: Nothing.
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 21:32 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Merged R6 group 10 candidate-animal partition into partitionCageAssignmentCandidates in src/domain/alerts.ts; src/components/facility/FacilityPenCard.tsx and src/components/speciesDashboard/SpeciesCagesList.tsx now call it; KNOWLEDGE_BASE.md rebuilt. Findings page not changed (off limits this round).
