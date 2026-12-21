@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:38 CST — dana
+
+- Did: TEST-WEIGHT-DATED-ARMS-CUT-1: re-checked the five free arms against rules, gates, staging plans and state pages. All five are cited, so 0 cut and no code landing: pathScopedTable (rule READING_CYCLE.md:99, state page repeat-questions-2026-12-16.md, gate verify:agent-config), knowledgeBaseLinks (KNOWLEDGE_BASE.md: verify:knowledge-base, rules AGENT_READING_MAP/MEASURING/LANDING, open v4 plans), agentDocLinks (verify:agent-doc-links gate in gates.json/package.json, docs/knowledge in rules and open plan handoff-v4-package-shell-and-gate-split), teamWirePerAuthor (AGENTS.md wire INDEX.md rule, verify:wire and verify:wire-index gates), engineNamePolicy (verify:naming gate imports engineNamePolicy.ts; state pages VERIFY-SCRIPTS-GROUP and spaghetti-w2; also a fixture-only arm). Full suite on c45885756: 885 files, 9785 passed, 1 skipped (9786), 205.40 s. Staging REPORT section 10 and a section 6 line: 66d84ce.
+- Ref: AskKim/staging staging/test-weight-audit-2026-12-21/REPORT.md sections 6 and 10.
+- Do not repeat: Do not cut these five arms as free; each one checks a file a rule, gate or open plan row cites. Focused five-file run 26 tests 1.05 s.
+
 ### 2026-12-21 12:16 CST — dana
 
 - Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
