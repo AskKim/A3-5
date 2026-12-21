@@ -36,16 +36,11 @@
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import {
-  CONTENT_MODULE_IDS,
-  FRAMEWORK_MODULE_IDS,
-  MODULE_STATUS,
-} from '../src/app/moduleHiderIds.ts';
+import { CONTENT_MODULE_IDS } from '../src/app/moduleHiderIds.ts';
+import { withHidden } from './hidden-build-flip.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const HIDER = path.join(ROOT, 'src', 'app', 'moduleHiderIds.ts');
-
-const ALL_MODULE_IDS: readonly string[] = [...FRAMEWORK_MODULE_IDS, ...CONTENT_MODULE_IDS];
 
 interface Scenario {
   readonly id: string;
@@ -96,37 +91,6 @@ const RELATIVE_HIDER = path.relative(ROOT, HIDER);
 
 function fail(message: string): never {
   throw new Error(message);
-}
-
-function escapeForRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Flip the named ids to `hidden`, touching nothing else in the file. */
-function withHidden(source: string, ids: readonly string[]): string {
-  let next = source;
-  for (const id of ids) {
-    if (!ALL_MODULE_IDS.includes(id)) {
-      fail(`"${id}" is not a registered module id — see FRAMEWORK_MODULE_IDS / CONTENT_MODULE_IDS`);
-    }
-    if (MODULE_STATUS[id as keyof typeof MODULE_STATUS] === 'hidden') {
-      // Already hidden on this tree — the release ships without it whatever this scenario asks for,
-      // so there is nothing to flip. The scenario is still valid: what it audits is the build this
-      // hide list produces, not the word it started from. The caller fails a scenario that changes
-      // nothing, so this cannot quietly turn an audit into a no-op.
-      continue;
-    }
-    if (MODULE_STATUS[id as keyof typeof MODULE_STATUS] !== 'active') {
-      fail(`"${id}" has no usable status word in MODULE_STATUS`);
-    }
-    const pattern = new RegExp(`^(\\s*)'?${escapeForRegExp(id)}'?:\\s*'active',`, 'gm');
-    const matches = next.match(pattern) ?? [];
-    if (matches.length !== 1) {
-      fail(`expected exactly one MODULE_STATUS line for "${id}", found ${matches.length}`);
-    }
-    next = next.replace(pattern, `$1'${id}': 'hidden',`);
-  }
-  return next;
 }
 
 function runNpm(args: readonly string[], env?: NodeJS.ProcessEnv): { ok: boolean; output: string } {

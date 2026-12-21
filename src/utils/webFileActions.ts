@@ -2,14 +2,15 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Downloading and uploading files in a browser, keeping the phone and desktop equivalents in mind.
+ * PART 1 — FOR HUMANS: Downloading, sharing and copying files in a browser, keeping the phone and desktop equivalents in mind.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Web Browser File Download & Upload Wrappers.
+ * Web Browser File Download, Share & Copy Wrappers.
  *
  * CROSS-PLATFORM MIGRATION NOTE:
- * Isolated from `src/domain/` so React Native / Expo replaces only this file with
- * `expo-file-system` + `expo-sharing` + `expo-document-picker`.
+ * Isolated from `src/domain/` so React Native / Expo replaces this file and the browser-only
+ * `webPdfActions.ts` with `expo-file-system` + `expo-sharing` + a native PDF path. Other files in
+ * `src/utils/` that touch browser APIs need their own native check.
  */
 
 import { readBlobAsArrayBuffer } from './es2018Shims';
