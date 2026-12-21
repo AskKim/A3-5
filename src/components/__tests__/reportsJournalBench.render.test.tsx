@@ -336,6 +336,13 @@ describe('ReportsScreen', () => {
           status: 'Archived',
           archived: true,
         }),
+        makeAnimal('r5', {
+          species: 'Rabbit',
+          name: 'Keeper Five',
+          sex: 'Female',
+          status: 'Retired',
+          archived: true,
+        }),
       ],
     });
     render(
@@ -351,7 +358,7 @@ describe('ReportsScreen', () => {
     expect(text).toMatch(/Sex & Age:\s*All/);
     expect(text).toContain('Active (3)');
     expect(text).not.toContain('retired');
-    expect(text).toContain('Active hides 1 archived.');
+    expect(text).toContain('Active hides 2 archived.');
     expect(text).toMatch(/3 rows/);
   });
 

@@ -111,7 +111,7 @@ export function BlankTemplatePrintPreview(props: BlankTemplatePrintPreviewProps)
               Three generations is what ARBA registration needs, and a fourth is hard to
               hand-write.
             </p>
-            <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--workspace-ink)] font-medium">
+            <label className="min-h-[44px]! inline-flex items-center gap-1.5 cursor-pointer text-[var(--workspace-ink)] font-medium">
               <input
                 type="checkbox"
                 checked={blankTemplateOptions.includeFarmHeader}
