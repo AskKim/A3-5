@@ -616,7 +616,7 @@ export function HerdOverlays({
         }
         extraToolbarContent={
           resolvedBirthCertSubject ? (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="bc-opts flex flex-wrap items-center gap-2.5">
               <input
                 type="text"
                 value={birthCertOptions.companionFamilyName}

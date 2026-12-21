@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:32 CST — chats (chat: zoom-clip-320-1)
+
+- Did: Fixed ZOOM-CLIP-320-1 on fresh origin/main 1b728abfd: high-zoom side padding on the Pedigree subject select and full-row 44 px inputs for the Birth certificate Companion and Keepsake fields; added docs/agent/state/ZOOM-CLIP-320-2026-12-21.md with README and LIVE_DOCS rows; re-walked the listed controls at 390/1280 px at 200%/400%: the finding page's 9 listed controls went 3/9 -> 0/9 clipped at 1280 px/400% (fresh-main total 4/172 -> 1/172, Weight hint still clips), 390 px widths unchanged.
+- Ref: Land through the Merge Train; branch freebuff/zoom-clip-320-1; state docs/agent/state/ZOOM-CLIP-320-2026-12-21.md.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: zoom-clip-320-1
+
 ### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
 
 - Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded
