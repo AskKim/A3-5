@@ -290,7 +290,7 @@ export function SearchableParentPicker({
             } else if ((e.key === 'Home' || e.key === 'End') && isOpen && selectableOptions.length > 0) {
               e.preventDefault();
               setActiveIndex(stepEnabledComboboxIndex(activeIndex, selectableOptions.length, e.key));
-            } else if (e.key === 'Enter' && isOpen) {
+            } else if ((e.key === 'Enter' || e.key === ' ') && isOpen) {
               const highlighted = activeIndex >= 0 ? selectableOptions[activeIndex] : undefined;
               if (highlighted) {
                 e.preventDefault();
@@ -392,6 +392,7 @@ export function SearchableParentPicker({
                   id={optionId}
                   type="button"
                   role="option"
+                  tabIndex={-1}
                   aria-selected={value === ''}
                   onMouseDown={(e) => e.preventDefault()}
                   onMouseEnter={() => setActiveIndex(idx)}
@@ -420,6 +421,7 @@ export function SearchableParentPicker({
                 id={optionId}
                 type="button"
                 role="option"
+                tabIndex={-1}
                 aria-selected={isSelected}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseEnter={() => setActiveIndex(idx)}

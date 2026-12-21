@@ -18,6 +18,33 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:16 CST — dana
+
+- Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
+- Ref: Same look/text; no modal, button, route or component added; no gate/budget/ceiling touched.
+- Do not repeat: Work order moved to plans/completed/ on staging (local commit 7216bf6; push to staging failed for auth).
+### 2026-12-21 09:17 CST — dana
+
+- Did: plans: PLAN-COUNTS-TO-JOBS-1 round 2 done on AskKim/staging main (commit 724996bd4). Added proof commands and 'was' wording to screenshot and image file counts in plans/workorder-unreachable-screens.yaml (U4 row 14 screenshots and U5 row 6 screenshots, both at 028d87e66, deleted 2026-12-20 by 06946595f; also verified row and next_action row) and plans/job-13-qr-handoff-2026-12-16.md (20 image files at 66ab73187, 7 deleted by cba13e83d, 13 remain on 93d6defa8). No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Round 3 takes the remaining plan files with tree figures: handoff-v4-engine-extraction.yaml (module counts in verified), workorder-unlanded-branches-2026-12-20.yaml (screenshot and deleted-file counts), windows-installer-phase-1-checklist-2026-12-21.md (zip and MSI file counts), workorder-durable-backup-now-1.yaml (focused test file counts).
+### 2026-12-21 09:35 CST — dana
+
+- Did: LISTBOX-ONE-TAB-1: Sire and Dam lists on the Edit animal form are each one Tab stop; ArrowDown/ArrowUp move through options, Enter or Space picks. 292 option buttons left the Tab order (328 to 38). Red-first test in parentPickerCases.render.test.tsx (options tabIndex -1, input tabIndex 0, ArrowDown/ArrowUp/Enter/Space) passes; focused tests 7/7, tsc, verify:gates, build and git diff --check pass. Browser walk at 390x844 and 1280x900: 38 forward stops, Sire stop 23 then Dam stop 26, no invisible/out-of-order/lost stops, no page or console errors, scrollWidth equals innerWidth; a real Sire (Redwood Sterling N3-7) and Dam (Timberline Velvet N4-14) were picked by keyboard and stayed saved after reopen and reload. State page docs/agent/state/LISTBOX-ONE-TAB-1-2026-12-21.md. Code commit 3de1c1bba already on main; this commit adds the red-first test, state page and doc rows.
+- Ref: LISTBOX-ONE-TAB-1 landed: one Tab stop per Sire/Dam list, Arrow keys move, Enter/Space pick, 328 to 38 stops, no keeper-visible look or text change.
+- Do not repeat: Nothing waits on another chat; small-stops and listbox target-size questions from TAB-ORDER-LONGEST-FORM-1 stay with the owner.
+
+### 2026-12-21 08:50 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
+- Ref: PLAN-COUNTS-TO-JOBS-1 round 1; AskKim/staging 881308d plans/workorder-after-tag-tidy.yaml; fresh A3-5 origin/main 99926ce6a
+- Do not repeat: Do not re-walk workorder-after-tag-tidy.yaml tree counts; round 2 takes the other staging plan files and the remaining commit-stat counts in this file.
+### 2026-12-21 09:01 CST — dana
+
+- Did: Measured UNIT-SUITE-TWO-SHARD-1 on origin/main 9c7d15eb4: npm test 184.953s; npm run test:shards 281.432s (2 shards, 2 workers each). Not landed: slower.
+- Ref: Same 2 known-red failures in both shapes (9747 tests, 2 failed, 1 skipped); no check loosened.
+- Do not repeat: Row ticked in AskKim/staging with both numbers; no code landing.
+
 ### 2026-12-21 08:30 CST — dana
 
 - Did: Idle shape 35 (RESTORE-OVER-WORKSPACE-1) on fresh origin/main c6f7eb05e, keeper build assets/index-DqhWli6q.js: walked three JSON backup imports onto a workspace with records at 390 x 844 (different animals, same animals changed, app file made two minutes earlier); hub Restore/Replace and Merge doors say replace-all or merge with counts and dropped-animal names before acting, left as is. Defect: Local Backups Restore confirm row showed only Confirm Restore / Cancel while replacing the whole workspace; added one plain sentence (replaces all records on this device with the backup, does not merge, safety copy saved first in Local Backups) above both OPFS and rolling confirm rows in src/components/UnifiedBackupVaultPanel.tsx; red-first test in componentsModalBacklogResiduals; 390 and 320 checks no sideways scroll, 44 px buttons, fixed build assets/index-D5yQFaCB.js. tsc, 4 test files / 145 tests, verify:a11y-targets, verify:gates, build, git diff --check all exit 0. State page docs/agent/state/RESTORE-OVER-WORKSPACE-2026-12-21.md; commit 3aaa32eb1 (quarantined merge conflict), merged origin/main, 8f42dd90b, merge 99f41a6c2, wait 78 s.

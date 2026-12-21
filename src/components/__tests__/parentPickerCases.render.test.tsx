@@ -9,9 +9,9 @@
  * `SearchableParentPicker.tsx`, the picker the animal editor and the breeding logger both use.
  */
 
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ParentPicker } from '../SearchableParentPicker';
+import { ParentPicker, SearchableParentPicker } from '../SearchableParentPicker';
 import { makeAnimal } from '../../domain/__tests__/testFixtures';
 
 afterEach(cleanup);
@@ -69,5 +69,45 @@ describe('ParentPicker select cases', () => {
     expect(
       (screen.getByRole('option', { name: 'Hazel (HZ1) [Archived]' }) as HTMLOptionElement).value
     ).toBe(archivedDam.id);
+  });
+});
+
+describe('SearchableParentPicker tab stop', () => {
+  it('keeps option buttons out of the Tab order and picks with Space', () => {
+    const onChange = vi.fn();
+    const candidates = [
+      makeAnimal('a1', { name: 'Alpha', tattoo: 'A1', sex: 'Male' }),
+      makeAnimal('a2', { name: 'Beta', tattoo: 'B2', sex: 'Male' }),
+    ];
+    render(
+      <SearchableParentPicker
+        id="sire"
+        label="Sire"
+        value=""
+        candidates={candidates}
+        placeholder="Search..."
+        onChange={onChange}
+      />
+    );
+    const input = screen.getByRole('combobox');
+    expect(input.tabIndex).toBe(0);
+    fireEvent.focus(input);
+    const options = screen.getAllByRole('option');
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) {
+      expect((option as HTMLButtonElement).tabIndex).toBe(-1);
+    }
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[1].id);
+    fireEvent.keyDown(input, { key: 'ArrowUp' });
+    expect(input.getAttribute('aria-activedescendant')).toBe(options[0].id);
+    fireEvent.keyDown(input, { key: ' ' });
+    expect(onChange).toHaveBeenCalledWith(candidates[0].id);
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onChange).toHaveBeenLastCalledWith(candidates[1].id);
   });
 });
