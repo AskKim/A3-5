@@ -19,6 +19,7 @@ the native store as `backingStore`. That seam, and the iOS eviction reason behin
 | `sqliteSchema.ts` | The canonical DDL, shared 1:1 with native `expo-sqlite`, Apple `WKWebView` and Android SQLite containers. Change the schema here or not at all. |
 | `databaseStore.ts` | The one owner of the saved database image: every read and every save goes through it. Picks the lane (`opfs` under `/db`, or `indexeddb` for an older browser), verifies every save by reading it back, migrates the old IndexedDB copy once (verified byte for byte, old copy left unread), clears `/db` only, and sends the one `storage` change event every reader follows. |
 | `databaseChange.ts` | The one `storage` change event: the listener set the database owner publishes to after a committed save or clear, and the shape every reader follows. Kept apart from `databaseStore.ts` so a listener does not pull the file-system code into its chunk. |
+| `databaseSchemaStatus.ts` | The live SQLite `user_version` the update gate compares with the schema this copy understands, and the reload notice an already-open tab raises when another copy migrated the shared database past it. |
 | `sqliteIdbPersistence.ts` | IndexedDB persistence primitives (the fallback lane's file key, the write epoch), quota recovery and browser cache cleanup. |
 | `sqliteRowMappers.ts` | Row → domain mappers and numeric/enum sanitizers. |
 | `sqliteRowWriters.ts` | Domain → row upsert writers. |

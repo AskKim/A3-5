@@ -142,6 +142,25 @@ describe('WebSqliteAdapter schema-version boot', () => {
     expect(adapter.engineName).toBe('Local SQLite (WASM + Newer Build Vault)');
   });
 
+  it('refuses a save on a database from a newer build and names the reload action', async () => {
+    const source = new FakeVault('Newer Save Seed');
+    const seed = new WebSqliteAdapter('newer-save-seed', source);
+    await seed.initialize();
+    await seed.saveAnimal(makeAnimal('existing-1', { name: 'Existing Doe' }));
+    const bytes = await seed.exportRawSqliteBytes();
+    const future = await withSchemaVersion(bytes as Uint8Array, SQLITE_SCHEMA_VERSION + 1);
+
+    const vault = new FakeVault('Newer Save Vault');
+    primeVault(vault, future);
+    const adapter = new WebSqliteAdapter('newer-save-tab', vault);
+    await adapter.initialize();
+
+    await expect(
+      adapter.saveAnimal(makeAnimal('blocked-1', { name: 'Blocked Doe' }))
+    ).rejects.toThrow(/reload/i);
+    expect((await adapter.loadSnapshot()).animals.map((a) => a.name)).toEqual(['Existing Doe']);
+  });
+
   it('migrates a database written by an older build without losing the herd', async () => {
     const seeded = new FakeVault('Older Build Seed');
     const first = new WebSqliteAdapter('older-seed', seeded);

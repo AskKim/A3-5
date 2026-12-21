@@ -467,6 +467,28 @@ describe('WebSqliteAdapter internals under a failing edge', () => {
     expect(reader.getLoadedEpoch()).toBe(8);
   });
 
+  it('refuses a write after another tab saves a database from a newer build, and names reload', async () => {
+    const writer = new WebSqliteAdapter('s1b-newer-schema-writer');
+    await writer.initialize({ allowSeedFresh: true });
+    await writer.replaceSnapshot(snapshotWithAnimals('newer-schema-1'));
+    const currentBytes = await writer.exportRawSqliteBytes();
+    if (!currentBytes) throw new Error('expected saved SQLite bytes');
+
+    const SQL = await createSqlJsStatic();
+    const newerDb = new SQL.Database(currentBytes);
+    newerDb.run(`PRAGMA user_version = ${SQLITE_SCHEMA_VERSION + 1};`);
+    const newerBytes = newerDb.export();
+    newerDb.close();
+
+    const kv = installInMemoryIdb();
+    const reader = new WebSqliteAdapter('s1b-newer-schema-reader');
+    await reader.initialize({ allowSeedFresh: true });
+    kv.set(IDB_WRITE_EPOCH_KEY, { epoch: 8, writerTabId: 'other', updatedAtIso: '2026-12-17' });
+    kv.set(IDB_PRIMARY_KEY, newerBytes);
+
+    await expect(reader.saveAnimal(makeAnimal('newer-blocked-1'))).rejects.toThrow(/reload/i);
+  });
+
   it('reports no newer copy when both the database and the mirror reads fail', async () => {
     const kv = installInMemoryIdb();
     const adapter = new WebSqliteAdapter('s1b-stale-both');

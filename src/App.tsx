@@ -73,6 +73,12 @@ import {
   usePWAInstall,
 } from "./storage/storageProtection";
 import { markCleanSessionExit } from "./storage/crashLogger";
+import {
+  isDatabaseReloadRequired,
+  NEWER_DATABASE_RELOAD_SENTENCE,
+  subscribeDatabaseReloadRequired,
+} from "./storage/databaseSchemaStatus";
+import { freshReloadNowMs, withFreshReloadMarker } from "./utils/freshShellReload";
 import { getSafeLocalStorage } from "./storage/storageProbes";
 import { RouteErrorBoundary, RouteLoadingFallback } from "./utils/lazyRoute";
 import { GettingStartedView } from "./components/routes/home";
@@ -138,6 +144,13 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
     dismissUpdate: dismissPwaUpdate,
   } = usePwaUpdateStatus();
 
+  const [databaseReloadRequired, setDatabaseReloadRequired] = useState(
+    isDatabaseReloadRequired(),
+  );
+  useEffect(
+    () => subscribeDatabaseReloadRequired(setDatabaseReloadRequired),
+    [],
+  );
   const [showHerdSpeciesPicker, setShowHerdSpeciesPicker] = useState(false);
   const [showShortcutsHelp, setShowShortcutsHelp] = useState(false);
   // Publishes the on-screen keyboard's covered height as `--kb-inset`; the sheet utilities in
@@ -881,6 +894,43 @@ export default function App({ bridge, storageAdapter }: AppProps = {}) {
           tabIndex={-1}
           className="flex-1 w-full min-w-0 max-w-7xl mx-auto safe-area-inline pt-5 space-y-5 focus:outline-none"
         >
+          {/* Database written by a newer build: saving is stopped until the app is reloaded. */}
+          {databaseReloadRequired && (
+            <div role="alert" className={APP_TERRACOTTA_BANNER}>
+              <div className={APP_ALERT_BODY}>
+                <AlertTriangle
+                  className={APP_TERRACOTTA_ICON}
+                  aria-hidden="true"
+                />
+                <span className="break-words">
+                  {NEWER_DATABASE_RELOAD_SENTENCE}
+                </span>
+              </div>
+              <div className={APP_ALERT_ACTIONS}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    markCleanSessionExit();
+                    try {
+                      window.location.replace(
+                        withFreshReloadMarker(
+                          window.location.href,
+                          freshReloadNowMs(),
+                        ),
+                      );
+                    } catch {
+                      // Location replacement can be refused in a restricted shell; a plain reload still works.
+                      window.location.reload();
+                    }
+                  }}
+                  className="min-h-[44px] sm:min-h-[30px] max-w-full px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold"
+                >
+                  Reload
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Actionable Error / Quota / Persistence Failure Recovery Banner */}
           {store.errorMessage && (
             <div
