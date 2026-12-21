@@ -11,6 +11,8 @@
  * Zero DOM, zero Node built-ins, zero domain terminology.
  */
 
+import { sanitizeCssHexColor } from './sanitization';
+
 interface SemanticThemePalette {
   lightPrimary?: string;
   lightAccent?: string;
@@ -98,12 +100,6 @@ export function buildPrefixedTokenNames(prefix = '--app'): SemanticCssVariableTo
     danger: `${cleanPrefix}-danger`,
     onDanger: `${cleanPrefix}-on-danger`,
   };
-}
-
-function normalizeHexColor(hex: string | undefined, fallback: string): string {
-  const raw = (hex || '').trim();
-  if (/^#[0-9a-fA-F]{6}$/.test(raw)) return raw.toUpperCase();
-  return fallback.toUpperCase();
 }
 
 function hexToRgbTuple(hex: string): [number, number, number] {
@@ -219,13 +215,10 @@ export function sanitizeHexColorRecord<TKey extends string>(
   let hasAny = false;
   for (const key of allowedKeys) {
     if (!Object.prototype.hasOwnProperty.call(src, key)) continue;
-    const candidate = src[key];
-    if (typeof candidate === 'string') {
-      const trimmed = candidate.trim();
-      if (/^#[0-9a-fA-F]{6}$/.test(trimmed)) {
-        clean[key] = trimmed.toUpperCase();
-        hasAny = true;
-      }
+    const cleanHex = sanitizeCssHexColor(src[key]);
+    if (cleanHex) {
+      clean[key] = cleanHex;
+      hasAny = true;
     }
   }
   return hasAny ? clean : undefined;
@@ -248,16 +241,17 @@ export function resolveSemanticThemeCssVariables(
   const tokens = options?.tokenNames ?? buildPrefixedTokenNames(options?.cssVarPrefix ?? '--app');
 
   const merged: SemanticThemeDefaults = {
-    lightPrimary: normalizeHexColor(palette?.lightPrimary, defaults.lightPrimary),
-    lightAccent: normalizeHexColor(palette?.lightAccent, defaults.lightAccent),
-    lightSecondary: normalizeHexColor(palette?.lightSecondary, defaults.lightSecondary),
-    lightCanvas: normalizeHexColor(palette?.lightCanvas, defaults.lightCanvas),
-    lightSurface: normalizeHexColor(palette?.lightSurface, defaults.lightSurface),
-    darkPrimary: normalizeHexColor(palette?.darkPrimary, defaults.darkPrimary),
-    darkAccent: normalizeHexColor(palette?.darkAccent, defaults.darkAccent),
-    darkSecondary: normalizeHexColor(palette?.darkSecondary, defaults.darkSecondary),
-    darkCanvas: normalizeHexColor(palette?.darkCanvas, defaults.darkCanvas),
-    darkSurface: normalizeHexColor(palette?.darkSurface, defaults.darkSurface),
+    lightPrimary: sanitizeCssHexColor(palette?.lightPrimary) ?? defaults.lightPrimary.toUpperCase(),
+    lightAccent: sanitizeCssHexColor(palette?.lightAccent) ?? defaults.lightAccent.toUpperCase(),
+    lightSecondary:
+      sanitizeCssHexColor(palette?.lightSecondary) ?? defaults.lightSecondary.toUpperCase(),
+    lightCanvas: sanitizeCssHexColor(palette?.lightCanvas) ?? defaults.lightCanvas.toUpperCase(),
+    lightSurface: sanitizeCssHexColor(palette?.lightSurface) ?? defaults.lightSurface.toUpperCase(),
+    darkPrimary: sanitizeCssHexColor(palette?.darkPrimary) ?? defaults.darkPrimary.toUpperCase(),
+    darkAccent: sanitizeCssHexColor(palette?.darkAccent) ?? defaults.darkAccent.toUpperCase(),
+    darkSecondary: sanitizeCssHexColor(palette?.darkSecondary) ?? defaults.darkSecondary.toUpperCase(),
+    darkCanvas: sanitizeCssHexColor(palette?.darkCanvas) ?? defaults.darkCanvas.toUpperCase(),
+    darkSurface: sanitizeCssHexColor(palette?.darkSurface) ?? defaults.darkSurface.toUpperCase(),
   };
 
   if (themeMode === 'dark') {

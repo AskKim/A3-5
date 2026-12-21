@@ -537,7 +537,7 @@ export function BenchScreen({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {onQuickAddAnimal && (
+            {onQuickAddAnimal && (queue.length > 0 || benchFiltersActive) && (
               <button
                 type="button"
                 onClick={() => setQuickAddOpen(true)}
@@ -792,11 +792,19 @@ export function BenchScreen({
               ? cagesEnabled
                 ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
                 : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
-              : cagesEnabled
-                ? `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential cage-side entry.`
-                : `Add active or junior ${speciesProfile.name.toLowerCase()} records in the Herd Registry to start sequential animal entry.`}
+              : `Add your first ${speciesProfile.name.toLowerCase()} with Quick Add Animal to start.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+            {!benchFiltersActive && onQuickAddAnimal && (
+              <button
+                type="button"
+                onClick={() => setQuickAddOpen(true)}
+                className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Quick Add Animal</span>
+              </button>
+            )}
             {benchFiltersActive && (
               <button
                 type="button"
@@ -1338,7 +1346,7 @@ export function BenchScreen({
             </span>
           </div>
 
-          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)]">
+          <div className="divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl overflow-hidden bg-[var(--workspace-canvas)] space-y-2">
             {queue.map((row, idx) => {
               const isSelected = activeAnimal?.id === row.animal.id;
               const sessionSummaries = loggedSessionMap[row.animal.id];

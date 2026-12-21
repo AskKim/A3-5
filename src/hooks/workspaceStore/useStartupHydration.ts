@@ -117,6 +117,13 @@ type StartupLoadResult =
       error: unknown;
     };
 
+const SCANNED_ANIMAL_NOT_FOUND =
+  'Scanned animal profile was not found on this device. Open the Herd tab to pick an animal.';
+const LINKED_CAGE_NOT_FOUND =
+  'Linked cage or pen was not found on this device. Open the Home screen to find it.';
+const LINKED_TASK_NOT_FOUND =
+  'Linked calendar task was not found on this device. Open Tasks to find it.';
+
 /**
  * The first screen. While first run is unfinished, every launch lands on Home so the shell's
  * Getting Started gate can hold. After setup, a scanned deep link wins when its target still exists
@@ -191,23 +198,20 @@ function resolveRequestedLanding(
       landing.route = deepTarget.route === 'herd' ? 'herd' : 'dashboard';
     }
     if (deepTarget.animalId) {
-      landing.statusMessage =
-        'Scanned animal profile was not found in local records on this device (it may have been deleted or live on another device).';
+      landing.statusMessage = SCANNED_ANIMAL_NOT_FOUND;
     } else if (deepTarget.cageId) {
-      landing.statusMessage =
-        'Linked cage or pen was not found in local records (it may have been deleted).';
+      landing.statusMessage = LINKED_CAGE_NOT_FOUND;
     } else if (deepTarget.taskId) {
-      landing.statusMessage =
-        'Linked calendar task was not found in local records (it may have been deleted).';
+      landing.statusMessage = LINKED_TASK_NOT_FOUND;
     }
     return landing;
   }
   if (deepTarget.animalId || deepTarget.cageId || deepTarget.taskId) {
     landing.statusMessage = deepTarget.animalId
-      ? 'Scanned animal profile was not found in local records on this device.'
+      ? SCANNED_ANIMAL_NOT_FOUND
       : deepTarget.cageId
-        ? 'Linked cage or pen was not found in local records on this device.'
-        : 'Linked calendar task was not found in local records on this device.';
+        ? LINKED_CAGE_NOT_FOUND
+        : LINKED_TASK_NOT_FOUND;
     return landing;
   }
   if (requestedRoute) {

@@ -70,7 +70,7 @@ async function restoreRollingBackupUnqueued(
     },
     {
       action: 'restore rolling snapshot',
-      missingMessage: 'Could not load that rolling backup snapshot.',
+      missingMessage: 'Could not load that rolling backup snapshot. Try again.',
       safetyNote: 'Pre-rolling-restore safety snapshot',
       verifyRowCounts: true,
       verifyChecksum: true,

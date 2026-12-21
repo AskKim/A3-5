@@ -178,6 +178,29 @@ describe('ImportExportHubScreen backup & export workspaces', () => {
     }
   });
 
+  it('gives each single-animal exporter its own Subject Animal picker and label', () => {
+    renderHub();
+    const pickers = screen.getAllByRole('combobox', { name: 'Subject Animal' });
+    expect(pickers.length).toBeGreaterThanOrEqual(2);
+    const ids = pickers.map((picker) => picker.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const picker of pickers) {
+      expect(picker.id).toMatch(/-pedigree-animal-select-/);
+      expect((picker as HTMLSelectElement).value).toBeTruthy();
+    }
+    const formalCard = screen.getByRole('heading', { name: 'Formal Pedigree' }).closest('article');
+    const transferCard = screen.getByRole('heading', { name: 'Animal Transfer File' }).closest('article');
+    expect(formalCard).not.toBeNull();
+    expect(transferCard).not.toBeNull();
+    expect(
+      within(formalCard as HTMLElement).getByRole('combobox', { name: 'Subject Animal' })
+    ).toBeTruthy();
+    expect(
+      within(transferCard as HTMLElement).getByRole('combobox', { name: 'Subject Animal' })
+    ).toBeTruthy();
+    expect(screen.queryByRole('combobox', { name: /Subject Animal Subject Animal/ })).toBeNull();
+  });
+
   it('names the full backup Complete Backup in the exporters intro, not Complete Archive', () => {
     renderHub();
 

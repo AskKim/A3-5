@@ -44,6 +44,6 @@ Everything GitHub runs or reads for this repository. For architecture, rollout r
 ## Rules
 - **Backup branches keep two.** `promote-to-pedigree.yml` (prefix `backup/pre-promote`) and `push-to-dev-repo.yml` (prefix `backup/pre-dev-sync`) prune only after a successful push, keep the two newest timestamped backups per repo and delete older ones with their own prefix by REST API; a failed listing skips pruning and says so in the step summary.
 - **Local equivalents first.** `npm run verify` is the single local command; CI runs the same scripts. A new gate is added to `scripts/gates.json` and wired into `ci.yml`.
-- **Not every gate needs its own step.** The naming step calls `verify:cold-store` and `verify:engine-name` on purpose, so they need no step of their own.
+- **Not every gate needs its own step.** The naming step calls the cold-store and engine-name checks (`scripts/verify-cold-store.ts`, `scripts/verify-engine-name.ts`) on purpose, so they need no step of their own.
 - **Live plumbing is off-limits.** `deploy-pages.yml` and `release.yml` must not be modified without an explicit owner request; `npm run verify:pages-publication` guards `deploy-pages.yml` and the one dev publish call in `land-queue.yml`.
 - **Workflows need all three keys.** Every `.github/workflows/*.yml` declares `name`, `on`, and `jobs`, passes `actionlint`, and sets `timeout-minutes` on every job.

@@ -17,7 +17,7 @@
  * Chromium and the rootless libraries.
  *
  *   npx playwright install chromium && sh scripts/setup-browser-libs.sh
- *   npm run verify:task-list-print-pages
+ *   npm run verify:print-pages
  */
 
 import { existsSync } from 'node:fs';

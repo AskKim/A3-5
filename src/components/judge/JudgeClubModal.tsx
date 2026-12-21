@@ -12,6 +12,7 @@
 import { Phone, X } from 'lucide-react';
 import { FormEvent } from 'react';
 import { DialogShell } from '../DialogShell';
+import { JudgeModalNotesField } from './JudgeModalNotesField';
 import type { ClubFormState } from './judgeNotebookTypes';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
@@ -180,18 +181,11 @@ export function JudgeClubModal({
             className="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
           />
         </div>
-        <div className="sm:col-span-2">
-          <label htmlFor={`${baseId}-cNotes`} className="block font-semibold mb-1">
-            Notes
-          </label>
-          <textarea
-            id={`${baseId}-cNotes`}
-            rows={2}
-            value={clubForm.notes}
-            onChange={(e) => setClubForm((p) => ({ ...p, notes: e.target.value }))}
-            className="w-full px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]"
-          />
-        </div>
+        <JudgeModalNotesField
+          id={`${baseId}-cNotes`}
+          value={clubForm.notes}
+          onChange={(e) => setClubForm((p) => ({ ...p, notes: e.target.value }))}
+        />
       </div>
 
       <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--workspace-border)]">

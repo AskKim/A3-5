@@ -510,7 +510,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                       <div
                         role="group"
                         aria-label="Task view mode"
-                        className="inline-flex rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
+                        className="inline-flex gap-2 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] p-0.5"
                       >
                         <button
                           type="button"
@@ -555,7 +555,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                         Clear outdated and overdue tasks
                       </button>
                       {taskViewMode === 'list' && (
-                        <div className="flex items-center p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
+                        <div className="flex items-center gap-2 p-0.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
                           <button
                             type="button"
                             aria-pressed={taskFilter === 'open'}

@@ -22,6 +22,38 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 - Did: PREFLIGHT-PLAN-LINES-2: dropped retired plan commands from 4 preflight files — prompts/preflight/uni/run/agent-optimization-audit.md (lines 81, 126), prompts/preflight/uni/run/release-plan.md (line 27), prompts/preflight/uni/scripts/preflight-lint.mjs (line 475). preflight:gen, preflight:lint, verify:gates, tsc and git diff --check PASS; grep for plans:sync/plans:list/plans:claim in prompts/preflight/ now 0.
 - Ref: PREFLIGHT-PLAN-LINES-2 cleanup landed; no preflight file names plans:sync, plans:list or plans:claim.
+- Did: W1-P7-CLOSE-1: plan plans/workorder-w1-store-split.yaml was already closed and moved to plans/completed/ (state page 91c04b41e, docs merge d3c6e3b82). Re-checked on fresh origin/main tip cde112892: P5 merge 3c65f0b5a (source 164ad6db5) and P6 merge ae808dcff (source 7691f1477) are ancestors of origin/main. npm run audit:long-functions exit 0: useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 (from 1,051); findLongFunctionsInSource(..., 100): LitterOutcomeModal 771 (761 on e114d86fa, 951 at baseline), LitterMilestonesPanel 199. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts exit 0, 1/1 pass; storeContract + storeSliceBoundary 5/5 pass. All slices P4-P6 proved by the P1 gates; none parked. Added the dated re-check line under the P7 row in the completed plan.
+- Ref: W1-P7-CLOSE-1 re-check only; plan already closed and in plans/completed/; figures on cde112892; staging commit on main
+- Do not repeat: Nothing.
+
+### 2026-12-21 05:09 CST — dana
+
+- Did: TAP-SPACING-2: fixed Import/Export Default Species input/button overlap at 390x844; moved button beside field with 8 px gap, both 44 px tall; no new pairs under 8 px; checks pass; landed.
+- Ref: None.
+- Do not repeat: Nothing.
+
+### 2026-12-21 04:43 CST — dana
+
+- Did: Fixed TAP-SPACING-1 severe tap gaps at 390 x 844: added 8 px spacing to Species Hub task view and filter groups, Bench queue rows, Memo Pad view toggle and Pedigree generation buttons; left the Import/Export Default Species input and its chevron button alone because the button sits inside the field and spacing would change the layout shape. 23 of 25 severe controls are fixed; 2 severe controls (1 pair) remain. Re-measured in the built app: all touched gaps 8 px, scrollWidth 380. verify:gates, a11y targets, tsc, build and 10 focused suites pass.
+- Ref: src/components/SpeciesHubBlocks.tsx; src/components/BenchScreen.tsx; src/components/SpeciesMemoScreen.tsx; src/components/pedigree/PedigreeControlsPanel.tsx
+- Do not repeat: Nothing.
+
+### 2026-12-21 04:16 CST — dana
+
+- Did: Rechecked TAP-AND-CONTRAST-2026-12-21 in the built app at 390 x 844 on fresh origin/main 8b1788ce5: selected Herd Doe label measures 10.73:1 (page states 10.60:1) and every current contrast pair passes, so no colour edit was made; appended one dated recheck line with the worst ratio 10.73:1.
+- Ref: docs/agent/state/TAP-AND-CONTRAST-2026-12-21.md
+- Do not repeat: Nothing.
+
+### 2026-12-21 03:47 CST — dana
+
+- Did: ICS-IMPORT-FIXES-1 recheck: read docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md on fresh origin/main b8ad1377b and checked every fix it names; all present (part 1 left-out and unknown-name lists, Cancel labels, milestone timing in place; part 2 bulk deleteTasks in one store write; part 3 species-unknown pairing rows by default); no code edits; appended one dated recheck line at the end of the page (notes: Keep tasks in CalendarImportModal.tsx is line 787 not 791; part 1 visibility sentence superseded by part 3); tsc PASS; 13 ICS import suites 123 tests PASS; verify:gates PASS; build PASS.
+- Ref: docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md
+- Do not repeat: Nothing.
+
+### 2026-12-21 03:25 CST — dana
+
+- Did: ZOOM-REFLOW-390-1: measured built app at 390 x 844 at 100 percent and 150 percent browser zoom (260 x 563 CSS) on the pedigree explorer, certificate print preview, Style panel, blank-template dialog, Import/Export hub, calendar import dialog and Settings; every document scrollWidth equalled clientWidth; fixed two layout faults at 150 percent: CalendarImportModal.tsx Close button squeezed to 28 x 75 px with its label on five lines (added min-w-0 to the text column and shrink-0 to the button, now 57 x 36 px on one line), and PedigreeStylePanel.tsx breeder contact input squeezed to 30 px wide by the high-zoom min-width: 0 rule (min-w-[200px] to min-w-[200px]!, now 203 px wide on its own line); built build assets/index-BSy1G7hh.js; tsc, verify:a11y-targets, verify:gates and 6 suites (113 tests) PASS.
+- Ref: src/components/CalendarImportModal.tsx, src/components/print-preview/PedigreeStylePanel.tsx
 - Do not repeat: Nothing.
 
 ### 2026-12-21 02:34 CST — dana

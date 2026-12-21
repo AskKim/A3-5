@@ -37,6 +37,12 @@ import type { RollingBackupMeta } from '../app/ports/storageProtection';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
 import { ModuleBadge } from './ModuleBadgeInspector';
 
+const ROLLING_BACKUP_KIND_LABEL = 'Rolling IndexedDB Snapshot (Fallback)';
+
+function restoreBackupButtonName(kindLabel: string, timestampIso: string, byteSize: number): string {
+  return `Restore ${kindLabel} from ${new Date(timestampIso).toLocaleString('en-US')}, ${formatByteSizePure(byteSize)}`;
+}
+
 interface UnifiedBackupVaultPanelProps {
   opfsSupported: boolean;
   opfsBackups: VaultBackupMetadata[];
@@ -440,6 +446,11 @@ export function UnifiedBackupVaultPanel({
                       </button>
                       <button
                         type="button"
+                        aria-label={restoreBackupButtonName(
+                          VAULT_KIND_LABELS[item.kind],
+                          item.createdAtIso,
+                          item.byteSize
+                        )}
                         onClick={() => {
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`opfs:${item.key}`);
@@ -479,7 +490,7 @@ export function UnifiedBackupVaultPanel({
               >
                 <div className="min-w-0 space-y-0.5">
                   <div className="font-medium text-[var(--workspace-ink)] flex flex-wrap items-center gap-x-1.5">
-                    <span>Rolling IndexedDB Snapshot (Fallback)</span>
+                    <span>{ROLLING_BACKUP_KIND_LABEL}</span>
                     <span className="text-[var(--workspace-muted)]">·</span>
                     <span className="font-mono text-[11px] text-[var(--workspace-muted)] tabular-nums">
                       {new Date(rb.savedAtIso).toLocaleString('en-US')}
@@ -526,6 +537,11 @@ export function UnifiedBackupVaultPanel({
                     <>
                       <button
                         type="button"
+                        aria-label={restoreBackupButtonName(
+                          ROLLING_BACKUP_KIND_LABEL,
+                          rb.savedAtIso,
+                          rb.byteSize
+                        )}
                         onClick={() => {
                           setConfirmDeleteKey(null);
                           setConfirmRestoreKey(`idb:${rb.key}`);

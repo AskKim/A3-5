@@ -186,6 +186,18 @@ plus the destructive tests and the database tests. *Kim's word.*
   existing registration has no app hook that cancels it (`OFFLINE-SW-BROWSER-UPDATE-1`). That is a
   code read, not a seen screen.
 
+- **No app-side hook exists for `OFFLINE-SW-BROWSER-UPDATE-1`; the row stays leaking and outside the
+  tag.** The worker's fetch listener answers only the `/build.json` GET and the share-target POST and
+  returns for every other non-POST (`src/sw.ts:157-186`, return at `:174`); `precacheAndRoute`
+  (`src/sw.ts:188`) is also inside the worker. Registration is the generated `registerSW` call wired
+  at `src/main.tsx:3` and `:29`, started from `src/storage/pwaUpdateManager.ts:594`, `:626-630` and
+  `:637`, which can defer or call `registration.update()` (`:542-546`) but cannot route the browser's
+  own `/sw.js` fetch. The build uses `injectManifest` with `src/sw.ts` and its precache globs at
+  `vite.config.ts:711-722`; the only repo-owned host worker passes every request straight to
+  `env.ASSETS.fetch` (`sites/worker.js:49-50`) and `deploy-pages.yml` has no `/sw.js` rewrite. The
+  browser fetches a service-worker script outside the worker's fetch event, so there is no app hook
+  to cancel or cache it.
+
 
 - **Held by a decision.** The eleven modules on the keep-off list stay hidden and off. Of those eleven, five are
   the ones the live row `2026-12-14-five-hidden-modules-are-not-a-bundle` speaks for: they are not a

@@ -22,12 +22,114 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 3: themeColor.ts imports sanitizeCssHexColor from sanitization.ts for resolveSemanticThemeCssVariables fallback and sanitizeHexColorRecord; normalizeHexColor deleted; behavior identical (only #RRGGBB trimmed and upper-cased; shorthand, 4/8-digit and bad values rejected); added table-driven shape test; keeper 627 and dev 673 static edges unchanged; section 1 count now 25 groups (4 gone, 1 kept by decision, 24 open)
+- Ref: Rows 3 and 12 handled as decided; row 3 single hex validator landed with callers on it and no export name removed; findings page and docs/README row updated
+- Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: Fix red test: startupHydration.test.ts:70 now expects the current scanned-animal sentence; read the whole file, no other expectation quoted old copy; no production file touched
+- Ref: src/hooks/__tests__/startupHydration.test.ts
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 04:19 CST — chats (chat: error-messages-walk-2026-12-21)
+
+- Did: Idle work shape 5 error-message walk on fresh origin/main ed1fb1806 keeper build assets/index-D0jd49go.js: re-walk at 390x844 and 1280x900 after the ERROR-WORDS copy round fixed 35 earlier dead ends; found 3 remaining failures on this tip — worst is still the Google Calendar connect error with wrong cause/way out and Connected as Google Account contradiction; new skipped-PDF sentence points to the Paper & PDF Pedigree Scanner that is hidden in the keeper build; slow-boot notice remains a dead end; bad import, wrong file types, storage full, offline save and expired sign-in passed. Landed docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md with index rows and live-docs line; no app code changed.
+- Ref: Landing docs/agent/findings/ERROR-MESSAGES-WALK-2026-12-21.md plus index rows, live-docs line and wire entry through the Merge Train; no code change.
+- Do not repeat: Nothing; report-only.
+- Chat: error-messages-walk-2026-12-21
+### 2026-12-21 04:26 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 46-53 checked and recorded: 4 stand, 0 gone, 4 changed; section 3 closed with 48 tests listed; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 04:31 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Extracted the duplicated judge modal Notes textarea (R6 section 1 row 16) into src/components/judge/JudgeModalNotesField.tsx and pointed JudgeClubModal and JudgeExpenseModal at it, keeping the -cNotes/-eNotes ids, Notes label, rows=2, change handlers and classes; added judgeModalNotesField.render.test.tsx and marked row 16 fixed in this round with checks.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md row 16; checks: npm test exit 0 (861 files, 9670 passed, 1 skipped), verify:coverage exit 0, build PASS, verify:chunks PASS (dev preview 673 static edges unchanged), doc gates PASS; branch queue pushed through Merge Train, commit and merge shas to follow.
+- Do not repeat: No other R6 row or R8 touched; no modal behaviour, dialog wiring, save path, engine, domain or storage change.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:27 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 5: desktopBridgeAdapter.ts exports getTauriInvokeFn and desktopSandboxClient.ts imports it; local getInvoke deleted; behavior identical; measured before/after keeper (base `/`): 627 static edges, 127 precache entries / 4606 KiB -> 627 static edges, 127 precache entries / 4606 KiB; dev preview (base `/A3-5/`): 673 static edges, 134 precache entries / 4918 KiB -> 673 static edges, 134 precache entries / 4918 KiB; keeper (base `/`) entry chunk 378,742 -> 378,745 B (+3 B accepted by Casey); row 12 written as kept by decision with the chunk-graph reason; section 1 count now 26 groups (3 gone, 1 kept by decision, 25 open)
+- Ref: Rows 5 and 12 handled as decided; row 5 shared resolver landed with both callers on it and no export name removed; row 12 kept by decision and off the open list; findings page and docs/README row updated with measured numbers
+- Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Recorded OFFLINE-SW-BROWSER-UPDATE-1 evidence in V3_TAG: no app-side hook for browser-owned GET /sw.js; row stays leaking
+- Ref: docs/agent/V3_TAG.md
+- Do not repeat: V3 tag offline row evidence done; no code change
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:08 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 31-45 checked and recorded: 4 stand, 4 gone, 7 changed; section 3 now lists 48 tests; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 03:43 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: Fix row for shape 20 screen-reader findings on fresh origin/main 48554acc8: gave all five backup Restore buttons accessible names from each row's kind/date/size and gave each single-animal exporter Subject Animal picker a unique DOM id and label; updated SCREEN-READER-2026-12-21.md to 0 bad names; names, ids and labels only, no visual redesign, App.tsx untouched.
+- Ref: Fresh Chromium AX read at 390 x 844 on the fixed dev build confirms 5 named Restore buttons and 2 named Subject Animal pickers with values Clover Edited - Rabbit, 5 snapshots, 0 duplicate DOM ids; focused 4 files / 117 tests, lint, verify:bundle-budget both directions and verify:gates pass; new count 0 bad names.
+- Do not repeat: Real screen-reader speech, native date picker, Restore/Delete actions and coverage floor not run.
+- Chat: chat 2ebbed1c6a88
+### 2026-12-21 03:43 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed the stale herd screen class contract in herdScreenBulkAndFilters.render.test.tsx: gap-2 gaps, max-sm:gap-2, max-sm:-mt-[15px], dropped sm:gap-2; comment now names TAP-AND-CONTRAST-2026-12-21.md
+- Ref: src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx
+- Do not repeat: Herd screen test fixed; no source change
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-21 03:28 CST — chats (chat: chat 2ebbed1c6a88)
+
+- Did: Idle shape 20 screen-reader walk of add rabbit -> edit rabbit -> save backup on fresh origin/main f01423cc9 at 390 with Chromium accessibility tree; wrote docs/agent/state/SCREEN-READER-2026-12-21.md with index rows; no code changed.
+- Ref: 7 bad-name controls across 3 defects: five bare Restore buttons on Import/Export local backups, one empty Subject Animal picker in Animal Transfer File, one doubled Subject Animal Subject Animal picker in Formal Pedigree (duplicate DOM id); onboarding, add/edit, Herd, record, quick backup banner and other backup controls read clean; no bare number, single letter or punctuation-only names.
+- Do not repeat: Fix row for duplicate Subject Animal id and Restore button names; real screen-reader speech and native date picker not run.
+- Chat: chat 2ebbed1c6a88
+### 2026-12-21 03:12 CST — chats (chat: freebuff/8807fde806d83ae83c0d7433)
+
+- Did: Did: Data-safety round trip on fresh origin/main feed7bde2 in the real app at 390x844: one rich Rabbit (ARBA-1234567, GC-201, 2 legs, 2 shows incl. E-Leg attachment, 3 care logs, weight history, notes, photo, wool harvest) offloaded via Sold -> Offload photos and logs -> Offloaded animals -> Restore to Active Herd, then exported with Admin Back Up Now, wiped via Settings Erase everything in this browser, and restored with Restore / Replace (.JSON). Recursive diffs: offload/restore changed only status Sold -> Active, updatedAt (restore timestamp) and a 1-byte storedBytes overcount 561 -> 560 with identical image bytes; backup/wipe/restore changed only settings backup bookkeeping. ARBA registration number survived every path. Wrote docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md; no code changed.
+- Ref: Ref: Findings page docs/agent/findings/OFFLOAD_BACKUP_ROUND_TRIP_2026-12-21.md on base feed7bde2; docs only.
+- Do not repeat: Do not repeat: Nothing; no fix needed for the 1-byte storedBytes correction.
+- Chat: freebuff/8807fde806d83ae83c0d7433
+### 2026-12-21 03:19 CST — chats (chat: verify-scripts-group-1)
+
+- Did: Grouped VERIFY-SCRIPTS-GROUP-1 on fresh origin/main 458682476: 12 small one-check verify:* scripts into verify:docs (structure, licence, rule-duplication), verify:static (contrast, facades), verify:import-copy (3 import sentence checks), verify:print-pages (blank and task-list print pages) and the existing verify:naming (cold-store, engine-name); verify:* scripts 75 -> 67, npm scripts 129 -> 121, scripts/gates.json 57 -> 52, ci.yml steps grouped, every check still runs; old scripts and grouped scripts both pass on the same tree; state page docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md indexed on docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt.
+- Ref: Land through the Merge Train; branch freebuff/verify-scripts-group-1; state docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md; no AskKim/staging edits.
+- Do not repeat: Waiting on the Merge Train landing; queue branch and merge sha to follow.
+- Chat: verify-scripts-group-1
 ### 2026-12-21 03:04 CST — chats (chat: freebuff/b72bd888cf89ca612e860748)
 
 - Did: Answered why Reports is off in the keeper build: MODULE_STATUS.reports is HIDDEN, only admin flips in the dev preview, no keeper switch or stored setting, reports route omitted from the keeper build; off on purpose since d8a2db74b/CHANGELOG.md:38
 - Ref: Wrote docs/agent/findings/REPORTS_MODULE_OFF_BY_DEFAULT_2026-12-21.md with code and running-keeper-build evidence; no app code changed
 - Do not repeat: Nothing; docs-only landing
 - Chat: freebuff/b72bd888cf89ca612e860748
+### 2026-12-21 03:27 CST — chats (chat: freebuff/0c64c27d4a6f93d4ac21528c)
+
+- Did: Look-only new-build walk at 390 wide on fresh main d8ce325ca (build A d8ce325c/index-Dd-30VPg.js, build B e4f9d2ea/index-DJ74iEWQ.js on the same origin): focus/visibility check triggers a service-worker update; on idle Herd the card shows Applying Update... for about 1.5 s then the page reloads itself; with the Add Rabbit dialog open and Half Filled Kit typed the update defers with a clear notice and keeps the input, then auto-applies after Discard changes; both builds share SQLite schema 19 and backup schema 6 so no cross-schema write; recorded the narrow old-code-to-newer-database path (old tab syncing newer DB bytes without schema notice, INSERT OR REPLACE omits new columns) and the upgrade gate reading backup schema 6 not SQLite 19; wrote docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
+- Ref: docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md; docs only; no app code changed
+- Do not repeat: nothing.
+- Chat: freebuff/0c64c27d4a6f93d4ac21528c
+### 2026-12-21 03:20 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Cut R6 section 3 row 13 archivedCullKind hard-cull test, covered by cullCounts.test.ts:108-112; kept rows 1, 2, 3, 4, 5, 7, 10 and 15; 8 tests remain
+- Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; src/components/herd/__tests__/archivedCullKind.test.ts; docs/README.md
+- Do not repeat: R6 section 3 cut round done; no source changed
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:18 CST — chats (chat: freebuff-ew2)
+
+- Did: ERROR-WORDS round 2: 15 more keeper-facing dead-end failure sentences now name a next step (weather, rolling backup, offload selection, parent search, restore verification, deep links, kindling import); added keeperFailureSentences guard test; 2 messages left for owner decision; 7 screenshots at 390.
+- Ref: claims: branch freebuff/b39dbe5ca55d7fd22998d41f, landing via Merge Train
+- Do not repeat: waits: owner decision on switched-off-module link notice and no-predefined-sample-data notices
+- Chat: freebuff-ew2
+
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
 - Did: Look-only signal-loss walk at 390 wide on local production build of 294cea41c (v0.1.0-alpha.3, builtAt 2026-12-21T08:48:52.202Z, entry assets/index-BH1AnU1s.js): added Bramble online, cut the network and saved weight 4#8 and Journal Note (both kept), reloaded offline from the service-worker cache (both entries present), restored and saved weight 5#2 and Journal Note (4 entries total). Offline toasts said Weight Check logged. / Journal Note logged.; banner No connection. Everything you save stays on this device. showed at 390 when navigator.onLine was false, but no banner appeared when requests failed while the cloud browser kept navigator.onLine true, before or after reload; no work dropped; no sent/pending view in the keeper build. Wrote docs/agent/findings/OFFLINE_SIGNAL_LOSS_KEEPER_WALK_2026-12-21.md with README rows and LIVE_DOCS line; no code, copy or test changed.
@@ -46,6 +148,18 @@ marker, newest first.
 - Ref: No open claims; ready to land via Merge Train queue branch.
 - Do not repeat: Merge Train drain.
 - Chat: chat 5ff2ab2b
+### 2026-12-21 03:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 16-30 checked and recorded: 8 stand, 0 gone, 7 changed; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 03:39 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 26: pedigreeBridge.ts now imports toUint8Array from engine/binaryEncoding.ts and the local copy is deleted; row 12 stopped with a note because importing NATIVE_OAUTH_REDIRECT_URI into cloudAppFolderSync.ts rebuilds the pedigreeAppWiring <-> storage-sqlite <-> storage-sync chunk cycle and grouping nativeOAuth into a shared chunk adds a static edge or grows the dev entry chunk past its ceiling; section 1 count now 27 groups (2 gone, 27 stand)
+- Ref: Rows 12 and 26 checked as asked; row 26 duplicate removed with no behavior change and public exports unchanged; row 12 copies are equal but left alone on the bundle/chunk constraint; findings page and docs/README count updated; gates and focused tests pass
+- Do not repeat: Row 12 needs a safe engine-shared home outside the chunk cycle; full npm test result follows
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 

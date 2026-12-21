@@ -477,7 +477,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                 }
                 placeholder="Optional breeder website or contact footer line..."
                 aria-label="Optional breeder website or contact footer line"
-                className="flex-1 min-w-[200px] min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
+                className="flex-1 min-w-[200px]! min-h-[44px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-ink)] placeholder:text-[var(--workspace-muted)]"
               />
             )}
           </div>
