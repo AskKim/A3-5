@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:10 CST — dana
+
+- Did: PREFLIGHT-PLAN-LINES-2: dropped retired plan commands from 4 preflight files — prompts/preflight/uni/run/agent-optimization-audit.md (lines 81, 126), prompts/preflight/uni/run/release-plan.md (line 27), prompts/preflight/uni/scripts/preflight-lint.mjs (line 475). preflight:gen, preflight:lint, verify:gates, tsc and git diff --check PASS; grep for plans:sync/plans:list/plans:claim in prompts/preflight/ now 0.
+- Ref: PREFLIGHT-PLAN-LINES-2 cleanup landed; no preflight file names plans:sync, plans:list or plans:claim.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 02:34 CST — dana
 
 - Did: TAP-TARGETS-FOLLOWUP-4: raised the print-preview notice rows in PreviewNotices.tsx to 44 px: Dismiss file export error button (32 -> 44 px, min-h and min-w), Dismiss print notice button at phone width (28 -> 44 px) and at wide width (32 -> 44 px), Share Web Page button (34 -> 44 px) and Save HTML File button in the blocked-print banner (34 -> 44 px); size classes only; triggered the blocked-print notice with window.print throwing and the file error with URL.createObjectURL throwing in headless Chromium at 390 x 844 on production build assets/index-CBCDGvMq.js; notice text uncut, dialog and document scrollWidth stayed 390; tsc, verify:a11y-targets, verify:gates and 3 suites (80 tests) PASS.
