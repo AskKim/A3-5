@@ -68,6 +68,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   15: 0,
   16: 0,
   17: 0,
+  18: 0,
 };
 
 let SQL: SqlJsStatic;
@@ -165,7 +166,7 @@ function declaredDefault(ddl: string): string | number | null {
 
 describe('forward-only SQLite migration matrix', () => {
   it('has a legacy fixture for every version the app has ever stamped', () => {
-    expect(SQLITE_SCHEMA_VERSION).toBe(18);
+    expect(SQLITE_SCHEMA_VERSION).toBe(19);
     for (let version = 0; version < SQLITE_SCHEMA_VERSION; version += 1) {
       expect(
         LEGACY_FIXTURES[version],

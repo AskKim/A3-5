@@ -67,7 +67,7 @@ describe('theme contrast pins', () => {
     expect(hubBackup).toContain(
       'bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50'
     );
-    expect(hubBackup).toContain('Not recommended');
+    expect(hubBackup).toContain('Not needed for most keepers');
   });
 
   it('routes the named buttons and default placeholders through the pinned tokens', () => {
