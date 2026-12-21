@@ -29,8 +29,10 @@ export function describeKindlingImport(result: KindlingImportResult): string {
   }
   if (imported > 0) return `Imported ${plural(imported, 'row')}.`;
   if (existing > 0) return `No new rows - these ${existing} are already here.`;
-  if (result.skipped.length > 0) return `No rows imported. ${plural(result.skipped.length, 'row')} skipped.`;
-  return 'No rows in that file.';
+  if (result.skipped.length > 0) {
+    return `No rows imported. ${plural(result.skipped.length, 'row')} skipped. Check the listed rows, then try again.`;
+  }
+  return 'No rows in that file. Pick a file with birth records.';
 }
 
 export function KindlingCsvImportCard({

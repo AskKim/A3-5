@@ -167,8 +167,8 @@ async function runDestructiveRestoreInner<P extends RestorePayload>(
           : 'the committed records do not match the file checksum';
         deps.notify(
           safetySnapshot
-            ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back.`
-            : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}).`
+            ? `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Your previous workspace was put back. Try again.`
+            : `Restore verification failed (expected ${expected.animals} animals / ${expected.photos} photos, found ${detail}). Try again.`
         );
         // The banner quotes this message, and the safety rollback above already ran: say that the
         // keeper's own workspace is still here, not just that the restore failed.

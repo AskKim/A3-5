@@ -127,7 +127,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     expect(landing.activeSpeciesName).toBe('Sheep');
     expect(landing.route).toBe('herd');
     expect(landing.statusMessage).toBe(
-      'Scanned animal profile was not found in local records on this device (it may have been deleted or live on another device).'
+      'Scanned animal profile was not found on this device. Open the Herd tab to pick an animal.'
     );
   });
 
@@ -139,7 +139,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
 
     expect(landing.statusMessage).toBe(
-      'Linked cage or pen was not found in local records (it may have been deleted).'
+      'Linked cage or pen was not found on this device. Open the Home screen to find it.'
     );
   });
 
@@ -151,20 +151,24 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
 
     expect(landing.statusMessage).toBe(
-      'Linked calendar task was not found in local records (it may have been deleted).'
+      'Linked calendar task was not found on this device. Open Tasks to find it.'
     );
   });
 
   it('says so on this device when the species itself is not configured here', () => {
     expect(
       resolveStartupLanding(snapshot, makeDeepTarget({ animalId: 'x' }), null).statusMessage
-    ).toBe('Scanned animal profile was not found in local records on this device.');
+    ).toBe(
+      'Scanned animal profile was not found on this device. Open the Herd tab to pick an animal.'
+    );
     expect(resolveStartupLanding(snapshot, makeDeepTarget({ cageId: 'x' }), null).statusMessage).toBe(
-      'Linked cage or pen was not found in local records on this device.'
+      'Linked cage or pen was not found on this device. Open the Home screen to find it.'
     );
     expect(
       resolveStartupLanding(snapshot, makeDeepTarget({ taskId: 'x' }), null).statusMessage
-    ).toBe('Linked calendar task was not found in local records on this device.');
+    ).toBe(
+      'Linked calendar task was not found on this device. Open Tasks to find it.'
+    );
   });
 });
 

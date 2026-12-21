@@ -91,6 +91,12 @@ marker, newest first.
 - Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; src/components/herd/__tests__/archivedCullKind.test.ts; docs/README.md
 - Do not repeat: R6 section 3 cut round done; no source changed
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:18 CST — chats (chat: freebuff-ew2)
+
+- Did: ERROR-WORDS round 2: 15 more keeper-facing dead-end failure sentences now name a next step (weather, rolling backup, offload selection, parent search, restore verification, deep links, kindling import); added keeperFailureSentences guard test; 2 messages left for owner decision; 7 screenshots at 390.
+- Ref: claims: branch freebuff/b39dbe5ca55d7fd22998d41f, landing via Merge Train
+- Do not repeat: waits: owner decision on switched-off-module link notice and no-predefined-sample-data notices
+- Chat: freebuff-ew2
 
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
