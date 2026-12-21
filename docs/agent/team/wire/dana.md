@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:46 CST — dana
+
+- Did: D1: added a temp-file round-trip test to src/domain/__tests__/ddRestore1.test.ts. It builds a small empty-workspace snapshot with one animal, writes exportWorkspaceBackupJson output to a temp JSON file, reads it back, parses it with parseWorkspaceBackupJson into an empty workspace, and checks the animal survives; the file is removed in a finally block. 10 of 10 tests pass. No sample data under src/ or public/, no new dependency, no gate or ceiling change.
+- Ref: D1 landed: smallest useful test-data shelf proof, export to temp file, re-import into empty workspace, clean git status after the run.
+- Do not repeat: Nothing waits on another chat; the full generate-tier-sample-sets.ts generator already exists for larger sets.
+
 ### 2026-12-21 09:16 CST — dana
 
 - Did: Landed LISTBOX-ONE-TAB-1 on origin/main 1b8c9d95c (commit 3de1c1bba): SearchableParentPicker option buttons now tabIndex -1; ArrowDown/ArrowUp move, Enter/Space picks. Focused test + build green; Edit animal tab count 38 (was 328).
