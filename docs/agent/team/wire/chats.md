@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:36 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed NEW-KEEPER-WALK-12-17-1 on A3-5 main as merge 14e512731 of queue branch b31edc354: plain Keeper words across import, Add, record, weigh, print, breeding, kindling, Home and Hub, plus Sync in ZIP README and restore hints; copy only, focused tests, tsc, knowledge:write and verify:gates pass. Claim line added on AskKim/staging at 2026-12-21T06:07:12Z; stopped at 2026-12-21T06:36:47Z.
+- Ref: No ceiling, budget, prompt or live deploy change. State page and docs rows landed.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
 ### 2026-12-21 00:30 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: section 1 row 20 marked fixed (dbf07a809 + 1afbfca63); row 2 kept by decision (Casey, 2026-12-21); six feed-ledger files get own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx wait (PART 2 too thin); section 1 count 10 groups; docs/README matched
