@@ -6,9 +6,10 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Print-stage presenters shared by every printable surface: CSS scoping into the caller's print-stage selector,
- * `@page`/orientation detection, executable-markup stripping, and the abort/error wording for a
- * failed download, share or PDF export. None of this touches the DOM or the domain model, so it
- * lives with the document-export feature instead of inside `PrintPreviewModal`.
+ * `@page`/orientation detection, executable-markup stripping, and the abort check (`isPrintPreviewAbortError`)
+ * for a cancelled download, share or PDF export. User-facing failure wording stays in
+ * `src/components/PrintPreviewModal.tsx` (`formatPrintPreviewFileError`). None of this touches the DOM or the
+ * domain model, so it lives with the document-export feature instead of inside `PrintPreviewModal`.
  */
 
 const MIN_PREVIEW_ZOOM = 0.2;
