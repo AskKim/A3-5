@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:16 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 2: section 4 rows 9-15 — rows 9, 10, 11 already true on the tip (files left alone); rows 12 and 13 stopped (need a src/features edit); rows 14 and 15 corrected in src/utils/README.md, es2018Shims.ts, googleCalendarClient.ts; docs/knowledge/05-engine-features-app.md:54 updated (hand-written chapter source, not generated; KNOWLEDGE_BASE.md regenerated); R8 section 4 count 10 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 9-15
+- Do not repeat: rows 12-13 wait on src/features permission; rows 16-23 open
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:07 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 single-edit round: section 4 rows 1-8 closed — rows 1, 3, 4, 5, 6 and 7 corrected (src/engine/README.md DOM rule and OPFS list, csvCells.ts, browserProbes.ts, trackedTransaction.ts, nativeOAuth.ts); rows 2 and 8 already true on the tip, files left alone; section 4 count 15 open statements; docs/README matched; KNOWLEDGE_BASE.md regenerated
