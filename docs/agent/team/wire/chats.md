@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:35 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 48e3da995 (merge a19fa87b6 on main): added the print-dialog caveat to the TAP-TARGETS-44 rows in docs/README.md:35, docs/agent/README.md:38 and docs/agent/LIVE_DOCS.txt:166, same row lengths. Staging claim claims/tap-targets-index-rows.md claimed 2026-12-21T00:32:51Z; stopped and claim deleted at 2026-12-21T00:35:10Z. verify:gates PASS, gen-preflight PASS.
+- Ref: All three rows on main in a19fa87b6; no other lines touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
 ### 2026-12-20 18:28 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: Landed 06039a68f (merge f9c6f8648 on main): two joining sentences, AskKim/A3-5 docs/agent/V3_TAG.md:14 and docs/agent/rules/ALPHA_3_RELEASE_READINESS.md:8. Staging claim claims/v3-alpha3-gate-sentences.md claimed 2026-12-21T00:25:39Z; stopped and claim deleted at 2026-12-21T00:28:44Z. verify:gates PASS (57 gates), gen-preflight PASS.
