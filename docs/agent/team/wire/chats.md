@@ -40,6 +40,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md row 16; checks: npm test exit 0 (861 files, 9670 passed, 1 skipped), verify:coverage exit 0, build PASS, verify:chunks PASS (dev preview 673 static edges unchanged), doc gates PASS; branch queue pushed through Merge Train, commit and merge shas to follow.
 - Do not repeat: No other R6 row or R8 touched; no modal behaviour, dialog wiring, save path, engine, domain or storage change.
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:27 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed R8 section 1 row 5: desktopBridgeAdapter.ts exports getTauriInvokeFn and desktopSandboxClient.ts imports it; local getInvoke deleted; behavior identical; measured before/after keeper (base `/`): 627 static edges, 127 precache entries / 4606 KiB -> 627 static edges, 127 precache entries / 4606 KiB; dev preview (base `/A3-5/`): 673 static edges, 134 precache entries / 4918 KiB -> 673 static edges, 134 precache entries / 4918 KiB; keeper (base `/`) entry chunk 378,742 -> 378,745 B (+3 B accepted by Casey); row 12 written as kept by decision with the chunk-graph reason; section 1 count now 26 groups (3 gone, 1 kept by decision, 25 open)
+- Ref: Rows 5 and 12 handled as decided; row 5 shared resolver landed with both callers on it and no export name removed; row 12 kept by decision and off the open list; findings page and docs/README row updated with measured numbers
+- Do not repeat: Nothing blocking; full suite, coverage, build and bundle checks run before landing
+- Chat: freebuff/4bad12444441a81329a86e9e
 
 ### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
 
