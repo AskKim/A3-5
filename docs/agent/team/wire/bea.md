@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 04:22 CST — bea
+
+- Did: Landed TRAIN-BATCH-QUEUE-1: npm run land:batch -- <sha> ... queues 1 to 6 commits on their own queue-* branches in one push so one Merge Train run carries the batch, then polls each outcome; limit 6 because the train tries up to 16 clean branches in one combined check and falls back in chunks of 6 with a 22-minute soft budget. Batch success: Actions run 50779002582 landed queue-1797848377098-9cd96ad (9cd96ad) and queue-1797848377099-745ca4d (745ca4d) in one run -> main 467ecaaaa (a third branch arriving mid-run also landed; Done — 3 landed, 0 quarantined). Batch failure: Actions run 50777756742 failed the combined checks across 2 branches on verify:gates FAIL verify:silent-catches, bisected 2 -> [1,1], quarantined fc1aeda as failed-1797847998334-fc1aeda and landed 827920b -> main db520aa, run red. Single-branch path kept unchanged and used for this final docs/wire landing. State page docs/agent/state/TRAIN-BATCH-QUEUE-2026-12-21.md.
+- Ref: Commit ready and pushed 2026-12-21 10:19:35 UTC; merge landed 2026-12-21 10:20:42 UTC; wait 1 min (66 s). Code commit 9cd96ad, notes commit 745ca4d, main 467ecaaaa. Integrity guard, every gate and failure behavior kept; no release.yml, deploy-pages.yml, live repo, ceiling, gate-list, master-prompt or scorecard change.
+- Do not repeat: Nothing waits on Bea. Quarantined failed-1797847998334-fc1aeda was this row's own first code branch, fixed and landed as 9cd96ad; delete that failed branch after the row closes.
+
 ### 2026-12-17 22:18 CST — bea
 
 - Did: Landed SCANNER-POSTTAG-1 at docs/plans/workorder-scanner-posttag.md and added its post-V3-tag pointer row to docs/plans/handoff-v4-engine-extraction.yaml so the V4 process carries the order.
