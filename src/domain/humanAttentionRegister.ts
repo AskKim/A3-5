@@ -986,6 +986,36 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           },
         ],
       },
+      {
+        id: 'decision-bench-date-label',
+        title: 'Name the Bench date field',
+        summary:
+          'The Bench entry form labels its date field with a word Kim does not accept. The page asks for one plain name for that field. The proposed name is "Entry date" (TERMS-BENCH-1). No code changes until Kim picks.',
+        action:
+          'Name the Bench date field. The proposed name is "Entry date"; say the word you want and the label work can start.',
+        doneWhen: 'The field name is chosen and the label work can start.',
+        tier: 'soft',
+        evidence: [
+          { path: 'docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md', contains: 'TERMS-BENCH-1' },
+        ],
+      },
+      {
+        id: 'decision-zoom-leftovers',
+        title: 'Decide the two zoom leftovers at 390 px',
+        summary:
+          'Two zoom items are left after the 2026-12-21 reflow work. The Add Rabbit Weight hint clips at 1280 and 400 percent zoom, and the 390 px widths (195 and 98 CSS px) are narrower than the 320 px reflow width, so 9 clips show at 200 percent zoom and 35 at 400 percent. Kim decides which of the two to fix and which to accept (ZOOM-CLIP-320-1).',
+        action:
+          'Say which zoom leftover to fix and which to accept: the Add Rabbit Weight hint at 1280 and 400 percent zoom, or the 390 px widths at 200 and 400 percent zoom.',
+        doneWhen: 'Both zoom leftovers have a decision and the chosen one has a work row.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/ZOOM-CLIP-320-2026-12-21.md',
+            contains:
+              'The 390 px widths (195 and 98 CSS px) are narrower than the 320 px reflow width',
+          },
+        ],
+      },
     ],
   },
   {
