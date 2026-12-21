@@ -129,7 +129,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
       animals: [makeAnimal('real-1', { updatedAt: '2026-06-14T11:00:00.000Z' })],
     });
 
-    // 1. Never backed up -> needs reminder & shows banner for real data
+    // 1. No copy off this device yet -> needs reminder & shows banner for real data
     const never = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(never.level).toBe('never_backed_up');
     expect(never.needsReminder).toBe(true);
@@ -338,14 +338,14 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(status.detail).toContain(
       'Import/Export → Complete Backup (.ZIP)'
     );
-    expect(status.detailOnHub).toContain('No backup file has been saved yet.');
+    expect(status.detailOnHub).toContain('No copy saved off this device yet.');
     expect(status.detailOnHub).toContain('Complete Backup (.ZIP)');
     expect(status.detailOnHub).not.toContain('Import/Export');
     expect(status.detailOnHub).not.toContain('Settings');
     expect(status.detailOnHub).not.toContain('→');
   });
 
-  it('says a backup was restored, not Never backed up, after a file restore', () => {
+  it('says a backup was restored, not no copy off device, after a file restore', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({
       settings: makeSettings({
@@ -363,7 +363,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     expect(status.lastExportLabel).toBe(
       'Restored from pedigree-full-backup-2026-06-14-195032.json'
     );
-    expect(status.lastExportLabel).not.toContain('Never backed up');
+    expect(status.lastExportLabel).not.toContain('No copy saved off this device yet');
     expect(status.level).toBe('up_to_date');
     expect(status.headline).toBe('Backup restored');
     expect(status.lastExportRelative).toBe('5m ago');
@@ -395,7 +395,7 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.lastExportLabel).toContain('Restored');
     expect(status.lastExportLabel).toContain('(.ZIP)');
-    expect(status.lastExportLabel).not.toContain('Never backed up');
+    expect(status.lastExportLabel).not.toContain('No copy saved off this device yet');
     expect(status.level).toBe('up_to_date');
   });
 
@@ -411,18 +411,20 @@ describe('backupStatus — freshness evaluation, sample gating & readable timest
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
     expect(status.headline).toBe('Restored from a local snapshot');
-    expect(status.detail).toContain('No backup file has been saved yet');
+    expect(status.detail).toContain('No copy saved off this device yet');
     expect(status.lastExportLabel).toContain('Restored from local snapshot');
-    expect(status.lastExportLabel).not.toContain('Never backed up');
+    expect(status.lastExportLabel).not.toContain('No copy saved off this device yet');
   });
 
-  it('still says Never backed up when there is neither a backup nor a restore', () => {
+  it('says no copy is off the device yet when there is neither a backup nor a restore', () => {
     const nowMs = new Date('2026-06-15T12:00:00.000Z').getTime();
     const snap = makeEmptySnapshot({ animals: [makeAnimal('real-1')] });
     const status = evaluateBackupStatus(snap, null, nowMs, 0);
     expect(status.level).toBe('never_backed_up');
-    expect(status.lastExportLabel).toBe('Never backed up');
-    expect(status.headline).toBe('No backup file saved yet');
+    expect(status.lastExportLabel).toBe('No copy saved off this device yet');
+    expect(status.headline).toBe('No copy saved off this device yet');
+    expect(status.detail).toContain('Local snapshots stay in this browser.');
+    expect(status.detailOnHub).toContain('Local snapshots stay in this browser.');
   });
 
   it('formats readable relative and local timestamps safely', () => {
