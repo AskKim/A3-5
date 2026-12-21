@@ -40,6 +40,41 @@ import {
 import { scopeStorageKey } from './storageNamespace';
 
 export { isQuotaExceededError };
+
+/** The banner sentence shown when the app has seen a storage refusal and no save has succeeded since. */
+export const STORAGE_FULL_BANNER_MESSAGE =
+  "This app's storage in this browser is full. Free some space, or export a backup first.";
+/** Scoped marker that lets the known full state survive a reload without ever throwing. */
+export const STORAGE_FULL_MARKER_KEY = scopeStorageKey('sf');
+
+/** Reads the persisted full-storage marker; blocked storage reads false and never throws. */
+export function readStorageFullKnown(): boolean {
+  try {
+    return getSafeLocalStorage()!.getItem(STORAGE_FULL_MARKER_KEY) === '1';
+  } catch {
+    // Blocked storage reads mean "not known full"; false is the safe capability answer.
+    return false;
+  }
+}
+
+/** Persists the full-storage marker; blocked storage writes are swallowed and still notify. */
+export function writeStorageFullKnown(): void {
+  try {
+    getSafeLocalStorage()!.setItem(STORAGE_FULL_MARKER_KEY, '1');
+  } catch {
+    // Blocked storage must never throw from a failure path.
+  }
+}
+
+/** Clears the persisted full-storage marker after a successful save or import commit. */
+export function clearStorageFullKnown(): void {
+  try {
+    getSafeLocalStorage()!.removeItem(STORAGE_FULL_MARKER_KEY);
+  } catch {
+    // Blocked storage must never throw from a success path.
+  }
+}
+
 /** Native container metadata re-exported for callers of this module. */
 export type NativeContainerInfo = PlatformContainerInfo;
 

@@ -40,7 +40,7 @@ import {
   stripRestoredBackupBookkeeping,
 } from '../../domain/backupStatus';
 import { formatByteSizePure } from '../../domain/imageOptimizationSpec';
-import { getAdjustedNowIsoUtc } from '../../storage/storageProtection';
+import { clearStorageFullKnown, getAdjustedNowIsoUtc } from '../../storage/storageProtection';
 import { logDiagnosticEvent } from '../../storage/crashLogger';
 import { invalidateSpeciesSelectorCache } from './speciesSelectors';
 import { clearPhotoCache } from './usePhotoCache';
@@ -302,6 +302,7 @@ export function useBackupFileTransfers(deps: BackupFileTransfersDeps): BackupFil
           await nextPaint();
           await adapterRef.current!.replaceSnapshot(finalSnapshot);
           await reloadFromAdapter();
+          clearStorageFullKnown();
           const conflictCard = describeImportConflictCard(flagRes);
           if (conflictCard) {
             setImportConflictAlert(conflictCard);

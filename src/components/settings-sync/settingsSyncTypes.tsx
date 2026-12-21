@@ -190,6 +190,13 @@ export function detectSmartInstallEnvironment(
   return { kind: 'chromium', isAndroid };
 }
 
+/** The Settings summary phrase shown in place of the browser-estimate percentage when full is known. */
+export const STORAGE_FULL_SETTINGS_SUMMARY =
+  'Storage is full. Export a backup or free some space.';
+/** The one plain explanation line under the Settings summary when full is known. */
+export const STORAGE_FULL_SETTINGS_NOTE =
+  "The browser's reported space can be higher than what it lets this app write.";
+
 export interface SettingsAndSyncScreenProps {
   snapshot: WorkspaceSnapshot;
   activeSpeciesName: string;

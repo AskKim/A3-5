@@ -161,7 +161,7 @@ describe('SettingsAndSyncScreen', () => {
 
     expect(screen.getByText('App Configuration & Master Preferences')).toBeTruthy();
     expect(screen.getByText('Changes since your last backup')).toBeTruthy();
-    expect(screen.getByText(/0\.6% of browser space/)).toBeTruthy();
+    expect(screen.getByText(/about 0\.6% of the space this browser reports/)).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Save App Preferences' })).toBeNull();
   });
 
