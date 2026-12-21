@@ -7,9 +7,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 `main` takes landings from one process only: the Merge Train.
 An agent runs `npm run land`, which puts its commit on a `queue-*` branch and waits; in a cloud chat the shell has no GitHub credentials, so the chat pushes the `queue-*` branch through the connected GitHub push and checks `origin/main` by hand.
-The train merges that branch, rebuilds the generated files, runs the gates, and moves `main`.
+`npm run land:batch -- <sha> <sha> [...]` pushes up to six commits to their own `queue-*` branches in one push, so one train run carries the batch.
+The train merges that branch, or the batch, rebuilds the generated files, runs the gates, and moves `main`.
 You do not push to `main`, and you do not wait for a pull request or a review.
-A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched.
+A branch that conflicts or fails the gates is parked as `failed-*` with its commits kept, and `main` is not touched; in a batch, the clean branches land and the failing branch is quarantined alone, and the run ends red.
 The cleanup workflow deletes a `failed-*` branch when all its changes are already on current `origin/main`, including one that landed in another form and shows no `+` line in `git cherry` (for example a merge-only branch whose content is on main); any branch with a `+` line, a fetch or ref error, the two named branches, or younger than the grace period stays.
 A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
@@ -94,6 +95,11 @@ The pieces:
   until `origin/main` contains that commit, or until the `failed-<id>` branch or the `merge-train`
   commit status reports a quarantine. `--dry-run` prints the plan, changes nothing and needs no
   credentials; `--no-wait` enqueues and returns.
+- **`npm run land:batch -- <sha> <sha> [...]`** (`scripts/land.ts --batch`) accepts 1 to 6 commits
+  or refs, refuses duplicate commits and more than 6, and pushes all their `queue-*` branches in one
+  `git push` so one train run sees the batch. It polls each branch; a quarantined branch is named as
+  `failed-<id>`, clean branches still land, and the command exits 1 when any branch is quarantined
+  or still waiting at the timeout.
 - **`.github/workflows/land-queue.yml`** is the single writer, running `scripts/merge-train.ts` with
   `MERGE_TRAIN=1`. It drains `queue-*` branches with a clean preflight first and preflight-failing
   branches after them, oldest first inside each group, with branches at the same commit sharing the
@@ -134,6 +140,7 @@ The pieces:
 - **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
 - **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
+- **Queue a few branches together:** `npm run land:batch -- <sha> <sha> [...]` takes up to six commits; the train tries them in one combined check, bisects on failure, lands the clean ones and quarantines only the failing branch.
 - **Per-drain batching:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
 ##### What was retired, and why
@@ -398,7 +405,7 @@ above is closed by a commit on `main`.
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
 [`REMAINING_WORK.md`](../state/REMAINING_WORK.md); plans live in `AskKim/staging` `plans/` and are
-read-only from A3-5, a chat claims one on the wire, and a finished plan is deleted in the run that
+read-only from A3-5, a chat claims one in its own file in `AskKim/staging` `claims/`, and a finished plan is deleted in the run that
 finishes it — see [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).
 Read them at the tip, because the counts move under every landing and none of them is this campaign's.
 

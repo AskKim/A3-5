@@ -35,6 +35,12 @@ marker, newest first.
 - Ref: docs/agent/V3_TAG.md
 - Do not repeat: V3 tag offline row evidence done; no code change
 - Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-21 04:08 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 31-45 checked and recorded: 4 stand, 4 gone, 7 changed; section 3 now lists 48 tests; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 03:43 CST — chats (chat: chat 2ebbed1c6a88)
 
