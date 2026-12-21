@@ -14,6 +14,7 @@
 import { utf8StringToBytes } from '@engine/binaryEncoding';
 import { CSV_UTF8_BOM, escapeCsvCellWithLimit } from '@engine/codecs/textFormats';
 import { slugifySegment } from '@engine/primitives';
+import { createFeatureModule } from '../featureModule.interface';
 import type { IFeatureModule } from '../featureModule.interface';
 import type {
   CsvExportOptions,
@@ -109,25 +110,19 @@ export function createCsvExporterFeatureModule(): IFeatureModule<
   { schemaId?: string },
   { ready: boolean; lastSchemaId?: string }
 > {
-  let ready = false;
-  let lastSchemaId: string | undefined;
-
-  return {
+  return createFeatureModule<
+    { schemaId?: string },
+    { ready: boolean; lastSchemaId?: string }
+  >({
     metadata: {
       id: 'csv-exporter',
       name: 'Schema-Agnostic CSV Exporter',
       version: '1.0.0',
       description: 'Reusable RFC-4180 tabular exporter with UTF-8 BOM and formula-cell sanitization.',
     },
-    async initialize(context) {
-      lastSchemaId = context.config?.schemaId;
-      ready = true;
+    initialState: { lastSchemaId: undefined },
+    applyConfig: (state, config) => {
+      state.lastSchemaId = config?.schemaId;
     },
-    async dispose() {
-      ready = false;
-    },
-    getStateSnapshot() {
-      return { ready, lastSchemaId };
-    },
-  };
+  });
 }

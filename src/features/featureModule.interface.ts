@@ -53,3 +53,28 @@ export interface IFeatureModule<TConfig = Record<string, unknown>, TState = unkn
   /** Optional snapshot of feature state for persistence or diagnostic export */
   getStateSnapshot?(): TState;
 }
+
+
+export function createFeatureModule<TConfig = Record<string, unknown>, TState extends { ready: boolean } = { ready: boolean }>(
+  options: {
+    metadata: FeatureMetadata;
+    initialState: Omit<TState, 'ready'>;
+    applyConfig: (state: TState, config: TConfig | undefined) => void;
+  }
+): IFeatureModule<TConfig, TState> {
+  let state = { ready: false, ...options.initialState } as TState;
+
+  return {
+    metadata: options.metadata,
+    async initialize(context) {
+      options.applyConfig(state, context.config as TConfig | undefined);
+      state.ready = true;
+    },
+    async dispose() {
+      state.ready = false;
+    },
+    getStateSnapshot() {
+      return { ...state };
+    },
+  };
+}
