@@ -4,7 +4,7 @@ How work is picked up in this repository, and what any agent working here is hel
 
 ## 1. Where the queue is
 
-`docs/agent/state/REMAINING_WORK.md` is the queue. It counts every open plan file in `docs/plans/`, every open row inside them, how many plans are claimed, how many claims have gone quiet, and it lists each plan with the next action, the files it touches and what done means.
+`docs/agent/state/REMAINING_WORK.md` is the queue. Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; this page lists each plan's next action, files and what done means. Plan and claim counts are not kept here.
 
 Open work is `[TODO]` rows in YAML plans under `AskKim/staging` `plans/`; a row is taken by writing a claim file in that repo's `claims/`. The retired `npm run plans:index -- --write` and `npm run verify:remaining-work` have no replacement. Queue: `docs/agent/state/REMAINING_WORK.md`. Claim and land: `docs/agent/rules/LANDING.md`. Plan file wins on disagreement.
 
