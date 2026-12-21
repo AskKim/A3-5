@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:56 CST — dana
+
+- Did: T1-QR-HANDOFF-1: QR profile deep links (route=herd with an animalId) now parse with isHandoff=true, so the receiving app can tell a scanned QR handoff apart from other deep links. No URL, word, budget or gate change; tsc 0, 66 focused tests pass, verify:gates 0, verify:bundle-budget 0, build 0, git diff --check 0.
+- Ref: AskKim/staging plans/workorder-mvp-transfer-importers-and-photos.yaml row T1 (QR handoff); code commit 4d68649aa landed as merge 6c5ac39b1 on origin/main (83 s wait), registry rebuild b3b512e81.
+- Do not repeat: Left in T1: the three open scope questions for Kim (whether the share card prints a QR at all, whether PEDIGREE_QR_GENERATIONS applies to it, whether the QR is reachable in the keeper build), the buyer-facing wording for Bea (a scanned QR is only a link carrying no pedigree data), HANDOFF-8 species memo, the preview's 'Health issues: 2' not naming parents, and a fresh two-device walk of the new sentences.
+
 ### 2026-12-21 12:16 CST — dana
 
 - Did: A11Y-P2-DATE-FOCUS-RING-1 landed: input[type='date']:focus-within:not(:focus-visible) in src/index.css draws the sage ring on the inner date-picker stop; pinned in calendarImportModal.render.test.tsx. Code 37e3b13b9, merge f4c45e484, tip 2d4d9bcb8.
