@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
 import { Eye, EyeOff, FolderSync, KeyRound, Loader2, Share2, Upload } from 'lucide-react';
 
 import type { SyncConflictEntry, SyncOperation } from '../../domain/syncOutbox';
@@ -32,7 +33,7 @@ export interface HubSyncPanelProps {
   cloudSyncBusy: boolean;
   cloudSyncEnabled: boolean;
   cloudSyncState: CloudSyncClientState | null;
-  conflictRowLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  conflictRowLock: ReturnType<typeof useAsyncKeyedLock>;
   cryptoSupported: boolean;
   deltaImportRef: RefObject<HTMLInputElement | null>;
   deltaShareLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };

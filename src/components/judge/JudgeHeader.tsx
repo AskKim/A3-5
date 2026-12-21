@@ -9,6 +9,7 @@
  * every handler, submit lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards, formatting and copy.
  */
+import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
 import { AlertTriangle, ArrowLeft, Building2, Calendar, Download, FileText, Gavel, Printer, Receipt } from 'lucide-react';
 import { formatCurrencyCents, JudgeAssignment, JudgeClubContact, JudgeExpense } from '../../domain/models';
 import type { JudgeTabId } from './judgeNotebookTypes';
@@ -17,7 +18,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { SpeciesProfile } from '../../domain/models';
 
 export interface JudgeHeaderProps {
-  actionLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  actionLock: ReturnType<typeof useAsyncKeyedLock>;
   activeTab: JudgeTabId;
   availableYears: string[];
   currencyCode: string;

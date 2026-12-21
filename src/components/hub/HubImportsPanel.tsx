@@ -769,7 +769,7 @@ export function HubImportsPanel({
                           pendingRestoreInspection.inspection.replaceImpact
                             .currentAnimalsNotInIncoming
                         }{' '}
-                        existing local animal(s) are not in this backup
+                        existing local animals are not in this backup
                         {droppedPreview.length > 0 && !showAllDroppedAnimals
                           ? `: ${droppedPreview.join(', ')}${
                               droppedRestCount > 0 ? `, and ${droppedRestCount} more` : ''
@@ -811,13 +811,13 @@ export function HubImportsPanel({
                     <strong className={HUB_CLASS_8}>
                       {pendingRestoreInspection.inspection.mergeImpact.newAnimalsToAdd}
                     </strong>{' '}
-                    new animal(s) &amp;{' '}
+                    new animals &amp;{' '}
                     <strong className={HUB_CLASS_8}>
                       {pendingRestoreInspection.inspection.mergeImpact.newPhotosToAdd}
                     </strong>{' '}
                     new photo(s), while matching{' '}
                     {pendingRestoreInspection.inspection.mergeImpact.existingAnimalsMatched}{' '}
-                    existing animal(s) and{' '}
+                    existing animals and{' '}
                     {pendingRestoreInspection.inspection.mergeImpact.existingPhotosMatched}{' '}
                     photo(s). A matched record is replaced only when the file copy is newer;
                     otherwise the copy already here stays.

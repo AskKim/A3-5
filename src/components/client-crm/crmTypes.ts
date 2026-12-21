@@ -30,6 +30,7 @@ import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades'
 
 import type { useAsyncKeyedLock, useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { evaluateAnimalActiveWithdrawal } from '../../domain/alerts';
+import { formatCentsToInput } from '../economics/ledgerDrafts';
 
 export interface ClientCrmScreenProps {
   activeData: ActiveSpeciesData;
@@ -128,8 +129,7 @@ export interface ReservationFormDraft {
 }
 
 export function centsToInputString(cents: number | undefined): string {
-  if (!cents || !Number.isFinite(cents) || cents <= 0) return '';
-  return (cents / 100).toFixed(2);
+  return formatCentsToInput(cents);
 }
 
 export function parseInputToCents(raw: string): number {

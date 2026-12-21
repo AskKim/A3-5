@@ -9,6 +9,7 @@
  * owns the state; this hook receives the bindings it reads and returns the same handlers it did,
  * unchanged in body, order, guards, thresholds and messages.
  */
+import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
 import { useRef } from 'react';
 import type { ExternalExporterDescriptor } from '../../domain/exporters/exporterTypes';
 import { PedigreeGenerationDepth } from '../../domain/models';
@@ -36,7 +37,7 @@ export interface useHubImportActionsParams {
   binderIncludeArchived: boolean;
   deltaUploadLock: { isSubmitting: boolean; isLockedNow: () => boolean; runLocked: <T>(fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
   encryptOutgoingSync: boolean;
-  exporterActionLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => Promise<T> | T) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  exporterActionLock: ReturnType<typeof useAsyncKeyedLock>;
   exporterAnimalId: string;
   exporterGenerations: PedigreeGenerationDepth;
   exporterSpeciesScope: string;
