@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:21 CST — chats (chat: freebuff/9d193ec95c1d2791d231d2e9)
+
+- Did: Moved Casey's human items into the owner queue: added soft rows decision-engine-package-name, device-galaxy-site-data-clear and device-webkit-select-keyboard-recheck. Cleanup-time comments already match the 17 */6 cleanup cron; repo creation is covered by settings-owner-created-repos; CSV blank-fields line, new-keeper starter-CSV defect, after-tag tidy order and HOW_TO_UPDATE live press are agent or doc work; Kim's second guidance page has no repo anchor.
+- Ref: A3-5 branch fix/human-queue-casey; commit and merge shas to follow; verify:human-register, check:doc-claims, audit:docs -- --check and git diff --check pass.
+- Do not repeat: Nothing; three new rows wait on Kim or a real device at her pace.
+- Chat: freebuff/9d193ec95c1d2791d231d2e9
+
 ### 2026-12-21 07:07 CST — chats (chat: freebuff/b39dbe5ca55d7fd22998d41f)
 
 - Did: Landed ERROR-WORDS round 2 both owner-decision sentences on main via merge 692557a31 (commit fa3e28f02), emptied the guard test ALLOWED allowlist, and added follow-up 390x844 keeper-build screenshots ew2-390-08-offload-nothing-selected.png and ew2-390-09-restore-verification-failure.png to the round 2 page with README rows updated. Offload screen shows the exact new sentence via browser map fault injection (normal UI passes one saved animal and the builder throws on zero targets); restore-verification failure shows the generic banner and vault error because the changed Restore verification failed sentence is cleared in the same tick by reportPersistenceFailure, and the screenshot used an injected post-write mismatch.
