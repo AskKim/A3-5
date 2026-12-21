@@ -45,6 +45,7 @@ rewritten; a newer report is a new page.
 | [`EVANS-NAME-ONLY-2026-12-21.md`](./state/EVANS-NAME-ONLY-2026-12-21.md) | Evans name-only mentions reworked in 7 source files; protected pages and real `.XPEDX` names left. |
 | [`TWO-TABS-ASLEEP-2026-12-21.md`](./state/TWO-TABS-ASLEEP-2026-12-21.md) | Asleep-tab catch-up test added and red-checked; no app code changed. |
 | [`EVERY-SCREEN-CLIPS-2026-12-21.md`](./state/EVERY-SCREEN-CLIPS-2026-12-21.md) | Clipped-line fixes and 390/1280 recheck; Pedigree card text still clips (next job). |
+| [`PHONE-WIDTH-PEDIGREE-2026-12-21.md`](./state/PHONE-WIDTH-PEDIGREE-2026-12-21.md) | Phone-width Pedigree: toolbar controls at 44 px tall and the phone subject picker helper; fit-on-open preview default held for Kim. |
 | [`PEDIGREE-CARD-TEXT-2026-12-21.md`](./state/PEDIGREE-CARD-TEXT-2026-12-21.md) | Pedigree card text cut-line counts at 390/1280; stopped for Kim's choice. |
 | [`ICS-IMPORT-FIXES-2026-12-21.md`](./state/ICS-IMPORT-FIXES-2026-12-21.md) | Calendar-import fixes parts 1 to 3, including species-unknown rows shown by default; duplicate-skip matching waits for Kim. |
 | [`windows-shell-phase2-2026-12-21.md`](./state/windows-shell-phase2-2026-12-21.md) | Windows shell Phase 2/3 workorder by `buffy`: first-group extras built (start minimized, Jump List, `.json` file associations, drag-and-drop import), Linux static and pure-std tests only, Windows runtime checks open. |

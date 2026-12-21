@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1
 - Do not repeat: row 19 two feed-ledger files; sections 3 and 4 untouched
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 00:31 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: PHONE-WIDTH-PEDIGREE-1 close (docs only): both defects are already on main from earlier landings — certificate and blank-template preview toolbar controls at 44 px tall in 867851c60 (merge 0be80263a), and the phone subject picker repeats the full label under the select in b14087c7f (merge e2cce7dff). This landing adds docs/agent/state/PHONE-WIDTH-PEDIGREE-2026-12-21.md and its two index rows; no source, test, ceiling, deploy or prompt change. Fit-on-open preview default stays held for Kim. Also updated AskKim/staging plans/pretag-waiver-2026-12-21.md in commit 7144b1e7d: moved FIRST-IMPORT-COPY-1, QADD-NIT-1, QADD-NIT-2 and ICS-IMPORT-FIXES-1 to Done, already on main, with commit evidence; ICS-RT-11 and ICS-RT-12 stay noted as waiting on Kim's duplicate-skip rule.
+- Ref: PHONE-WIDTH-PEDIGREE-1 recorded and closed; fit-on-open preview default still held for Kim's call.
+- Do not repeat: Fit-on-open preview default waits on Kim; no new matcher and no guessed parent for ICS-RT-11/12.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
 
 ### 2026-12-21 00:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
