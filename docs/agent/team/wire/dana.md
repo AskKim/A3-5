@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:55 CST — dana
+
+- Did: TEST-WEIGHT-CUT-LAND-1 landed ten duplicate test arms in two Merge Train runs and removed pair 6's empty describe
+- Ref: Suite stays green with the same two known-red failures; 203.13 s then 187.65 s
+- Do not repeat: nothing waits
+
 ### 2026-12-21 10:49 CST — dana
 
 - Did: T1-HANDOFF-7-SLICE-1: the animal profile now shows a plain repair sentence beside an empty Sire or Dam card when Notes carry the repair marker from an import (missing parent ID not in the herd); small red-first test in animalProfileView.render.test.tsx; checks tsc 0, focused 50 tests pass, verify:gates 0, build 0, git diff --check 0; browser walk at 390 merged a transfer file with missing parents and saw both sentences; landed.
