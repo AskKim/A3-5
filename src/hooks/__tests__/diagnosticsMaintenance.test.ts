@@ -272,7 +272,7 @@ describe('resetDatabaseConnectionAction', () => {
     await resetDatabaseConnectionAction(deps);
 
     expect(setSnapshot).toHaveBeenCalledTimes(1);
-    expect(notices.join(' ')).toContain('Local database connection reset (0 animals & 0 photos intact)');
+    expect(notices.join(' ')).toContain('Database connection reset. Your 0 animals and 0 photos are safe.');
   });
 
   it('reports a failed reset instead of throwing', async () => {
@@ -298,7 +298,7 @@ describe('resetDatabaseConnectionAction on a bare adapter', () => {
     await resetDatabaseConnectionAction(deps);
 
     expect(setSnapshot).toHaveBeenCalledTimes(1);
-    expect(notices.join(' ')).toContain('Local database connection reset (1 animal & 0 photos intact)');
+    expect(notices.join(' ')).toContain('Database connection reset. Your 1 animals and 0 photos are safe.');
   });
 });
 
