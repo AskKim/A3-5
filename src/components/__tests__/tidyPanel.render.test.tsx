@@ -69,6 +69,7 @@ describe('the Tidy step on the System Backup screen', () => {
     expect(confirm.textContent).not.toMatch(/Recent finished chore/);
     expect(confirm.textContent).toMatch(/open chores/i);
     expect(confirm.textContent).toMatch(/every animal, breeding, care log and photo/i);
+    expect(confirm.textContent).toMatch(/Tidied chores cannot be brought back\./);
     expect(deleteTasks).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: /^tidy now$/i }));

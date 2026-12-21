@@ -22,6 +22,7 @@ import {
   makeSettings,
 } from '../../domain/__tests__/testFixtures';
 import type { WorkspaceSnapshot, WorkspaceTask } from '../../domain/models';
+import { TIDY_TASK_TITLE, addMonthsToIsoDate } from '../../domain/workspaceTidy';
 
 afterEach(cleanup);
 
@@ -432,7 +433,6 @@ describe('Tasks screen', () => {
   });
 
   it('schedules the next four-month tidy chore when the tidy reminder is ticked off', async () => {
-    const { addMonthsToIsoDate, TIDY_TASK_TITLE } = await import('../../domain/workspaceTidy');
     const tidyTask = task({
       id: 'tidy-1',
       title: TIDY_TASK_TITLE,
@@ -453,6 +453,36 @@ describe('Tasks screen', () => {
         })
       )
     );
+  });
+
+  it('matches workspaceTidy for the tidy title check and month-end four-month clamp', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 9, 31, 12, 0, 0));
+      const tidyTask = task({
+        id: 'tidy-month-end',
+        title: TIDY_TASK_TITLE,
+        dueDateIso: todayDateIso(),
+      });
+      const onSaveTask = vi.fn(async () => true);
+      renderScreen({ tasks: [tidyTask], onSaveTask });
+
+      fireEvent.click(screen.getByRole('button', { name: /Complete Tidy app data/i }));
+
+      await waitFor(() =>
+        expect(onSaveTask).toHaveBeenCalledWith(
+          expect.objectContaining({
+            title: TIDY_TASK_TITLE,
+            species: 'Rabbit',
+            dueDateIso: addMonthsToIsoDate(todayDateIso(), 4),
+            completed: false,
+          })
+        )
+      );
+      expect(addMonthsToIsoDate(todayDateIso(), 4)).toBe('2027-02-28');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('does not send a blank chore and keeps the form open when the save is refused', async () => {

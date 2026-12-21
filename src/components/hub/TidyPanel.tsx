@@ -165,7 +165,8 @@ export function TidyPanel({
           )}
           <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
             It keeps every animal, breeding, care log and photo. It also keeps open chores, chores
-            with no due date, chores finished in the last 12 months, and every backup file.
+            with no due date, chores finished in the last 12 months, and every backup file. Tidied
+            chores cannot be brought back.
           </p>
           {plan.ignoredTaskIdsChanged && (
             <p className="text-[11px] text-[var(--workspace-muted)]">
