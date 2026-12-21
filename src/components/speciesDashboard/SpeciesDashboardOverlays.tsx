@@ -17,10 +17,8 @@ import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { Animal, ShowEvent } from '../../domain/models';
-import {
-  countSpeciesRecordBreakdown,
-  formatSpeciesRecordBreakdown,
-} from '../../domain/speciesRecordBreakdown';
+import { countSpeciesRecordBreakdown } from '../../domain/models';
+import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
