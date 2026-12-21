@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:04 CST — dana
+
+- Did: A11Y-P3-ARROW-KEYS-1 landed: the sample-data removal menu now follows the BreedPicker arrow pattern; ArrowDown and ArrowUp move focus through the items with wrap, Home and End go to first and last, Enter picks, Escape closes and returns focus to the button; new keyboard test in sampleDataNudges.render.test.tsx (code a6a2760b7, merge bfb0c255f); audit report section 8 updated (staging b541a5bb5).
+- Ref: Nothing.
+- Do not repeat: Nothing.
+
 ### 2026-12-21 10:55 CST — dana
 
 - Did: TEST-WEIGHT-CUT-LAND-1 landed ten duplicate test arms in two Merge Train runs and removed pair 6's empty describe
