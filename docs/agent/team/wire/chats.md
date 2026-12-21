@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Commit bf2eaa3cb ready 2026-12-21T21:01:04Z UTC; merge landed at 2026-12-21T21:02:40Z UTC as 740f6ba79; wait 1 minute (66 seconds).
 - Do not repeat: Nothing waits on another chat; row DONE on staging main; no other row, walk, AskKim/Pedigree, gate, ceiling, release file or master prompt change.
 - Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 15:20 CST — chats (chat: freebuff/r8-row11-opfs-write-retry-2026-12-21)
+
+- Did: Landed R8 row 11: added private OPFS handle-body and quota-retry helpers in opfsStream.ts and routed all three write paths through them; behavior and log text unchanged.
+- Ref: New OPFS write helper test covers clean close, failed body, single quota retry, second quota error and exact messages; storage tests, lint, layers, gates and budget pass; full suite has one pre-existing unrelated hook test failure also failing on base 740f6ba79.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row11-opfs-write-retry-2026-12-21
 
 ### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
 

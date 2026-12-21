@@ -627,6 +627,50 @@ async function openOpfsHandleSink(fh: OpfsFileHandle): Promise<{
   throw new Error('OPFS file handle supports neither createWritable nor createSyncAccessHandle.');
 }
 
+async function runOpfsHandleBody(
+  handle: OpfsCloseableHandle,
+  body: () => Promise<void>
+): Promise<void> {
+  let bodySucceeded = false;
+  try {
+    await body();
+    bodySucceeded = true;
+  } finally {
+    if (bodySucceeded) {
+      await safeAwaitOpfsClose(handle);
+    } else {
+      try {
+        await safeAwaitOpfsClose(handle);
+      } catch {
+        // Preserve primary write error so QuotaExceededError recovery runs cleanly
+      }
+    }
+  }
+}
+
+async function runOpfsWriteWithQuotaRetry(
+  write: () => Promise<void>,
+  failureMessage: (removedFiles: number) => string
+): Promise<void> {
+  try {
+    await write();
+  } catch (err) {
+    // Quota-exceeded tmp purge triggers one retry; other errors rethrow.
+    if (isOpfsQuotaError(err)) {
+      const purged = await purgeOpfsTmp();
+      emitOpfsLog({
+        level: 'warn',
+        category: 'memory',
+        message: failureMessage(purged.filesRemoved),
+        error: err,
+      });
+      await write();
+      return;
+    }
+    throw err;
+  }
+}
+
 export async function writeFileToOpfsDir(
   dir: OpfsDirectoryHandle,
   fileName: string,
@@ -651,42 +695,18 @@ export async function writeFileToOpfsDir(
       }
     }
     const sink = await openOpfsHandleSink(fh);
-    let bodySucceeded = false;
-    try {
+    await runOpfsHandleBody(sink.handle, async () => {
       await sink.writeChunk(data);
       await sink.flushAndSize();
-      bodySucceeded = true;
-    } finally {
-      if (bodySucceeded) {
-        await safeAwaitOpfsClose(sink.handle);
-      } else {
-        try {
-          await safeAwaitOpfsClose(sink.handle);
-        } catch {
-          // Preserve primary write error so QuotaExceededError recovery runs cleanly
-        }
-      }
-    }
+    });
   };
 
   try {
-    try {
-      await runWrite();
-    } catch (err) {
-      // Quota-exceeded tmp purge triggers one retry; other errors rethrow.
-      if (isOpfsQuotaError(err)) {
-        const purged = await purgeOpfsTmp();
-        emitOpfsLog({
-          level: 'warn',
-          category: 'memory',
-          message: `Corrective action: QuotaExceededError during OPFS write "${fileName}" — purged ${purged.filesRemoved} /tmp file(s) and retrying once`,
-          error: err,
-        });
-        await runWrite();
-        return;
-      }
-      throw err;
-    }
+    await runOpfsWriteWithQuotaRetry(
+      runWrite,
+      (filesRemoved) =>
+        `Corrective action: QuotaExceededError during OPFS write "${fileName}" — purged ${filesRemoved} /tmp file(s) and retrying once`
+    );
   } finally {
     releaseLease();
   }
@@ -711,8 +731,7 @@ export async function writeChunksToOpfsDir(
   const runWrite = async () => {
     const fh = await dir.getFileHandle(fileName, { create: true });
     const sink = await openOpfsHandleSink(fh);
-    let bodySucceeded = false;
-    try {
+    await runOpfsHandleBody(sink.handle, async () => {
       for await (const chunk of produceChunks()) {
         if (typeof chunk === 'string') {
           if (chunk.length === 0) continue;
@@ -722,38 +741,15 @@ export async function writeChunksToOpfsDir(
         await sink.writeChunk(chunk);
       }
       await sink.flushAndSize();
-      bodySucceeded = true;
-    } finally {
-      if (bodySucceeded) {
-        await safeAwaitOpfsClose(sink.handle);
-      } else {
-        try {
-          await safeAwaitOpfsClose(sink.handle);
-        } catch {
-          // Preserve primary write error so QuotaExceededError recovery runs cleanly
-        }
-      }
-    }
+    });
   };
 
   try {
-    try {
-      await runWrite();
-    } catch (err) {
-      // Quota-exceeded tmp purge triggers one retry; other errors rethrow.
-      if (isOpfsQuotaError(err)) {
-        const purged = await purgeOpfsTmp();
-        emitOpfsLog({
-          level: 'warn',
-          category: 'memory',
-          message: `Corrective action: QuotaExceededError during streamed OPFS write "${fileName}" — purged ${purged.filesRemoved} /tmp file(s) and retrying once`,
-          error: err,
-        });
-        await runWrite();
-        return;
-      }
-      throw err;
-    }
+    await runOpfsWriteWithQuotaRetry(
+      runWrite,
+      (filesRemoved) =>
+        `Corrective action: QuotaExceededError during streamed OPFS write "${fileName}" — purged ${filesRemoved} /tmp file(s) and retrying once`
+    );
   } finally {
     releaseLease();
   }
@@ -877,28 +873,16 @@ export async function writeTempOpfsFileStreamed<T = void>(
     const runAttempt = async (): Promise<StreamedOpfsTempFileResult<T>> => {
       const fh = await tmpDir.getFileHandle(fileName, { create: true });
       const sink = await openOpfsHandleSink(fh);
-      let bodySucceeded = false;
-      let meta: T;
+      let meta!: T;
       let flushedSize: number | null = null;
-      try {
+      await runOpfsHandleBody(sink.handle, async () => {
         meta = await produceChunks(async (chunk) => {
           if (typeof chunk === 'string' && chunk.length === 0) return;
           if (chunk instanceof Uint8Array && chunk.byteLength === 0) return;
           await sink.writeChunk(chunk);
         });
         flushedSize = await sink.flushAndSize();
-        bodySucceeded = true;
-      } finally {
-        if (bodySucceeded) {
-          await safeAwaitOpfsClose(sink.handle);
-        } else {
-          try {
-            await safeAwaitOpfsClose(sink.handle);
-          } catch {
-            // Preserve primary write error so QuotaExceededError recovery triggers cleanly
-          }
-        }
-      }
+      });
       const file = await fh.getFile();
       return {
         fileName,
@@ -909,24 +893,23 @@ export async function writeTempOpfsFileStreamed<T = void>(
     };
 
     try {
-      let result: StreamedOpfsTempFileResult<T>;
-      try {
-        result = await runAttempt();
-      } catch (err) {
-        if (isOpfsQuotaError(err)) {
-          await removeOpfsEntrySafe(tmpDir, fileName);
-          const purged = await purgeOpfsTmp({ includeActive: false });
-          emitOpfsLog({
-            level: 'warn',
-            category: 'memory',
-            message: `Corrective action: QuotaExceededError during streamed OPFS export "${fileName}" — purged ${purged.filesRemoved} /tmp file(s) and retrying once`,
-            error: err,
-          });
-          result = await runAttempt();
-        } else {
-          throw err;
-        }
-      }
+      let result!: StreamedOpfsTempFileResult<T>;
+      let quotaCleanupPending = false;
+      await runOpfsWriteWithQuotaRetry(
+        async () => {
+          try {
+            result = await runAttempt();
+          } catch (err) {
+            if (isOpfsQuotaError(err) && !quotaCleanupPending) {
+              quotaCleanupPending = true;
+              await removeOpfsEntrySafe(tmpDir, fileName);
+            }
+            throw err;
+          }
+        },
+        (filesRemoved) =>
+          `Corrective action: QuotaExceededError during streamed OPFS export "${fileName}" — purged ${filesRemoved} /tmp file(s) and retrying once`
+      );
       writeSucceeded = true;
       return result;
     } finally {
