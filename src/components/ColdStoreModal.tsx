@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ColdStoreIndexEntry } from '../domain/backupVault';
+import { formatBreedVariety } from '../domain/models';
 import { formatByteSizePure } from '../domain/imageOptimizationSpec';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { ConfirmDeletePrompt } from './ConfirmDeletePrompt';
@@ -106,9 +107,9 @@ export function ColdStoreModal({
         restoreToActiveStatus,
         deleteColdBundleAfterRestore: true,
       });
-    } catch (err: unknown) {
+    } catch {
       // Surfaced to user via setActionError.
-      setActionError(err instanceof Error ? err.message : 'Could not restore archived herd.');
+      setActionError('Could not restore the archived herd. Check device storage, then try again.');
     } finally {
       setBusyKey(null);
     }
@@ -306,12 +307,10 @@ export function ColdStoreModal({
                           <span className="font-mono">({a.tattoo || 'No ID'})</span>
                           <span>·</span>
                           <span>{a.status}</span>
-                          {a.breed && (
+                          {formatBreedVariety(a.breed, a.variety) && (
                             <>
                               <span>·</span>
-                              <span>
-                                {a.breed} {a.variety}
-                              </span>
+                              <span>{formatBreedVariety(a.breed, a.variety)}</span>
                             </>
                           )}
                           {a.buyerName && (

@@ -155,6 +155,49 @@ describe('AdminBuildStamp', () => {
     expect(screen.getByRole('button', { name: /Reload/i })).toBeTruthy();
   });
 
+  it('keeps browser update controls out of the Windows shell and names the shell update line (WIN-SHELL-UPDATE-1)', async () => {
+    adminEnabled.mockReturnValue(true);
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async () => undefined,
+    };
+    try {
+      render(<AdminBuildStamp />);
+      const stamp = await screen.findByRole('status', { name: 'Build version' });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: /check for update/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /reload/i })).toBeNull();
+      expect(stamp.textContent).toMatch(/update line in the app/i);
+      expect(stamp.textContent).not.toMatch(/not available yet/i);
+    } finally {
+      delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    }
+  });
+
+  it('names a waiting signed shell update without showing a browser check button (WIN-SHELL-UPDATE-1)', async () => {
+    adminEnabled.mockReturnValue(true);
+    document.documentElement.dataset.desktopUpdateVersion = '0.1.0-alpha.4';
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
+    vi.stubGlobal('fetch', fetchMock);
+    (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ = {
+      invoke: async () => undefined,
+    };
+    try {
+      render(<AdminBuildStamp />);
+      const stamp = await screen.findByRole('status', { name: 'Build version' });
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(screen.queryByRole('button', { name: /check for update/i })).toBeNull();
+      expect(screen.queryByRole('button', { name: /reload/i })).toBeNull();
+      expect(stamp.textContent).toContain(
+        'Windows update v0.1.0-alpha.4 is ready. Use the update line in the app to install it.'
+      );
+    } finally {
+      delete document.documentElement.dataset.desktopUpdateVersion;
+      delete (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__;
+    }
+  });
+
   it('refuses to claim current when build.json has no entry', async () => {
     adminEnabled.mockReturnValue(true);
     stubBuildJson({ builtAt: '2026-11-30T15:51:21.348Z' });

@@ -271,6 +271,42 @@ describe('probeNetworkConnectivity', () => {
     expect(getRecordedClockSkewMs()).not.toBeNull();
   });
 
+  it('asks the app base for version.json from a deep route (NETWORK-GAIN-LOSS-1-R)', async () => {
+    const originalPath = window.location.pathname;
+    vi.stubEnv('BASE_URL', '/A3-5/');
+    window.history.replaceState({}, '', '/A3-5/herd/');
+    try {
+      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+        const resolved = new URL(String(input), window.location.href);
+        if (resolved.pathname === '/A3-5/version.json') {
+          return okResponse(
+            { appVersion: '0.1.0-alpha.3' },
+            { 'content-type': 'application/json' }
+          );
+        }
+        return {
+          ok: false,
+          status: 404,
+          headers: { get: () => 'text/html' },
+          json: async () => {
+            throw new SyntaxError('Unexpected token <');
+          },
+        };
+      });
+      const snap = await probeNetworkConnectivity({
+        fetchImpl: fetchImpl as unknown as typeof fetch,
+      });
+
+      const [url] = fetchImpl.mock.calls[0] as unknown as [string];
+      expect(url.startsWith('/A3-5/version.json?')).toBe(true);
+      expect(snap.probeStatus).toBe('reachable');
+      expect(snap.reason).toBe('online');
+    } finally {
+      window.history.replaceState({}, '', originalPath);
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('treats a non-JSON content type as a captive portal', async () => {
     const fetchImpl = vi.fn(async () => okResponse({}, { 'content-type': 'text/html' }));
     const snap = await probeNetworkConnectivity({ fetchImpl: fetchImpl as unknown as typeof fetch });
@@ -288,6 +324,32 @@ describe('probeNetworkConnectivity', () => {
     const snap = await probeNetworkConnectivity({ fetchImpl: fetchImpl as unknown as typeof fetch });
     expect(snap.probeStatus).toBe('unreachable');
     expect(snap.probeDetail).toContain('HTTP 503');
+  });
+
+  it('does not record clock skew from a 503 or a captive HTML probe response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    const skewed = new Date(Date.now() + 2 * 60 * 60_000).toUTCString();
+    const errorFetch = vi.fn(async () => ({
+      ok: false,
+      status: 503,
+      headers: {
+        get: (name: string) => (name.toLowerCase() === 'date' ? skewed : null),
+      },
+      json: async () => ({}),
+    }));
+    const errorSnap = await probeNetworkConnectivity({
+      fetchImpl: errorFetch as unknown as typeof fetch,
+    });
+    expect(errorSnap.probeStatus).toBe('unreachable');
+    expect(getRecordedClockSkewMs()).toBeNull();
+
+    const captiveFetch = vi.fn(async () =>
+      okResponse({}, { 'content-type': 'text/html', date: skewed })
+    );
+    const captiveSnap = await probeNetworkConnectivity({
+      fetchImpl: captiveFetch as unknown as typeof fetch,
+    });
+    expect(captiveSnap.probeStatus).toBe('unreachable');
+    expect(getRecordedClockSkewMs()).toBeNull();
   });
 
   it('names a timeout as a timeout', async () => {
@@ -708,6 +770,63 @@ describe('connectivity hooks', () => {
     expect(result.current.probeStatus).toBe('idle');
   });
 
+  it('follows a manual offline change made in another tab (NETWORK-GAIN-LOSS-1-V)', () => {
+    const postMessage = vi.fn();
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { controller: { postMessage } },
+    });
+    try {
+      const { result } = renderHook(() => useConnectivityStatus());
+      expect(result.current.manualOffline).toBe(false);
+      expect(result.current.isEffectivelyOnline).toBe(true);
+
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'pedigree_manual_offline_v1',
+            oldValue: 'false',
+            newValue: 'true',
+          })
+        );
+      });
+      expect(result.current.manualOffline).toBe(true);
+      expect(result.current.isEffectivelyOnline).toBe(false);
+      expect(getConnectivitySnapshot().reason).toBe('manual_offline');
+      expect(postMessage).toHaveBeenCalledWith({ type: 'OFFLINE', on: true });
+
+      act(() => {
+        window.dispatchEvent(
+          new StorageEvent('storage', {
+            key: 'pedigree_manual_offline_v1',
+            oldValue: 'true',
+            newValue: 'false',
+          })
+        );
+      });
+      expect(result.current.manualOffline).toBe(false);
+      expect(result.current.isEffectivelyOnline).toBe(true);
+      expect(postMessage).toHaveBeenLastCalledWith({ type: 'OFFLINE', on: false });
+    } finally {
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    }
+  });
+
+  it('ignores a storage event for a different key (NETWORK-GAIN-LOSS-1-V)', () => {
+    const { result } = renderHook(() => useConnectivityStatus());
+    act(() => {
+      window.dispatchEvent(
+        new StorageEvent('storage', {
+          key: 'some_other_key',
+          oldValue: 'false',
+          newValue: 'true',
+        })
+      );
+    });
+    expect(result.current.manualOffline).toBe(false);
+    expect(result.current.isEffectivelyOnline).toBe(true);
+  });
+
   it('exposes the effective online flag on its own', () => {
     const { result } = renderHook(() => useOnlineStatus());
     expect(result.current).toBe(true);
@@ -758,24 +877,30 @@ describe('usePWAInstall', () => {
     });
     expect(result.current.canPromptInstall).toBe(false);
     expect(result.current.isInstalled).toBe(true);
-  });
 
-  it('uses the legacy addListener media-query fallback and cleans it up', () => {
-    const addListener = vi.fn();
-    const removeListener = vi.fn();
+    // Moved protection: legacy addListener fallback registers and cleans up on unmount.
+    const originalMatchMedia = window.matchMedia;
+    const legacyAdd = vi.fn();
+    const legacyRemove = vi.fn();
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
       value: () => ({
         matches: false,
         media: '(display-mode: standalone)',
-        addListener,
-        removeListener,
+        addListener: legacyAdd,
+        removeListener: legacyRemove,
       }),
     });
-
-    const { unmount } = renderHook(() => usePWAInstall());
-    expect(addListener).toHaveBeenCalledTimes(1);
-    unmount();
-    expect(removeListener).toHaveBeenCalledTimes(1);
+    try {
+      const legacy = renderHook(() => usePWAInstall());
+      expect(legacyAdd).toHaveBeenCalledTimes(1);
+      legacy.unmount();
+      expect(legacyRemove).toHaveBeenCalledTimes(1);
+    } finally {
+      Object.defineProperty(window, 'matchMedia', {
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

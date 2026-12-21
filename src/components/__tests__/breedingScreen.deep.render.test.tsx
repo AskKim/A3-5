@@ -153,7 +153,7 @@ function openOutcomeFor(index = 0) {
     name: new RegExp(`Log ${profile.birthEventLabel} / Counts`),
   });
   fireEvent.click(buttons[index]);
-  return screen.getByRole('dialog', { name: 'Update Litter Outcome' });
+  return screen.getByRole('dialog', { name: 'Update Kindling' });
 }
 
 function submitOutcome() {
@@ -295,6 +295,11 @@ describe('BreedingScreen pairing logger', () => {
     expect(logPortAnswer).toBe(logAnswer.promise);
     logAnswer.resolve(false);
     await expect(logPortAnswer).resolves.toBe(false);
+    expect(
+      (await screen.findByRole('alert')).textContent
+    ).toContain(
+      `Could not log the ${profile.name} pairing; your entries were kept, so check your device storage and try again.`
+    );
     expect((screen.getByLabelText('Breeding notes') as HTMLInputElement).value).toBe(
       'Retry me'
     );
@@ -320,7 +325,6 @@ describe('BreedingScreen pairing logger', () => {
       tattoo: 'SR1',
       sex: 'Male',
       status: 'Retired',
-      archived: true,
     });
     renderScreen({
       activeData: makeActiveData({ animals: [sire, dam, softBuck, hardBuck, retiredBuck] }),
@@ -476,18 +480,51 @@ describe('BreedingScreen pairing logger', () => {
     });
     expect(screen.queryByText(/0 Master Task List chores/)).toBeNull();
     // Both selects start blank, so the first sentence names both parents, not just the missing one.
-    expect(screen.getByText('To preview the chores, pick a Buck and a Doe.')).toBeTruthy();
+    expect(screen.getByText('To preview the tasks, pick a Buck and a Doe.')).toBeTruthy();
     fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
       target: { value: dam.id },
     });
-    expect(screen.getByText('To preview the chores, pick a Buck.')).toBeTruthy();
+    expect(screen.getByText('To preview the tasks, pick a Buck.')).toBeTruthy();
     const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText('Breeding Date'), { target: { value: '' } });
     expect(
-      screen.getByText('To preview the chores, pick a Buck, then set the breeding date.')
+      screen.getByText('To preview the tasks, pick a Buck, then set the breeding date.')
     ).toBeTruthy();
+  });
+
+  it('never shows the dead no-Master-Task-List sentence when no tasks are generated', () => {
+    const noTaskProfile = {
+      ...profile,
+      weanDaysAfterBirth: 0,
+      rebreedDaysAfterBirth: 0,
+      milestones: [],
+    };
+    const activeData = activeDataFrom(
+      makeEmptySnapshot({
+        speciesProfiles: [noTaskProfile],
+        animals: [sire, dam, rivalBuck, rivalDoe],
+        breedings: [],
+        tasks: [],
+      }),
+      noTaskProfile.name
+    );
+    renderScreen({ activeData });
+    fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
+      target: { value: sire.id },
+    });
+    fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
+      target: { value: dam.id },
+    });
+    fireEvent.change(screen.getByLabelText('Breeding Date'), {
+      target: { value: '2026-05-01' },
+    });
+    expect(
+      screen.queryByText('No Master Task List tasks are set up for this species yet.')
+    ).toBeNull();
+    expect(screen.queryByText(/No Master Task List/)).toBeNull();
+    expect(screen.queryByText('To preview the tasks, .')).toBeNull();
   });
 
   it('keeps the quick-typed parent fields neutral until a name is typed, then marks needs attention', () => {
@@ -587,7 +624,7 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Yes, delete' }));
     expect(onDeleteBreeding).toHaveBeenCalledWith(bredRecord.id);
 
-    const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    const shift = screen.getByRole('button', { name: /Shift 1 Post-Birth Task/ });
     fireEvent.click(shift);
     await waitFor(() =>
       expect(onRecalculatePostBirthTasks).toHaveBeenCalledWith(bornRecord.id)
@@ -693,7 +730,7 @@ describe('BreedingScreen ledger', () => {
     expect(onGoToHerd).toHaveBeenCalledTimes(1);
   });
 
-  it('shows existing kits and never offers a delete when the weaned count changed later', () => {
+  it('shows existing kits and offers the missing live-born kits when some were not created yet', () => {
     const existingKits = [1, 2].map(
       (n) =>
         ({
@@ -719,7 +756,7 @@ describe('BreedingScreen ledger', () => {
       status: 'Weaned',
       actualBirthDateIso: '2026-04-02',
       liveCount: 4,
-      weanedCount: 2,
+      weanedCount: 4,
       weanedDateIso: '2026-06-01',
       offspringCreated: true,
     });
@@ -731,7 +768,8 @@ describe('BreedingScreen ledger', () => {
     });
 
     expect(screen.getByText(/2 kit records already in the herd/)).toBeTruthy();
-    expect(screen.queryByRole('button', { name: 'Add weaned kits to the herd' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Add weaned kits to the herd' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Yes, delete' })).toBeNull();
   });
 
   it('offers to add the missing kits when more were weaned after some already exist', async () => {
@@ -786,7 +824,7 @@ describe('BreedingScreen ledger', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /Breeding Cert/ })[0]);
     expect(
       screen.getByRole('dialog', {
-        name: `Breeding Certificate — ${sire.name} × ${dam.name}`,
+        name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
       })
     ).toBeTruthy();
     const note = screen.getByLabelText('Optional breeding certificate note');
@@ -811,10 +849,10 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '7' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '1' } });
     fireEvent.change(screen.getByLabelText(/^Fostered/), { target: { value: '-1' } });
-    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('Scan Date'), {
       target: { value: '2026-03-20' },
     });
@@ -858,15 +896,15 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.liveCount).toBe(7);
     expect(patch.stillbornCount).toBe(1);
     expect(patch.fosteredCount).toBe(-1);
-    expect(patch.weanedCount).toBe(6);
+    expect(patch.weanedCount).toBe(5);
     expect(patch.ultrasoundResult).toBe(confirmedOption?.value);
     expect(patch.ultrasoundFetalCount).toBe(8);
     expect(patch.ultrasoundProjectedDueIso).toBe('2026-04-10');
     expect(patch.serviceFeeDirection).toBeUndefined();
     expect(patch.serviceFeeCents).toBeUndefined();
-    // The 6 weaned kits are the survivors, so the stillborn count is never offered.
-    expect(patch.registerJuniorCount).toBe(6);
-    expect(patch.offspringDrafts).toHaveLength(6);
+    // 7 born minus 1 stillborn is 6 live; 1 fostered out leaves 5 kits in this herd.
+    expect(patch.registerJuniorCount).toBe(5);
+    expect(patch.offspringDrafts).toHaveLength(5);
     expect(patch.offspringDrafts?.[0].sex).toBe('Female');
     const grams = parseWeightInputToGrams('1.5', resolveSpeciesWeightUnit(profile, settings));
     expect(patch.litterWeightMilestones?.[0].ageDays).toBe(21);
@@ -892,7 +930,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), {
+    fireEvent.change(screen.getByLabelText(/^Born/), {
       target: { value: '2' },
     });
     fireEvent.change(
@@ -934,7 +972,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
     outcomeAnswer.resolve(false);
     await expect(outcomePortAnswer).resolves.toBe(false);
-    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Update Kindling' })).toBeTruthy();
   });
 
   it('shifts stale post-birth chores only while the checkbox is checked', async () => {
@@ -950,7 +988,7 @@ describe('BreedingScreen litter outcome modal', () => {
     });
     openOutcomeFor(0);
     const shift = screen.getByRole('checkbox', {
-      name: new RegExp(`Shift 1 uncompleted post-birth chore`),
+      name: new RegExp(`Shift 1 uncompleted post-birth task`),
     });
     expect((shift as HTMLInputElement).checked).toBe(true);
     fireEvent.click(shift);
@@ -975,7 +1013,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
 
     openOutcomeFor(0);
-    fireEvent.click(screen.getByRole('button', { name: 'Close Update Litter Outcome dialog' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close Update Kindling dialog' }));
     expect(screen.queryByRole('dialog')).toBeNull();
 
     const dialog = openOutcomeFor(0);
@@ -995,7 +1033,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(within(dialog).getAllByText('Kindling cannot come after today.')).toHaveLength(1);
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
-    expect(screen.getByRole('dialog', { name: 'Update Litter Outcome' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Update Kindling' })).toBeTruthy();
   });
 
   it('prints the empty-date refusal once beside the field, with aria-invalid', async () => {
@@ -1004,7 +1042,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     const dialog = openOutcomeFor(0);
-    fireEvent.change(within(dialog).getByLabelText(/^Live Born/), { target: { value: '4' } });
+    fireEvent.change(within(dialog).getByLabelText(/^Born/), { target: { value: '4' } });
     submitOutcome();
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
     expect(
@@ -1059,7 +1097,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(patch.offspringDrafts?.map((d) => d.tattoo)).toEqual(kits.map((k) => k.tattoo));
   });
 
-  it('offers the survivors only, following the weaned count when the keeper entered one', async () => {
+  it('offers 10 kits for 12 born with 2 stillborn and asks about 6 live born with 5 weaned', async () => {
     const onUpdateOutcome = vi.fn(
       async (_record: BreedingRecord, _patch: OutcomePatch): Promise<boolean> => true
     );
@@ -1068,29 +1106,26 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
-    // No weaned count yet: the 12 live kits are offered, not 12 plus 2 stillborn.
-    expect(screen.getByText(/12 kit records will be added to your herd/)).toBeTruthy();
-    expect(screen.getByLabelText(`${profile.offspringLabel} #12 name`)).toBeTruthy();
-    expect(screen.queryByLabelText(`${profile.offspringLabel} #13 name`)).toBeNull();
+    // 12 born with 2 stillborn is 10 live kits: never 12.
+    expect(screen.getByText(/10 kit records will be added to your herd/)).toBeTruthy();
+    expect(screen.getByLabelText(`${profile.offspringLabel} #10 name`)).toBeTruthy();
+    expect(screen.queryByLabelText(`${profile.offspringLabel} #11 name`)).toBeNull();
 
-    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '8' } });
-    expect(screen.getByText(/8 kit records will be added to your herd/)).toBeTruthy();
-    expect(screen.getByLabelText(`${profile.offspringLabel} #8 name`)).toBeTruthy();
-    expect(screen.queryByLabelText(`${profile.offspringLabel} #9 name`)).toBeNull();
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '6' } });
+    fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '0' } });
+    fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '5' } });
+    expect(
+      screen.getByRole('alert').textContent
+    ).toContain('What happened to the missing kit?');
+    expect(screen.queryByText(/kit records will be added to your herd/)).toBeNull();
 
     submitOutcome();
-    await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
-    const patch = onUpdateOutcome.mock.calls[0][1];
-    expect(patch.liveCount).toBe(12);
-    expect(patch.stillbornCount).toBe(2);
-    expect(patch.weanedCount).toBe(8);
-    expect(patch.registerJuniorCount).toBe(8);
-    expect(patch.offspringDrafts).toHaveLength(8);
+    await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
   });
 
-  it('says Added 12 kits to the herd with a Herd page button after saving', async () => {
+  it('says Added 10 kits to the herd with a Herd page button after saving', async () => {
     const outcomeAnswer = deferAnswer<boolean>();
     const onUpdateOutcome = vi.fn(
       (_record: BreedingRecord, _patch: OutcomePatch) => outcomeAnswer.promise
@@ -1101,7 +1136,7 @@ describe('BreedingScreen litter outcome modal', () => {
     fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
       target: { value: '2026-04-02' },
     });
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '12' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '2' } });
     submitOutcome();
 
@@ -1111,7 +1146,7 @@ describe('BreedingScreen litter outcome modal', () => {
     expect(outcomePortAnswer).toBe(outcomeAnswer.promise);
     outcomeAnswer.resolve(true);
     await expect(outcomePortAnswer).resolves.toBe(true);
-    const confirmation = await screen.findByText(/Added 12 kits to the herd/);
+    const confirmation = await screen.findByText(/Added 10 kits to the herd/);
     expect(confirmation.closest('[role="status"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
     expect(onGoToHerd).toHaveBeenCalledTimes(1);
@@ -1152,7 +1187,7 @@ describe('BreedingScreen litter outcome modal', () => {
     const onGoToHerd = vi.fn();
     renderScreen({ onGoToHerd });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '2' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '2' } });
     expect(screen.getByText(/quick placeholder/i)).toBeTruthy();
     expect(screen.getByText(/Finish names, breeds, colours and details on the Herd page/i)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Go to the Herd page' }));
@@ -1165,7 +1200,7 @@ describe('BreedingScreen litter outcome modal', () => {
     const purpleDam = { ...dam, breed: 'New Zealand Red', variety: 'Purple' };
     renderScreen({ activeData: makeActiveData({ animals: [purpleSire, purpleDam] }) });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/breed from the dam \(New Zealand Red\)/i)).toBeTruthy();
     expect(screen.getByText(/colour \/ variety from the dam \(Purple\)/i)).toBeTruthy();
   });
@@ -1209,7 +1244,7 @@ describe('BreedingScreen litter outcome modal', () => {
     ).toBeTruthy();
     expect(screen.getByLabelText(`${profile.offspringLabel} #3 name`)).toBeTruthy();
 
-    fireEvent.change(screen.getByLabelText(/^Live Born/), { target: { value: '1' } });
+    fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '1' } });
     expect(screen.getByText(/2 kit records already in the herd — kept, nothing deleted/)).toBeTruthy();
     expect(screen.getByText(/1 kit record in your herd will be updated/)).toBeTruthy();
     expect(screen.queryByLabelText(`${profile.offspringLabel} #2 name`)).toBeNull();

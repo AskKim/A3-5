@@ -1,0 +1,168 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: The one shared source for the Windows installer builds. It runs the shared
+#   platform setup, downloads and verifies the pinned WebView2 Fixed Version Runtime, builds the
+#   NSIS `.exe` and `.msi`, assembles the portable folder with its `portable.marker`, and uploads the
+#   three artifacts. The portable folder is uploaded as a folder, so GitHub wraps it in one zip on
+#   download. It never publishes a release, tag or deploy.
+# PART 2 — FOR AI / DEVELOPERS: Reusable `workflow_call` Windows builder. Both
+#   `build-windows-installer.yml` (keeper) and `build-windows-admin-test.yml` (admin-test) call
+#   this file, so the WebView2 pin block, hash-before-extract check, runtime version and Microsoft
+#   signature checks, portable marker and build steps exist once. The admin-test caller changes
+#   only `dev-pages-repo`, `tauri-config`, portable names, artifact names and its own label.
+
+name: Reusable Windows Installer Build
+
+on:
+  workflow_call:
+    inputs:
+      dev-pages-repo:
+        description: DEV_PAGES_REPO value for the PWA build (empty for keeper)
+        type: string
+        default: ""
+      tauri-config:
+        description: Extra Tauri config path passed to `cargo tauri build --config` (empty for keeper)
+        type: string
+        default: ""
+      portable-dir:
+        description: Folder name inside the portable zip
+        type: string
+        default: "pedigree-desktop"
+      nsis-artifact-name:
+        description: Uploaded NSIS installer artifact name
+        type: string
+        default: "windows-installer-nsis"
+      msi-artifact-name:
+        description: Uploaded MSI installer artifact name
+        type: string
+        default: "windows-installer-msi"
+      portable-artifact-name:
+        description: Uploaded portable folder artifact name (GitHub zips it once on download)
+        type: string
+        default: "windows-portable-zip"
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Shared platform setup and web build
+    uses: ./.github/workflows/reusable-platform-setup.yml
+    with:
+      runs-on: windows-latest
+      dev-pages-repo: ${{ inputs.dev-pages-repo }}
+
+  build-windows:
+    name: Build Tauri v2 Windows installers and portable folder
+    needs: setup
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Download built PWA bundle
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: platform-setup-dist
+          path: dist
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+
+      - name: Cache Cargo build output
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: desktop-wrapper/src-tauri -> target
+
+      - name: Install Tauri v2 CLI
+        run: cargo install tauri-cli --version "=2.13.1" --locked
+
+      - name: Download and extract WebView2 Fixed Version Runtime (x64)
+        shell: pwsh
+        env:
+          # Official Microsoft delivery URL for WebView2 Fixed Version Runtime 159.0.4402.55 (x64).
+          # The URL is immutable and the archive SHA-256 must match before anything is extracted.
+          WEBVIEW2_RUNTIME_URL: https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab
+          WEBVIEW2_RUNTIME_SHA256: 959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4
+          WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55
+        run: |
+          $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
+          $extractDir = "$env:RUNNER_TEMP\webview2-extract"
+          $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
+          Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
+          curl.exe -fsSL -L "$env:WEBVIEW2_RUNTIME_URL" -o $cab
+          if ($LASTEXITCODE -ne 0) { throw "Could not download WebView2 fixed runtime archive" }
+          $actualHash = (Get-FileHash -Path $cab -Algorithm SHA256).Hash.ToLowerInvariant()
+          $expectedHash = "$env:WEBVIEW2_RUNTIME_SHA256".ToLowerInvariant()
+          if ($actualHash -ne $expectedHash) {
+            Remove-Item -Force $cab -ErrorAction SilentlyContinue
+            throw "WebView2 runtime archive SHA-256 mismatch: expected $expectedHash, got $actualHash"
+          }
+          expand.exe $cab -F:* $extractDir | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract verified WebView2 fixed runtime archive" }
+          $runtimeDir = Join-Path $extractDir "Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64"
+          if (-not (Test-Path $runtimeDir)) { throw "Missing expected WebView2 runtime folder after extracting the pinned archive" }
+          $exe = Get-ChildItem -Path $runtimeDir -Filter "msedgewebview2.exe" | Select-Object -First 1
+          if (-not $exe) { throw "Missing msedgewebview2.exe in the pinned WebView2 runtime folder" }
+          if ($exe.VersionInfo.ProductVersion -notlike "$env:WEBVIEW2_RUNTIME_VERSION*") {
+            throw "Unexpected WebView2 runtime version: $($exe.VersionInfo.ProductVersion)"
+          }
+          $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
+            throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"
+          }
+          Move-Item -Path $exe.Directory.FullName -Destination $targetDir
+
+      - name: Build NSIS installer and MSI
+        shell: pwsh
+        working-directory: desktop-wrapper
+        env:
+          TAURI_CONFIG: ${{ inputs.tauri-config }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_CONFIG)) {
+            Remove-Item Env:TAURI_CONFIG -ErrorAction SilentlyContinue
+          }
+          if ($env:TAURI_CONFIG) {
+            cargo tauri build --bundles nsis,msi --config $env:TAURI_CONFIG
+          } else {
+            cargo tauri build --bundles nsis,msi
+          }
+
+      - name: Assemble portable folder
+        shell: pwsh
+        env:
+          PORTABLE_DIR: ${{ inputs.portable-dir }}
+        run: |
+          $exe = "desktop-wrapper/src-tauri/target/release/pedigree-desktop.exe"
+          if (-not (Test-Path $exe)) { throw "Missing built executable: $exe" }
+          $runtimeDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
+          if (-not (Test-Path "$runtimeDir/msedgewebview2.exe")) { throw "Missing WebView2 fixed runtime: $runtimeDir" }
+          New-Item -ItemType Directory -Force -Path "portable/$env:PORTABLE_DIR" | Out-Null
+          Copy-Item $exe "portable/$env:PORTABLE_DIR/pedigree-desktop.exe"
+          Copy-Item -Recurse $runtimeDir "portable/$env:PORTABLE_DIR/webview2-fixed-runtime"
+          Set-Content -Path "portable/$env:PORTABLE_DIR/portable.marker" -Value "portable" -NoNewline
+
+      - name: Upload NSIS installer artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ inputs.nsis-artifact-name }}
+          path: desktop-wrapper/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
+
+      - name: Upload MSI installer artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ inputs.msi-artifact-name }}
+          path: desktop-wrapper/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
+
+      - name: Upload portable folder artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ inputs.portable-artifact-name }}
+          path: portable/${{ inputs.portable-dir }}
+          if-no-files-found: error

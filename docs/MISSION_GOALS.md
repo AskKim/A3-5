@@ -15,7 +15,7 @@ visible in what the agent writes and does.
 
 Two consequences shape the template below:
 
-- **"The saved handoff" is not resolvable.** `docs/plans/` holds a dozen `handoff-*.yaml` files and
+- **"The saved handoff" is not resolvable.** `AskKim/staging/plans/` holds a dozen `handoff-*.yaml` files and
   several are claimed. Name the file, in a command the agent actually runs if possible.
 - **"Successfully complete it" is not a finish line.** A handoff's `status:` rows are, together with
   the gates and the landing. A finished handoff is *deleted* in the run that finishes it, so the file
@@ -26,7 +26,7 @@ Two consequences shape the template below:
 ```text
 GOAL — <handoff-topic>
 
-Complete docs/plans/<handoff-topic>.yaml. Its goal: line and status: list are the
+Complete AskKim/staging/plans/<handoff-topic>.yaml. Its goal: line and status: list are the
 spec; its open rows are the only work in scope.
 
 STEP 0 — before claiming anything:
@@ -36,13 +36,11 @@ STEP 0 — before claiming anything:
 Do not claim while either count is non-zero.
 
 THEN, each run:
-1. npm run plans:claim -- claim --plan <handoff-topic> --mine <label>
-2. npm run plans:sync — before the first top-level block, and after each block
-3. One top-level block per run. A block closes only when its rows are [DONE],
+1. One top-level block per run. A block closes only when its rows are [DONE],
    npm run verify passes, npm run build succeeds (npm run verify:chunks too if
    imports changed), the commit is pushed, and `git fetch origin main` +
    `git log origin/main --oneline` shows it on main.
-4. Never tick [DONE] around a row. If a row is wrong or blocked, write why in
+2. Never tick [DONE] around a row. If a row is wrong or blocked, write why in
    the row and stop.
 
 SELF-SOLVE — default. Fix anything you can fix yourself without asking: red
@@ -54,32 +52,26 @@ another chat's commits; or the repo rules forbid the step (release tags,
 release.yml, deploy-pages.yml — never yours to run).
 
 DONE means: every row [DONE] except rows marked boot-locked/by design; verify and
-build green on the landed tip; plan file and claim removed in the final commit
-(npm run plans:claim -- release --plan <handoff-topic> --mine <label> --reason
-finished); origin/main contains it.
+build green on the landed tip; the finished plan file deleted in `AskKim/staging` `plans/`
+(ask on the wire; A3-5 cannot write or delete plan files) by that same run; origin/main contains it.
 ```
 
 ## Filling it in
 
 | Placeholder | What goes there |
 | --- | --- |
-| `<handoff-topic>` | The file stem in `docs/plans/`, e.g. `handoff-coverage-ratchet`. Never "the saved handoff". |
-| `<label>` | `c` + six hex of the chat id, or a kebab slug (`docs/plans/claims/README.md`). |
+| `<handoff-topic>` | The file stem in `AskKim/staging/plans/`, e.g. `handoff-coverage-ratchet`. Never "the saved handoff". |
+| `<label>` | `c` + six hex of the chat id, or a kebab slug (`AskKim/buffy` `plans/claims/README.md`). |
 | Effort | 4 or 5. A coverage ratchet, a migration or a test-backfill is mechanical work the setting exists for; a low setting is a common cause of early stops. |
 
 ## Why the order is claim last
 
-`npm run plans:claim` refreshes `origin/main` and **refuses** a claim taken on a tree main has moved
-past — a plan claimed from a stale branch describes code main already changed. It only **warns** about
-unlanded commits on the current branch.
+No plan command runs in A3-5: the plan queue was removed on 2026-12-19. Plans live in `AskKim/staging`
+`plans/` as read-only copies, and a chat claims one on the wire before its first edit.
 
-`npm run plans:sync` is the stricter of the two: unlanded commits and a stale base are both
-failures, unless `--allow-unlanded` is passed for a mid-block look.
-
-`AGENTS.md` §8 is stricter still: never claim or start a handoff while this run's work is unlanded.
-A goal that claims first and syncs second therefore stops on its own second step whenever the tree
-carries someone else's unlanded commits. Step 0 exists to clear that before the claim, and landing is
-not a handoff step, so doing it before the first `plans:sync` is allowed.
+`AGENTS.md` §8 says never claim or start a handoff while this run's work is unlanded. Step 0 exists
+to clear that before the claim, and landing is not a handoff step, so doing it before the claim is
+allowed.
 
 ## What the goal cannot fix
 

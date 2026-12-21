@@ -226,7 +226,7 @@ describe('exportTasksToCalendar — delivery routing', () => {
 
     expect(result.current.exportTasksToCalendar([makeTask({ dueDateIso: '' })])).toBe(0);
     expect(harness.deps.notify).toHaveBeenCalledWith(
-      'Selected chore(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date to add to calendar.'
     );
     expect(downloadOfflineIcsForTasksAction).not.toHaveBeenCalled();
   });
@@ -407,7 +407,10 @@ describe('connectGoogleCalendar — every connection answer', () => {
 
     expect(connected).toBe(false);
     expect(harness.setErrorMessage).toHaveBeenCalledWith(
-      'Could not connect Google Calendar: quota exceeded'
+      'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
+    );
+    expect(harness.setErrorMessage).not.toHaveBeenCalledWith(
+      expect.stringContaining('quota exceeded')
     );
     expect(harness.setGoogleSyncBusy).toHaveBeenLastCalledWith(false);
   });
@@ -735,7 +738,7 @@ describe('task writes through the hook', () => {
 
     expect(ok).toBe(false);
     expect(harness.deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'reschedule chore',
+      'reschedule task',
       expect.any(Error)
     );
   });
@@ -783,7 +786,7 @@ describe('task writes through the hook', () => {
 
     expect(escalated).toBe(0);
     expect(harness.deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'escalate chores',
+      'escalate tasks',
       expect.any(Error)
     );
   });

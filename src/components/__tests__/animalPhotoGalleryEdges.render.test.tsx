@@ -354,7 +354,7 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
     await waitFor(() => expect(onUpdateCaption).toHaveBeenCalledWith('p1', 'Front view'));
   });
 
-  it('shows the caption writer’s own error when the save is refused', async () => {
+  it('shows a plain sentence when the caption save is refused', async () => {
     const captionAnswer = deferAnswer<void>();
     const onUpdateCaption = vi.fn(() => captionAnswer.promise);
     renderGallery({ onUpdateCaption });
@@ -371,10 +371,12 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
     expect(captionPortAnswer).toBe(captionAnswer.promise);
     await expect(captionPortAnswer).rejects.toThrow('Caption write refused');
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Caption write refused');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Could not save the photo caption. Try again.'
+    );
   });
 
-  it('promotes a secondary photo and reports a refused promotion', async () => {
+  it('promotes a secondary photo and reports a refused promotion plainly', async () => {
     const primaryAnswer = deferAnswer<void>();
     const onSetPrimary = vi.fn(() => primaryAnswer.promise);
     renderGallery({
@@ -392,7 +394,9 @@ describe('AnimalPhotoGallery — caption and primary writes', () => {
     expect(primaryPortAnswer).toBe(primaryAnswer.promise);
     await expect(primaryPortAnswer).rejects.toThrow('Primary update refused');
 
-    expect((await screen.findByRole('alert')).textContent).toContain('Primary update refused');
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Could not make this the primary photo. Try again.'
+    );
   });
 });
 
@@ -457,7 +461,9 @@ describe('AnimalPhotoGallery — delete confirmation', () => {
 
     await waitFor(() =>
       expect(
-        screen.getAllByRole('alert').some((alert) => alert.textContent?.includes('Delete refused'))
+        screen
+          .getAllByRole('alert')
+          .some((alert) => alert.textContent?.includes('Could not delete this photo. Try again.'))
       ).toBe(true)
     );
   });

@@ -25,6 +25,7 @@
  */
 import { sha256HexPure } from '../engine/primitives/crypto';
 import { normalizeCalendarImportSettings } from './calendarImportSettings';
+import { sanitizeSpeciesMemo } from './speciesMemo';
 import {
   normalizeCalendarSyncSettings,
   normalizeBreedScheduleOverrides,
@@ -47,7 +48,7 @@ import {
  * and that default on the other hash the same. Idempotent, and it only ever fills absent values — a
  * value the payload states is kept, so a restore that lands different settings still fails the check.
  */
-export function settingsAsStorageReadsThem(settings: WorkspaceSettings): WorkspaceSettings {
+function settingsAsStorageReadsThem(settings: WorkspaceSettings): WorkspaceSettings {
   const s = settings as Partial<WorkspaceSettings>;
   return {
     ...settings,
@@ -81,6 +82,8 @@ export function settingsAsStorageReadsThem(settings: WorkspaceSettings): Workspa
     ignoredTaskIds: s.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: s.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: s.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText: sanitizeSpeciesMemo(s.allSpeciesMemoText ?? ''),
+    allSpeciesMemoUpdatedAt: s.allSpeciesMemoUpdatedAt ?? undefined,
     speciesHubBlockOrder: s.speciesHubBlockOrder ?? {},
     speciesHerdView: s.speciesHerdView ?? {},
     includePhotoOnPedigree: Boolean(s.includePhotoOnPedigree),
@@ -156,7 +159,7 @@ function isBlankDefault(value: unknown): boolean {
  * every vault restore with "Restore checksum verification failed", so both sides go through this
  * before hashing. It only fills absent values, so a restore that lands a different value still fails.
  */
-export function speciesProfilesAsStorageReadsThem(
+function speciesProfilesAsStorageReadsThem(
   profiles: readonly SpeciesProfile[] | undefined
 ): SpeciesProfile[] {
   return (profiles ?? []).map((profile) => ({

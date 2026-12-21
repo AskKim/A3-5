@@ -99,6 +99,29 @@ export async function saveAnimalAction(
     const previous = cleanDraft.id
       ? latestSnapshot?.animals.find((a) => a.id === cleanDraft.id)
       : undefined;
+    const birthDateIso = cleanDraft.birthDateIso;
+    const lateParents =
+      !birthDateIso || !/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)
+        ? []
+        : (
+            [
+              ['Sire', cleanDraft.sireId],
+              ['Dam', cleanDraft.damId],
+            ] as const
+          ).flatMap(([role, id]) => {
+            const parent = id ? latestSnapshot?.animals.find((a) => a.id === id) : undefined;
+            return parent?.birthDateIso &&
+              /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+              parent.birthDateIso > birthDateIso
+              ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
+              : [];
+          });
+    if (lateParents.length > 0) {
+      deps.notify(
+        `Birth date ${birthDateIso} is before its ${lateParents.join(' and ')}. Fix the birth date or choose another parent.`
+      );
+      return null;
+    }
     const hasExplicitRaw = typeof cleanDraft.genotypeRaw === 'string';
     const trimmedRaw = (cleanDraft.genotypeRaw || '').trim();
     const needsGeneticsEngine =
@@ -177,7 +200,9 @@ export async function saveAnimalAction(
         // The editor catches the error and shows its own warning. A one-click save has no dialog
         // to draw in, so it says the same thing in the toast and writes nothing.
         if (!_concurrentBase) {
-          deps.notify('Not saved. Another tab changed it.');
+          deps.notify(
+            'Not saved: another tab changed this record. Reload the page to retry.'
+          );
           return null;
         }
         throw new ConcurrentEditConflictError(mergeResult.conflictingFields, previous);
@@ -306,13 +331,13 @@ export async function archiveAnimalsAction(
       // A finished hard cull never comes back to breeding stock. Its record stays archived with the
       // hard cull on it; restoring is only correct for a sale, which is the soft kind.
       if (!archived && !canRestoreToHerd(animal)) continue;
+      if (!archived && !animal.archived && !['Archived', 'Retired', 'Sold', 'Deceased'].includes(animal.status)) continue;
       const rev = deps.nextEntityRev(animal.id, animal._rev);
       const nextStatus =
         !archived &&
         (animal.status === 'Archived' ||
           animal.status === 'Deceased' ||
-          animal.status === 'Sold' ||
-          animal.status === 'Retired')
+          animal.status === 'Sold')
           ? 'Active'
           : archived &&
               (animal.status === 'Active' || animal.status === 'Junior' || animal.status === 'Kit')
@@ -339,10 +364,13 @@ export async function archiveAnimalsAction(
       );
     }
 
+    if (updatedBatch.length === 0) {
+      deps.notify(`Already in ${archived ? 'Archived' : 'Active herd'}.`);
+      return;
+    }
+
     try {
-      if (updatedBatch.length > 0) {
-        await deps.adapter.saveAnimalsBatch(updatedBatch);
-      }
+      await deps.adapter.saveAnimalsBatch(updatedBatch);
       await deps.recordOutboxOps(ops);
       const autoOffloadIds =
         archived && currentSnapshot.settings.autoOffloadRetiredToOpfs && deps.isOpfsSupported()
@@ -363,14 +391,14 @@ export async function archiveAnimalsAction(
         : 0;
       const choreNote =
         openChoresArchived > 0
-          ? ` ${openChoresArchived} open chore${openChoresArchived === 1 ? '' : 's'} ${
+          ? ` ${openChoresArchived} open task${openChoresArchived === 1 ? '' : 's'} ${
               openChoresArchived === 1 ? 'stays' : 'stay'
             } in Tasks, marked Sold or Archived.`
           : '';
       deps.notify(
         archived
-          ? `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
-          : `Moved ${animalIds.length} animal${animalIds.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
+          ? `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} to Archived (retained for pedigrees).${choreNote}`
+          : `Moved ${updatedBatch.length} animal${updatedBatch.length === 1 ? '' : 's'} back to Active herd. Details cleared by a delete stay cleared.`
       );
     } catch (err) {
       deps.reportPersistenceFailure(archived ? 'archive animal(s)' : 'restore animal(s)', err);
@@ -411,7 +439,7 @@ function buildAnimalStub(animal: Animal, nowIso: string, rev: number): Animal {
  * place of each record (DEF-DEL-INUSE). A failed safety copy stops the delete before any record moves.
  */
 /** What a bulk delete says: what moved, what cleared, what still links, what stays, where backups are. */
-export function describeDeletedAnimals(
+function describeDeletedAnimals(
   snap: WorkspaceSnapshot,
   doomed: readonly Animal[],
   ids: ReadonlySet<string>
@@ -460,7 +488,7 @@ export function describeDeletedAnimals(
   ).length;
   const choreNote =
     openChores > 0
-      ? ` ${openChores} open chore${openChores === 1 ? '' : 's'} ${
+      ? ` ${openChores} open task${openChores === 1 ? '' : 's'} ${
           openChores === 1 ? 'stays' : 'stay'
         } in Tasks, marked Archived.`
       : '';
@@ -527,7 +555,9 @@ export async function deleteAnimalsBatchAction(
       return true;
     } catch (err) {
       deps.reportPersistenceFailure('delete selected animal(s)', err);
-      deps.notify('Delete failed. Some may remain.');
+      deps.notify(
+        'Delete failed; some records may remain. Check the herd list.'
+      );
       return false;
     }
   });

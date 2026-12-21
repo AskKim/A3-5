@@ -95,7 +95,7 @@ import {
   shareTextFileOrDownload,
 } from '../utils/webFileActions';
 
-export { PEDIGREE_APP_CONFIG, shareTextFileOrDownload };
+export { shareTextFileOrDownload };
 
 const ANIMAL_PROFILES_STORAGE_KEY = 'pedigree:animal-profiles:v1';
 const PEDIGREE_VAULT_FORMAT_TAG = 'pedigree-vault-v1';
@@ -265,7 +265,7 @@ export async function createPedigreeStorageRuntime(options: {
   return { bridge, storage };
 }
 
-export interface AnimalProfileRepository {
+interface AnimalProfileRepository {
   loadProfiles(): Promise<Animal[]>;
   saveProfiles(profiles: Animal[]): Promise<number>;
   upsertProfiles(incoming: Animal[]): Promise<{ total: number; added: number; updated: number }>;
@@ -351,7 +351,7 @@ export function createAnimalProfileRepository(storage: IStorageAdapter): AnimalP
   };
 }
 
-export interface AnimalCsvImportWorkflowOptions
+interface AnimalCsvImportWorkflowOptions
   extends AnimalCsvConfigOptions,
     CsvImportOptions<AnimalCsvFieldKey> {}
 
@@ -480,7 +480,7 @@ export function wrapPedigreeEncryptedZip(
     payloadEntryName: 'ENCRYPTED-PAYLOAD.json',
     readmeTitle: 'The Free Pedigree Project — Passphrase-Encrypted Backup',
     restoreHint:
-      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
+      'Restore via The Free Pedigree Project -> Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP), then enter your passphrase.',
     originalFileNameLabel,
   });
 }
@@ -496,7 +496,7 @@ export function extractPedigreeEncryptedEnvelopeFromZip(
   });
 }
 
-export const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
+const PEDIGREE_P2P_WIRE_CONFIG: GenericP2pWireConfig<
   'pedigree-p2p-delta-v1',
   'pedigree-p2p-ack-v1'
 > = {

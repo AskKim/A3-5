@@ -10,12 +10,13 @@
  * schedule and by manual dispatch. It never edits a repository file: it updates ONE rolling GitHub
  * issue (or opens it on the first run) with every missing or stale row and every missing page, and
  * it still updates that issue on a clean run. Run it locally with `npm run check:doc-index -- --dry-run`
- * to print the issue text without touching GitHub.
+ * to print the issue text without touching GitHub. `--gate` (npm script `verify:agent-index`, in
+ * `scripts/gates.json`) exits 1 on any finding instead of writing an issue, so a missing row fails a
+ * landing.
  *
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Read-only index checker for the state and findings pages of `docs/agent/` (offload candidate 4 in
- * `docs/agent/findings/OFFLOAD_CANDIDATES_2026-12-17.md`).
+ * Read-only index checker for the state and findings pages of `docs/agent/`.
  *
  * What it reuses and what it adds:
  *   - `npm run audit:docs` owns the general "every `docs/**` page is listed in `docs/README.md`"
@@ -25,6 +26,10 @@
  *   - Nothing else checks that `docs/agent/README.md`'s `state/` and `findings/` tables name every
  *     page in those folders, or that a table row points at a page that no longer exists. Those two
  *     checks live here (`checkAgentReadmeRows`, `checkDocsReadmeStaleRows`).
+ *   - `verify:agent-index` runs this script with `--gate` from `scripts/gates.json`: it prints the
+ *     findings and exits 1 when there are any, so a new state or findings page with no README row
+ *     fails the landing. The scheduled workflow calls the script without `--gate` and stays
+ *     report-only (exit 0, rolling issue updated).
  *   - `verify:agent-doc-links` gates dead Markdown links in CI; this job still lists a rule-named
  *     page that is missing so the rolling issue names the rule, its line and the path. It reads
  *     Markdown links and explicit `docs/...md` paths in `docs/agent/rules/*.md`, skipping fenced
@@ -41,6 +46,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildNpmCommand, type ProcessCommand } from './lib/processCommand';
 
 export const ISSUE_MARKER = '<!-- doc-index-check -->';
 export const ISSUE_LABEL = 'doc-index-check';
@@ -319,19 +325,24 @@ export function runCheck(options: RunCheckOptions): DocIndexReport {
 
   if (options.auditOutput !== undefined) {
     const audit = parseAuditDocsGaps(options.auditOutput);
+    const auditTail = options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400);
     if ((options.auditStatus ?? 0) !== 0) {
       findings.push({
         kind: 'tool-error',
         path: 'scripts/audit-docs.ts',
-        message: `\`npm run audit:docs\` exited ${options.auditStatus ?? 1}; its output ends: ${options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400)}`,
+        message:
+          auditTail === ''
+            ? `\`npm run audit:docs\` could not be started (no output, status ${options.auditStatus ?? 1}).`
+            : `\`npm run audit:docs\` exited ${options.auditStatus ?? 1}; its output ends: ${auditTail}`,
       });
     } else if (!audit.hasSummary) {
       findings.push({
         kind: 'tool-error',
         path: 'scripts/audit-docs.ts',
         message:
-          '`npm run audit:docs` printed no summary line, so its index gaps could not be read: ' +
-          options.auditOutput.trim().split('\n').slice(-3).join(' ').slice(0, 400),
+          auditTail === ''
+            ? '`npm run audit:docs` produced no output, so its index gaps could not be read.'
+            : '`npm run audit:docs` printed no summary line, so its index gaps could not be read: ' + auditTail,
       });
     }
     for (const page of audit.gaps) {
@@ -452,8 +463,16 @@ interface GhResult {
   out: string;
 }
 
-function runCmd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv): GhResult {
-  const result = spawnSync(cmd, args, { cwd, encoding: 'utf8', env });
+/**
+ * The `audit:docs` command for this platform. Windows cannot start `npm` directly: it needs
+ * `npm.cmd` through a shell. POSIX keeps bare `npm` with no shell. `gh` calls stay shell-free.
+ */
+export function buildAuditDocsCommand(platform: NodeJS.Platform = process.platform): ProcessCommand {
+  return buildNpmCommand(['run', '--silent', 'audit:docs'], platform);
+}
+
+function runCmd(cmd: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, shell = false): GhResult {
+  const result = spawnSync(cmd, args, { cwd, encoding: 'utf8', env, shell });
   return {
     status: result.status ?? 1,
     out: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim(),
@@ -545,12 +564,14 @@ export function publishIssue(
 
 function main(): void {
   const dryRun = process.argv.includes('--dry-run');
+  const gate = process.argv.includes('--gate');
   const root = process.cwd();
   const repo = process.env.REPO ?? process.env.GITHUB_REPOSITORY ?? '';
   const checkedAt = process.env.DOC_INDEX_CHECK_DATE ?? new Date().toISOString().slice(0, 10);
   const head = runCmd('git', ['rev-parse', 'HEAD'], root, process.env);
   const baseTip = head.status === 0 ? head.out.slice(0, 9) : '';
-  const audit = runCmd('npm', ['run', '--silent', 'audit:docs'], root, process.env);
+  const auditCommand = buildAuditDocsCommand();
+  const audit = runCmd(auditCommand.command, auditCommand.args, root, process.env, auditCommand.shell);
   const report = runCheck({
     root,
     checkedAt,
@@ -565,6 +586,21 @@ function main(): void {
       `${report.ruleFiles} rule file(s), ${report.findings.length} finding(s).`
   );
   for (const finding of report.findings) console.log(`[doc-index-check] ${finding.kind}: ${finding.message}`);
+
+  if (gate) {
+    if (report.findings.length > 0) {
+      console.error(
+        `[doc-index-check] FAIL — ${report.findings.length} finding(s) in the docs/agent index; ` +
+          'add or fix the rows named above in `docs/agent/README.md` or `docs/README.md`.'
+      );
+      process.exitCode = 1;
+    } else {
+      console.log(
+        '[doc-index-check] PASS — every state and findings page has its index row, no row is stale, and every rule-named page exists.'
+      );
+    }
+    return;
+  }
 
   if (dryRun) {
     publishIssue(report, { repo, dryRun: true, cwd: root });

@@ -348,7 +348,7 @@ describe('the hook-only whole-workspace resets', () => {
     expect(written.animals).toEqual([]);
     expect(written.speciesProfiles.length).toBeGreaterThan(0);
     expect(recorded.notifications).toEqual([
-      'Deleted all animal, photo, breeding, and chore data across all species.',
+      'Deleted all animal, photo, breeding, and task data across all species.',
     ]);
   });
 

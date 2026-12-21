@@ -1,10 +1,8 @@
 # SPDX-FileCopyrightText: 2024-2026 AskKim
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# PART 1 — FOR HUMANS: Copies this repository's `main` branch into a Dev repository. If no dev
-#   repo is assigned or it doesn't exist yet, it creates one automatically (`dry_run: true` and
-#   `create_backup: true` by default so you can preview diffs safely first). After a successful push
-#   it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.
+# PART 1 — FOR HUMANS: Copies `main` to a Dev repo (creating it if needed; defaults `dry_run: true`,
+#   `create_backup: true`) and keeps only the two newest backups after a successful push.
 # PART 2 — FOR AI / DEVELOPERS: Dual `workflow_dispatch` + `workflow_call` dev-repo launcher.
 #   Validates inputs/token/repo existence AND write access before checkout (`persist-credentials:
 #   false`), previews `git diff --stat`, creates REST API backups, and pushes via `GIT_ASKPASS`.

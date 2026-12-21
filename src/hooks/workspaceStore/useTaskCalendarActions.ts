@@ -76,7 +76,7 @@ function exportTasksToCalendarAction(
   if (!snapshot) return 0;
   const dated = tasksToExport.filter((t) => /^\d{4}-\d{2}-\d{2}$/.test(t.dueDateIso || ''));
   if (dated.length === 0) {
-    notify('Selected chore(s) have no due date to add to calendar.');
+    notify('Selected task(s) have no due date to add to calendar.');
     return 0;
   }
 
@@ -117,6 +117,7 @@ function exportTasksToCalendarAction(
  * Returns `false` while the browser is leaving for Google's consent screen.
  */
 const GOOGLE_OFFLINE_MESSAGE = 'No connection. Reconnect, then press Connect to try again.';
+const GOOGLE_CALENDAR_UNREACHABLE_PREFIX = 'Could not reach Google Calendar —';
 
 async function connectGoogleCalendarAction(
   deps: TaskCalendarActionsDeps,
@@ -161,9 +162,10 @@ async function connectGoogleCalendarAction(
     deps.notify(`Connected Google Calendar${user?.email ? ` (${user.email})` : ''}.`);
     return true;
   } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Google Calendar sign-in cancelled.';
     deps.setErrorMessage(
-      err instanceof TypeError ? GOOGLE_OFFLINE_MESSAGE : `Could not connect Google Calendar: ${msg}`
+      err instanceof TypeError
+        ? GOOGLE_OFFLINE_MESSAGE
+        : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
     );
     return false;
   } finally {
@@ -203,7 +205,7 @@ async function refreshGoogleCalendarsAction(
   }
 }
 
-export async function confirmGoogleCalendarSyncAction(
+async function confirmGoogleCalendarSyncAction(
   deps: TaskCalendarActionsDeps
 ): Promise<void> {
   const { snapshot, pendingCalendarSync, setPendingCalendarSync, notify } = deps;
@@ -258,13 +260,13 @@ export async function confirmGoogleCalendarSyncAction(
       fallbackPrefix:
         result.createdCount > 0
           ? `Added ${result.createdCount} to Google Calendar; saved offline .ICS fallback for remaining`
-          : 'Could not reach Google Calendar —',
+          : GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } catch {
     // Fallback: failed Google Calendar sync drops back to offline ICS download.
     setPendingCalendarSync(null);
     downloadOfflineIcsForTasksAction(deps, queuedTasks, filenameHint, {
-      fallbackPrefix: 'Could not reach Google Calendar —',
+      fallbackPrefix: GOOGLE_CALENDAR_UNREACHABLE_PREFIX,
     });
   } finally {
     deps.setGoogleSyncBusy(false);
@@ -327,7 +329,7 @@ async function toggleTaskCompletedAction(
   });
 }
 
-export async function rescheduleTaskAction(
+async function rescheduleTaskAction(
   deps: TaskCalendarActionsDeps,
   task: WorkspaceTask,
   nextDates: { startDateIso?: string; dueDateIso: string }
@@ -353,7 +355,7 @@ export async function rescheduleTaskAction(
       await deps.reloadFromAdapter();
       return true;
     } catch (err) {
-      deps.reportPersistenceFailure('reschedule chore', err);
+      deps.reportPersistenceFailure('reschedule task', err);
       return false;
     }
   });
@@ -392,11 +394,11 @@ async function applySmartTaskEscalationsAction(
       await deps.recordOutboxOps(ops);
       await deps.reloadFromAdapter();
       deps.notify(
-        `Escalated ${revAligned.length} time-critical chore${revAligned.length === 1 ? '' : 's'}.`
+        `Escalated ${revAligned.length} time-critical task${revAligned.length === 1 ? '' : 's'}.`
       );
       return revAligned.length;
     } catch (err) {
-      deps.reportPersistenceFailure('escalate chores', err);
+      deps.reportPersistenceFailure('escalate tasks', err);
       return 0;
     }
   });

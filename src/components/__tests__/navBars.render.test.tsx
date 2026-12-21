@@ -6,6 +6,7 @@
  * The two navigation bars: the phone bar's track count follows the buttons that actually render, and
  * a nested screen (`/growth/`) keeps its parent button (Breeding) marked as the current page.
  */
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MobileBottomNav } from '../MobileBottomNav';
@@ -69,7 +70,7 @@ describe('nav bars — one track per rendered button', () => {
       within(phone)
         .getAllByRole('button')
         .map((button) => button.textContent?.replace(/\s+/g, ' ').trim())
-    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']);
+    ).toEqual(['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']);
     expect(within(phone).queryByRole('button', { name: /^(Bench|Growth|Memo)$/ })).toBeNull();
   });
 
@@ -84,7 +85,7 @@ describe('nav bars — one track per rendered button', () => {
     expect(nav.className).not.toContain('lg:gap-5');
     expect(nav.className).toContain('xl:gap-5');
 
-    for (const label of ['All Species', 'Dashboard', 'Herd', 'Breeding', 'Pedigree']) {
+    for (const label of ['All Species', 'Dashboard', 'Herd', 'Breeding Record', 'Pedigree']) {
       const link = within(nav).getByRole('link', { name: label });
       expect(link.className).not.toContain('hidden');
     }
@@ -145,13 +146,47 @@ describe('nav bars — one track per rendered button', () => {
   });
 });
 
+describe('app frame at high zoom', () => {
+  it.each([195, 98])(
+    'keeps the phone header and bottom nav usable at %i px',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(<MobileBottomNav route="herd" onNavigate={vi.fn()} />);
+        const nav = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
+        expect(nav.className).toContain('safe-area-nav');
+        const buttons = within(nav).getAllByRole('button');
+        expect(buttons.length).toBeGreaterThan(0);
+        for (const button of buttons) {
+          expect(button.className).not.toContain('truncate');
+          expect(button.querySelector('span:last-child')?.textContent?.trim()).toBeTruthy();
+        }
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.safe-area-header\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.safe-area-header > a\s*\{[^}]*white-space:\s*normal/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*position:\s*static/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*display:\s*flex/);
+        expect(css).toMatch(/nav\.safe-area-nav\s*\{[^}]*flex-wrap:\s*wrap/);
+        if (width === 98) {
+          expect(css).toMatch(/\.safe-area-header > a\s*\{[^}]*flex:\s*100%/);
+          expect(css).toMatch(/nav\.safe-area-nav > button\s*\{[^}]*flex-basis:\s*50%/);
+        }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+});
+
 describe('nav bars — the active parent', () => {
   it('lights Breeding while the Growth lab is open on both bars', () => {
     const { unmount } = render(<PrimaryNav route="growth" onNavigate={vi.fn()} />);
     const desktop = screen.getByRole('navigation', { name: 'Primary Navigation' });
     const breedingLink = within(desktop)
       .getAllByRole('link')
-      .find((link) => link.textContent === 'Breeding');
+      .find((link) => link.textContent === 'Breeding Record');
     expect(breedingLink?.getAttribute('aria-current')).toBe('page');
     unmount();
 
@@ -159,7 +194,7 @@ describe('nav bars — the active parent', () => {
     const phone = screen.getByRole('navigation', { name: 'Mobile Bottom Navigation' });
     const breedingButton = within(phone)
       .getAllByRole('button')
-      .find((button) => button.textContent === 'Breeding');
+      .find((button) => button.textContent === 'Breeding Record');
     expect(breedingButton?.getAttribute('aria-current')).toBe('page');
   });
 

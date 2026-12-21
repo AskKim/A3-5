@@ -318,9 +318,12 @@ export async function saveRollingSnapshotBackup(
       return;
     }
 
+    const recent = await listRollingSnapshotBackups();
+    const lastSavedMs = Date.parse(recent[0]?.savedAtIso ?? '');
+    const nowMs = Math.max(getAdjustedNowMs(), lastSavedMs + 1 || 0);
     const entry: StoredRollingBackup = {
-      key: `rolling-${getAdjustedNowMs()}`,
-      savedAtIso: getAdjustedNowIsoUtc(),
+      key: `rolling-${nowMs}`,
+      savedAtIso: new Date(nowMs).toISOString(),
       animalCount: targetSnapshot.animals.length,
       photoCount: (targetSnapshot.animalPhotos ?? []).length,
       speciesCount: targetSnapshot.speciesProfiles.length,
@@ -645,9 +648,39 @@ export function recordServerDateHeaderSkew(
   return skewMs;
 }
 
+/**
+ * Records clock skew from an accepted HTTP response's `Date` header.
+ *
+ * One rule for every caller (NETWORK-GAIN-LOSS-1-N, NETWORK-GAIN-LOSS-1-X): call it only after
+ * the status and payload are accepted. A non-OK response never sets the clock skew.
+ */
+export function recordAcceptedResponseDateSkew(
+  response: Pick<Response, 'ok' | 'headers'> | null | undefined
+): number | null {
+  if (!response?.ok) return null;
+  return recordServerDateHeaderSkew(response.headers?.get?.('date'));
+}
+
 /** Snapshot of effective connectivity, manual offline mode and probe state. */
 export function getConnectivitySnapshot(): ConnectivityStatusSnapshot {
-  const navigatorOnline = typeof navigator !== 'undefined' ? navigator.onLine !== false : true;
+  let simulatedOffline = false;
+  // Admin simulation only. Vite folds this block out of a keeper build.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: { isActive?: (id: string) => boolean };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    simulatedOffline = bridge?.isActive?.('offline') === true;
+  }
+  const navigatorOnline = simulatedOffline
+    ? false
+    : typeof navigator !== 'undefined'
+      ? navigator.onLine !== false
+      : true;
   const reason = computeConnectivityReason(navigatorOnline, manualOfflineState, probeStatusState);
   const clockDriftWarning =
     clockSkewMsState !== null &&
@@ -766,18 +799,17 @@ export async function probeNetworkConnectivity(options?: {
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
   try {
-    const baseProbeUrl = options?.probeUrl || './version.json';
+    // Resolve the manifest from the app base, never beside the current page: `./version.json`
+    // on `/herd/` asks for `/herd/version.json` and a 404 reads as a captive portal.
+    const appBase = import.meta.env?.BASE_URL || '/';
+    const defaultProbeUrl = `${appBase.endsWith('/') ? appBase : `${appBase}/`}version.json`;
+    const baseProbeUrl = options?.probeUrl || defaultProbeUrl;
     const sep = baseProbeUrl.includes('?') ? '&' : '?';
     const res = await fetchFn(`${baseProbeUrl}${sep}_probe=${Date.now()}`, {
       method: 'GET',
       cache: 'no-store',
       signal: controller?.signal,
     });
-
-    const dateHdr = res.headers?.get?.('date');
-    if (dateHdr) {
-      recordServerDateHeaderSkew(dateHdr);
-    }
 
     if (!res.ok) {
       probeStatusState = 'unreachable';
@@ -789,6 +821,7 @@ export async function probeNetworkConnectivity(options?: {
         probeDetailState = 'Unexpected captive portal or proxy response instead of app manifest.';
       } else {
         await res.json();
+        recordAcceptedResponseDateSkew(res);
         probeStatusState = 'reachable';
         probeDetailState = 'Live app manifest reachable.';
       }
@@ -836,6 +869,13 @@ export function useConnectivityStatus(): ConnectivityStatusSnapshot & {
       };
       window.addEventListener('online', handleBrowserOnline);
       window.addEventListener('offline', handleBrowserOffline);
+      // NETWORK-GAIN-LOSS-1-V: another tab toggled Manual Offline Mode. The `storage` event is
+      // the only notice this tab gets, so follow it, tell the worker and wake the subscribers.
+      window.onstorage = (event) => {
+        if (event.key === MANUAL_OFFLINE_STORAGE_KEY) {
+          setManualOfflineMode(event.newValue === 'true');
+        }
+      };
     }
 
     window.addEventListener('online', sync);

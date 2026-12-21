@@ -191,7 +191,7 @@ export function PreviewNotices(props: PreviewNoticesProps) {
                 ) : (
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 )}
-                {fileActionBusy === 'download' ? 'Saving...' : 'Save Web Page'}
+                {fileActionBusy === 'download' ? 'Saving...' : 'Save HTML File'}
               </button>
               {!canShareHtml && (
                 <span className="text-[11px] text-[var(--workspace-muted)]">

@@ -33,17 +33,63 @@ pub struct SandboxManifest {
     pub sandboxes: Vec<SandboxEntry>,
 }
 
+/// True when `portable.marker` sits beside the exe, so the build is the no-install portable copy.
+pub fn is_portable_build(exe_dir: &Path) -> bool {
+    exe_dir.join(PORTABLE_MARKER_FILE).is_file()
+}
+
 /// Resolves whether the shell is running as a portable build (`portable.marker` beside the exe)
 /// and returns `(sandboxes_root, is_portable)`.
 ///
 /// - Portable: `<exe_dir>/sandboxes`
 /// - Installed: `<app_local_data_dir>/sandboxes`
+///
+/// The two roots never overlap, so the installed EXE never reads a portable sandbox and a portable
+/// sandbox never reads the installed records folder.
 pub fn resolve_sandboxes_root(exe_dir: &Path, app_local_data_dir: &Path) -> (PathBuf, bool) {
-    let is_portable = exe_dir.join(PORTABLE_MARKER_FILE).is_file();
-    if is_portable {
+    if is_portable_build(exe_dir) {
         (exe_dir.join("sandboxes"), true)
     } else {
         (app_local_data_dir.join("sandboxes"), false)
+    }
+}
+
+/// Deterministic short hash (FNV-1a 64-bit, lowercase hex) of a folder path.
+/// Lowercased so Windows path case differences keep the same scope.
+pub fn path_scope_hash(path: &Path) -> String {
+    let mut hash: u64 = 0xcbf29ce484222325;
+    for byte in path.to_string_lossy().to_lowercase().as_bytes() {
+        hash ^= u64::from(*byte);
+        hash = hash.wrapping_mul(0x100000001b3);
+    }
+    format!("{hash:016x}")
+}
+
+/// Tauri identifier used at runtime for this build.
+///
+/// Installed builds keep their bundled identifier (`org.askkim.pedigree`, or the admin-test
+/// `.admintest` id). A portable build gets a per-sandboxes-root suffix, so its single-instance
+/// lock and Tauri app directories never collide with the installed app or with another portable
+/// copy. The admin-test suffix stays last so the runtime `.admintest` check still holds.
+pub fn runtime_identifier(base_identifier: &str, is_portable: bool, sandboxes_root: &Path) -> String {
+    if !is_portable {
+        return base_identifier.to_string();
+    }
+    let hash = path_scope_hash(sandboxes_root);
+    if let Some(prefix) = base_identifier.strip_suffix(".admintest") {
+        format!("{prefix}.portable.{hash}.admintest")
+    } else {
+        format!("{base_identifier}.portable.{hash}")
+    }
+}
+
+/// Legacy `EBWebView` data belongs to the installed build only.
+/// A portable build returns `None` so it never reads `%LOCALAPPDATA%` or the installed records.
+pub fn legacy_ebwebview_source(is_portable: bool, app_local_data_dir: &Path) -> Option<PathBuf> {
+    if is_portable {
+        None
+    } else {
+        Some(app_local_data_dir.join("EBWebView"))
     }
 }
 
@@ -80,6 +126,18 @@ pub fn sanitize_sandbox_id(name: &str, existing_ids: &[String]) -> String {
             return candidate;
         }
         counter += 1;
+    }
+}
+
+/// True when `entry_path` is the backup zip being written, so the archive never reads itself
+/// back while walking the sandbox folder.
+pub fn is_backup_destination(entry_path: &Path, dest_zip: &Path) -> bool {
+    if entry_path == dest_zip {
+        return true;
+    }
+    match (fs::canonicalize(entry_path), fs::canonicalize(dest_zip)) {
+        (Ok(entry), Ok(dest)) => entry == dest,
+        _ => false,
     }
 }
 
@@ -183,12 +241,118 @@ mod tests {
     }
 
     #[test]
+    fn portable_and_installed_roots_are_disjoint() {
+        let root = temp_dir("disjoint");
+        let portable_exe_dir = root.join("portable-app");
+        let installed_exe_dir = root.join("installed-app");
+        let local_app_data = root.join("local-app-data");
+        fs::create_dir_all(&portable_exe_dir).unwrap();
+        fs::create_dir_all(&installed_exe_dir).unwrap();
+        fs::create_dir_all(&local_app_data).unwrap();
+        fs::write(portable_exe_dir.join(PORTABLE_MARKER_FILE), "portable\n").unwrap();
+
+        let (portable_root, is_portable) =
+            resolve_sandboxes_root(&portable_exe_dir, &local_app_data);
+        let (installed_root, installed_is_portable) =
+            resolve_sandboxes_root(&installed_exe_dir, &local_app_data);
+        assert!(is_portable);
+        assert!(!installed_is_portable);
+        assert_eq!(portable_root, portable_exe_dir.join("sandboxes"));
+        assert_eq!(installed_root, local_app_data.join("sandboxes"));
+        assert!(!installed_root.starts_with(&portable_root));
+        assert!(!portable_root.starts_with(&installed_root));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn portable_identifier_is_unique_and_never_matches_installed() {
+        let base = "org.askkim.pedigree";
+        let usb_a = runtime_identifier(base, true, Path::new("D:/usb-a/sandboxes"));
+        let usb_b = runtime_identifier(base, true, Path::new("D:/usb-b/sandboxes"));
+        let same_a_other_case = runtime_identifier(base, true, Path::new("d:/USB-A/sandboxes"));
+        let installed = runtime_identifier(base, false, Path::new("D:/usb-a/sandboxes"));
+
+        assert!(usb_a.starts_with("org.askkim.pedigree.portable."));
+        assert_eq!(usb_a, same_a_other_case);
+        assert_ne!(usb_a, usb_b);
+        assert_eq!(installed, base);
+        assert_ne!(usb_a, installed);
+
+        let admin = runtime_identifier(
+            "org.askkim.pedigree.admintest",
+            true,
+            Path::new("D:/usb-a/sandboxes"),
+        );
+        assert!(admin.ends_with(".admintest"));
+        assert!(admin.starts_with("org.askkim.pedigree.portable."));
+        assert_ne!(admin, "org.askkim.pedigree.admintest");
+    }
+
+    #[test]
+    fn portable_never_reads_installed_legacy_ebwebview() {
+        let local = Path::new("C:/Users/Kim/AppData/Local/org.askkim.pedigree");
+        assert_eq!(legacy_ebwebview_source(true, local), None);
+        assert_eq!(
+            legacy_ebwebview_source(false, local),
+            Some(local.join("EBWebView"))
+        );
+    }
+
+    #[test]
+    fn installed_records_root_ignores_portable_active_sandbox() {
+        let root = temp_dir("records-root");
+        let portable_exe_dir = root.join("portable-app");
+        let installed_exe_dir = root.join("installed-app");
+        let local_app_data = root.join("local-app-data");
+        fs::create_dir_all(&portable_exe_dir).unwrap();
+        fs::create_dir_all(&installed_exe_dir).unwrap();
+        fs::create_dir_all(&local_app_data).unwrap();
+        fs::write(portable_exe_dir.join(PORTABLE_MARKER_FILE), "portable\n").unwrap();
+
+        let (portable_root, _) = resolve_sandboxes_root(&portable_exe_dir, &local_app_data);
+        let (installed_root, _) = resolve_sandboxes_root(&installed_exe_dir, &local_app_data);
+
+        // Portable opens sandbox B and writes its last choice beside the portable exe.
+        fs::create_dir_all(portable_root.join("family-b")).unwrap();
+        fs::write(
+            portable_root.join(SANDBOX_MANIFEST_FILE),
+            r#"{"activeId":"family-b","askOnLaunch":false,"sandboxes":[{"id":"family-b","name":"Family B","createdAt":"0"}]}"#,
+        )
+        .unwrap();
+
+        let installed_data_dir = installed_root.join("default");
+        assert_eq!(
+            installed_data_dir,
+            local_app_data.join("sandboxes").join("default")
+        );
+        assert!(!installed_data_dir.starts_with(&portable_root));
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
     fn sanitize_sandbox_id_handles_unicode_reserved_and_duplicates() {
         assert_eq!(sanitize_sandbox_id("Kim's Herd", &[]), "kim-s-herd");
         assert_eq!(sanitize_sandbox_id("CON", &[]), "s-con");
         assert_eq!(sanitize_sandbox_id("...", &[]), "sandbox");
         let existing = vec!["main".to_string(), "main-2".to_string()];
         assert_eq!(sanitize_sandbox_id("Main", &existing), "main-3");
+    }
+
+    #[test]
+    fn backup_saved_inside_sandbox_is_never_zipped_into_itself() {
+        let root = temp_dir("backup-self");
+        let src = root.join("sandbox");
+        fs::create_dir_all(&src).unwrap();
+        fs::write(src.join("data.txt"), b"keeper-records").unwrap();
+        let dest = src.join("backup.zip");
+        fs::write(&dest, b"partial-zip").unwrap();
+
+        assert!(is_backup_destination(&dest, &dest));
+        assert!(!is_backup_destination(&src.join("data.txt"), &dest));
+
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

@@ -689,9 +689,9 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
       setBreederLogoDataUrl(nextUrl);
       onUpdateSettings({ breederLogoDataUrl: nextUrl }, { silent: true });
       triggerSavedFeedback('Logo uploaded and saved.');
-    } catch (err) {
+    } catch {
       // Reported beside the upload control, which is where the owner retries from.
-      setLogoError(err instanceof Error ? err.message : 'Could not optimize logo image.');
+      setLogoError('Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.');
     } finally {
       setLogoUploading(false);
     }
@@ -830,7 +830,7 @@ export function useSettingsSyncBindings(props: SettingsAndSyncScreenProps) {
 
   const storageQuotaSummary =
     storageStatus && storageStatus.supported && storageStatus.quotaBytes > 0
-      ? `${storageStatus.percentUsed}% quota`
+      ? `${storageStatus.percentUsed}% of browser space`
       : opfsSupported
       ? 'local files'
       : 'browser storage';

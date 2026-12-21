@@ -10,8 +10,8 @@
  *
  * The wire's shape (`docs/agent/team/wire/`).
  *
- * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md` — plus
- * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to one shared
+ * One append-only file per author — `bea.md`, `bo.md`, `terry.md`, `jamie.md`, `frank.md`, `casey.md`, `dana.md`, `nora.md` — plus
+ * `INDEX.md`, which this module generates and no hand may edit. Two chats appending to the historical
  * `docs/agent/team/WIRE.md` produced four or five merge collisions a day, so the file is now split.
  *
  * An entry is a heading `### YYYY-MM-DD HH:MM CST|CDT — <author>` and three lines, the wire's own
@@ -36,7 +36,7 @@ export const WIRE_DIR = 'docs/agent/team/wire';
 /** The generated index page, repo-relative and posix. */
 export const WIRE_INDEX_PATH = `${WIRE_DIR}/INDEX.md`;
 /** The people on the roster. Their names are the one thing a chat may never sign. */
-export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey'] as const;
+export const PERSON_AUTHORS = ['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora'] as const;
 export type PersonAuthor = (typeof PERSON_AUTHORS)[number];
 /** The one author file an agent chat may write to. Its entries carry a free-text chat label. */
 export const CHAT_AUTHOR = 'chats' as const;
@@ -104,12 +104,12 @@ export function isWireAuthor(name: string): name is WireAuthor {
   return (WIRE_AUTHORS as readonly string[]).includes(name);
 }
 
-/** True when a name is one of the six people, so a chat label can be refused when it uses one. */
+/** True when a name is one of the seven people, so a chat label can be refused when it uses one. */
 export function isPersonAuthor(name: string): name is PersonAuthor {
   return (PERSON_AUTHORS as readonly string[]).includes(name);
 }
 
-/** Resolve a written name to one of the six people, so a channel without a `chats` file cannot take it. */
+/** Resolve a written name to one of the seven people, so a channel without a `chats` file cannot take it. */
 export function resolvePerson(name: string): PersonAuthor | null {
   const resolved = resolveAuthor(name);
   return resolved !== null && isPersonAuthor(resolved) ? resolved : null;

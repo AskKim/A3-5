@@ -7,8 +7,8 @@
  * the timestamped JSON, the records-only JSON, the photos-only ZIP and the raw SQLite dump — plus the
  * optional passphrase and the vault card.
  */
-import { fireEvent, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetSandboxModuleOverridesCache, setSandboxModuleOverride } from '../../app/moduleHiderIds';
 import { button, renderHub } from './support/hubFixture';
 
@@ -21,14 +21,15 @@ describe('HubBackupPanel', () => {
     renderHub({ section: 'backup' });
     // `binder-export` is hidden in the shipped build, so the archive cannot promise binders; the
     // binder-inclusive label is covered in the hub suites that force the module on.
-    expect(button(/Complete Archive \(\.ZIP\)/)).toBeTruthy();
+    expect(button(/Complete Backup \(\.ZIP\)/)).toBeTruthy();
     expect(
-      screen.queryByRole('button', { name: /Complete Archive \+ Binders/ })
+      screen.queryByRole('button', { name: /Complete Backup \+ Binders/ })
     ).toBeNull();
     expect(button(/Timestamped Full Backup/)).toBeTruthy();
     expect(button(/Database Only/)).toBeTruthy();
     expect(button(/Download Raw \.SQLITE DB/)).toBeTruthy();
-    expect(screen.getByText(/Downloadable System Archives/)).toBeTruthy();
+    expect(screen.getByText(/Downloadable Backups/)).toBeTruthy();
+    expect(screen.queryByText(/Downloadable System Archives/)).toBeNull();
     expect(screen.getByText(/goes to your browser's Downloads folder/i)).toBeTruthy();
     expect(screen.queryByText(/Off-Device Storage/i)).toBeNull();
   });
@@ -79,6 +80,26 @@ describe('HubBackupPanel', () => {
     const { container } = renderHub({ section: 'exporters' });
     expect(container.querySelector('#hub-section-backup')).toBeNull();
     expect(screen.queryByRole('button', { name: /Timestamped Full Backup/ })).toBeNull();
+  });
+
+  it('brings a backup failure alert fully into view when it appears', async () => {
+    const scrolled: HTMLElement[] = [];
+    const original = HTMLElement.prototype.scrollIntoView;
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      scrolled.push(this);
+    } as typeof HTMLElement.prototype.scrollIntoView;
+    try {
+      renderHub({ section: 'backup', props: { onExportSqliteBytes: vi.fn(async () => null) } });
+
+      fireEvent.click(button(/Download Raw \.SQLITE DB/));
+      const alert = await screen.findByRole('alert');
+      expect(alert.textContent).toBe(
+        'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
+      );
+      await waitFor(() => expect(scrolled).toContain(alert));
+    } finally {
+      HTMLElement.prototype.scrollIntoView = original;
+    }
   });
 
   it('keeps every Memo Pad backup fact in System Backup', () => {

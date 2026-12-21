@@ -32,6 +32,7 @@ import {
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatReadableDate,
+  getSpeciesParentLabels,
   normalizeCurrencyCode,
   nowIsoUtc,
   SpeciesProfile,
@@ -80,6 +81,7 @@ export function buildBreedingCertificatePdfBytes(
   params: BreedingCertificatePdfParams
 ): Uint8Array {
   const { breeding, sire, dam, speciesProfile: sp, settings, options } = params;
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
@@ -119,7 +121,7 @@ export function buildBreedingCertificatePdfBytes(
   const outcomeDisplay =
     breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
       ? `${breeding.liveCount} Live | ${breeding.stillbornCount} Stillborn | ${breeding.weanedCount} Weaned`
-      : 'Awaiting Litter Outcome';
+      : 'Awaiting Kindling';
   const birthEvent = sp.birthEventLabel;
 
   drawRect(0, 0, pageWidth, pageHeight, { fillRgb: [1, 1, 1] });
@@ -204,7 +206,7 @@ export function buildBreedingCertificatePdfBytes(
     // blank "Unmarked" or "-" line for a field the delete cleared.
     const meta = deleted
       ? [
-          animal?.tattoo ? `Tattoo / ID: ${animal.tattoo}` : '',
+          animal?.tattoo ? `ID: ${animal.tattoo}` : '',
           breedText ? `Breed & Variety: ${breedText}` : '',
           numberText ? `Reg # / GC #: ${numberText}` : '',
           animal?.breederName ? `Breeder: ${animal.breederName}` : '',
@@ -212,7 +214,7 @@ export function buildBreedingCertificatePdfBytes(
           `Record ID: ${formatCertificateRecordId(animal?.id ?? '')}`,
         ].filter(Boolean)
       : [
-          `Tattoo / ID: ${animal?.tattoo || 'Unmarked'}`,
+          `ID: ${animal?.tattoo || 'Unmarked'}`,
           `Breed & Variety: ${breedText || '-'}`,
           `Reg # / GC #: ${numberText || 'Unregistered'}`,
           `Breeder: ${animal?.breederName || '-'}`,
@@ -223,8 +225,8 @@ export function buildBreedingCertificatePdfBytes(
       drawText(x + 12, metaTop + idx * 13, wrapped, 'F1', 8, inkRgb);
     });
   };
-  renderCard(left, `Sire (${sp.maleLabel})`, sire, breeding.sireName, studOwner, sireRgb);
-  renderCard(left + cardW + cardGap, `Dam (${sp.femaleLabel})`, dam, breeding.damName, damOwner, damRgb);
+  renderCard(left, parentLabels.sire, sire, breeding.sireName, studOwner, sireRgb);
+  renderCard(left + cardW + cardGap, parentLabels.dam, dam, breeding.damName, damOwner, damRgb);
 
   // --- Nine facts, three across, in the preview's order ---
   const factsTop = cardTop + cardH + 14;

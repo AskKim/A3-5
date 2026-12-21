@@ -5,10 +5,12 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-Every poll starts with two pages. First the standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md),
-which is the same for every chat. Then the one small wake card that belongs to this chat, kept in
-this folder. The rest of the poll list is in
-[`START_AS_A_NEW_ASSISTANT.md`](../../rules/START_AS_A_NEW_ASSISTANT.md).
+Every poll follows the shared read order in [`POLL_LIST.md`](../../rules/POLL_LIST.md). First the
+standing memory, [`MEMORY_JOGGER.md`](../../MEMORY_JOGGER.md), which is the same for every chat. Then
+the four per-assistant files in your own folder, then the one small wake card that belongs to this
+chat, kept in this folder, when this chat has one: a wake card exists only when a chat has one, so a
+chat with no card skips that read. The rest of the poll list is in
+[`POLL_LIST.md`](../../rules/POLL_LIST.md).
 
 A wake card holds three lines and nothing else: the main tip the chat last saw with the time, the
 one next step for that chat, and the proof line that closes that step — the check and what it gave.
@@ -22,7 +24,7 @@ label (`<chat-label>.md`), never a person's name.
 
 The check is `npm run verify:wake-cards`. It fails a card with a field outside the three, an empty
 field, a multi-line or extra-text card, a card with no matching chat label, and a jogger that grows
-per-chat state or loses its one pointer line.
+per-chat state or loses its one pointer line. It does not fail a folder that holds no cards.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -31,7 +33,7 @@ per-chat state or loses its one pointer line.
 one-file-per-writer homes, so the team folder stays the one place a chat's own record lives. One
 file per chat means two chats never edit the same card. The label is the chat's own id or title in
 lowercase slug form (`[a-z0-9][a-z0-9-]*`); it is not the wire's free-text `- Chat:` label copied word
-for word, and it may not be one of the six people's names.
+for word, and it may not be one of the eight people's names.
 
 **Card shape.** Heading plus exactly three single-line fields, in this order:
 
@@ -64,5 +66,5 @@ the CLI; `scripts/lib/teamWake.ts` holds the checks. `--dir <path>` reads anothe
 records, like plan files: `scripts/audit-docs.ts` skips them for the docs-page header and index
 rules, while this gate enforces their shape.
 
-**Example.** [`c4912ab.md`](./c4912ab.md) is a real card from an earlier chat, kept as an example
-now that its branch is gone.
+A chat has a wake card only when a chat has one; when no chat has one, this folder holds only
+`README.md` and `TEMPLATE.md`.

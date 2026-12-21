@@ -66,7 +66,7 @@ folders. The grouping is:
 
 | Area | Screens and panels |
 | --- | --- |
-| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
+| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PwaInstallBanner`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
 | Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
 | Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ColdStoreModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
 | Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
@@ -84,7 +84,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 65 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 66 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,

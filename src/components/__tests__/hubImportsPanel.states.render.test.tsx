@@ -96,6 +96,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: {
     currentAnimalCount: 12,
     currentActiveAnimalCount: 10,
@@ -219,7 +220,7 @@ describe('HubImportsPanel states', () => {
     fireEvent.click(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Restore \/ Replace/ }));
     fireEvent.click(screen.getByRole('button', { name: /Load \.SQLITE File/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Import Herd Roster/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Import Herd/ }));
 
     const inputs = Array.from(document.querySelectorAll('input[type="file"]')) as HTMLInputElement[];
     expect(inputs).toHaveLength(4);

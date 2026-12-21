@@ -15,16 +15,23 @@ import type { DeviceCapabilityTierNumber } from './deviceCapabilityTiers';
 import { parseAndroidMajorVersion, parseIosMajorVersion } from './deviceCapabilityTiers';
 
 /**
- * The browser-engine floor versions the compatibility assessment compares against, exported so the
- * numbers have one name instead of living only inside the `if` comparisons `verify-browser-floor.ts` parses.
+ * The browser engines whose major version the compatibility assessment compares.
  */
-export const GENERIC_BROWSER_WARN_FLOORS = Object.freeze({
+export type BrowserWarningEngine = 'ios' | 'safari' | 'chrome' | 'firefox' | 'android';
+
+/**
+ * The browser-engine floor versions the compatibility assessment compares against, exported so the
+ * numbers have one name the app and `scripts/verify-browser-floor.ts` both import instead of the
+ * gate reading comparison text.
+ */
+export const BROWSER_WARNING_FLOORS: Readonly<Record<BrowserWarningEngine, number>> = {
   ios: 15,
   safari: 15,
   chrome: 95,
   firefox: 102,
   android: 10,
-});
+};
+
 export type OptionalBrowserFeatureKey =
   | 'wasm'
   | 'worker'
@@ -128,19 +135,19 @@ export function assessGenericBrowserCompatibility(
 
   const outdatedReasons: string[] = [];
 
-  if (iosMajor !== null && iosMajor < 15) {
+  if (iosMajor !== null && iosMajor < BROWSER_WARNING_FLOORS.ios) {
     outdatedReasons.push(`Older iOS version (iOS ${iosMajor}) with tighter WebKit limits`);
   }
-  if (safariMajor !== null && safariMajor < 15) {
+  if (safariMajor !== null && safariMajor < BROWSER_WARNING_FLOORS.safari) {
     outdatedReasons.push(`Older Safari engine (Safari ${safariMajor})`);
   }
-  if (chromeMajor !== null && chromeMajor < 95) {
+  if (chromeMajor !== null && chromeMajor < BROWSER_WARNING_FLOORS.chrome) {
     outdatedReasons.push(`Older Chromium-based browser (v${chromeMajor})`);
   }
-  if (firefoxMajor !== null && firefoxMajor < 102) {
+  if (firefoxMajor !== null && firefoxMajor < BROWSER_WARNING_FLOORS.firefox) {
     outdatedReasons.push(`Older Firefox version (v${firefoxMajor})`);
   }
-  if (androidMajor !== null && androidMajor < 10) {
+  if (androidMajor !== null && androidMajor < BROWSER_WARNING_FLOORS.android) {
     outdatedReasons.push(`Older Android WebView/OS (Android ${androidMajor})`);
   }
   // A feature gap is not age. iOS Safari cannot encode WebP from a canvas on any version (the

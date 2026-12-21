@@ -82,7 +82,11 @@ describe('AnimalPhotoGallery — full photo hydration failure', () => {
       />
     );
 
-    expect(await screen.findByText('Could not load full photo: vault row was evicted')).toBeTruthy();
+    const message = await screen.findByText(
+      'Could not open this photo. Try again, or close other tabs to free memory.'
+    );
+    expect(message).toBeTruthy();
+    expect(message.textContent).not.toContain('vault row was evicted');
     expect(onLoadFullPhoto).toHaveBeenCalledWith(dehydrated.id);
     expect(logDiagnosticEvent).toHaveBeenCalledWith(
       expect.objectContaining({

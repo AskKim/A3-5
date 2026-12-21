@@ -47,10 +47,15 @@
 import { AlertTriangle, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { isAppRouteEnabled, PEDIGREE_APP_CONFIG } from '../app/ModuleHider';
-import { CLOCK_DRIFT_WARNING_THRESHOLD_MS, recordServerDateHeaderSkew } from '../app/ports/storageProtection';
+import { isDesktopTauriShell } from '../engine/bridge/desktopBridgeAdapter';
+import {
+  CLOCK_DRIFT_WARNING_THRESHOLD_MS,
+  getEffectiveOnlineStatus,
+  recordAcceptedResponseDateSkew,
+} from '../app/ports/storageProtection';
 import { withFreshReloadMarker } from '../utils/freshShellReload';
 
-type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev';
+type BuildState = 'checking' | 'current' | 'outdated' | 'could-not-check' | 'offline' | 'dev' | 'shell';
 
 export type BuildCheckResult = 'current' | 'outdated' | 'could-not-check' | 'dev';
 
@@ -64,7 +69,7 @@ export interface BuildManifest {
 }
 
 /** The commit compiled into this bundle, read at check time so tests can drive it. */
-export function runningBuildCommit(): string {
+function runningBuildCommit(): string {
   const stamped = import.meta.env.VITE_BUILD_COMMIT;
   return typeof stamped === 'string' && stamped.trim().length > 0 ? stamped.trim() : 'unknown';
 }
@@ -79,7 +84,7 @@ function baseName(value: unknown): string {
  * match and be known before the copy may say `current`; a missing field, an unknown running commit
  * or a manifest that cannot be read is `could-not-check`, never a guess.
  */
-export function compareBuildManifest(
+function compareBuildManifest(
   manifest: BuildManifest | null | undefined,
   running: { entry: string; commit: string }
 ): BuildCheckResult {
@@ -100,7 +105,7 @@ export function compareBuildManifest(
 let buildCheckSequence = 0;
 
 /** A one-time address for the deployed manifest, so no cache can answer with its old copy. */
-export function buildJsonCheckUrl(
+function buildJsonCheckUrl(
   stampMs: number = Date.now(),
   baseUrl: string = import.meta.env.BASE_URL || '/'
 ): string {
@@ -160,13 +165,19 @@ function formatBuiltAt(value: unknown): string | null {
  * marker gives the next load a new address that the old worker and HTTP cache cannot answer, so
  * the deployed `index.html`, entry chunk and `build.json` load. The new build's worker installs on
  * that load and takes control on install, so the About panel then shows the deployed build id and
- * time.
+ * time. When the device is offline the installed worker and caches are kept, so the cached app
+ * shell still opens; the panel says so plainly instead of wiping the only copy.
  */
-export const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
-export const RELOAD_BLOCKED_MESSAGE =
+const RELOAD_CLEANUP_TIMEOUT_MS = 1_500;
+const RELOAD_BLOCKED_MESSAGE =
   'Could not reload automatically. Use your browser reload button.';
+const RELOAD_OFFLINE_MESSAGE =
+  'You are offline. The app stays on the copy already installed. Reconnect and reload to update.';
 
 export async function reloadFromNetwork(): Promise<boolean> {
+  // NETWORK-GAIN-LOSS-1-W: never clear the installed worker or caches while offline; they are the
+  // only copy of the app the keeper can open until the network returns.
+  if (isOfflineNow()) return false;
   const cleanup = (async () => {
     try {
       const registrations = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
@@ -219,7 +230,8 @@ const OFFLINE_SENTENCE =
 const BUILD_CHECK_TIMEOUT_MS = 8_000;
 
 function isOfflineNow(): boolean {
-  return typeof navigator !== 'undefined' && navigator.onLine === false;
+  // NETWORK-GAIN-LOSS-1-T: honour effective connectivity, including Manual Offline Mode.
+  return !getEffectiveOnlineStatus();
 }
 
 export function AdminBuildStamp() {
@@ -232,6 +244,22 @@ export function AdminBuildStamp() {
   const [clockOff, setClockOff] = useState(false);
   const [reloading, setReloading] = useState(false);
   const [reloadError, setReloadError] = useState<string | null>(null);
+  const desktopShell = isDesktopTauriShell();
+  const [shellUpdateVersion, setShellUpdateVersion] = useState<string | null>(() =>
+    typeof document !== 'undefined'
+      ? document.documentElement?.dataset?.desktopUpdateVersion || null
+      : null
+  );
+
+  useEffect(() => {
+    if (!desktopShell || typeof window === 'undefined') return;
+    const onUpdateState = (event: Event) => {
+      const detail = (event as CustomEvent<{ waiting?: boolean; version?: string | null }>).detail;
+      setShellUpdateVersion(detail?.waiting && detail.version ? detail.version : null);
+    };
+    window.addEventListener('pedigree:desktop-update-state', onUpdateState);
+    return () => window.removeEventListener('pedigree:desktop-update-state', onUpdateState);
+  }, [desktopShell]);
 
   const handleReload = async () => {
     if (reloading) return;
@@ -240,7 +268,7 @@ export function AdminBuildStamp() {
     const started = await reloadFromNetwork();
     if (!started) {
       setReloading(false);
-      setReloadError(RELOAD_BLOCKED_MESSAGE);
+      setReloadError(isOfflineNow() ? RELOAD_OFFLINE_MESSAGE : RELOAD_BLOCKED_MESSAGE);
     }
   };
 
@@ -288,15 +316,15 @@ export function AdminBuildStamp() {
         settleOffline();
         return;
       }
-      const measuredSkew = recordServerDateHeaderSkew(response.headers?.get?.('date'));
-      const measuredClockOff =
-        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       if (!response.ok) {
         notFound = response.status === 404;
         throw new Error(`build.json ${response.status}`);
       }
       const manifest = (await response.json()) as BuildManifest;
       if (signal?.aborted) return;
+      const measuredSkew = recordAcceptedResponseDateSkew(response);
+      const measuredClockOff =
+        measuredSkew !== null && Math.abs(measuredSkew) >= CLOCK_DRIFT_WARNING_THRESHOLD_MS;
       const result = compareBuildManifest(manifest, {
         entry: runningBuildEntry(),
         commit: runningBuildCommit(),
@@ -352,6 +380,10 @@ export function AdminBuildStamp() {
 
   useEffect(() => {
     if (!isAppRouteEnabled('admin')) return;
+    if (desktopShell) {
+      setState('shell');
+      return;
+    }
     const controller = new AbortController();
     let lastForegroundAt = 0;
     const onForeground = () => {
@@ -369,7 +401,7 @@ export function AdminBuildStamp() {
       window.removeEventListener('focus', onForeground);
       document.removeEventListener('visibilitychange', onForeground);
     };
-  }, []);
+  }, [desktopShell]);
 
   if (!isAppRouteEnabled('admin')) return null;
 
@@ -383,6 +415,28 @@ export function AdminBuildStamp() {
   const runningRef = isDevServer
     ? `${remoteCommit ?? runningCommit}-dev`
     : buildReference(runningEntryFile);
+
+  if (desktopShell || state === 'shell') {
+    return (
+      <section
+        role="status"
+        aria-label="Build version"
+        className={`${SHELL_CLASS} border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-muted)]`}
+      >
+        <ShieldCheck className="w-3.5 h-3.5 shrink-0 text-[var(--workspace-sage)]" aria-hidden="true" />
+        <span className="font-semibold text-[var(--workspace-ink)]">v{appVersion}</span>
+        <span aria-hidden="true">·</span>
+        <span>build {runningRef}</span>
+        <span aria-hidden="true">·</span>
+        <span>{runningCommit}</span>
+        <span className="opacity-70">
+          {shellUpdateVersion
+            ? ` · Windows update v${shellUpdateVersion} is ready. Use the update line in the app to install it.`
+            : ' · Windows app updates are checked on launch. A signed update shows an update line in the app.'}
+        </span>
+      </section>
+    );
+  }
 
   if (state === 'outdated') {
     const serverRef = remoteEntry ? buildReference(remoteEntry) : 'newer';

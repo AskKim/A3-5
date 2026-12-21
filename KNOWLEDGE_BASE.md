@@ -122,27 +122,27 @@ claim to be current.
 **Repository footprint (generated).**
 
 - **Version:** `0.1.0-alpha.3` (check `public/version.json`, `src/domain/upgradeGate.ts` and the Gradle `versionName` agree).
-- **Source files:** 748 TypeScript/TSX/CSS files, 258,710 lines.
-- **Tests:** 827 test files, 236,352 lines, run by Vitest.
-- **Module split:** 748 non-test modules — 82 reusable framework modules (engine, features, reusable utils) and 666 content-specific modules.
-- **npm scripts:** 130 declared in `package.json`.
+- **Source files:** 758 TypeScript/TSX/CSS files, 262,464 lines.
+- **Tests:** 846 test files, 258,793 lines, run by Vitest.
+- **Module split:** 758 non-test modules — 87 reusable framework modules (engine, features, reusable utils) and 671 content-specific modules.
+- **npm scripts:** 129 declared in `package.json`.
 
 | Layer | Files | Lines |
 | --- | --- | --- |
-| `src/components/` | 310 | 108,469 |
-| `src/domain/` | 174 | 76,420 |
-| `src/storage/` | 48 | 22,508 |
-| `src/hooks/` | 69 | 18,769 |
-| `src/engine/` | 44 | 12,846 |
-| `src/app/` | 59 | 8,084 |
-| `src/utils/` | 16 | 4,589 |
-| `src/features/` | 22 | 2,679 |
-| `src/App.tsx/` | 1 | 1,565 |
+| `src/components/` | 312 | 110,819 |
+| `src/domain/` | 175 | 76,195 |
+| `src/storage/` | 48 | 22,755 |
+| `src/hooks/` | 71 | 18,890 |
+| `src/engine/` | 48 | 13,489 |
+| `src/app/` | 59 | 8,182 |
+| `src/utils/` | 17 | 4,806 |
+| `src/features/` | 22 | 2,649 |
+| `src/App.tsx/` | 1 | 1,596 |
 | `src/native/` | 1 | 1,413 |
-| `src/index.css/` | 1 | 790 |
-| `src/sw.ts/` | 1 | 465 |
+| `src/index.css/` | 1 | 1,078 |
+| `src/sw.ts/` | 1 | 476 |
 | `src/main.tsx/` | 1 | 88 |
-| `src/virtualModules.d.ts/` | 1 | 25 |
+| `src/virtualModules.d.ts/` | 1 | 28 |
 
 **Module split (generated).**
 
@@ -150,23 +150,23 @@ Generated from the live tree with the same classifier as `MODULES.md` (`src/doma
 
 | Group | Modules | Share |
 | --- | --- | --- |
-| Engine foundation (`src/engine/`) | 44 | 5.9% |
+| Engine foundation (`src/engine/`) | 48 | 6.3% |
 | Non-content features (`src/features/`) | 22 | 2.9% |
-| Reusable utilities (`src/utils/`) | 16 | 2.1% |
-| Domain engines (`src/domain/`) | 174 | 23.3% |
-| App composition (`src/app/`) | 59 | 7.9% |
-| Storage adapters (`src/storage/`) | 48 | 6.4% |
+| Reusable utilities (`src/utils/`) | 17 | 2.2% |
+| Domain engines (`src/domain/`) | 175 | 23.1% |
+| App composition (`src/app/`) | 59 | 7.8% |
+| Storage adapters (`src/storage/`) | 48 | 6.3% |
 | Native bridge (`src/native/`) | 1 | 0.1% |
-| State hooks (`src/hooks/`) | 69 | 9.2% |
-| UI screens (`src/components/`) | 310 | 41.4% |
+| State hooks (`src/hooks/`) | 71 | 9.4% |
+| UI screens (`src/components/`) | 312 | 41.2% |
 | Root entry & styles (`src/`) | 5 | 0.7% |
-| **Total** | 748 | 100% |
+| **Total** | 758 | 100% |
 
 **Release staging & canonical specs (`ALPHA_TO_BETA_SPEC.md`, `PRODUCT_CHARTER.md`).**
 - **V3–V4 (Alpha & Personal Barn):** Modularity baseline, V4 engine extraction, and isolated personal-barn dogfooding (4 day-one must-haves: Google Calendar import, basic breeding/nest-box tasks, minimal `name` + `earNumber` animal skeletons, and reliable CSV/backup export).
 - **V5–V6 (Open Public Alpha):** Build-time `MODULE_STATUS` hiding keeps unfinished modules/tables out of the release; the **Alpha Preview Import** for Everbreed/Hutch and Evans (core fields only; unmapped fields left behind until Beta) is a planned guardrail, not a shipped import: the hidden Evans `.HTM` chart reader was removed on 2026-12-15, a `.XPEDX` reader and exporter remain post-V3 work, and the Everbreed/Hutch work sits after V3 and before V4.
 - **Beta (Schema Lock):** Forward-compatible database schema freeze, full lossless import preservation, and post-V4 bolt-on extensibility (`CONTRIBUTING_VISION.md`).
-- **Canonical `/grill-me` specs:** `docs/PRODUCT_CHARTER.md`, `docs/specs/BARN_UX_SPEC.md`, `docs/specs/LOSSLESS_IMPORTS_SPEC.md`, `docs/specs/BACKUP_RECOVERY_SPEC.md`, `docs/specs/ALPHA_TO_BETA_SPEC.md`, `docs/specs/SPECIES_AND_SHARING_SPEC.md`, `docs/CONTRIBUTING_VISION.md`.
+- **Canonical `/grill-me` specs:** `AskKim/buffy` `PRODUCT_CHARTER.md`, `AskKim/buffy` `specs/BARN_UX_SPEC.md`, `AskKim/buffy` `specs/LOSSLESS_IMPORTS_SPEC.md`, `AskKim/buffy` `specs/BACKUP_RECOVERY_SPEC.md`, `AskKim/buffy` `specs/ALPHA_TO_BETA_SPEC.md`, `AskKim/buffy` `specs/SPECIES_AND_SHARING_SPEC.md`, `AskKim/buffy` `CONTRIBUTING_VISION.md`.
 
 **Where to go next.** Chapter 02 explains the front end, 03 the data, 04 the domain engines, 05 the
 engine/feature/app layers, 06 the build and the shells, 07 the engineering system and every
@@ -227,11 +227,11 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 
 | Route id | Page title | Deep link | Module | Route module | Lines |
 | --- | --- | --- | --- | --- | --- |
-| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 106 |
+| `home` | All Species | no | shell | `src/components/routes/home.tsx` | 107 |
 | `dashboard` | Species Dashboard | yes | active | `src/components/routes/dashboard.tsx` | 50 |
-| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 56 |
+| `herd` | Herd Registry | yes | active | `src/components/routes/herd.tsx` | 58 |
 | `bench` | Bench | yes | active | `src/components/routes/bench.tsx` | 43 |
-| `breeding` | Breeding Lab | yes | active | `src/components/routes/breeding.tsx` | 46 |
+| `breeding` | Breeding Record | yes | active | `src/components/routes/breeding.tsx` | 46 |
 | `growth` | Growth & Survival Lab | yes | hidden | `src/components/routes/growth.tsx` | 34 |
 | `genetics` | Genetics Lab | no | hidden | `src/components/routes/genetics.tsx` | 34 |
 | `tasks` | Tasks | yes | active | `src/components/routes/tasks.tsx` | 41 |
@@ -242,15 +242,15 @@ A route that is not deep-linkable is reachable by in-app navigation only: a `?ro
 | `economics` | Economics & 4-H Ledger | yes | hidden | `src/components/routes/economics.tsx` | 43 |
 | `crm` | Client CRM & Waitlist | no | hidden | `src/components/routes/crm.tsx` | 43 |
 | `reports` | Reports | yes | hidden | `src/components/routes/reports.tsx` | 35 |
-| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 35 |
+| `memo` | Memo Pad | yes | active | `src/components/routes/memo.tsx` | 51 |
 | `journal` | Personal Journal | yes | hidden | `src/components/routes/journal.tsx` | 37 |
 | `judge` | Judge's Notebook | no | hidden | `src/components/routes/judge.tsx` | 40 |
-| `importExport` | Import / Export Hub | yes | active | `src/components/routes/importExport.tsx` | 89 |
+| `importExport` | Import/Export | yes | active | `src/components/routes/importExport.tsx` | 89 |
 | `settings` | Settings | yes | shell | `src/components/routes/settings.tsx` | 32 |
 | `development` | Development | no | active | `src/components/routes/development.tsx` | 31 |
 | `prompts` | Prompts Directory | no | active | `src/components/routes/prompts.tsx` | 33 |
 | `suggestions` | Suggestion Backlog | no | active | `src/components/routes/suggestions.tsx` | 32 |
-| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 41 |
+| `admin` | Admin | no | hidden | `src/components/routes/admin.tsx` | 59 |
 | `workflows` | Workflows | no | active | `src/components/routes/workflows.tsx` | 33 |
 
 Adding a screen is one module in `src/components/routes/` (file name = route id) plus one row in each of
@@ -272,7 +272,7 @@ folders. The grouping is:
 
 | Area | Screens and panels |
 | --- | --- |
-| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PWAInstallButton`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
+| Shell and onboarding | `HomeSpeciesScreen` (all-species landing), `GettingStartedScreen` (name, species, empty/sample/import), `RouteHeading`, `PwaInstallBanner`, `SampleDataNotice`, `AboutModal`, `HelpDocumentationModal`, `DialogShell`, `CrashErrorBoundary`, `DevelopmentErrorBoundary`, `AsyncErrorToastHost`, `WipedStorageRecoveryModal`, `ShellModals` |
 | Species hub | `SpeciesDashboardScreen`, `SpeciesHubBlocks`, `speciesDashboard/*` (attention alerts, pulse strip, feed block, cages list/header/new-form, shows list/editor/results/certificates, breedings block, task rows/checkoff tray/new-task form, pen card/editor/assignment) |
 | Herd | `HerdScreen`, `AnimalEditorModal`, `AnimalPhotoGallery`, `SearchableParentPicker`, `CarrierTraitCombobox`, `SpeciesEditorModal`, `SpeciesMigrationModal`, `ColdStoreModal`, `herd/*` (care journal, batch print, weight trend, leg lightbox, modal suspense) |
 | Breeding and genetics | `BreedingScreen`, `BreedingCalendarPanel`, `CalendarIntegrationModals`, `CoatExplorerSandbox`, `ColoredGenotypeDisplay`, `ColorGeneticsNotice`, `PairingComparisonMatrix`, `FounderAndHeritabilityPanel`, `GrowthAndSurvivalLab` |
@@ -290,7 +290,7 @@ directly instead of going through a facade.
 **The store.** `src/hooks/useWorkspaceStore.ts` is the one public state surface — a flat object of
 state plus actions with **207 frozen keys**, checked by `verify:contract` against
 `src/hooks/__tests__/storeContract.keys.json` and documented in `docs/contracts/store-contract.md`.
-Its internals are 65 modules under `src/hooks/workspaceStore/`, split by concern rather
+Its internals are 66 modules under `src/hooks/workspaceStore/`, split by concern rather
 than by feature: pure policy (`backupReminder`, `photoCacheBudget`, `speciesSelectors`), controllers
 (`entityCrudController`, `backupImportController`, `restoreOrchestrator`), ports and slice plumbing
 (`slicePorts`, `storePorts`, `collectionActionDeps`), context slices (`syncStateSlice`,
@@ -608,7 +608,7 @@ ancestor path contributions down to depth 8 rather than using a relationship heu
 `buildPedigreeSlots` builds the 3–8 generation slot tree, `getPedigreeCompletenessSummary` reports how
 much of it is known, and `buildPedigreeBranchViewport` / `getGen3BranchIndex` provide the lazy Gen-4+
 branch view so a deep tree does not have to materialise every ancestor at once (the mobile memory rule
-in `docs/ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
+in `AskKim/buffy` `ARCHITECTURE_GUIDE.md`). `createSpeciesCoiEvaluator` memoises per species/herd, and
 `describeCoiRisk` turns a percentage into the plain-language risk band shown in the UI.
 
 **Genetics — `geneticsEngine.ts`.** `SpeciesGeneticsSpec` declares loci, alleles, inheritance and
@@ -1159,6 +1159,7 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:framework-manifest`
 - `npm run verify:extraction`
 - `npm run verify:android`
+- `npm run verify:windows-installer`
 - `npm run verify:versions`
 - `npm run verify:licence`
 - `npm run verify:changelog-modules`
@@ -1166,9 +1167,6 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:knowledge-base`
 - `npm run verify:facades`
 - `npm run verify:contract`
-- `npm run verify:plans`
-- `npm run verify:plan-freshness`
-- `npm run verify:remaining-work`
 - `npm run verify:a11y-keyboard`
 - `npm run verify:a11y-targets`
 - `npm run verify:contrast`
@@ -1178,16 +1176,18 @@ measured 109–265 s on Freebuff / ~200 s on CI) runs in GitHub Actions (`.githu
 - `npm run verify:agent-config`
 - `npm run verify:rule-duplication`
 - `npm run verify:agent-doc-links`
+- `npm run verify:live-docs`
+- `npm run verify:poll-list`
 - `npm run verify:silent-catches`
-- `npm run verify:merge-integrity`
+- `npm run verify:landing-merge`
 - `npm run verify:memory`
-- `npm run verify:hands-off`
 - `npm run verify:wire`
 - `npm run verify:wire-index`
 - `npm run verify:ask`
 - `npm run verify:ask-index`
+- `npm run verify:agent-index`
+- `npm run verify:workflows-catalog`
 - `npm run verify:wake-cards`
-- `npm run verify:brief-variety`
 - `npm run verify:field-owners`
 - `npm run verify:landing-tree`
 - `npm run verify:sweep-parity`
@@ -1203,17 +1203,18 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 
 **All npm scripts (generated).**
 
-130 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
+129 npm scripts are declared. `scripts/README.md` explains what each gate fails on; this table exists so a reader can see the shape without opening the package file.
 
 
 
-**Verification gates (75)**
+**Verification gates (77)**
 
 | Script | Command |
 | --- | --- |
 | `npm run verify:engine` | `tsc -p tsconfig.engine.json --noEmit` |
 | `npm run verify:boot-shims` | `tsx scripts/verify-boot-shims.ts` |
 | `npm run verify:framework-manifest` | `tsx scripts/verify-framework-manifest.ts` |
+| `npm run verify:workflows-catalog` | `tsx scripts/workflow-catalog.ts --gate` |
 | `npm run verify:knowledge-base` | `tsx scripts/knowledge-base.ts --check` |
 | `npm run verify:modules` | `tsx scripts/list-modules.ts --check` |
 | `npm run verify:module-hidability` | `tsx scripts/verify-module-hidability.ts` |
@@ -1228,6 +1229,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:layers` | `tsx scripts/audit-layers.ts` |
 | `npm run verify:extraction` | `tsx scripts/rehearse-engine-extraction.ts` |
 | `npm run verify:android` | `tsx scripts/verify-android.ts` |
+| `npm run verify:windows-installer` | `tsx scripts/verify-windows-installer.ts` |
 | `npm run verify:versions` | `tsx scripts/verify-versions.ts` |
 | `npm run verify:licence` | `tsx scripts/verify-licence.ts` |
 | `npm run verify:changelog-modules` | `tsx scripts/changelog-modules.ts` |
@@ -1244,13 +1246,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:build` | `npm run build && npm run verify:chunks && npm run verify:hidden-omission && npm run verify:reflow-browser` |
 | `npm run verify:hidden-builds` | `tsx scripts/verify-hidden-builds.ts` |
 | `npm run verify:contract` | `tsx scripts/verify-contract-changelog.ts` |
-| `npm run verify:plans` | `tsx scripts/verify-plans.ts` |
 | `npm run verify:decisions` | `tsx scripts/verify-decisions.ts` |
-| `npm run verify:plan-freshness` | `tsx scripts/verify-plan-freshness.ts` |
 | `npm run verify:agent-config` | `tsx scripts/verify-agent-config.ts` |
 | `npm run verify:rule-duplication` | `tsx scripts/verify-rule-duplication.ts` |
 | `npm run verify:agent-doc-links` | `tsx scripts/verify-agent-doc-links.ts` |
-| `npm run verify:remaining-work` | `tsx scripts/remaining-work.ts --check` |
 | `npm run verify:sweep-parity` | `tsx scripts/verify-sweep-parity.ts` |
 | `npm run verify:a11y-keyboard` | `tsx scripts/verify-a11y-keyboard.ts` |
 | `npm run verify:a11y-targets` | `tsx scripts/verify-a11y-targets.ts` |
@@ -1266,21 +1265,24 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run verify:dev-preview-admin` | `tsx scripts/verify-dev-preview-admin.ts` |
 | `npm run verify:silent-catches` | `tsx scripts/verify-silent-catches.ts` |
 | `npm run verify:memory` | `tsx scripts/verify-memory-budget.ts` |
-| `npm run verify:hands-off` | `tsx scripts/verify-hands-off.ts` |
+| `npm run verify:live-docs` | `tsx scripts/verify-live-docs.ts` |
+| `npm run verify:poll-list` | `tsx scripts/verify-poll-list.ts` |
+| `npm run verify:done-plan-paths` | `tsx scripts/verify-done-plan-paths.ts` |
 | `npm run verify:wire` | `tsx scripts/verify-wire.ts` |
 | `npm run verify:wire-index` | `tsx scripts/verify-wire-index.ts` |
 | `npm run verify:ask` | `tsx scripts/verify-ask.ts` |
 | `npm run verify:field-owners` | `tsx scripts/verify-field-owners.ts` |
 | `npm run verify:ask-index` | `tsx scripts/verify-ask-index.ts` |
+| `npm run verify:agent-index` | `tsx scripts/check-doc-index.ts --gate` |
 | `npm run verify:wake-cards` | `tsx scripts/verify-wake-cards.ts` |
-| `npm run verify:brief-variety` | `tsx scripts/verify-brief-variety.ts` |
 | `npm run verify:landing-tree` | `tsx scripts/verify-landing-tree.ts` |
-| `npm run verify:coverage` | `vitest run --coverage --coverage.reportOnFailure --reporter=json --outputFile=coverage/vitest-report.json && tsx scripts/verify-zero-coverage.ts && node -e "process.stdout.write('\n[verify:coverage] PASS — the suite and ` |
+| `npm run verify:coverage` | `tsx scripts/coverage-scope.ts` |
 | `npm run verify:site-identity` | `tsx scripts/verify-site-identity.ts` |
 | `npm run verify:indexability` | `tsx scripts/verify-indexability.ts` |
 | `npm run verify:facades` | `tsx scripts/verify-facades.ts` |
 | `npm run verify:human-register` | `tsx scripts/verify-human-register.ts` |
 | `npm run verify:merge-integrity` | `tsx scripts/verify-merge-integrity.ts` |
+| `npm run verify:landing-merge` | `tsx scripts/verify-landing-merge.ts` |
 | `npm run verify:audit-budget` | `tsx scripts/verify-audit-budget.ts` |
 | `npm run verify:import-field-label` | `vitest run src/domain/__tests__/pedigreeCellMeta.test.ts` |
 | `npm run verify:import-plain-sentences` | `vitest run src/components/__tests__/importRestorePlainSentences.test.tsx` |
@@ -1297,19 +1299,15 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run knowledge:write` | `tsx scripts/knowledge-base.ts --write` |
 | `npm run regen:agent-config` | `tsx scripts/regen-agent-config.ts --write` |
 
-**Plans, handoffs and release context (10)**
+**Plans, handoffs and release context (6)**
 
 | Script | Command |
 | --- | --- |
-| `npm run plans:claim` | `tsx scripts/plan-claim.ts` |
 | `npm run preflight` | `node prompts/preflight/uni/scripts/preflight-run-context.mjs` |
 | `npm run preflight:gen` | `node prompts/preflight/uni/scripts/gen-preflight.mjs` |
 | `npm run preflight:lint` | `node prompts/preflight/uni/scripts/preflight-lint.mjs` |
 | `npm run preflight:report` | `node prompts/preflight/uni/scripts/preflight-final-report.mjs` |
 | `npm run rules:load` | `tsx scripts/agent-rules.ts --load` |
-| `npm run plans:list` | `tsx scripts/plans-list.ts` |
-| `npm run plans:sync` | `tsx scripts/plans-sync.ts` |
-| `npm run plans:index` | `tsx scripts/remaining-work.ts` |
 | `npm run pre-merge:check` | `tsx scripts/pre-merge-check.ts` |
 
 **App lifecycle (9)**
@@ -1336,9 +1334,9 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run coverage:hooks` | `COVERAGE_AREA=hooks vitest run src/hooks --coverage && node -e "console.log('[coverage:hooks] the hooks shard is green: its tests pass and its coverage is in coverage/shards/hooks/ — reported, not enforced, because verif` |
 | `npm run coverage:engine` | `COVERAGE_AREA=engine vitest run src/engine --coverage && node -e "console.log('[coverage:engine] the engine shard is green: its tests pass and its coverage is in coverage/shards/engine/ — reported, not enforced, because ` |
 | `npm run coverage:native` | `COVERAGE_AREA=native vitest run src/native --coverage && node -e "console.log('[coverage:native] the native app shard is green: its tests pass and its coverage — the bridge and the native release checks — is in coverage/` |
-| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its own script` |
+| `npm run coverage:scripts` | `COVERAGE_AREA=scripts vitest run src/domain/__tests__ scripts --coverage && node -e "console.log('[coverage:scripts] the scripts shard is green: its tests pass and its coverage is in coverage/shards/scripts/ under its ow` |
 
-**Other (24)**
+**Other (25)**
 
 | Script | Command |
 | --- | --- |
@@ -1347,10 +1345,10 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run pedigree:from-backup` | `node --import tsx scripts/pedigree-from-backup.mjs` |
 | `npm run test:changed` | `vitest related --run` |
 | `npm run workflows:write` | `tsx scripts/workflow-catalog.ts --write` |
-| `npm run plan-run-summary` | `tsx scripts/plan-run-summary.ts` |
 | `npm run payloads:write` | `tsx scripts/hidden-payload-manifest.ts --write` |
 | `npm run changelog:modules` | `tsx scripts/changelog-modules.ts --write` |
 | `npm run lint:code` | `oxlint --config .oxlintrc.json src scripts` |
+| `npm run scan:duplicate-helpers` | `tsx scripts/scan-duplicate-helpers.ts` |
 | `npm run verify` | `npm run verify:gates && npm run verify:coverage && npm run verify:test-baseline -- --results coverage/vitest-report.json` |
 | `npm run measure` | `tsx scripts/measure.ts` |
 | `npm run guard` | `node scripts/repo-guard.mjs` |
@@ -1360,6 +1358,7 @@ Build-dependent gates deliberately sit outside that chain because they read `dis
 | `npm run check:offline-deep-links` | `tsx scripts/verify-offline-deep-links.ts` |
 | `npm run check:doc-claims` | `tsx scripts/check-doc-claims.ts` |
 | `npm run check:doc-index` | `tsx scripts/check-doc-index.ts` |
+| `npm run check:generated-files` | `tsx scripts/check-generated-files.ts` |
 | `npm run check:worker-update` | `tsx scripts/check-worker-update.ts` |
 | `npm run ask:index` | `tsx scripts/ask-index.ts` |
 | `npm run ask:append` | `tsx scripts/ask-append.ts` |
@@ -1377,7 +1376,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 | --- | --- | --- | --- |
 | `fflate` | `^0.8.4` | 14 | ZIP compression and extraction in the browser: backup archives, external import bundles and the support bundle (also inside the archive worker). |
 | `lucide-react` | `^1.89.0` | 199 | The icon set used by the shell and every screen; dev builds rewrite barrel imports to per-icon ESM to keep the preview light. |
-| `react` | `^19.3.1` | 274 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
+| `react` | `^19.3.1` | 277 | The UI runtime. The web app is React and must stay React (AGENTS.md §2). |
 | `react-dom` | `^19.3.1` | 3 | React rendering into the DOM, imported as `react-dom/client` at the boot entry. |
 | `sql.js` | `^1.17.0` | 12 | SQLite compiled to WebAssembly: the live relational store, executed in the page and persisted as raw `.sqlite` bytes. |
 | `tesseract.js` | `^7.0.0` | 4 | The OCR engine for paper pedigrees and feed tags. It is loaded lazily from same-origin files in `public/ocr/`, never from a CDN (IMP-387). |
@@ -1402,11 +1401,11 @@ Every package in `package.json` is listed below with the reason it is there and 
 | `oxlint` | `^1.97.0` | 0 | Fast JS/TS/React linter (`npm run lint:code`, `.oxlintrc.json`) compatible with TypeScript 7.0.2 without requiring the TS compiler JS parser API. |
 | `playwright` | `^1.65.1` | 13 | Headless Chromium for `verify:reflow-browser`, the build-only layout sweep. |
 | `tailwindcss` | `^4.3.3` | 1 | The Tailwind v4 engine loaded by the Vite plugin; not imported by app code. |
-| `tsx` | `^4.21.0` | 3 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
+| `tsx` | `^4.21.0` | 5 | Runs the TypeScript gates and generators under `scripts/` without a separate build step. |
 | `typescript` | `^7.0.2` | 1 | The typechecker behind `npm run lint`, `verify:engine` and the isolated extraction rehearsal. |
 | `vite` | `^8.4.2` | 12 | Dev server and production bundler (Rolldown-backed in Vite 8), with the custom plugins in `vite.config.ts`. |
 | `vite-plugin-pwa` | `^2.0.0` | 2 | PWA manifest, service-worker packaging (`injectManifest`) and precache injection. |
-| `vitest` | `^5.1.0` | 6 | The test runner for the suite under `src/**/__tests__`. |
+| `vitest` | `^5.1.0` | 8 | The test runner for the suite under `src/**/__tests__`. |
 
 `tesseract.js` shows a low file count because the app does not import its bundle directly: the engine is served from `public/ocr/` and reached through `src/storage/ocrEngineAssets.ts`, while the package remains the source of those files and the type surface for the parser.
 
@@ -1424,7 +1423,7 @@ Every package in `package.json` is listed below with the reason it is there and 
 commands (`coverage:domain|components|storage|hooks|engine|native`) measure one area and enforce no floor, so
 they are a diagnostic, never a substitute.
 
-**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-13 CI runs it once in the required job as a report-only step (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
+**The floor measured on main (2026-12-11).** A full `verify:coverage` on `main` at `2d1b046c` took **256 s** over **577 files** and passed: global **93.76% statements / 82.51% branches / 90.97% functions / 95.21% lines** against floors of 87/75/82/89, every per-area floor held with 3 to 9 points to spare (domain 95.55/82.48/96.46/97.28 of 92/78/93/94, components 91.97/83.27/87.10/93.20 of 84/75/77/84, storage 92.87/78.68/92.08/94.62 of 90/76/90/91, hooks 98.40/87.44/97.32/98.93 of 89/76/84/89, engine 93.41/84.91/94.47/95.41 of 85/75/90/88), and `verify:zero-coverage` found no `src/` file of 50 or more statements at 0%. CI still owns the schedule, not a different check: `npm run verify:coverage` is the same command with the same `vitest.config.ts` floors, and since 2026-12-13 CI runs it once in the required job as a report-only step (see below). The global floors now sit about 7 points under main, but their replacement belongs to P4 of `AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml`, which is post-release and still `[TODO]`; the raise this file's own rule implies (floor = measured − 1) is 92/81/89/94.
 
 **Coverage is measured, not gating (owner's decision, 2026-12-11).** The full run takes more than eight minutes even on the largest machine the owner has. It was moved to CI to get it off the merge bottleneck, and then no one watched it there. While agents land in parallel it also fails for reasons that have nothing to do with the change under test. So the required `Test, Typecheck & Build` job runs it once, in a `continue-on-error` step: the step reports a coverage pass or fail and cannot fail the check, so the floor can never block a push or a pull request. That same run writes `coverage/vitest-report.json`, and the next step blocks only on a red test that is not on `docs/agent/known-red-tests.json`. The command and the `vitest.config.ts` floors are unchanged; no check was deleted and nothing moved out of the repo. The twice-daily agent run is still the real watch, and a manual run is one click on `ci.yml` in the Actions tab.
 
@@ -1483,11 +1482,11 @@ and `verify:licence` run on every slice, so any commit adding a package (such as
 is hand-authored, tiered and gated by `verify:human-register`. Prompt guardrails are `gated` rows in that same ledger. The decision ledger is the one
 hand-written record: `docs/decisions/decisions.json`, checked by `npm run verify:decisions`.
 
-**Plans, claims and landing.** Work that spans runs is a `docs/plans/handoff-<topic>.yaml` with a
-`status:` checklist, claimed with `npm run plans:claim -- claim --plan handoff-<topic> --mine <label>`
-(this writes the claim and refuses a stale tree). `touch` keeps the 8-hour heartbeat; `release` frees it;
-`npm run plans:sync` fails when `origin/main` moved or when commits are unlanded at a block boundary.
-A finished plan file is deleted in the run that finishes it. The owner's standing policy (2026-12-01)
+**Plans, claims and landing.** Work that spans runs is a `workorder-<topic>.yaml` (or legacy
+`handoff-<topic>.yaml`) in `AskKim/staging` `plans/` with a `status:` checklist. A3-5 reads that
+folder read-only, and a chat claims a plan on the wire before its first edit. No plan command runs in
+A3-5: the plan queue was removed on 2026-12-19. A finished plan file is deleted in the run that finishes it
+(ask an assistant on the wire to delete it from staging). The owner's standing policy (2026-12-01)
 lets any agent commit, push and merge to `main` itself **after** the gates pass; `release`, the Pages
 workflow, tags and the live hosting path are out of scope without an explicit request.
 
@@ -1577,22 +1576,22 @@ usually a scar.
 
 **The newest logged work (generated).**
 
-`docs/decisions/decisions.json` holds 110 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
+`docs/decisions/decisions.json` holds 115 settled decisions, each a `soft`, `rule` or `gated` row; a `gated` row names the npm gate that fails when the decision is undone. The newest twelve by decision date:
 
 | Date | Decision |
 | --- | --- |
+| 2026-12-20 | The V4 extractable engine exposes five standard host-to-engine surfaces before repo extraction: IDiagnosticSink, IEngineEventBus, ISchemaMigrator, IContentImporter/IContentExporter, and AppRouteDescriptor in @engine/*, with zero content-domain terms. |
+| 2026-12-19 | Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it. |
+| 2026-12-19 | The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it. |
+| 2026-12-19 | Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there. |
+| 2026-12-18 | The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`. |
 | 2026-12-17 | The Merge Train runs fast static gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers both build-heavy gates (`verify:audit-budget -- --build` and `verify:bundle-budget`) to once per drain pass with a one-by-one quarantine fallback on combined failure, and skips both build gates only when every changed path in `origin/main..HEAD` matches `isNonBundlePath` (strictly non-bundled docs/primers; never `src/` or `prompts/`). |
 | 2026-12-16 | ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it. |
 | 2026-12-16 | If an assistant is ever set to work from the live repo (`AskKim/Pedigree`), its recent assistant files are not there; it must fetch them from `AskKim/A3-5` and `AskKim/buffy`, or the live repo needs a one-line pointer saying where they live. |
 | 2026-12-16 | Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16. |
-| 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`. |
+| 2026-12-16 | A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`. |
 | 2026-12-16 | The former orphan field `LitterWeightMilestone.notes` (`breedings.litter_weight_milestones_json[].notes`) belongs to `breeding`, the module that owns the `breedings` table; it is no longer `NONE`. Litter-weigh-in normalization writes or preserves it, no screen or export reads it, so it stays and is listed as a removal candidate. |
 | 2026-12-16 | The former orphan field `Animal.weanedDateIso` (`animals.weaned_date_iso`) belongs to `herd`, the module that owns the `animals` table; it is no longer `NONE`. The weaning outcome writes it, no screen or export reads it, so it stays and is listed as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.pedigreeDepth` (`species_profiles.crossbreed_json.pedigreeDepth`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.autoPromote` (`species_profiles.crossbreed_json.autoPromote`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.muttBreed` (`species_profiles.crossbreed_json.muttBreed`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan key `SpeciesProfile.crossbreed.naming` (`species_profiles.crossbreed_json.naming`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE` and is kept as a removal candidate. |
-| 2026-12-16 | The former orphan field `SpeciesProfile.crossbreed` (`species_profiles.crossbreed_json`) belongs to `shell`, the module that owns the `species_profiles` table; it is no longer `NONE`. The stored field stays and is listed as a removal candidate while HIDE-CROSSBREED-1 hides its controls. |
 
 A full list is `docs/decisions/decisions.json`, checked by `npm run verify:decisions`; the prose record behind the four original architecture decisions stays in `docs/decisions/0001…0004-*.md`.
 

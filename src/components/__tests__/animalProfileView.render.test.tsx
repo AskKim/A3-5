@@ -387,6 +387,28 @@ describe('AnimalProfileView — the care journal heading counts its entries', ()
   });
 });
 
+describe('AnimalProfileView — species age warning', () => {
+  it('warns on the record for a Rabbit born in 2001 and mentions active status', () => {
+    renderView({
+      activeAnimal: { ...willow, birthDateIso: '2001-01-01', status: 'Active' },
+    });
+    const warning = screen.getByText(/older than the species maximum age/i);
+    expect(warning.textContent).toContain('Check the birth date or the species.');
+    expect(warning.textContent).toContain('It is Active.');
+  });
+
+  it('does not warn on the record for a 31-year-old horse', () => {
+    const horseProfile = makeSpeciesProfile('Horse');
+    renderView({
+      activeAnimal: { ...willow, species: 'Horse', birthDateIso: '1995-01-01', status: 'Active' },
+      speciesProfile: horseProfile,
+      speciesProfiles: [horseProfile],
+    });
+    expect(screen.queryByText(/older than the species maximum age/i)).toBeNull();
+    expect(screen.queryByText(/negative age/i)).toBeNull();
+  });
+});
+
 describe('AnimalProfileView — header, status and routing actions', () => {
   it('hides the Pedigree Tree door when pedigree is hidden', () => {
     setSandboxModuleOverride('pedigree', 'hidden');
@@ -470,7 +492,7 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       speciesProfile: muttProfile,
     });
 
-    expect(screen.getByText(/Unknown · New Zealand Red/)).toBeTruthy();
+    expect(screen.getByText(/Unknown · New Zealand — Red/)).toBeTruthy();
     expect(screen.queryByText(/Mutt - Meat Type/)).toBeNull();
     expect(screen.queryByText(/New Zealand x Rex/)).toBeNull();
   });
@@ -841,6 +863,38 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
 
+  it('NARROW-LINEAGE-320-1 lets an archived sire name and status wrap inside the lineage button', () => {
+    const longSire = makeAnimal('a-long-sire', {
+      name: 'Copper Creek Red Baron',
+      sex: 'Male',
+      tattoo: 'NZR-101',
+      status: 'Archived',
+    });
+    const longKid = makeAnimal('a-long-kid', {
+      name: 'Cedar',
+      sex: 'Female',
+      tattoo: 'C-1',
+      sireId: longSire.id,
+      damId: dam.id,
+    });
+    const herd = [sire, dam, kid, willow, longSire, longKid];
+    renderView({
+      activeAnimal: longKid,
+      allAnimals: herd,
+      herdById: new Map(herd.map((animal) => [animal.id, animal])),
+      offspring: [],
+    });
+
+    const button = screen.getByRole('button', {
+      name: /Copper Creek Red Baron \(NZR-101\) \[Archived\]/,
+    });
+    const classes = button.className.split(/\s+/);
+    expect(classes).not.toContain('truncate');
+    expect(classes).toContain('break-words');
+    expect(classes).toContain('whitespace-normal');
+    expect(button.parentElement?.className.split(/\s+/)).toContain('flex-1');
+  });
+
   it('names earlier generations, not missing parents, when both parents are recorded', () => {
     // A kit from a logged litter carries both parents and a sparse 3-generation pedigree. Saying
     // "Parents are missing" beside the named Sire and Dam under it contradicts the same screen.
@@ -1105,6 +1159,7 @@ describe('AnimalProfileView — genetics and notes', () => {
     expect(screen.getByText(/Rufus Intensity: Medium/)).toBeTruthy();
     expect(screen.getByText(/Lineage Potential Carriers/)).toBeTruthy();
     expect(screen.getByText(/Cleared Pedigree Branch Firewalls Active/)).toBeTruthy();
+    expect(screen.getByText('A-B-')).toBeTruthy();
   });
 
   it('offers the inferred-allele save and lists its notes and conflicts', () => {

@@ -39,6 +39,7 @@ import {
 import {
   addDaysIso,
   Animal,
+  chartXAt,
   WorkspaceSettings,
   BreedingRecord,
   formatReadableDate,
@@ -50,6 +51,8 @@ import {
   resolveSpeciesWeightUnit,
   TargetWeightPoint,
   todayDateIso,
+  WeightUnit,
+  getSpeciesParentLabels,
 } from '../domain/models';
 import {
   formatWeightInputValue,
@@ -58,7 +61,8 @@ import {
 } from '../domain/models/weightInput';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
+import { WeightField } from './WeightUnitSelect';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
 import {
   GrowthAdgSummaryTable,
   SurvivalParentPerformancePanel,
@@ -104,6 +108,30 @@ interface InspectedSeasonPoint {
   avg8WeekGrams: number | null;
 }
 
+/** Resolve a pointer tap inside overlapping 44 px chart targets to the nearest point. */
+function nearestChartHit<T extends { leftPct: number; topPct: number }>(
+  clientX: number,
+  clientY: number,
+  rect: DOMRect,
+  hits: readonly T[]
+): T | null {
+  if (rect.width === 0 || rect.height === 0) return null;
+  let best: T | null = null;
+  let bestDistance = 22 * 22;
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+  for (const hit of hits) {
+    const dx = (hit.leftPct / 100) * rect.width - x;
+    const dy = (hit.topPct / 100) * rect.height - y;
+    const distance = dx * dx + dy * dy;
+    if (distance <= bestDistance) {
+      best = hit;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
 export function GrowthAndSurvivalLab({
   activeData,
   settings,
@@ -145,7 +173,7 @@ export function GrowthAndSurvivalLab({
   // Target Curve Inline Editor
   const [editingTargetCurve, setEditingTargetCurve] = useState<boolean>(false);
   const [draftTargetPoints, setDraftTargetPoints] = useState<
-    Array<{ id: string; ageDaysInput: string; weightInput: string; label: string }>
+    Array<{ id: string; ageDaysInput: string; weightInput: string; weightUnit: WeightUnit; label: string }>
   >([]);
   const targetSaveLock = useAsyncSubmitLock({ postSettleCooldownMs: 250 });
 
@@ -325,6 +353,11 @@ export function GrowthAndSurvivalLab({
     weightLogCountByAnimalId,
   ]);
 
+  const growthPickerFilterActive =
+    animalSearch.trim() !== '' ||
+    animalSexFilter !== 'all' ||
+    includeArchivedAnimals;
+
   const toggleAnimalSelection = (animalId: string) => {
     setInspectedPoint(null);
     if (selectedAnimalIds.includes(animalId)) {
@@ -431,20 +464,22 @@ export function GrowthAndSurvivalLab({
           id: `tp-${idx}-${pt.ageDays}`,
           ageDaysInput: String(pt.ageDays),
           weightInput: formatWeightInputValue(pt.weightGrams, unit),
+          weightUnit: unit,
           label: pt.label || '',
         }))
       );
     } else {
       const weanDay = Math.max(21, speciesProfile.weanDaysAfterBirth || 42);
       setDraftTargetPoints([
-        { id: 'tp-new-1', ageDaysInput: '21', weightInput: '', label: '3-Week Target' },
+        { id: 'tp-new-1', ageDaysInput: '21', weightInput: '', weightUnit: unit, label: '3-Week Target' },
         {
           id: 'tp-new-2',
           ageDaysInput: String(weanDay),
           weightInput: '',
+          weightUnit: unit,
           label: 'Weaning Target',
         },
-        { id: 'tp-new-3', ageDaysInput: '56', weightInput: '', label: '8-Week Target' },
+        { id: 'tp-new-3', ageDaysInput: '56', weightInput: '', weightUnit: unit, label: '8-Week Target' },
       ]);
     }
     setEditingTargetCurve(true);
@@ -456,7 +491,7 @@ export function GrowthAndSurvivalLab({
       const points: TargetWeightPoint[] = [];
       for (const row of draftTargetPoints) {
         const ageDays = Number(row.ageDaysInput);
-        const weightGrams = parseWeightInputToGrams(row.weightInput, unit);
+        const weightGrams = parseWeightInputToGrams(row.weightInput, row.weightUnit);
         if (!Number.isFinite(ageDays) || ageDays < 0 || weightGrams <= 0) continue;
         points.push({
           ageDays: Math.round(ageDays),
@@ -533,6 +568,46 @@ export function GrowthAndSurvivalLab({
     [chartModel.series]
   );
 
+  // Touch targets for the plotted points are HTML buttons laid over the SVG so each stays 44 x 44
+  // CSS pixels at every chart width. The SVG circles keep their drawn radius and position.
+  const growthHitPoints = useMemo(
+    () =>
+      plottedSeries.flatMap((s) => {
+        const plotPts =
+          chartMode === 'weight'
+            ? s.points.map((pt) => ({ pt, val: pt.weightGrams }))
+            : s.points
+                .filter((pt) => pt.segmentAdgGramsPerDay !== null)
+                .map((pt) => ({ pt, val: pt.segmentAdgGramsPerDay ?? 0 }));
+        return plotPts.map(({ pt, val }) => {
+          const cx = chartGeom.xOfAge(pt.ageDays);
+          const cy = chartGeom.yOfVal(val);
+          const info: InspectedChartPoint = {
+            animalId: s.animal.id,
+            animalName: s.animal.name,
+            color: s.color,
+            ageDays: pt.ageDays,
+            dateIso: pt.dateIso,
+            weightGrams: pt.weightGrams,
+            segmentAdgGramsPerDay: pt.segmentAdgGramsPerDay,
+            label: pt.label,
+            source: pt.source,
+          };
+          return {
+            key: `${s.animal.id}-${pt.ageDays}-${pt.dateIso}`,
+            label: `${s.animal.name} at ${pt.ageDays} days: ${formatWeight(
+              pt.weightGrams,
+              unit
+            )}`,
+            leftPct: (cx / chartGeom.width) * 100,
+            topPct: (cy / chartGeom.height) * 100,
+            info,
+          };
+        });
+      }),
+    [plottedSeries, chartMode, chartGeom, unit]
+  );
+
   const parentSummaries: ParentSurvivalPerformanceSummary[] =
     survivalRole === 'dam' ? survivalEval.damSummaries : survivalEval.sireSummaries;
   const roleLabel =
@@ -558,17 +633,72 @@ export function GrowthAndSurvivalLab({
     const plotW = width - padL - padR;
     const plotH = height - padT - padB;
     const count = Math.max(1, seasons.length);
-    const xAt = (idx: number) =>
-      count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
     const yPct = (pct: number) => padT + plotH - (Math.max(0, Math.min(100, pct)) / 100) * plotH;
-    return { seasons, width, height, padL, padR, padT, padB, plotW, plotH, xAt, yPct };
+    return {
+      seasons,
+      width,
+      height,
+      padL,
+      padR,
+      padT,
+      padB,
+      plotW,
+      plotH,
+      xAt: (idx: number) => chartXAt(count, idx, padL, plotW),
+      yPct,
+    };
   }, [survivalEval.seasonalSummaries]);
+
+  const seasonHitPoints = useMemo(
+    () =>
+      seasonChartGeom.seasons.flatMap((s, idx) => {
+        const x = seasonChartGeom.xAt(idx);
+        const info: InspectedSeasonPoint = {
+          seasonKey: s.seasonKey,
+          littersBornCount: s.littersBornCount,
+          missedCount: s.missedCount,
+          liveBirthRatePct: s.liveBirthRatePct,
+          weaningSurvivalRatePct: s.weaningSurvivalRatePct,
+          avg3WeekGrams: s.avg3WeekGrams,
+          avg6WeekGrams: s.avg6WeekGrams,
+          avg8WeekGrams: s.avg8WeekGrams,
+        };
+        const hits: Array<{
+          key: string;
+          label: string;
+          leftPct: number;
+          topPct: number;
+          info: InspectedSeasonPoint;
+        }> = [];
+        if (s.liveBirthRatePct !== null) {
+          hits.push({
+            key: `${s.seasonKey}-live`,
+            label: `${s.seasonKey} live birth rate ${s.liveBirthRatePct}%`,
+            leftPct: (x / seasonChartGeom.width) * 100,
+            topPct: (seasonChartGeom.yPct(s.liveBirthRatePct) / seasonChartGeom.height) * 100,
+            info,
+          });
+        }
+        if (s.weaningSurvivalRatePct !== null) {
+          hits.push({
+            key: `${s.seasonKey}-weaning`,
+            label: `${s.seasonKey} weaning survival rate ${s.weaningSurvivalRatePct}%`,
+            leftPct: (x / seasonChartGeom.width) * 100,
+            topPct:
+              (seasonChartGeom.yPct(s.weaningSurvivalRatePct) / seasonChartGeom.height) * 100,
+            info,
+          });
+        }
+        return hits;
+      }),
+    [seasonChartGeom]
+  );
 
   return (
     <section
       ref={sectionRef}
       aria-labelledby={`${baseId}-heading`}
-      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-6 space-y-5"
+      className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-2 sm:p-6 space-y-5"
     >
       {/* Header + Segmented View Switch */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[var(--workspace-border)] pb-4">
@@ -727,7 +857,11 @@ export function GrowthAndSurvivalLab({
               <div className="max-h-64 overflow-y-auto divide-y divide-[var(--workspace-border)] border border-[var(--workspace-border)] rounded-xl bg-[var(--workspace-canvas)] scrollbar-themed">
                 {candidateAnimals.length === 0 ? (
                   <div className="p-4 text-xs text-[var(--workspace-muted)] text-center">
-                    No {speciesProfile.name.toLowerCase()} records match this filter.
+                    {animals.length === 0
+                      ? `No ${speciesProfile.name.toLowerCase()}s in your herd yet. Add one in the Herd Registry to compare growth.`
+                      : growthPickerFilterActive
+                        ? `No ${speciesProfile.name.toLowerCase()} records match this filter.`
+                        : `No active ${speciesProfile.name.toLowerCase()} records to compare yet. Turn on Include Archived / Sold / Past Stock or add one in the Herd Registry.`}
                   </div>
                 ) : (
                   candidateAnimals.map((a) => {
@@ -768,7 +902,7 @@ export function GrowthAndSurvivalLab({
                               {a.tattoo ? `${a.tattoo} · ` : ''}
                               {formatSexForSpecies(a.sex, speciesProfile)}
                               {' · '}
-                              {a.birthDateIso ? `DOB ${formatReadableDate(a.birthDateIso)}` : 'No DOB'}
+                              {a.birthDateIso ? `Birth Date ${formatReadableDate(a.birthDateIso)}` : 'No Birth Date'}
                             </div>
                           </div>
                         </div>
@@ -787,7 +921,7 @@ export function GrowthAndSurvivalLab({
             </div>
 
             {/* Overlay Controls & User-Defined Goal Curve Editor */}
-            <div className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
+            <div className="p-2 sm:p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">Reference Curve Overlays</span>
                 {onSaveTargetWeightCurve && (
@@ -826,7 +960,7 @@ export function GrowthAndSurvivalLab({
                 {!cohortBenchmarkAvailable && (
                   <p className="text-[11px] text-[var(--workspace-muted)]">
                     No cohort data points yet — the cohort average needs at least one weight check
-                    for {speciesProfile.name.toLowerCase()}s.
+                    for {speciesProfile.name.toLowerCase()}s. Log a weight in Herd to see it.
                   </p>
                 )}
               </div>
@@ -863,62 +997,70 @@ export function GrowthAndSurvivalLab({
                     for {speciesProfile.name}.
                   </p>
                   <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5 scrollbar-themed">
-                    {draftTargetPoints.map((row, idx) => (
-                      <div key={row.id} className="grid grid-cols-12 gap-1.5 items-center">
-                        <input
-                          type="number"
-                          min={0}
-                          max={2000}
-                          placeholder="Days"
-                          aria-label={`Goal checkpoint ${idx + 1} age in days`}
-                          value={row.ageDaysInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setDraftTargetPoints((prev) =>
-                              prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
-                            );
-                          }}
-                          className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
-                        />
-                        <input
-                          type="text"
-                          inputMode="text"
-                          placeholder={weightMeta.placeholder}
-                          aria-label={`Goal checkpoint ${idx + 1} weight in ${weightMeta.shortUnit}`}
+                    {draftTargetPoints.map((row, idx) => {
+                      const rowWeightMeta = getWeightInputMeta(row.weightUnit);
+                      return (
+                      <div key={row.id} className="space-y-1.5">
+                        <div className="grid grid-cols-12 gap-1.5 items-center">
+                          <input
+                            type="number"
+                            min={0}
+                            max={2000}
+                            placeholder="Days"
+                            aria-label={`Goal checkpoint ${idx + 1} age in days`}
+                            value={row.ageDaysInput}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDraftTargetPoints((prev) =>
+                                prev.map((r) => (r.id === row.id ? { ...r, ageDaysInput: val } : r))
+                              );
+                            }}
+                            className="col-span-3 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Label"
+                            aria-label={`Goal checkpoint ${idx + 1} label`}
+                            value={row.label}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              setDraftTargetPoints((prev) =>
+                                prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
+                              );
+                            }}
+                            className="col-span-8 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
+                          />
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
+                            }
+                            aria-label={`Remove checkpoint ${idx + 1}`}
+                            className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <WeightField
+                          id={`${baseId}-goal-weight-${row.id}`}
                           value={row.weightInput}
-                          onChange={(e) => {
-                            const val = e.target.value;
+                          unit={row.weightUnit}
+                          placeholder={rowWeightMeta.placeholder}
+                          ariaLabel={`Goal checkpoint ${idx + 1} weight in ${rowWeightMeta.shortUnit}`}
+                          onValueChange={(val) =>
                             setDraftTargetPoints((prev) =>
                               prev.map((r) => (r.id === row.id ? { ...r, weightInput: val } : r))
-                            );
-                          }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-xs tabular-nums"
-                        />
-                        <input
-                          type="text"
-                          placeholder="Label"
-                          aria-label={`Goal checkpoint ${idx + 1} label`}
-                          value={row.label}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setDraftTargetPoints((prev) =>
-                              prev.map((r) => (r.id === row.id ? { ...r, label: val } : r))
-                            );
-                          }}
-                          className="col-span-4 min-h-[34px] px-2 py-1 rounded-md bg-[var(--workspace-surface)] border border-[var(--workspace-border)] text-xs"
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setDraftTargetPoints((prev) => prev.filter((r) => r.id !== row.id))
+                            )
                           }
-                          aria-label={`Remove checkpoint ${idx + 1}`}
-                          className="col-span-1 min-h-[34px] flex items-center justify-center rounded-md text-[var(--workspace-muted)] hover:text-[var(--workspace-danger)]"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
+                          onUnitChange={(unit) =>
+                            setDraftTargetPoints((prev) =>
+                              prev.map((r) => (r.id === row.id ? { ...r, weightUnit: unit } : r))
+                            )
+                          }
+                        />
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                     <button
@@ -930,6 +1072,7 @@ export function GrowthAndSurvivalLab({
                             id: `tp-${Date.now()}-${prev.length}`,
                             ageDaysInput: '',
                             weightInput: '',
+                            weightUnit: unit,
                             label: '',
                           },
                         ])
@@ -1021,6 +1164,7 @@ export function GrowthAndSurvivalLab({
                   </p>
                 </div>
               ) : (
+                <div className="relative">
                 <svg
                   viewBox={`0 0 ${chartGeom.width} ${chartGeom.height}`}
                   role="img"
@@ -1222,17 +1366,6 @@ export function GrowthAndSurvivalLab({
                           const isActive =
                             inspectedPoint?.animalId === s.animal.id &&
                             inspectedPoint.ageDays === pt.ageDays;
-                          const info: InspectedChartPoint = {
-                            animalId: s.animal.id,
-                            animalName: s.animal.name,
-                            color: s.color,
-                            ageDays: pt.ageDays,
-                            dateIso: pt.dateIso,
-                            weightGrams: pt.weightGrams,
-                            segmentAdgGramsPerDay: pt.segmentAdgGramsPerDay,
-                            label: pt.label,
-                            source: pt.source,
-                          };
                           return (
                             <circle
                               key={`${s.animal.id}-${pt.ageDays}-${pt.dateIso}`}
@@ -1242,22 +1375,8 @@ export function GrowthAndSurvivalLab({
                               fill={s.color}
                               stroke="var(--workspace-surface)"
                               strokeWidth="1.5"
-                              tabIndex={0}
-                              role="button"
-                              aria-label={`${s.animal.name} at ${pt.ageDays} days: ${formatWeight(
-                                pt.weightGrams,
-                                unit
-                              )}`}
-                              className="cursor-pointer outline-none"
-                              onMouseEnter={() => setInspectedPoint(info)}
-                              onFocus={() => setInspectedPoint(info)}
-                              onClick={() => setInspectedPoint(info)}
-                              onKeyDown={(e) => {
-                                if (e.key === 'Enter' || e.key === ' ') {
-                                  e.preventDefault();
-                                  setInspectedPoint(info);
-                                }
-                              }}
+                              aria-hidden="true"
+                              className="pointer-events-none"
                             />
                           );
                         })}
@@ -1265,6 +1384,47 @@ export function GrowthAndSurvivalLab({
                     );
                   })}
                 </svg>
+                {growthHitPoints.map((hit) => (
+                  <button
+                    key={`hit-${hit.key}`}
+                    type="button"
+                    aria-label={hit.label}
+                    style={{ left: `${hit.leftPct}%`, top: `${hit.topPct}%` }}
+                    className="absolute -translate-x-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full border-0 bg-transparent p-0"
+                    onMouseEnter={(e) => {
+                      const wrapper = e.currentTarget.parentElement;
+                      const nearest = wrapper
+                        ? nearestChartHit(
+                            e.clientX,
+                            e.clientY,
+                            wrapper.getBoundingClientRect(),
+                            growthHitPoints
+                          )
+                        : null;
+                      setInspectedPoint((nearest ?? hit).info);
+                    }}
+                    onFocus={() => setInspectedPoint(hit.info)}
+                    onClick={(e) => {
+                      const wrapper = e.currentTarget.parentElement;
+                      const nearest = wrapper
+                        ? nearestChartHit(
+                            e.clientX,
+                            e.clientY,
+                            wrapper.getBoundingClientRect(),
+                            growthHitPoints
+                          )
+                        : null;
+                      setInspectedPoint((nearest ?? hit).info);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setInspectedPoint(hit.info);
+                      }
+                    }}
+                  />
+                ))}
+                </div>
               )}
 
               {/* Point Inspection Readout */}
@@ -1378,7 +1538,7 @@ export function GrowthAndSurvivalLab({
                     : 'text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)]'
                 }`}
               >
-                Sire ({speciesProfile.maleLabel}) Performance
+                {getSpeciesParentLabels(speciesProfile).sire} Performance
               </button>
             </div>
 
@@ -1496,6 +1656,7 @@ export function GrowthAndSurvivalLab({
                 survival trends.
               </div>
             ) : (
+              <div className="relative">
               <svg
                 viewBox={`0 0 ${seasonChartGeom.width} ${seasonChartGeom.height}`}
                 role="img"
@@ -1570,16 +1731,6 @@ export function GrowthAndSurvivalLab({
 
                 {seasonChartGeom.seasons.map((s, idx) => {
                   const x = seasonChartGeom.xAt(idx);
-                  const pointData: InspectedSeasonPoint = {
-                    seasonKey: s.seasonKey,
-                    littersBornCount: s.littersBornCount,
-                    missedCount: s.missedCount,
-                    liveBirthRatePct: s.liveBirthRatePct,
-                    weaningSurvivalRatePct: s.weaningSurvivalRatePct,
-                    avg3WeekGrams: s.avg3WeekGrams,
-                    avg6WeekGrams: s.avg6WeekGrams,
-                    avg8WeekGrams: s.avg8WeekGrams,
-                  };
                   return (
                     <g key={s.seasonKey}>
                       <text
@@ -1600,19 +1751,8 @@ export function GrowthAndSurvivalLab({
                           fill="#2d5a3d"
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
-                          tabIndex={0}
-                          role="button"
-                          aria-label={`${s.seasonKey} live birth rate ${s.liveBirthRatePct}%`}
-                          className="cursor-pointer outline-none"
-                          onMouseEnter={() => setInspectedSeason(pointData)}
-                          onFocus={() => setInspectedSeason(pointData)}
-                          onClick={() => setInspectedSeason(pointData)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setInspectedSeason(pointData);
-                            }
-                          }}
+                          aria-hidden="true"
+                          className="pointer-events-none"
                         />
                       )}
                       {s.weaningSurvivalRatePct !== null && (
@@ -1623,25 +1763,55 @@ export function GrowthAndSurvivalLab({
                           fill="#b85d3b"
                           stroke="var(--workspace-surface)"
                           strokeWidth="1.5"
-                          tabIndex={0}
-                          role="button"
-                          aria-label={`${s.seasonKey} weaning survival rate ${s.weaningSurvivalRatePct}%`}
-                          className="cursor-pointer outline-none"
-                          onMouseEnter={() => setInspectedSeason(pointData)}
-                          onFocus={() => setInspectedSeason(pointData)}
-                          onClick={() => setInspectedSeason(pointData)}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setInspectedSeason(pointData);
-                            }
-                          }}
+                          aria-hidden="true"
+                          className="pointer-events-none"
                         />
                       )}
                     </g>
                   );
                 })}
               </svg>
+              {seasonHitPoints.map((hit) => (
+                <button
+                  key={`hit-${hit.key}`}
+                  type="button"
+                  aria-label={hit.label}
+                  style={{ left: `${hit.leftPct}%`, top: `${hit.topPct}%` }}
+                  className="absolute -translate-x-1/2 -translate-y-1/2 min-h-[44px] min-w-[44px] rounded-full border-0 bg-transparent p-0"
+                  onMouseEnter={(e) => {
+                    const wrapper = e.currentTarget.parentElement;
+                    const nearest = wrapper
+                      ? nearestChartHit(
+                          e.clientX,
+                          e.clientY,
+                          wrapper.getBoundingClientRect(),
+                          seasonHitPoints
+                        )
+                      : null;
+                    setInspectedSeason((nearest ?? hit).info);
+                  }}
+                  onFocus={() => setInspectedSeason(hit.info)}
+                  onClick={(e) => {
+                    const wrapper = e.currentTarget.parentElement;
+                    const nearest = wrapper
+                      ? nearestChartHit(
+                          e.clientX,
+                          e.clientY,
+                          wrapper.getBoundingClientRect(),
+                          seasonHitPoints
+                        )
+                      : null;
+                    setInspectedSeason((nearest ?? hit).info);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setInspectedSeason(hit.info);
+                    }
+                  }}
+                />
+              ))}
+              </div>
             )}
 
             {inspectedSeason && (

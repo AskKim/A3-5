@@ -15,7 +15,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { inspectParsedArchiveBeforeRestorePure, type PreRestoreArchiveInspection } from '../../domain/archiveInspector';
+import { parseBackupArchiveInput } from '../../domain/backupArchive';
 import {
   makeCompactSampleSnapshot,
   makeEmptySnapshot,
@@ -26,6 +27,7 @@ import { SyncStateSliceProvider } from '../../hooks/workspaceStore/syncStateSlic
 import {
   buildCompleteBackupZipOffThread,
   buildCompleteBackupZipToOpfsTmpOffThread,
+  buildImporterWorkerSnapshot,
   buildPhotosOnlyZipOffThread,
   buildPhotosOnlyZipToOpfsTmpOffThread,
   inspectBackupArchiveOffThread,
@@ -168,6 +170,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: {
     currentAnimalCount: 12,
     currentActiveAnimalCount: 10,
@@ -183,6 +186,37 @@ const inspection: PreRestoreArchiveInspection = {
     newPhotosToAdd: 1,
     existingPhotosMatched: 4,
   },
+};
+
+const HEADER_ONLY_BACKUP = {
+  format: 'pedigree-backup',
+  package: 'Pedigree',
+  version: 5,
+  _schemaVersion: 6,
+  exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
+};
+
+const COMPLETE_EMPTY_HERD_BACKUP = {
+  ...HEADER_ONLY_BACKUP,
+  workspaceSummary: { workspaceName: 'Empty Herd' },
+  settings: { workspaceName: 'Empty Herd', defaultSpecies: 'Rabbit' },
+  speciesProfiles: [],
+  animals: [],
+};
+
+const inspectWithRealParser: typeof inspectBackupArchiveOffThread = async (
+  bytes,
+  fileName,
+  currentSnapshot,
+  encrypted = false
+) => {
+  const parsed = parseBackupArchiveInput(bytes, fileName, currentSnapshot.settings);
+  const inspection = inspectParsedArchiveBeforeRestorePure(
+    parsed,
+    buildImporterWorkerSnapshot(currentSnapshot),
+    { fileName, encrypted, schemaVersion: parsed.declaredSchemaVersion ?? undefined }
+  );
+  return { parsed, inspection };
 };
 
 // One case needs the inspector to describe a photos-only archive; the mock reads this instead of
@@ -359,7 +393,7 @@ describe('backup downloads', () => {
     const recordBackupExport = vi.fn();
     renderHub({ recordBackupExport });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     // jsdom advertises a low-memory device, so the heavy-archive caution gate runs first.
     const caution = await screen.findByRole('alert').catch(() => null);
@@ -394,8 +428,8 @@ describe('backup downloads', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Download Raw \.SQLITE DB/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(
-      /Raw SQLite binary export is unavailable/i
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
     );
     expect(downloaded.binary).toHaveLength(0);
   });
@@ -540,6 +574,62 @@ describe('restore preview and commit', () => {
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
+  it('RESTORE-DROP-LIST-LONG-1: caps a large dropped-animal list and keeps every name one tap away', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    const droppedAnimals = Array.from({ length: 3440 }, (_, index) => ({
+      id: `dropped-${index + 1}`,
+      name: `Dropped Animal ${index + 1}`,
+      registrationNumber: index % 10 === 0 ? `REG-${index + 1}` : '',
+    }));
+    inspectionOverride = {
+      ...inspection,
+      fileName: 'small-herd-backup.json',
+      animalCount: 293,
+      activeAnimalCount: 11,
+      archivedAnimalCount: 282,
+      replaceImpact: {
+        currentAnimalCount: 3440,
+        currentActiveAnimalCount: 128,
+        currentArchivedAnimalCount: 3312,
+        currentPhotoCount: 11,
+        netAnimalDelta: -3147,
+        currentAnimalsNotInIncoming: 3440,
+        droppedAnimals,
+      },
+    };
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File(['{"animals":[],"settings":{}}'], 'small-herd-backup.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/3440\s+existing local animal\(s\) are not in this backup/);
+    expect(region.textContent).toContain('Dropped Animal 1 (REG-1)');
+    expect(region.textContent).toContain('Dropped Animal 2');
+    expect(region.textContent).toContain('Dropped Animal 3');
+    expect(region.textContent).not.toContain('Dropped Animal 4');
+    expect(region.textContent).toMatch(/3437 more/);
+    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
+    const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
+    expect(confirm).toBeTruthy();
+    expect(within(region).getByRole('button', { name: 'Cancel' })).toBeTruthy();
+    const summaryHeading = within(region).getByText('Replace Impact Summary');
+    expect(confirm.compareDocumentPosition(summaryHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+
+    const showAll = within(region).getByRole('button', { name: /Show all 3440 names/i });
+    expect(showAll.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(showAll);
+    expect(within(region).getByRole('button', { name: /Show fewer names/i }).getAttribute('aria-expanded')).toBe('true');
+    expect(region.textContent).toContain('Dropped Animal 3440');
+    expect(region.textContent).toContain('A safety backup of your current workspace is saved first.');
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
   it('does not promise a safety backup when the workspace is empty', async () => {
     const onImportJson = vi.fn(async () => undefined);
     inspectionOverride = {
@@ -614,6 +704,53 @@ describe('restore preview and commit', () => {
     expect(alert.textContent).toMatch(/Nothing in your records was changed\./);
     expect(alert.textContent).toMatch(/Pick another backup\./);
     expect(alert.textContent).not.toMatch(/could not be read as a backup/);
+    expect(onImportJson).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { door: 'Replace', inputIndex: 1, confirm: /Confirm & Replace App Data/i },
+    { door: 'Merge', inputIndex: 0, confirm: /Confirm & Merge Into App Data/i },
+  ])(
+    'refuses a header-only backup at the $door door and does not enable $door confirm',
+    async ({ inputIndex, confirm }) => {
+      const onImportJson = vi.fn(async () => undefined);
+      vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+      renderHub({ initialSection: 'imports', onImportJson });
+
+      const file = new File([JSON.stringify(HEADER_ONLY_BACKUP)], 'backup-missing-herd.json', {
+        type: 'application/json',
+      });
+      const inputs = document.querySelectorAll('input[type="file"]');
+      fireEvent.change(inputs[inputIndex] as HTMLInputElement, { target: { files: [file] } });
+
+      await waitFor(() => {
+        const confirmButton = screen.queryByRole('button', { name: confirm });
+        expect(Boolean(confirmButton && !(confirmButton as HTMLButtonElement).disabled)).toBe(false);
+        expect(screen.queryByRole('alert')?.textContent ?? '').toMatch(
+          /"backup-missing-herd\.json" contains no animals, settings or other workspace records, so it is not a usable backup\. Nothing in your records were changed\. Pick another backup\./
+        );
+      });
+      expect(screen.queryByRole('region', { name: /Pre-Restore Archive Inspector/i })).toBeNull();
+      expect(onImportJson).not.toHaveBeenCalled();
+    }
+  );
+
+  it('still accepts a complete backup that has zero animals and enables Replace confirm', async () => {
+    const onImportJson = vi.fn(async () => undefined);
+    vi.mocked(inspectBackupArchiveOffThread).mockImplementationOnce(inspectWithRealParser);
+    renderHub({ initialSection: 'imports', onImportJson });
+
+    const file = new File([JSON.stringify(COMPLETE_EMPTY_HERD_BACKUP)], 'empty-herd.json', {
+      type: 'application/json',
+    });
+    const inputs = document.querySelectorAll('input[type="file"]');
+    fireEvent.change(inputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/Pre-Restore Inspector: empty-herd\.json/);
+    expect(region.textContent).toMatch(/Animals\s*0\s+\(0 active \/ 0 arch\)/);
+    const confirm = within(region).getByRole('button', { name: /Confirm & Replace App Data/i });
+    expect((confirm as HTMLButtonElement).disabled).toBe(false);
     expect(onImportJson).not.toHaveBeenCalled();
   });
 
@@ -847,6 +984,87 @@ describe('restore preview and commit', () => {
     expect((await screen.findByRole('status')).textContent).toMatch(/Restored SQLite database/);
   });
 
+  it('OLD-FILE-7: reads a SQLite backup renamed .json at the JSON/ZIP restore door as SQLite', async () => {
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'backup.json',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    renderHub({ initialSection: 'imports', onImportSqliteBytes, onInspectSqliteRestoreBytes });
+
+    const sqliteBytes = new TextEncoder().encode('SQLite format 3\0' + '\0'.repeat(200));
+    const file = new File([sqliteBytes], 'renamed-backup.json', { type: 'application/json' });
+    const archiveInputs = document.querySelectorAll(
+      'input[accept=".json,.zip,application/json,application/zip"]'
+    );
+    expect(archiveInputs.length).toBeGreaterThanOrEqual(2);
+    fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.json/);
+    expect(region.textContent).toMatch(/sqlite/i);
+  });
+
+  it('OLD-FILE-7: reads a SQLite backup renamed .zip at the JSON/ZIP restore door as SQLite', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'backup.zip',
+      sourceFormat: 'sqlite' as const,
+      photoCount: 0,
+      photoBytes: 0,
+    }));
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes });
+
+    const sqliteBytes = new TextEncoder().encode('SQLite format 3\0' + '\0'.repeat(200));
+    const file = new File([sqliteBytes], 'renamed-backup.zip', { type: 'application/zip' });
+    const archiveInputs = document.querySelectorAll(
+      'input[accept=".json,.zip,application/json,application/zip"]'
+    );
+    fireEvent.change(archiveInputs[1] as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(onInspectSqliteRestoreBytes).toHaveBeenCalledTimes(1));
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.zip/);
+    expect(region.textContent).toMatch(/sqlite/i);
+  });
+
+  it('OLD-FILE-7: reads a JSON backup renamed .sqlite at the SQLite door as a JSON backup', async () => {
+    const onInspectSqliteRestoreBytes = vi.fn(async (_bytes: Uint8Array, fileName?: string) => ({
+      ...inspection,
+      fileName: fileName ?? 'renamed.sqlite',
+      sourceFormat: 'sqlite' as const,
+    }));
+    const onImportSqliteBytes = vi.fn(async () => undefined);
+    renderHub({ initialSection: 'imports', onInspectSqliteRestoreBytes, onImportSqliteBytes });
+
+    const jsonBytes = new TextEncoder().encode(
+      JSON.stringify({
+        format: 'pedigree-backup',
+        package: 'Pedigree',
+        version: 5,
+        _schemaVersion: 6,
+        exportedAtIsoUtc: '2026-01-01T00:00:00.000Z',
+        settings: { workspaceName: 'Renamed JSON Barn', defaultSpecies: 'Rabbit' },
+        speciesProfiles: [],
+        animals: [],
+      })
+    );
+    const file = new File([jsonBytes], 'renamed-backup.sqlite', {
+      type: 'application/x-sqlite3',
+    });
+    const sqliteInput = document.querySelector('input[accept=".sqlite,.db,.sqlite3"]');
+    fireEvent.change(sqliteInput as HTMLInputElement, { target: { files: [file] } });
+
+    await waitFor(() => expect(inspectBackupArchiveOffThread).toHaveBeenCalled());
+    expect(onInspectSqliteRestoreBytes).not.toHaveBeenCalled();
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toMatch(/renamed-backup\.sqlite/);
+  });
+
   it('drops a pending preview when the user cancels it', async () => {
     const onImportJson = vi.fn(async () => undefined);
     renderHub({ initialSection: 'imports', onImportJson });
@@ -951,7 +1169,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ recordBackupExport });
     await enableBackupEncryption('correct horse');
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     await acceptHeavyZipCaution();
 
     await waitFor(() => expect(downloaded.binary).toHaveLength(1));
@@ -970,7 +1188,7 @@ describe('encrypted exports and archive guards', () => {
     renderHub({ snapshot });
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 
@@ -992,7 +1210,7 @@ describe('encrypted exports and archive guards', () => {
     await enableBackupEncryption('correct horse');
 
     fireEvent.click(
-      screen.getByRole('button', { name: /Photos Folder Archive \(1\) \(\.ZIP\)/i })
+      screen.getByRole('button', { name: /Photos Folder Backup \(1\) \(\.ZIP\)/i })
     );
     await acceptHeavyZipCaution();
 
@@ -1012,7 +1230,9 @@ describe('encrypted exports and archive guards', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Blocked empty backup export/);
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+    );
     expect(downloaded.text).toHaveLength(0);
     expect(downloaded.textChunks).toHaveLength(0);
   });

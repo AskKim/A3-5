@@ -249,7 +249,7 @@ export const PEDIGREE_QUICK_STYLE_PRESETS: readonly PedigreeQuickPresetSpec[] = 
   },
 ];
 
-function ensurePrintInkHex(rawHex: string | undefined, fallbackHex: string): string {
+export function ensurePrintInkHex(rawHex: string | undefined, fallbackHex: string): string {
   const trimmed = (rawHex || '').trim();
   const valid = /^#[0-9a-fA-F]{6}$/.test(trimmed)
     ? trimmed.toUpperCase()

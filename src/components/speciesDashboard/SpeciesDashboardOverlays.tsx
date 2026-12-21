@@ -17,10 +17,8 @@ import { SpeciesEditorModal } from '../SpeciesEditorModal';
 import { SpeciesMigrationModal } from '../SpeciesMigrationModal';
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import type { Animal, ShowEvent } from '../../domain/models';
-import {
-  countSpeciesRecordBreakdown,
-  formatSpeciesRecordBreakdown,
-} from '../../domain/speciesRecordBreakdown';
+import { countSpeciesRecordBreakdown } from '../../domain/models';
+import { formatSpeciesRecordBreakdown } from '../../domain/speciesRecordBreakdown';
 
 import type { BatchPrintOptions } from '../../domain/batchPrint';
 import type { BinderOptions } from '../../domain/syncAndExports';
@@ -266,7 +264,7 @@ export function SpeciesDashboardSettingsSection({
               className="min-h-[38px] px-3 py-1.5 rounded-xl border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
             >
               <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Import / Export Hub
+              Import/Export
             </button>
           )}
         </div>
@@ -437,7 +435,7 @@ export function SpeciesDashboardSettingsSection({
             {hubDeleteConfirm === 'testing'
               ? `Removes ${testingBreakdownLabel} of sample data only. Real and imported ${speciesProfile.name} animals, breedings, and photos stay intact. This cannot be undone.`
               : hubDeleteConfirm === 'non-testing'
-              ? `This removes ${nonTestingBreakdownLabel}. Removes your real/imported ${speciesProfile.name} animals, breedings, chores, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
+              ? `This removes ${nonTestingBreakdownLabel}. Removes your real/imported ${speciesProfile.name} animals, breedings, tasks, and photos while keeping starter sample data intact. Download a timestamped safety backup first so prior daily backups are never overwritten — after that, this cannot be undone.`
               : hubDeleteConfirm === 'remove-species'
               ? `${speciesProfile.name} has 0 records left. Removing it deletes this empty species hub and its schedule settings from your species list. This cannot be undone.`
               : `Download a timestamped safety backup first so prior backups are not overwritten if something needs recovery later. After that, this cannot be undone. Other species stay untouched.`}

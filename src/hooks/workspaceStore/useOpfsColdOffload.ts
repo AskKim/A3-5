@@ -37,7 +37,7 @@ export interface OpfsColdStorePort {
   saveOpfsColdBundle: typeof saveOpfsColdBundle;
 }
 
-export const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
+const OPFS_COLD_STORE_PORT: OpfsColdStorePort = {
   isOpfsSupported,
   saveOpfsColdBundle,
 };
@@ -113,7 +113,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
 
     await deps.reloadFromAdapter();
     deps.notify(
-      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import / Export Hub → Offloaded animals, then press Restore to Active.`
+      `Offloaded ${built.indexEntry.animalCount} animal${built.indexEntry.animalCount === 1 ? '' : 's'} from your herd. To get it back, open Import/Export → Offloaded animals, then press Restore to Active.`
     );
     return {
       archivedCount: built.indexEntry.animalCount,

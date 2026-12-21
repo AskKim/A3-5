@@ -15,11 +15,13 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { strToU8, zipSync } from 'fflate';
 import {
   parseBackupArchiveInput,
   streamCompleteBackupZipArchive,
   streamPhotosOnlyZipArchive,
 } from '../backupArchive';
+import { exportWorkspaceBackupJson } from '../syncAndExports';
 import { makeEmptySnapshot, makeSettings } from './testFixtures';
 
 /** A four-byte buffer that reports an impossible size, without allocating one. */
@@ -35,7 +37,7 @@ describe('backup archive size refusals', () => {
     const oversized = new OversizedBytes(300 * 1024 * 1024);
 
     expect(() => parseBackupArchiveInput(oversized, 'huge-backup.zip', makeSettings())).toThrow(
-      /which exceeds the rational 250 MB limit for a backup \.ZIP archive/
+      /which is over the 250 MB limit for a backup \.ZIP archive/
     );
   });
 
@@ -43,7 +45,7 @@ describe('backup archive size refusals', () => {
     const oversized = new OversizedBytes(300 * 1024 * 1024);
 
     expect(() => parseBackupArchiveInput(oversized, 'huge-backup.json', makeSettings())).toThrow(
-      /which exceeds the rational 150 MB limit for a JSON backup file/
+      /which is over the 150 MB limit for a JSON backup file/
     );
   });
 
@@ -51,6 +53,41 @@ describe('backup archive size refusals', () => {
     expect(() =>
       parseBackupArchiveInput(new Uint8Array(0), 'empty-backup.json', makeSettings())
     ).toThrow(/is empty \(0 bytes\) and cannot be imported/);
+  });
+});
+
+describe('OLD-FILE-7 — a backup is read by its contents, not its file extension', () => {
+  const snapshot = makeEmptySnapshot({
+    settings: {
+      ...makeEmptySnapshot().settings,
+      workspaceName: 'Renamed Barn',
+    },
+  });
+  const jsonText = exportWorkspaceBackupJson(snapshot);
+  const jsonBytes = strToU8(jsonText);
+  const zipBytes = zipSync({ 'pedigree-backup.json': strToU8(jsonText) });
+
+  it('accepts a JSON backup renamed to .zip as a JSON backup', () => {
+    const parsed = parseBackupArchiveInput(jsonBytes, 'renamed-backup.zip', makeSettings());
+    expect(parsed.kind).toBe('full_snapshot');
+    expect(parsed.kind === 'full_snapshot' && parsed.snapshot.settings.workspaceName).toBe(
+      'Renamed Barn'
+    );
+  });
+
+  it('accepts a ZIP backup renamed to .json as a ZIP backup', () => {
+    const parsed = parseBackupArchiveInput(zipBytes, 'renamed-backup.json', makeSettings());
+    expect(parsed.kind).toBe('full_snapshot');
+    expect(parsed.kind === 'full_snapshot' && parsed.sourceFormat).toBe('zip');
+    expect(parsed.kind === 'full_snapshot' && parsed.snapshot.settings.workspaceName).toBe(
+      'Renamed Barn'
+    );
+  });
+
+  it('accepts a JSON backup renamed to .sqlite as a JSON backup', () => {
+    const parsed = parseBackupArchiveInput(jsonBytes, 'renamed-backup.sqlite', makeSettings());
+    expect(parsed.kind).toBe('full_snapshot');
+    expect(parsed.kind === 'full_snapshot' && parsed.sourceFormat).toBe('json');
   });
 });
 

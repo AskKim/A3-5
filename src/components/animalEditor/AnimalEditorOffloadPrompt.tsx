@@ -42,7 +42,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
                 <strong>{prompt.animalName}</strong> was saved as{' '}
                 <strong>{prompt.status}</strong>. You can keep its record in the local
                 Archived tab, or offload its full-resolution photos and care logs. Offloaded
-                animals leave your active herd. To bring one back, open Import / Export Hub →
+                animals leave your active herd. To bring one back, open Import/Export →
                 Offloaded animals, then press Restore to Active.
               </p>
             </div>

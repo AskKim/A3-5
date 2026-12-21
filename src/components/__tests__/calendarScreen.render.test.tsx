@@ -114,7 +114,7 @@ describe('CalendarScreen month view', () => {
       expect(screen.getByText(day)).toBeTruthy();
     }
     expect(screen.getByText(/^Shows:/).textContent).toContain('1');
-    expect(screen.getByText(/^Chores:/).textContent).toContain('1');
+    expect(screen.getByText(/^Tasks:/).textContent).toContain('1');
     // Scoped to the cells: the selected-day panel repeats today's events, so a bare query also
     // matches it on the day the fixture happens to land on today.
     expect(within(dayCell(12)).getByText('Show: Spring Classic')).toBeTruthy();
@@ -189,11 +189,20 @@ describe('CalendarScreen agenda view', () => {
     ]);
   });
 
-  it('says plainly when the month holds nothing', () => {
+  it('says plainly when the day or the month holds nothing, and what to add', () => {
     renderCalendar();
+    expect(
+      screen.getByText(
+        `Nothing dated for ${species.name} on this day. Add a show, task, or breeding to put it on the calendar.`
+      )
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Agenda' }));
     expect(
-      screen.getByText(new RegExp(`Nothing dated in .* for ${species.name}`))
+      screen.getByText(
+        new RegExp(
+          `Nothing dated in .* for ${species.name}\\. Add a show, task, or breeding to put it on the calendar\\.`
+        )
+      )
     ).toBeTruthy();
   });
 });

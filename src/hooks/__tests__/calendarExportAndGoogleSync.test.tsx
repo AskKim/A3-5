@@ -168,7 +168,7 @@ describe('Calendar export delivery modes', () => {
     expect(returned).toBe(0);
     expect(files.download).not.toHaveBeenCalled();
     expect(view.result.current.statusMessage).toBe(
-      'Selected chore(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date to add to calendar.'
     );
   });
 
@@ -356,8 +356,9 @@ describe('Google Calendar connection', () => {
     expect(view.result.current.googleAuthConnected).toBe(false);
     expect(view.result.current.googleSyncBusy).toBe(false);
     expect(view.result.current.errorMessage).toBe(
-      'Could not connect Google Calendar: popup blocked'
+      'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
     );
+    expect(view.result.current.errorMessage).not.toContain('popup blocked');
   });
 
   it('names the account fallback when Google returns no email', async () => {

@@ -14,8 +14,8 @@
 import type { AdminQuickAddPhoto } from '../domain/adminQuickAdd';
 
 export const ADMIN_QUICK_ADD_PACK_FILENAME = 'admin-quick-add-pack.json';
-export const ADMIN_QUICK_ADD_PACK_CACHE_NAME = 'pedigree-admin-quick-add-pack-v1';
-export const ADMIN_QUICK_ADD_PACK_CACHE_KEY =
+const ADMIN_QUICK_ADD_PACK_CACHE_NAME = 'pedigree-admin-quick-add-pack-v1';
+const ADMIN_QUICK_ADD_PACK_CACHE_KEY =
   'https://pedigree.local/admin-quick-add-pack.v1.json';
 
 export interface QuickAddPackCache {

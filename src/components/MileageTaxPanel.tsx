@@ -42,6 +42,7 @@ import {
   MileageLog,
   MileageTripPurpose,
   normalizeCurrencyCode,
+  parseDollarsToCents,
   todayDateIso,
 } from '../domain/models';
 import type { ActiveSpeciesData } from '../hooks/workspaceStore/storeFacades';
@@ -122,12 +123,6 @@ function logToFormState(log: MileageLog): MileageFormState {
     taxDeductible: log.taxDeductible !== false,
     notes: log.notes || '',
   };
-}
-
-function parseDollarsToCents(raw: string): number {
-  const num = Number.parseFloat(raw.replace(/[^0-9.-]/g, '').trim());
-  if (!Number.isFinite(num) || num <= 0) return 0;
-  return Math.round(num * 100);
 }
 
 export function MileageTaxPanel({
@@ -540,8 +535,9 @@ export function MileageTaxPanel({
           <div className="rounded-xl border border-dashed border-[var(--workspace-border)] p-6 text-center space-y-2">
             <Car className="w-6 h-6 text-[var(--workspace-muted)] mx-auto" aria-hidden="true" />
             <p className="text-xs text-[var(--workspace-muted)]">
-              No mileage logs match the current filter. Track show travel, vet runs, feed pickups,
-              and deliveries for IRS Schedule F / C tax deduction documentation.
+              {mileageLogs.length === 0
+                ? 'No mileage logs yet. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.'
+                : 'No mileage logs match the current filter.'}
             </p>
             <button
               type="button"

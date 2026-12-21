@@ -164,6 +164,8 @@ describe('batchPrint — multi-select cage cards, 4-up mini sheets, 4x6 photo ca
     expect(html).toContain('Page 1 of 2');
     expect(html).toContain('Page 2 of 2');
     expect(html).toContain('5th Generation (Gen 5)');
+    expect(html).toContain('<strong>ID:</strong> BR1');
+    expect(html).not.toContain('Tattoo / ID');
     expect(html).toContain('Grandpa Rex');
     expect(html).toContain('oakridge.example');
     expect(html).toContain('under development and incomplete (unverified)');

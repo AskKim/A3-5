@@ -9,10 +9,11 @@
  */
 
 import { bytesToUtf8String } from '@engine/binaryEncoding';
+import { detectDelimiter } from '@engine/codecs/archiveAndCsvUtils';
 
 const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
-export const DEFAULT_MAX_CSV_BYTES = 50 * 1024 * 1024;
-export const DEFAULT_MAX_CSV_ROWS = 200_000;
+const DEFAULT_MAX_CSV_BYTES = 50 * 1024 * 1024;
+const DEFAULT_MAX_CSV_ROWS = 200_000;
 
 export interface ParsedCsvTable {
   headers: string[];
@@ -39,43 +40,6 @@ export function decodeCsvInput(input: string | Uint8Array): string {
   }
   const text = bytesToUtf8String(input);
   return text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-}
-
-function detectDelimiter(sample: string): string {
-  const lines = sample.split('\n').slice(0, 6);
-  let best = { commas: 0, semis: 0, tabs: 0, pipes: 0 };
-
-  for (const line of lines) {
-    if (!line.trim()) continue;
-    let inQuotes = false;
-    let commas = 0;
-    let semis = 0;
-    let tabs = 0;
-    let pipes = 0;
-    for (let i = 0; i < line.length; i += 1) {
-      const ch = line[i];
-      if (ch === '"') {
-        inQuotes = !inQuotes;
-      } else if (!inQuotes) {
-        if (ch === ',') commas += 1;
-        else if (ch === ';') semis += 1;
-        else if (ch === '\t') tabs += 1;
-        else if (ch === '|') pipes += 1;
-      }
-    }
-    if (tabs + semis + pipes + commas >= 2) {
-      best = { commas, semis, tabs, pipes };
-      break;
-    }
-    if (tabs + semis + pipes + commas > best.tabs + best.semis + best.pipes + best.commas) {
-      best = { commas, semis, tabs, pipes };
-    }
-  }
-
-  if (best.tabs > best.commas && best.tabs >= best.semis && best.tabs >= best.pipes) return '\t';
-  if (best.pipes > best.commas && best.pipes >= best.semis && best.pipes >= best.tabs) return '|';
-  if (best.semis > best.commas && best.semis >= best.tabs) return ';';
-  return ',';
 }
 
 export function parseCsvTable(

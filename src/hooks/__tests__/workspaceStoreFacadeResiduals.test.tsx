@@ -15,6 +15,7 @@ import { BackgroundPausedError } from '../../engine/storage/lifecycleCoordinator
 import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import { setOpfsRootResolverForTest } from '../../storage/opfsStorage';
 import { useWorkspaceStore } from '../useWorkspaceStore';
+import { selectShellFacade } from '../workspaceStore/storeFacades';
 import { createMemoryStorageAdapter } from './support/memoryStorageAdapter';
 
 afterEach(() => {
@@ -35,6 +36,7 @@ const quotaError = () => new DOMException('nope', 'QuotaExceededError');
 describe('adapter failures become keeper-readable notices', () => {
   it('names a full device when the write hits the quota', async () => {
     const { view, adapter, snapshot } = await bootStore();
+    expect(selectShellFacade(view.result.current)).toBe(view.result.current);
     adapter.saveCage = async () => {
       throw quotaError();
     };
@@ -60,10 +62,10 @@ describe('adapter failures become keeper-readable notices', () => {
     });
 
     await waitFor(() => expect(view.result.current.errorMessage).toBeTruthy());
-    expect(view.result.current.errorMessage).toContain('Low device memory');
+    expect(view.result.current.errorMessage).toContain('Low memory while trying to save location Low Mem Pen.');
   });
 
-  it('keeps the underlying message for any other write failure', async () => {
+  it('shows a plain sentence for any other write failure', async () => {
     const { view, adapter, snapshot } = await bootStore();
     adapter.saveCage = async () => {
       throw new Error('disk detached');
@@ -74,8 +76,10 @@ describe('adapter failures become keeper-readable notices', () => {
     });
 
     await waitFor(() => expect(view.result.current.errorMessage).toBeTruthy());
-    expect(view.result.current.errorMessage).toContain('Could not');
-    expect(view.result.current.errorMessage).toContain('disk detached');
+    expect(view.result.current.errorMessage).toBe(
+      'Could not save location Detached Pen. Nothing was saved; try again.'
+    );
+    expect(view.result.current.errorMessage).not.toContain('disk detached');
   });
 
   it('shows no error banner for a paused background task, with or without a severity', async () => {

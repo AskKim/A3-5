@@ -217,6 +217,7 @@ export function mapSettingsRow(
       ignoredTaskIds: [],
       dismissedTaskGroupKeys: {},
       dismissedMemoAlertSignatures: {},
+      allSpeciesMemoText: '',
       speciesHubBlockOrder: {},
       includePhotoOnPedigree: false,
       calendarSync: { ...DEFAULT_CALENDAR_SYNC_SETTINGS },
@@ -300,6 +301,11 @@ export function mapSettingsRow(
       typeof extraSettings.dismissedMemoAlertSignatures === 'object'
         ? (extraSettings.dismissedMemoAlertSignatures as Record<string, string>)
         : {},
+    allSpeciesMemoText: sanitizeSpeciesMemo(extraSettings.allSpeciesMemoText ?? ''),
+    ...(typeof extraSettings.allSpeciesMemoUpdatedAt === 'string' &&
+    extraSettings.allSpeciesMemoUpdatedAt.trim()
+      ? { allSpeciesMemoUpdatedAt: extraSettings.allSpeciesMemoUpdatedAt.trim() }
+      : {}),
     speciesHubBlockOrder:
       extraSettings.speciesHubBlockOrder &&
       typeof extraSettings.speciesHubBlockOrder === 'object'
@@ -633,7 +639,7 @@ export function mapBreedingRow(
     projectedCoiPercent: ctx.finiteNonNeg(r.projected_coi_percent, 0),
     liveCount: ctx.finiteNonNeg(r.live_count, 0),
     stillbornCount: ctx.finiteNonNeg(r.stillborn_count, 0),
-    fosteredCount: ctx.finiteNonNeg(r.fostered_count, 0),
+    fosteredCount: ctx.finiteNum(r.fostered_count, 0),
     weanedCount: ctx.finiteNonNeg(r.weaned_count, 0),
     weanedDateIso: String(r.weaned_date_iso || ''),
     offspringCreated: Number(r.offspring_created) === 1,

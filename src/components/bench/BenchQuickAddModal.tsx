@@ -17,8 +17,8 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isSameSpecies,
-  isSampleTestingId,
   collectSampleManagedAnimalIds,
   type Animal,
   type BiologicalSex,
@@ -32,9 +32,42 @@ import {
   getWeightInputMeta,
   parseWeightInputToGrams,
 } from '../../domain/models/weightInput';
+import { WeightField } from '../WeightUnitSelect';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import { breedSuggestionsForSpecies } from '../../domain/arbaBreeds';
 import { BreedPicker } from '../BreedPicker';
+
+const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted)] mb-1';
+const FIELD_INPUT_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm';
+const FIELD_INPUT_MONO_CLASS = 'w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono';
+const FIELD_GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 gap-3';
+/** Last unit picked in Quick Add this session; cleared when the page reloads. */
+let quickAddSessionWeightUnit: WeightUnit | null = null;
+
+function parentBirthError(
+  birthDateIso: string,
+  animals: readonly Animal[],
+  sireId: string,
+  damId: string
+): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDateIso)) return null;
+  const late = (
+    [
+      ['Sire', sireId],
+      ['Dam', damId],
+    ] as const
+  ).flatMap(([role, id]) => {
+    const parent = id ? animals.find((a) => a.id === id) : undefined;
+    return parent?.birthDateIso &&
+      /^\d{4}-\d{2}-\d{2}$/.test(parent.birthDateIso) &&
+      parent.birthDateIso > birthDateIso
+      ? [`${role}${parent.name.trim() ? ` ${parent.name.trim()}` : ''} (born ${parent.birthDateIso})`]
+      : [];
+  });
+  return late.length > 0
+    ? `Birth date ${birthDateIso} is before its ${late.join(' and ')}. Fix the birth date or choose another parent.`
+    : null;
+}
 
 interface BenchQuickAddModalProps {
   open: boolean;
@@ -61,6 +94,7 @@ export function BenchQuickAddModal({
 }: BenchQuickAddModalProps) {
   const baseId = useId();
   const submitLock = useAsyncSubmitLock();
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
 
   const [name, setName] = useState('');
   const [tattoo, setTattoo] = useState('');
@@ -71,11 +105,15 @@ export function BenchQuickAddModal({
   const [sireId, setSireId] = useState('');
   const [selectedLitterId, setSelectedLitterId] = useState('');
   const [weightInput, setWeightInput] = useState('');
+  const [entryWeightUnit, setEntryWeightUnit] = useState<WeightUnit>(
+    quickAddSessionWeightUnit ?? weightUnit
+  );
   const [cageLocation, setCageLocation] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (!open) return;
+    setEntryWeightUnit(quickAddSessionWeightUnit ?? weightUnit);
     setName('');
     setTattoo('');
     setBreed('');
@@ -87,13 +125,13 @@ export function BenchQuickAddModal({
     setWeightInput('');
     setCageLocation('');
     setErrorMessage('');
-  }, [open]);
+  }, [open, weightUnit]);
 
   const idLabels = useMemo(
     () => getSpeciesIdentifierLabels(speciesProfile.name),
     [speciesProfile.name]
   );
-  const weightMeta = getWeightInputMeta(weightUnit);
+  const weightMeta = getWeightInputMeta(entryWeightUnit);
   const breedSuggestions = useMemo(
     () => breedSuggestionsForSpecies(speciesProfile.name, speciesProfile.exampleBreeds),
     [speciesProfile.name, speciesProfile.exampleBreeds]
@@ -119,8 +157,7 @@ export function BenchQuickAddModal({
     () => collectSampleManagedAnimalIds(animals),
     [animals]
   );
-  const isSampleParent = (id: string) =>
-    Boolean(id && (isSampleTestingId(id) || sampleManagedIds.has(id)));
+  const isSampleParent = (id: string) => Boolean(id) && sampleManagedIds.has(id);
   const sampleParentSelected = isSampleParent(damId) || isSampleParent(sireId);
 
   const recentDamLitters = useMemo(() => {
@@ -143,8 +180,8 @@ export function BenchQuickAddModal({
 
   if (!open) return null;
 
-  const parsedWeightGrams = parseWeightInputToGrams(weightInput, weightUnit);
-  const weightError = getWeightInputError(weightInput, weightUnit);
+  const parsedWeightGrams = parseWeightInputToGrams(weightInput, entryWeightUnit);
+  const weightError = getWeightInputError(weightInput, entryWeightUnit);
 
   const handleSelectLitter = (litter: BreedingRecord) => {
     setSelectedLitterId(litter.id);
@@ -163,6 +200,11 @@ export function BenchQuickAddModal({
     }
     if (weightError) {
       setErrorMessage(weightError);
+      return;
+    }
+    const parentOrderError = parentBirthError(birthDateIso, animals, sireId, damId);
+    if (parentOrderError) {
+      setErrorMessage(parentOrderError);
       return;
     }
     setErrorMessage('');
@@ -233,9 +275,9 @@ export function BenchQuickAddModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={FIELD_GRID_CLASS}>
             <div>
-              <label htmlFor={`${baseId}-name`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <label htmlFor={`${baseId}-name`} className={FIELD_LABEL_CLASS}>
                 Name
               </label>
               <input
@@ -244,12 +286,12 @@ export function BenchQuickAddModal({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Clover"
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               />
             </div>
 
             <div>
-              <label htmlFor={`${baseId}-tattoo`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <label htmlFor={`${baseId}-tattoo`} className={FIELD_LABEL_CLASS}>
                 {idLabels.shortLabel}
               </label>
               <input
@@ -258,12 +300,12 @@ export function BenchQuickAddModal({
                 value={tattoo}
                 onChange={(e) => setTattoo(e.target.value)}
                 placeholder={idLabels.placeholder}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className={FIELD_INPUT_MONO_CLASS}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={FIELD_GRID_CLASS}>
             <div className="sm:col-span-2">
               <BreedPicker
                 baseId={`${baseId}-animal`}
@@ -275,14 +317,14 @@ export function BenchQuickAddModal({
             </div>
 
             <div>
-              <label htmlFor={`${baseId}-sex`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <label htmlFor={`${baseId}-sex`} className={FIELD_LABEL_CLASS}>
                 Sex
               </label>
               <select
                 id={`${baseId}-sex`}
                 value={sex}
                 onChange={(e) => setSex(e.target.value as BiologicalSex)}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               >
                 <option value="Female">{formatSexForSpecies('Female', speciesProfile)}</option>
                 <option value="Male">{formatSexForSpecies('Male', speciesProfile)}</option>
@@ -291,7 +333,7 @@ export function BenchQuickAddModal({
             </div>
 
             <div>
-              <label htmlFor={`${baseId}-dob`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+              <label htmlFor={`${baseId}-dob`} className={FIELD_LABEL_CLASS}>
                 Birth Date
               </label>
               <input
@@ -299,15 +341,15 @@ export function BenchQuickAddModal({
                 type="date"
                 value={birthDateIso}
                 onChange={(e) => setBirthDateIso(e.target.value)}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
+                className={FIELD_INPUT_MONO_CLASS}
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={FIELD_GRID_CLASS}>
             <div>
-              <label htmlFor={`${baseId}-dam`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Dam (Mother)
+              <label htmlFor={`${baseId}-dam`} className={FIELD_LABEL_CLASS}>
+                {parentLabels.dam}
               </label>
               <select
                 id={`${baseId}-dam`}
@@ -316,7 +358,7 @@ export function BenchQuickAddModal({
                   setDamId(e.target.value);
                   setSelectedLitterId('');
                 }}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               >
                 <option value="">Unknown / Unset</option>
                 {damCandidates.map((d) => (
@@ -328,14 +370,14 @@ export function BenchQuickAddModal({
             </div>
 
             <div>
-              <label htmlFor={`${baseId}-sire`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Sire (Father)
+              <label htmlFor={`${baseId}-sire`} className={FIELD_LABEL_CLASS}>
+                {parentLabels.sire}
               </label>
               <select
                 id={`${baseId}-sire`}
                 value={sireId}
                 onChange={(e) => setSireId(e.target.value)}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                className={FIELD_INPUT_CLASS}
               >
                 <option value="">Unknown / Unset</option>
                 {sireCandidates.map((s) => (
@@ -414,32 +456,34 @@ export function BenchQuickAddModal({
             </div>
           )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className={FIELD_GRID_CLASS}>
             <div>
-              <label htmlFor={`${baseId}-weight`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
-                Weight ({weightMeta.shortUnit})
+              <label htmlFor={`${baseId}-weight`} className={FIELD_LABEL_CLASS}>
+                Weight
               </label>
-              <input
+              <WeightField
                 id={`${baseId}-weight`}
-                type="text"
-                inputMode="text"
                 value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
+                unit={entryWeightUnit}
+                onValueChange={setWeightInput}
+                onUnitChange={(nextUnit) => {
+                  setEntryWeightUnit(nextUnit);
+                  quickAddSessionWeightUnit = nextUnit;
+                }}
                 placeholder={weightMeta.placeholder}
-                className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm font-mono"
               />
             </div>
 
             {cages.length > 0 && (
               <div>
-                <label htmlFor={`${baseId}-cage`} className="block text-xs font-medium text-[var(--workspace-muted)] mb-1">
+                <label htmlFor={`${baseId}-cage`} className={FIELD_LABEL_CLASS}>
                   Cage / Pen (optional)
                 </label>
                 <select
                   id={`${baseId}-cage`}
                   value={cageLocation}
                   onChange={(e) => setCageLocation(e.target.value)}
-                  className="w-full min-h-[48px] px-3 py-2 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm"
+                  className={FIELD_INPUT_CLASS}
                 >
                   <option value="">Unassigned</option>
                   {cages.map((c) => (

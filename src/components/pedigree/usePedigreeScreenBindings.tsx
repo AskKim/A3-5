@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to six generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Interactive 3-, 4-, 5-, & 6-Generation Pedigree Tree Explorer (`Pedigree`).
+ * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
- * - 3/4/5/6-gen depth selector
+ * - 3/4/5/6/7/8-gen depth selector
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
@@ -56,7 +56,12 @@ import { computeZoomAnchor, computeZoomScrollTargets } from '@features/viewport/
 const FounderAndHeritabilityPanel = lazyNamedRoute<
   ComponentProps<typeof import('./../FounderAndHeritabilityPanel')['FounderAndHeritabilityPanel']>
 >(() => import('./../FounderAndHeritabilityPanel'), 'FounderAndHeritabilityPanel', 'Founder Analytics');
-import { clampTreeZoom, resolveOpeningTreeScroll, resolveOpeningTreeZoom } from './pedigreeTypes';
+import {
+  clampTreeZoom,
+  resolveOpeningTreeScroll,
+  resolveOpeningTreeZoom,
+  resolveStackedTreeLayout,
+} from './pedigreeTypes';
 import type { PedigreeScreenProps } from './pedigreeTypes';
 
 /**
@@ -124,6 +129,16 @@ export function usePedigreeScreenBindings({
   } = activeData;
 
   const [zoom, setZoom] = useState<number>(1);
+  // Phone widths read the chart as one generation per row; wider screens keep the sideways canvas.
+  const [stackedTree, setStackedTree] = useState<boolean>(() =>
+    typeof window !== 'undefined' && resolveStackedTreeLayout(window.innerWidth)
+  );
+  useEffect(() => {
+    const syncStackedTree = () => setStackedTree(resolveStackedTreeLayout(window.innerWidth));
+    syncStackedTree();
+    window.addEventListener('resize', syncStackedTree);
+    return () => window.removeEventListener('resize', syncStackedTree);
+  }, []);
   const [dimUniqueAncestors, setDimUniqueAncestors] = useState<boolean>(true);
   const [showRegistrationFlags, setShowRegistrationFlags] = useState<boolean>(true);
   const [expandedGen3Branches, setExpandedGen3Branches] = useState<Set<number>>(() => new Set());
@@ -763,7 +778,7 @@ export function usePedigreeScreenBindings({
   const hasSubject = Boolean(subject);
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || !hasSubject) return;
+    if (!viewport || !hasSubject || stackedTree) return;
 
     let pinchStartDist = 0;
     let pinchStartZoom = 1;
@@ -933,7 +948,7 @@ export function usePedigreeScreenBindings({
       viewport.removeEventListener('click', onClickCapture, true);
       viewport.removeEventListener('wheel', onWheel);
     };
-  }, [hasSubject, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]);
+  }, [hasSubject, stackedTree, applyVisualZoomFrame, applyZoomCentered, commitZoomToReact]);
 
   const prevSubjectIdRef = useRef<string | null>(subject?.id ?? null);
   const hasAutoFittedRef = useRef(false);
@@ -951,7 +966,7 @@ export function usePedigreeScreenBindings({
   const layoutConfig = useMemo(
     () =>
       drawnGenerations >= 7
-        ? { colWidth: 158, cardWidth: 138, cardHeight: 38, rowPitch: 44, compact: true }
+        ? { colWidth: 198, cardWidth: 170, cardHeight: 68, rowPitch: 76, compact: true }
         : drawnGenerations === 6
         ? { colWidth: 174, cardWidth: 150, cardHeight: 44, rowPitch: 50, compact: true }
         : drawnGenerations === 5
@@ -1253,6 +1268,7 @@ export function usePedigreeScreenBindings({
     woolHarvests,
     zoom,
     setZoom,
+    stackedTree,
     dimUniqueAncestors,
     setDimUniqueAncestors,
     showRegistrationFlags,

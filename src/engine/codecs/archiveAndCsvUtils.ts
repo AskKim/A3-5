@@ -64,6 +64,7 @@ const MEDIA_OR_BINARY_EXTENSIONS = new Set([
   'docx',
   'xls',
   'xlsx',
+  'xpedx',
   'sqlite',
   'sqlite3',
   'db',
@@ -390,7 +391,7 @@ export interface ParsedDelimitedTable {
  * Detects whether the sample text uses `,`, `;`, `\t`, or `|`, inspecting the first few lines
  * so a single-line title preamble doesn't skew delimiter detection.
  */
-function detectDelimiter(sampleText: string): string {
+export function detectDelimiter(sampleText: string): string {
   const lines = sampleText.split('\n').slice(0, 6);
   const scoreLine = (line: string) => {
     let inQuotes = false;
@@ -440,7 +441,7 @@ function detectDelimiter(sampleText: string): string {
 export function parseDelimitedTable(rawText: string): ParsedDelimitedTable {
   if (rawText.length > MAX_CSV_TEXT_BYTES) {
     throw new Error(
-      `Text table exceeds the rational ${Math.round(MAX_CSV_TEXT_BYTES / (1024 * 1024))} MB limit and was rejected.`
+      `Text table is over the ${Math.round(MAX_CSV_TEXT_BYTES / (1024 * 1024))} MB limit and cannot be imported.`
     );
   }
   let text = stripBom(rawText).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trim();

@@ -92,8 +92,8 @@ export async function saveTaskAction(
       readRows: (snap) => snap?.tasks,
       build: (task, base) => ({ ...task, ...base, title: task.title.trim() }),
       persist: (task) => deps.adapterRef.current!.saveTask(task),
-      describe: () => 'Chore saved.',
-      failureLabel: () => 'save chore',
+      describe: () => 'Task saved.',
+      failureLabel: () => 'save task',
       afterSave: async ({ row: task, prev, snapshot: currentSnapshot }) => {
         if (prev || !task.dueDateIso) return undefined;
         const calConfig = normalizeCalendarSyncSettings(currentSnapshot?.settings.calendarSync);
@@ -169,7 +169,7 @@ export function downloadOfflineIcsForTasksAction(
     }
   );
   if (!ics) {
-    notify('Selected chore(s) have no due date to add to calendar.');
+    notify('Selected task(s) have no due date to add to calendar.');
     return 0;
   }
 
@@ -178,8 +178,8 @@ export function downloadOfflineIcsForTasksAction(
       filename: ics.filename,
       content: ics.icsContent,
       mimeType: 'text/calendar',
-      title: filenameHint || `${snapshot.settings.workspaceName} Chores`,
-      text: 'Import chore into your calendar app',
+      title: filenameHint || `${snapshot.settings.workspaceName} Tasks`,
+      text: 'Import task into your calendar app',
     })
       .then((outcome) => {
         if (outcome === 'cancelled') {

@@ -47,6 +47,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPushAllowedInTestOrProbe } from './lib/pushGuard.ts';
 
 export type CleanupOutcome =
   | 'deleted'
@@ -426,6 +427,8 @@ function inspectBranch(
 
 export async function cleanupFailedBranches(options: CleanupOptions): Promise<CleanupSummary> {
   const cwd = path.resolve(options.cwd);
+  const originUrl = git(cwd, ['remote', 'get-url', 'origin']).stdout.trim();
+  assertPushAllowedInTestOrProbe(originUrl);
   const dryRun = options.dryRun ?? false;
   const minAgeHours = options.minAgeHours ?? 24;
   const baseBranch = options.baseBranch ?? 'main';

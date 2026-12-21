@@ -81,6 +81,19 @@ const SWEEP_ONLY: Readonly<Record<string, string>> = {
 };
 
 /**
+ * Chain gates CI deliberately does not run, each because another path owns them. `verify:agent-index`
+ * protects docs-only landings (a new state or findings page with no `docs/agent/README.md` row), and
+ * `ci.yml` skips its verify job on a docs-only diff; every landing runs it through the Merge Train's
+ * `verify:gates` instead, which is the path that must fail on a missing row.
+ */
+const MERGE_TRAIN_ONLY: Readonly<Record<string, string>> = {
+  'verify:agent-index':
+    'gated by the Merge Train verify:gates on every landing; ci.yml skips docs-only diffs, where this gate matters',
+  'verify:workflows-catalog':
+    'gated by the Merge Train verify:gates on every landing; ci.yml runs the drift test in verify:coverage only when the diff is not docs-only',
+};
+
+/**
  * The shipping workflows are the fourth and fifth lists, and they are the ones that put something in
  * someone's hands. `release.yml` ran five gates and `build-android-apk.yml` eight — so every gate
  * added afterwards passed locally and in CI while the thing that ships never ran it. One aggregate
@@ -301,7 +314,9 @@ export function checkSweepParity(root: string = process.cwd()): SweepParityRepor
     );
   }
   for (const gate of chainSet) {
-    if (!ciSet.has(gate)) problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
+    if (!ciSet.has(gate) && !MERGE_TRAIN_ONLY[gate]) {
+      problems.push(`"${gate}" is in the \`verify\` chain but CI never runs it`);
+    }
   }
   for (const gate of ciSet) {
     if (chainSet.has(gate) || BUILD_ONLY[gate]) continue;
@@ -367,7 +382,23 @@ export function checkSweepParity(root: string = process.cwd()): SweepParityRepor
       );
       continue;
     }
-    const gates = workflowCommands(fs.readFileSync(workflowPath, 'utf8')).flatMap((command) =>
+    // A shipping workflow may call a local reusable workflow (for example the shared platform
+    // setup that runs `verify:gates`); follow those calls so the aggregate gate is still found.
+    const texts: string[] = [];
+    const seen = new Set<string>();
+    const collect = (workflowFile: string): void => {
+      if (seen.has(workflowFile)) return;
+      seen.add(workflowFile);
+      const fullPath = path.join(root, '.github/workflows', workflowFile);
+      if (!fs.existsSync(fullPath)) return;
+      const text = fs.readFileSync(fullPath, 'utf8');
+      texts.push(text);
+      for (const match of text.matchAll(/uses:\s*\.\/\.github\/workflows\/([\w.-]+\.ya?ml)/g)) {
+        collect(match[1]);
+      }
+    };
+    collect(file);
+    const gates = texts.flatMap((text) => workflowCommands(text)).flatMap((command) =>
       npmRuns(command)
     );
     const gateSet = new Set(gates);

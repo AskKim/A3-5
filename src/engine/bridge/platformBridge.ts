@@ -9,7 +9,7 @@
  */
 
 import { randomHexToken } from '../primitives/randomToken';
-import { bytesToBase64Pure } from '../binaryEncoding';
+import { bytesToBase64Pure, toUint8Array } from '../binaryEncoding';
 import {
   createDesktopBridgeDelegates,
   type DesktopHostLike,
@@ -223,10 +223,6 @@ function safeCheckShareBinary(host: HostGlobalScope | undefined): boolean {
     // Capability probe: restricted navigator.share returns false.
     return false;
   }
-}
-
-function toUint8Array(bytes: Uint8Array | ArrayBuffer): Uint8Array {
-  return bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
 }
 
 function toArrayBuffer(bytes: Uint8Array | ArrayBuffer): ArrayBuffer {

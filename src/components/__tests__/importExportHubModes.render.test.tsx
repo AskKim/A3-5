@@ -156,6 +156,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: {
     currentAnimalCount: 12,
     currentActiveAnimalCount: 10,
@@ -464,7 +465,7 @@ describe('constrained-device export cautions', () => {
   it('asks before a heavy .ZIP and falls back to the records-only backup on request', async () => {
     renderHub({ deviceCapability: tierOneDevice() });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     await screen.findByText(/Memory Caution for Older or Lower-Memory Device/i);
     expect(screen.getByRole('button', { name: /Try \.ZIP Export Anyway/i })).toBeTruthy();
@@ -481,7 +482,7 @@ describe('constrained-device export cautions', () => {
   it('builds the .ZIP anyway once the owner confirms the caution', async () => {
     renderHub({ deviceCapability: tierOneDevice() });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     fireEvent.click(await screen.findByRole('button', { name: /Try \.ZIP Export Anyway/i }));
 
     await waitFor(() => expect(downloads.temp).toHaveLength(1));
@@ -492,7 +493,7 @@ describe('constrained-device export cautions', () => {
     renderHub({ deviceCapability: tierOneDevice() });
 
     const zipAgain = screen.getByRole('button', {
-      name: /Complete Archive \+ Binders \(\.ZIP\)/i,
+      name: /Complete Backup \+ Binders \(\.ZIP\)/i,
     }) as HTMLButtonElement;
     await waitFor(() => expect(zipAgain.disabled).toBe(false));
     fireEvent.click(zipAgain);
@@ -763,8 +764,8 @@ describe('encrypted export guards', () => {
     for (const name of [
       /Timestamped Full Backup \(\.JSON\)/i,
       /Database Only \(\.JSON, Skip Photos\)/i,
-      /Complete Archive \+ Binders \(\.ZIP\)/i,
-      /Photos Folder Archive \(1\) \(\.ZIP\)/i,
+      /Complete Backup \+ Binders \(\.ZIP\)/i,
+      /Photos Folder Backup \(1\) \(\.ZIP\)/i,
     ]) {
       const buttons = screen.getAllByRole('button', { name });
       const button = buttons[0] as HTMLButtonElement;
@@ -790,7 +791,7 @@ describe('encrypted export guards', () => {
     });
 
     const photosButton = screen.getByRole('button', {
-      name: /Photos Folder Archive \(1\) \(\.ZIP\)/i,
+      name: /Photos Folder Backup \(1\) \(\.ZIP\)/i,
     }) as HTMLButtonElement;
     await waitFor(() => expect(photosButton.disabled).toBe(false));
     fireEvent.click(photosButton);
@@ -817,7 +818,9 @@ describe('empty-hydration export blocks', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/Blocked empty backup export/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     const recordsButton = screen.getByRole('button', {
@@ -826,11 +829,13 @@ describe('empty-hydration export blocks', () => {
     await waitFor(() => expect(recordsButton.disabled).toBe(false));
     fireEvent.click(recordsButton);
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/records-only snapshot contained 0 animals/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     const zipButton = screen.getByRole('button', {
-      name: /Complete Archive \+ Binders \(\.ZIP\)/i,
+      name: /Complete Backup \+ Binders \(\.ZIP\)/i,
     }) as HTMLButtonElement;
     await waitFor(() => expect(zipButton.disabled).toBe(false));
     fireEvent.click(zipButton);
@@ -841,7 +846,9 @@ describe('empty-hydration export blocks', () => {
     if (caution) fireEvent.click(caution);
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/Blocked empty archive export/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'The archive was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
+      )
     );
 
     expect(downloads.text).toHaveLength(0);
@@ -857,8 +864,11 @@ describe('download failures', () => {
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toMatch(/blocked the download/i)
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not prepare the full JSON backup. Nothing was changed; try again.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/blocked the download/i);
   });
 });
 
@@ -1080,7 +1090,7 @@ describe('encrypted archive exports', () => {
       target: { value: 'correct horse' },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
 
     const caution = await screen.findByRole('button', { name: /Try \.ZIP Export Anyway/i }).catch(
       () => null
@@ -1127,7 +1137,7 @@ describe('caution alternatives', () => {
   it('offers the full JSON backup and a cancel from the caution itself', async () => {
     renderHub();
 
-    fireEvent.click(screen.getByRole('button', { name: /Complete Archive \+ Binders \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Complete Backup \+ Binders \(\.ZIP\)/i }));
     await screen.findByText(/Memory Caution for Older or Lower-Memory Device/i);
 
     const fullJson = screen.getAllByRole('button', { name: /Full \.JSON Backup \(With Photos\)/i });
@@ -1135,7 +1145,7 @@ describe('caution alternatives', () => {
     await waitFor(() => expect(downloads.text.length + downloads.temp.length).toBeGreaterThan(0));
 
     const zipAgain = screen.getByRole('button', {
-      name: /Complete Archive \+ Binders \(\.ZIP\)/i,
+      name: /Complete Backup \+ Binders \(\.ZIP\)/i,
     }) as HTMLButtonElement;
     await waitFor(() => expect(zipAgain.disabled).toBe(false));
     fireEvent.click(zipAgain);

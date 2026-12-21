@@ -77,6 +77,13 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       'utf8'
     );
     expect(appConfigSource).toContain(`appVersion: overrides?.appVersion ?? '${pkg.version}'`);
+    // Support bundle reports carry the same literal rather than importing upgradeGate, which
+    // would split it into a new boot chunk; pin it here as well.
+    const supportBundleSource = fs.readFileSync(
+      path.join(ROOT_DIR, 'src/domain/supportBundle.ts'),
+      'utf8'
+    );
+    expect(supportBundleSource).toContain(`const REPORT_APP_VERSION = '${pkg.version}'`);
     expect(fastlaneChangelog).toContain(`v${pkg.version}`);
     expect(fastlaneChangelog.length).toBeLessThanOrEqual(500);
     expect((parsedVersion?.releaseNotes || '').length).toBeGreaterThan(20);
@@ -270,12 +277,17 @@ describe('IMP-053 release readiness — version sync, calendar math, worker free
       path.join(ROOT_DIR, '.github/workflows/build-android-apk.yml'),
       'utf8'
     );
-    const installStepStart = apkWorkflow.indexOf('Install PWA dependencies');
-    const buildStepStart = apkWorkflow.indexOf('Build production PWA bundle');
+    expect(apkWorkflow).toContain('uses: ./.github/workflows/reusable-platform-setup.yml');
+    const setupWorkflow = fs.readFileSync(
+      path.join(ROOT_DIR, '.github/workflows/reusable-platform-setup.yml'),
+      'utf8'
+    );
+    const installStepStart = setupWorkflow.indexOf('name: Install dependencies');
+    const buildStepStart = setupWorkflow.indexOf('name: Build the PWA at the root base');
     expect(installStepStart).toBeGreaterThan(-1);
     expect(buildStepStart).toBeGreaterThan(installStepStart);
-    const installStepBlock = apkWorkflow.slice(installStepStart, buildStepStart);
-    const buildStepBlock = apkWorkflow.slice(buildStepStart, buildStepStart + 300);
+    const installStepBlock = setupWorkflow.slice(installStepStart, buildStepStart);
+    const buildStepBlock = setupWorkflow.slice(buildStepStart, buildStepStart + 300);
     expect(installStepBlock).not.toContain('NODE_ENV: production');
     expect(buildStepBlock).toContain('NODE_ENV: production');
 

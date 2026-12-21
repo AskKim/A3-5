@@ -260,6 +260,7 @@ describe('SettingsAndSyncScreen preference flows', () => {
     openSection('Appearance');
     expect(screen.getByText('Theme Palette Presets')).toBeTruthy();
     expect(screen.queryByText('Workspace Palette Presets')).toBeNull();
+    expect(screen.getByTestId('settings-factory-reset').compareDocumentPosition(document.querySelector('[id$="-section-backup_install_shortcuts"]') as Element) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
   });
 
   it('flattens the species settings and moves display options to their own homes', () => {
@@ -502,7 +503,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
     expect(alert.textContent).toContain('Changes since your last backup');
     expect(alert.textContent).toContain('0 local backup snapshots');
 
-    fireEvent.click(within(alert).getByRole('button', { name: /Open Backup Hub/ }));
+    fireEvent.click(within(alert).getByRole('button', { name: /Open Import\/Export/ }));
     expect(onOpenImportExportHub).toHaveBeenCalledWith('backup');
   });
 
@@ -532,7 +533,7 @@ describe('SettingsAndSyncScreen backup, install and launchers', () => {
       onOpenAbout,
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Import / Export & Backup' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import/Export' }));
     fireEvent.click(screen.getByRole('button', { name: 'Health Library' }));
     fireEvent.click(screen.getByRole('button', { name: 'Help Guides' }));
     fireEvent.click(screen.getByRole('button', { name: 'Developer' }));
@@ -719,7 +720,12 @@ describe('SettingsAndSyncScreen logo handling', () => {
 
     // The optimizer is the write that fails; the sentence is read after its promise settles.
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls, 'rejected');
-    expect(screen.getByText('That image is 40 MB.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('That image is 40 MB.')).toBeNull();
     expect(onUpdateSettings).not.toHaveBeenCalled();
   });
 
@@ -737,7 +743,11 @@ describe('SettingsAndSyncScreen logo handling', () => {
     });
 
     await waitForPortSettled(optimizerState.optimizeImageFile, optimizerCalls);
-    expect(screen.getByText('Could not process the selected logo image.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+      )
+    ).toBeTruthy();
   });
 
   it('removes a saved logo and clears it in the settings patch', () => {
@@ -840,6 +850,28 @@ describe('SettingsAndSyncScreen calendar connection', () => {
 
     expect(
       (screen.getByRole('button', { name: /Export 0 Open Tasks \(\.ICS\)/ }) as HTMLButtonElement)
+        .disabled
+    ).toBe(true);
+  });
+
+  it('CALENDAR-EMPTY-STATE-1 explains why no dated chores are available and what to do next', () => {
+    const onExportTasksToCalendar = vi.fn(() => 0);
+    const snapshot = snapshotWith();
+    const undated: WorkspaceSnapshot = {
+      ...snapshot,
+      tasks: snapshot.tasks.map((task) => ({ ...task, dueDateIso: '', completed: false })),
+    };
+    renderScreen({ snapshot: undated, onExportTasksToCalendar });
+    openSection('Calendar & Alarms');
+
+    expect(
+      screen.getByText(
+        'No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.'
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('0 open dated tasks available')).toBeNull();
+    expect(
+      (screen.getByRole('button', { name: 'Export 0 Open Tasks (.ICS)' }) as HTMLButtonElement)
         .disabled
     ).toBe(true);
   });

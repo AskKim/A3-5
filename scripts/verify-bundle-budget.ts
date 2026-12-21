@@ -30,7 +30,8 @@
  * `verify:chunks` prints its own `  - label: measured exceeds the ceiling — biggest file: …` lines,
  * and each direction's failure is re-printed here with the direction in front of the first of them,
  * because `summariseBudgetFailure` (the train's one-line quarantine reason) keeps exactly one line
- * and a number without its direction is the ambiguity `docs/agent/state/BUDGET_DIRECTIONS.md` records.
+ * and a number without its direction is the ambiguity
+ * `AskKim/buffy` `agent/archive/state/BUDGET_DIRECTIONS.md` records.
  *
  * Exit codes: 0 under every ceiling in both directions, 1 over one (or a build failed), 2 the
  * environment is wrong.
@@ -125,31 +126,58 @@ export function budgetFailureLine(label: string, stderr: string): string {
   return `${label}: ${withFile}`;
 }
 
+/**
+ * True only for the manifest a keeper (`base /`, no preview identity) release build writes. The dev
+ * preview is also `auditBuild: false`, so checking that alone would reuse its Admin-carrying 114-chunk
+ * tree as the keeper tree and fail the 112-chunk keeper ceiling with the preview's count.
+ */
+export function isReusableKeeperManifest(manifest: unknown): boolean {
+  if (manifest === null || typeof manifest !== 'object') return false;
+  const parsed = manifest as { auditBuild?: boolean; devPreview?: boolean };
+  return parsed.auditBuild === false && parsed.devPreview === false;
+}
+
+/** True when `dist/hidden-omitted.json` confirms a keeper release build is already on disk. */
+function hasReusableKeeperDist(): boolean {
+  const marker = path.join(ROOT, 'dist', 'hidden-omitted.json');
+  if (!fs.existsSync(marker)) return false;
+  try {
+    return isReusableKeeperManifest(JSON.parse(fs.readFileSync(marker, 'utf8')));
+  } catch {
+    // A malformed or unreadable marker means we cannot trust the existing dist/, so fall back to rebuilding.
+    return false;
+  }
+}
+
 /** Build one direction, then measure it with `verify:chunks`. Returns the exit code, printing as it goes. */
-function checkDirection(direction: BudgetDirection, repository: string): number {
+function checkDirection(direction: BudgetDirection, repository: string, reuseDist = false): number {
   const env: NodeJS.ProcessEnv = { ...process.env, GITHUB_REPOSITORY: repository };
   if (direction.devPreview) env.DEV_PAGES_REPO = repository;
   else delete env.DEV_PAGES_REPO;
 
-  const build = spawnSync('npx', ['vite', 'build', '--base', direction.base], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    env,
-  });
+  if (reuseDist) {
+    console.log(`[verify:bundle-budget] reusing existing ${direction.label} dist/.`);
+  } else {
+    const build = spawnSync('npx', ['vite', 'build', '--base', direction.base], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      env,
+    });
 
-  if (build.status !== 0) {
-    const tail = `${build.stderr ?? ''}\n${build.stdout ?? ''}`
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean)
-      .slice(-6)
-      .join('\n');
-    console.error(
-      `[verify:bundle-budget] FAIL — the ${direction.label} build failed, so no budget could be measured:\n${tail}`
-    );
-    return 1;
+    if (build.status !== 0) {
+      const tail = `${build.stderr ?? ''}\n${build.stdout ?? ''}`
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(-6)
+        .join('\n');
+      console.error(
+        `[verify:bundle-budget] FAIL — the ${direction.label} build failed, so no budget could be measured:\n${tail}`
+      );
+      return 1;
+    }
+    console.log(`[verify:bundle-budget] built the ${direction.label} tree.`);
   }
-  console.log(`[verify:bundle-budget] built the ${direction.label} tree.`);
 
   const check = spawnSync('npx', ['tsx', 'scripts/verify-chunk-graph.ts'], {
     cwd: ROOT,
@@ -178,14 +206,21 @@ function checkDirection(direction: BudgetDirection, repository: string): number 
 
 export function verifyBundleBudget(
   repository = repositoryName(),
-  directions: readonly BudgetDirection[] = budgetDirections(repository)
+  directions: readonly BudgetDirection[] = budgetDirections(repository),
+  reuseKeeperDist = false
 ): number {
-  for (const direction of directions) {
-    const status = checkDirection(direction, repository);
+  const canReuseKeeper = reuseKeeperDist && hasReusableKeeperDist();
+  const ordered = canReuseKeeper
+    ? [...directions].sort((a, b) => (a.id === 'keeper' ? -1 : b.id === 'keeper' ? 1 : 0))
+    : directions;
+
+  for (const direction of ordered) {
+    const reuse = canReuseKeeper && direction.id === 'keeper';
+    const status = checkDirection(direction, repository, reuse);
     if (status !== 0) return status;
   }
   console.log(
-    `[verify:bundle-budget] PASS — every direction is under its own ceiling (${directions
+    `[verify:bundle-budget] PASS — every direction is under its own ceiling (${ordered
       .map((direction) => direction.label)
       .join('; ')}), so a merge of this tree stays inside both budgets.`
   );
@@ -193,5 +228,6 @@ export function verifyBundleBudget(
 }
 
 if (process.argv[1] !== undefined && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  process.exit(verifyBundleBudget());
+  const reuseKeeperDist = process.argv.includes('--reuse-keeper-dist');
+  process.exit(verifyBundleBudget(repositoryName(), undefined, reuseKeeperDist));
 }

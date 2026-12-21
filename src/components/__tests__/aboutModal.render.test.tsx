@@ -149,8 +149,8 @@ describe('AboutModal', () => {
     expect(text).toContain('in this browser on this device');
     expect(text).toContain('do not go to a company');
     expect(text).toContain('backup file is a full copy of your records and photos');
-    expect(text).toContain('Import & Export Hub');
-    expect(text).toContain('Complete Archive (.ZIP)');
+    expect(text).toContain('Import/Export');
+    expect(text).toContain('Complete Backup (.ZIP)');
     expect(text).toContain('Timestamped Full Backup (.JSON)');
     expect(text).toContain('Downloads folder');
     expect(text).toContain('free, open-source');
@@ -199,7 +199,7 @@ describe('AboutModal', () => {
     expect(onOpenHelpDocs).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: /^Development/i }));
     expect(onOpenDevelopment).toHaveBeenCalledTimes(1);
-    fireEvent.click(screen.getByRole('button', { name: /Import & Export Hub/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Import\/Export/i }));
     expect(onOpenImportExportHub).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalledTimes(3);
   });

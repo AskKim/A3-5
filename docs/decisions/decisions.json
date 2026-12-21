@@ -16,9 +16,8 @@
       "decision": "New plan files are docs/plans/workorder-<topic>.yaml; existing handoff-*.yaml and plan-*.yaml files stay valid, are read, claimed and deleted the same way, and no new handoff-* file is created.",
       "why": "The term was renamed to work order, but the write instructions and the plan tools still named handoff files, so a request for a work order produced a handoff-prefixed file.",
       "level": "gated",
-      "status": "active",
+      "status": "superseded",
       "where": "docs/agent/rules/WORK_ORDER_PROTOCOL.md",
-      "gate": "verify:decisions",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -37,7 +36,8 @@
             "`verify:plans` fails any new `handoff-*` or `plan-*` file"
           ]
         }
-      ]
+      ],
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-11-28-every-platform-guarantee-has-a-gate",
@@ -225,9 +225,9 @@
       "decision": "A chat claims its handoff before starting, touches it on later runs and releases it when the plan is finished and deleted.",
       "why": "Several chats work this repository at once, so an unclaimed plan gets re-solved from scratch while a stale hold hides work that is actually free.",
       "level": "rule",
-      "status": "active",
+      "status": "superseded",
       "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
-      "gate": "verify:plans"
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-12-04-improvement-id-claim-before-entry",
@@ -428,7 +428,7 @@
             "prompts/master_system_prompt.md",
             "handoff-*.yaml",
             "not a stopping point",
-            "re-scan `docs/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` after every closure",
+            "re-scan `AskKim/staging/plans/workorder-*.yaml` and the legacy `handoff-*.yaml` after every closure",
             "List **every** open work-order file (`workorder-*` and legacy `handoff-*`)",
             "never `Complete: [Task Name]`",
             "docs/decisions/decisions.json",
@@ -801,11 +801,11 @@
     {
       "id": "2026-12-05-product-charter-and-data-ownership",
       "decidedOn": "2026-12-05",
-      "decision": "docs/PRODUCT_CHARTER.md is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta.",
+      "decision": "`AskKim/buffy` `PRODUCT_CHARTER.md` is the canonical product charter: offline-first with zero central server or telemetry before 1.0, lossless preservation of imported user data, best-effort ARBA-inspired pedigrees without gatekeeping, rabbitry-first rollout, plain-English non-techy copy, and forward-compatible schema lock at Beta.",
       "why": "Settled during the /grill-me product identity review so future UI, importer, pedigree, and public-facing copy decisions stay aligned with founder intent without trapping breeder records or gatekeeping 4-H/homestead users.",
       "level": "rule",
       "status": "active",
-      "where": "docs/PRODUCT_CHARTER.md",
+      "where": "AskKim/buffy PRODUCT_CHARTER.md",
       "gate": "verify:decisions"
     },
     {
@@ -815,7 +815,7 @@
       "why": "Keeps CI/automation safe, token-lean, and directly reusable across rotating dev repos and future @engine/* apps while preventing credential leaks, checkout extraheader conflicts, and silent live-branch overwrites.",
       "level": "gated",
       "status": "active",
-      "where": "docs/WORKFLOW_DEPLOYMENT.md",
+      "where": "AskKim/buffy WORKFLOW_DEPLOYMENT.md",
       "gate": "verify:decisions",
       "invariants": [
         {
@@ -881,7 +881,7 @@
       "why": "GitHub Pages cannot send COOP/COEP, which rules out the default `opfs` VFS but not OPFS itself: sqlite.org recommends `opfs-sahpool` for exactly that case. Making it an upgrade path keeps older browsers and devices on the storage path that already works, so a performance win cannot turn into lost functionality.",
       "level": "rule",
       "status": "active",
-      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+      "where": "AskKim/staging plans/handoff-v4-engine-extraction.yaml"
     },
     {
       "id": "2026-12-07-split-by-protocol-not-by-read-write",
@@ -890,7 +890,7 @@
       "why": "A read-versus-write boundary would either drag task mapping and range settings into the engine or strand the write transport in the app. Splitting by protocol keeps the engine reusable across providers (Google Calendar, OneDrive, ICS, LAN sync) and leaves every meaning in the content layer, so a file already flagged for the split is re-checked against this rule rather than carried over on its old label.",
       "level": "rule",
       "status": "active",
-      "where": "docs/plans/handoff-v4-engine-extraction.yaml"
+      "where": "AskKim/staging plans/handoff-v4-engine-extraction.yaml"
     },
     {
       "id": "2026-12-07-owner-context-lives-in-agents-md",
@@ -1126,7 +1126,7 @@
       "why": "A dev repo is replaced whenever a chat starts a fresh copy, so hardening it costs owner clicks on every rotation while parallel agent chats must still land on it directly; only the home repo ships.",
       "level": "rule",
       "status": "active",
-      "where": "docs/WORKFLOW_DEPLOYMENT.md"
+      "where": "AskKim/buffy WORKFLOW_DEPLOYMENT.md"
     },
     {
       "id": "2026-12-09-action-pinning-third-party-only",
@@ -1163,9 +1163,8 @@
       "decision": "A parent claim that has gone quiet while a child claim is live is a report, not a gate failure: `verify:plans` prints a `QUIET-PARENT` line for it, and `plans:claim reconcile` repairs it by copying the live child's heartbeat onto the quiet parent. `childClaimProblem` still fails an unclaimed parent, another label's parent, and a parent with no open steps.",
       "why": "A quiet claim is already scored free, so failing every landing on an abandoned pair turned `verify:plans` red on unrelated work and the only cure was releasing another chat's claim. The repair copies a heartbeat that exists, so a pair with no live side stays quiet and free.",
       "level": "gated",
-      "status": "active",
-      "where": "scripts/verify-plans.ts",
-      "gate": "verify:plans",
+      "status": "superseded",
+      "where": "docs/agent/rules/PLAN_LIFECYCLE.md",
       "invariants": [
         {
           "filePath": "scripts/verify-plans.ts",
@@ -1173,7 +1172,8 @@
             "QUIET-PARENT"
           ]
         }
-      ]
+      ],
+      "supersededBy": "2026-12-19-plans-leave-a3-5"
     },
     {
       "id": "2026-12-11-crossbreed-three-generation-window",
@@ -1279,7 +1279,7 @@
       "id": "2026-12-12-five-hidden-modules-stay-off-as-a-group",
       "decidedOn": "2026-12-12",
       "decision": "Feed, Client CRM, Judge's Notebook, Genetics Lab and Calendar stay `hidden` in `MODULE_STATUS` for now, and come back as a group when the importers and exporters restore full MVP. They are not turned on one at a time.",
-      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `docs/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
+      "why": "The owner's answer on 2026-12-12, asked because the reflow sweep could not measure those five screens: they are part of the MVP cut, not half-built work. Their cards and their F/C/G shortcuts are absent because the module hider removes a hidden module's screen, card, shortcut and build chunk together — one switch doing its job, not separate breaks. Turning one on alone would ship a partial MVP surface and move the bundle numbers for a screen nobody asked for yet. The order that waits on this is `AskKim/staging/plans/workorder-unreachable-screens.yaml`; a later run that wants a door on one of these screens must read this row first.",
       "level": "soft",
       "status": "superseded",
       "supersededBy": "2026-12-14-five-hidden-modules-are-not-a-bundle",
@@ -1310,7 +1310,7 @@
       "why": "The owner's answer on 2026-12-12, given as a declared guess she can reverse in one edit: seed one past show per animal that holds a leg. The reason to leave it is that ~130 fabricated shows would be fiction in a record a breeder might print, and a pedigree app that invents show results is worse than one that shows a leg with no ceremony behind it. The audit says the legs read as earned before records began and that this is deliberate.",
       "level": "soft",
       "status": "active",
-      "where": "docs/agent/findings/SAMPLE_DATA_AUDIT.md"
+      "where": "src/domain/sampleData.ts"
     },
     {
       "id": "2026-12-12-hidden-modules-stay-empty-with-a-note",
@@ -1328,7 +1328,7 @@
       "why": "The owner's answer on 2026-12-12, given when the survey `workorder-dogfood-free-orders` was closed as clutter: the order is post-release work. The survey named it as its third pick, so the pick is kept here rather than in a plan file that would stay open on a row nobody may take.",
       "level": "soft",
       "status": "active",
-      "where": "docs/plans/handoff-opfs-sahpool-hardening.yaml"
+      "where": "AskKim/staging plans/handoff-opfs-sahpool-hardening.yaml"
     },
     {
       "id": "2026-12-13-photo-tiers-protect-memory-not-browsers",
@@ -1398,7 +1398,7 @@
       "why": "Kim's ruling of 2026-12-14, in her words: V3 ships with its csv fully working and gains the Evans and Hutch imports after, the time between V3 and v4 must be kept very short, and an import cannot be promised on bluffed data — the tree holds no real export or download from either service, and the samples under `docs/fixtures/import-samples/` are ours, not a keeper's export. So the keeper build hides `evans-importer` until a real export proves it, and the keep-off list in `docs/agent/state/MODULE_KEEP_OFF.md` holds that word in place through `npm run verify:keep-off`. A later run that wants either import back reads this row first.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/team/STATE_OF_PLAY.md"
+      "where": "AskKim/buffy agent/team/STATE_OF_PLAY.md"
     },
     {
       "id": "2026-12-14-five-hidden-modules-are-not-a-bundle",
@@ -1413,10 +1413,10 @@
       "id": "2026-12-14-module-owns-its-doors-and-their-words",
       "decidedOn": "2026-12-14",
       "decision": "A module owns its buttons, its doors and its text. A door that opens a hidden module's screen leaves the build with that module: it is extracted into its own component and named in `MODULE_MOUNTED_PANELS` for that module, so the build replaces it with `() => null`, and the staying screen wraps it in `ModuleOwned moduleId=\"<id>\"` so `npm run dev` and the tests drop it too. A door that is genuinely shared with a screen that stays may remain, but then its words must not name the hidden module, and they must change when that module is switched off. Kim's words, 2026-12-14: 'modules are supposed to own their buttons and they're supposed to own their doors and they're supposed to own their text except when their door is shared and even then there needs to be text that changes if the door says something about the module'. The first case was the Import / Export Hub's `Printable Reports` button while `reports` was `hidden`: it stayed on screen and pressing it opened Home with no report and no sentence. The module was not switched on to fix it.",
-      "why": "Kim gave the rule on 2026-12-14 after the first-ten-minutes walk found the hub's `Printable Reports` button still on screen with `reports: 'hidden'`, and pressing it landed on Home. A keeper reads a button that promises a report and gets none, with nothing on the screen to explain it. The enforcement is a render test, `src/components/__tests__/hiddenModuleDoors.render.test.tsx`, and it sits beside `npm run verify:module-hidability` and not inside it, because that gate reads the registry, the route folder and the stub tables and a static gate cannot see a label on a screen. The test mounts the real Import / Export Hub at the keeper build's own `MODULE_STATUS` and fails while any button on it names a hidden module; it failed on the old tree with `expected [ 'Printable Reports' ] to deeply equal []` and passes after the fix, and `grep -rl \"Printable Reports\" dist` finds nothing after `npm run build`, so the words left the build and not only the page. If a later run moves this rule inside the gate, the row's `where` changes with it; until then no gate is claimed, because none exists.",
+      "why": "Kim gave the rule on 2026-12-14 after the first-ten-minutes walk found the hub's `Printable Reports` button still on screen with `reports: 'hidden'`, and pressing it landed on Home. A keeper reads a button that promises a report and gets none, with nothing on the screen to explain it. The enforcement is a render assertion in `src/components/__tests__/backupExportSurfaces.render.test.tsx` (moved there from the removed `hiddenModuleDoors.render.test.tsx` on 2026-12-20), and it sits beside `npm run verify:module-hidability` and not inside it, because that gate reads the registry, the route folder and the stub tables and a static gate cannot see a label on a screen. The test mounts the real Import / Export Hub at the keeper build's own `MODULE_STATUS` and fails while any button on it names a hidden module; it failed on the old tree with `expected [ 'Printable Reports' ] to deeply equal []` and passes after the fix, and `grep -rl \"Printable Reports\" dist` finds nothing after `npm run build`, so the words left the build and not only the page. If a later run moves this rule inside the gate, the row's `where` changes with it; until then no gate is claimed, because none exists.",
       "level": "rule",
       "status": "active",
-      "where": "src/components/__tests__/hiddenModuleDoors.render.test.tsx"
+      "where": "src/components/__tests__/backupExportSurfaces.render.test.tsx"
     },
     {
       "id": "2026-12-14-spreadsheet-weight-stays-on-the-animal",
@@ -1449,7 +1449,7 @@
       "id": "2026-12-14-breed-alias-warns-on-the-form-first",
       "decidedOn": "2026-12-14",
       "decision": "The breed-spelling fix takes the small door for now: the Add form warns when a typed breed is a variety of a breed already in the herd (`New Zealand Red` beside `New Zealand`) instead of merging the two. An alias table stays a later path, taken once real records show the herd's spellings.",
-      "why": "An alias table is lossy for custom and crossbreed names, rewrites records the keeper already saved, and must be applied identically in herd grouping, reports, pairing, crossbreed maths and the backup merge, and there is no real herd data yet to show which spellings a keeper's herd holds. Casey's decision, 2026-12-14; the three options and the evidence are `docs/agent/findings/BREED_SPELLING_F10-4.md`. Today's helper is not a table: two trimmed-lowercase keys stay two breeds, and this row keeps that until the table earns its place.",
+      "why": "An alias table is lossy for custom and crossbreed names, rewrites records the keeper already saved, and must be applied identically in herd grouping, reports, pairing, crossbreed maths and the backup merge, and there is no real herd data yet to show which spellings a keeper's herd holds. Casey's decision, 2026-12-14; the three options and the evidence were in the retired `BREED_SPELLING_F10-4.md` findings page, now recorded in `docs/agent/state/fix-f10-4-breed-default.md`. Today's helper is not a table: two trimmed-lowercase keys stay two breeds, and this row keeps that until the table earns its place.",
       "level": "rule",
       "status": "active",
       "where": "src/domain/breedSpelling.ts"
@@ -1525,7 +1525,7 @@
       "why": "Job 11 found one rabbit showing `+1`, `2` and `3` legs across Shows, E-Legs, the record, Edit, Pedigree and CSV because three stored fields competed as totals. Kim accepted the data dictionary and ruled on 2026-12-16 that `herd` owns both seams and legs stay a field on the animal, as `docs/agent/rules/MODULE_FIELD_HOMES.md` already says.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-seam-11-2-grand-champion-owner-herd",
@@ -1534,7 +1534,7 @@
       "why": "Job 11 found the same value printed as `GC-NZR-201`, `GC #NZR-201`, `Grand Champion #GC-NZR-201`, `GC: NZR-201` and `GC #` on one record. The dictionary shows one stored field behind all of them, `src/domain/grandChampionLabel.ts` is the existing formatter, and Kim accepted `herd` as the one owner and one shared display format on 2026-12-16.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-owned-by-shell",
@@ -1543,7 +1543,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader stays in place as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-naming-owned-by-shell",
@@ -1552,7 +1552,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-mutt-breed-owned-by-shell",
@@ -1561,7 +1561,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-auto-promote-owned-by-shell",
@@ -1570,7 +1570,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-crossbreed-pedigree-depth-owned-by-shell",
@@ -1579,7 +1579,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and keeps an unread stored field as a removal candidate for a later job.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-animal-weaned-date-owned-by-herd",
@@ -1588,7 +1588,7 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-orphan-litter-milestone-notes-owned-by-breeding",
@@ -1597,16 +1597,16 @@
       "why": "Kim's 2026-12-16 decision assigns every orphan field to the module that already owns its table and says a written field with no screen or export reader is not removed now.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/findings/DATA_DICTIONARY_2026-12-16.md"
+      "where": "AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md"
     },
     {
       "id": "2026-12-16-dev-repo-keeps-only-what-the-build-check-or-poll-reads",
       "decidedOn": "2026-12-16",
-      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `docs/agent/rules/WORKING_TOGETHER.md`.",
+      "decision": "A file stays in `AskKim/A3-5` only if the app's build, a check, or a poll needs it there. Everything else that is team material — living docs, ideas, the recap template, audit reports and prose — belongs in `AskKim/buffy`, the docs repo renamed from `AskKim/Docs` on 2026-12-16, and leaving a file on dev has to be justified by what actually reads it. Written as rule 8 in `AskKim/buffy` `agent/WORKING_TOGETHER.md`.",
       "why": "Kim's decision of 2026-12-16: dev keeps only what the app, a check or a poll reads, so team material lives in the docs repo instead of being synced onto dev for no reader.",
       "level": "rule",
       "status": "active",
-      "where": "docs/agent/rules/WORKING_TOGETHER.md"
+      "where": "AskKim/buffy agent/WORKING_TOGETHER.md"
     },
     {
       "id": "2026-12-16-team-prose-in-buffy-wire-and-ask-move-later",
@@ -1614,8 +1614,9 @@
       "decision": "Rules, findings, decisions, state pages, the wire and ask files, the memory jogger and the start page stay in `AskKim/A3-5` where checks and polls look. Team prose and audits are written and edited directly in `AskKim/buffy` by the assistants with their own GitHub tools, at no agent-token cost. The wire and ask files, with their helper scripts and checks, are to move to `AskKim/buffy` once the current rebuild settles, leaving `AskKim/A3-5` a pointer; this is a plan, not done on 2026-12-16.",
       "why": "Kim's agreed consequences of the 2026-12-16 dev-versus-docs split: checks and polls still read the A3-5 files where they live, writing team prose in the docs repo costs no agent tokens, and the wire and ask move waits until the current rebuild settles.",
       "level": "rule",
-      "status": "active",
-      "where": "docs/agent/team/DECISIONS.md"
+      "status": "superseded",
+      "where": "docs/agent/team/DECISIONS.md",
+      "supersededBy": "2026-12-19-only-what-an-ai-platform-needs-stays"
     },
     {
       "id": "2026-12-16-live-repo-fetches-recent-assistant-files",
@@ -1630,7 +1631,7 @@
       "id": "2026-12-16-recovery-keys-are-core-identity",
       "decidedOn": "2026-12-16",
       "decision": "ARBA registration number and Grand Champion number are core identity for a rabbit, on the same level as the name. The registration number is a recovery key: with it ARBA can find a lost pedigree months later, and a Grand Champion number can sometimes be found from it. Neither field may belong to a module a keeper can hide, and neither may be dropped by backup, export, restore or migration. Hiding one removes only the row on screen, never the stored value. Any future change that moves either field needs a proof that every one of those paths still carries it.",
-      "why": "Lesson 8 of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (Some fields are recovery keys, and they outrank the layout): the ARBA registration number had been treated as a field like any other, and a hideable module could have taken it off. Kim said on 2026-12-16 that lesson 8 belongs in the decision lock log. The 2026-12-16 data dictionary (docs/agent/findings/DATA_DICTIONARY_2026-12-16.md) records registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV.",
+      "why": "Lesson 8 of docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (Some fields are recovery keys, and they outrank the layout): the ARBA registration number had been treated as a field like any other, and a hideable module could have taken it off. Kim said on 2026-12-16 that lesson 8 belongs in the decision lock log. The 2026-12-16 data dictionary (docs/agent/state/DATA_DICTIONARY_2026-12-16.md) records registrationNumber in animals.registration_number and grandChampionNumber in animals.grand_champion_number, both owned by the active herd module and carried by backup, restore and CSV.",
       "level": "rule",
       "status": "active",
       "where": "docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md"
@@ -1643,6 +1644,66 @@
       "level": "rule",
       "status": "active",
       "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-18-merge-train-batch-renders-fast-gates-and-wire-union",
+      "decidedOn": "2026-12-18",
+      "decision": "The Merge Train batches `scripts/post-git-merge.sh`, `verify:gates -- --skip-build`, and 3-build `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (with one-by-one quarantine fallback on failure), and `.gitattributes` + `scripts/merge-integrity.json` auto-resolve `docs/agent/state/REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and append-only `wire/*.md`.",
+      "why": "Running 58-gate static checks and 8 render scripts per branch cost ~3m/branch on 2-vCPU runners, and stale render/wire merge paths caused avoidable quarantines.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/merge-train.ts"
+    },
+    {
+      "id": "2026-12-19-only-what-an-ai-platform-needs-stays",
+      "decidedOn": "2026-12-19",
+      "decision": "Any file another AI platform loading the code (AI Studio, Claude) does not need does not belong in AskKim/A3-5. A file stays in AskKim/A3-5 only if an AI platform loading the code needs it, plus what the build, a check or a poll reads there.",
+      "why": "Kim's decision of 2026-12-19: the earlier split kept rules, findings and decisions on A3-5, but the test for staying on A3-5 is now whether an AI platform loading the code needs the file, plus what the build, a check or a poll reads there.",
+      "level": "rule",
+      "status": "active",
+      "where": "AskKim/buffy agent/START_AS_A_NEW_ASSISTANT.md"
+    },
+    {
+      "id": "2026-12-19-plans-leave-a3-5",
+      "decidedOn": "2026-12-19",
+      "decision": "The work-order plan queue left `AskKim/A3-5`: the plan tools, the queue page's render, the Admin Run plan counts and the plans-check workflow were removed, and the plans are kept in `AskKim/staging` as plain history docs. The ideas backlog stays at `docs/plans/suggestions-backlog.md` because the app shows it.",
+      "why": "The Admin Run counter was hand-built and had been wrong for a long while, and nobody has written a plan in A3-5 since the plans moved. A repo that holds no plans cannot compute a plan page, and the Merge Train's own rebuild kept writing the queue back to zero.",
+      "level": "rule",
+      "status": "active",
+      "where": "scripts/post-git-merge.sh"
+    },
+    {
+      "id": "2026-12-19-app-read-documents-live-under-docs-app",
+      "decidedOn": "2026-12-19",
+      "decision": "Documents the app itself reads live under `docs/app/`, and the admin ones live under `docs/app/admin/`. A page a reader needs stays while that reader needs it.",
+      "why": "Kim's ruling of 2026-12-19: the pages the app's own code names get their own home. The 13 state and findings pages that `src/domain/humanAttentionRegister.ts` names as evidence moved to `docs/app/admin/`, are app requirements, and so do not leave AskKim/A3-5.",
+      "level": "rule",
+      "status": "active",
+      "where": "docs/app/README.md"
+    },
+    {
+      "id": "2026-12-20-v4-engine-public-surfaces",
+      "decidedOn": "2026-12-20",
+      "decision": "The V4 extractable engine exposes five standard host-to-engine surfaces before repo extraction: IDiagnosticSink, IEngineEventBus, ISchemaMigrator, IContentImporter/IContentExporter, and AppRouteDescriptor in @engine/*, with zero content-domain terms.",
+      "why": "Defining and testing all host/engine contracts inside one repo before the V4 split prevents cross-repo version-bump churn and ships @engine v0.1.0 with a stable public API.",
+      "level": "gated",
+      "status": "active",
+      "where": "src/engine/index.ts",
+      "gate": "verify:engine",
+      "invariants": [
+        {
+          "filePath": "src/engine/primitives/index.ts",
+          "requiredSubstrings": ["diagnosticSink", "engineEventBus", "appConfig"]
+        },
+        {
+          "filePath": "src/engine/storage/index.ts",
+          "requiredSubstrings": ["schemaMigrator.interface"]
+        },
+        {
+          "filePath": "src/engine/codecs/index.ts",
+          "requiredSubstrings": ["contentCodec.interface"]
+        }
+      ]
     }
   ]
 }

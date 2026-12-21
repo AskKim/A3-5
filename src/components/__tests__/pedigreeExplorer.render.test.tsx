@@ -13,6 +13,7 @@
  * unrelated male candidate, and three empty Gen-2 slots that carry Link buttons.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -92,6 +93,7 @@ const speciesAnimals: ActiveSpeciesData = activeDataFrom(
 
 function renderPedigree(options?: {
   activeData?: ActiveSpeciesData;
+  allAnimals?: Animal[];
   generations?: PedigreeGenerationDepth;
   selectedSubjectId?: string | null;
   liveGenerations?: boolean;
@@ -115,7 +117,7 @@ function renderPedigree(options?: {
   ) => (
     <PedigreeScreen
       activeData={options?.activeData ?? speciesAnimals}
-      allAnimals={herd}
+      allAnimals={options?.allAnimals ?? herd}
       speciesProfiles={snapshot.speciesProfiles}
       settings={snapshot.settings}
       selectedSubjectId={options?.selectedSubjectId ?? kit.id}
@@ -184,7 +186,7 @@ describe('PedigreeScreen phone layout order', () => {
     renderPedigree();
 
     const chart = screen.getByRole('region', { name: /pedigree chart/ });
-    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
     const depthChips = screen.getByRole('button', { name: '5 Gen' });
     const exportButton = screen.getByRole('button', { name: 'Export .HTM / Print PDF' });
 
@@ -198,7 +200,7 @@ describe('PedigreeScreen phone layout order', () => {
     renderPedigree();
 
     const chart = screen.getByRole('region', { name: /pedigree chart/ });
-    const picker = screen.getByLabelText(`Select ${speciesProfile.name} Subject`);
+    const picker = screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`);
     expect(comesBefore(picker, chart)).toBe(true);
   });
 });
@@ -285,7 +287,7 @@ describe('PedigreeScreen depth and zoom controls', () => {
 describe('PedigreeScreen subject navigation', () => {
   it('switches the subject from the dropdown', () => {
     const handlers = renderPedigree();
-    fireEvent.change(screen.getByLabelText(`Select ${speciesProfile.name} Subject`), {
+    fireEvent.change(screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`), {
       target: { value: unrelated.id },
     });
     expect(handlers.onSelectSubject).toHaveBeenCalledWith(unrelated.id);
@@ -305,7 +307,7 @@ describe('PedigreeScreen subject navigation', () => {
     renderPedigree({ activeData: data, selectedSubjectId: null });
 
     const select = screen.getByLabelText(
-      `Select ${speciesProfile.name} Subject`
+      `Choose a ${speciesProfile.name.toLowerCase()}`
     ) as HTMLSelectElement;
     const groups = [...select.querySelectorAll('optgroup')];
     expect(groups.map((group) => group.getAttribute('label'))).toEqual([
@@ -401,6 +403,120 @@ describe('PedigreeScreen lazy Gen 4+ branches', () => {
     ).toBeTruthy();
     expect(screen.getByText(/cards rendered/)).toBeTruthy();
   });
+});
+
+describe('PedigreeScreen high-zoom ancestor cards', () => {
+  it.each([195, 98])(
+    'keeps every ancestor card readable with a 44 px target in a %i px container',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      stubViewportWidth(width);
+      try {
+        renderPedigree({ generations: 4 });
+
+        const viewport = document.querySelector('.pedigree-stacked-viewport');
+        expect(viewport).not.toBeNull();
+
+        const ancestorSections = Array.from(viewport!.querySelectorAll('section')).filter(
+          (section) => section.getAttribute('aria-label') !== 'Subject (Gen 0)'
+        );
+        expect(ancestorSections.length).toBe(3);
+        for (const section of ancestorSections) {
+          expect(section.querySelector('.ped-grid.ped-anc')).not.toBeNull();
+        }
+
+        const ancestorCards = Array.from(
+          viewport!.querySelectorAll<HTMLElement>(
+            '[data-pedigree-generation]:not([data-pedigree-generation="0"])'
+          )
+        );
+        expect(ancestorCards.length).toBe(14);
+        for (const card of ancestorCards) {
+          expect(card.className).toContain('ped-card');
+        }
+        const knownAncestorCards = ancestorCards.filter((card) => card.querySelector('button.ped-name'));
+        expect(knownAncestorCards.length).toBeGreaterThan(0);
+        for (const card of knownAncestorCards) {
+          const top = card.querySelector('.ped-top');
+          expect(top).not.toBeNull();
+          expect(top?.querySelector('.ped-rel')).not.toBeNull();
+          expect(top?.querySelector('button.ped-name')).not.toBeNull();
+          expect(card.querySelector('.ped-id')).not.toBeNull();
+        }
+
+        // The stylesheet turns the side-by-side grid into one readable column and lets the
+        // ancestor name and ID wrap instead of being clipped at 195 px and 98 px.
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        const start = css.indexOf('Pedigree stacked tree at high zoom');
+        expect(start).toBeGreaterThan(-1);
+        const zoomCss = css.slice(start);
+        expect(zoomCss).toContain('.ped-t .ped-anc');
+        expect(zoomCss).toContain('grid-template-columns: minmax(0, 1fr)');
+        expect(zoomCss).toContain('.ped-t .ped-name');
+        expect(zoomCss).toContain('min-width: 44px');
+        expect(zoomCss).toContain('white-space: normal');
+        expect(zoomCss).toContain('overflow-wrap: anywhere');
+        expect(zoomCss).toContain('.ped-t .ped-id');
+        expect(zoomCss).toContain('.ped-t .ped-rel');
+        expect(zoomCss).toContain('flex: 0 0 100%');
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+        window.matchMedia = originalMatchMedia;
+      }
+    }
+  );
+});
+
+describe('PedigreeScreen high zoom page-card controls', () => {
+  it.each([195, 98])(
+    'lets page-card buttons and the offspring chip wrap at %i px without clipping',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        const kid: Animal = {
+          ...kit,
+          id: 'ped-kid',
+          name: 'Sprout',
+          sex: 'Male',
+          sireId: '',
+          damId: kit.id,
+          tattoo: 'KID-1',
+        };
+        const family = [...herd, kid];
+        const familyData = activeDataFrom(
+          makeEmptySnapshot({ speciesProfiles: [speciesProfile], animals: family }),
+          speciesProfile.name
+        );
+        renderPedigree({
+          activeData: familyData,
+          allAnimals: family,
+          generations: 4,
+          selectedSubjectId: kit.id,
+        });
+
+        for (const name of [
+          'Export .HTM / Print PDF',
+          'Blank Template',
+          /Expand All Gen 4\+|Collapse Gen 4\+/,
+          /^Dim Unique/,
+        ]) {
+          const button = screen.getByRole('button', { name });
+          expect(button.className).toContain('pbtn');
+        }
+        const chip = screen.getByRole('button', { name: /Sprout \(KID-1\)/ });
+        expect(chip.className).toContain('ped-k');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.pbtn,\s*\.ped-k,\s*\.shw-e\s*\{[^}]*padding:\s*0/);
+        expect(css).toMatch(/\.pbtn\s*\{[^}]*flex-wrap:\s*wrap/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 });
 
 describe('PedigreeScreen parent assignment dialog', () => {

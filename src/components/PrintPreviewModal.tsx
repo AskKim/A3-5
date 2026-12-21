@@ -63,29 +63,21 @@ import type {
 export function formatPrintPreviewFileError(
   action: PrintPreviewFileActionKind,
   filename: string,
-  err: unknown
+  _err: unknown
 ): PrintPreviewFileError {
-  const rawDetail =
-    err instanceof Error && err.message.trim()
-      ? err.message.trim()
-      : typeof err === 'string' && err.trim()
-      ? err.trim()
-      : 'An unexpected file export error occurred.';
-
   const safeName = filename.trim() || (action === 'pdf' ? 'document.pdf' : 'document.htm');
   const title =
     action === 'share'
-      ? 'Could Not Share .HTM File'
+      ? 'Could Not Share This Page'
       : action === 'pdf'
-      ? 'Could Not Export .PDF File'
-      : 'Could Not Download .HTM File';
-  const cleanDetail = rawDetail.replace(/[.!?]+$/, '');
+      ? 'Could Not Save the PDF'
+      : 'Could Not Download This Page';
   const detail =
     action === 'share'
-      ? `"${safeName}" was not shared: ${cleanDetail}. Try Save Web Page or Print.`
+      ? `"${safeName}" was not shared. Try Save HTML File or Print.`
       : action === 'pdf'
-      ? `Exporting "${safeName}" as PDF failed (${rawDetail}). Try Print or Save Web Page.`
-      : `Downloading "${safeName}" failed (${rawDetail}). Free device storage or try Save PDF.`;
+      ? `Could not save "${safeName}" as a PDF. Try Print or Save HTML File.`
+      : `Could not download "${safeName}". Free device storage or try Save PDF.`;
 
   return { action, title, detail };
 }
@@ -269,8 +261,10 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
 
   useEffect(() => {
     isMountedRef.current = true;
+    document.body.classList.add('print-preview-open');
     return () => {
       isMountedRef.current = false;
+      document.body.classList.remove('print-preview-open');
       if (wheelSyncTimerRef.current !== null) {
         window.clearTimeout(wheelSyncTimerRef.current);
       }
@@ -618,16 +612,14 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         showBreederLogo: true,
         breederLogoDataUrl: nextUrl,
       });
-    } catch (err) {
+    } catch {
       // Surfaced to user via setFileActionError when still mounted.
       if (isMountedRef.current) {
         setFileActionError({
           action: 'download',
           title: 'Could Not Load Farm Logo',
           detail:
-            err instanceof Error
-              ? err.message
-              : 'Please select a valid PNG, JPG, or WebP logo image.',
+            'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.',
         });
       }
     } finally {
@@ -734,7 +726,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         .then((dispatched) => {
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         });
@@ -886,7 +878,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
           cleanup();
           if (!dispatched) {
             setPrintBlockedMessage(
-              'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+              'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
             );
           }
         };
@@ -897,7 +889,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!dispatched) {
           cleanup();
           setPrintBlockedMessage(
-            'Native print could not be started on this device. Use Save Web Page (or Share Web Page) below to save the page, or Save PDF to save a PDF file.'
+            'Native print could not be started on this device. Use Save HTML File (or Share HTML File) below to save the page, or Save PDF to save a PDF file.'
           );
         }
       });
@@ -920,7 +912,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
     if (printThrew) {
       cleanup();
       setPrintBlockedMessage(
-        'This browser or embedded preview blocked the print dialog. Use Save Web Page or Save PDF below instead.'
+        'This browser or embedded preview blocked the print dialog. Use Save HTML File or Save PDF below instead.'
       );
       return;
     }
@@ -931,7 +923,7 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
         if (!printEventFired) {
           cleanup();
           setPrintBlockedMessage(
-            'This embedded preview frame blocked the system print dialog. Use Save Web Page (or Share Web Page) to open the file in Chrome/Safari and print it there.'
+            'This embedded preview frame blocked the system print dialog. Use Save HTML File (or Share HTML File) to open the file in Chrome/Safari and print it there.'
           );
         }
       }, 450);
@@ -993,9 +985,9 @@ export function PrintPreviewModal(props: PrintPreviewModalProps) {
       dialogRef={dialogRef}
       ariaLabel={title}
       onBackdropDismiss={onClose}
-      className="fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
+      className="print-preview-dialog fixed inset-0 kb-overlay z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
-      <div className="relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
+      <div className="print-preview-panel relative bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-5xl h-full max-h-full flex flex-col overflow-hidden shadow-2xl">
         {moduleBadgeId ? <ModuleBadge moduleId={moduleBadgeId} /> : null}
         <PreviewToolbar {...props} {...controller} />
         <PedigreeStylePanel {...props} {...controller} />

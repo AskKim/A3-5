@@ -24,6 +24,7 @@ import { CalendarScreen } from '../CalendarScreen';
 import { EconomicsLedgerScreen } from '../EconomicsLedgerScreen';
 import { ELegsScreen } from '../ELegsScreen';
 import { GettingStartedScreen } from '../GettingStartedScreen';
+import { GeneticsScreen } from '../GeneticsScreen';
 import { JournalScreen } from '../JournalScreen';
 import { ModuleReferenceScreen } from '../ModuleReferenceScreen';
 import { ReportsScreen } from '../ReportsScreen';
@@ -477,7 +478,7 @@ describe('BenchScreen residuals', () => {
     expect(unassigned.getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.click(screen.getByRole('button', { name: 'Weights' }));
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.submit(document.querySelector('form') as HTMLFormElement);
     // The commit port's resolved promise is the write signal; the placed notice is read after it.
     await waitFor(() => expect(onCommitEntry).toHaveBeenCalledTimes(1));
@@ -1221,6 +1222,13 @@ describe('SpeciesDashboardScreen residuals', () => {
       if (button) fireEvent.click(button);
     }
     expect(document.body.textContent).toMatch(/Quick Launchers|Open/i);
+  });
+
+  it('returns from the Genetics Lab to the hub', () => {
+    const onBackToHub = vi.fn();
+    render(<GeneticsScreen activeData={activeData} onBackToHub={onBackToHub} onOpenBreeding={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Back to Home/i }));
+    expect(onBackToHub).toHaveBeenCalledTimes(1);
   });
 
   it('navigates from each hub quick launcher', () => {

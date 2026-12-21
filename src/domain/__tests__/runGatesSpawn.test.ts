@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildGateCommand } from '../../../scripts/run-gates.ts';
+import { buildDirectGateCommand, buildGateCommand } from '../../../scripts/run-gates.ts';
 
 const SCRIPT_PATH = path.join(process.cwd(), 'scripts', 'run-gates.ts');
 
@@ -51,5 +51,28 @@ describe('CI-WINDOWS-NPM-SPAWN-1 gate spawn', () => {
     expect(spawnCalls).toHaveLength(1);
     expect(source).not.toMatch(/\b(?:exec|execFile|execSync|spawnSync|fork)\s*\(/);
     expect(source).toMatch(/spawn\(command, args, \{[\s\S]*?shell,/);
+  });
+
+  it('dispatches simple tsx gates directly via node without npm, and falls back to npm for non-tsx or chained scripts', () => {
+    const scripts = {
+      'verify:naming': 'tsx scripts/verify-naming.ts',
+      lint: 'tsc --noEmit',
+      'chained:gate': 'tsx scripts/a.ts && tsx scripts/b.ts',
+    };
+    const direct = buildDirectGateCommand('verify:naming -- --strict', scripts, process.cwd(), 'linux');
+    expect(direct.command).toBe(process.execPath);
+    expect(direct.shell).toBe(false);
+    expect(direct.args.slice(1)).toEqual(['scripts/verify-naming.ts', '--strict']);
+
+    expect(buildDirectGateCommand('lint', scripts, process.cwd(), 'linux')).toEqual({
+      command: 'npm',
+      args: ['run', '--silent', 'lint'],
+      shell: false,
+    });
+    expect(buildDirectGateCommand('chained:gate', scripts, process.cwd(), 'linux')).toEqual({
+      command: 'npm',
+      args: ['run', '--silent', 'chained:gate'],
+      shell: false,
+    });
   });
 });

@@ -321,7 +321,10 @@ describe('ExternalImporterPanel staging guards', () => {
     const { container } = renderPanel();
 
     stageFiles(container, [sizedFile('huge.csv', MAX_CSV_TEXT_BYTES + 1)]);
-    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/exceeds the rational/i));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toMatch(/which is over the/i)
+    );
+    expect(screen.getByRole('alert').textContent).not.toMatch(/rational/i);
 
     // Seven files that each pass the per-file cap still overflow the shared staging budget.
     const eachAtFileCap = Array.from({ length: 7 }, (_, index) =>
@@ -715,7 +718,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
     expect(screen.queryByText('External Platform Importer')).toBeNull();
     expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
@@ -770,7 +773,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
       })
     );
 
-    expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText(warning)).toBeTruthy();
     expect(screen.queryByText(/Nothing new will be added/i)).toBeNull();
     expect(screen.queryByRole('button', { name: /From This Export/i })).toBeNull();

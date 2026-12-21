@@ -24,8 +24,8 @@ import {
   X,
 } from 'lucide-react';
 import React, { useEffect, useId, useMemo, useState } from 'react';
-import { useSpeciesReset } from '../utils/useSpeciesReset';
-import { Animal, isAnimalArchived, SpeciesProfile } from '../domain/models';
+import { useSpeciesReset } from '../hooks/useSpeciesReset';
+import { Animal, getSpeciesParentLabels, isAnimalArchived, SpeciesProfile } from '../domain/models';
 import {
   buildPairingComparisonMatrix,
   DEFAULT_MATRIX_INITIAL_SELECTION,
@@ -244,10 +244,8 @@ export function PairingComparisonMatrix({
     }
   };
 
-  const anchorLabel =
-    anchorRole === 'dam'
-      ? `Dam (${speciesProfile.femaleLabel})`
-      : `Sire (${speciesProfile.maleLabel})`;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
+  const anchorLabel = anchorRole === 'dam' ? parentLabels.dam : parentLabels.sire;
   const candidatePluralLabel =
     anchorRole === 'dam'
       ? `${speciesProfile.maleLabel}s`

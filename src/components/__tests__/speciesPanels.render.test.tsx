@@ -40,8 +40,8 @@ describe('SpeciesMemoScreen', () => {
       />
     );
 
-    expect(screen.getByText(`${speciesName} Memo Pad`)).toBeTruthy();
-    const notes = screen.getByLabelText(`${speciesName} Memo Pad Notes`);
+    expect(screen.getByRole('heading', { name: `${speciesName} Memo Pad` })).toBeTruthy();
+    const notes = screen.getByLabelText(`${speciesName} Memo Pad`);
     fireEvent.change(notes, { target: { value: '## Feed plan\n- pellets at dusk' } });
     fireEvent.blur(notes);
     expect(onSaveMemo).toHaveBeenCalledWith(
@@ -51,7 +51,7 @@ describe('SpeciesMemoScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Pad' }));
-    expect(screen.getByText(new RegExp(`Clear all notes in the ${speciesName} Memo Pad`))).toBeTruthy();
+    expect(screen.getByText(new RegExp(`Clear all entries in the ${speciesName} Memo Pad`))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Clear' }));
     expect(onSaveMemo).toHaveBeenCalledWith(activeData.speciesProfile.id, '', { silent: false });
   });
@@ -66,7 +66,7 @@ describe('SpeciesMemoScreen', () => {
     );
 
     fireEvent.click(screen.getByRole('button', { name: 'Formatted View' }));
-    expect(screen.queryByLabelText(`${speciesName} Memo Pad Notes`)).toBeNull();
+    expect(screen.queryByLabelText(`${speciesName} Memo Pad`)).toBeNull();
     expect(screen.getByText('Kindling prep')).toBeTruthy();
     expect(screen.getByText('Breeder:')).toBeTruthy();
   });
@@ -166,5 +166,24 @@ describe('FounderAndHeritabilityPanel', () => {
 
     expect(screen.getAllByRole('button', { pressed: true }).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Founder-Loss Ledger/).length).toBeGreaterThan(0);
+  });
+
+  it('says how to record parent-offspring trait pairs when none exist', () => {
+    render(
+      <FounderAndHeritabilityPanel
+        mode="pedigree"
+        speciesProfile={activeData.speciesProfile}
+        animals={[]}
+        herdById={new Map()}
+        breedings={[]}
+        careLogs={[]}
+      />
+    );
+
+    expect(
+      screen.getAllByText(
+        'No parent-offspring trait pairs recorded yet. Log weights or litter outcomes for parents and offspring in Herd and Breeding Record to see heritability.'
+      ).length
+    ).toBeGreaterThan(0);
   });
 });

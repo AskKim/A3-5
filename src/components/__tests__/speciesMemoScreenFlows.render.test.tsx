@@ -45,10 +45,10 @@ afterEach(() => {
 describe('SpeciesMemoScreen editor', () => {
   it('shows the pad title, character counter and local-storage note', () => {
     renderMemo();
-    expect(screen.getByText('Rabbit Memo Pad')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Rabbit Memo Pad' })).toBeTruthy();
     expect(document.body.textContent).toMatch(/0 \/ 50,000 chars/);
     expect(screen.getByText('Stored locally on device')).toBeTruthy();
-    expect(screen.getByLabelText('Rabbit Memo Pad Notes').getAttribute('maxlength')).toBe('50000');
+    expect(screen.getByLabelText('Rabbit Memo Pad').getAttribute('maxlength')).toBe('50000');
   });
 
   it('shows the last-saved date when the profile carries one', () => {
@@ -63,7 +63,7 @@ describe('SpeciesMemoScreen editor', () => {
 
   it('sanitises what is typed and marks the pad unsaved until it is flushed', () => {
     const { onSaveMemo } = renderMemo();
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement;
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
     fireEvent.change(notes, { target: { value: 'Feed\u0007plan' } });
     expect(notes.value).toBe('Feedplan');
     expect(screen.getByRole('button', { name: /Save Memo/ })).toBeTruthy();
@@ -74,7 +74,7 @@ describe('SpeciesMemoScreen editor', () => {
   it('autosaves a quiet draft after the debounce', () => {
     vi.useFakeTimers();
     const { onSaveMemo } = renderMemo();
-    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad Notes'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad'), {
       target: { value: 'Pellets at dusk' },
     });
     expect(onSaveMemo).not.toHaveBeenCalled();
@@ -86,7 +86,7 @@ describe('SpeciesMemoScreen editor', () => {
 
   it('formats the selected text from the toolbar and the keyboard', () => {
     renderMemo();
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement;
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
     fireEvent.change(notes, { target: { value: 'Alfalfa' } });
     notes.setSelectionRange(0, 7);
     fireEvent.click(screen.getByRole('button', { name: 'Bold' }));
@@ -105,7 +105,7 @@ describe('SpeciesMemoScreen editor', () => {
 
   it('inserts a heading, a bullet, a checklist line, the date stamp and an emoji', () => {
     renderMemo();
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement;
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
 
     fireEvent.click(screen.getByRole('button', { name: 'Heading' }));
     expect(notes.value).toContain('## ');
@@ -132,7 +132,7 @@ describe('SpeciesMemoScreen editor', () => {
 
   it('saves quietly from the keyboard and from blur', () => {
     const { onSaveMemo } = renderMemo();
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes');
+    const notes = screen.getByLabelText('Rabbit Memo Pad');
     fireEvent.change(notes, { target: { value: 'One' } });
     fireEvent.keyDown(notes, { key: 's', ctrlKey: true });
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'One', { silent: false });
@@ -147,29 +147,82 @@ describe('SpeciesMemoScreen editor', () => {
       speciesProfile: { ...species, memoText: 'Old note' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Clear Pad' }));
-    expect(screen.getByText(/Clear all notes in the Rabbit Memo Pad\?/)).toBeTruthy();
+    expect(screen.getByText(/Clear all entries in the Rabbit Memo Pad\?/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByText(/Clear all notes in the Rabbit Memo Pad\?/)).toBeNull();
+    expect(screen.queryByText(/Clear all entries in the Rabbit Memo Pad\?/)).toBeNull();
     expect(onSaveMemo).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear Pad' }));
     fireEvent.click(screen.getByRole('button', { name: 'Confirm Clear' }));
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, '', { silent: false });
-    expect((screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement).value).toBe('');
+    expect((screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement).value).toBe('');
+  });
+});
+
+describe('SpeciesMemoScreen scope dropdown and All species pad', () => {
+  const goat = makeSpeciesProfile('Goat');
+
+  it('lists All species beside the species pads and reports the selected scope', () => {
+    const onSelectMemoScope = vi.fn();
+    renderMemo({
+      speciesProfiles: [species, goat],
+      onSelectMemoScope,
+    });
+
+    const select = screen.getByLabelText('Memo pad scope') as HTMLSelectElement;
+    expect([...select.options].map((option) => option.textContent)).toEqual([
+      'Rabbit',
+      'Goat',
+      'All species',
+    ]);
+
+    fireEvent.change(select, { target: { value: '__all-species__' } });
+    expect(onSelectMemoScope).toHaveBeenCalledWith('all');
+
+    fireEvent.change(select, { target: { value: 'Goat' } });
+    expect(onSelectMemoScope).toHaveBeenCalledWith('Goat');
+  });
+
+  it('shows and saves the shared All species pad separately from species pads', () => {
+    const onUpdateSettings = vi.fn();
+    const { onSaveMemo } = renderMemo({
+      speciesProfiles: [species, goat],
+      memoScope: 'all',
+      allSpeciesMemoText: 'Shared note',
+      allSpeciesMemoUpdatedAt: '2026-12-18T09:00:00.000Z',
+      onUpdateSettings,
+    });
+
+    expect(screen.getByRole('heading', { name: 'All species Memo Pad' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Back to All Species' })).toBeTruthy();
+    const notes = screen.getByLabelText('All species Memo Pad') as HTMLTextAreaElement;
+    expect(notes.value).toBe('Shared note');
+
+    fireEvent.change(notes, { target: { value: 'Shared note plus herd chores' } });
+    fireEvent.click(screen.getByRole('button', { name: /Save Memo/ }));
+
+    expect(onUpdateSettings).toHaveBeenCalledWith(
+      {
+        allSpeciesMemoText: 'Shared note plus herd chores',
+        allSpeciesMemoUpdatedAt: expect.any(String),
+      },
+      { silent: false }
+    );
+    expect(onSaveMemo).not.toHaveBeenCalled();
   });
 });
 
 describe('SpeciesMemoScreen navigation and preview', () => {
   it('flushes a pending draft when going back to the hub or opening the journal', () => {
     const { onSaveMemo, onBackToHub, onOpenJournal } = renderMemo();
-    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad Notes'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad'), {
       target: { value: 'Carry me home' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit Hub' }));
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'Carry me home', { silent: true });
     expect(onBackToHub).toHaveBeenCalledTimes(1);
 
-    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad Notes'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad'), {
       target: { value: 'Journal note' },
     });
     fireEvent.click(screen.getByRole('button', { name: /Personal Journal/ }));
@@ -186,7 +239,7 @@ describe('SpeciesMemoScreen navigation and preview', () => {
         onBackToHub={vi.fn()}
       />
     );
-    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad Notes'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad'), {
       target: { value: 'Unsaved at exit' },
     });
     view.unmount();
@@ -199,15 +252,15 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     const view = render(
       <SpeciesMemoScreen speciesProfile={species} onSaveMemo={onSaveMemo} onBackToHub={vi.fn()} />
     );
-    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad Notes'), {
+    fireEvent.change(screen.getByLabelText('Rabbit Memo Pad'), {
       target: { value: 'Rabbit only' },
     });
     view.rerender(
       <SpeciesMemoScreen speciesProfile={goat} onSaveMemo={onSaveMemo} onBackToHub={vi.fn()} />
     );
     expect(onSaveMemo).toHaveBeenCalledWith(species.id, 'Rabbit only', { silent: true });
-    expect(screen.getByText('Goat Memo Pad')).toBeTruthy();
-    expect((screen.getByLabelText('Goat Memo Pad Notes') as HTMLTextAreaElement).value).toBe('');
+    expect(screen.getByRole('heading', { name: 'Goat Memo Pad' })).toBeTruthy();
+    expect((screen.getByLabelText('Goat Memo Pad') as HTMLTextAreaElement).value).toBe('');
   });
 
   it('renders headings, bold, italics, bullets and paragraphs in the preview', () => {
@@ -243,15 +296,15 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     renderMemo();
     fireEvent.click(screen.getByRole('button', { name: 'Formatted View' }));
     expect(
-      screen.getByText('Nothing written in Rabbit Memo Pad yet. Switch to Write to add notes.')
+      screen.getByText('Nothing written in Rabbit Memo Pad yet. Switch to Write to add an entry.')
     ).toBeTruthy();
   });
 
-  it('puts the one-line memo before the short backup note and offers the Backup Hub door', () => {
+  it('puts the one-line memo before the short backup note and offers the Import/Export door', () => {
     const { onOpenBackupHub } = renderMemo({
       speciesProfile: { ...species, memoText: 'Feed at dusk' },
     });
-    const notes = screen.getByLabelText('Rabbit Memo Pad Notes') as HTMLTextAreaElement;
+    const notes = screen.getByLabelText('Rabbit Memo Pad') as HTMLTextAreaElement;
     expect(notes.value).toBe('Feed at dusk');
     const aside = document.querySelector('aside');
     expect(aside).toBeTruthy();
@@ -266,9 +319,9 @@ describe('SpeciesMemoScreen navigation and preview', () => {
     expect(note?.className).toContain('line-clamp-2');
     const copy = aside!.textContent?.replace(/\s+/g, ' ').trim() ?? '';
     expect(copy.length).toBeLessThanOrEqual(90);
-    expect(copy).toContain('Notes are saved on this device.');
+    expect(copy).toContain('Memo Pad entries are saved on this device.');
     expect(copy).toContain('Keep your own backup copy');
-    fireEvent.click(within(aside!).getByRole('button', { name: 'Open Backup Hub' }));
+    fireEvent.click(within(aside!).getByRole('button', { name: 'Open Import/Export' }));
     expect(onOpenBackupHub).toHaveBeenCalledTimes(1);
   });
 });

@@ -17,12 +17,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { installImportedSnapshot } from '../../hooks/workspaceStore/backupImportController';
-import type { WorkspaceSnapshot } from '../models';
+import type { BreedingRecord, WorkspaceSnapshot } from '../models';
 import { analyzeWorkspaceDataHealth } from '../dataHealthCheck';
 import {
   describeSkippedImportedAnimals,
   partitionIdentifiableImportedAnimals,
 } from '../importedAnimalCompleteness';
+import { parseBackupArchiveInput } from '../backupArchive';
+import { inspectParsedArchiveBeforeRestorePure } from '../archiveInspector';
 import { exportWorkspaceBackupJson, parseWorkspaceBackupJsonWithStamp } from '../syncAndExports';
 import { UniversalPedigreeImporter } from '../importers/universalPedigreeImporter';
 import { detectSpeciesFromText } from '../importers/pedigreeImportEngine';
@@ -167,6 +169,68 @@ describe('a file whose dates contradict each other', () => {
     const report = analyzeWorkspaceDataHealth(snapshot);
 
     expect(report.issues.some((issue) => issue.code === 'CARE_LOG_BEFORE_BIRTH')).toBe(true);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1 names the weigh-in and birth dates in readWarnings and keeps the log', () => {
+    const { snapshot, readWarnings } = parseFixture('15-weigh-in-before-birth.json');
+
+    expect(snapshot.careLogs.map((log) => log.dateIso)).toEqual(['2026-05-01']);
+    const joined = readWarnings.join(' ');
+    expect(joined).toContain('2026-05-01');
+    expect(joined).toContain('2026-06-01');
+    expect(joined).toMatch(/before/i);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1 names a kindling and a child birth before the dam birth in readWarnings and keeps them', () => {
+    const dam = makeAnimal('dam-1', {
+      name: 'Doe',
+      sex: 'Female',
+      tattoo: 'DOSE-1',
+      birthDateIso: '2026-06-01',
+    });
+    const kit = makeAnimal('kit-1', {
+      name: 'Early Kit',
+      sex: 'Male',
+      tattoo: 'KIT-1',
+      birthDateIso: '2026-05-01',
+      damId: 'dam-1',
+    });
+    const record = {
+      id: 'b1',
+      species: 'Rabbit',
+      sireId: 'sire-1',
+      damId: 'dam-1',
+      sireName: 'Buck',
+      damName: 'Doe',
+      bredDateIso: '2026-04-01',
+      expectedDueDateIso: '2026-05-02',
+      actualBirthDateIso: '2026-05-01',
+      status: 'Born',
+      notes: '',
+      liveCount: 1,
+      stillbornCount: 0,
+      fosteredCount: 0,
+      weanedCount: 0,
+      offspringCreated: false,
+      _rev: 1,
+      createdAt: '2026-05-01T00:00:00.000Z',
+      updatedAt: '2026-05-01T00:00:00.000Z',
+    } as unknown as BreedingRecord;
+    const source = makeEmptySnapshot({ animals: [dam, kit], breedings: [record] });
+
+    const { snapshot, readWarnings } = parseWorkspaceBackupJsonWithStamp(
+      exportWorkspaceBackupJson(source),
+      makeSettings()
+    );
+
+    expect(snapshot.breedings[0].actualBirthDateIso).toBe('2026-05-01');
+    expect(snapshot.animals.find((animal) => animal.id === 'kit-1')?.birthDateIso).toBe(
+      '2026-05-01'
+    );
+    const joined = readWarnings.join(' ');
+    expect(joined).toMatch(/kindl/i);
+    expect(joined).toMatch(/2026-05-01.*2026-06-01/);
+    expect(joined).toMatch(/Early Kit[\s\S]*2026-05-01[\s\S]*2026-06-01/);
   });
 });
 
@@ -330,5 +394,122 @@ describe('a photo comes back whole', () => {
     expect(restored.animalPhotos[0].dataUrl).toBe(photo.dataUrl);
     expect(restored.animalPhotos[0].isPrimary).toBe(true);
     expect(digest(restored.animalPhotos[0].dataUrl)).toBe(digest(photo.dataUrl));
+  });
+});
+
+describe('PRE-BIRTH-DATE-RESTORE-1 — a backup keeps its rows and names bad dates first', () => {
+  async function restoreReplace(incoming: WorkspaceSnapshot) {
+    let landed: WorkspaceSnapshot | null = null;
+    await installImportedSnapshot(
+      {
+        snapshotRef: { current: makeEmptySnapshot() },
+        saveSafetyRollingBackup: async () => undefined,
+        clearPhotoCache: () => {},
+        replaceSnapshot: async (next: WorkspaceSnapshot) => {
+          landed = next;
+        },
+        clearLocalSyncAndBackupReminderState: async () => undefined,
+        clearWipedRecoveryContext: () => {},
+        reloadFromAdapter: async () => undefined,
+        setImportConflictAlert: () => {},
+        logDiagnosticEvent: () => {},
+      },
+      { mode: 'replace', incoming, safetyNote: 'test' }
+    );
+    return landed as WorkspaceSnapshot | null;
+  }
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names the weigh-in before birth in the inspector and keeps the log after restore', async () => {
+    const fileName = '15-weigh-in-before-birth.json';
+    const parsed = parseBackupArchiveInput(
+      new TextEncoder().encode(readFixture(fileName)),
+      fileName,
+      makeSettings()
+    );
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+
+    const inspection = inspectParsedArchiveBeforeRestorePure(parsed, null, { fileName });
+    const warning = 'Weigh-in 2026-05-01 for Edge Early Kit (Rabbit born 2026-06-01).';
+    expect(inspection.preBirthDateWarnings).toEqual([warning]);
+
+    const restored = await restoreReplace(parsed.snapshot);
+    expect(restored?.careLogs.map((log) => log.dateIso)).toEqual(['2026-05-01']);
+    const issue = analyzeWorkspaceDataHealth(restored as WorkspaceSnapshot).issues.find(
+      (entry) => entry.code === 'CARE_LOG_BEFORE_BIRTH'
+    );
+    expect(issue?.examples).toEqual([warning]);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names kindling and kit dates before the dam birth and keeps both after restore', async () => {
+    const dam = makeAnimal('dam-1', {
+      name: 'Daisy',
+      sex: 'Female',
+      birthDateIso: '2026-06-01',
+    });
+    const source = makeEmptySnapshot({
+      animals: [
+        makeAnimal('sire-1', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        dam,
+        makeAnimal('kit-1', {
+          name: 'Early Kit',
+          sex: 'Male',
+          birthDateIso: '2026-05-01',
+          sireId: 'sire-1',
+          damId: 'dam-1',
+        }),
+      ],
+      breedings: [
+        {
+          id: 'b-1',
+          species: 'Rabbit',
+          sireId: 'sire-1',
+          damId: 'dam-1',
+          sireName: 'Buck',
+          damName: 'Daisy',
+          bredDateIso: '2026-04-01',
+          expectedDueDateIso: '2026-05-01',
+          actualBirthDateIso: '2026-05-01',
+          projectedCoiPercent: 0,
+          liveCount: 1,
+          stillbornCount: 0,
+          fosteredCount: 0,
+          weanedCount: 0,
+          offspringCreated: true,
+          status: 'Born',
+          notes: '',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    });
+    const fileName = 'kindling-before-dam.json';
+    const parsed = parseBackupArchiveInput(
+      new TextEncoder().encode(exportWorkspaceBackupJson(source)),
+      fileName,
+      makeSettings()
+    );
+    expect(parsed.kind).toBe('full_snapshot');
+    if (parsed.kind !== 'full_snapshot') return;
+
+    const kindlingWarning = 'Kindling 2026-05-01 for dam Daisy (born 2026-06-01).';
+    const kitWarning = 'Kit Early Kit born 2026-05-01 before its Dam Daisy born 2026-06-01.';
+    const inspection = inspectParsedArchiveBeforeRestorePure(parsed, null, { fileName });
+    expect(inspection.preBirthDateWarnings).toEqual(
+      expect.arrayContaining([kindlingWarning, kitWarning])
+    );
+
+    const restored = await restoreReplace(parsed.snapshot);
+    expect(restored?.breedings[0]?.actualBirthDateIso).toBe('2026-05-01');
+    expect(restored?.animals.find((animal) => animal.id === 'kit-1')?.birthDateIso).toBe(
+      '2026-05-01'
+    );
+    const report = analyzeWorkspaceDataHealth(restored as WorkspaceSnapshot);
+    expect(report.issues.find((i) => i.code === 'KINDLING_BEFORE_DAM_BIRTH')?.examples).toContain(
+      kindlingWarning
+    );
+    expect(report.issues.find((i) => i.code === 'PARENT_BORN_AFTER_CHILD')?.examples).toContain(
+      kitWarning
+    );
   });
 });

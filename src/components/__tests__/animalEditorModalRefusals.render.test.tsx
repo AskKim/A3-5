@@ -29,6 +29,11 @@ vi.mock('../../app/ports/imageOptimizer', () => ({
 }));
 
 const speciesProfile = makeSpeciesProfile('Rabbit');
+
+function fillBreed(): void {
+  fireEvent.change(screen.getByLabelText('Breed'), { target: { value: 'New Zealand' } });
+}
+
 const doe = makeAnimal('a-doe', {
   id: 'a-doe',
   name: 'Willow',
@@ -145,13 +150,13 @@ describe('AnimalEditorModal refusals', () => {
   it('opens a new animal with no parents and no photo, and names the missing name', () => {
     const { onSave, onClose } = renderEditor({ speciesAnimals: [] });
 
-    expect(screen.getByRole('dialog', { name: 'Add Rabbit Record' })).toBeTruthy();
+    expect(screen.getByRole('dialog', { name: 'Add Rabbit' })).toBeTruthy();
     expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe('');
     expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('');
     expect(screen.queryByRole('button', { name: 'Remove staged photo' })).toBeNull();
     expect(screen.getByLabelText(/Animal Name/)).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(screen.getByRole('alert').textContent).toContain(
       'Enter a name for this animal before saving.'
@@ -161,7 +166,7 @@ describe('AnimalEditorModal refusals', () => {
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('');
   });
 
-  it('edits the birth date parts, chooses a date and refuses a future birth date', async () => {
+  it('edits the birth date parts, chooses a date and warns on a future birth date without blocking save', async () => {
     const onSave = vi.fn(async (_draft: AnimalSaveDraft) => 'a-new');
     renderEditor({ speciesAnimals: [], onSave });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Kit' } });
@@ -188,14 +193,44 @@ describe('AnimalEditorModal refusals', () => {
     expect(document.activeElement).toBe(pickerInput);
 
     fireEvent.change(hiddenPicker, { target: { value: '2999-12-31' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
-    expect(screen.getByRole('alert').textContent).toContain('Birth date cannot be in the future.');
-    expect(onSave).not.toHaveBeenCalled();
+    expect(screen.getByText(/negative age/i).textContent).toContain(
+      'Check the birth date or the species.'
+    );
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2999-12-31');
 
     fireEvent.change(hiddenPicker, { target: { value: '2024-01-15' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
-    await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
-    expect(onSave.mock.calls[0][0].birthDateIso).toBe('2024-01-15');
+    expect(screen.queryByText(/negative age/i)).toBeNull();
+  });
+
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and keeps the typed values', async () => {
+    const lateDam = makeAnimal('a-late-doe', {
+      id: 'a-late-doe',
+      name: 'Late Doe',
+      sex: 'Female',
+      tattoo: 'LATE',
+      breed: 'New Zealand',
+      birthDateIso: '2026-06-01',
+      status: 'Active',
+    });
+    const { onSave } = renderEditor({ speciesAnimals: [lateDam] });
+    fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Early Kit' } });
+    const picker = document.querySelector('input[type="date"]') as HTMLInputElement;
+    fireEvent.change(picker, { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'a-late-doe' } });
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Birth date 2026-05-01 is before its Dam Late Doe (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+    expect(onSave).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Early Kit');
+    expect((screen.getByLabelText('Birth month') as HTMLInputElement).value).toBe('05');
+    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('a-late-doe');
   });
 
   it('prehighlights the whole birth date on focus and replaces it cleanly when typing (BIRTH-DATE-SELECT-ALL-1)', () => {
@@ -237,7 +272,8 @@ describe('AnimalEditorModal refusals', () => {
     fireEvent.change(month, { target: { value: '02' } });
     expect(hiddenPicker.value).toBe('2024-02-15');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -248,11 +284,12 @@ describe('AnimalEditorModal refusals', () => {
     const { onClose } = renderEditor({ speciesAnimals: [], onSave });
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow II' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'Could not save record — your typed entries have been kept intact.'
+      'Could not save this record. Your typed entries are still here. Open Recovery & Backups to export a backup or free space, then try again.'
     );
     expect((screen.getByLabelText('Animal Name *') as HTMLInputElement).value).toBe('Willow II');
     expect(onClose).not.toHaveBeenCalled();
@@ -289,7 +326,7 @@ describe('AnimalEditorModal refusals', () => {
       screen.getAllByRole('alert').map((node) => node.textContent ?? '').join(' ');
     expect(alerts()).toContain('link this animal as Dam (Doe)');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     expect(alerts()).toContain('Cannot change sex to Male');
     expect(onSave).not.toHaveBeenCalled();
   });
@@ -423,7 +460,7 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
     const nameless = makeAnimal('a-nameless', { name: '', sex: 'Female', tattoo: 'NONE' });
     renderEditor({ animal: nameless });
 
-    fireEvent.change(screen.getByLabelText('Animal Notes'), {
+    fireEvent.change(screen.getByLabelText('Memo Pad'), {
       target: { value: 'A note typed before closing' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
@@ -444,7 +481,9 @@ describe('AnimalEditorModal delete message and unreadable-photo edges', () => {
     fireEvent.change(input!, { target: { files: [fileOf('odd.jpg', 200_000)] } });
 
     const alert = await screen.findByRole('alert', {}, { timeout: 5_000 });
-    expect(alert.textContent).toBe('Could not decode "odd.jpg"');
+    expect(alert.textContent).toBe(
+      'Could not prepare "odd.jpg" as a photo. Choose a JPG, PNG, or WebP image and try again.'
+    );
     expect(screen.queryByText(/Staged/)).toBeNull();
   });
 });
@@ -528,7 +567,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     fireEvent.change(screen.getByLabelText('Animal Name *'), {
       target: { value: 'My Typed Name' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     await screen.findByText('This animal changed in another tab.');
 
     const overwrite = (await screen.findByRole('button', {
@@ -552,7 +591,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     });
 
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onOffloadRetiredAnimal).toHaveBeenCalledWith('a-doe'));
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
@@ -570,7 +609,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     });
 
     fireEvent.change(screen.getByLabelText('Herd Status'), { target: { value: 'Sold' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(await screen.findByText('Offload full photos and care logs?')).toBeTruthy();
     fireEvent.click(
@@ -587,7 +626,7 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     const editSave = vi.fn(async () => undefined);
     const edit = renderEditor({ animal: doe, onSave: editSave });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(editSave).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(edit.onClose).toHaveBeenCalledTimes(1));
@@ -596,7 +635,8 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
     const newSave = vi.fn(async () => undefined);
     const created = renderEditor({ speciesAnimals: [], onSave: newSave });
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'New Kit' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(newSave).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(created.onClose).toHaveBeenCalledTimes(1));
@@ -607,10 +647,11 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), {
+    fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'WILLOW' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(screen.getByRole('alert').textContent).toContain(
       'Tattoo WILLOW is already used by Willow. Save anyway?'
@@ -632,10 +673,11 @@ describe('AnimalEditorModal remote updates, offload and duplicate tattoo', () =>
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Willow Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), {
+    fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'WILLOW' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(screen.getByRole('alert').textContent).toContain(
       'Tattoo WILLOW is already used by another animal. Save anyway?'
@@ -687,7 +729,7 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
     });
     const { onSave } = renderEditor({ animal: flagged, speciesAnimals: [flagged] });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].needsFixLater).toBe(true);
@@ -702,16 +744,17 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
 
     fireEvent.change(screen.getByLabelText('Animal Name *'), { target: { value: 'Atlas Two' } });
     fireEvent.click(screen.getByRole('button', { name: 'Buck' }));
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / Tag ID'), {
+    fireEvent.change(screen.getByLabelText('ID'), {
       target: { value: 'ATLAS' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fillBreed();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Open Rabbit settings' }));
     expect(onOpenSpeciesSettings).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('button', { name: 'Open Rabbit settings' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
     expect(await screen.findByRole('button', { name: 'Add anyway' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close dialog' }));
 
@@ -752,7 +795,7 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
     fireEvent.change(screen.getByLabelText('Cage / Pen Location'), {
       target: { value: 'R-1' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(await screen.findByRole('button', { name: 'Confirm Over-Capacity & Save' })).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
@@ -765,9 +808,9 @@ describe('AnimalEditorModal sex lock, ear collision, cages and withdrawal hold',
   it('asks before a cull during an active withdrawal and returns to editing', async () => {
     const { onSave } = renderEditor({ animal: doe, animalCareLogs: [dewormingCareLog] });
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Cull — remove from breeding/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Cull flag — remove from breeding/ }));
     expect(screen.getByText(/Active Medication Withdrawal/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Save this rabbit' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Rabbit' }));
 
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(alertsText()).toContain('Ivermectin');

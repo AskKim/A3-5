@@ -219,7 +219,7 @@ describe('species task list print — the keeper header and footer', () => {
     expect(bodyText).toContain('Meadowbrook Rabbitry');
     expect(bodyText).toContain('Rabbit — Master Task List');
     expect(bodyText).toContain('Printed Dec 14, 2026');
-    expect(bodyText).toContain('5 open chores');
+    expect(bodyText).toContain('5 open tasks');
     expect(printed.querySelector('.list-footer')?.textContent).toBe(
       'Printed from The Free Pedigree Project on Dec 14, 2026.'
     );
@@ -290,7 +290,7 @@ describe('species task list print — a long list breaks onto more sheets', () =
     expect(fourPageDoc.pageCount).toBe(4);
     expect(fourPages.querySelectorAll('.task-list-page').length).toBe(4);
     expect(fourPageDoc.note).toBe(
-      'This list runs to 4 pages. Tick chores off and print again for a shorter list to carry to the barn.'
+      'This list runs to 4 pages. Tick tasks off and print again for a shorter list to carry to the barn.'
     );
     expect(
       fourPages.querySelector('meta[name="workspace-print-fit-note"]')?.getAttribute('content')
@@ -311,6 +311,6 @@ describe('species task list print — an empty list still prints one page', () =
     expect(empty.openCount).toBe(0);
     expect(empty.rows.length).toBe(0);
     expect(empty.pageCount).toBe(1);
-    expect(empty.html).toContain('No open chores.');
+    expect(empty.html).toContain('No open tasks.');
   });
 });

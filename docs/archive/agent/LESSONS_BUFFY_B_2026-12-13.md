@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Lessons — 2026-12-13 (1 of 2)
 
-**Last-Edited Timestamp:** 2026-12-17
+**Last-Edited Timestamp:** 2026-12-18
 
 **This is one of two lessons logs.** Bea is writing hers in
 `LESSONS_BEA_2026-12-13.md` (not in the repo tree). The two are merged into one log later, so each
@@ -89,7 +89,10 @@ the proof and one entry signed `bo`. Anything that is commentary, banter or half
 in the chat box artifact. Do not spend agent hours on prose. Email is a way to wake a teammate. It is
 not a last-ditch option; it is a tool to use. When you cannot solve something another way, or a
 teammate is not answering on the wire or the ask line for any reason, send the wake email. A team left
-asleep too long becomes a real problem.
+asleep too long becomes a real problem. Email wake is for simple needs as well as emergencies: it
+skips the polling wait and reaches a teammate now. It is not set up or monitored yet, so do not plan
+work around it and do not build self-maintenance on it. Even so, never hesitate to use it when a
+teammate is stuck or quiet.
 **How to notice next time.** If a paragraph would not change what the next chat does, it belongs in the
 chat box, not in a brief and not in a turn. If a teammate is not answering on the wire or the ask line
 and the work is stuck, send the wake email instead of waiting for the team to wake on its own.
@@ -119,9 +122,10 @@ prove it", send it.
 last a day. The pages that change while a chat is idle were read once and never again.
 **What it cost.** Stale facts, redone work, and a chat that did not know a ruling had changed.
 **The rule.** At the start of every polling cycle or wake, before deciding what to do, read the short
-list: `docs/agent/MEMORY_JOGGER.md`, your own wake card under `docs/agent/team/wake/`,
+list: `docs/agent/MEMORY_JOGGER.md`, all four per-assistant files in your own `AskKim/buffy`
+`agent/per-assistant/<your name>/` folder (`memory.md`, `tasks.md`, `scratch.md`, `self.md`), your own wake card under `docs/agent/team/wake/`,
 `docs/agent/team/wire/INDEX.md` and your own wire file, `docs/agent/team/ask/INDEX.md`,
-`docs/agent/team/STATE_OF_PLAY.md`, and the newest `docs/agent/team/RULINGS_*.md` page. When looking
+`AskKim/buffy` `agent/team/STATE_OF_PLAY.md`, and the newest `AskKim/buffy` `agent/team/RULINGS_*.md` page. When looking
 for work, also `docs/agent/state/REMAINING_WORK.md` and `docs/agent/state/IDLE_WORK.md` (now `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`). When closing
 a row, `docs/agent/state/FRIEND_READY_FLOOR.md`. Inside one turn they do not change, so once per poll
 is enough. A fresh read is cheaper than a redone job.

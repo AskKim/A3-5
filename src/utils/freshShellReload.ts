@@ -24,7 +24,7 @@ export const FRESH_RELOAD_PARAM = 'fresh';
 export const FRESH_RELOAD_STORAGE_KEY = 'pedigree_fresh_reload_ts';
 
 /** How long a spent recovery reload stays spent. After this, a later deploy can recover again. */
-export const FRESH_RELOAD_MAX_AGE_MS = 5 * 60 * 1000;
+const FRESH_RELOAD_MAX_AGE_MS = 5 * 60 * 1000;
 
 /** Page → worker: drop the precache this shell would answer from. */
 export const FRESH_PRECACHE_REQUEST = 'PEDIGREE_REFRESH_PRECACHE';
@@ -57,10 +57,12 @@ export function withoutFreshReloadMarker(href: string): string | null {
   }
 }
 
-/** True when a stored marker is recent enough to mean this page already reloaded once. */
+/** One monotonic clock base for the marker, anchored to wall time at load (keeper boot budget). */
+export const freshReloadNowMs = () => performance.timeOrigin + performance.now();
+
+/** True when a stored marker is recent; a future stamp (backward jump) is expired. */
 export function isFreshReloadMarkerRecent(raw: string | null, nowMs: number): boolean {
   if (!raw) return false;
   const stamp = Number(raw);
-  if (!Number.isFinite(stamp) || stamp <= 0) return false;
-  return nowMs - stamp < FRESH_RELOAD_MAX_AGE_MS;
+  return stamp > 0 && stamp < 1e15 && nowMs >= stamp && nowMs - stamp < FRESH_RELOAD_MAX_AGE_MS;
 }

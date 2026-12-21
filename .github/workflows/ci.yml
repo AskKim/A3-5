@@ -5,15 +5,19 @@
 #   build the app, and confirm it renders properly on phones and GitHub Pages.
 # PART 2 — FOR AI / DEVELOPERS: Authoritative CI pipeline. Keep gate parity with `scripts/gates.json`
 #   (`verify:sweep-parity`) and keep `verify:coverage` instead of bare `npm test`. Adjust storage
-#   schema paths in `schema-guard` below. Two jobs, and the split is deliberate: `verify` is the cheap
-#   gates, `build-size` is the build and every size ceiling, with no `needs:` between them, so a red
-#   gate can never skip a size check (see the comment on `build-size`).
+#   schema paths in `schema-guard` below. `changes` classifies the diff; `verify` is the cheap gates
+#   and unit suite, `build-size` is the build and every size ceiling, with no `needs:` between them,
+#   so a red gate can never skip a size check (see the comment on `build-size`). A docs-only diff
+#   skips both heavy jobs at job level, so their check names still report as `skipped`.
 
 name: CI
 
 on:
-  # Deliberately unfiltered on paths: `Test, Typecheck & Build` can be a required check on `main`, and
-  # a check skipped for a path never reports — which would block that SHA forever.
+  # Deliberately unfiltered on paths: `Test, Typecheck & Build` is a required check on the home
+  # repo's `main`, and a workflow filtered out before it starts reports no check at all — which
+  # would leave that SHA pending forever. The `changes` job classifies docs-only diffs instead, and
+  # the heavy jobs it skips still report their names with conclusion `skipped`, which GitHub counts
+  # as passing for a required check.
   # `queue-*`, `failed-*`, and `backup/*` skip duplicate runs on transient/backup branches.
   push:
     branches-ignore:
@@ -33,8 +37,91 @@ permissions:
   contents: read
 
 jobs:
+  # Docs-only path filter. The workflow still triggers on every push and PR so the required job
+  # names always report; this job decides whether the heavy jobs run. It fails open: an empty,
+  # unreadable or unknown diff means `docs_only=false` and everything runs exactly as before.
+  changes:
+    name: Classify changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.classify.outputs.docs_only }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Detect docs-only change
+        id: classify
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -u
+          docs_only=false
+          reason="not a push or pull request"
+          if [ "$EVENT_NAME" = "push" ]; then
+            if [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+              if git fetch --no-tags --depth=1 origin "$BEFORE_SHA" >/dev/null 2>&1; then
+                if files=$(git diff --name-only "$BEFORE_SHA" HEAD 2>/dev/null); then
+                  reason="push diff ${BEFORE_SHA:0:7}..HEAD"
+                else
+                  files=""
+                  reason="could not diff push range"
+                fi
+              else
+                files=""
+                reason="could not fetch previous tip"
+              fi
+            else
+              files=""
+              reason="new branch or missing previous tip"
+            fi
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ -n "$BASE_REF" ] && git fetch --no-tags --depth=1 origin "$BASE_REF" >/dev/null 2>&1; then
+              if files=$(git diff --name-only FETCH_HEAD HEAD 2>/dev/null); then
+                reason="pull request diff origin/${BASE_REF}..HEAD"
+              else
+                files=""
+                reason="could not diff pull request range"
+              fi
+            else
+              files=""
+              reason="could not fetch pull request base"
+            fi
+          else
+            files=""
+          fi
+          if [ -n "$files" ]; then
+            if printf '%s\n' "$files" | node -e '
+              const fs = require("fs");
+              const files = fs.readFileSync(0, "utf8").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+              const isDocsPath = (raw) => {
+                const p = raw.replace(/\\/g, "/").replace(/^\.\//, "");
+                if (p === "") return false;
+                if (p.startsWith("docs/")) return true;
+                if (p.startsWith(".cursor/") || p.startsWith(".roo/")) return true;
+                if ([".windsurfrules", ".clinerules", ".roorules", ".github/copilot-instructions.md"].includes(p)) return true;
+                return !p.includes("/") && p.endsWith(".md");
+              };
+              process.exit(files.length > 0 && files.every(isDocsPath) ? 0 : 1);
+            '; then
+              docs_only=true
+              reason="docs-only diff ($(printf '%s\n' "$files" | wc -l | tr -d ' ') file(s))"
+            else
+              reason="non-doc path in diff"
+            fi
+          fi
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          echo "docs_only=$docs_only ($reason)"
+
   verify:
     name: Test, Typecheck & Build
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
 
@@ -61,12 +148,29 @@ jobs:
           # instead of being repaired into a tree no lockfile describes.
           npm ci
 
-      # One unit-suite run answers both questions. `verify:coverage` runs the suite, writes the
-      # vitest JSON report and prints the coverage figure; `verify:test-baseline` reads that same
-      # report and blocks only on a failing test that is not on docs/agent/known-red-tests.json.
-      # `continue-on-error` keeps the coverage floor report-only: it can never fail this check.
+      # Fetch the previous main commit so coverage can be scoped to the diff. A shallow clone that
+      # cannot fetch it makes the script fall back to the whole-repo run, never to a narrower one.
+      - name: Fetch the previous main commit for coverage scoping
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        env:
+          COVERAGE_BASE: ${{ github.event_name == 'push' && github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if [ -n "$COVERAGE_BASE" ] && ! echo "$COVERAGE_BASE" | grep -qE '^0+$'; then
+            if ! git cat-file -e "${COVERAGE_BASE}^{commit}" 2>/dev/null; then
+              git fetch --no-tags --depth=1 origin "$COVERAGE_BASE" || true
+            fi
+          fi
+
+      # One unit-suite run answers both questions. `verify:coverage` runs every test file, writes
+      # the vitest JSON report and, on a push or pull request, measures coverage only for the changed
+      # source files (whole-repo for a shared-layer or measurement-input change, and for manual
+      # workflow_dispatch); `verify:test-baseline` reads that same report and blocks only on a
+      # failing test that is not on docs/agent/known-red-tests.json. `continue-on-error` keeps the
+      # coverage floor report-only: it can never fail this check.
       - name: Run the unit suite and report coverage (never blocks)
         continue-on-error: true
+        env:
+          COVERAGE_BASE_REF: ${{ github.event_name == 'push' && github.event.before || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
         run: npm run verify:coverage
 
       - name: Verify no unit test fails that is not on the known-red list
@@ -96,15 +200,6 @@ jobs:
       - name: Verify the knowledge base matches the code
         run: npm run verify:knowledge-base
 
-      - name: Verify no finished handoff or plan files linger
-        run: npm run verify:plans
-
-      - name: Verify open plans still quote the measured tree
-        run: npm run verify:plan-freshness
-
-      - name: Verify the remaining-work queue page matches docs/plans
-        run: npm run verify:remaining-work
-
       - name: Verify every agent rule file still agrees with the canonical rules
         run: npm run verify:agent-config
 
@@ -113,6 +208,12 @@ jobs:
 
       - name: Verify the agent docs and primers link only to files that exist
         run: npm run verify:agent-doc-links
+
+      - name: Verify every A3-5 docs page has a reader or a line on the live list
+        run: npm run verify:live-docs
+
+      - name: Verify the poll read list names all 11 reads and its paths exist
+        run: npm run verify:poll-list
 
       - name: Verify the decision ledger, its gates and its on-disk invariants
         run: npm run verify:decisions
@@ -135,11 +236,8 @@ jobs:
       - name: Verify no silent catch swallows an error without a written reason
         run: npm run verify:silent-catches
 
-      - name: Verify no landing merge dropped a file main already had
-        run: npm run verify:merge-integrity
-
-      - name: Verify the hands-off list names real paths, one owner each
-        run: npm run verify:hands-off
+      - name: Verify the landing merge kept every file and newer copy its parents had
+        run: npm run verify:landing-merge
 
       - name: Verify the shared wire between assistants is current and plain text
         run: npm run verify:wire
@@ -153,9 +251,6 @@ jobs:
       - name: Verify every per-chat wake card holds only its three fields and the jogger stays standing memory
         run: npm run verify:wake-cards
 
-      - name: Verify briefs vary what they ask for and the rule sits before the reply shapes
-        run: npm run verify:brief-variety
-
       - name: Verify every field an editor saves is read by a screen or declared
         run: npm run verify:field-owners
 
@@ -168,11 +263,12 @@ jobs:
       - name: Verify the changelog does not offer a module this build hides
         run: npm run verify:changelog-modules
 
-      - name: Verify module catalog, Android wrapper, contract and versions
+      - name: Verify module catalog, Android wrapper, Windows installer workflows, contract and versions
         run: |
           npm run verify:modules
           npm run verify:inventory
           npm run verify:android
+          npm run verify:windows-installer
           npm run verify:contract
           npm run verify:versions
           npm run verify:facades
@@ -264,9 +360,13 @@ jobs:
   # every step behind it: the build, `verify:chunks`, `verify:hidden-omission` and the audit budget all
   # reported nothing at all, while the run showed one small failure. A job with no `needs` reports its
   # own result whatever happens next door, so "did the size check run" no longer depends on an earlier
-  # gate. No `needs:` may be added to this job without moving the size checks back into `verify`.
+  # gate. `needs: changes` is the one exception: it is a path classifier with no gate and it fails
+  # open (never errors, never reports docs-only on a missing diff), so a red gate can still never skip
+  # a size check. No gate job may be added to `needs:` without moving the size checks back into `verify`.
   build-size:
     name: Build & Size Checks
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 

@@ -9,15 +9,14 @@
  * and `buildMissingSpeciesReport` are also used by the generator itself.
  */
 
-import { Animal, formatWeight, isAnimalNonAdult, parseIsoUtcMs, SpeciesProfile, WeightUnit } from '../models';
+import { Animal, diffCalendarDaysIso, formatWeight, isAnimalNonAdult, SpeciesProfile, WeightUnit } from '../models';
 import type { ReportAudienceFilter, GeneratedReport } from './reportTypes';
 import { poundsFromGrams } from '@engine/primitives/weightUnits';
 
 export function diffDaysIso(fromIso: string | undefined, toIso: string | undefined): number | null {
-  const a = parseIsoUtcMs(fromIso);
-  const b = parseIsoUtcMs(toIso);
-  if (a === null || b === null || b < a) return null;
-  return Math.floor((b - a) / 86_400_000);
+  const diff = diffCalendarDaysIso(fromIso?.trim() ?? '', toIso?.trim() ?? '');
+  if (diff === null || diff < 0) return null;
+  return diff;
 }
 
 export function formatAgeSummary(days: number | null): string {

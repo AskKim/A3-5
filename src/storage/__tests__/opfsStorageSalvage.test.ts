@@ -324,6 +324,30 @@ describe('opfsStorage wiped-storage evidence and the export canary schedule', ()
     expect(readPriorUseSentinel()).toBeNull();
   });
 
+  it('does not count an animal whose parent is a sample animal as keeper data in the sentinel', () => {
+    installLocalStorageShim();
+    const seedSire = SAMPLE_SNAPSHOT.animals.find((animal) => animal.id.startsWith('seed-'));
+    expect(seedSire).toBeDefined();
+    const snapshot: WorkspaceSnapshot = {
+      ...SAMPLE_SNAPSHOT,
+      settings: { ...SAMPLE_SNAPSHOT.settings, workspaceNameOnboarded: true },
+      animals: [
+        ...SAMPLE_SNAPSHOT.animals,
+        {
+          ...SAMPLE_SNAPSHOT.animals[0],
+          id: 'keeper-child-of-sample',
+          name: 'Child of Sample',
+          sireId: seedSire!.id,
+          damId: '',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      ],
+    };
+    markPriorUseSentinelFromSnapshot(snapshot);
+    expect(readPriorUseSentinel()?.nonTestingCount).toBe(0);
+  });
+
   it('does not treat a rolling backup of sample rows as lost keeper data', async () => {
     installLocalStorageShim();
     const mock = createInMemoryOpfsMock();

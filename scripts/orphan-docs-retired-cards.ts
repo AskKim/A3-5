@@ -6,7 +6,7 @@
  * PART 1 — FOR HUMANS: The work `.github/workflows/orphan-docs-retired-cards.yml` does each Sunday
  * on fresh `main`. It lists tracked Markdown pages under `docs/` that no other tracked page links
  * to and that no index names, and wake cards in `docs/agent/team/wake/` whose chat label is retired
- * — not used by any chat in the wire `chats.md` file or by any plan claim. It writes the findings
+ * — not used by any chat in the wire `chats.md` file. It writes the findings
  * with each path and the reason it is listed to one rolling GitHub issue labelled
  * `orphan-docs-retired-cards`. When nothing is found, it updates the same issue with a short clean
  * result. It never edits a repository file, never pushes to `main` and never opens a pull request.
@@ -17,14 +17,14 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Orchestrator for the Orphan Docs and Retired Wake Cards workflow. The orphan rule matches
- * `docs/agent/findings/DOC_REACHABILITY_2026-12-16.md`: a page under `docs/` has an inbound link
+ * `AskKim/buffy` `agent/archive/findings/DOC_REACHABILITY_2026-12-16.md`: a page under `docs/` has an inbound link
  * when any other tracked Markdown file has a non-image inline link that resolves to it (fences and
  * inline code spans are skipped, as in `scripts/verify-agent-doc-links.ts`); it is named by an index
  * when `docs/README.md`, `docs/agent/README.md` or `docs/agent/MEMORY_JOGGER.md` links to it or
  * carries a path-like `.md` token for it. An orphan has neither. A wake card is retired when its
  * heading label (or file stem when the heading is missing) is not a live chat label: a `- Chat:`
- * label in `docs/agent/team/wire/chats.md` or the `label` field in a `docs/plans/claims/*.json`
- * file. Labels are compared case-insensitively; live labels are derived, never hardcoded.
+ * label in `docs/agent/team/wire/chats.md`. Labels are compared case-insensitively; live labels
+ * are derived, never hardcoded.
  *
  * Exported pure functions `linksIn`, `scanOrphanDocsAndRetiredCards`, `deriveLiveChatLabels`,
  * `findRetiredWakeCards`, `formatOrphanDocsReport` and `summariseOrphanDocsRetiredCards` follow
@@ -59,8 +59,6 @@ const WAKE_FIXED_FILES = new Set(['README.md', 'TEMPLATE.md']);
 
 /** The wire file agent chats write their live labels into. */
 export const WIRE_CHATS = 'docs/agent/team/wire/chats.md';
-/** Plan claim files carry a live chat label while a chat holds a claim. */
-export const CLAIM_FILE = /^docs\/plans\/claims\/[^/]+\.json$/;
 
 /** Most findings shown in a section of the issue body before a pointer. */
 const MAX_LISTED = 100;
@@ -79,7 +77,7 @@ export interface RetiredCardFinding {
 export interface OrphanDocsScan {
   /** Every tracked Markdown file in the repo, repo-relative and posix. */
   trackedMarkdown: string[];
-  /** File text keyed by repo-relative posix path; includes Markdown pages and claim JSON files. */
+  /** File text keyed by repo-relative posix path. */
   contents: Record<string, string>;
 }
 
@@ -229,7 +227,7 @@ function indexMentionedPages(scan: OrphanDocsScan, pages: Set<string>): Set<stri
   return mentioned;
 }
 
-/** Live chat labels from the wire chats file and every plan claim `label` field. */
+/** Live chat labels from the wire chats file. */
 export function deriveLiveChatLabels(scan: OrphanDocsScan): Set<string> {
   const labels = new Set<string>();
   const chats = scan.contents[WIRE_CHATS] ?? '';
@@ -240,17 +238,6 @@ export function deriveLiveChatLabels(scan: OrphanDocsScan): Set<string> {
   for (const match of chats.matchAll(/\(chat:\s*([^)]+?)\s*\)/g)) {
     const label = match[1].trim().toLowerCase();
     if (label !== '') labels.add(label);
-  }
-  for (const [file, text] of Object.entries(scan.contents)) {
-    if (!CLAIM_FILE.test(file)) continue;
-    try {
-      const data = JSON.parse(text) as { label?: unknown };
-      if (typeof data.label === 'string' && data.label.trim() !== '') {
-        labels.add(data.label.trim().toLowerCase());
-      }
-    } catch {
-      // A malformed claim file is not a live label; other gates report it.
-    }
   }
   return labels;
 }
@@ -273,7 +260,7 @@ export function findRetiredWakeCards(
       retired.push({
         path: file,
         label,
-        reason: `chat label "${label}" is not named in ${WIRE_CHATS} or any docs/plans/claims/*.json`,
+        reason: `chat label "${label}" is not named in ${WIRE_CHATS}`,
       });
     }
   }
@@ -384,7 +371,7 @@ export function formatOrphanDocsReport(summary: OrphanDocsRetiredCardsSummary): 
     `- Fresh \`main\` at \`${sha}\`.`,
     `- ${summary.trackedMarkdown} tracked Markdown file(s) as link sources; ${summary.trackedPages} tracked \`docs/**/*.md\` page(s).`,
     `- Index mentions in ${INDEX_FILES.map((file) => `\`${file}\``).join(', ')}.`,
-    `- Wake cards in \`${WAKE_DIR}/\` against ${summary.liveLabelCount} live chat label(s) derived from \`${WIRE_CHATS}\` and \`docs/plans/claims/*.json\`.`,
+    `- Wake cards in \`${WAKE_DIR}/\` against ${summary.liveLabelCount} live chat label(s) derived from \`${WIRE_CHATS}\`.`,
     '',
     'This job never edits repository files, never pushes to `main` and never opens a pull request.'
   );
@@ -420,11 +407,8 @@ function collectDefaultScan(cwd: string): OrphanDocsScan {
   const trackedMarkdown = files
     .filter((file) => file.endsWith('.md'))
     .map((file) => file.split('\\').join('/'));
-  const extra = files
-    .filter((file) => CLAIM_FILE.test(file))
-    .map((file) => file.split('\\').join('/'));
   const contents: Record<string, string> = {};
-  for (const file of [...trackedMarkdown, ...extra]) {
+  for (const file of trackedMarkdown) {
     const absolute = path.join(cwd, file);
     if (!fs.existsSync(absolute)) continue;
     contents[file] = fs.readFileSync(absolute, 'utf8');

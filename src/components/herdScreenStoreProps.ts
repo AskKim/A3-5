@@ -81,6 +81,7 @@ export type HerdScreenStore = Pick<
   | 'setPrimaryAnimalPhoto'
   | 'setSelectedAnimalId'
   | 'updateAnimalPhotoCaption'
+  | 'updateCareLog'
   | 'updateSettings'
 >;
 
@@ -97,6 +98,7 @@ interface HerdScreenStorePropsSources {
   openELegs: () => void;
   isConstrainedDevice: boolean;
   openHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
+  openImportExportHub?: ((section?: import('./ImportExportHubScreen').ImportExportHubSection) => void) | undefined;
 }
 
 /** What the herd registry takes: the store door, the loaded snapshot and the shell's callbacks. */
@@ -112,6 +114,7 @@ export interface HerdScreenStoreProps {
   onOpenELegs?: (() => void) | undefined;
   isConstrainedDevice?: boolean | undefined;
   onOpenHealthReference?: ((section?: 'all' | 'wikis' | 'pdfs') => void) | undefined;
+  onOpenImportExportHub?: ((section?: import('./ImportExportHubScreen').ImportExportHubSection) => void) | undefined;
 }
 
 /** Narrows the shell's facades to the herd registry's door and hands over the shell's callbacks. */
@@ -130,6 +133,7 @@ export function buildHerdScreenProps(
     openELegs,
     isConstrainedDevice,
     openHealthReference,
+    openImportExportHub,
   } = sources;
 
   return {
@@ -144,6 +148,7 @@ export function buildHerdScreenProps(
     onOpenELegs: openELegs,
     isConstrainedDevice,
     onOpenHealthReference: openHealthReference,
+    onOpenImportExportHub: openImportExportHub,
   };
 }
 

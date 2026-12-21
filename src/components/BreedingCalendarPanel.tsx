@@ -286,6 +286,9 @@ export function BreedingCalendarPanel({
     setLocationResults([]);
     setLocationError(null);
     setWeatherMessage(null);
+    setWeatherFailed(false);
+    // NETWORK-GAIN-LOSS-1-U: the settings-change effect is the one forecast fetch. Fetching here
+    // too made two concurrent Open-Meteo requests for the same new coordinates.
     await persistWeatherConfig(
       {
         enabled: true,
@@ -295,19 +298,6 @@ export function BreedingCalendarPanel({
       },
       false
     );
-    const fetchRes = await forecastFetchLock.runLocked(() =>
-      fetchWeeklyWeatherForecast({
-        latitude: item.latitude,
-        longitude: item.longitude,
-        locationLabel: item.label,
-        forceRefresh: true,
-      })
-    );
-    if (!fetchRes.skipped && fetchRes.value && mountedRef.current) {
-      if (fetchRes.value.bundle) setWeatherBundle(fetchRes.value.bundle);
-      setWeatherFailed(fetchRes.value.source !== 'live');
-      setWeatherMessage(fetchRes.value.message);
-    }
   };
 
   const handleSaveManualCoordinates = async (e: FormEvent) => {
@@ -323,7 +313,12 @@ export function BreedingCalendarPanel({
       return;
     }
     setLocationError(null);
+    setWeatherMessage(null);
+    setWeatherFailed(false);
     const label = manualLabel.trim() || `${lat.toFixed(2)}, ${lon.toFixed(2)}`;
+    // NETWORK-GAIN-LOSS-1-U: the settings-change effect is the one forecast fetch. Fetching here
+    // too made two concurrent Open-Meteo requests for the same new coordinates, and this handler
+    // never set `weatherFailed` when that fetch failed.
     await persistWeatherConfig(
       {
         enabled: true,
@@ -333,20 +328,6 @@ export function BreedingCalendarPanel({
       },
       false
     );
-    if (isOnline) {
-      const fetchRes = await forecastFetchLock.runLocked(() =>
-        fetchWeeklyWeatherForecast({
-          latitude: lat,
-          longitude: lon,
-          locationLabel: label,
-          forceRefresh: true,
-        })
-      );
-      if (!fetchRes.skipped && fetchRes.value && mountedRef.current) {
-        if (fetchRes.value.bundle) setWeatherBundle(fetchRes.value.bundle);
-        setWeatherMessage(fetchRes.value.message);
-      }
-    }
   };
 
   const handleRefreshForecast = async () => {
@@ -393,7 +374,7 @@ export function BreedingCalendarPanel({
           </div>
           <p className="text-xs text-[var(--workspace-muted)]">
             Track bred dates, due dates, {speciesProfile.birthEventLabel.toLowerCase()}s, weaning
-            targets, chores, shows, offline moon phases &amp; seasonal holidays.
+            targets, tasks, shows, offline moon phases &amp; seasonal holidays.
           </p>
         </div>
 
@@ -510,7 +491,7 @@ export function BreedingCalendarPanel({
           {speciesProfile.birthEventLabel}s: <strong>{counts.birthCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Chores: <strong>{counts.taskCount}</strong>
+          Tasks: <strong>{counts.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
           Wean targets: <strong>{counts.weanCount}</strong>

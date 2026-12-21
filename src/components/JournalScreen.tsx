@@ -67,7 +67,6 @@ import {
   MAX_SPECIES_MEMO_CHARS,
   MEMO_EMOJI_PALETTE,
   MemoFormatAction,
-  MemoInlineToken,
   parseMemoBlocks,
   sanitizeSpeciesMemo,
   toggleMemoChecklistLine,
@@ -79,6 +78,7 @@ import { downloadTextFile } from '../utils/webFileActions';
 import { PrintPreviewModal } from './PrintPreviewModal';
 import { DialogShell } from './DialogShell';
 import { SampleDataModuleNote } from './SampleDataModuleNote';
+import { renderInlineTokens } from './SpeciesMemoScreen';
 
 export interface JournalScreenProps {
   activeData: ActiveSpeciesData;
@@ -130,26 +130,6 @@ function entryToEditorState(entry: JournalEntry): JournalEditorState {
     pinned: entry.pinned,
     linkedAnimalIds: entry.linkedAnimalIds ?? [],
   };
-}
-
-function renderInlineTokens(tokens: MemoInlineToken[]) {
-  return tokens.map((tok, i) => {
-    if (tok.type === 'bold') {
-      return (
-        <strong key={i} className="font-semibold text-[var(--workspace-ink)]">
-          {tok.text}
-        </strong>
-      );
-    }
-    if (tok.type === 'italic') {
-      return (
-        <em key={i} className="italic">
-          {tok.text}
-        </em>
-      );
-    }
-    return <React.Fragment key={i}>{tok.text}</React.Fragment>;
-  });
 }
 
 function JournalRichTextBody({

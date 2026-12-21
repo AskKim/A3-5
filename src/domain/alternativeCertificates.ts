@@ -27,6 +27,7 @@ import {
   formatReadableDate,
   formatSexForSpecies,
   formatWeight,
+  getSpeciesParentLabels,
   cleanWorkspacePersonName,
   isDeletedAnimalStub,
   normalizeCurrencyCode,
@@ -117,6 +118,7 @@ export function generatePetBirthCertificateHtml(
   options?: PetBirthCertificateOptions
 ): string {
   const sp = resolveSpeciesProfile(animal.species, speciesProfiles);
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
@@ -220,11 +222,11 @@ export function generatePetBirthCertificateHtml(
 
       <div class="parents-row">
         <div class="parent-box sire">
-          <div class="field-label">Father (${escapeSafeHtml(sp.maleLabel)})</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.father)}</div>
           <div class="field-value">${escapeSafeHtml(sire ? `${sire.name}${sire.variety ? ` (${sire.variety})` : ''}` : 'Not Listed')}</div>
         </div>
         <div class="parent-box dam">
-          <div class="field-label">Mother (${escapeSafeHtml(sp.femaleLabel)})</div>
+          <div class="field-label">${escapeSafeHtml(parentLabels.mother)}</div>
           <div class="field-value">${escapeSafeHtml(dam ? `${dam.name}${dam.variety ? ` (${dam.variety})` : ''}` : 'Not Listed')}</div>
         </div>
       </div>
@@ -299,6 +301,7 @@ export function generateBreedingCertificateHtml(
     cleanCertificateName(dam?.ownerName) ||
     workspaceDisplayName;
   const statusDisplay = formatBreedingStatusForSpecies(breeding.status, speciesProfile);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const currency = normalizeCurrencyCode(settings.currencyCode, 'USD');
   const serviceFeeDisplay =
     breeding.serviceFeeCents && breeding.serviceFeeCents > 0
@@ -335,14 +338,14 @@ export function generateBreedingCertificateHtml(
     // blank "Unmarked" or "not set" line for a field the delete cleared.
     const metaRows = deleted
       ? [
-          row('Tattoo / ID', (animal?.tattoo || '').trim()),
+          row('ID', (animal?.tattoo || '').trim()),
           row('Breed &amp; Variety', breedText),
           row('Reg # / GC #', numberText),
           row('Breeder', breederText),
           row('Owner', ownerText),
         ].join('')
       : [
-          row('Tattoo / ID', (animal?.tattoo || '').trim() || 'Unmarked'),
+          row('ID', (animal?.tattoo || '').trim() || 'Unmarked'),
           row('Breed &amp; Variety', breedText || '—'),
           row('Reg # / GC #', numberText || 'Unregistered'),
           row('Breeder', breederText || 'not set'),
@@ -371,7 +374,7 @@ export function generateBreedingCertificateHtml(
       : '';
 
   return renderHtmlDocument({
-    title: `Breeding Certificate - ${escapeSafeHtml(breeding.sireName)} x ${escapeSafeHtml(breeding.damName)}`,
+    title: `Breeding Certificate - ${escapeSafeHtml(breeding.damName)} x ${escapeSafeHtml(breeding.sireName)}`,
     styles: `
   @page { size: letter portrait; margin: 12mm; }
   :root, html, body { color-scheme: light only; background: #ffffff; color: ${theme.inkHex}; margin: 0; padding: 0; }
@@ -426,14 +429,14 @@ export function generateBreedingCertificateHtml(
 
     <div class="animals-grid">
       ${renderAnimalCard(
-        `Sire (${speciesProfile.maleLabel})`,
+        parentLabels.sire,
         'sire',
         sire,
         breeding.sireName,
         studOwner
       )}
       ${renderAnimalCard(
-        `Dam (${speciesProfile.femaleLabel})`,
+        parentLabels.dam,
         'dam',
         dam,
         breeding.damName,
@@ -459,7 +462,7 @@ export function generateBreedingCertificateHtml(
         <div class="fact-val">${escapeSafeHtml(statusDisplay)}</div>
       </div>
       <div>
-        <div class="fact-label">Projected Pairing COI</div>
+        <div class="fact-label">Projected Inbreeding (COI)</div>
         <div class="fact-val">${(breeding.projectedCoiPercent || 0).toFixed(2)}%</div>
       </div>
       <div>
@@ -467,11 +470,11 @@ export function generateBreedingCertificateHtml(
         <div class="fact-val">${escapeSafeHtml(serviceFeeDisplay)}</div>
       </div>
       <div>
-        <div class="fact-label">Offspring Outcome</div>
+        <div class="fact-label">Kindling Outcome</div>
         <div class="fact-val">${
           breeding.actualBirthDateIso || breeding.liveCount > 0 || breeding.stillbornCount > 0
             ? `${breeding.liveCount} Live · ${breeding.stillbornCount} Stillborn · ${breeding.weanedCount} Weaned`
-            : 'Awaiting Litter Outcome'
+            : 'Awaiting Kindling'
         }</div>
       </div>
       <div>

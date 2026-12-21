@@ -8,7 +8,7 @@
  * own, and opens upward when it cannot fit below.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * `BreedPicker` owns the combobox, its arrow button and its listbox. The list stays in the same DOM
+ * `BreedPicker` owns the combobox, its pointer-only arrow and its listbox. The list stays in the same DOM
  * tree so dialog focus trapping and outside-tap dismissal work unchanged; its placement is capped
  * to the visible band between the nearest scroll container, the viewport (with the published
  * keyboard inset and offset) and any `[data-dialog-footer]`, and it opens upward when there is no
@@ -352,12 +352,10 @@ export function BreedPicker({
           }}
           className="w-full min-h-[42px] pl-3 pr-10 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)]"
         />
-        <button
-          type="button"
-          aria-label={listOpen ? `Close ${label} options` : `Open ${label} options`}
-          aria-haspopup="listbox"
-          aria-expanded={listOpen}
-          aria-controls={listOpen ? listboxId : undefined}
+        <span
+          id={`${inputId}-toggle`}
+          data-testid={`${inputId}-toggle`}
+          aria-hidden="true"
           onPointerDown={(e) => e.preventDefault()}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
@@ -367,20 +365,13 @@ export function BreedPicker({
               setListOpen(true);
             }
           }}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape' && listOpen) {
-              e.preventDefault();
-              e.stopPropagation();
-              closeList();
-            }
-          }}
-          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)]"
+          className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[32px] min-w-[32px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] cursor-pointer"
         >
           <ChevronDown
             className={`w-4 h-4 transition-transform ${listOpen ? 'rotate-180' : ''}`}
             aria-hidden="true"
           />
-        </button>
+        </span>
         {listOpen && (
           <div
             ref={listRef}

@@ -55,6 +55,7 @@ import {
   isSameSpecies,
   PREDEFINED_SPECIES_PRESETS,
   todayDateIso,
+  WorkspaceSnapshot,
 } from '../../domain/models';
 import {
   getImageOptimizerPort,
@@ -91,7 +92,7 @@ const READER_OWNED_REFUSALS: readonly RegExp[] = [
   /^CSV ends inside a quoted field opened on row \d+/,
   /^Spreadsheet table ends inside a quoted field opened on row \d+/,
   /^File ".+" is empty \(\d+ bytes\) and cannot be imported\.$/,
-  /^Text table exceeds the rational \d+ MB limit and was rejected\.$/,
+  /^Text table is over the \d+ MB limit and cannot be imported\.$/,
   /^Spreadsheet table exceeds the [\d,]+-row safety limit\.$/,
 ];
 
@@ -112,6 +113,12 @@ export function describeExternalImportFailure(
 ): string {
   const raw = err instanceof Error ? err.message : '';
   if (stage === 'parse' && READER_OWNED_REFUSALS.some((pattern) => pattern.test(raw))) {
+    if (/is empty \(\d+ bytes\)/.test(raw)) {
+      return `${raw} Pick a file that has data in it, then try again.`;
+    }
+    if (/^Text table is over /.test(raw)) {
+      return `${raw} Split it into smaller files, then try again.`;
+    }
     return `${raw} Open the file in a spreadsheet app and fix that row, then try again.`;
   }
   const named = fileName ? `"${fileName}"` : 'That file';
@@ -132,6 +139,7 @@ export interface ExternalImportReceipt {
   platformName: string;
   fileRows: number;
   rowsRead: number;
+  rowsRefused: number;
   rowsAdded: number;
   rowsMatched: number;
   rowsSkipped: number;
@@ -146,7 +154,7 @@ function animalTablesReadByRow(preview: PlatformImportPreview) {
 }
 
 /** Every data row in the file's animal table; falls back to the animal count when rows are not counted. */
-export function countImportFileRows(preview: PlatformImportPreview): number {
+function countImportFileRows(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + table.rowCount, 0)
@@ -154,7 +162,7 @@ export function countImportFileRows(preview: PlatformImportPreview): number {
 }
 
 /** Animal rows the reader took from the file. */
-export function countImportRowsRead(preview: PlatformImportPreview): number {
+function countImportRowsRead(preview: PlatformImportPreview): number {
   const tables = animalTablesReadByRow(preview);
   return tables.length > 0
     ? tables.reduce((total, table) => total + (table.animalsRead ?? 0), 0)
@@ -162,7 +170,7 @@ export function countImportRowsRead(preview: PlatformImportPreview): number {
 }
 
 /** Rows in a table that named no animal and were left behind by the reader, not date-window rows. */
-export function countSkippedImportRows(preview: PlatformImportPreview): number {
+function countSkippedImportRows(preview: PlatformImportPreview): number {
   return Math.max(
     0,
     countImportFileRows(preview) -
@@ -195,6 +203,22 @@ export function describeImportLeftOutRows(
 }
 
 export type ExternalImporterBindings = ReturnType<typeof useExternalImporterBindings>;
+/**
+ * Builds the starter spreadsheet, downloads it and returns the notice sentence. Sections 2A and 2B
+ * call this one path, so the file and its notice stay the same in both places.
+ */
+export async function downloadStarterCsvTemplateFile(
+  fallbackSpecies: string,
+  activeSpeciesName: string,
+  snapshot: WorkspaceSnapshot
+): Promise<string> {
+  const targetSpecies =
+    fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
+  const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
+  await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
+  return `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`;
+}
+
 export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
   const {
     snapshot,
@@ -720,12 +744,8 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     setParseError(null);
     setTemplateNotice(null);
     try {
-      const targetSpecies =
-        fallbackSpecies.trim() || activeSpeciesName || snapshot.settings.defaultSpecies || 'Rabbit';
-      const template = buildStarterCsvTemplate(targetSpecies, snapshot.speciesProfiles);
-      await downloadTextFile(template.filename, template.content, 'text/csv;charset=utf-8');
       setTemplateNotice(
-        `Downloaded ${template.filename} with standard columns (${template.headers.slice(0, 11).join(', ')}) and 3 linked sample rows. Fill it out in Excel or Google Sheets, then upload it using Universal Pedigree / Spreadsheets.`
+        await downloadStarterCsvTemplateFile(fallbackSpecies, activeSpeciesName, snapshot)
       );
     } catch (err: unknown) {
       // The template notice under the staging controls carries the failure to the owner.
@@ -761,6 +781,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
     if (!preview || isImporting) return;
     setIsImporting(true);
     setParseError(null);
+    // The Windows shell updater waits for a running import; it reads this marker from the DOM.
+    if (typeof document !== 'undefined') {
+      document.documentElement.dataset.pedigreeImporting = '1';
+    }
     try {
       let optimizedPhotos: AnimalPhoto[] = [];
       if (importAndOptimizePhotos && preview.stagedPhotos.length > 0) {
@@ -793,6 +817,10 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         platformName: applied?.platformName?.trim() || preview.platformName,
         fileRows: countImportFileRows(preview),
         rowsRead: countImportRowsRead(preview),
+        rowsRefused: preview.diagnostics.reduce(
+          (total, table) => total + (table.refusedRowCount ?? 0),
+          0
+        ),
         rowsAdded:
           applied?.animalCount ??
           Math.max(0, preview.animals.length - preview.matchedExistingAnimalsCount),
@@ -815,6 +843,9 @@ export function useExternalImporterBindings(props: ExternalImporterPanelProps) {
         describeExternalImportFailure('commit', stagedArchives[0]?.fileName ?? '', err)
       );
     } finally {
+      if (typeof document !== 'undefined') {
+        delete document.documentElement.dataset.pedigreeImporting;
+      }
       setPhotoProgress(null);
       setIsImporting(false);
     }

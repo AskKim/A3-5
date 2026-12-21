@@ -491,7 +491,7 @@ describe('chore save and calendar export residuals', () => {
 
     await expect(saveTaskAction(h.deps, taskDraft({ id: 'task-1' }))).resolves.toBe(false);
 
-    expect(h.reportPersistenceFailure).toHaveBeenCalledWith('save chore', expect.any(Error));
+    expect(h.reportPersistenceFailure).toHaveBeenCalledWith('save task', expect.any(Error));
   });
 
   it('saves the chore but skips the calendar when the due date is not a real date', async () => {
@@ -502,7 +502,7 @@ describe('chore save and calendar export residuals', () => {
     ).resolves.toBe(true);
 
     expect(downloadTextFile).not.toHaveBeenCalled();
-    expect(h.notify).toHaveBeenCalledWith('Chore saved.');
+    expect(h.notify).toHaveBeenCalledWith('Task saved.');
   });
 
   it('returns zero from the offline export when the snapshot is gone', () => {
@@ -517,7 +517,7 @@ describe('chore save and calendar export residuals', () => {
 
     expect(downloadOfflineIcsForTasksAction(h.deps, [taskRow({ dueDateIso: '' })])).toBe(0);
     expect(h.notify).toHaveBeenCalledWith(
-      'Selected chore(s) have no due date to add to calendar.'
+      'Selected task(s) have no due date to add to calendar.'
     );
   });
 
@@ -630,7 +630,7 @@ describe('chore save and calendar export residuals', () => {
     // The linked chores leave as tombstones in the same outbox batch; the adapter batch delete is
     // the post-birth recalculation's tool, not this path.
     expect(deletedTaskBatches).toEqual([]);
-    expect(h.notify).toHaveBeenCalledWith('Breeding & linked chores removed.');
+    expect(h.notify).toHaveBeenCalledWith('Breeding & linked tasks removed.');
   });
 
   it('saves a completed chore through the breeding adapter facade', async () => {

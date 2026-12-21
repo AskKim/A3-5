@@ -6,10 +6,12 @@
 #   never publishes a release. The installer is UNSIGNED, so Windows SmartScreen warns at install
 #   time ("Windows protected your PC" / Unknown publisher): choose More info, then Run anyway.
 #   That warning is expected until a code-signing certificate and a signing step exist.
-# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` on windows-latest. Runs
-#   `npm run verify:gates` before building, builds the PWA at the root base
-#   (`npm run build -- --base=/`), then builds the Tauri v2 shell in desktop-wrapper/ and uploads
-#   the NSIS installer, MSI and portable zip. No release, tag or publish step.
+# PART 2 — FOR AI / DEVELOPERS: Manual `workflow_dispatch` caller of
+#   `.github/workflows/reusable-windows-installer.yml` on windows-latest. The shared workflow runs
+#   `npm run verify:gates`, builds the PWA at the root base (`npm run build -- --base=/`), builds
+#   the Tauri v2 shell in desktop-wrapper/ and uploads the NSIS installer, MSI and portable folder
+#   (GitHub wraps the portable folder in one zip on download).
+#   No release, tag or publish step. The keeper build never sets the dev-preview proof.
 
 name: Build Windows Installer
 
@@ -25,120 +27,5 @@ concurrency:
 
 jobs:
   build-windows:
-    name: Build Tauri v2 Windows installers and portable zip
-    runs-on: windows-latest
-    timeout-minutes: 60
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-
-      - name: Cache npm downloads
-        uses: actions/cache@v6
-        with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('package.json', 'package-lock.json') }}
-          restore-keys: |
-            ${{ runner.os }}-npm-
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run repository checks before building
-        run: npm run verify:gates
-
-      - name: Build the PWA at the root base
-        env:
-          NODE_ENV: production
-        run: npm run build -- --base=/
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache Cargo build output
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: desktop-wrapper/src-tauri -> target
-
-      - name: Install Tauri v2 CLI
-        run: cargo install tauri-cli --version "^2" --locked
-
-      - name: Download and extract WebView2 Fixed Version Runtime (x64)
-        shell: pwsh
-        env:
-          # Official Microsoft delivery URL for WebView2 Fixed Version Runtime 159.0.4402.55 (x64).
-          # The URL is immutable and the archive SHA-256 must match before anything is extracted.
-          WEBVIEW2_RUNTIME_URL: https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab
-          WEBVIEW2_RUNTIME_SHA256: 959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4
-          WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55
-        run: |
-          $cab = "$env:RUNNER_TEMP\webview2-fixed-x64.cab"
-          $extractDir = "$env:RUNNER_TEMP\webview2-extract"
-          $targetDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
-          Remove-Item -Recurse -Force $extractDir, $targetDir -ErrorAction SilentlyContinue
-          New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-          curl.exe -fsSL -L "$env:WEBVIEW2_RUNTIME_URL" -o $cab
-          if ($LASTEXITCODE -ne 0) { throw "Could not download WebView2 fixed runtime archive" }
-          $actualHash = (Get-FileHash -Path $cab -Algorithm SHA256).Hash.ToLowerInvariant()
-          $expectedHash = "$env:WEBVIEW2_RUNTIME_SHA256".ToLowerInvariant()
-          if ($actualHash -ne $expectedHash) {
-            Remove-Item -Force $cab -ErrorAction SilentlyContinue
-            throw "WebView2 runtime archive SHA-256 mismatch: expected $expectedHash, got $actualHash"
-          }
-          expand.exe $cab -F:* $extractDir | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "Could not extract verified WebView2 fixed runtime archive" }
-          $runtimeDir = Join-Path $extractDir "Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64"
-          if (-not (Test-Path $runtimeDir)) { throw "Missing expected WebView2 runtime folder after extracting the pinned archive" }
-          $exe = Get-ChildItem -Path $runtimeDir -Filter "msedgewebview2.exe" | Select-Object -First 1
-          if (-not $exe) { throw "Missing msedgewebview2.exe in the pinned WebView2 runtime folder" }
-          if ($exe.VersionInfo.ProductVersion -notlike "$env:WEBVIEW2_RUNTIME_VERSION*") {
-            throw "Unexpected WebView2 runtime version: $($exe.VersionInfo.ProductVersion)"
-          }
-          $sig = Get-AuthenticodeSignature -FilePath $exe.FullName
-          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft') {
-            throw "Unexpected Authenticode signature on msedgewebview2.exe: $($sig.Status) / $($sig.SignerCertificate.Subject)"
-          }
-          Move-Item -Path $exe.Directory.FullName -Destination $targetDir
-
-      - name: Build NSIS installer and MSI
-        working-directory: desktop-wrapper
-        run: cargo tauri build --bundles nsis,msi
-
-      - name: Assemble portable zip
-        shell: pwsh
-        run: |
-          $exe = "desktop-wrapper/src-tauri/target/release/pedigree-desktop.exe"
-          if (-not (Test-Path $exe)) { throw "Missing built executable: $exe" }
-          $runtimeDir = "desktop-wrapper/src-tauri/webview2-fixed-runtime"
-          if (-not (Test-Path "$runtimeDir/msedgewebview2.exe")) { throw "Missing WebView2 fixed runtime: $runtimeDir" }
-          New-Item -ItemType Directory -Force -Path portable/pedigree-desktop | Out-Null
-          Copy-Item $exe portable/pedigree-desktop/pedigree-desktop.exe
-          Copy-Item -Recurse $runtimeDir portable/pedigree-desktop/webview2-fixed-runtime
-          Set-Content -Path portable/pedigree-desktop/portable.marker -Value "portable" -NoNewline
-          Compress-Archive -Path portable/pedigree-desktop -DestinationPath portable/pedigree-desktop-windows.zip -Force
-
-      - name: Upload NSIS installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-installer-nsis
-          path: desktop-wrapper/src-tauri/target/release/bundle/nsis/*.exe
-          if-no-files-found: error
-
-      - name: Upload MSI installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-installer-msi
-          path: desktop-wrapper/src-tauri/target/release/bundle/msi/*.msi
-          if-no-files-found: error
-
-      - name: Upload portable zip artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-portable-zip
-          path: portable/pedigree-desktop-windows.zip
-          if-no-files-found: error
+    name: Build Tauri v2 Windows installers and portable folder
+    uses: ./.github/workflows/reusable-windows-installer.yml

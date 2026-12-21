@@ -305,7 +305,7 @@ describe('PedigreeScreen COI and completeness readout', () => {
   it('shows the COI band, known-3-gen count and the cycle guidance alert', () => {
     renderPedigree({ activeData: dataWith({ coiByAnimalId: new Map([[kit.id, cycleCoi]]) }) });
 
-    expect(screen.getByText(/Wright COI:/)).toBeTruthy();
+    expect(screen.getByText(/Inbreeding \(COI\):/)).toBeTruthy();
     expect(document.body.textContent).toContain('25.00%');
     expect(document.body.textContent).toContain('(High)');
     expect(document.body.textContent).toContain('Known 3-Gen: 14/14');
@@ -498,7 +498,7 @@ describe('PedigreeScreen convergence dimming', () => {
   it('names the convergent ancestor count and toggles the dimming overlay', () => {
     renderPedigree({ selectedSubjectId: linebredKid.id });
 
-    const dimToggle = screen.getByRole('button', { name: /^Dim Unique \(\d+ conv\.\)$/ });
+    const dimToggle = screen.getByRole('button', { name: /^Dim Unique \(\d+ repeated\)$/ });
     expect(dimToggle.getAttribute('aria-pressed')).toBe('true');
     expect(document.querySelectorAll('[data-dimmed-unique="true"]').length).toBeGreaterThan(0);
 
@@ -717,7 +717,8 @@ describe('PRINT-SHEET-HEADER-1: pedigree print preview sheet headers', () => {
     for (const block of subjectBlocks) {
       const text = (block?.textContent ?? '').replace(/\s+/g, ' ');
       expect(text).toContain('Name:');
-      expect(text).toContain('Tattoo / ID:');
+      expect(text).toContain('ID:');
+      expect(text).not.toContain('Tattoo / ID:');
       expect(text).toContain('Breed & Variety:');
       expect(text).toContain('DOB:');
       expect(text).toContain('Weight:');
@@ -773,7 +774,7 @@ describe('PedigreeScreen zoom surface', () => {
     fireEvent.keyDown(viewport, { key: 'ArrowUp' });
     expect(viewport.scrollLeft).toBe(0);
 
-    fireEvent.keyDown(screen.getByLabelText(`Select ${speciesProfile.name} Subject`), {
+    fireEvent.keyDown(screen.getByLabelText(`Choose a ${speciesProfile.name.toLowerCase()}`), {
       key: '+',
     });
     expect(screen.getByRole('button', { name: '100%' })).toBeTruthy();

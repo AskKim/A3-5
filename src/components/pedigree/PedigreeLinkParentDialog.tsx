@@ -2,13 +2,13 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to six generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * Interactive 3-, 4-, 5-, & 6-Generation Pedigree Tree Explorer (`Pedigree`).
+ * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).
  *
  * Strictly scoped to `activeData.speciesProfile.name`. Features:
- * - 3/4/5/6-gen depth selector
+ * - 3/4/5/6/7/8-gen depth selector
  * - Native two-finger pinch-to-zoom (`touch-action: none`) + pan & +/- zoom controls (25%–200%)
  * - Active-first parent linking with optional "Include Archived" toggle
  * - Optional primary animal photo embedding in exported formal `.HTM` / PDF pedigrees
@@ -24,6 +24,7 @@ import {
   Animal,
   doesAnimalNeedAttention,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   resolveSpeciesWeightUnit,
 } from '../../domain/models';
@@ -100,6 +101,7 @@ export type PedigreeLinkParentDialogProps = Pick<
 
 export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
   const { allAnimals, animals, archivedLinkCount, cages, careLogs, creatingParentSlot, familyPortraitPhotosByAnimalId, generations, herdById, hydratedSubjectPhoto, includeArchivedInLink, lazyAncestorsById, linkSearchQuery, linkingDialogRef, linkingSlot, onSaveAnimal, onUpdateBreederLogo, pedigreeDocMode, pedigreePrintOptions, printIncludePhoto, setCreatingParentSlot, setFamilyPortraitPhotosByAnimalId, setHydratedSubjectPhoto, setIncludeArchivedInLink, setLinkSearchQuery, setLinkingSlot, setPedigreeDocMode, setPedigreePrintOptions, setPrintIncludePhoto, setShowPrintModal, settings, showPrintModal, shows, speciesProfile, speciesProfiles, subject, subjectPrimaryPhoto, visibleLinkCandidates, woolHarvests } = props;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   return (
     <>
       {/* Link Existing or Create New Parent Modal */}
@@ -112,9 +114,7 @@ export function PedigreeLinkParentDialog(props: PedigreeLinkParentDialogProps) {
           <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-md p-6 space-y-4">
             <h3 className="font-display text-lg font-semibold">
               Assign{' '}
-              {linkingSlot.expectedSex === 'Male'
-                ? `Sire (${speciesProfile.maleLabel})`
-                : `Dam (${speciesProfile.femaleLabel})`}
+              {linkingSlot.expectedSex === 'Male' ? parentLabels.sire : parentLabels.dam}
             </h3>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--workspace-muted)]">
               <span>Showing {speciesProfile.name} candidates (active by default)</span>

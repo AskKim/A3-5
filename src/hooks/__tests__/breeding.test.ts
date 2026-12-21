@@ -118,7 +118,7 @@ describe('logBreedingAction', () => {
       .calls[0][0] as BreedingRecord;
     expect(saved.expectedDueDateIso > '2026-02-01').toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('tasks'));
   });
 
   it('refuses when neither a sire nor a sire name is supplied', async () => {
@@ -243,7 +243,7 @@ describe('updateBreedingOutcomeAction', () => {
     await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 3,
+      liveCount: 5,
       stillbornCount: 2,
       fosteredCount: 0,
       weanedCount: 0,
@@ -277,6 +277,63 @@ describe('updateBreedingOutcomeAction', () => {
     });
     expect(deps.adapter.deleteTasksBatch).toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared'));
+  });
+
+  it('closes the pairing expected-kindling chore when a litter is logged early or late and leaves other chores open', async () => {
+    for (const [label, actualBirthDateIso] of [
+      ['early', '2026-01-20'],
+      ['late', '2026-02-04'],
+    ] as const) {
+      const kindling = task({
+        id: 'kindling-1',
+        title: 'Expected Kindling Check & Kit Count: Doe (× Buck)',
+        category: 'Birth Check',
+        dueDateIso: '2026-01-31',
+        linkedBreedingId: 'b1',
+      });
+      const palpation = task({
+        id: 'palp-1',
+        title: 'Palpation Check: Doe (× Buck)',
+        category: 'Palpation',
+        dueDateIso: '2026-01-15',
+        linkedBreedingId: 'b1',
+      });
+      const otherPairing = task({
+        id: 'kindling-2',
+        title: 'Expected Kindling Check & Kit Count: Willow (× Ash)',
+        category: 'Birth Check',
+        dueDateIso: '2026-02-10',
+        linkedBreedingId: 'b2',
+      });
+      const deps = makeDeps({ tasks: [kindling, palpation, otherPairing] });
+
+      const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+        status: 'Born',
+        actualBirthDateIso,
+        liveCount: 4,
+        stillbornCount: 1,
+        fosteredCount: 0,
+        weanedCount: 0,
+        notes: '',
+        registerJuniorCount: 0,
+      });
+
+      expect(ok, label).toBe(true);
+      const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+        .calls[0][0] as BreedingRecord;
+      expect(saved.liveCount, label).toBe(4);
+      expect(saved.stillbornCount, label).toBe(1);
+      const savedBatches = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+        .calls.map((call) => call[0] as WorkspaceTask[]);
+      const savedIds = savedBatches.flat().map((t) => t.id);
+      const closed = savedBatches.flat().filter((t) => t.id === 'kindling-1');
+      expect(closed, label).toHaveLength(1);
+      expect(closed[0].completed, label).toBe(true);
+      expect(closed[0]._rev, label).toBe(2);
+      expect(savedIds, label).not.toContain('palp-1');
+      expect(savedIds, label).not.toContain('kindling-2');
+      expect(deps.adapter.deleteTasksBatch).not.toHaveBeenCalled();
+    }
   });
 
   it('reports failure instead of claiming the litter was saved', async () => {
@@ -382,7 +439,7 @@ describe('an outcome that shifts the post-birth chores', () => {
 
     expect(ok).toBe(true);
     expect(deps.adapter.saveTasksBatch).toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth chore'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('shifted 1 post-birth task'));
   });
 
   it('keeps a litter kit and the dam Active after a kindling', async () => {
@@ -447,14 +504,14 @@ describe('an outcome that shifts the post-birth chores', () => {
   });
 
   it('creates one animal per live kit, none for a stillborn, in the dam hutch with unique names', async () => {
-    // What a breeder does: tick "Add these kits to the herd", type 3 live and 2 stillborn, save.
+    // What a breeder does: tick "Add these kits to the herd", type 5 born with 2 stillborn, save.
     const damWithHutch = { ...dam, cageLocation: 'Hutch R-07' } as Animal;
     const deps = makeDeps({ animals: [sire, damWithHutch] });
 
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 3,
+      liveCount: 5,
       stillbornCount: 2,
       fosteredCount: 0,
       weanedCount: 0,
@@ -520,7 +577,7 @@ describe('an outcome that shifts the post-birth chores', () => {
     await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-05-01',
-      liveCount: 2,
+      liveCount: 3,
       stillbornCount: 1,
       fosteredCount: 0,
       weanedCount: 0,
@@ -573,7 +630,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
     const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
     expect(ok).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Record an actual birth date before recalculating post-birth chores.'
+      'Record an actual birth date before recalculating post-birth tasks.'
     );
     expect(deps.adapter.saveTasksBatch).not.toHaveBeenCalled();
   });
@@ -598,7 +655,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
 
     expect(ok).toBe(false);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'recalculate post-birth chores',
+      'recalculate post-birth tasks',
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
@@ -608,7 +665,7 @@ describe('recalculateBreedingPostBirthTasksAction', () => {
     const deps = makeDeps({ breedings: [breeding({ actualBirthDateIso: '2026-01-30' })], tasks: [] });
     const ok = await recalculateBreedingPostBirthTasksAction(deps, 'b1');
     expect(ok).toBe(true);
-    expect(deps.notify).toHaveBeenCalledWith('Post-birth chores already match the actual birth date.');
+    expect(deps.notify).toHaveBeenCalledWith('Post-birth tasks already match the actual birth date.');
   });
 });
 
@@ -622,7 +679,7 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     );
     expect(ok).toBe(true);
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('Chore marked complete.');
+    expect(deps.notify).toHaveBeenCalledWith('Task marked complete.');
   });
 
   it('reports a failed checkoff instead of marking the chore complete', async () => {
@@ -637,7 +694,7 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
 
     expect(ok).toBe(false);
     expect(deps.reportPersistenceFailure).toHaveBeenCalledWith(
-      'complete breeding outcome chore',
+      'complete breeding outcome task',
       expect.any(Error)
     );
     expect(deps.notify).not.toHaveBeenCalled();
@@ -729,6 +786,57 @@ describe('completeBreedingTaskWithOutcomeAction', () => {
     expect(saved.liveCount).toBe(4);
     expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('4 live / 0 stillborn for Doe'));
   });
+
+  it('closes the pairing expected-kindling chore when a birth is logged from a chore and leaves other chores open', async () => {
+    const birthTask = task({ id: 't-birth', category: 'Birth Check', title: 'Check the litter' });
+    const kindling = task({
+      id: 'kindling-1',
+      title: 'Expected Kindling Check & Kit Count: Doe (× Buck)',
+      category: 'Birth Check',
+      dueDateIso: '2026-01-31',
+      linkedBreedingId: 'b1',
+    });
+    const nestbox = task({
+      id: 'nest-1',
+      title: 'Place Nestbox: Doe (× Buck)',
+      category: 'Nestbox',
+      dueDateIso: '2026-01-28',
+      linkedBreedingId: 'b1',
+    });
+    const otherPairing = task({
+      id: 'kindling-2',
+      title: 'Expected Kindling Check & Kit Count: Willow (× Ash)',
+      category: 'Birth Check',
+      dueDateIso: '2026-02-10',
+      linkedBreedingId: 'b2',
+    });
+    const deps = makeDeps({ tasks: [birthTask, kindling, nestbox, otherPairing] });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, birthTask, {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-02-04',
+      liveCount: 4,
+      stillbornCount: 1,
+      shiftPostBirthTasks: false,
+    });
+
+    expect(ok).toBe(true);
+    const saved = (deps.adapter.saveBreeding as unknown as ReturnType<typeof vi.fn>).mock
+      .calls[0][0] as BreedingRecord;
+    expect(saved.liveCount).toBe(4);
+    expect(saved.stillbornCount).toBe(1);
+    const savedBatches = (deps.adapter.saveTasksBatch as unknown as ReturnType<typeof vi.fn>).mock
+      .calls.map((call) => call[0] as WorkspaceTask[]);
+    const savedIds = savedBatches.flat().map((t) => t.id);
+    const closed = savedBatches.flat().filter((t) => t.id === 'kindling-1');
+    expect(closed).toHaveLength(1);
+    expect(closed[0].completed).toBe(true);
+    expect(closed[0]._rev).toBe(2);
+    expect(savedIds).not.toContain('t-birth');
+    expect(savedIds).not.toContain('nest-1');
+    expect(savedIds).not.toContain('kindling-2');
+    expect(deps.adapter.deleteTasksBatch).not.toHaveBeenCalled();
+  });
 });
 
 describe('deleteBreedingAction', () => {
@@ -743,7 +851,7 @@ describe('deleteBreedingAction', () => {
     }>;
     const deleted = ops.filter((o) => o.field_name === '__delete__').map((o) => o.entity_uuid);
     expect(deleted.sort()).toEqual(['b1', 't1', 't2']);
-    expect(deps.notify).toHaveBeenCalledWith('Breeding & linked chores removed.');
+    expect(deps.notify).toHaveBeenCalledWith('Breeding & linked tasks removed.');
   });
 
   it('reports a failure instead of toasting success', async () => {
@@ -831,7 +939,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
     const ok = await updateBreedingOutcomeAction(deps, breeding(), {
       status: 'Born',
       actualBirthDateIso: '2026-01-30',
-      liveCount: 1,
+      liveCount: 2,
       stillbornCount: 1,
       fosteredCount: 0,
       weanedCount: 0,
@@ -922,7 +1030,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
       .calls[0][0] as WorkspaceTask[];
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('shifted 2 post-birth chores to 2026-01-30')
+      expect.stringContaining('shifted 2 post-birth tasks to 2026-01-30')
     );
   });
 
@@ -945,7 +1053,7 @@ describe('updateBreedingOutcomeAction — optional fields, blanks and kit update
     });
     expect(ok).toBe(true);
     expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t1', 't2']);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending tasks'));
   });
 });
 
@@ -972,7 +1080,7 @@ describe('completeBreedingTaskWithOutcomeAction — branch arms', () => {
     });
     expect(ok).toBe(true);
     expect(deps.adapter.deleteTasksBatch).toHaveBeenCalledWith(['t2', 't3']);
-    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending chores'));
+    expect(deps.notify).toHaveBeenCalledWith(expect.stringContaining('cleared 2 pending tasks'));
   });
 
   it('saves a weaned outcome with notes and falls back through the stored dates', async () => {
@@ -1081,7 +1189,7 @@ describe('completeBreedingTaskWithOutcomeAction — branch arms', () => {
       .calls[0][0] as WorkspaceTask[];
     expect(shifted).toHaveLength(2);
     expect(deps.notify).toHaveBeenCalledWith(
-      expect.stringContaining('& shifted 2 post-birth chores.')
+      expect.stringContaining('& shifted 2 post-birth tasks.')
     );
   });
 });
@@ -1147,5 +1255,98 @@ describe('kindling CSV import', () => {
     expect(plan.records).toHaveLength(0);
     expect(plan.skipped).toEqual([{ line: 2, reason: 'sire "Rocket" is not in the herd' }]);
     expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+  });
+});
+
+describe('PRE-BIRTH-DATE-KINDLING-1 — kindling before a parent birth', () => {
+  const sireBorn = { ...sire, birthDateIso: '2026-01-01' } as Animal;
+  const damBorn = { ...dam, birthDateIso: '2026-06-01' } as Animal;
+  const badOutcome = {
+    status: 'Born' as const,
+    actualBirthDateIso: '2026-05-05',
+    liveCount: 1,
+    stillbornCount: 0,
+    fosteredCount: 0,
+    weanedCount: 0,
+    notes: '',
+    registerJuniorCount: 1,
+  };
+  const HEADER =
+    'Species,Sire,Dam,Bred_Date,Due_Date,Kindled_Date,Status,Live_Born,Stillborn,Fostered,Weaned,Notes';
+  const stamp = { nowIso: '2026-12-12T00:00:00.000Z', newId: () => 'rec-1' };
+
+  it('refuses a litter outcome kindling before the dam birth and creates no kits', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), badOutcome);
+
+    expect(ok).toBe(false);
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.adapter.saveAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/)
+    );
+  });
+
+  it('refuses a task checkoff birth outcome before the dam birth and leaves the task open', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await completeBreedingTaskWithOutcomeAction(deps, task(), {
+      kind: 'birth_recorded',
+      actualBirthDateIso: '2026-05-05',
+      liveCount: 1,
+      stillbornCount: 0,
+    });
+
+    expect(ok).toBe(false);
+    expect(deps.adapter.saveTask).not.toHaveBeenCalled();
+    expect(deps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/)
+    );
+  });
+
+  it('skips a kindling CSV row dated before the dam birth and names both dates', () => {
+    const animals = [
+      { ...sireBorn, name: 'Buck', tattoo: 'B1' } as Animal,
+      { ...damBorn, name: 'Doe', tattoo: 'D1' } as Animal,
+    ];
+    const file = [
+      HEADER,
+      'Rabbit,Buck,Doe,2026-04-01,2026-05-02,2026-05-05,Born,1,0,0,0,',
+    ].join('\r\n');
+
+    const plan = planKindlingImport(file, animals, [], stamp);
+
+    expect(plan.records).toHaveLength(0);
+    expect(plan.skipped).toHaveLength(1);
+    expect(plan.skipped[0].line).toBe(2);
+    expect(plan.skipped[0].reason).toMatch(/2026-05-05.*before its Dam Doe \(born 2026-06-01\)/);
+  });
+
+  it('keeps a kindling on or after the dam birth date and a kindling before the sire birth refused', async () => {
+    const deps = makeDeps({ animals: [sireBorn, damBorn] });
+
+    const ok = await updateBreedingOutcomeAction(deps, breeding(), {
+      ...badOutcome,
+      actualBirthDateIso: '2026-06-01',
+      registerJuniorCount: 0,
+    });
+
+    expect(ok).toBe(true);
+    expect(deps.adapter.saveBreeding).toHaveBeenCalledTimes(1);
+
+    const lateSire = { ...sire, birthDateIso: '2026-06-02' } as Animal;
+    const sireDeps = makeDeps({ animals: [lateSire, damBorn] });
+    const refused = await updateBreedingOutcomeAction(sireDeps, breeding(), {
+      ...badOutcome,
+      actualBirthDateIso: '2026-06-01',
+      registerJuniorCount: 0,
+    });
+    expect(refused).toBe(false);
+    expect(sireDeps.adapter.saveBreeding).not.toHaveBeenCalled();
+    expect(sireDeps.notify).toHaveBeenCalledWith(
+      expect.stringMatching(/2026-06-01.*before its Sire Buck \(born 2026-06-02\)/)
+    );
   });
 });

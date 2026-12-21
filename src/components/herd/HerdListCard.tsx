@@ -17,6 +17,7 @@ import { useVirtualWindow } from '../../utils/useVirtualWindow';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
 import type { Animal, WorkspaceSnapshot } from '../../domain/models';
 import {
+  formatBreedVariety,
   formatCurrencyCents,
   formatReadableDate,
   formatSexForSpecies,
@@ -98,7 +99,7 @@ export function HerdListCard({
         <p className="text-sm text-[var(--workspace-muted)]">
           {/* An empty herd is not a filter result: the sentence should say what to do first. */}
           {nothingArchived && !query.trim()
-            ? `No ${speciesName} has been archived yet. Retired, archived, sold and deceased records show here.`
+            ? `No ${speciesName} has been archived yet. Archived records show here.`
             : animals.length === 0
             ? `No ${speciesName} in your herd yet. Add the first one to start.`
             : `No ${speciesName} records match this filter.`}
@@ -172,9 +173,10 @@ export function HerdListCard({
                   : 'text-[var(--workspace-muted)]';
 
               // One string for the line under the name, so its tooltip can never drift from its
-              // text: the phone cuts that line, and hovering a desktop row is the only way back.
+              // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
+              const breedVariety = formatBreedVariety(a.breed, a.variety);
               const rowSubtitle = [
-                `${formatSexForSpecies(a.sex, speciesProfile)} · ${a.breed} ${a.variety} · ${a.status}`,
+                `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${a.status}`,
                 normalizeOwnershipType(a.ownershipType) !== 'Owned'
                   ? normalizeOwnershipType(a.ownershipType)
                   : '',
@@ -289,7 +291,7 @@ export function HerdListCard({
                               title="Another animal shares this ear number; edit the number to clear this marker"
                               className="text-[11px] font-semibold text-[var(--workspace-terracotta)] shrink-0"
                             >
-                              · Ear # to fix
+                              · ID to fix
                             </span>
                           )}
                           {doesAnimalNeedAttention(a) && (
@@ -338,12 +340,14 @@ export function HerdListCard({
                         </div>
                         <div
                           title={rowSubtitle}
-                          className="text-xs text-[var(--workspace-muted)] mt-0.5 truncate"
+                          className="text-xs text-[var(--workspace-muted)] mt-0.5 break-words whitespace-normal"
                         >
                           <span className={`font-medium ${sexColor}`}>
                             {formatSexForSpecies(a.sex, speciesProfile)}
-                          </span>{' '}
-                          · {a.breed} {a.variety} · {a.status}
+                          </span>
+                          {breedVariety ? ` · ${breedVariety}` : ''}
+                          {' · '}
+                          {a.status}
                           {normalizeOwnershipType(a.ownershipType) !== 'Owned'
                             ? ` · ${normalizeOwnershipType(a.ownershipType)}`
                             : ''}
@@ -409,8 +413,8 @@ export function HerdListCard({
 
         <div className="px-4 py-2.5 border-t border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/50 flex items-center justify-between gap-3 text-xs">
           <span className="text-[var(--workspace-muted)] font-mono tabular-nums">
-            Viewing {herdVirtual.windowRange.startIndex + 1}–
-            {herdVirtual.windowRange.endIndex + 1} of {filteredAnimals.length}
+            {filteredAnimals.length} {filteredAnimals.length === 1 ? 'record' : 'records'}
+            {filteredAnimals.length > herdVirtual.windowRange.endIndex + 1 ? ' · scroll for more' : ''}
           </span>
           {herdVirtual.windowRange.startIndex > 0 && (
             <button

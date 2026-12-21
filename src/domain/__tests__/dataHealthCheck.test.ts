@@ -370,6 +370,8 @@ describe('workspace data health — what the analysis reports', () => {
     expect(orphan?.count).toBe(1);
     expect(orphan?.autoRepairable).toBe(false);
     expect(orphan?.detail).toContain('zero data loss');
+    expect(orphan?.detail).toContain('Complete Backup (.ZIP)');
+    expect(orphan?.detail).not.toContain('Complete Archive');
   });
 
   it('reports a care log and a wool harvest kept after a sample purge, and repair keeps them', () => {
@@ -474,7 +476,7 @@ describe('workspace data health — what repair changes and what it refuses to t
     expect(byId.get('cross-kit')?.damId).toBe('');
     expect(byId.get('cross-kit')?.notes).toContain('unlinked cross-species dam "Wooly"');
     expect(repaired.repairsApplied).toContain(
-      'Unlinked missing sire ID on "Clover" (saved ID in Animal Notes).'
+      'Unlinked missing sire ID on "Clover" (saved ID in Memo Pad).'
     );
     expect(repaired.repairsApplied).toContain('Unlinked cross-species dam "Wooly" on "Pip".');
     expect(repaired.repairsApplied.some((line) => line.startsWith('Broke circular sire loop'))).toBe(
@@ -662,10 +664,11 @@ describe('workspace data health — what repair changes and what it refuses to t
   });
 
   it('reports an open breeding whose sire or dam is archived, not a finished one', () => {
-    const archivedSire = makeAnimal('old-sire', { sex: 'Male', status: 'Retired' });
+    const archivedSire = makeAnimal('old-sire', { sex: 'Male', status: 'Archived' });
+    const retiredSire = makeAnimal('ret-sire', { sex: 'Male', status: 'Retired' });
     const dam = makeAnimal('dam', { sex: 'Female' });
     const snapshot = makeEmptySnapshot({
-      animals: [archivedSire, dam],
+      animals: [archivedSire, retiredSire, dam],
       breedings: [breeding({ sireId: 'old-sire', status: 'Bred' })],
     });
 
@@ -676,12 +679,22 @@ describe('workspace data health — what repair changes and what it refuses to t
     expect(issue.count).toBe(1);
     expect(issue.autoRepairable).toBe(false);
 
-    // Near miss: a finished litter keeps its history when a parent is later retired.
+    // Near miss: a finished litter keeps its history when a parent is later archived.
     expect(
       codes(
         makeEmptySnapshot({
           animals: [archivedSire, dam],
           breedings: [breeding({ sireId: 'old-sire', status: 'Weaned', liveCount: 4 })],
+        })
+      )
+    ).not.toContain('BREEDING_PARENT_ARCHIVED');
+
+    // A retired parent is still in the herd until it is archived.
+    expect(
+      codes(
+        makeEmptySnapshot({
+          animals: [retiredSire, dam],
+          breedings: [breeding({ sireId: 'ret-sire', status: 'Bred' })],
         })
       )
     ).not.toContain('BREEDING_PARENT_ARCHIVED');
@@ -710,5 +723,63 @@ describe('workspace data health — what repair changes and what it refuses to t
         })
       )
     ).not.toContain('CARE_LOG_BEFORE_BIRTH');
+  });
+});
+
+describe('PRE-BIRTH-DATE-RESTORE-1 — data health names the bad dates', () => {
+  it('PRE-BIRTH-DATE-RESTORE-1: reports a kindling before the dam birth and names both dates', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [
+        makeAnimal('sire', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        makeAnimal('dam', { name: 'Daisy', sex: 'Female', birthDateIso: '2026-06-01' }),
+      ],
+      breedings: [
+        breeding({
+          sireId: 'sire',
+          damId: 'dam',
+          actualBirthDateIso: '2026-05-01',
+          status: 'Born',
+        }),
+      ],
+    });
+
+    const issue = analyzeWorkspaceDataHealth(snapshot).issues.find(
+      (i) => i.code === 'KINDLING_BEFORE_DAM_BIRTH'
+    );
+
+    expect(issue?.count).toBe(1);
+    expect(issue?.autoRepairable).toBe(false);
+    expect(issue?.examples).toEqual([
+      'Kindling 2026-05-01 for dam Daisy (born 2026-06-01).',
+    ]);
+    expect(repairWorkspaceDataHealth(snapshot).nextSnapshot.breedings).toHaveLength(1);
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names a care log and a kit date that fall before birth', () => {
+    const snapshot = makeEmptySnapshot({
+      animals: [
+        makeAnimal('sire', { name: 'Buck', sex: 'Male', birthDateIso: '2025-01-01' }),
+        makeAnimal('dam', { name: 'Daisy', sex: 'Female', birthDateIso: '2026-07-01' }),
+        makeAnimal('kit', {
+          name: 'Early Kit',
+          sex: 'Male',
+          birthDateIso: '2026-06-01',
+          sireId: 'sire',
+          damId: 'dam',
+        }),
+      ],
+      careLogs: [careLog({ animalId: 'kit', dateIso: '2026-05-01' })],
+    });
+
+    const report = analyzeWorkspaceDataHealth(snapshot);
+    const care = report.issues.find((i) => i.code === 'CARE_LOG_BEFORE_BIRTH');
+    const parent = report.issues.find((i) => i.code === 'PARENT_BORN_AFTER_CHILD');
+
+    expect(care?.examples).toEqual([
+      'Weigh-in 2026-05-01 for Early Kit (Rabbit born 2026-06-01).',
+    ]);
+    expect(parent?.examples).toEqual([
+      'Kit Early Kit born 2026-06-01 before its Dam Daisy born 2026-07-01.',
+    ]);
   });
 });

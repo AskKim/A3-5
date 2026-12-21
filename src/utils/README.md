@@ -14,13 +14,14 @@ into storage or the domain to get its work done.
 | `es2018Shims.ts` | Minimal zero-dependency ES2018 runtime patches (`globalThis`, `Promise.allSettled`, `Object.fromEntries`, `Array.prototype.flat`/`flatMap`, `Blob.arrayBuffer`/`text`, `trimStart`/`trimEnd`) without core-js. |
 | `freshShellReload.ts` | The one stale-shell recovery reload: the `?fresh=` address marker, its session key and the page↔worker precache message names, shared by the route loader, the worker and the update manager (IMP-618). |
 | `googleCalendarClient.ts` | Opt-in Google Calendar API helpers with a clean offline fallback (`.ics` generation and web calendar links); no Firebase or cloud SDK. |
+| `keeperActionField.tsx` | The optional "What were you doing?" box and reader shared by the crash and recovery report screens (`CRASH-REPORT-6`). |
 | `lazyRoute.tsx` | Route-level code splitting: `lazyNamedRoute`, `RouteLoadingFallback`, chunk-reload recovery and `RouteErrorBoundary`. |
 | `perfTiming.ts` | Development-only labelled duration ring for restores, offloads and exports; never throws into the operation it measures. |
 | `staleShell.ts` | Load-time stale-copy check: compares this shell's compiled build stamp and entry chunk with the deployed `/build.json`, so a route can say "this copy is older" instead of failing on a chunk the deploy removed (IMP-618). |
 | `useAccessibleDialog.ts` | Shared modal behaviour: focus restore on close, `Tab` trapping inside the topmost dialog, `Escape` handling, initial focus. |
 | `useActionNotice.ts` | One placed success/error notice: readable minimum time, dismiss, scroll/busy pause, and errors that stay until dismissed. |
 | `useAsyncSubmitLock.ts` | Synchronous ref-based double-submit guard plus `useAsyncKeyedLock` for per-row actions, with `try/finally` release. |
-| `useSpeciesReset.ts` | Species-switch reset trigger: runs the caller's field-reset callback once per change, read through a ref so no dependency suppression is needed. |
+| `useKeyboardInset.ts` | Publishes how much of the viewport the on-screen keyboard covers as `--kb-inset` on `<html>`, so form-bearing sheets shrink above it instead of hiding the field being typed in. |
 | `useVirtualWindow.ts` | Zero-dependency scroll-window virtualizer for long lists and tables. |
 | `webFileActions.ts` | Browser download/upload wrappers: share-first export, object-URL cleanup, blob reading, native bridge hooks for a wrapper shell. |
 | `webPdfActions.ts` | Raster → baseline JPEG conversion on an offscreen canvas and pure PDF byte download, with no PDF library and no network. |

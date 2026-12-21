@@ -1231,7 +1231,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
 
   it('opens and cancels the Add Chore form', () => {
     renderHub();
-    const add = screen.getByRole('button', { name: /Add Chore/ });
+    const add = screen.getByRole('button', { name: /Add Task/ });
     fireEvent.click(add);
     expect(add.getAttribute('aria-expanded')).toBe('true');
     expect(screen.getByPlaceholderText(/Check water line/)).toBeTruthy();
@@ -1242,8 +1242,8 @@ describe('SpeciesDashboardScreen hub backlog', () => {
 
   it('saves a chore from the tasks block form', async () => {
     const { store } = renderHub();
-    fireEvent.click(screen.getByRole('button', { name: /Add Chore/ }));
-    const title = screen.getByLabelText('Chore title');
+    fireEvent.click(screen.getByRole('button', { name: /Add Task/ }));
+    const title = screen.getByLabelText('Task title');
     fireEvent.change(title, { target: { value: 'Check water line' } });
     const form = title.closest('form') as HTMLFormElement;
     fireEvent.submit(form);
@@ -1287,7 +1287,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
 
   it('opens the breeding lab from the pairings block', () => {
     const { onNavigate } = renderHub();
-    const lab = screen.queryByRole('button', { name: /Open Breeding Lab/ });
+    const lab = screen.queryByRole('button', { name: /Open Breeding Record/ });
     expect(lab).toBeTruthy();
     if (lab) fireEvent.click(lab);
     expect(onNavigate).toHaveBeenCalledWith('breeding');
@@ -1613,7 +1613,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
   it('flags a stale post-birth chore and recalculates it from the breeding block', async () => {
     const { data } = stalePostBirthFixture();
     const { store } = renderHub({ activeData: data });
-    const shift = await screen.findByRole('button', { name: /Shift 1 Post-Birth Chore/ });
+    const shift = await screen.findByRole('button', { name: /Shift 1 Post-Birth Task/ });
     fireEvent.click(shift);
     await waitFor(() =>
       expect(store.recalculateBreedingPostBirthTasks).toHaveBeenCalledWith('br-stale')
@@ -1632,7 +1632,7 @@ describe('SpeciesDashboardScreen hub backlog', () => {
     fireEvent.click(record);
     const titleStart = birthTask.title.split(':')[0];
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`^Delete chore .*${titleStart}`) })
+      screen.getByRole('button', { name: new RegExp(`^Delete task .*${titleStart}`) })
     );
     await waitFor(() => expect(store.deleteTask).toHaveBeenCalledWith(birthTask.id));
   });

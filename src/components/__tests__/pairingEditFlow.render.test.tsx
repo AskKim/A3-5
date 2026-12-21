@@ -170,7 +170,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     });
     fireEvent.click(rowTap);
 
-    await screen.findByRole('heading', { name: /Rabbit Pairing & Breeding Notes/ });
+    await screen.findByRole('heading', { name: /Rabbit Breeding Record/ });
     expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe(sire.id);
     expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe(dam.id);
     expect((screen.getByLabelText('Breeding Date') as HTMLInputElement).value).toBe('2026-12-01');
@@ -287,7 +287,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
       name: `Edit pairing ${formatPairingLabel(dam.name, sire.name)}`,
     });
     expect(editControl.textContent).toContain('Edit');
-    expect(screen.getByRole('button', { name: /Shift 1 Post-Birth Chore/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Shift 1 Post-Birth Task/ })).toBeTruthy();
     fireEvent.click(editControl);
     expect(window.sessionStorage.getItem('pedigree:edit-pairing')).toBe(born.id);
     expect(navigate).toHaveBeenCalledWith('breeding');

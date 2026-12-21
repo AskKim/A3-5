@@ -169,7 +169,7 @@ describe('CalendarImportModal review refusals', () => {
 
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'Nothing was written — the pairings could not be created.'
+        'Nothing was written because the pairings could not be created. Try again.'
       )
     );
     expect(onCreateBreedings).toHaveBeenCalledTimes(1);
@@ -208,7 +208,7 @@ describe('CalendarImportModal review refusals', () => {
     });
     renderModal({ tasks: [task], onDeleteTask });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     expect(screen.getByText(/Clear 1 outdated \(overdue\) task\? It will be deleted\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Clear 1 task' }));
 

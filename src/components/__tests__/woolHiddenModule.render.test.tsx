@@ -10,7 +10,7 @@
  * bring the real panel back. It also checks documents omit wool sections/columns while hidden.
  * PART 2 — FOR AI / DEVELOPERS:
  *
- * This render test sits beside the module-hidability checks (`hiddenModuleDoors.render.test.tsx`,
+ * This render test sits beside the module-hidability checks (`backupExportSurfaces.render.test.tsx`,
  * `moduleGating.render.test.tsx`) rather than inside a gate that moves a threshold. The module
  * registry marks `wool` hidden; the keeper build stubs `WoolHarvestPanel` through
  * `MODULE_MOUNTED_PANELS.wool`, and `ModuleOwned` gates it at runtime.

@@ -16,7 +16,12 @@ import { AlertTriangle, Download, Home, RefreshCw, Settings, ShieldAlert } from 
 import React from 'react';
 import { getDiagnosticsPort } from '../app/ports/diagnostics';
 import { RouteChunkError } from '../utils/lazyRoute';
+import { runningShellBuildInfo } from '../utils/staleShell';
 import { downloadTextFile } from '../utils/webFileActions';
+import { KeeperActionField, readKeeperAction } from '../utils/keeperActionField';
+
+const CB1 = 'min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] ';
+const CB0 = `${CB1}bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5`;
 
 interface DevelopmentErrorBoundaryProps {
   children: React.ReactNode;
@@ -85,7 +90,14 @@ export class DevelopmentErrorBoundary extends React.Component<
         import('../domain/syncAndExports'),
       ]);
       const summary = await getDiagnosticsPort().getDiagnosticSummary(entries);
-      const report = formatSupportReportText(entries, summary, null);
+      const report = formatSupportReportText(
+        entries,
+        summary,
+        null,
+        undefined,
+        runningShellBuildInfo(),
+        readKeeperAction()
+      );
       const filename = `pedigree-development-fault-${formatTimestampedBackupSlug()}.txt`;
       await downloadTextFile(filename, report, 'text/plain');
       this.setState({
@@ -138,6 +150,8 @@ export class DevelopmentErrorBoundary extends React.Component<
           {message}
         </div>
 
+        <KeeperActionField />
+
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
@@ -151,7 +165,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.props.onExitToSettings}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className={CB0}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
             Back to Settings
@@ -160,7 +174,7 @@ export class DevelopmentErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.props.onExitToHome}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-semibold inline-flex items-center gap-1.5"
+            className={CB0}
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             All Species Home
@@ -170,7 +184,7 @@ export class DevelopmentErrorBoundary extends React.Component<
             type="button"
             disabled={this.state.exportBusy}
             onClick={() => void this.handleDownloadCrashLogTxt()}
-            className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className={`${CB1}bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-50`}
           >
             <Download className="w-4 h-4" aria-hidden="true" />
             {this.state.exportBusy ? 'Exporting Logs...' : 'Download Crash Logs (.TXT)'}

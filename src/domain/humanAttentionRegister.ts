@@ -93,7 +93,7 @@ export interface HumanRegisterSection {
  * Day the register was last reconciled with the repo, shown to the reader as a stamp. Nothing gates
  * on it — the evidence anchors, not a calendar, are what keep the page honest.
  */
-export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-17';
+export const HUMAN_REGISTER_REVIEWED_ON = '2026-12-21';
 
 export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.freeze([
   {
@@ -237,8 +237,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Decide the licence the extracted engine will ship under, and record the decision with the extraction work.',
         doneWhen: 'The extraction milestone starts with the licence already chosen.',
         tier: 'soft',
-        evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
-        plan: 'docs/plans/handoff-v4-engine-extraction.yaml',
+        evidence: [{ path: 'docs/agent/rules/ENGINE_REPO_SETUP.md', contains: 'licence' }],
       },
       {
         id: 'decision-v4-start',
@@ -248,7 +247,12 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         action: 'Say when V4 starts, or leave the plans parked until you do.',
         doneWhen: 'The V4 plans say whether they are active, or the answer is recorded.',
         tier: 'soft',
-        evidence: [{ path: 'docs/plans/handoff-v4-engine-extraction.yaml', contains: 'licence' }],
+        evidence: [
+          {
+            path: 'docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md',
+            contains: 'tag still gates any extraction work',
+          },
+        ],
       },
       {
         id: 'decision-v5-extras',
@@ -339,7 +343,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [
           { path: 'scripts/chunk-budget.json', contains: '"precacheKiB": 4639' },
-          { path: 'docs/agent/findings/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
+          { path: 'docs/app/admin/IPHONE_UPDATE_PAGE_NOT_FOUND_2026-12-17.md', contains: 'Kim ruled on 2026-12-17' },
         ],
       },
       {
@@ -357,22 +361,6 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
-        id: 'decision-w1-store-split',
-        title: 'Say whether the workspace store split starts',
-        summary:
-          'The shape pass measured the store at 1,422 lines, with 51 files over 1,000 lines and 14 functions of 500 or more. A split moves state, closures and call order, and no diff can prove that unchanged, so it cannot be a refactor a chat takes on its own.',
-        action:
-          'Say yes or no to starting row W1 of `workorder-spaghetti-shape-residuals`. If yes, the split gets its own work order with its own gates and lands nothing until those gates exist.',
-        doneWhen: 'The plan row says started with its work order, or parked, and no chat has touched the store.',
-        tier: 'hard',
-        note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
-        evidence: [
-          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W1' },
-          { path: 'src/hooks/useWorkspaceStore.ts', contains: 'useWorkspaceStore' },
-        ],
-        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
-      },
-      {
         id: 'decision-w7-helper-bodies',
         title: 'Pick the winning body for the 34 doubled helper names',
         summary:
@@ -383,10 +371,12 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         note: 'Raised by the 2026-12-13 spaghetti-audit shape pass.',
         evidence: [
-          { path: 'docs/plans/workorder-spaghetti-shape-residuals.yaml', contains: 'W7' },
+          {
+            path: 'docs/app/admin/spaghetti-w6-coat-explorer-allele-options.md',
+            contains: "W7: wait on the owner's choice",
+          },
           { path: 'src/components/JudgeNotebookScreen.tsx', contains: 'parseDollarsToCents' },
         ],
-        plan: 'docs/plans/workorder-spaghetti-shape-residuals.yaml',
       },
       {
         id: 'decision-first-run-device-card',
@@ -432,7 +422,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/speciesDashboard/SpeciesShowsList.tsx', contains: 'onDeleteShow(s.id)' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-delete-confirm' },
         ],
       },
       {
@@ -447,7 +437,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/domain/showResults.ts', contains: 'const effectiveLegs = Math.max(' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-legs-count-rule' },
         ],
       },
       {
@@ -462,23 +452,23 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/domain/showResults.ts', contains: 'const isEligible = !isGrandChampion && effectiveLegs >= GC_LEG_TARGET;' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-gc-eligibility-and-copy' },
         ],
       },
       {
         id: 'decision-shows-elegs-door-and-certificate-entry',
         title: 'Decide who owns the herd E-Legs door and whether a certificate may enter an animal in a show',
         summary:
-          'Turning on e-legs alone leaves the Herd with no E-Legs button; the button lives behind the separate hidden leg-entry stub. Separately, E-Legs Add certificate defaults to sortedShows[0] when the animal is not entered in any show, says “slots left for this animal at this show”, and saving the photo silently adds the animal to the show string.',
+          'Turning on e-legs alone left the Herd with no E-Legs button; the button used to live behind the separate hidden leg-entry stub, which was retired in 56b6e153e so e-legs owns both the screen and the button (MODULE_FIELD_HOMES.md). Separately, E-Legs Add certificate defaulted to sortedShows[0] when the animal was not entered in any show, said “slots left for this animal at this show”, and saving the photo silently added the animal to the show string (fixed in 56b6e153e).',
         action:
-          'Decide whether the Herd E-Legs button belongs to e-legs (or leg-entry remains a separate switch), and whether Add certificate may pick an unentered show or must offer only entered shows (or say it will enter the animal).',
+          'Confirm the Herd E-Legs button stays owned by e-legs (leg-entry is retired) and that Add certificate may pick only entered shows; both changes landed in 56b6e153e.',
         doneWhen: 'A keeper who turns on the E-Legs module can reach it from the Herd, and the certificate form either refuses unentered shows or states the entry change.',
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/HerdScreen.tsx', contains: 'LegEntryButton' },
           { path: 'src/components/ELegsScreen.tsx', contains: 'Enter this animal in a show before adding a certificate.' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-elegs-door-and-certificate-entry' },
         ],
       },
       {
@@ -493,7 +483,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/routes/shows.tsx', contains: "id: 'shows'" },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-module-routes-address' },
         ],
       },
       {
@@ -508,7 +498,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Shows, awards and legs keeper walk.',
         evidence: [
           { path: 'src/components/herd/AnimalProfileView.tsx', contains: 'Registration / GC' },
-          { path: 'docs/agent/findings/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
+          { path: 'docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md', contains: 'decision-shows-identity-field-placement' },
         ],
       },
       {
@@ -540,7 +530,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/hooks/workspaceStore/useAnimalsCrud.ts', contains: 'Kits keep a marker.' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-bulk-delete-honesty' },
         ],
       },
       {
@@ -556,7 +546,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/herd/HerdBulkActionBar.tsx', contains: 'Restore to Active' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-archive-restore-controls' },
         ],
       },
       {
@@ -572,39 +562,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
         evidence: [
           { path: 'src/components/AnimalEditorModal.tsx', contains: "isAppRouteEnabled('pedigree-cards')" },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
-        ],
-      },
-      {
-        id: 'decision-herd-blank-sort-and-row-format',
-        title: 'Say where blank values sort and how an empty breed reads on a Herd row',
-        summary:
-          'Sort: Ear Tattoo / ID puts the untattooed animal first, while Sort: Breed (A–Z) and Sort: Newest DOB put the blank one last. An animal with no breed and no variety prints “Doe · · Active” on its Herd row and the same double dot shows on the animal profile header.',
-        action:
-          'Decide whether blank tattoos sort first or last with the other sorts, and whether a missing breed or variety collapses its separator on the row.',
-        doneWhen:
-          'The three blank-value sort orders follow one rule and a row with no breed has no empty separator.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/herdSelectors.ts', contains: "(a.tattoo || '').localeCompare(b.tattoo || '')" },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-blank-sort-and-row-format' },
-        ],
-      },
-      {
-        id: 'decision-herd-virtual-window-footer',
-        title: 'Say what Viewing 1–17 of 55 means on the Herd list',
-        summary:
-          'With 55 animals the Herd list footer reads “Viewing 1–17 of 55” at 390 and “Viewing 1–18 of 55” at 1280, then changes to “37–55” or “38–55” at the end. The numbers are the virtual window rows rendered in the DOM, including overscan rows outside the viewport, not the rows visible on screen and not pages.',
-        action:
-          'Decide whether the footer says the rendered window, the rows actually in view, or real page ranges, or whether the footer is dropped on a virtual list.',
-        doneWhen:
-          'The footer count matches what a keeper sees on screen, or the wording states exactly what it counts.',
-        tier: 'soft',
-        note: 'Raised by the 2026-12-15 Herd screen keeper walk.',
-        evidence: [
-          { path: 'src/components/herd/HerdListCard.tsx', contains: 'Viewing {herdVirtual.windowRange.startIndex + 1}' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-virtual-window-footer' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-for-sale-control-owner' },
         ],
       },
       {
@@ -620,7 +578,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the missing visible label is already in the 2026-12-15 keyboard pass finding.',
         evidence: [
           { path: 'src/components/HerdScreen.tsx', contains: 'Search ${speciesProfile.name} by name' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-search-copy' },
         ],
       },
       {
@@ -635,8 +593,8 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
         evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No external backup exported yet' },
-          { path: 'docs/agent/findings/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
+          { path: 'src/domain/backupStatus.ts', contains: 'No external backup saved yet' },
+          { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
         ],
       },
       {
@@ -653,7 +611,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/domain/reportCatalog.ts', contains: 'buildReportCatalogForSpecies' },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Reports catalogue hidden-module policy',
           },
         ],
@@ -675,7 +633,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Link 4-H / FFA Project Book (optional)',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Ledger modal project-book field',
           },
         ],
@@ -697,7 +655,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'const handleExportCsv = async () =>',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Mileage export error presentation',
           },
         ],
@@ -719,7 +677,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Scheduled: {formatReadableDate(log.scheduledDateIso)}',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Processed-harvest scheduled date',
           },
         ],
@@ -740,7 +698,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'Economics &amp; 4-H Ledger',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Hub card hidden-module naming',
           },
         ],
@@ -759,7 +717,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         evidence: [
           { path: 'src/domain/reportGenerators.ts', contains: 'built.emptyMessage ||' },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'Empty Reports wording',
           },
         ],
@@ -781,7 +739,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: 'No {youthBooksLabel} Project Record Books Yet',
           },
           {
-            path: 'docs/agent/findings/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
+            path: 'docs/app/admin/KEEPER_WALK_REPORTS_ECONOMICS_2026-12-15.md',
             contains: 'ProjectsTab one-organisation wording',
           },
         ],
@@ -799,7 +757,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'OPEN — no decision needed today; waits on Kim, not urgent.',
         evidence: [
           {
-            path: 'docs/agent/findings/QR_HANDOFF_2026-12-16.md',
+            path: 'docs/app/admin/QR_HANDOFF_2026-12-16.md',
             contains: 'OPEN — no decision needed today',
           },
           {
@@ -820,11 +778,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Raised by the 2026-12-17 docs-move inventory.',
         evidence: [
           {
-            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
             contains: 'all UNCLEAR: staging shelf rule does not cover it',
           },
           {
-            path: 'docs/agent/findings/DOCS_MOVE_INVENTORY_2026-12-17.md',
+            path: 'docs/app/admin/DOCS_MOVE_INVENTORY_2026-12-17.md',
             contains: 'an archive in `AskKim/buffy`',
           },
         ],
@@ -845,7 +803,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
             contains: '`backup/nightly-upkeep-state`',
           },
           {
-            path: 'docs/agent/state/screenshot-cleanup-2026-12-16.md',
+            path: 'docs/app/admin/screenshot-cleanup-2026-12-16.md',
             contains: '`backup/screenshots-before-cleanup-2026-12-16`',
           },
           {
@@ -867,12 +825,29 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'Kim’s leaning is on the ideas page ideas/keeper-outbox-design-2026-12-17.md in the AskKim/buffy repo (commit b93e9f718).',
         evidence: [
           {
-            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            path: 'docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
             contains: 'all 16 outbox operations queued by 8 offline items stayed in IndexedDB',
           },
           {
-            path: 'docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
+            path: 'docs/app/admin/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md',
             contains: 'QUEUE-UI-3',
+          },
+        ],
+      },
+      {
+        id: 'decision-dependabot-dev-dependencies-branch',
+        title: 'Keep or dismiss the old Dependabot dev-dependencies branch',
+        summary:
+          'The branch `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e` still exists on `origin` in AskKim/A3-5. The 2026-12-19 branch triage left it for Kim: keep it or dismiss it. It is a small decision, not urgent.',
+        action:
+          'Say keep or dismiss for `dependabot/npm_and_yarn/dev-dependencies-9c83fea29e`. No agent deletes or dismisses it until you choose.',
+        doneWhen: 'The branch is kept or dismissed as you chose.',
+        tier: 'soft',
+        note: 'Raised by the 2026-12-19 branch triage; the branch lives on the remote, so the only in-repo record is the wire entry it came from.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'Owner decides the old Dependabot dev-dependencies branch',
           },
         ],
       },
@@ -888,11 +863,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'hard',
         evidence: [
           {
-            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'the done condition is NOT met on the reload path',
           },
           {
-            path: 'docs/agent/findings/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
+            path: 'docs/app/admin/OFFLINE_SWITCH_BUILD_UPDATE_2026-12-17.md',
             contains: 'OFFLINE-STALE-FRESH-RELOAD-ON-1',
           },
         ],
@@ -978,7 +953,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen:
           'A sign-in started from the Windows shell and a sign-in started from the Android app both return to the app, and the calendar or cloud folder connects on each.',
         tier: 'hard',
-        note: 'Held by the Phase 1 row in `docs/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
+        note: 'Held by the Phase 1 row in `AskKim/staging/plans/workorder-windows-installer.yaml`. The Android half also needs the wrapper handler, which is a stub today: `android-wrapper/app/src/main/java/org/askkim/pedigree/wrapper/ExternalNavigationBridge.kt`, `onOAuthRedirectIntent`.',
         evidence: [{ path: 'src/utils/googleCalendarClient.ts', contains: 'redirect_uri' }],
       },
     ],
@@ -1052,14 +1027,14 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         summary:
           'The V4 extraction writes into two repositories that do not exist yet: `engine` and `starter`. The plan stops at C2/C5 until you create them and give their URLs.',
         action:
-          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `docs/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
+          'Create an empty `engine` repository and an empty `starter` repository under your account, then write both URLs into `AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml`.',
         doneWhen: 'Both repositories exist with their URLs recorded in the plan.',
         tier: 'hard',
         note: 'Absorbs the C2 and C5 owner gates in `handoff-v4-boot-lock-shims-and-cutover`.',
         evidence: [
           {
-            path: 'docs/plans/handoff-v4-boot-lock-shims-and-cutover.yaml',
-            contains: 'owner: settings-owner-created-repos',
+            path: 'docs/agent/rules/ENGINE_REPO_SETUP.md',
+            contains: 'Create both empty repositories now',
           },
         ],
       },
@@ -1092,6 +1067,49 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         doneWhen: 'The install succeeds over the old version and every record is still there.',
         tier: 'soft',
         evidence: [{ path: 'prompts/preflight/uni/human-review-needed.md', contains: 'Install And Smoke-Test' }],
+      },
+      {
+        id: 'device-windows-exe-run',
+        title: 'Run the Windows EXE on a real Windows machine',
+        summary:
+          'The Windows shell builds and its Linux checks pass, but no run of the built installer or portable EXE on a real Windows machine is recorded on current main. A Windows machine and Kim’s word are both still missing, and no agent here has one.',
+        action:
+          'On a Windows 11 machine, install the newer NSIS `.exe` or open the portable zip built from current main. Open the app, save a record, close it late and early, turn the network off during a save, restart, and check that the records and the last record are still there. Then work through the real-Windows checklist in `desktop-wrapper/UPDATER_RELEASE.md` for the updater and record the result.',
+        doneWhen:
+          'Kim reports the Windows EXE opened, the save and reopen checks passed, and the Linux/Windows runtime proof is recorded.',
+        tier: 'soft',
+        note:
+          'The Windows state and findings pages moved to `AskKim/buffy`; the open checklist stays in `desktop-wrapper/README.md` and `desktop-wrapper/UPDATER_RELEASE.md`.',
+        evidence: [
+          {
+            path: 'desktop-wrapper/README.md',
+            contains: 'still open and must be recorded on a real Windows machine',
+          },
+          {
+            path: 'docs/agent/team/wire/chats.md',
+            contains: 'this is not a Windows runtime proof',
+          },
+        ],
+      },
+      {
+        id: 'device-breed-filter-phone-check',
+        title: 'Check the No breed filter on your phone',
+        summary:
+          'HERD-NOBREED-FILTER-1 added a `No breed (N)` option with its Active count to the Herd breed filter, and the automated test passes. The phone test list lives outside this repo, so the real-device check still waits on Kim.',
+        action:
+          'On the phone, open the Herd screen, open the breed filter and confirm that `No breed (N)` shows the right count, picks only the animals with no breed, and closes cleanly.',
+        doneWhen:
+          'Kim says the No breed option shows the right count and lists only the no-breed animals on her phone.',
+        tier: 'soft',
+        note:
+          'HERD-NOBREED-FILTER-1 landed on 2026-12-18; the phone test list is in `AskKim/buffy` `agent/PHONE_TEST_LIST.md` and is not in this repo.',
+        evidence: [
+          { path: 'src/components/HerdScreen.tsx', contains: 'No breed (${noBreedCount})' },
+          {
+            path: 'src/components/__tests__/herdRegistry.render.test.tsx',
+            contains: 'HERD-NOBREED-FILTER-1: adds a No breed option',
+          },
+        ],
       },
       {
         id: 'proof-ios-iphone-15',
@@ -1139,11 +1157,11 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         note: 'CAL-BRED-DUE-1 landed at merge `7e4106c74`; the state page and findings page dated 2026-12-17 hold the proof and what waits.',
         evidence: [
           {
-            path: 'docs/agent/state/calendar-import-bred-due-2026-12-17.md',
+            path: 'docs/app/admin/calendar-import-bred-due-2026-12-17.md',
             contains: 'My calendar titles have no species code',
           },
           {
-            path: 'docs/agent/findings/CALENDAR_BRED_DUE_2026-12-17.md',
+            path: 'docs/app/admin/CALENDAR_BRED_DUE_2026-12-17.md',
             contains: 'a Kim-side import of the full `.ics` is the final check',
           },
         ],

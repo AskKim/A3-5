@@ -181,7 +181,7 @@ describe('useHubBackupActions', () => {
     const { container } = renderHub({ section: 'backup' });
 
     // `binder-export` ships hidden, so the shipped archive button is the plain complete archive.
-    fireEvent.click(button(/Complete Archive \(\.ZIP\)/));
+    fireEvent.click(button(/Complete Backup \(\.ZIP\)/));
 
     await waitFor(() => expect(container.textContent).toMatch(/device|memory|caution/i));
     expect(downloaded.binary).toHaveLength(0);
@@ -212,7 +212,7 @@ describe('useHubImportActions', () => {
   it('runs the species roster exporter through the export port', async () => {
     renderHub({ section: 'exporters' });
 
-    fireEvent.click(button(/Export Rabbit Herd Roster Spreadsheet/));
+    fireEvent.click(button(/Export Rabbit Herd/));
 
     await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
     expect(screen.getByRole('status').textContent).toMatch(/Export|CSV|roster/i);
@@ -303,7 +303,7 @@ describe('useHubImportActions handler group', () => {
       await result.current.handleDeltaFilesUpload(fileList([oversizedDelta()]));
     });
 
-    expect(setSyncError).toHaveBeenCalledWith(expect.stringMatching(/exceeds the rational/));
+    expect(setSyncError).toHaveBeenCalledWith(expect.stringMatching(/which is over the/));
     expect(parseDeltaFileTextAsync).not.toHaveBeenCalled();
   });
 
@@ -496,6 +496,9 @@ describe('useHubImportActions handler group', () => {
       await result.current.handleRunExporter({ ...descriptor!, id: 'missing-exporter', name: 'Missing Export' });
     });
 
-    expect(setExporterError).toHaveBeenCalledWith(expect.stringMatching(/missing-exporter|unknown/i));
+    expect(setExporterError).toHaveBeenCalledWith(
+      'Could not export Missing Export. Try again, or use a JSON backup instead.'
+    );
+    expect(setExporterError).not.toHaveBeenCalledWith(expect.stringMatching(/missing-exporter|unknown/i));
   });
 });

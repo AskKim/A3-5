@@ -13,13 +13,13 @@
 
 export type BodyConditionScale = 5 | 9;
 
-export const OLD_BODY_CONDITION_SCALE: BodyConditionScale = 5;
+const OLD_BODY_CONDITION_SCALE: BodyConditionScale = 5;
 export const NEW_BODY_CONDITION_SCALE: BodyConditionScale = 9;
 
 export const OLD_BODY_CONDITION_NOTE =
   'Saved on the old 1–5 scale. Enter a new score to move it to 1–9.';
 
-export function normalizeBodyConditionScale(value: unknown): BodyConditionScale | undefined {
+function normalizeBodyConditionScale(value: unknown): BodyConditionScale | undefined {
   if (value === 5 || value === '5' || value === '1-5' || value === '1–5') return 5;
   if (value === 9 || value === '9' || value === '1-9' || value === '1–9') return 9;
   return undefined;
@@ -28,10 +28,6 @@ export function normalizeBodyConditionScale(value: unknown): BodyConditionScale 
 /** Untagged care-log scores predate the 1–9 change, so they resolve to the old 1–5 scale. */
 export function resolveBodyConditionScale(log: { bodyConditionScale?: unknown }): BodyConditionScale {
   return normalizeBodyConditionScale(log.bodyConditionScale) ?? OLD_BODY_CONDITION_SCALE;
-}
-
-export function isOldBodyConditionScale(log: { bodyConditionScale?: unknown }): boolean {
-  return resolveBodyConditionScale(log) === OLD_BODY_CONDITION_SCALE;
 }
 
 export function formatBodyConditionScore(score: number, scale: BodyConditionScale): string {

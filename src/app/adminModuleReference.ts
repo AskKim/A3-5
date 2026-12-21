@@ -202,7 +202,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Read by the Import / Export Hub: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
+      'Read by Import/Export: the Source Platform selector only offers the spreadsheet/JSON importer while this module is active, and the importer panel and OCR queue go when no importer module is left — the panel is stubbed out of the hub chunk then, so no format loses it early.',
   },
   'csv-exporter': {
     id: 'csv-exporter',
@@ -212,13 +212,13 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     evidence: 'tested',
     hideEffect: 'launcher',
     hideNote:
-      'Two exporter cards leave the hub: Herd Roster Spreadsheet and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
+      'Two exporter cards leave the hub: Herd and Breed Registry & Show Worksheets. The exporter section is stubbed only once every export format is hidden.',
   },
   'backup-vault': {
     id: 'backup-vault',
     title: 'Backup vault',
     summary:
-      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind the Import / Export Hub.',
+      'Portable encrypted backup envelopes, rolling snapshots and the restore path behind Import/Export.',
     suite: 'src/domain/__tests__/backupVault.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -229,7 +229,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'ics-calendar',
     title: 'ICS calendar',
     summary:
-      'Builds the .ics files and Google/Outlook links for breeding, kindling, weaning and chore dates.',
+      'Builds the .ics files and Google/Outlook links for breeding, kindling, weaning and task dates.',
     suite: 'src/domain/__tests__/calendarExport.test.ts',
     evidence: 'tested',
     hideEffect: 'launcher',
@@ -337,7 +337,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
   },
   importExport: {
     id: 'importExport',
-    title: 'Import / Export Hub',
+    title: 'Import/Export',
     summary:
       'The single screen for backup, restore, import, archive and raw database export — one place instead of scattered buttons.',
     suite: 'src/components/__tests__/importExportHubBackupRestore.render.test.tsx',
@@ -352,7 +352,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'dashboard',
     title: 'Species dashboard',
     summary:
-      'The per-species start screen: pregnancies due, today’s chores, ready-to-breed animals and quick actions.',
+      'The per-species start screen: pregnancies due, today’s tasks, ready-to-breed animals and quick actions.',
     suite: 'src/components/__tests__/speciesDashboardHub.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -512,7 +512,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'tasks',
     title: 'Tasks',
     summary:
-      'The species chore list: add a chore, tick it off or delete it, and open the animal it belongs to; the hub task block and launcher are the same module.',
+      'The species task list: add a task, tick it off or delete it, and open the animal it belongs to; the hub task block and launcher are the same module.',
     suite: 'src/components/__tests__/tasksScreen.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',
@@ -545,7 +545,7 @@ export const ADMIN_MODULE_REFERENCE: ModuleReferenceTable = {
     id: 'calendar',
     title: 'Calendar',
     summary:
-      'One month view of everything dated for a species: shows and entry deadlines, open chores, and breedings (bred and due), with moon phases and holiday markers.',
+      'One month view of everything dated for a species: shows and entry deadlines, open tasks, and breedings (bred and due), with moon phases and holiday markers.',
     suite: 'src/components/__tests__/calendarScreen.render.test.tsx',
     evidence: 'tested',
     hideEffect: 'screen',

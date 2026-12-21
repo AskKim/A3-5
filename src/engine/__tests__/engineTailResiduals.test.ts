@@ -63,7 +63,7 @@ describe('sanitization byte limits', () => {
     const unreadable = validateUploadFileSize('herd.zip', Number.NaN, 1024, 'a ZIP archive');
     expect(unreadable).toEqual({
       ok: false,
-      error: 'Could not read "herd.zip": invalid file size reported.',
+      error: 'Could not read "herd.zip": file size is not valid. Pick the file again.',
     });
 
     const empty = validateUploadFileSize('herd.zip', 0, 1024, 'a ZIP archive');

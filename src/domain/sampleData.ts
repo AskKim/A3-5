@@ -64,8 +64,12 @@ export {
 interface SeedFamilySpec {
   species: string;
   breed: string;
+  /** A real variety of the primary breed. */
   varietyA: string;
+  /** A second real variety of the primary breed (or the only variety when the breed has one). */
   varietyB: string;
+  /** A real variety of the second breed; defaults to `varietyB` for species without an ARBA list. */
+  secondBreedVariety?: string;
   tagPrefix: string;
   breederName: string;
   cagePrefix: string;
@@ -120,7 +124,8 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
     species: 'Rabbit',
     breed: 'New Zealand',
     varietyA: 'Red',
-    varietyB: 'Red',
+    varietyB: 'Broken Red',
+    secondBreedVariety: 'Standard', // Californian's only ARBA variety
     tagPrefix: 'NZR',
     breederName: 'Copper Creek Rabbitry',
     cagePrefix: 'Hutch R',
@@ -256,8 +261,9 @@ const SPECIES_SEED_SPECS: SeedFamilySpec[] = [
   {
     species: 'Guinea Pig',
     breed: 'Abyssinian',
-    varietyA: 'Red',
+    varietyA: 'Agouti',
     varietyB: 'Brindle',
+    secondBreedVariety: 'Red', // Teddy's ARBA variety
     tagPrefix: 'ABY',
     breederName: 'Clover Patch Caviary',
     cagePrefix: 'Cavy Loft CV',
@@ -510,6 +516,7 @@ export function buildSampleDataForSpecies(
     shareGrandsireForLinebreeding: false,
   };
 
+  const secondBreedVariety = spec.secondBreedVariety ?? spec.varietyB;
   const slug = spec.species.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   // Age ladder. Every mating in the set must be one a breeder would accept: a dam bred before her
@@ -908,7 +915,7 @@ export function buildSampleDataForSpecies(
       archived: true,
       daysOld: altFoundationDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.01),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       cage: '',
       legs: 2,
       regSuffix: '9401',
@@ -924,7 +931,7 @@ export function buildSampleDataForSpecies(
       archived: true,
       daysOld: altFoundationDaysOld - 30,
       weightGrams: Math.round(spec.avgAdultGrams * 1.02),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       cage: '',
       legs: 2,
       regSuffix: '9402',
@@ -964,7 +971,7 @@ export function buildSampleDataForSpecies(
       status: 'Active',
       daysOld: altSireDaysOld,
       weightGrams: spec.avgAdultGrams,
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       cage: `${spec.cagePrefix}-09`,
       legs: 2,
       regSuffix: '9410',
@@ -981,7 +988,7 @@ export function buildSampleDataForSpecies(
       status: 'Active',
       daysOld: altDamDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 1.03),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       cage: `${spec.cagePrefix}-10`,
       legs: 1,
       regSuffix: '9411',
@@ -1016,7 +1023,7 @@ export function buildSampleDataForSpecies(
       status: 'Junior',
       daysOld: 88,
       weightGrams: Math.round(spec.juniorGrams * 1.02),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       genoRaw: crossGeno,
       cage: `${spec.cagePrefix}-12`,
       legs: 0,
@@ -1036,7 +1043,7 @@ export function buildSampleDataForSpecies(
       status: 'Active',
       daysOld: linebredDamDaysOld,
       weightGrams: Math.round(spec.avgAdultGrams * 0.99),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       cage: `${spec.cagePrefix}-13`,
       legs: 1,
       regSuffix: '9426',
@@ -1053,7 +1060,7 @@ export function buildSampleDataForSpecies(
       status: 'Junior',
       daysOld: 80,
       weightGrams: Math.round(spec.juniorGrams * 0.96),
-      variety: spec.varietyB,
+      variety: secondBreedVariety,
       genoRaw: crossGeno,
       cage: `${spec.cagePrefix}-14`,
       legs: 0,
@@ -1207,7 +1214,7 @@ export function buildSampleDataForSpecies(
       },
     ],
     notes:
-      'Born litter with no animal rows yet — one live kit was fostered onto a co-op dam. Open it and use Add offspring to herd to test that flow.',
+      'Born litter with no animal rows yet — one live kit was fostered onto a co-op dam. Open it and use Add kits to herd to test that flow.',
     createdAt: ts,
     updatedAt: ts,
   };
@@ -1536,6 +1543,8 @@ export function buildFullPredefinedSampleSnapshot(
     ignoredTaskIds: existingSettings?.ignoredTaskIds ?? [],
     dismissedTaskGroupKeys: existingSettings?.dismissedTaskGroupKeys ?? {},
     dismissedMemoAlertSignatures: existingSettings?.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText: existingSettings?.allSpeciesMemoText ?? '',
+    allSpeciesMemoUpdatedAt: existingSettings?.allSpeciesMemoUpdatedAt,
     includePhotoOnPedigree: existingSettings?.includePhotoOnPedigree ?? false,
     feedTagPurgeWindowDays: existingSettings?.feedTagPurgeWindowDays ?? 60,
     enableJudgeNotebook: existingSettings?.enableJudgeNotebook ?? false,

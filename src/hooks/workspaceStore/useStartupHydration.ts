@@ -198,7 +198,7 @@ function resolveRequestedLanding(
         'Linked cage or pen was not found in local records (it may have been deleted).';
     } else if (deepTarget.taskId) {
       landing.statusMessage =
-        'Linked calendar chore was not found in local records (it may have been deleted).';
+        'Linked calendar task was not found in local records (it may have been deleted).';
     }
     return landing;
   }
@@ -207,7 +207,7 @@ function resolveRequestedLanding(
       ? 'Scanned animal profile was not found in local records on this device.'
       : deepTarget.cageId
         ? 'Linked cage or pen was not found in local records on this device.'
-        : 'Linked calendar chore was not found in local records on this device.';
+        : 'Linked calendar task was not found in local records on this device.';
     return landing;
   }
   if (requestedRoute) {
@@ -485,7 +485,7 @@ export function useStartupHydration(deps: StartupHydrationDeps): void {
         );
         setActiveSpeciesName(emergencySnapshot.settings.defaultSpecies || 'Rabbit');
         setRoute('home');
-        const recoveryMessage = `Local database hit a startup error and automatically recovered using ${result.recoverySource}. Open Settings -> Developer -> Diagnostics & Support to inspect logs.`;
+        const recoveryMessage = `The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.`;
         // Rule 6: written to the record as well as shown, so a crash notice can never be lost again.
         recordBootEntry({
           kind: 'crash',

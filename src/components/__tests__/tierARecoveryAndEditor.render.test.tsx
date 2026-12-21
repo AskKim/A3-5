@@ -545,6 +545,30 @@ describe('ColdStoreModal', () => {
     await waitFor(() => expect(handlers.onDeleteArchive).toHaveBeenCalledWith('archive-1'));
   });
 
+  it('reports a failed restore without raw detail', async () => {
+    const onRestoreArchive = vi.fn(async () => {
+      throw new Error('Archive checksum failed');
+    });
+    render(
+      <ColdStoreModal
+        isOpen
+        opfsSupported
+        coldBundles={[makeColdStoreEntry()]}
+        autoOffloadEnabled={false}
+        {...handlers}
+        onRestoreArchive={onRestoreArchive}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Restore to Active/i }));
+    await waitFor(() =>
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not restore the archived herd. Check device storage, then try again.'
+      )
+    );
+    expect(screen.getByRole('alert').textContent).not.toContain('Archive checksum failed');
+  });
+
   it('restores to active status and requests the bundle be removed after restore', async () => {
     render(
       <ColdStoreModal
@@ -617,8 +641,11 @@ describe('UnifiedBackupVaultPanel', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
     await waitFor(() =>
-      expect(screen.getByRole('alert').textContent).toContain('QuotaExceededError')
+      expect(screen.getByRole('alert').textContent).toBe(
+        'Could not save this backup snapshot. Try again.'
+      )
     );
+    expect(screen.getByRole('alert').textContent).not.toContain('QuotaExceededError');
   });
 
   it('confirms before restoring an OPFS snapshot', async () => {
@@ -669,7 +696,7 @@ describe('AnimalEditorModal', () => {
 
     expect(screen.getByRole('dialog', { name: `Edit ${animal.name}` })).toBeTruthy();
     expect(
-      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+      screen.getByRole('button', { name: `Save ${animal.species}` })
     ).toBeTruthy();
   });
 
@@ -680,7 +707,7 @@ describe('AnimalEditorModal', () => {
     renderEditor({ initialAnimal: animal, onSave });
 
     fireEvent.click(
-      screen.getByRole('button', { name: `Save this ${animal.species.toLowerCase()}` })
+      screen.getByRole('button', { name: `Save ${animal.species}` })
     );
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
     expect(onSave.mock.calls[0][0].id).toBe(animal.id);

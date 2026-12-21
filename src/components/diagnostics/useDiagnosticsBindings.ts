@@ -47,6 +47,7 @@ import {
   StorageProtectionStatus,
   verifyStorageQuotaForDiagnosticAction,
 } from '../../app/ports/storageProtection';
+import { runningShellBuildInfo } from '../../utils/staleShell';
 import { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import {
   copyTextWithFallback,
@@ -95,8 +96,9 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const logViewerId = `${basePanelId}-log-viewer`;
   const nativeDiagDescId = `${basePanelId}-native-wrapper-diagnostics-desc`;
 
-  const [includeDataInBundle, setIncludeDataInBundle] = useState(true);
-  const [includePhotosInBundle, setIncludePhotosInBundle] = useState(true);
+  const [includeDataInBundle, setIncludeDataInBundle] = useState(false);
+  const [includePhotosInBundle, setIncludePhotosInBundle] = useState(false);
+  const [keeperAction, setKeeperAction] = useState('');
   const [recipientEmail, setRecipientEmail] = useState(() => config.supportEmail);
   const [recipientEmailError, setRecipientEmailError] = useState<string | null>(null);
   const actionLock = useAsyncSubmitLock();
@@ -268,7 +270,18 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const list = await getDiagnosticsPort().listDiagnosticLogs();
       const sum = await getDiagnosticsPort().getDiagnosticSummary(list);
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.txt`;
-      await downloadTextFile(filename, formatSupportReportText(list, sum, snapshot), 'text/plain');
+      await downloadTextFile(
+        filename,
+        formatSupportReportText(
+          list,
+          sum,
+          snapshot,
+          undefined,
+          runningShellBuildInfo(),
+          keeperAction
+        ),
+        'text/plain'
+      );
       setLastBuiltMailMeta(null);
       setFeedback(`Downloaded ${filename} (${list.length} log entries + current app state).`);
     });
@@ -281,7 +294,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
       const filename = `pedigree-error-logs-${formatTimestampedBackupSlug()}.json`;
       await downloadTextFile(
         filename,
-        buildErrorLogsJson(list, sum, snapshot),
+        buildErrorLogsJson(list, sum, snapshot, runningShellBuildInfo(), keeperAction),
         'application/json'
       );
       setLastBuiltMailMeta(null);
@@ -348,8 +361,10 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
           entries: list,
           summary: sum,
           snapshot: bundleSnapshot,
+          keeperAction,
           includeData: includeDataInBundle,
           includePhotos: includePhotosInBundle,
+          buildInfo: runningShellBuildInfo(),
         });
 
         const recipient = emailValidation.email;
@@ -423,7 +438,14 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
   const handleCopySupportText = async () => {
     const list = await getDiagnosticsPort().listDiagnosticLogs();
     const sum = await getDiagnosticsPort().getDiagnosticSummary(list);
-    const report = formatSupportReportText(list.slice(0, 60), sum);
+    const report = formatSupportReportText(
+      list.slice(0, 60),
+      sum,
+      undefined,
+      undefined,
+      runningShellBuildInfo(),
+      keeperAction
+    );
     const copyMode = await copyTextWithFallback(report);
     if (copyMode !== 'unsupported') {
       setManualCopyBox(null);
@@ -498,6 +520,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     includePhotosInBundle,
     isMountedRef,
     isSectionExpanded,
+    keeperAction,
     lastBuiltMailMeta,
     localStorageStatus,
     logFilter,
@@ -542,6 +565,7 @@ export function useDiagnosticsBindings(props: DiagnosticsAndSupportPanelProps) {
     setHealthReport,
     setIncludeDataInBundle,
     setIncludePhotosInBundle,
+    setKeeperAction,
     setLastBuiltMailMeta,
     setLocalStorageStatus,
     setLogFilter,

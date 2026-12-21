@@ -11,8 +11,8 @@
  * No token exchange and no secret live on the native side.
  */
 
-export const NATIVE_OAUTH_REDIRECT_SCHEME = 'org.askkim.wrapper.oauth';
-export const NATIVE_OAUTH_REDIRECT_PATH = '/oauth2redirect';
+const NATIVE_OAUTH_REDIRECT_SCHEME = 'org.askkim.wrapper.oauth';
+const NATIVE_OAUTH_REDIRECT_PATH = '/oauth2redirect';
 export const NATIVE_OAUTH_REDIRECT_URI = `${NATIVE_OAUTH_REDIRECT_SCHEME}:${NATIVE_OAUTH_REDIRECT_PATH}`;
 
 export type NativeOAuthOutcome = 'code' | 'cancelled' | 'error';

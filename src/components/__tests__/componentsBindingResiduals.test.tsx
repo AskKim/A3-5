@@ -409,7 +409,7 @@ describe('useHubBackupActions — backup export arms', () => {
     await result.current.handleDownloadTimestampedFullBackup();
 
     expect(params.setBackupError).toHaveBeenCalledWith(
-      expect.stringContaining('Blocked empty backup export')
+      'The backup was not saved because the app could not read the herd records in memory. Wait for pending saves, or reload the page, then try again.'
     );
     expect(params.setZipExportBusy).toHaveBeenCalledWith(null);
   });
@@ -463,8 +463,26 @@ describe('useHubBackupActions — archive arms', () => {
 
     const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
     const message = calls[calls.length - 1][0] as string;
-    expect(message).toContain('disk full');
-    expect(message).toContain('Timestamped Backup');
+    expect(message).toBe(
+      'Could not build the complete archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
+    );
+    expect(message).not.toContain('disk full');
+    expect(message).toContain('Timestamped Full Backup (.JSON)');
+  });
+
+  it('names the Timestamped Full Backup (.JSON) button when the complete archive fails', async () => {
+    ports.buildCompleteBackupZipToOpfsTmpOffThread.mockRejectedValueOnce(new Error('disk full'));
+    const params = makeBackupParams();
+    const { result } = renderHook(() => useHubBackupActions(params));
+
+    await result.current.handleDownloadCompleteZip(true);
+
+    const calls = (params.setBackupError as ReturnType<typeof vi.fn>).mock.calls;
+    const message = calls[calls.length - 1][0] as string;
+    expect(message).toBe(
+      'Could not build the complete archive (.ZIP), so use Timestamped Full Backup (.JSON) instead.'
+    );
+    expect(message).not.toContain('Timestamped Backup (');
   });
 
   it('refuses a photos-only archive when the vault holds no photos', async () => {
@@ -495,7 +513,10 @@ describe('useHubBackupActions — archive arms', () => {
 
     await result.current.handleDownloadSqlite();
 
-    expect(params.setBackupError).toHaveBeenCalledWith(expect.stringContaining('unavailable'));
+    expect(params.setBackupError).toHaveBeenCalledWith(
+      'Could not export the database file here. Use Timestamped Backup (.JSON) instead.'
+    );
+    expect(params.setBackupError).not.toHaveBeenCalledWith(expect.stringContaining('unavailable'));
     expect(ports.downloadBinaryFile).not.toHaveBeenCalled();
   });
 
@@ -740,6 +761,24 @@ describe('useHubBackupActions — restore commit arms', () => {
     );
     expect(params.setImportError).not.toHaveBeenCalledWith('database locked');
     expect(params.setPendingRestoreInspection).not.toHaveBeenCalledWith(null);
+  });
+
+  it('sends a photos-only ZIP at restore to the Merge door instead of trying it again', async () => {
+    const params = makeBackupParams({
+      pendingRestoreInspection: { inspection, mode: 'replace', archiveBytes: new Uint8Array([1]) },
+      onImportBackupArchive: vi.fn(async () => {
+        throw new Error(
+          'This ZIP contains only animal photos (photos/manifest.json without herd tables). Use "Merge (.JSON / .ZIP)" to restore photos without wiping your records.'
+        );
+      }),
+    });
+    const { result } = renderHook(() => useHubBackupActions(params));
+
+    await result.current.handleConfirmPendingRestore();
+
+    expect(params.setImportError).toHaveBeenCalledWith(
+      '"backup.zip" holds only animal photos, so it cannot replace your records. Use Merge (.JSON / .ZIP) to add its photos. Nothing in your records were changed.'
+    );
   });
 
   it('ignores a commit with nothing pending', async () => {
@@ -1129,7 +1168,9 @@ describe('useSettingsSyncBindings — preference form, notices and launchers', (
         target: { files: [new File(['x'], 'logo.png')], value: '' },
       } as unknown as ChangeEvent<HTMLInputElement>);
     });
-    expect(result.current.logoError).toBe('bad image');
+    expect(result.current.logoError).toBe(
+      'Could not use the selected logo image. Choose a JPG, PNG, or WebP image and try again.'
+    );
 
     optimizerPorts.optimizeImageFile.mockResolvedValueOnce({
       thumbnailDataUrl: 'data:image/png;base64,AAAA',

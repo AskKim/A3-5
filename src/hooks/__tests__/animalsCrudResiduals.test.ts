@@ -350,13 +350,8 @@ describe('archiveAnimalsAction status transitions', () => {
 
     await archiveAnimalsAction(deps, ['a1'], false);
 
-    const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock
-      .calls[0][0] as Animal[];
-    expect(batch[0].status).toBe('Active');
-    expect(batch[0].archived).toBe(false);
-    expect(deps.notify).toHaveBeenCalledWith(
-      'Moved 1 animal back to Active herd. Details cleared by a delete stay cleared.'
-    );
+    expect(deps.adapter.saveAnimalsBatch).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith('Already in Active herd.');
   });
 
   it('does nothing when the snapshot ref is empty', async () => {

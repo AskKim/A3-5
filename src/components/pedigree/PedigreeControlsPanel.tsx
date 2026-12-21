@@ -32,6 +32,7 @@ import { formatLegCount } from '../../domain/showResults';
 import {
   Animal,
   formatSexForSpecies,
+  getSpeciesParentLabels,
   isAnimalArchived,
   normalizePedigreeGenerationDepth,
   type PedigreeGenerationDepth,
@@ -96,6 +97,7 @@ export type PedigreeControlsPanelProps = Pick<
 
 export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   const { animals, coi, compact, conflictsByAnimalId, generations, handleJumpToHistoryIndex, handleOpenBlankTemplateModal, handleOpenPrintModal, handleSelectRootFromDropdown, hasVisibleGenotypes, herdById, historyAnimals, isArbaFlagOverlayActive, onChangeGenerations, onIgnoreConflicts, onOpenAnimalInHerd, onRestoreConflictAlert, onToggleIncludePhotoOnPedigree, printHydrating, settings, slots, speciesProfile, subject, subjectPrimaryPhoto, subjectShowSummary, treeAnalysis, zoom } = props;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const drawnGenerations = resolveDrawnPedigreeGenerations(generations);
   const generationOptions: PedigreeGenerationDepth[] = Array.from(
     { length: MAX_DRAWN_PEDIGREE_GENERATIONS - MIN_DRAWN_PEDIGREE_GENERATIONS + 1 },
@@ -131,8 +133,11 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div>
-              <label className="sr-only" htmlFor="pedigree-subject-select">
-                Select {speciesProfile.name} Subject
+              <label
+                className="block text-[11px] font-medium text-[var(--workspace-muted)] mb-1"
+                htmlFor="pedigree-subject-select"
+              >
+                Choose a {speciesProfile.name.toLowerCase()}
               </label>
               <select
                 id="pedigree-subject-select"
@@ -159,7 +164,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                   <>
                     {showShowTerms && (
                     <div className="text-xs font-mono tabular-nums text-[var(--workspace-muted)]">
-                      Wright COI:{' '}
+                      Inbreeding (COI):{' '}
                       <strong className="text-[var(--workspace-ink)]">
                         {(coi?.coiPercent ?? 0).toFixed(2)}%
                       </strong>{' '}
@@ -260,7 +265,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               disabled={printHydrating}
               aria-busy={printHydrating}
               onClick={() => void handleOpenPrintModal('formal_certificate')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65 pbtn"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
@@ -281,7 +286,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               type="button"
               onClick={handleOpenBlankTemplateModal}
               title="Generate a clean blank write-in pedigree template for printing or .HTM / PDF export"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap pbtn"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template
@@ -402,7 +407,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
         })()}
 
         <p className="text-[11px] text-[var(--workspace-muted)] sm:text-xs">
-          Set an animal's own parents in Herd → the animal → Edit → Parents → Sire ({speciesProfile.maleLabel}) / Dam ({speciesProfile.femaleLabel}) → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
+          Set an animal's own parents in Herd → the animal → Edit → Parents → {parentLabels.sire} / {parentLabels.dam} → Save {speciesProfile.name} (above "More details (optional) — genetics, registry numbers and notes"); a logged breeding fills the parents of the kits it creates at kindling, never the adult's own.
         </p>
 
         {/*
@@ -429,10 +434,13 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                 <div className="font-semibold text-[var(--workspace-ink)]">
                   Not eligible for ARBA show registration yet — {treeAnalysis.subjectKnown3Gen}/14
                   {' '}Gen 1–3 ancestors named
+                  {treeAnalysis.missingAncestorSlotCount === 0 && treeAnalysis.blockingAnimalNodeCount > 0
+                    ? '; ARBA fields incomplete'
+                    : ''}
                 </div>
                 {/* The heading names ARBA show registration; this sentence says what to type and what still works. */}
                 <div className="text-[11px] text-[var(--workspace-muted)]">
-                  Type Sire ({speciesProfile.maleLabel}), Dam ({speciesProfile.femaleLabel}) and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
+                  Type {parentLabels.sire}, {parentLabels.dam} and their parents back 3 generations. It blocks nothing else: herd records, weights, breedings and backups still work.
                 </div>
                 {treeAnalysis.subjectRegistration?.isBlocking && (
                   <div className="text-[11px] text-[var(--workspace-ink)] font-medium">

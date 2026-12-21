@@ -247,7 +247,7 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
     expect(sireSummary.gcProgress.shortLabel).toBe('GC-4421');
   });
 
-  it('feeds show results into Evans .HTM, Shareable Card, Offline PDF, Binder, and Male/Female reports', () => {
+  it('feeds show results into the formal .HTM pedigree, Shareable Card, Offline PDF, Binder, and Male/Female reports', () => {
     // The report's show columns follow the `shows` module; this case asks for them.
     const sire = makeAnimal('sire-1', {
       name: 'Apollo',
@@ -340,16 +340,16 @@ describe('showResults — structured placements, awards, GC progress & E-Leg vau
       shows: [show],
     });
 
-    // 1. Evans .HTM Pedigree
-    const evansHtml = generateFormalPedigreeHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
+    // 1. Formal .HTM Pedigree
+    const formalHtml = generateFormalPedigreeHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {
       shows: [show],
       careLogs: [],
     });
-    expect(evansHtml).toContain('Legs / GC:</strong> 1 leg');
-    expect(evansHtml).not.toContain('/3 legs');
-    expect(evansHtml).toContain('RIS · BOV');
-    expect(evansHtml).toContain('G-901');
-    expect(evansHtml).toContain('2 legs');
+    expect(formalHtml).toContain('Legs / GC:</strong> 1 leg');
+    expect(formalHtml).not.toContain('/3 legs');
+    expect(formalHtml).toContain('RIS · BOV');
+    expect(formalHtml).toContain('G-901');
+    expect(formalHtml).toContain('2 legs');
 
     // 2. Shareable Pedigree Card
     const cardHtml = generateShareablePedigreeCardHtml(kit, [sire, doe, kit], profiles, settings, 3, undefined, {

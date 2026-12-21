@@ -41,7 +41,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `routes/calendar.tsx` | The Calendar route: shows, chores and breedings on one month, read-only, with Month and Agenda views. |
 | `routes/memo.tsx` | The Species Memo route: free-form per-species notes. |
 | `routes/hider-helper.tsx` | The Hide Module Helper route: the module reference chart and live switch list. |
-| `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-6 generation ancestry tree. |
+| `routes/pedigree.tsx` | The Pedigree Explorer route: the 3-8 generation ancestry tree. |
 | `routes/prompts.tsx` | The Prompts Directory route, reached from Admin. |
 | `routes/reports.tsx` | The Reports route: printable rosters and inventory summaries. |
 | `routes/settings.tsx` | The Settings route: preferences, storage defense, sync and diagnostics. Loads `routeViews/SettingsRouteView` lazily, so the props builder stays out of the boot chunk. |
@@ -76,21 +76,20 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `importExportHubStoreProps.ts` | The same seam for the Import / Export Hub: the store's import, export, backup and vault keys plus the shell's snapshot and navigation callbacks in, `ImportExportHubScreen` props out. |
 | `CrashErrorBoundary.tsx` | The recovery screen (and support file) shown instead of a blank page after a crash. |
 | `DevBuildBanner.tsx` | A dev-only strip in the shell that says when the working tree is ahead of the page you are looking at; a production build shows nothing. |
-| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. |
+| `ActionNotice.tsx` | The short confirmation beside the control the keeper just used: sage success with a tick, terracotta error with a warning, and a chunky Dismiss button. Also exports `GoogleSignInNotice`, the calm warm-terracotta note shown wherever Google sign-in is offered: "Google sign-in is not ready yet", with a sentence that connecting may not finish and the rest of the app works without it. |
 | `AsyncErrorToastHost.tsx` | The non-blocking notice when a background job fails or pauses. |
 | `ShellModals.tsx` | The four app-level lazy dialogs the shell opens: calendar sync, storage recovery, health library and documentation. |
 | `StorageWarningBanner.tsx` | The strip that says storage refused a save or lost a database, and to export a backup. |
 | `saveFailureScope.ts` | Which save area a failed save belongs to, from the action label the reporter carries ("save location R-04" -> cages, "save Weight entry" -> care); first match wins, and an area the line never claims falls through to `screen`. Lazy, beside the line, so the boot store keeps only the label. |
 | `SaveFailureNotice.tsx` | The short "Not saved. Open the warning." line, mounted once per save area with that area's `SaveFailureScope`. It sticks to the bottom of its own area, so a keeper scrolled down a long screen still sees it, and its button brings the full message in the banner into view. |
-| `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. |
+| `DialogShell.tsx` | The one overlay element every dialog renders: `role="dialog"`, `aria-modal`, the accessible name and backdrop dismissal, with focus trapping left to `useAccessibleDialog`. Scroll bodies put the More above / More below cues in flow so they never cover a field. |
 | `PrimaryNav.tsx` | The desktop primary navigation: real anchors, filtered once, and the parent route lit for a nested screen. |
 | `MobileBottomNav.tsx` | The phone bottom bar: one grid track per rendered button, safe-area and 44px targets from the shell CSS, parent lit for a nested screen. |
-| `PWAInstallButton.tsx` | The install offer and the offline banner. |
 | `PwaInstallBanner.tsx` | The shell's install offer: one line on a phone, the full line at `sm` and up, the in-flow tap note that replaces the bar while it shows, and the one persisted dismissal flag. |
 | `InstallTapNotice.tsx` | The exact install tap lines and the in-flow note that takes the bar's place under the header, never covering it. |
 | `WipedStorageRecoveryModal.tsx` | Detecting browser-cleared storage and offering recovery instead of an empty barn. |
 | `AboutModal.tsx` | What the app is, and the statement that records stay on the device. |
-| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
+| `HelpDocumentationModal.tsx` | In-app help: one honest sentence that the guides are still being written, and no guide content on screen. Its module data holds the drafted keeper docs (`KEEPER_HELP_DOCS`: Active, Archived, and Retired; Backups, Restore and Snapshots; Weights and Weigh-ins; Breeding and Kindling; Litters and Kits; Tasks and the Master Task List; Care Journal Entries), not displayed yet. The `documentation` module owns this file and ships hidden, so a release build stubs it out and no door opens it. |
 | `ShortcutsHelpDialog.tsx` | The keyboard quick reference: sixteen rows, each route row dropped while its screen is hidden, and the way into the guides only while the `documentation` module is on. Its own lazy chunk, so hiding the guides cannot take it out of the release. |
 
 ## Herd, animals and species
@@ -148,7 +147,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 
 | File | Owns |
 | --- | --- |
-| `PedigreeScreen.tsx` | The pedigree explorer (three to six generations). |
+| `PedigreeScreen.tsx` | The pedigree explorer (three to eight generations). |
 | `PrintPreviewModal.tsx` | Sandboxed print preview of pedigrees and cage cards, and the one place a PDF download asks about characters the font cannot print. |
 | `PdfPrintWarningDialog.tsx` | Names the field, the value and the characters a PDF would lose, and offers go back or print with the marks. |
 | `print-preview/PreviewToolbar.tsx` | Print-preview title row: close, per-export toggles, zoom, share/download/PDF, copy summary, e-mail and print. |
@@ -171,6 +170,7 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | --- | --- |
 | `BenchScreen.tsx` | The fast sequential chore-entry screen down a row of cages. |
 | `bench/BenchQuickAddModal.tsx` | Compact barn-side Quick Add Animal modal with Dam recent-litter lookup. |
+| `WeightUnitSelect.tsx` | Shared weight field (number box and unit drop-down) used by every screen that types a weight: Bench, Quick Add, Care Journal, the animal editor, litter milestones, goal curves, wool harvests and processing logs. Compact unit labels (lb/oz, lb#oz, lb, kg, g) keep both 44px targets on one line with a 16px gap at 200% phone width. |
 | `SchedulerGantt.tsx` | The drag-and-drop barn timeline, priority warnings and device reconciliation. |
 | `JournalScreen.tsx` | The private, date-organised journal per species. |
 | `SpeciesHubBlocks.tsx` | The species-hub block map: task, breeding, cage and show panels wired to the dashboard's handlers. |
@@ -221,12 +221,13 @@ load together when the screen is opened, so neither sits in the boot chunk. Neve
 | `LostAndFoundPage.tsx` | The owner's pre-release look at the screens, dialogs and error states nobody sees for months: one row each, a link or a Show me panel that renders the real component, a Mark as seen control, and a 30-day summary. Drawn inside the Admin chunk; the seen log is the browser's own copy plus `src/domain/adminSeenLog.json`. |
 | `MarkdownLite.tsx` | A small dependency-free Markdown renderer (headings, lists, tables, fenced code, quotes, inline bold/code/links) for the Admin operator pages, so they read as formatted text rather than raw source. |
 | `ActiveSpeciesSwitcher.tsx` | The "Species:" bar above a species workspace, lifted out of the boot-locked shell. It decides for itself whether it belongs on the route: hidden on Home, Settings, Import/Export, Developer and every Admin-owned screen (`showsSpeciesSwitcher`), so a new Admin sub-page needs no shell edit. |
-| `AdminScreen.tsx` | The owner's toolkit: a list of doors to the prompts directory, the suggestion backlog, the module reference and the workflows directory (all four leave Settings). Hiding `admin` takes the page and every screen it owns with it. |
+| `AdminScreen.tsx` | The owner's toolkit: a list of doors to the prompts directory, the suggestion backlog, the module reference and the workflows directory (all four leave Settings), plus the in-place Simulate errors, Storage Stress, Lost & Found and Run pages. Hiding `admin` takes the page and every screen it owns with it. |
 | `AdminWorkflowsScreen.tsx` | The Admin -> Workflows page: every GitHub workflow grouped by the work it does, each row opening that file's own `PART 1 — FOR HUMANS` summary and saying plainly when a workflow has none. Read-only, owned by `admin` through the `workflows` module. |
 | `AdminInstallerBuildsPage.tsx` | The Admin Installer builds page, opened in place by `AdminScreen`: newest successful Android APK and Windows installer runs on `main`, plain Fresh/Stale with reasons, newer in-progress notice, run commit, build date, artifact names with expiry state, exact run Artifacts and workflow links, plain failure card with retry, and a Quick-add photo pack card that downloads, validates and caches `admin-quick-add-pack.json` on this device for offline Admin Quick Add. Public GitHub API reads, no token, no record writes; the pack cache is local only. |
 | `AdminQuickAddPanel.tsx` | The Admin-owned **Admin Quick Add** button and inline panel at the top of Add Rabbit Record: presets 5/10/25/50 and custom 1–200, fresh random `qadd-` rabbits with varied text fields, cached-pack photos or text-only fallback, and a Clear button that removes only `qadd-` rows. Declared in `MODULE_MOUNTED_PANELS.admin`, so a keeper build stubs it to `() => null` and drops the button. |
 | `ModuleReferenceScreen.tsx` | The module chart: a read-only table of every registered module in four groups — framework, framework modules that travel with Admin, content, and the modules that cannot be hidden — each with what hiding it really does, plus a quick jump to any group. Owned by `admin`. |
 | `FactoryResetPanel.tsx` | The shared factory reset: says what will be deleted and that it cannot be undone, offers a backup download, and needs the typed phrase `ERASE EVERYTHING` from `@domain/developmentGuardrails` before it calls `@app/ports/factoryWipe` and opens the first-run screen. Rendered by the Settings page and the Storage Stress page; a later placement adds the same element. Not the developer console's sample-herd restore. |
+| `SimulateErrorsPage.tsx` | The Admin Simulate errors page: eight tiles (save did not hold, storage full, ArrayBuffer memory failure, OCR failure, offline, update-check failure, boot panic, unhandled render error) fail a real storage, connectivity, update or OCR seam or throw into the real CrashErrorBoundary or DevelopmentErrorBoundary, say what will happen and which recovery route to look for, log a SIMULATED entry, and show a global SIMULATED marker with the one Stop all simulations button; a reload clears every fault. Loaded lazily by the Admin route and kept out of the precache, so it leaves a keeper build whole and adds no static chunk edge. |
 | `StorageStressPage.tsx` | The Admin Storage Stress tool: four named sizes that write generated herd rows into their own species, `Find the edge` that writes growing batches until the browser refuses or the tool's cap is reached (100,000 rows or 2 GiB written by the run, whichever comes first) and names the rows and bytes at that point; Clear removes every marked row in its own "Remove the set" section, Export, a progress line and a report that names quota, a refused contiguous block or a crash. Detonate, Clear and the growing run each ask once, in the page, before they act; a safe size runs on one press. Drawn inside the Admin chunk, so it leaves a build with Admin. |
 | `HumanAttentionRegisterPage.tsx` | The owner's tick-list page, opened in place from Admin: release checks, owner-only decisions, accounts and secrets, repository settings, device proofs, and a read-only note of the agent queue. Ticks are local convenience only. Rendered inside the `admin` chunk; `verify:human-register` keeps its rows current. |
 | `RunPage.tsx` | The Admin run page, opened in place: the four plan counts from the committed `adminPlanRunSummary` snapshot, the queue plan by plan, and two short Markdown blocks that point at `docs/decisions/decisions.json` and state whose permissions the page talks about. Read-only — no store, no writes; the admin module hides it in the live build. |
@@ -283,6 +284,7 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `speciesDashboard/TaskCheckoffTray.tsx` | A breeding chore row's checkoff — the palpation outcome buttons and the birth tray that records live/stillborn counts — presentational, with the open tray and its fields kept by the screen. |
 | `speciesDashboard/NewTaskForm.tsx` | The Add Chore form under the task board — presentational, with the field state kept by the screen. |
 | `speciesDashboard/SpeciesTaskListPrintButton.tsx` | The "Print list" button beside the List / Gantt toggle — opens the one-page print preview of the open chores; it owns the preview's open state and loads the shared preview modal lazily, so the hub's chunk does not grow. |
+| `tasks/TasksPrintButton.tsx` | The "Print task list" button on the Tasks screen — opens the print preview of the rows the screen is showing right now, with the same filter and order; it owns the preview's open state and imports the shared preview modal statically, as the Breeding Tick Sheet button does. |
 | `speciesDashboard/SpeciesPulseStrip.tsx` | The species dashboard's summary metrics, hide control and route cards. |
 | `speciesDashboard/SpeciesAttentionAlerts.tsx` | The needs-attention and over-capacity notices. |
 | `speciesDashboard/CertificateLightbox.tsx` | The E-Leg certificate dialog, driven by the screen's accessible-dialog ref. |
@@ -308,9 +310,9 @@ callbacks it already read passed in as props. The screen still owns the state; t
 | `hub/HubBackupPanel.tsx` | Hub section: the backup card, optional encryption, redundant full-system ZIP backups and the OPFS vault card. |
 | `hub/HubImportsPanel.tsx` | Hub section: native merge/replace/SQLite entries, the encrypted-archive prompt, dry-run inspector, external importers, the paper OCR scanner and the calendar (`.ICS`) review entry. |
 | `hub/RestoreResultCard.tsx` | The restore result card: the summary lines the restore returned, rendered on their own so the words do not depend on the import panel staying drawn. |
-| `hub/backupSentences.ts` | The two plain sentences a keeper reads when a backup cannot be read, or one that read fine could not be restored; shared by the hub's restore doors and the wiped-storage recovery dialog, so no thrown parser text is ever shown. |
+| `hub/backupSentences.ts` | The two plain sentences a keeper reads when a backup cannot be read, or one that read fine could not be restored; shared by the hub's restore doors and the wiped-storage recovery dialog, so no thrown parser text is ever shown; names a foreign SQLite backup from another program (`OLD-FILE-5`), a too-small or cut-short SQLite backup (`OLD-FILE-6`), and a truncated SQLite file whose header still passes (`OLD-FILE-8`). |
 | `hub/backupSavedSentence.ts` | The one sentence the hub says after a complete archive is saved: animals, photo files and size, plus binder files only when this build can make them. The binder clause is absent when `binder-export` is hidden (defect BIND-1), so the line still reads whole. Pure, so its test is a string test. |
-| `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit. |
+| `hub/useHubBackupActions.ts` | The hub's backup export handlers: timestamped JSON, records-only JSON, complete and photos-only ZIPs, raw SQLite dump, archive upload and the pending-restore commit; the restore doors peek the file's first bytes so a renamed SQLite/JSON/ZIP backup is routed by contents, not extension (`OLD-FILE-7`). |
 | `hub/useHubImportActions.ts` | The hub's import and sync handlers: delta uploads, resumable directory sync and the exporter runner. |
 | `judge/JudgeHeader.tsx` | The notebook's header: back-to-hub and economics links, year filter, CSVs, annual report, re-enable banner, double-booking warning, KPI strip and tab bar. |
 | `judge/JudgeShowsTab.tsx` | The shows and bids table with its search, bid, contract and timeframe filters and quick bid/contract actions. |

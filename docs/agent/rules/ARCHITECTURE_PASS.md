@@ -74,7 +74,7 @@ schema already exist; the page points at them.
 - Read order for any coding task: [`AGENT_READING_MAP.md`](./AGENT_READING_MAP.md). The layers: [`../../../ARCHITECTURE.md`](../../../ARCHITECTURE.md) and [`../../knowledge/05-engine-features-app.md`](../../knowledge/05-engine-features-app.md).
 - What past sweeps already ruled out: [`SWEEP_RULED_OUT_AND_PHASES.md`](SWEEP_RULED_OUT_AND_PHASES.md). Read it before reporting, so a round does not re-solve a settled one.
 - Settled choices: [`../../decisions/decisions.json`](../../decisions/decisions.json). A finding that contradicts a live row is a finding against the row, and the row wins until the owner changes it.
-- What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../findings/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
+- What each screen reads and writes: [`SITE_FIELD_GUIDE.md`](../state/SITE_FIELD_GUIDE.md), a dated snapshot — re-check it.
 - Plan file, claim and row schema: [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md), [`PLAN_LIFECYCLE.md`](./PLAN_LIFECYCLE.md).
 
 This page adds the layer order, the finding bar, the record shape, the proof and the round close.
@@ -450,6 +450,6 @@ migrations and quota paths, the prerender and chunk graph, and the screens' empt
 
 1. Layer 1, boot and entry — cold boot, deep link, empty storage; `src/main.tsx`, `src/App.tsx`, `src/domain/bootEntryLocks.ts` (report only, never edit).
 2. Findings 1 and 2 are fixed in this round (see the dated blocks above); nothing else was touched.
-3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `docs/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
+3. Finding 3 (ten lists per screen) is parked behind the alpha.3 tag as row `E7` of `AskKim/staging/plans/handoff-v4-engine-extraction.yaml`; main closed and deleted the survey order file while this pass ran, so the row moved to the successor order rather than a new one.
 4. Storage's three React imports (finding 4) stay open; they are the first cut before an engine package can load alone.
 5. `isValidYmdIso` is still written twice (`src/domain/models/helpers.ts:1541`, `src/domain/breedingCalendar.ts:28`) — small, not fixed here.

@@ -20,21 +20,22 @@
  *   chart and the live switch list together. Nothing module-related stays behind as a second
  *   entry point on this page, so there is one heading and one place to edit a module.
  *
- * - The run page (`RunPage`) opens in place for the same reason: it reports the plan queue from
+ * - The run page (`RunPage`) opens in place for the same reason: it says where the plan queue went
+ *   when the plans left this repo, and it holds no count of its own.
  *   committed, test-checked data, and it is read-only, so it earns no route of its own.
  * It is deliberately not a control panel: the Module Hider stays a one-word edit in
  * `src/app/ModuleHider.ts`, which is what the release flow reviews. This screen must never write.
  */
 
 import { Activity, AlertTriangle, ArrowLeft, BookOpen, ClipboardCheck, ClipboardList, Download, FileCode2, FileText, HelpCircle, Layers, LayoutGrid, Lightbulb, ShieldCheck, X } from 'lucide-react';
-import { useState } from 'react';
+import React, { Suspense, useState } from 'react';
+import type { ComponentType } from 'react';
 // Both pages live under `src/app/adminDocs/` so they ride this Admin chunk. A root-level `docs/`
 // import is a layer violation (`verify:layers`), and a `.md` import outside a chunk would either
 // fail the build or move the prose into a shared chunk.
 import AGENT_EXPECTATIONS_MARKDOWN from '../app/adminDocs/AGENT_EXPECTATIONS.md?raw';
 import PRE_RELEASE_VERIFICATION_MARKDOWN from '../app/adminDocs/PRE_RELEASE_DEVICE_VERIFICATION.md?raw';
 import PROJECT_RULES_MARKDOWN from '../app/adminDocs/PROJECT_RULES.md?raw';
-import { ADMIN_PLAN_RUN_SUMMARY } from '../app/adminPlanRunSummary';
 import { HUMAN_REGISTER_OPEN_ITEMS } from '../domain/humanAttentionRegister';
 import { HumanAttentionRegisterPage } from './HumanAttentionRegisterPage';
 import { AdminInstallerBuildsPage } from './AdminInstallerBuildsPage';
@@ -51,6 +52,7 @@ import { LostAndFoundPage } from './LostAndFoundPage';
 // An owner tool with a full-page view inside this screen, like Lost & Found: it costs no module id
 // and no route, and it leaves the build whole when this Admin route is stubbed.
 import { StorageStressPage, type StorageStressStorePort } from './StorageStressPage';
+import type { SimulateErrorsPageProps } from './SimulateErrorsPage';
 
 interface AdminScreenProps {
   onBackToSettings: () => void;
@@ -65,6 +67,12 @@ interface AdminScreenProps {
     Partial<Pick<WorkspaceStore, 'hydrateSnapshotForExport' | 'recordBackupExport'>>;
   /** Opens one of the routes a Lost & Found row links to. */
   onOpenRoute?: (route: string) => void;
+  /** Diagnostics hook the Admin route passes in for the Simulate errors page. */
+  getDiagnosticsPort?: SimulateErrorsPageProps['getDiagnosticsPort'];
+  /** Real CrashErrorBoundary the Admin route passes in for the boot panic tile. */
+  crashErrorBoundary?: SimulateErrorsPageProps['CrashErrorBoundary'];
+  /** The lazily loaded Simulate errors page, handed over by the Admin route. */
+  simulateErrorsPage?: ComponentType<SimulateErrorsPageProps>;
 }
 
 const CARD_CLASS =
@@ -89,6 +97,44 @@ function HideModuleHelperButton({ onOpen }: { onOpen: () => void }) {
         The module chart and the live switch list: every module, what hiding it removes, and the
         copyable <span className="font-mono">MODULE_STATUS</span> block.
       </p>
+    </button>
+  );
+}
+
+
+type AdminToolTone = 'sage' | 'terracotta';
+
+function AdminToolCard({
+  label,
+  blurb,
+  icon: Icon,
+  tone = 'sage',
+  onClick,
+}: {
+  label: string;
+  blurb: React.ReactNode;
+  icon: React.ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>;
+  tone?: AdminToolTone;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
+    >
+      <div className="flex items-center gap-2">
+        <Icon
+          className={
+            tone === 'terracotta'
+              ? 'h-4 w-4 text-[var(--workspace-terracotta)]'
+              : 'h-4 w-4 text-[var(--workspace-sage)]'
+          }
+          aria-hidden="true"
+        />
+        <span className="text-sm font-semibold text-[var(--workspace-ink)]">{label}</span>
+      </div>
+      <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">{blurb}</p>
     </button>
   );
 }
@@ -122,11 +168,15 @@ export function AdminScreen({
   snapshot,
   store,
   onOpenRoute,
+  getDiagnosticsPort,
+  crashErrorBoundary,
+  simulateErrorsPage: SimulateErrorsPage,
 }: AdminScreenProps) {
   const [openDoc, setOpenDoc] = useState<OperatorDocId | null>(null);
   const [showAttentionRegister, setShowAttentionRegister] = useState(false);
   const [showLostAndFound, setShowLostAndFound] = useState(false);
   const [showStorageStress, setShowStorageStress] = useState(false);
+  const [showSimulateErrors, setShowSimulateErrors] = useState(false);
   const [showRunPage, setShowRunPage] = useState(false);
   const [showInstallerBuilds, setShowInstallerBuilds] = useState(false);
   const [backupBusy, setBackupBusy] = useState(false);
@@ -181,6 +231,20 @@ export function AdminScreen({
         store={store as StorageStressStorePort}
         onBackToAdmin={() => setShowStorageStress(false)}
       />
+    );
+  }
+
+  if (showSimulateErrors && getDiagnosticsPort && crashErrorBoundary && SimulateErrorsPage) {
+    return (
+      <Suspense fallback={null}>
+        <SimulateErrorsPage
+          React={React}
+          CrashErrorBoundary={crashErrorBoundary}
+          getDiagnosticsPort={getDiagnosticsPort}
+          onBackToAdmin={() => setShowSimulateErrors(false)}
+          onOpenRoute={onOpenRoute}
+        />
+      </Suspense>
     );
   }
 
@@ -286,9 +350,9 @@ export function AdminScreen({
       </section>
 
       {/*
-        The project state card. Every number here is read from data the repo already generates —
-        the plan snapshot from `npm run plan-run-summary` (a test fails when it drifts) and the
-        owner register — so this page never holds a count of its own.
+        The project state card. Its numbers come from the owner register, which the repo generates,
+        so this page never holds a count of its own. The plan counts left with the plans queue
+        (2026-12-19).
       */}
       <section className="space-y-3" aria-labelledby="admin-project-state-title">
         <div className="flex items-center gap-2">
@@ -300,50 +364,6 @@ export function AdminScreen({
             Project state
           </h2>
         </div>
-        <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              label: 'Free',
-              value: ADMIN_PLAN_RUN_SUMMARY.freePlans,
-              detail: 'Open plans no chat holds right now.',
-            },
-            {
-              label: 'Claimed',
-              value: ADMIN_PLAN_RUN_SUMMARY.claimedNow,
-              detail: 'Held by a chat whose heartbeat is inside 8 hours.',
-            },
-            {
-              label: 'Gated',
-              value: ADMIN_PLAN_RUN_SUMMARY.gatedPlans,
-              detail: `Aimed past ${ADMIN_PLAN_RUN_SUMMARY.milestone}.`,
-            },
-            {
-              label: 'Done today',
-              value: ADMIN_PLAN_RUN_SUMMARY.finishedToday,
-              detail: 'Plan files deleted since midnight.',
-            },
-          ].map((tile) => (
-            <div key={tile.label} className={CARD_CLASS}>
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--workspace-muted)]">
-                {tile.label}
-              </span>
-              <p className="mt-1 font-display text-2xl font-bold tabular-nums text-[var(--workspace-ink)]">
-                {tile.value}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-                {tile.detail}
-              </p>
-            </div>
-          ))}
-        </div>
-        <p className="text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans)} open plan file
-          {Number(ADMIN_PLAN_RUN_SUMMARY.totalPlans) === 1 ? '' : 's'} in{' '}
-          <code className="font-mono">docs/plans/</code>. These counts are rebuilt from those files
-          and their claim files by <code className="font-mono">npm run plan-run-summary</code>, and a
-          test fails when they drift, so this page cannot describe a queue that moved. The Run page
-          holds the same numbers plus every plan row.
-        </p>
         <div className="grid gap-3 lg:grid-cols-2">
           <div className={CARD_CLASS}>
             <h3 className="mb-2 font-display text-sm font-bold text-[var(--workspace-ink)]">
@@ -389,140 +409,64 @@ export function AdminScreen({
           </h2>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <button
-            type="button"
+          <AdminToolCard
+            label="Prompts directory"
+            blurb="The system instructions and prompts this project keeps, with their status and purpose."
+            icon={FileCode2}
             onClick={onOpenPrompts}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Prompts directory
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The system instructions and prompts this project keeps, with their status and purpose.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Suggestion backlog"
+            blurb="The owner's scratch pad of ideas, worked one entry at a time between releases. Moves with this page when the admin module is hidden."
+            icon={Lightbulb}
+            tone="terracotta"
             onClick={onOpenSuggestions}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <Lightbulb className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Suggestion backlog
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The owner's scratch pad of ideas, worked one entry at a time between releases. Moves
-              with this page when the admin module is hidden.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Workflows"
+            blurb="Every GitHub workflow in this build, grouped by the work it does, with the human summary from the top of each file."
+            icon={ClipboardList}
             onClick={onOpenWorkflows}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Workflows
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Every GitHub workflow in this build, grouped by the work it does, with the human
-              summary from the top of each file.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Human attention"
+            blurb="Everything that waits on a person — release checks, owner decisions, accounts and device proofs — with a tick list kept on this device."
+            icon={ClipboardCheck}
+            tone="terracotta"
             onClick={() => setShowAttentionRegister(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Human attention
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Everything that waits on a person — release checks, owner decisions, accounts and
-              device proofs — with a tick list kept on this device.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Lost & Found"
+            blurb="The rare screens, dialogs and error states in one list: open each one for real, mark it seen, and a stale row shows by its date."
+            icon={HelpCircle}
             onClick={() => setShowLostAndFound(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <HelpCircle className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Lost &amp; Found
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The rare screens, dialogs and error states in one list: open each one for real, mark it
-              seen, and a stale row shows by its date.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Storage Stress"
+            blurb="Write a named amount of fake herd data into its own species, then clear it again, to see where this device breaks."
+            icon={AlertTriangle}
+            tone="terracotta"
             onClick={() => setShowStorageStress(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 text-[var(--workspace-terracotta)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Storage Stress
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              Write a named amount of fake herd data into its own species, then clear it again, to see
-              where this device breaks.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Simulate errors"
+            blurb="Fail one real error path at a time to see its recovery route."
+            icon={AlertTriangle}
+            tone="terracotta"
+            onClick={() => setShowSimulateErrors(true)}
+          />
+          <AdminToolCard
+            label="Installer builds"
+            blurb="The newest Android APK and Windows installer builds on main, with GitHub links and a plain fresh or stale check."
+            icon={FileCode2}
             onClick={() => setShowInstallerBuilds(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <FileCode2 className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Installer builds
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              The newest Android APK and Windows installer builds on main, with GitHub links and a
-              plain fresh or stale check.
-            </p>
-          </button>
-
-          <button
-            type="button"
+          />
+          <AdminToolCard
+            label="Run page"
+            blurb="Where the plan counts and the plan list went when the plans moved to staging, with the owner register beside it."
+            icon={ClipboardList}
             onClick={() => setShowRunPage(true)}
-            className={`${CARD_CLASS} text-left hover:bg-[var(--workspace-subtle)] transition-colors`}
-          >
-            <div className="flex items-center gap-2">
-              <ClipboardList className="h-4 w-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              <span className="text-sm font-semibold text-[var(--workspace-ink)]">
-                Run page
-              </span>
-            </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[var(--workspace-muted)]">
-              How many plans wait, how many are claimed right now, and how many are not waiting on
-              the next release — with a pointer to the decision table.
-            </p>
-          </button>
+          />
         </div>
       </section>
 

@@ -5,10 +5,15 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 ## PART 1 — FOR HUMANS
 
-The code is green. The V3 gate is two must-works: CSV import works, and reading records back out of the
-calendar works (the Breeding month grid; Evans and Everbreed are after V3). The phone bar is not met on
-this record: the 2026-12-13 data-loss and database failures are not proved gone on both phones, and the
-tag call stays Kim's. See [`V3_TAG.md`](../V3_TAG.md).
+Alpha 3, the V3 tag and `v0.1.0-alpha.3` are one release and one gate.
+
+The code is green. The V3 gate is Kim's gate in the live row
+`2026-12-14-v3-gate-csv-in-and-out-imports-after-v3`: CSV import works fully, a friend imports their own
+herd through the CSV path, uses the app for a day without a dead end, and gets their data out and in
+whole. CSV in and CSV out work fully at V3; Evans and Everbreed are after V3 and before V4. Offline
+handling fixes are a firm tag block, and Kim's one phone check over them and the OAuth callback row has
+not happened yet. The phone bar is not met on this record: the 2026-12-13 data-loss and database
+failures are not proved gone on both phones, and the tag call stays Kim's. See [`V3_TAG.md`](../V3_TAG.md).
 
 ## PART 2 — FOR AI / DEVELOPERS
 
@@ -91,7 +96,7 @@ landed on `main` is live until you promote that branch and press Deploy Pages in
 
 None of them can break the release if left alone: she ships a data registry, and a long store body is
 ugly, not lethal. Details are in
-[`REFACTOR_PLAN_WORKSPACE_STORE.md`](REFACTOR_PLAN_WORKSPACE_STORE.md), which records **Cut 1 done**
+`AskKim/buffy` `agent/archive/state/REFACTOR_PLAN_WORKSPACE_STORE.md`, which records **Cut 1 done**
 (backup, restore and wipe wiring) and the `pdfExporter.ts` split done (now a 56-line entry). The store
 file is 1,630 lines and its hook spans lines 174–1627 (**1,454 lines**); **no block in it is over 80
 lines**, because `storeSliceBoundary` passes (max 68). The "13 files over 2,000 lines" list is stale —

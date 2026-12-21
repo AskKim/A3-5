@@ -528,7 +528,7 @@ describe('CalendarImportModal', () => {
         onDeleteTask={onDeleteTask}
       />
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await waitFor(() => expect(onDeleteTask).toHaveBeenCalledTimes(2));

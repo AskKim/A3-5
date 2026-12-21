@@ -202,7 +202,9 @@ describe('SQLite import seam', () => {
     );
 
     await waitFor(() =>
-      expect(view.result.current.errorMessage ?? '').toMatch(/file is not a database/)
+      expect(view.result.current.errorMessage).toBe(
+        'Could not load SQLite database file. Nothing was saved; try again.'
+      )
     );
     expect(view.result.current.snapshot!.animals).toHaveLength(before.animals.length);
   });

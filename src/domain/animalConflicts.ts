@@ -239,24 +239,13 @@ export function findAllSpeciesDuplicateTattooPeers(params: {
  * AND against other babies in the same litter batch.
  */
 /** The note written on every kit a litter registers, so the same litter can be found again. */
-export function buildLitterNotes(sireName: string, damName: string): string {
+function buildLitterNotes(sireName: string, damName: string): string {
   return `Auto-registered from ${sireName} × ${damName} litter.`;
 }
 
 /** The note written on an opt-in stillborn record, kept apart from the live litter marker. */
-export function buildStillbornLitterNotes(sireName: string, damName: string): string {
+function buildStillbornLitterNotes(sireName: string, damName: string): string {
   return `Auto-registered stillborn from ${sireName} × ${damName} litter.`;
-}
-
-/**
- * The number of animals a kindling offers: the live count, or the weaned count once the keeper
- * entered one. Stillborn young are never included.
- */
-export function survivorCountForLitter(liveBorn: number, weanedCount: number): number {
-  const live = Math.max(0, Math.round(Number(liveBorn) || 0));
-  const weaned = Math.max(0, Math.round(Number(weanedCount) || 0));
-  if (weaned > 0) return live > 0 ? Math.min(live, weaned) : weaned;
-  return live;
 }
 
 /**
@@ -872,7 +861,7 @@ export class ConcurrentEditConflictError extends Error {
 
 const MERGEABLE_ANIMAL_FIELDS: Array<{ field: keyof Animal; label: string }> = [
   { field: 'name', label: 'Name' },
-  { field: 'tattoo', label: 'Tattoo / Ear ID' },
+  { field: 'tattoo', label: 'ID' },
   { field: 'breed', label: 'Breed' },
   { field: 'variety', label: 'Variety / Color' },
   { field: 'sex', label: 'Sex' },
@@ -880,7 +869,7 @@ const MERGEABLE_ANIMAL_FIELDS: Array<{ field: keyof Animal; label: string }> = [
   { field: 'archived', label: 'Archived' },
   { field: 'needsAttention', label: 'Needs Attention' },
   { field: 'ignoredConflicts', label: 'Ignored Conflicts' },
-  { field: 'birthDateIso', label: 'Date of Birth' },
+  { field: 'birthDateIso', label: 'Birth Date' },
   { field: 'weightGrams', label: 'Weight' },
   { field: 'genotypeRaw', label: 'Genotype' },
   { field: 'genotype', label: 'Parsed Genotype' },

@@ -30,9 +30,13 @@
 #     - One request per landing also made each landing cancel the build its predecessor had asked
 #       for (`concurrency: pages, cancel-in-progress: true`), so a burst of merges deployed nothing
 #       until it paused. The request is now sent once per drain, on the final tip.
-#     - The build runs `bun run test` before publishing, so a merge with a red test publishes
-#       nothing and reports a red run. That step is kept on purpose: this same file publishes the
-#       live site from the `release` branch, and that press must stay gated.
+#     - The build used to run `bun run test` plus version, ledger, layer and typecheck gates, which
+#       repeated CI's work on the same commit (2026-12-18). CI covers the full unit suite with
+#       coverage, versions, decisions, layers/engine/extraction and lint on every push to `main`.
+#       Deploy now waits for that CI run on its exact commit and fails closed if CI is red, missing
+#       or not done within the wait limit. Deploy still runs on its own only what CI cannot see:
+#       the Bun dependency install, the Bun subpath production build, `verify:chunks` on that
+#       build, the artifact checks and the site-identity check.
 
 name: Deploy to GitHub Pages
 
@@ -47,12 +51,15 @@ on:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
 concurrency:
+  # Queue deploys in order instead of cancelling one that is waiting for its commit's CI result;
+  # cancelling it would let a burst of landings publish nothing until the burst paused.
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # A copy of this repository, or one whose Pages source is a branch, cannot deploy through
@@ -137,6 +144,54 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # CI runs on every push to main and covers the full unit suite with coverage, versions,
+      # decisions, layers/engine/extraction and lint. Deploy reuses that result for this exact
+      # commit instead of running the same checks again; a red, cancelled, missing or still-running
+      # CI run fails this step, so the dev preview never publishes around CI.
+      - name: Require CI to pass for this commit before deploying
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          api="${GITHUB_API_URL:-https://api.github.com}"
+          deadline=$(( $(date +%s) + 1680 ))
+          while true; do
+            runs=$(curl -fsS \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              -H "X-GitHub-Api-Version: 2022-11-28" \
+              "${api}/repos/${REPO}/actions/workflows/ci.yml/runs?head_sha=${SHA}&event=push&per_page=20" \
+              | jq -c '[.workflow_runs[]] | sort_by(.created_at) | reverse')
+            if [ "$(printf '%s' "$runs" | jq 'length')" -eq 0 ]; then
+              if [ "$(date +%s)" -ge "$deadline" ]; then
+                echo "::error::No CI push run appeared for ${SHA} within the wait limit; refusing to deploy."
+                exit 1
+              fi
+              echo "Waiting for the CI push run on ${SHA} to appear..."
+              sleep 15
+              continue
+            fi
+            status=$(printf '%s' "$runs" | jq -r '.[0].status')
+            conclusion=$(printf '%s' "$runs" | jq -r '.[0].conclusion // ""')
+            run_id=$(printf '%s' "$runs" | jq -r '.[0].id')
+            if [ "$status" = "completed" ]; then
+              if [ "$conclusion" = "success" ]; then
+                echo "CI run ${run_id} on ${SHA} passed."
+                exit 0
+              fi
+              echo "::error::CI run ${run_id} on ${SHA} concluded '${conclusion}'; refusing to deploy."
+              exit 1
+            fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::CI run ${run_id} on ${SHA} is still '${status}' after the wait limit; refusing to deploy."
+              exit 1
+            fi
+            echo "Waiting for CI run ${run_id} on ${SHA} (currently ${status})..."
+            sleep 15
+          done
+
       # IMPORTANT: GitHub Pages deployment STRICTLY REQUIRES Bun (oven-sh/setup-bun).
       # Previous attempts switching this workflow from Bun to npm broke GitHub Pages builds.
       # Do NOT replace Bun with npm/Node in this workflow.
@@ -151,24 +206,8 @@ jobs:
             bun install
           fi
 
-      - name: Run domain unit tests
-        run: bun run test
-
-      - name: Verify version alignment
-        run: bun run verify:versions
-
-      - name: Verify Decision Ledger
-        run: bun run verify:decisions
-
-      - name: Verify layer boundaries and engine typecheck
-        run: |
-          bun run verify:layers
-          bun run verify:engine
-          bun run verify:extraction
-
-      - name: Run TypeScript typecheck (lint)
-        run: bun run lint
-
+      # Deploy-only checks from here on: the Bun build, chunk graph on that build, artifact files
+      # and the preview identity. CI runs these on its own npm builds, not on this Bun artifact.
       - name: Configure GitHub Pages
         id: pages
         uses: actions/configure-pages@v5

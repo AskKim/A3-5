@@ -231,7 +231,7 @@ export function generateShowEntryFormHtml(
       <tr>
         <th class="center" style="width:28px;">#</th>
         <th style="width:52px;">Coop</th>
-        <th style="width:92px;">Ear Tattoo</th>
+        <th style="width:92px;">ID</th>
         <th>Breed</th>
         <th>Variety / Color</th>
         <th class="center" style="width:58px;">Sex</th>
@@ -321,7 +321,7 @@ export function buildShowEntryPlainTextSummary(
         : defaultFurWool);
     if (furChecked) furCount += 1;
     lines.push(
-      `${idx + 1}. Tattoo: ${animal.tattoo || 'UNMARKED'} | ${animal.breed || speciesProfile.name} | ${animal.variety || 'Variety Unset'} | ${formatSexForSpecies(animal.sex, speciesProfile)} | ${cls}${furChecked ? ' | +Fur/Wool' : ''}${coop ? ` | Coop: ${coop}` : ''}${animal.registrationNumber ? ` | Reg: ${animal.registrationNumber}` : ''}`
+      `${idx + 1}. ID: ${animal.tattoo || 'UNMARKED'} | ${animal.breed || speciesProfile.name} | ${animal.variety || 'Variety Unset'} | ${formatSexForSpecies(animal.sex, speciesProfile)} | ${cls}${furChecked ? ' | +Fur/Wool' : ''}${coop ? ` | Coop: ${coop}` : ''}${animal.registrationNumber ? ` | Reg: ${animal.registrationNumber}` : ''}`
     );
   });
 
@@ -400,7 +400,7 @@ export function generateShowRemarkCardsHtml(
       </div>
 
       <div class="rc-animal-grid">
-        <div><span class="lbl">Ear #</span> <strong class="mono">${escapeSafeHtml(animal.tattoo || 'UNMARKED')}</strong></div>
+        <div><span class="lbl">ID</span> <strong class="mono">${escapeSafeHtml(animal.tattoo || 'UNMARKED')}</strong></div>
         <div><span class="lbl">Sex</span> <strong>${escapeSafeHtml(formatSexForSpecies(animal.sex, speciesProfile))}</strong></div>
         <div><span class="lbl">Breed</span> <strong>${escapeSafeHtml(animal.breed || speciesProfile.name)}</strong></div>
         <div><span class="lbl">Variety</span> <strong>${escapeSafeHtml(animal.variety || '—')}</strong></div>

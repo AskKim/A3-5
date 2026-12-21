@@ -29,7 +29,7 @@ import {
 
 const roots: string[] = [];
 
-/** A wire of six empty author files and a generated index, in a folder of its own. */
+/** A wire of seven empty author files and a generated index, in a folder of its own. */
 function makeWire(): string {
   const root = mkdtempSync(join(tmpdir(), 'team-wire-'));
   roots.push(root);
@@ -50,8 +50,8 @@ afterEach(() => {
 });
 
 describe('the wire keeps one file per author', () => {
-  it('signs six short names, casey included, plus the shared chats file', () => {
-    expect(WIRE_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'chats']);
+  it('signs seven short names, casey and dana included, plus the shared chats file', () => {
+    expect(WIRE_AUTHORS).toEqual(['bea', 'bo', 'terry', 'jamie', 'frank', 'casey', 'dana', 'nora', 'chats']);
   });
 
   it('keeps two authors’ entries intact and regenerates one index that holds both', () => {

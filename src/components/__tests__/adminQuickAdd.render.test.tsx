@@ -3,7 +3,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: Checks that Admin Quick Add appears on Add Rabbit Record only while the admin
+ * PART 1 — FOR HUMANS: Checks that Admin Quick Add appears on Add Rabbit only while the admin
  * module is on, and that Clear removes only the qadd rows it made.
  * PART 2 — FOR AI / DEVELOPERS: Renders the real modal plus the panel with a fake storage adapter
  * and an in-memory module override; no network, browser cache or real database is touched.
@@ -93,7 +93,7 @@ function renderModal(snapshot: WorkspaceSnapshot) {
 }
 
 describe('Admin Quick Add visibility', () => {
-  it('shows the Admin Quick Add button on Add Rabbit Record while admin is on', () => {
+  it('shows the Admin Quick Add button on Add Rabbit while admin is on', () => {
     setSandboxModuleOverride('admin', 'active');
     renderModal(makeSnapshot());
 
@@ -108,7 +108,7 @@ describe('Admin Quick Add visibility', () => {
   });
 });
 
-describe('Add Rabbit Record header layout at phone and desktop widths', () => {
+describe('Add Rabbit header layout at phone and desktop widths', () => {
   for (const width of [390, 1280]) {
     it(`keeps title, Admin Quick Add and Close on one row at ${width}px (QADD-HEADER-1)`, () => {
       const originalWidth = window.innerWidth;
@@ -116,7 +116,7 @@ describe('Add Rabbit Record header layout at phone and desktop widths', () => {
       try {
         setSandboxModuleOverride('admin', 'active');
         renderModal(makeSnapshot());
-        const title = screen.getByRole('heading', { name: 'Add Rabbit Record' });
+        const title = screen.getByRole('heading', { name: 'Add Rabbit' });
         const titleBlock = title.parentElement as HTMLElement;
         const header = titleBlock.parentElement as HTMLElement;
         const quickAdd = screen.getByRole('button', { name: /^Admin Quick Add$/i });
@@ -146,7 +146,7 @@ describe('Add Rabbit Record header layout at phone and desktop widths', () => {
   it('keeps the keeper header on one row with Close at the right column', () => {
     clearSandboxModuleOverrides();
     renderModal(makeSnapshot());
-    const title = screen.getByRole('heading', { name: 'Add Rabbit Record' });
+    const title = screen.getByRole('heading', { name: 'Add Rabbit' });
     const titleBlock = title.parentElement as HTMLElement;
     const header = titleBlock.parentElement as HTMLElement;
     const close = screen.getByRole('button', { name: 'Close modal' });

@@ -39,6 +39,7 @@ function fetchCalls(fetchImpl: typeof fetch): unknown[][] {
 }
 
 beforeEach(async () => {
+  window.sessionStorage.clear();
   vi.resetModules();
   shell = await import('../staleShell');
 });
@@ -199,6 +200,32 @@ describe('stale shell detection (IMP-618)', () => {
         { commit: 'unknown', entry: 'index-b.js' }
       )
     ).toBe('stale');
+  });
+
+  it('keeps the one-reload marker pending across a forward clock jump (NETWORK-GAIN-LOSS-1-J)', () => {
+    vi.useFakeTimers();
+    try {
+      window.sessionStorage.clear();
+      shell.markFreshReloadPending();
+      vi.advanceTimersByTime(60_000);
+      vi.setSystemTime(new Date(Date.now() + 6 * 60_000));
+      expect(shell.freshReloadPending()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('allows recovery after five real minutes when the clock jumps backward (NETWORK-GAIN-LOSS-1-J)', () => {
+    vi.useFakeTimers();
+    try {
+      window.sessionStorage.clear();
+      shell.markFreshReloadPending();
+      vi.advanceTimersByTime(6 * 60_000);
+      vi.setSystemTime(new Date(Date.now() - 6 * 60_000));
+      expect(shell.freshReloadPending()).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('treats a blocked session storage read as no spent reload', () => {

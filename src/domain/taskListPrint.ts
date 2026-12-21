@@ -30,19 +30,19 @@ import {
 import { computePrintPageBox } from './printPageBox';
 
 /** The app name in the footer, so a page found later can be dated and traced. */
-export const TASK_LIST_PRINT_APP_NAME = 'The Free Pedigree Project';
+const TASK_LIST_PRINT_APP_NAME = 'The Free Pedigree Project';
 
 /** Page margin in millimetres; the same 10 mm the portrait blank pedigree template uses. */
-export const TASK_LIST_PRINT_MARGIN_MM = 10;
+const TASK_LIST_PRINT_MARGIN_MM = 10;
 
 /** The sheet width the print stylesheet locks; the modal reads it from `workspace-print-sheet`. */
-export const TASK_LIST_PRINT_SHEET_WIDTH_PX = 740;
+const TASK_LIST_PRINT_SHEET_WIDTH_PX = 740;
 
 const HEADER_HEIGHT_PX = 96;
 const FOOTER_HEIGHT_PX = 34;
 const ROW_HEIGHT_PX = 74;
 /** Past this many pages, the list is too long to carry and the preview says so. */
-export const TASK_LIST_PRINT_MAX_PAGES_BEFORE_NOTE = 3;
+const TASK_LIST_PRINT_MAX_PAGES_BEFORE_NOTE = 3;
 /** A task with no due date sorts after every dated task. */
 const NO_DUE_SORT_KEY = '9999-12-31';
 const PRIORITY_RANK: Record<TaskPriority, number> = { High: 0, Normal: 1, Low: 2 };
@@ -122,12 +122,12 @@ export function selectTaskListPrintTasks(tasks: readonly WorkspaceTask[]): Works
 }
 
 /** Turns the open chores into the rows the paper repeats, one row per open task. */
-export function buildTaskListPrintRows(
+function buildTaskListPrintRows(
   tasks: readonly WorkspaceTask[],
   printedOnIso: string = todayDateIso()
 ): TaskListPrintRow[] {
   return selectTaskListPrintTasks(tasks).map((task) => {
-    const title = (task.title || '').trim() || 'Untitled chore';
+    const title = (task.title || '').trim() || 'Untitled task';
     const linkedName = (task.linkedAnimalName || '').trim();
     // The screen shows the animal twice, in the title and as a link. Paper shows it once, so the
     // second copy is dropped when the title already names the animal.
@@ -155,7 +155,7 @@ export function estimateTaskListPrintHeightPx(rowCount: number): number {
  * estimates the one-page fit already used, so the rows keep their current size and a sheet holds as
  * much as it always did. A longer list spills onto the next sheet instead of shrinking.
  */
-export function computeTaskListRowsPerPage(
+function computeTaskListRowsPerPage(
   boxHeightPx: number = computePrintPageBox('portrait', TASK_LIST_PRINT_MARGIN_MM).heightPx
 ): number {
   const available = boxHeightPx - HEADER_HEIGHT_PX - FOOTER_HEIGHT_PX;
@@ -163,7 +163,7 @@ export function computeTaskListRowsPerPage(
 }
 
 /** Sheets a list of this many open chores needs; an empty list is still one sheet. */
-export function countTaskListPrintPages(
+function countTaskListPrintPages(
   rowCount: number,
   rowsPerPage: number = computeTaskListRowsPerPage()
 ): number {
@@ -173,9 +173,9 @@ export function countTaskListPrintPages(
 }
 
 /** The sentence above the preview when the list runs past three pages. */
-export function buildTaskListPrintLongListNote(pageCount: number): string {
+function buildTaskListPrintLongListNote(pageCount: number): string {
   const pages = Math.max(0, Math.floor(pageCount));
-  return `This list runs to ${pages} pages. Tick chores off and print again for a shorter list to carry to the barn.`;
+  return `This list runs to ${pages} pages. Tick tasks off and print again for a shorter list to carry to the barn.`;
 }
 
 function chunkTaskListRows(
@@ -189,7 +189,7 @@ function chunkTaskListRows(
 }
 
 /** File name for the printed list, e.g. `meadowbrook-rabbitry-rabbit-task-list-2026-12-14.htm`. */
-export function buildTaskListPrintFileName(
+function buildTaskListPrintFileName(
   workspaceName: string | undefined,
   speciesName: string,
   printedOnIso: string
@@ -246,7 +246,7 @@ function renderTaskListPrintTable(rowsHtml: string): string {
       <thead>
         <tr>
           <th scope="col" class="tick-cell">Done</th>
-          <th scope="col">Chore</th>
+          <th scope="col">Task</th>
           <th scope="col" class="due-cell">Due</th>
         </tr>
       </thead>
@@ -278,7 +278,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   const speciesName = (input.speciesName || '').trim() || 'Species';
   const rows = buildTaskListPrintRows(input.tasks, printedOnIso);
   const printedLabel = formatReadableDate(printedOnIso);
-  const countLabel = `${rows.length} open chore${rows.length === 1 ? '' : 's'}`;
+  const countLabel = `${rows.length} open task${rows.length === 1 ? '' : 's'}`;
 
   const pageBox = computePrintPageBox('portrait', TASK_LIST_PRINT_MARGIN_MM);
   const rowsPerPage = computeTaskListRowsPerPage(pageBox.heightPx);
@@ -295,7 +295,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
   const rowsHtml =
     rows.length > 0
       ? rows.map(renderTaskListPrintRow).join('\n')
-      : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+      : `<tr><td colspan="3" class="empty-note">No open tasks. Every task on this list is done.</td></tr>`;
 
   const singlePageBody = `<div class="pedigree-frame task-list-sheet">
     ${renderTaskListPrintHeader({ workspaceName, speciesName, printedLabel, countLabel, pageLabel: '' })}
@@ -308,7 +308,7 @@ export function buildTaskListPrintHtml(input: TaskListPrintInput): TaskListPrint
       const pageRowsHtml =
         pageRows.length > 0
           ? pageRows.map(renderTaskListPrintRow).join('\n')
-          : `<tr><td colspan="3" class="empty-note">No open chores. Every task on this list is done.</td></tr>`;
+          : `<tr><td colspan="3" class="empty-note">No open tasks. Every task on this list is done.</td></tr>`;
       return `<section class="task-list-page task-list-sheet" data-page="${index + 1}">
     ${renderTaskListPrintHeader({
       workspaceName,

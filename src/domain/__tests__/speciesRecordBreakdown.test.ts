@@ -11,12 +11,10 @@ import { describe, expect, it } from 'vitest';
 import { makeCompactSampleSnapshot } from './testFixtures';
 import {
   countSpeciesNonTestingRecords,
-  countSpeciesTestingRecords,
-} from '../models/helpers';
-import {
   countSpeciesRecordBreakdown,
-  formatSpeciesRecordBreakdown,
-} from '../speciesRecordBreakdown';
+  countSpeciesTestingRecords,
+} from '../models';
+import { formatSpeciesRecordBreakdown } from '../speciesRecordBreakdown';
 import type { WorkspaceSnapshot } from '../models';
 
 function realRabbitSnapshot(): WorkspaceSnapshot {
@@ -75,7 +73,7 @@ describe('species record breakdown wording', () => {
     expect(breakdown.total).toBe(countSpeciesNonTestingRecords(snapshot, 'Rabbit'));
     expect(breakdown).toMatchObject({ animals: 2, breedings: 1, chores: 1 });
     expect(formatSpeciesRecordBreakdown(breakdown, 'Rabbit')).toBe(
-      '2 rabbits, 1 breeding, 1 chore'
+      '2 rabbits, 1 breeding, 1 task'
     );
   });
 

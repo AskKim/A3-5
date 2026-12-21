@@ -137,11 +137,11 @@ export function escapeHtml(raw: string | undefined | null): string {
   return escapeSafeHtml(raw);
 }
 
-export function escapeMultilineHtml(raw: string | undefined | null): string {
+function escapeMultilineHtml(raw: string | undefined | null): string {
   return escapeHtml(raw).replace(/\r\n|\r|\n/g, '<br />');
 }
 
-export function formatUnitLabel(unit: WeightUnit): string {
+function formatUnitLabel(unit: WeightUnit): string {
   switch (unit) {
     case 'lbs_oz':
       return 'Pounds & Oz';
@@ -260,7 +260,7 @@ function renderPedigreeTableHtml(
             <thead>
               <tr>
                 <th>Common Ancestor</th>
-                <th>ID / Tattoo</th>
+                <th>ID</th>
                 <th>Sire Line</th>
                 <th>Dam Line</th>
                 <th>COI Contribution</th>

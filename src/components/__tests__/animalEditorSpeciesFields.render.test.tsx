@@ -91,12 +91,26 @@ afterEach(() => {
 describe('AnimalEditorSpeciesFields ARBA suggestions', () => {
   it('lists ARBA breeds and every mutt type in the breed listbox', () => {
     renderFields({ breed: '' });
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     const values = screen.getAllByRole('option').map((o) => o.textContent?.trim());
 
     expect(values).toContain('Holland Lop');
     expect(values).toContain('Mutt - Meat Type');
     expect(values).toContain('Mutt - Wool Type');
+  });
+
+  it('MUTT-BREEDS-TOP-1 pins the four Mutt breeds above the named breeds in Add/Edit Rabbit', () => {
+    renderFields({ breed: '' });
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
+    const values = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+
+    expect(values.slice(0, 4)).toEqual([
+      'Mutt - Meat Type',
+      'Mutt - Pet Type',
+      'Mutt - Giant Type',
+      'Mutt - Wool Type',
+    ]);
+    expect(values[4]).toBe('American');
   });
 
   it('offers the chosen breed varieties and Broken bases in the variety picker', () => {
@@ -132,7 +146,7 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(input.getAttribute('aria-expanded')).toBe('false');
     expect(screen.queryByRole('listbox')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
     expect(input.getAttribute('aria-expanded')).toBe('true');
 
@@ -140,17 +154,17 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(input.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Close Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     expect(screen.queryByRole('listbox')).toBeNull();
   });
 
   it('chooses a breed from the list and closes it', () => {
     const setBreed = vi.fn();
     renderFields({ breed: '', setBreed });
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     fireEvent.click(screen.getByRole('option', { name: 'Holland Lop' }));
     expect(setBreed).toHaveBeenCalledWith('Holland Lop');
     expect(screen.queryByRole('listbox')).toBeNull();
@@ -158,13 +172,13 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
 
   it('closes on Escape and opens again from the arrow', () => {
     renderFields({ breed: '' });
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     const input = screen.getByRole('combobox', { name: 'Breed' });
     fireEvent.keyDown(input, { key: 'Escape' });
     expect(screen.queryByRole('listbox')).toBeNull();
     expect(input.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+    fireEvent.click(screen.getByTestId('editor-breed-toggle'));
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
   });
 
@@ -206,13 +220,14 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
       tabbable
         .slice(breedIndex + 1, varietyIndex)
         .map((el) => el.getAttribute('aria-label') || el.textContent?.trim())
-    ).toEqual(['Close Breed options']);
+    ).toEqual([]);
+    expect(screen.getByTestId('editor-breed-toggle').getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('opens from the arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {
+  it('opens from the pointer arrow without focusing the text input (BREED-PICKER-IOS-1)', () => {
     renderFields({ breed: '' });
     const input = screen.getByRole('combobox', { name: 'Breed' });
-    const arrow = screen.getByRole('button', { name: 'Open Breed options' });
+    const arrow = screen.getByTestId('editor-breed-toggle');
     fireEvent.pointerDown(arrow);
     fireEvent.click(arrow);
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
@@ -232,7 +247,7 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     try {
       renderFields({ breed: '' });
       const input = screen.getByRole('combobox', { name: 'Breed' });
-      fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+      fireEvent.click(screen.getByTestId('editor-breed-toggle'));
       const listbox = screen.getByRole('listbox', { name: 'Breed options' });
       expect(scrollSpy.mock.instances).toContain(listbox);
       expect(scrollSpy.mock.instances).not.toContain(input);
@@ -372,7 +387,7 @@ describe('AnimalEditorSpeciesFields Breed picker', () => {
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: 400 });
     try {
       renderFields({ breed: '' });
-      fireEvent.click(screen.getByRole('button', { name: 'Open Breed options' }));
+      fireEvent.click(screen.getByTestId('editor-breed-toggle'));
       const listbox = screen.getByRole('listbox', { name: 'Breed options' });
       expect(listbox.getAttribute('data-placement')).toBe('top');
       expect(listbox.style.maxHeight).toBe('222px');

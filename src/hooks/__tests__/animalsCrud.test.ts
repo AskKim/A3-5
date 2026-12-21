@@ -113,6 +113,42 @@ describe('saveAnimalAction', () => {
     expect(deps.notify).toHaveBeenCalledWith('New Doe (T9) saved.');
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen dam and writes nothing', async () => {
+    const dam = animal({ id: 'd1', name: 'Daisy', tattoo: 'D-1', birthDateIso: '2026-06-01' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([dam]) } });
+
+    const id = await saveAnimalAction(deps, {
+      ...draft,
+      name: 'Early Kit',
+      birthDateIso: '2026-05-01',
+      damId: 'd1',
+    } as AnimalSaveDraft);
+
+    expect(id).toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Birth date 2026-05-01 is before its Dam Daisy (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+  });
+
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a child born before the chosen sire and writes nothing', async () => {
+    const sire = animal({ id: 's1', name: 'Bramble', tattoo: 'S-1', sex: 'Male', birthDateIso: '2026-06-01' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([sire]) } });
+
+    const id = await saveAnimalAction(deps, {
+      ...draft,
+      name: 'Early Kit',
+      birthDateIso: '2026-05-01',
+      sireId: 's1',
+    } as AnimalSaveDraft);
+
+    expect(id).toBeNull();
+    expect(deps.adapter.saveAnimal).not.toHaveBeenCalled();
+    expect(deps.notify).toHaveBeenCalledWith(
+      'Birth date 2026-05-01 is before its Sire Bramble (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+  });
+
   it('attaches initial photos, remembering each payload', async () => {
     const { deps } = makeDeps();
 
@@ -213,15 +249,37 @@ describe('archiveAnimalsAction', () => {
     );
   });
 
-  it('restores a retired animal to Active', async () => {
-    const retired = animal({ id: 'a1', archived: true, status: 'Sold' });
-    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+  it('restores a sold animal to Active', async () => {
+    const sold = animal({ id: 'a1', archived: true, status: 'Sold' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([sold]) } });
 
     await archiveAnimalsAction(deps, ['a1'], false);
 
     const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
     expect(batch[0].status).toBe('Active');
     expect(batch[0].archived).toBe(false);
+  });
+
+  it('restores a retired animal to Retired and drops archived', async () => {
+    const retired = animal({ id: 'a1', archived: true, status: 'Retired' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+
+    await archiveAnimalsAction(deps, ['a1'], false);
+
+    const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
+    expect(batch[0].status).toBe('Retired');
+    expect(batch[0].archived).toBe(false);
+  });
+
+  it('archives a retired animal without rewriting its Retired status', async () => {
+    const retired = animal({ id: 'a1', archived: false, status: 'Retired' });
+    const { deps } = makeDeps({ snapshotRef: { current: snapshotOf([retired]) } });
+
+    await archiveAnimalsAction(deps, ['a1'], true);
+
+    const batch = (deps.adapter.saveAnimalsBatch as unknown as ReturnType<typeof vi.fn>).mock.calls[0][0] as Animal[];
+    expect(batch[0].status).toBe('Retired');
+    expect(batch[0].archived).toBe(true);
   });
 
   it('hands retired stock to the offloader and stops when it succeeds', async () => {
@@ -393,7 +451,7 @@ describe('deleteAnimalsBatchAction', () => {
 
     expect(done).toBe(false);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
   });
 
@@ -420,7 +478,7 @@ describe('deleteAnimalsBatchAction', () => {
     // B1: the keeper hears that something may still be there, and never hears a success line.
     expect(deps.notify).toHaveBeenCalledTimes(1);
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });
@@ -438,7 +496,7 @@ describe('deleteAnimalsBatchAction', () => {
       expect.any(Error)
     );
     expect(deps.notify).toHaveBeenCalledWith(
-      'Delete failed. Some may remain.'
+      'Delete failed; some records may remain. Check the herd list.'
     );
     expect(deps.notify).not.toHaveBeenCalledWith(expect.stringContaining('moved to Archived'));
   });

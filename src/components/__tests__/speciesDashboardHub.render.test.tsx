@@ -361,7 +361,7 @@ describe('SpeciesDashboardScreen module blocks', () => {
   it('switches the chore block to the lazily loaded Gantt and back to the checklist', async () => {
     renderHub();
 
-    const viewModeGroup = screen.getByRole('group', { name: 'Chore view mode' });
+    const viewModeGroup = screen.getByRole('group', { name: 'Task view mode' });
     expect(within(viewModeGroup).getByRole('button', { name: 'List' }).getAttribute('aria-pressed')).toBe('true');
     expect(screen.queryByTestId('gantt-stub')).toBeNull();
 
@@ -416,7 +416,7 @@ describe('SpeciesDashboardScreen chore list', () => {
       activeData: { ...hubActiveData, tasks: [...hubTasks, manualOutdated] },
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear outdated and overdue tasks' }));
     expect(document.body.textContent).toContain('Clear 2 outdated (overdue) tasks? They will be deleted.');
     fireEvent.click(screen.getByRole('button', { name: 'Clear 2 tasks' }));
     await waitFor(() => expect(handlers.deleteTask).toHaveBeenCalledTimes(2));
@@ -456,7 +456,7 @@ describe('SpeciesDashboardScreen chore list', () => {
     fireEvent.click(within(doneRow).getByRole('button', { name: /^Mark / }));
     await waitFor(() => expect(handlers.toggleTaskCompleted).toHaveBeenCalledWith(doneTask));
 
-    fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete chore / }));
+    fireEvent.click(within(doneRow).getByRole('button', { name: /^Delete task / }));
     expect(handlers.deleteTask).toHaveBeenCalledWith(doneTask.id);
   });
 
@@ -506,13 +506,13 @@ describe('SpeciesDashboardScreen chore list', () => {
   it('saves a new chore through the inline form', async () => {
     const handlers = renderHub();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Soak the feed bowls' },
     });
-    fireEvent.change(screen.getByLabelText('Chore category'), { target: { value: 'Health' } });
-    fireEvent.change(screen.getByLabelText('Chore priority'), { target: { value: 'High' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
+    fireEvent.change(screen.getByLabelText('Task category'), { target: { value: 'Health' } });
+    fireEvent.change(screen.getByLabelText('Task priority'), { target: { value: 'High' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save Task' }));
 
     await waitFor(() =>
       expect(handlers.saveTask).toHaveBeenCalledWith(
@@ -528,35 +528,35 @@ describe('SpeciesDashboardScreen chore list', () => {
         })
       )
     );
-    await waitFor(() => expect(screen.queryByLabelText('Chore title')).toBeNull());
+    await waitFor(() => expect(screen.queryByLabelText('Task title')).toBeNull());
   });
 
   it('starts the next chore with no linked animal and today as its due date', async () => {
     const handlers = renderHub({ activeData: { ...baseActiveData, tasks: [] } });
     const animal = baseActiveData.activeAnimals[0]!;
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Trim nails' },
     });
-    fireEvent.change(screen.getByLabelText('Chore due date'), {
+    fireEvent.change(screen.getByLabelText('Task due date'), {
       target: { value: '2099-01-02' },
     });
     fireEvent.change(screen.getByLabelText('Linked animal'), {
       target: { value: animal.id },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Task' }));
 
     await waitFor(() =>
       expect(handlers.saveTask).toHaveBeenCalledWith(
         expect.objectContaining({ linkedAnimalId: animal.id, dueDateIso: '2099-01-02' })
       )
     );
-    await waitFor(() => expect(screen.queryByLabelText('Chore title')).toBeNull());
-    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
+    await waitFor(() => expect(screen.queryByLabelText('Task title')).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
 
     expect((screen.getByLabelText('Linked animal') as HTMLSelectElement).value).toBe('');
-    expect((screen.getByLabelText('Chore due date') as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText('Task due date') as HTMLInputElement).value).toBe(
       todayDateIso()
     );
   });
@@ -729,7 +729,7 @@ describe('SpeciesDashboardScreen breeding chore shortcuts', () => {
     fireEvent.change(within(birthRow).getByLabelText(/^Stillborn/), { target: { value: '1' } });
     fireEvent.click(
       within(birthRow).getByRole('checkbox', {
-        name: /Shift pending weaning\/rebreed chores/,
+        name: /Shift pending weaning\/rebreed tasks/,
       })
     );
     fireEvent.click(within(birthRow).getByRole('button', { name: 'Save & Complete' }));

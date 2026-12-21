@@ -24,7 +24,7 @@ import {
   UpgradeGateDecision,
   VersionManifest,
 } from '../domain/upgradeGate';
-import { FRESH_PRECACHE_REQUEST, withFreshReloadMarker } from '../utils/freshShellReload';
+import { FRESH_PRECACHE_REQUEST, freshReloadNowMs, withFreshReloadMarker } from '../utils/freshShellReload';
 import { markCleanSessionExit } from './crashLogger';
 import {
   isDatabaseWritePending,
@@ -35,7 +35,7 @@ import { getSafeLocalStorage } from './storageProbes';
 import {
   getAdjustedNowIsoUtc,
   getEffectiveOnlineStatus,
-  recordServerDateHeaderSkew,
+  recordAcceptedResponseDateSkew,
 } from './storageProtection';
 
 export type PwaUpdatePolicy = 'auto' | 'notify' | 'pinned';
@@ -53,6 +53,7 @@ const PWA_UPDATE_POLICY_KEY = 'pedigree_pwa_update_policy_v1';
 export const UPDATE_NOTICE_REARM_MS = 6 * 60 * 60 * 1000;
 
 export const APPLY_UPDATE_TIMEOUT_MS = 10_000;
+export const UPDATE_CHECK_TIMEOUT_MS = 8_000;
 const APPLY_UPDATE_FAILED_MESSAGE = 'Update did not finish. Try again or reload the page.';
 const APPLY_UPDATE_OFFLINE_MESSAGE = 'Connect to the internet, then try again.';
 
@@ -321,7 +322,7 @@ function hardReload(): boolean {
   const loc = window.location;
   try {
     if (getEffectiveOnlineStatus() && typeof loc.href === 'string' && loc.href && typeof loc.replace === 'function') {
-      loc.replace.call(loc, withFreshReloadMarker(loc.href, Date.now()));
+      loc.replace.call(loc, withFreshReloadMarker(loc.href, freshReloadNowMs()));
       return true;
     }
   } catch {
@@ -345,12 +346,16 @@ export function attachControllerChangeReloadGuard(
 ): void {
   if (!swContainer || controllerChangeAttached) return;
   controllerChangeAttached = true;
-  // IMP-618 D: only a page that booted WITH a worker has something replaced when a worker takes
-  // over. A first install claiming an uncontrolled page — a first visit, or site data just cleared —
-  // leaves nothing newer behind, so reloading there is a flash with no update and no log line.
-  const bootedWithController = Boolean(swContainer.controller);
+  // IMP-618 D: only a takeover that replaces a worker has something newer behind it. A first
+  // install claiming an uncontrolled page — a first visit, or site data just cleared — leaves
+  // nothing newer behind, so reloading there is a flash with no update and no log line. Once the
+  // page has a controller, a later waiting-worker takeover replaces build A (NETWORK-GAIN-LOSS-1-H).
+  let hasController = Boolean(swContainer.controller);
   swContainer.addEventListener('controllerchange', () => {
-    if (!bootedWithController) return;
+    if (!hasController) {
+      hasController = true;
+      return;
+    }
     if (refreshing) return;
     if (autoUpdateReloadPending && !isAutoUpdateIdle()) {
       deferredReloadFn = reloadFn;
@@ -446,16 +451,14 @@ async function fetchJsonNoStore(
       method: 'GET',
       cache: 'no-store',
     });
-    const dateHdr = res.headers?.get?.('date');
-    if (dateHdr) {
-      recordServerDateHeaderSkew(dateHdr);
-    }
     if (!res.ok) return null;
     const contentType = res.headers?.get?.('content-type') || '';
     if (contentType && !/json|text\/plain/i.test(contentType)) {
       return null;
     }
-    return await res.json();
+    const json = await res.json();
+    recordAcceptedResponseDateSkew(res);
+    return json;
   } catch {
     // Absence is the answer: offline or invalid version.json returns null.
     return null;
@@ -508,6 +511,21 @@ export async function checkForPwaUpdateNow(options?: {
   if (currentState.policy === 'pinned' && !options?.force) {
     return 'pinned';
   }
+  // Admin simulation only. Vite folds this block out of a keeper build.
+  if (
+    (typeof __PEDIGREE_ADMIN_STATUS__ === 'string' && __PEDIGREE_ADMIN_STATUS__ === 'active') ||
+    import.meta.env.MODE === 'test'
+  ) {
+    const bridge = (
+      globalThis as {
+        __PEDIGREE_SIMULATED_FAULTS__?: { isActive?: (id: string) => boolean };
+      }
+    ).__PEDIGREE_SIMULATED_FAULTS__;
+    if (bridge?.isActive?.('update-check-failure') === true) {
+      setState({ checking: false, lastCheckedAtIso: getAdjustedNowIsoUtc() });
+      return 'unavailable';
+    }
+  }
   if (!getEffectiveOnlineStatus()) {
     return 'offline';
   }
@@ -522,7 +540,20 @@ export async function checkForPwaUpdateNow(options?: {
       return 'blocked';
     }
     if (waitingRegistration && typeof waitingRegistration.update === 'function') {
-      await waitingRegistration.update();
+      let updateTimer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        await Promise.race([
+          waitingRegistration.update(),
+          new Promise<never>((_, reject) => {
+            updateTimer = setTimeout(
+              () => reject(new Error('timeout')),
+              UPDATE_CHECK_TIMEOUT_MS
+            );
+          }),
+        ]);
+      } finally {
+        clearTimeout(updateTimer);
+      }
       if (waitingRegistration.waiting && !currentState.updateAvailable) {
         setState({ updateAvailable: true, dismissed: false });
       }

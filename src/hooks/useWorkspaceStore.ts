@@ -236,6 +236,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     }
   }, []);
   const [route, setRoute] = useState<WorkspaceRoute>('home');
+  const [memoScope, setMemoScope] = useState<'species' | 'all'>('species');
   const routeHistoryRef = useRef<WorkspaceRoute[]>([]);
   /**
    * The one route a history step already recorded, so the route-writing effect does not record it
@@ -387,11 +388,10 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       const msg = `This app's storage in this browser is full. Free some space, or export a backup first.`;
       setErrorMessage(msg);
     } else if (memoryHit) {
-      const msg = `Low device memory while trying to ${actionLabel}. Close other browser tabs or use Compact photos in Import & Settings.`;
+      const msg = `Low memory while trying to ${actionLabel}. Close tabs, or use Settings -> Device Storage, Photos & Memory -> Compact View · 960px.`;
       setErrorMessage(msg);
     } else {
-      const detail = err instanceof Error ? err.message : 'Local storage write failed.';
-      const msg = `Could not ${actionLabel}: ${detail}`;
+      const msg = `Could not ${actionLabel}. Nothing was saved; try again.`;
       setErrorMessage(msg);
     }
   }, []);
@@ -699,6 +699,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
       setSelectedAnimalId(null);
       setPedigreeAnimalId(null);
       setHighlightedTaskId(null);
+      setMemoScope('species');
       setRoute(targetRoute);
       if (typeof window !== 'undefined') {
         window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -706,6 +707,18 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     },
     []
   );
+
+  /** Opens the shared All species memo pad directly, from Home or the memo scope dropdown. */
+  const openAllSpeciesMemo = useCallback(() => {
+    setMemoScope('all');
+    setRoute('memo');
+  }, []);
+
+  /** Shell navigation always returns the memo pad to the active species pad. */
+  const setRouteWithMemoReset = useCallback((next: WorkspaceRoute) => {
+    setMemoScope('species');
+    setRoute(next);
+  }, []);
 
   const { baseSpeciesData, conflictsBySpeciesAnimalId, coiByAnimalId } = useSpeciesSelection({
     snapshot,
@@ -898,7 +911,11 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
 
 
 
-  const { updateSpeciesTargetWeightCurve, saveSpeciesMemo, deleteSpeciesProfile } =
+  const {
+    updateSpeciesTargetWeightCurve,
+    saveSpeciesMemo,
+    deleteSpeciesProfile,
+  } =
     useSpeciesProfileWrites({
       ...sliceCorePorts,
       adapterRef,
@@ -1053,7 +1070,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
   // Care logs
   // =============================================================================================
 
-  const { addCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
+  const { addCareLog, updateCareLog, commitBenchEntry, deleteCareLog } = useCareLogActions({
     ...sliceCorePorts,
     adapterRef,
     snapshot,
@@ -1422,7 +1439,9 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     recordBackupExport,
     snoozeBackupReminder,
     route,
-    setRoute,
+    memoScope,
+    openAllSpeciesMemo,
+    setRoute: setRouteWithMemoReset,
     goBack: stepBack,
     selectSpeciesWorkspace,
     selectedAnimalId,
@@ -1562,6 +1581,7 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     applySmartTaskEscalations,
     deleteTask,
     addCareLog,
+    updateCareLog,
     commitBenchEntry,
     deleteCareLog,
     saveShow,

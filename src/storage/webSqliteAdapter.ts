@@ -149,6 +149,7 @@ import {
 import {
   SQLITE_SCHEMA_VERSION,
   applySchemaMigrations,
+  assertDatabaseIsAppBackup,
   assertDatabaseNotFromFuture,
   readSqliteUserVersion,
 } from './webSqliteSchema';
@@ -617,6 +618,16 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
             message: `Empty SQLite store initialized as ${seedMode === 'sample' ? 'sample starter herds' : 'an empty workspace'} (${seeded.animals.length} animals)`,          });
           return finalizeSnapshot(seeded);
         }
+        await idbGet<WorkspaceSnapshot>(IDB_FALLBACK_SNAPSHOT_KEY)
+          .then(
+            (existing) =>
+              existing &&
+              this.writeFallbackMirror(
+                snap,
+                getTierStoragePolicy(detectCurrentDeviceCapability().tier)
+              )
+          )
+          .catch(() => 0);
         return snap;
       } else {
         const recovered = await this.findRecoveredBackupSnapshot();
@@ -685,7 +696,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
           this.loadedEpoch = (await this.readPersistedWriteEpoch()).epoch;
         }
         if (primarySqliteCorruptedError) {
-          this.corruptionRecoveryNotice = `Primary SQLite database could not be read (${primarySqliteCorruptedError}) and was recovered from ${recovered.source} (${recovered.snapshot.animals.length} animals). Please review recent edits and download a backup.`;
+          this.corruptionRecoveryNotice = `The main database could not be read, so the app used a saved copy. Review edits and download a backup.`;
         }
         logDiagnosticEvent({
           level: 'warn',
@@ -740,6 +751,20 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       }
       return finalizeSnapshot(seeded);
     }
+  }
+
+  /**
+   * Writes the JSON fallback mirror with stripped photo payloads. Every device tier dehydrates the
+   * mirror this way (`verify:memory` enforces it); callers treat a write failure as non-fatal.
+   */
+  private writeFallbackMirror(
+    snapshot: WorkspaceSnapshot,
+    policy: ReturnType<typeof getTierStoragePolicy>
+  ): Promise<void> {
+    const mirror = stripPhotoDataUrlsFromSnapshot(snapshot, policy.snapshotThumbnailBudgetChars);
+    return this.backingStore
+      ? this.backingStore.setItem(IDB_FALLBACK_SNAPSHOT_KEY, JSON.stringify(mirror))
+      : idbSet(IDB_FALLBACK_SNAPSHOT_KEY, mirror, purgePrimaryQuotaCaches);
   }
 
   private async persistToDiskLocked(
@@ -836,40 +861,29 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       throw err;
     }
 
-    // Periodically capture rolling snapshot backup + JSON fallback mirror (at most every 15s)
-    // Skip empty snapshots so 0-animal shells never overwrite valid rolling recovery points.
+    // Refresh the JSON fallback mirror on every committed save, so the copy a missing or cut-short
+    // primary recovers from matches the latest committed save. Await it before the save returns;
+    // an early tab close then recovers this save, not an older copy. The rolling backup keeps its
+    // slower interval and still skips empty snapshots.
     const nowMs = Date.now();
-    const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
-    if (nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {
-      try {
-        const snap = preloadedSnapshot
-          ? policy.dehydrateMirrorPhotos
-            ? stripPhotoDataUrlsFromSnapshot(
-                preloadedSnapshot,
-                policy.snapshotThumbnailBudgetChars
-              )
-            : preloadedSnapshot
-          : this.loadSnapshotUnlocked({ lightweightPhotos: policy.dehydrateMirrorPhotos });
-        if (snap.animals.length > 0) {
-          this.lastRollingSaveMs = nowMs;
-          markPriorUseSentinelFromSnapshot(snap);
-          void saveRollingSnapshotBackup(snap, {
-            maxRollingBackups: policy.rollingIdbCap,
-            dehydratePhotos: policy.dehydrateMirrorPhotos,
-          }).catch(() => {});
-          if (this.db) {
-            if (this.backingStore) {
-              void this.backingStore
-                .setItem(IDB_FALLBACK_SNAPSHOT_KEY, JSON.stringify(snap))
-                .catch(() => {});
-            } else {
-              void idbSet(IDB_FALLBACK_SNAPSHOT_KEY, snap, purgePrimaryQuotaCaches).catch(() => {});
-            }
-          }
-        }
-      } catch {
-        // Non-fatal background mirror error
+    try {
+      const policy = getTierStoragePolicy(detectCurrentDeviceCapability().tier);
+      const snap =
+        preloadedSnapshot ?? this.loadSnapshotUnlocked({ lightweightPhotos: true });
+      // Skip empty snapshots so a 0-animal shell never shadows a valid rolling recovery point.
+      if (this.db && snap.animals.length > 0) {
+        await this.writeFallbackMirror(snap, policy);
       }
+      if (snap.animals.length > 0 && nowMs - this.lastRollingSaveMs > policy.rollingMirrorIntervalMs) {
+        this.lastRollingSaveMs = nowMs;
+        markPriorUseSentinelFromSnapshot(snap);
+        void saveRollingSnapshotBackup(snap, {
+          maxRollingBackups: policy.rollingIdbCap,
+          dehydratePhotos: policy.dehydrateMirrorPhotos,
+        }).catch(() => {});
+      }
+    } catch {
+      // Non-fatal background mirror error
     }
   }
 
@@ -1300,6 +1314,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     const tempDb = new this.SQL.Database(bytes);
     try {
       assertDatabaseNotFromFuture(tempDb);
+      assertDatabaseIsAppBackup(tempDb);
       applySchemaMigrations(tempDb);
       const inspected = readSnapshotFromDatabase(tempDb, options, this.snapshotReaderDeps());
       // The pre-import preview is a lightweight snapshot like any other: the restore screen must
@@ -1334,13 +1349,14 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
       const importedDb = new this.SQL.Database(bytes);
       try {
         assertDatabaseNotFromFuture(importedDb);
-      } catch (futureErr) {
+        assertDatabaseIsAppBackup(importedDb);
+      } catch (guardErr) {
         try {
           importedDb.close();
         } catch {
           // Ignore close error on the rejected database
         }
-        throw futureErr;
+        throw guardErr;
       }
       applySchemaMigrations(importedDb);
       // The import's working copy is the instance until its write holds. A write that fails puts the

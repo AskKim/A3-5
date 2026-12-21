@@ -102,7 +102,7 @@ describe('reportPersistenceFailure — the real reporter', () => {
     });
 
     expect(view.result.current.errorMessage).toBe(
-      'Could not save Render Test Ewe: write blocked'
+      'Could not save Render Test Ewe. Nothing was saved; try again.'
     );
     expect(logDiagnosticEventMock).toHaveBeenCalledWith(
       expect.objectContaining({ level: 'error', message: 'save Render Test Ewe failed' })

@@ -26,6 +26,7 @@ import {
   CareLog,
   formatReadableDate,
   getSpeciesIdentifierLabels,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalInHerd,
   isSameSpecies,
@@ -41,12 +42,8 @@ import { formatGrandChampionNumber } from './grandChampionLabel';
 import { formatLegCount, mergeEnteredAnimalIdsWithResults } from './showResults';
 
 import { slugifySegment } from './inputSanitization';
-import {
-  CustomThemeColors,
-  DEFAULT_WARM_THEME_COLORS,
-  mixHex,
-  relativeLuminance,
-} from './themePalette';
+import { CustomThemeColors, DEFAULT_WARM_THEME_COLORS } from './themePalette';
+import { ensurePrintInkHex } from './pedigreePrintStyles';
 import { renderHtmlDocument } from '@engine/render/htmlDocument';
 import {
   buildBinderAnimalDossiersHtml,
@@ -75,25 +72,6 @@ export type {
 
 
 /**
- * Normalizes a `#RRGGBB` hex string and automatically ensures dark, high-contrast legibility
- * against pure `#FFFFFF` white paper so light/neon Color Picker choices remain crisp in print.
- */
-function ensurePrintSafeInkHex(rawHex: string | undefined, fallbackHex: string): string {
-  const trimmed = (rawHex || '').trim();
-  const valid = /^#[0-9a-fA-F]{6}$/.test(trimmed)
-    ? trimmed.toUpperCase()
-    : fallbackHex.toUpperCase();
-  const lum = relativeLuminance(valid);
-  if (lum > 0.34) {
-    return mixHex(valid, '#141B15', 0.56);
-  }
-  if (lum > 0.22) {
-    return mixHex(valid, '#141B15', 0.3);
-  }
-  return valid;
-}
-
-/**
  * Resolves printable Color vs. Ink Saver palette tokens strictly on `#FFFFFF` paper.
  * Never outputs dark or full-colored document backgrounds regardless of UI dark mode.
  */
@@ -116,15 +94,15 @@ export function resolveBinderPalette(
     };
   }
 
-  const primary = ensurePrintSafeInkHex(
+  const primary = ensurePrintInkHex(
     customColors?.lightPrimary,
     DEFAULT_WARM_THEME_COLORS.lightPrimary
   );
-  const accent = ensurePrintSafeInkHex(
+  const accent = ensurePrintInkHex(
     customColors?.lightAccent,
     DEFAULT_WARM_THEME_COLORS.lightAccent
   );
-  const male = ensurePrintSafeInkHex(
+  const male = ensurePrintInkHex(
     customColors?.lightMale,
     DEFAULT_WARM_THEME_COLORS.lightMale
   );
@@ -248,6 +226,7 @@ export function computeAnimalKinshipSummary(
   const herdById =
     lookups?.herdById ?? new Map<string, Animal>(speciesAnimals.map((a) => [a.id, a]));
   const showLegsByAnimalId = lookups?.showLegsByAnimalId ?? buildAnimalKinshipLookups(careLogs, herdById).showLegsByAnimalId;
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
 
   const sortRelatives = (list: BinderRelatedAnimalEntry[]): BinderRelatedAnimalEntry[] =>
     [...list].sort((a, b) => {
@@ -293,10 +272,10 @@ export function computeAnimalKinshipSummary(
   };
 
   if (subject.sireId && herdById.has(subject.sireId)) {
-    registerRel(subject.sireId, `Sire (${speciesProfile.maleLabel})`, 1);
+    registerRel(subject.sireId, parentLabels.sire, 1);
   }
   if (subject.damId && herdById.has(subject.damId)) {
-    registerRel(subject.damId, `Dam (${speciesProfile.femaleLabel})`, 1);
+    registerRel(subject.damId, parentLabels.dam, 1);
   }
 
   // Grandparents + Great-Grandparents + 4th-gen Ancestors (BFS with cycle protection)

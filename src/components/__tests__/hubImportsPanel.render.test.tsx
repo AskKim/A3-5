@@ -7,13 +7,28 @@
  * external importer picker, the paper OCR scanner entry and the dry-run inspector that a picked
  * archive opens.
  */
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 import { describe, expect, it } from 'vitest';
 import { button, fileInputs, renderHub } from './support/hubFixture';
 import type { PreRestoreArchiveInspection } from '../../domain/archiveInspector';
 import { HERD_ROSTER_CSV_HEADERS } from '../../domain/csvExport';
+import { buildStarterCsvTemplate } from '../../domain/importers/csvStarterTemplate';
+import { makeCompactSampleSnapshot } from '../../domain/__tests__/testFixtures';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
+
+const downloadTextFileMock = vi.hoisted(() =>
+  vi.fn(async (_fileName: string, _content: string, _mimeType?: string) => undefined)
+);
+
+vi.mock('../../utils/webFileActions', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../utils/webFileActions')>();
+  return {
+    ...actual,
+    downloadTextFile: (...args: Parameters<typeof actual.downloadTextFile>) =>
+      downloadTextFileMock(...args),
+  };
+});
 
 const inspection: PreRestoreArchiveInspection = {
   fileName: 'pedigree-full-backup-2026-11-28.json',
@@ -42,6 +57,7 @@ const inspection: PreRestoreArchiveInspection = {
   duplicateTattooCount: 0,
   parentSexMismatchCount: 0,
   healthIssueCount: 1,
+  preBirthDateWarnings: [],
   replaceImpact: { currentAnimalCount: 12, currentActiveAnimalCount: 10, currentArchivedAnimalCount: 2, currentPhotoCount: 5, netAnimalDelta: 0, currentAnimalsNotInIncoming: 0, droppedAnimals: [] },
   mergeImpact: { newAnimalsToAdd: 2, existingAnimalsMatched: 10, newPhotosToAdd: 1, existingPhotosMatched: 4 },
 };
@@ -160,7 +176,7 @@ describe('HubImportsPanel', () => {
     expect(button(/Merge \(\.JSON \/ \.ZIP\)/)).toBeTruthy();
     expect(button(/Restore \/ Replace/)).toBeTruthy();
     expect(button(/Load \.SQLITE File/)).toBeTruthy();
-    expect(button(/Import Herd Roster \(\.CSV\)/)).toBeTruthy();
+    expect(button(/Import Herd \(\.CSV\)/)).toBeTruthy();
     expect(screen.getByText(/Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other/i)).toBeTruthy();
   });
 
@@ -168,7 +184,36 @@ describe('HubImportsPanel', () => {
     const { container } = renderHub({ section: 'imports' });
     expect(container.querySelector('[id$="-platform"]')).toBeTruthy();
     expect(button(/Select HerdBoss \.ZIP File/)).toBeTruthy();
-    expect(button(/Download Starter CSV Template/)).toBeTruthy();
+    const importer = document.getElementById('external-platform-importer') as HTMLElement;
+    expect(within(importer).getByRole('button', { name: /Download Starter CSV Template/i })).toBeTruthy();
+  });
+
+  it('puts the starter template download beside Import Herd (.CSV) in 2A and downloads the same CSV', async () => {
+    renderHub({ section: 'imports' });
+    downloadTextFileMock.mockClear();
+    const heading = screen.getByRole('heading', { name: /2A · Native Restore, Merge & Herd CSV/i });
+    const block = heading.closest('div.space-y-4') as HTMLElement;
+    expect(block).toBeTruthy();
+    expect(block.textContent).toContain('Kintracs, ZooEasy, Hutch');
+    const importHerd = within(block).getByRole('button', { name: /Import Herd \(\.CSV\)/i });
+    const templateButton = within(block).getByRole('button', {
+      name: /Download Starter CSV Template/i,
+    });
+    expect(templateButton.parentElement).toBe(importHerd.parentElement);
+
+    fireEvent.click(templateButton);
+
+    await waitFor(() => expect(downloadTextFileMock).toHaveBeenCalledTimes(1));
+    const snapshot = makeCompactSampleSnapshot();
+    const expected = buildStarterCsvTemplate('Rabbit', snapshot.speciesProfiles);
+    expect(downloadTextFileMock.mock.calls[0]).toEqual([
+      expected.filename,
+      expected.content,
+      'text/csv;charset=utf-8',
+    ]);
+    await waitFor(() =>
+      expect(within(block).getByRole('status').textContent).toMatch(/Downloaded .*\.csv/i)
+    );
   });
 
   it('opens the dry-run inspector for a picked archive', async () => {
@@ -209,6 +254,26 @@ describe('HubImportsPanel', () => {
     expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
   });
 
+  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Pre-Restore Inspector', async () => {
+    inspectMock.fn.mockResolvedValueOnce({
+      inspection: {
+        ...inspection,
+        preBirthDateWarnings: [
+          'Care log "Weigh-in before the animal was born" dated 2026-05-01 is before the birth date 2026-06-01 of "Edge Early Kit".',
+        ],
+      },
+    });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: { files: [new File(['{"schemaVersion":3}'], 'early-birth.json', { type: 'application/json' })] },
+    });
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    expect(region.textContent).toContain('2026-05-01');
+    expect(region.textContent).toContain('2026-06-01');
+    expect(region.textContent).toMatch(/before the birth date/i);
+    expect(region.textContent).toMatch(/Edge Early Kit/);
+  });
+
   it('opens the calendar review beside the native imports, writing nothing', () => {
     renderHub({ section: 'imports' });
     fireEvent.click(button(/Review a Calendar \(\.ICS\) File/));
@@ -225,15 +290,14 @@ describe('HubImportsPanel', () => {
     expect(screen.getByText(/2B · Other Platform Spreadsheets/i)).toBeTruthy();
     const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
     expect(nativeCsvInput).toBeTruthy();
+    const ownRosterCsv = `${HERD_ROSTER_CSV_HEADERS.join(',')}\n${HERD_ROSTER_CSV_HEADERS.map((header) => (header === 'Species' ? 'Rabbit' : header === 'Name' ? 'Bramble' : '')).join(',')}\n`;
     fireEvent.change(nativeCsvInput as HTMLInputElement, {
       target: {
-        files: [
-          new File(['Name,Species\nBramble,Rabbit\n'], 'herd-roster.csv', { type: 'text/csv' }),
-        ],
+        files: [new File([ownRosterCsv], 'herd-roster.csv', { type: 'text/csv' })],
       },
     });
     await waitFor(() =>
-      expect(screen.getByRole('heading', { name: 'Herd Records Spreadsheet Review' })).toBeTruthy()
+      expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy()
     );
     await waitFor(() =>
       expect(screen.queryByText(/2B · Other Platform Spreadsheets/i)).toBeNull()
@@ -245,6 +309,59 @@ describe('HubImportsPanel', () => {
     expect(screen.queryByText('External Platform Importer')).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.queryByText(/one press/i)).toBeNull();
+  });
+
+  it('refuses another program’s CSV at the 2A native roster door and leaves the 2B review closed', async () => {
+    parseExternalImportMock.fn.mockClear();
+    renderHub({ section: 'imports' });
+    const nativeCsvInput = fileInputs().find((input) => input.accept === '.csv,text/csv');
+    expect(nativeCsvInput).toBeTruthy();
+    fireEvent.change(nativeCsvInput as HTMLInputElement, {
+      target: {
+        files: [
+          new File(
+            ['Animal ID,Name,Gender,Breed,Date of Birth,Sire,Dam,Color,Weight\nEB-1,Juniper,Doe,Rabbit,2024-01-01,EB-2,EB-3,Black,2.1\n'],
+            'everbreed-invented.csv',
+            { type: 'text/csv' }
+          ),
+        ],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(
+      '"everbreed-invented.csv" is not the app\'s own Herd Records Spreadsheet'
+    );
+    expect(alert.textContent).toContain('section 2B below');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(parseExternalImportMock.fn).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /Merge \d+ Animals/i })).toBeNull();
+  });
+
+  it('names an Evans .XPEDX file at the native backup door instead of saying to try it again', async () => {
+    renderHub({ section: 'imports' });
+    const mergeInput = fileInputs().find(
+      (input) => input.accept === '.json,.zip,application/json,application/zip'
+    );
+    expect(mergeInput).toBeTruthy();
+    inspectMock.fn.mockRejectedValueOnce(new SyntaxError('Unexpected token in JSON'));
+    fireEvent.change(mergeInput as HTMLInputElement, {
+      target: {
+        files: [
+          new File(['Evans Export\nAnimals\n'], 'evans-shaped-invented.XPEDX', {
+            type: 'application/octet-stream',
+          }),
+        ],
+      },
+    });
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain(
+      '"evans-shaped-invented.XPEDX" is an Evans .XPEDX pedigree file, not an app backup.'
+    );
+    expect(alert.textContent).toContain('.XPEDX reader is not built yet');
+    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(alert.textContent).not.toContain('Try that file again');
   });
 
   it('shows the 2B lines when the staged file is another program’s CSV', async () => {
@@ -286,6 +403,34 @@ describe('HubImportsPanel', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent ?? '').toMatch(/could not be read as a backup/);
     await waitFor(() => expect(document.activeElement).toBe(alert));
+  });
+
+  it('PRE-BIRTH-DATE-RESTORE-1: names each bad date before confirm and still lets the keeper restore', async () => {
+    const warnings = [
+      'Weigh-in 2026-05-01 for Edge Early Kit (Rabbit born 2026-06-01).',
+      'Kindling 2026-04-20 for dam Daisy (born 2026-06-01).',
+      'Kit Early Kit born 2026-05-01 before its Dam Daisy born 2026-06-01.',
+    ];
+    inspectMock.fn.mockResolvedValueOnce({
+      inspection: { ...inspection, healthIssueCount: 3, preBirthDateWarnings: warnings },
+    });
+    renderHub({ section: 'imports' });
+    fireEvent.change(fileInputs()[0], {
+      target: {
+        files: [
+          new File(['{"schemaVersion":3}'], 'pre-birth-dates.json', { type: 'application/json' }),
+        ],
+      },
+    });
+
+    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    for (const warning of warnings) {
+      expect(region.textContent).toContain(warning);
+    }
+    const confirm = within(region).getByRole('button', { name: /Confirm & Merge Into App Data/i });
+    expect((confirm as HTMLButtonElement).disabled).toBe(false);
+    const firstWarning = within(region).getByText(warnings[0]);
+    expect(firstWarning.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('stays out of the way when another section is active', () => {

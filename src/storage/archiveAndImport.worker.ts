@@ -26,11 +26,9 @@ import {
 } from '../domain/backupArchive';
 import type { ImporterRunOptions, RawArchiveInput } from '../domain/importers/importerTypes';
 import { getPlatformImporterById } from '../domain/importers/registry';
-import {
-  type WorkspaceSnapshot,
-  type WorkspaceSettings,
-  setCoreClockSkewMs,
-} from '../domain/models';
+import { setCoreClockSkewMs } from '../domain/models/helpers';
+import type { WorkspaceSnapshot } from '../domain/models/ledgerAndModules';
+import type { WorkspaceSettings } from '../domain/models/settingsAndSpecies';
 import {
   buildSupportBundleZipArchive,
   type SupportBundleBuildParams,

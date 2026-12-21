@@ -240,18 +240,24 @@ export async function collectSharedTargetFiles(): Promise<File[]> {
     const files: File[] = [];
     for (const key of keys) {
       if (!key.url.includes(SHARE_INBOX_PREFIX)) continue;
-      const response = await cache.match(key);
-      if (!response) continue;
-      // Read bytes directly instead of handing a cross-realm `response.blob()` into `File`: Node 22's
-      // `Response.blob()` returns a non-jsdom Blob that jsdom's `File` stringifies as `[object Blob]`,
-      // and `response.arrayBuffer()` also avoids an extra full-file Blob copy for large shared archives.
-      const bytes = await response.arrayBuffer();
-      const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
-      const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
-      const type =
-        (response.headers.get('content-type') ?? '').split(';')[0].trim() || 'application/octet-stream';
-      files.push(new File([bytes], name, { type }));
-      await cache.delete(key);
+      try {
+        const response = await cache.match(key);
+        if (!response) continue;
+        // Read bytes directly instead of handing a cross-realm `response.blob()` into `File`: Node 22's
+        // `Response.blob()` returns a non-jsdom Blob that jsdom's `File` stringifies as `[object Blob]`,
+        // and `response.arrayBuffer()` also avoids an extra full-file Blob copy for large shared archives.
+        const bytes = await response.arrayBuffer();
+        const encodedName = response.headers.get(SHARE_INBOX_NAME_HEADER) ?? '';
+        const name = encodedName ? decodeURIComponent(encodedName) : `shared-${files.length}`;
+        const type =
+          (response.headers.get('content-type') ?? '').split(';')[0].trim() || 'application/octet-stream';
+        files.push(new File([bytes], name, { type }));
+        await cache.delete(key);
+      } catch {
+        // One bad inbox entry is skipped without deleting it, so files already read stay returned
+        // and the bad key can be retried later.
+        continue;
+      }
     }
     // Slot order must survive `cache.keys()`, which is insertion-ordered but not guaranteed so.
     return files.sort((a, b) => a.name.localeCompare(b.name));

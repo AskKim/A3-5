@@ -239,7 +239,7 @@ export function normalizePedigreeGenerationDepth(
 /** The first-run choice behind a workspace: sample herd, empty, or an imported backup. */
 export type InitialWorkspaceMode = 'sample' | 'empty' | 'import';
 
-/** Constrains a stored default generation count to 3-6; a missing value starts at the five floor. */
+/** Constrains a stored default generation count to 3-6; a missing value defaults to five. */
 export function normalizeDefaultPedigreeGenerations(
   value: unknown,
   fallback: DefaultPedigreeGenerations = 5
@@ -258,7 +258,7 @@ export function normalizeDefaultPedigreeGenerations(
  */
 export type SpeciesHerdViewMode = 'together' | 'by-breed';
 
-export const DEFAULT_SPECIES_HERD_VIEW: SpeciesHerdViewMode = 'together';
+const DEFAULT_SPECIES_HERD_VIEW: SpeciesHerdViewMode = 'together';
 
 /** Keeps only known modes and trims the species names, dropping empty or duplicate keys. */
 export function normalizeSpeciesHerdView(raw: unknown): Record<string, SpeciesHerdViewMode> {
@@ -307,6 +307,9 @@ export interface WorkspaceSettings {
   ignoredTaskIds?: string[];
   dismissedTaskGroupKeys?: Record<string, string | string[]>;
   dismissedMemoAlertSignatures?: Record<string, string>;
+  /** All-species memo pad text, shared across every species on this device. */
+  allSpeciesMemoText?: string;
+  allSpeciesMemoUpdatedAt?: string;
   speciesHubBlockOrder?: Record<string, SpeciesHubBlockId[]>;
   /** Herd list view chosen per species name: every breed together, or one breed at a time. */
   speciesHerdView?: Record<string, SpeciesHerdViewMode>;
@@ -496,7 +499,7 @@ export interface SpeciesCrossbreedSettings {
   pedigreeDepth: number;
 }
 
-export const DEFAULT_CROSSBREED_SETTINGS: SpeciesCrossbreedSettings = {
+const DEFAULT_CROSSBREED_SETTINGS: SpeciesCrossbreedSettings = {
   naming: 'cross-name',
   muttBreed: '',
   autoPromote: true,
@@ -572,8 +575,6 @@ export function normalizeEarNumberUniqueness(raw: unknown): EarNumberUniquenessL
 }
 
 /** Default for the species option that creates a record for each stillborn young. */
-export const DEFAULT_RECORD_STILLBORN_OFFSPRING = false;
-
 /** Reads a stored opt-in, falling back to off; older profiles and new species start off. */
 export function normalizeRecordStillbornOffspring(raw: unknown): boolean {
   return raw === true || raw === 1 || raw === '1';

@@ -15,6 +15,9 @@ Expose **only** via `contextBridge.exposeInMainWorld('electronAPI', ...)` with `
 Allowlisted Rust commands invoked via `invoke(cmd, args)`:
 - `bridge_export_binary`
 - `bridge_print_document`
+- `bridge_update_check`
+- `bridge_update_busy`
+- `bridge_update_apply`
 - `bridge_storage_op`
 - `bridge_open_external`
 - `bridge_oauth_start`
@@ -33,6 +36,50 @@ and `app://oauth-callback` (loopback sign-in result). `desktopBridgeAdapter.ts` 
 `__TAURI_INTERNALS__` (`plugin:event|listen`) was measured at about 650 B more in the boot chunk,
 and the boot closure is at its fixed ceiling. No extra command name is added.
 
+### Shell updater result shapes (WIN-SHELL-UPDATER-1)
+
+The shell runs the Tauri v2 updater plugin with the minisign public key embedded in
+`tauri.conf.json` (`plugins.updater.pubkey`) and `requireSignedVersion: true`. The endpoint is
+`https://github.com/AskKim/A3-5/releases/latest/download/latest.json`. The private signing key is
+never in the repository; release signing is described in [`UPDATER_RELEASE.md`](./UPDATER_RELEASE.md).
+
+`bridge_update_check` checks once on launch, quietly:
+
+- update waiting: `{ "ok": true, "status": "available", "signed": true, "version": "0.1.0-alpha.4", "notes": "...", "date": "..." }`
+  (`notes` and `date` may be null). It is only reported when the shell saw a non-empty signature and
+  an HTTPS download URL.
+- no newer version: `{ "ok": true, "status": "none" }`
+- portable copy (no in-place update): `{ "ok": true, "status": "portable" }`
+- failed or offline: `{ "ok": false, "status": "failed", "error": "<reason>" }`
+
+`bridge_update_busy` reports why the shell must hold an update right now:
+
+- `{ "ok": true, "busy": null }` when idle
+- `{ "ok": true, "busy": "print" }` while a `print-*` window exists
+- `{ "ok": true, "busy": "dialog" }` while a native Save dialog blocks `bridge_export_binary` or `bridge_sandbox_backup`
+- `{ "ok": true, "busy": "applying" }` while an install is already running
+
+`bridge_update_apply` downloads, verifies and installs. It refuses when the shell is busy, and it
+re-checks the print-window and dialog state after the download before it runs the installer:
+
+- installed and Windows installer started (the app exits for the NSIS installer):
+  `{ "ok": true, "status": "installed" }`
+- refused while busy: `{ "ok": false, "status": "busy", "reason": "print" | "dialog" | "applying" }`
+- portable copy: `{ "ok": false, "status": "portable" }`
+- no update: `{ "ok": true, "status": "none" }`
+- failed (unsigned metadata, signature mismatch, network or installer error):
+  `{ "ok": false, "status": "failed", "error": "<reason>" }`
+
+Unsigned or tampered metadata is refused at check (missing signature, or version absent) and again
+at download/install by the updater plugin's signature check. A tampered manifest that announces a
+different version than the signed installer carries is rejected by `requireSignedVersion`.
+
+The main-window updater script (`desktop-wrapper/src-tauri/src/desktop_update.js`, embedded in the
+shell init script) checks saves in flight, a running import, an
+open dialog and a print job before it calls `bridge_update_apply`. The keeper sees one line when an
+update is waiting, a clear waiting state while the app is busy, and the install button only enables
+when everything is idle.
+
 ### `bridge_print_document` result shape (WIN-PRINT-BOOTS-APP-1)
 
 The command opens a print window on the static page `desktop-print.html` from `dist/`. That page
@@ -50,6 +97,15 @@ The command returns JSON, not a bare boolean:
 `status: "opened"` is honest: the keeper still presses Print in the WebView2 dialog. It does not
 mean the document came out of the printer. The adapter maps `ok` to the boolean `printDocument`
 contract, so `true` means the print window opened, and a failed result is `false`.
+
+### Sandbox command result shape (WIN-SANDBOX-PATH-1)
+
+`bridge_sandbox_state`, `bridge_sandbox_create`, `bridge_sandbox_switch`,
+`bridge_sandbox_rename`, `bridge_sandbox_delete` and `bridge_sandbox_set_ask_on_launch` return
+`{ ok, isPortable, isAdminTest, productName, recordsFolderLabel, activeId, askOnLaunch, sandboxes }`.
+`recordsFolderLabel` is a friendly label (`"Beside the app (portable)"` or
+`"App data folder (installed)"`), never a raw filesystem path. `bridge_sandbox_create` also returns
+`createdId`, and `bridge_sandbox_backup` returns `{ ok, status: "saved" | "canceled" | "failed", error? }`.
 
 ### `bridge_export_binary` result shape (WIN-SAVE-CANCEL-1)
 

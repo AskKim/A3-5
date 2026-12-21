@@ -26,6 +26,7 @@ import {
   generateSpeciesBinderHtml,
 } from '../binder';
 import { buildBreederShowcaseResult } from '../breederShowcase';
+import { slugifySegment as sanitizeFileSlug } from '../inputSanitization';
 import { buildIcsCalendarForTasks } from '../calendarExport';
 import {
   analyzeAnimalCarrierLineage,
@@ -75,15 +76,6 @@ import type {
   ExternalExporterDescriptor,
 } from './exporterTypes';
 
-function sanitizeFileSlug(raw: string | undefined, fallback: string): string {
-  const cleaned = (raw || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return cleaned || fallback;
-}
-
 function getLocalDateSlug(): string {
   // The date a keeper sees on the file is the keeper's own calendar day, the same `todayDateIso()`
   // backups and printed documents use. It was `nowIsoUtc().slice(0, 10)`, which named tomorrow's
@@ -102,7 +94,7 @@ function buildCsvDocument(headers: readonly string[], rows: readonly (readonly u
 export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[] = [
   {
     id: 'clean-csv',
-    name: 'Herd Roster Spreadsheet',
+    name: 'Herd',
     formatExtension: '.CSV',
     category: 'spreadsheet',
     targetPlatform: 'Excel / Google Sheets / LibreOffice',
@@ -115,7 +107,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
       'Escapes spreadsheet formula prefixes; numeric signs and photo names survive.',
     schemaFields: [
       'Species',
-      'Tattoo / ID',
+      'ID',
       'Name',
       'Breed & Variety',
       'Sire / Dam Resolved Refs',
@@ -158,14 +150,14 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'kindling-records-csv',
-    name: 'Kindling & Litter Records Spreadsheet',
+    name: 'Litter Records Spreadsheet',
     formatExtension: '.CSV',
     category: 'spreadsheet',
     targetPlatform: 'Excel / Google Sheets / LibreOffice',
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per pairing: dam, sire, dates, kit counts, status and notes.',
+    description: 'One row per litter: dam, sire, dates, kit counts, status and notes.',
     compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster.',
     schemaFields: ['Species', 'Sire / Dam', 'Dates', 'Kit counts', 'Status & Notes'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
@@ -206,7 +198,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     scopeMode: 'all_or_species',
     supportsSpeciesFilter: true,
     status: 'ready',
-    description: 'One row per chore, including calendar-imported cascade chores, with due date, status and linked animal or breeding.',
+    description: 'One row per task, including calendar-imported cascade tasks, with due date, status and linked animal or breeding.',
     compatibilityNote: 'Same RFC-4180 quoting and UTF-8 BOM as the herd roster; a spreadsheet is not a backup.',
     schemaFields: ['Species', 'Title & Category', 'Priority & Due Date', 'Status', 'Linked Animal & Breeding'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
@@ -566,7 +558,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
   },
   {
     id: 'calendar-ics',
-    name: 'Chores & Breeding Calendar',
+    name: 'Tasks & Breeding Calendar',
     formatExtension: '.ICS',
     category: 'calendar',
     targetPlatform: 'Apple Calendar / Outlook / Thunderbird / Google Import',
@@ -574,7 +566,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     supportsSpeciesFilter: true,
     status: 'ready',
     description:
-      'Standard RFC-5545 .ics calendar feed exporting all open dated chores, palpations, kindling/birth due dates, and weaning reminders.',
+      'Standard RFC-5545 .ics calendar feed exporting all open dated tasks, palpations, kindling/birth due dates, and weaning reminders.',
     compatibilityNote:
       'Works 100% offline with VALARM reminders and stable UIDs so re-importing into external calendars updates cleanly.',
     schemaFields: ['VCALENDAR 2.0', 'VEVENT DTSTART/DTEND', 'VALARM Trigger', 'App Deep Links'],
@@ -613,7 +605,7 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
         mimeType: 'text/calendar;charset=utf-8',
         content: generated.icsContent,
         recordCount: generated.eventCount,
-        summary: `Exported ${generated.eventCount} open scheduled chore(s) to ${generated.filename}.`,
+        summary: `Exported ${generated.eventCount} open scheduled task(s) to ${generated.filename}.`,
         warnings: [],
       };
     },
@@ -872,8 +864,8 @@ export const BUILTIN_NON_NATIVE_EXPORTERS: readonly ExternalExporterDescriptor[]
     description:
       'Targeted per-species worksheet columns tailored for registration applications, show entry secretaries, and 3-generation ancestor transfers.',
     compatibilityNote:
-      'Exports RFC-4180 UTF-8 BOM CSV scoped to one livestock species with ear tattoo, Reg #, GC #, Legs, 3-gen ancestor Reg #s, and breeder contact.',
-    schemaFields: ['Reg #', 'Ear Tattoo', '3-Gen Ancestor Reg #s', 'Legs / GC', 'Breeder Contact'],
+      'Exports RFC-4180 UTF-8 BOM CSV scoped to one livestock species with animal ID, Reg #, GC #, Legs, 3-gen ancestor Reg #s, and breeder contact.',
+    schemaFields: ['Reg #', 'ID', '3-Gen Ancestor Reg #s', 'Legs / GC', 'Breeder Contact'],
     exportPayload(context: ExporterExecutionContext): ExportedArtifactPayload {
       const { snapshot, speciesName } = context;
       const targetSpecies =

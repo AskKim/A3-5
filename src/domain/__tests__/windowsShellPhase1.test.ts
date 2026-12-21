@@ -229,13 +229,15 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
   });
 
   it('WIN-CSP-VERSION-1 workflow drops TAURI_DIR, runs checks first and records the unsigned warning', () => {
-    const workflow = readRepoFile('.github/workflows/build-windows-installer.yml');
-    expect(workflow).not.toContain('TAURI_DIR');
-    const checksAt = workflow.indexOf('npm run verify:gates');
-    const buildAt = workflow.indexOf('npm run build -- --base=/');
+    const keeper = readRepoFile('.github/workflows/build-windows-installer.yml');
+    const setup = readRepoFile('.github/workflows/reusable-platform-setup.yml');
+    const windows = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    for (const workflow of [keeper, setup, windows]) expect(workflow).not.toContain('TAURI_DIR');
+    const checksAt = setup.indexOf('npm run verify:gates');
+    const buildAt = setup.indexOf('npm run build -- --base=/');
     expect(checksAt).toBeGreaterThan(-1);
     expect(buildAt).toBeGreaterThan(checksAt);
-    expect(workflow).toContain('UNSIGNED');
+    expect(keeper).toContain('UNSIGNED');
     const readme = readRepoFile('desktop-wrapper/README.md');
     const targets = readRepoFile('desktop-wrapper/INSTALLER_TARGETS.md');
     for (const doc of [readme, targets]) {
@@ -247,25 +249,30 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
   it('WINDOWS-ADMIN-TEST-BUILD-1 splits Admin on for the admin-test workflow and keeps it hidden in the keeper workflow', () => {
     const keeper = readRepoFile('.github/workflows/build-windows-installer.yml');
     const adminTest = readRepoFile('.github/workflows/build-windows-admin-test.yml');
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
     expect(keeper).not.toContain('DEV_PAGES_REPO');
-    expect(adminTest).toContain('DEV_PAGES_REPO: AskKim/A3-5');
+    expect(keeper).not.toContain('dev-pages-repo');
+    expect(adminTest).toContain('dev-pages-repo: AskKim/A3-5');
+    expect(adminTest).toContain('tauri-config: src-tauri/tauri.admin-test.conf.json');
     expect(adminTest).toContain("name: Build Windows Admin-Test Portable");
     expect(adminTest).toMatch(/^on:\s*\n\s{2}workflow_dispatch:\s*$/m);
     expect(adminTest).not.toMatch(/^\s{2}(push|pull_request|schedule|workflow_call):/m);
     expect(adminTest).not.toContain('gh release');
     expect(adminTest).not.toContain('git tag');
     expect(adminTest).not.toContain('git push');
+    expect(keeper).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
+    expect(adminTest).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
     for (const artifact of [
       'windows-admin-test-installer',
       'windows-admin-test-msi',
       'windows-admin-test-portable',
     ]) {
-      expect(adminTest).toContain(`name: ${artifact}`);
+      expect(adminTest).toContain(artifact);
       expect(keeper).not.toContain(artifact);
     }
     for (const artifact of ['windows-installer-nsis', 'windows-installer-msi', 'windows-portable-zip']) {
-      expect(keeper).toContain(`name: ${artifact}`);
-      expect(adminTest).not.toContain(`name: ${artifact}`);
+      expect(reusable).toContain(`default: "${artifact}"`);
+      expect(adminTest).not.toContain(artifact);
     }
   });
 
@@ -281,20 +288,24 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     const pinUrl =
       'https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/23187849-6448-4ddb-a795-f73e2e5381e5/Microsoft.WebView2.FixedVersionRuntime.159.0.4402.55.x64.cab';
     const pinSha = '959cd7b6a485455e48c4434c8a91d41d35d2f46412ab4c9a75def82320be3fe4';
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusable).not.toContain('/releases/latest/');
+    expect(reusable).not.toContain('http://');
+    expect(reusable).toContain(pinUrl);
+    expect(reusable).toContain(pinSha);
+    expect(reusable).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
+    expect(reusable).toContain('SHA-256 mismatch');
+    expect(reusable).toContain('Remove-Item -Force $cab');
+    expect(reusable).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
+    expect(reusable).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
     for (const wfPath of [
       '.github/workflows/build-windows-installer.yml',
       '.github/workflows/build-windows-admin-test.yml',
     ]) {
       const wf = readRepoFile(wfPath);
-      expect(wf).not.toContain('/releases/latest/');
-      expect(wf).not.toContain('http://');
-      expect(wf).toContain(pinUrl);
-      expect(wf).toContain(pinSha);
-      expect(wf).toContain('Get-FileHash -Path $cab -Algorithm SHA256');
-      expect(wf).toContain('SHA-256 mismatch');
-      expect(wf).toContain('Remove-Item -Force $cab');
-      expect(wf).toContain('WEBVIEW2_RUNTIME_VERSION: 159.0.4402.55');
-      expect(wf).toContain('Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_RUNTIME_VERSION.x64');
+      expect(wf).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
+      expect(wf).not.toContain(pinUrl);
+      expect(wf).not.toContain(pinSha);
     }
   });
 
@@ -311,10 +322,12 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
       '.github/workflows/build-windows-admin-test.yml',
     ]) {
       const wf = readRepoFile(wfPath);
-      expect(wf).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
-      expect(wf).toContain('Get-AuthenticodeSignature');
-      expect(wf).toContain('webview2-fixed-runtime');
+      expect(wf).toContain('uses: ./.github/workflows/reusable-windows-installer.yml');
     }
+    const reusable = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusable).toContain('desktop-wrapper/src-tauri/webview2-fixed-runtime');
+    expect(reusable).toContain('Get-AuthenticodeSignature');
+    expect(reusable).toContain('webview2-fixed-runtime');
   });
 
   it('WIN-SANDBOXES-1 isolates admin-test app/data, marks portable builds, and ships chooser', () => {
@@ -330,9 +343,10 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
 
     const keeperWf = readRepoFile('.github/workflows/build-windows-installer.yml');
     const adminWf = readRepoFile('.github/workflows/build-windows-admin-test.yml');
-    expect(keeperWf).toContain('portable.marker');
-    expect(adminWf).toContain('portable.marker');
+    const reusableWf = readRepoFile('.github/workflows/reusable-windows-installer.yml');
+    expect(reusableWf).toContain('portable.marker');
     expect(adminWf).toContain('tauri.admin-test.conf.json');
+    expect(keeperWf).not.toContain('tauri.admin-test.conf.json');
 
     const chooserCap = JSON.parse(
       readRepoFile('desktop-wrapper/src-tauri/capabilities/chooser.json')
@@ -340,5 +354,106 @@ describe('WIN-CSP-VERSION-1 CSP, version source and workflow', () => {
     expect(chooserCap.windows).toContain('chooser');
     expect(chooserCap.permissions).toContain('core:default');
     expect(readRepoFile('public/desktop-sandbox-chooser.html')).toContain('desktop-sandbox-chooser.js');
+  });
+});
+
+describe('Windows installer audit LOW defects', () => {
+  it('WIN-SANDBOX-PATH-1 returns a friendly records folder label, not a raw filesystem path', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn manifest_to_json');
+    const end = lib.indexOf('fn save_sandbox_manifest', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const manifestFn = lib.slice(start, end);
+    expect(manifestFn).not.toContain('sandboxes_root.to_string_lossy()');
+    expect(manifestFn).not.toContain('"sandboxesRoot"');
+    expect(manifestFn).toContain('"recordsFolderLabel"');
+    const contract = readRepoFile('desktop-wrapper/BRIDGE_CONTRACT.md');
+    expect(contract).toContain('recordsFolderLabel');
+  });
+
+  it('WIN-SANDBOX-BACKUP-SELF-1 skips the destination zip while walking the sandbox folder', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn zip_directory');
+    const end = lib.indexOf('#[tauri::command]', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const zipFn = lib.slice(start, end);
+    expect(zipFn).toContain('is_backup_destination');
+    expect(readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs')).toContain(
+      'pub fn is_backup_destination'
+    );
+  });
+
+  it('WIN-SANDBOX-RESTART-1 requests a restart reliably and still returns the sandbox state', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    expect(lib).not.toContain('app.restart()');
+    expect(lib).toContain('app.request_restart()');
+    const switchStart = lib.indexOf('async fn bridge_sandbox_switch');
+    const switchEnd = lib.indexOf('#[tauri::command]', switchStart);
+    const switchFn = lib.slice(switchStart, switchEnd);
+    expect(switchFn.indexOf('request_restart()')).toBeGreaterThan(-1);
+    expect(switchFn.indexOf('Ok(out)')).toBeGreaterThan(-1);
+    const createStart = lib.indexOf('async fn bridge_sandbox_create');
+    const createEnd = lib.indexOf('#[tauri::command]', createStart);
+    const createFn = lib.slice(createStart, createEnd);
+    expect(createFn.indexOf('request_restart()')).toBeGreaterThan(-1);
+    expect(createFn.indexOf('Ok(out)')).toBeGreaterThan(-1);
+  });
+
+  it('WIN-CHOOSER-RENAME-1 renames in an inline input, not window.prompt', () => {
+    const chooser = readRepoFile('public/desktop-sandbox-chooser.js');
+    expect(chooser).not.toContain('window.prompt');
+    expect(chooser).toContain('bridge_sandbox_rename');
+    expect(chooser).toContain("document.createElement('input')");
+  });
+});
+
+describe('SANDBOX-PORTABLE-EXE-LEAK-1 portable and installed isolation', () => {
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 scopes the portable runtime identifier per sandbox root', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const keeperConf = JSON.parse(
+      readRepoFile('desktop-wrapper/src-tauri/tauri.conf.json')
+    ) as { identifier: string };
+    expect(keeperConf.identifier).toBe('org.askkim.pedigree');
+    expect(sandboxes).toContain('pub fn is_portable_build');
+    expect(sandboxes).toContain('pub fn runtime_identifier');
+    expect(lib).toContain('is_portable_build');
+    expect(lib).toContain('context.config_mut().identifier');
+    expect(lib).toContain('runtime_identifier(&base_id, true, &root)');
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 keeps legacy EBWebView migration installed-only', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    expect(sandboxes).toContain('pub fn legacy_ebwebview_source');
+    expect(lib).toContain('legacy_ebwebview_source(is_portable');
+    expect(lib).not.toContain('let legacy_ebwebview = app_local_data_dir.join("EBWebView");');
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 records root has no fixed app_data_dir fallback', () => {
+    const lib = readRepoFile('desktop-wrapper/src-tauri/src/lib.rs');
+    const start = lib.indexOf('fn storage_root');
+    const end = lib.indexOf('fn write_atomic', start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const storageFn = lib.slice(start, end);
+    expect(storageFn).not.toContain('app_data_dir');
+    expect(storageFn).not.toContain('app_local_data_dir');
+    expect(storageFn).toContain('sandboxes_root');
+    expect(storageFn).toContain('active_id');
+    const manageAt = lib.indexOf('app.manage(manager)');
+    const openAt = lib.indexOf('open_main_window(app.handle(), &guard)');
+    expect(manageAt).toBeGreaterThan(-1);
+    expect(openAt).toBeGreaterThan(manageAt);
+  });
+
+  it('SANDBOX-PORTABLE-EXE-LEAK-1 Rust tests cover disjoint roots, identifiers and migration source', () => {
+    const sandboxes = readRepoFile('desktop-wrapper/src-tauri/src/sandboxes.rs');
+    expect(sandboxes).toContain('portable_and_installed_roots_are_disjoint');
+    expect(sandboxes).toContain('portable_identifier_is_unique_and_never_matches_installed');
+    expect(sandboxes).toContain('portable_never_reads_installed_legacy_ebwebview');
+    expect(sandboxes).toContain('installed_records_root_ignores_portable_active_sandbox');
   });
 });

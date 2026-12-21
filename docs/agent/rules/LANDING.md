@@ -14,11 +14,12 @@ The cleanup workflow deletes a `failed-*` branch when all its changes are alread
 A quarantined `failed-*` branch is not dead: the chat compares its work with current `main`, resubmits any part still needed on a fresh `queue-*` branch, lands it, then deletes its own `failed-*` branch; the cleanup workflow still handles chats that vanish mid-failure.
 The fix is to repair that gate on your branch, commit, and land again.
 A green run on your own machine can still fail in the train: the train measures the merged tree, not your branch.
-`npm run verify:merge-integrity` catches the older defect where a landing merge silently dropped files.
-It reads `scripts/merge-integrity.json` and names what vanished, including a file kept in an older version.
+`npm run verify:landing-merge` runs on every landing and catches the older defect where a landing merge silently dropped files.
+It compares only the landing merge with its two parents and names what vanished, including a file kept in an older version.
+`npm run verify:merge-integrity` stays available as the deeper audit over all merges since `cutoff`.
 Never land with `git merge -s ours` or a whole-tree checkout: that shape is how files disappeared.
 Both readings of the train's checks are kept below, and the newer one says which it is and why.
-Batch small edits into one landing per finished slice, run `plans:sync`, `gen-preflight`, and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
+Batch small edits into one landing per finished slice, run `gen-preflight` and `verify:landing-tree` before queuing, and pass `--no-wait` when you do not need to sit polling.
 The dated record and the repair steps for each drop are in the parts below.
 
 ## PART 2 — FOR AI / DEVELOPERS
@@ -129,9 +130,9 @@ The pieces:
 ##### Fast-landing habits
 
 - **Batch small edits into one landing per finished slice** instead of queuing many tiny commits.
-- **Pre-flight before queuing:** run `npm run plans:sync`, `node prompts/preflight/uni/scripts/gen-preflight.mjs`, and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
+- **Pre-flight before queuing:** run `node prompts/preflight/uni/scripts/gen-preflight.mjs` and `npm run verify:landing-tree` before pushing to `queue-*` so branches do not bounce to `failed-*`.
 - **Skip polling when you do not need to wait:** pass `npm run land -- --no-wait` to enqueue and return immediately.
-- **Per-drain build batching:** the train runs fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`) per branch, defers `verify:audit-budget -- --build` and `verify:bundle-budget` to once per drain pass (falling back one-by-one if the combined build fails), and skips both on strictly non-bundled docs diffs (never `src/` or `prompts/`).
+- **Per-drain batching:** the train merges clean branches first, then runs `scripts/post-git-merge.sh`, fast gates (`verify:gates -- --skip-build`, `preflight:lint`, `gen-preflight`), and (unless strictly non-bundled docs-only) `verify:audit-budget -- --build` + `verify:bundle-budget -- --reuse-keeper-dist` once per drain pass (falling back one-by-one on failure). `REMAINING_WORK.md`, `wire/INDEX.md`, `ask/INDEX.md`, and `wire/*.md` auto-resolve on merge.
 
 ##### What was retired, and why
 
@@ -144,7 +145,9 @@ Two older mechanisms described a landing path the ruleset has closed:
   checks and promoted `main` over the API. The queue flow replaced it.
 
 Both are gone rather than deprecated, because a second landing path is a second set of guarantees to
-keep true. `plans:sync` likewise runs the gate chain only when `--check-main` asks for it.
+keep true. Plans live in `AskKim/staging` `plans/` and are read-only from A3-5; a chat claims one on the
+wire, and a finished plan is deleted in the run that finishes it, then moved to `plans/completed/`. See
+[`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md) for the plan and claim rules.
 
 #### Checking a landing
 
@@ -156,8 +159,8 @@ git merge-base --is-ancestor <your-commit> origin/main && echo landed
 git rev-parse --short origin/main
 ```
 
-A quarantine prints the failing gate and `failed-<id>`; that branch is kept until a cleanup run
-proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
+A quarantine prints the failing gate and `failed-<id>`; the automatic cleanup run keeps that branch
+until it proves all its changes are already on current `origin/main` (fresh fetch; `git cherry` shows no
 unlanded patch, so an ancestor, a patch-equivalent or a merge-only branch whose content is on main
 can go), so no unlanded change is lost, and the repair lands through the same queue.
 
@@ -175,7 +178,7 @@ not part of the local habit. Read this before a push that took an hour to prepar
 
 #### PART 2 — FOR AI / DEVELOPERS
 
-The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a 30-minute cron.
+The train is `scripts/merge-train.ts`, started by `.github/workflows/land-queue.yml` on a `*/5 * * * *` cron.
 It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<id>` without touching
 `main`. `defaultRunChecks` runs exactly four steps on the **merged** tree:
 
@@ -191,7 +194,7 @@ It drains `queue-*` branches onto `main` and quarantines a failure to `failed-<i
   decides how much `sitemap.xml` carries, so a local number can be smaller than the train's. Set it
   before trusting a precache figure, or expect the train's number to differ.
 - **The merged tree carries other chats' bytes.** Two branches that each fit can overflow together, and
-  a generated file such as `src/app/adminPlanRunSummary.ts` conflicts on nearly every merge. Merge
+  a generated file such as `MODULES.md` conflicts on nearly every merge. Merge
   `refs/claim/base` before you push and regenerate the rendered files.
 - **Only additive README table rows are resolved by the train itself.** A conflict confined to
   `docs/README.md` or `docs/agent/README.md` is resolved only when every conflict hunk is complete
@@ -219,11 +222,10 @@ showed nothing — as if it had never existed. It had: the landing merge that ca
 the branch forked was thrown away. Nothing conflicted, nothing failed, and the next chat's update
 quietly copied the deletion forward.
 
-`npm run verify:merge-integrity` now reads those landing merges and names the files that vanished —
+`npm run verify:landing-merge` now reads the landing merge and its two parents on every landing and names the files that vanished —
 and, separately, the files a merge kept in its own older version, which vanish from view without
 ever leaving the tree.
-If a restored file is missing from the tree, it fails immediately, on the tree itself, even in a
-shallow clone.
+`npm run verify:merge-integrity` remains for a deep audit of the full merge range.
 
 #### PART 2 — FOR AI / DEVELOPERS
 
@@ -259,8 +261,25 @@ keeps the removal, and your `git log` looks clean. That is how one bad landing b
 
 ##### What the guard does
 
-`npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) reads
-`scripts/merge-integrity.json` and checks five legs:
+`npm run verify:landing-merge` (`scripts/verify-landing-merge.ts`) runs on every landing through
+`verify:gates` and CI. It reads only the landing merge commit and its two parents (plus the merge
+base), and reads `scripts/merge-integrity.json` for the exemptions. It fails a landing merge that:
+
+- **Deletes a file a parent still had.** A path missing from the merged tree is a drop when both
+  parents had it, or when one parent added it after the merge base. A path absent from the merge
+  base was deleted on purpose by one side, so it is not a drop. `allowedDrops` excuses only the exact
+  paths it names for that merge.
+- **Restores an older copy over a newer one.** A path changed on one side only since the merge base
+  must keep every line that side added; a merge that kept the older copy, or dropped a line, fails.
+  A resolution edit that keeps the lines and adds more passes. `regeneratedPaths`, `merge=ours`
+  paths and `ignorePathPrefixes` are exempt.
+
+It measured about 3.8 seconds beside the old 179.2-second history scan. No `rev-list` walk over
+history runs in it, so it stays cheap on every landing and in a shallow CI checkout.
+
+`npm run verify:merge-integrity` (`scripts/verify-merge-integrity.ts`) stays available as the deep
+audit. It reads `scripts/merge-integrity.json` and checks five legs across every merge since
+`cutoff`:
 
 1. **The tree.** Every path in `mustExist` — the files a landing has already dropped once — is
    present. History-free, so it also runs in CI's shallow checkout and turns `main` red on the
@@ -319,7 +338,8 @@ when the paths are split across both.
 
 ```bash
 git checkout <merge>^1 -- <paths>     # or the parent the gate named
-npm run verify:merge-integrity
+npm run verify:landing-merge      # the per-landing check
+npm run verify:merge-integrity    # the deep audit over all merges since cutoff
 ```
 
 Commit the restore before re-running: the gate reads the committed ref, so an uncommitted restore
@@ -354,9 +374,9 @@ Every finding the repair handoff raised, with the commit that closed it on `main
 | 6 | Six renders had no `merge=<driver>` line and `KNOWLEDGE_BASE.md` had lost its own; leg 5 now fails when a `regeneratedPaths` file has none. | `c69173e2` |
 | 7 | `merge=ours` kept the pre-merge copy because `.githooks/post-merge` did not rebuild `KNOWLEDGE_BASE.md`; it is regenerated and staged now. (The `HUMAN_ACK.md` render beside it was retired on 2026-12-09.) | `21097665` |
 | 8 | Leg 3 read a merge of a render-only `main` as a whole-tree copy and named the branch's own edits as casualties; it now counts only paths the kept side changed since the merge base. | `19b0e22f` |
-| 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. | `edfeb392` |
+| 11 | Second pass — `release` on a claim whose plan file was already finished and deleted removed the claim and then exited 1 on the missing file, so its owner was told a working release had failed. It now skips the marker write and says the file was gone; verified by releasing an orphan claim in a scratch worktree. (The plan-tool claim and release commands are retired; current plan rules are in [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).) | `edfeb392` |
 | 10 | Second pass — `dda8b389` merged from a base before findings 5 and 8 and kept its own copy of the gate and its config, so the leg-3 precision, the 17 `mustExist` pins and the empty allowlist were silently gone. The gate named the loss on its next run; all three are restored on top of that commit's version. | `57a96c00` |
-| 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now claims as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and `verify:plans` reports a pre-rule slug claim as `LEGACY-LABEL` instead of failing the chat that still has to release it. | `b15ef0b9` |
+| 9 | Second pass — a claim could be held under any kebab slug (`buffys8`), which names no branch and no chat id, and the branch was read from `.git/HEAD`, a file in a linked worktree, so claims recorded no branch at all. A chat now claims as `c<first six hex of its chat id>`, matching its `freebuff/<chat id>` branch: the full id and bare hex normalise to it, another branch's label and a bare slug are refused, `--project-holder` marks a non-chat holder, claims record `kind`, and the plans check (retired 2026-12-19) reported a pre-rule slug claim as `LEGACY-LABEL` instead of failing the chat that still had to release it. Current plan rules are in [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md). | `b15ef0b9` |
 | 12 | `31282980` — a single-parent landing written on a stale tree — deleted `entries/imp-612.ts`, `prose/imp-612.ts` and one plan claim while IMP-612's fix, its test and its claim survived and every gate stayed green. The entry and prose were restored from `b2860d17` and pinned in `mustExist`; `a93e38dae` later retired the improvement registry for the decision ledger, so both paths and pins are gone. | the landing that carries this row |
 
 Closed with a stated limit, not left open: `verify:coverage` was a Node 26 gate at the time (`.nvmrc` 26,
@@ -366,14 +386,15 @@ statements 89.05%, branches 77.32%, functions 83.9%, lines 90.9% at `a846c6d2` �
 here, never a substitute for the runtime CI ships.
 
 **Campaign-scoped open items: 0.** This campaign owns no plan file: no plan file in
-`docs/plans/` names merge integrity, a stale path or one of the five landings, and every finding
+`AskKim/staging/plans/` names merge integrity, a stale path or one of the five landings, and every finding
 above is closed by a commit on `main`.
 
 The plan store is another chat's ledger and it moves under every landing, so this page no longer keeps
 a copy of it: the live queue — each plan, its holder, its open rows and its acceptance — is
-[`REMAINING_WORK.md`](../state/REMAINING_WORK.md), and its counts are printed by
-`npm run verify:plans` and `npm run plans:claim -- list`; run them at the tip, because the counts
-move under every landing and none of them is this campaign's.
+[`REMAINING_WORK.md`](../state/REMAINING_WORK.md); plans live in `AskKim/staging` `plans/` and are
+read-only from A3-5, a chat claims one on the wire, and a finished plan is deleted in the run that
+finishes it, then moved to `plans/completed/` — see [`WORK_ORDER_PROTOCOL.md`](./WORK_ORDER_PROTOCOL.md).
+Read them at the tip, because the counts move under every landing and none of them is this campaign's.
 
 The snapshot table that used to sit here named nine plans and 52 rows. Four of those nine have since
 been finished and deleted by their holders (`handoff-component-decomposition`,

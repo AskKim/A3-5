@@ -30,6 +30,7 @@ import {
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
+  getSpeciesParentLabels,
   nowIsoUtc,
   resolveSpeciesProfile,
   resolveSpeciesWeightUnit,
@@ -70,6 +71,7 @@ export function buildPetBirthCertificatePdfBytes(
 ): Uint8Array {
   const { animal, allAnimals, speciesProfiles, settings, options } = params;
   const sp = resolveSpeciesProfile(animal.species, speciesProfiles);
+  const parentLabels = getSpeciesParentLabels(sp);
   const theme = resolvePedigreePrintTheme(
     { colorPreset: options?.colorPreset ?? 'classic_sage' },
     settings.customColors
@@ -199,8 +201,8 @@ export function buildPetBirthCertificatePdfBytes(
       drawText(x + 12, parentTop + 31 + idx * 12, line, 'F2', 11, inkRgb)
     );
   };
-  renderParent(left, `Father (${sp.maleLabel})`, sire, sireRgb);
-  renderParent(left + parentW + 12, `Mother (${sp.femaleLabel})`, dam, damRgb);
+  renderParent(left, parentLabels.father, sire, sireRgb);
+  renderParent(left + parentW + 12, parentLabels.mother, dam, damRgb);
 
   // --- Who keeps it, the keepsake note and the issue line ---
   const companionHome = (options?.companionFamilyName || animal.buyerName || '').trim();

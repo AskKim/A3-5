@@ -66,7 +66,7 @@ function analyzeCarrierLineageOnce(
  * and the breed chips use it, so the three scopes partition the herd and Active can never quietly
  * keep an animal that another scope also shows.
  */
-export function animalInHerdScope(
+function animalInHerdScope(
   animal: Pick<Animal, 'archived' | 'status' | 'culled' | 'cullKind'>,
   scope: HerdStatusFilter
 ): boolean {
@@ -83,6 +83,9 @@ export function animalInHerdScope(
  * stays the status the keeper gave it.
  */
 export type HerdAgeGroup = 'Kit' | 'Junior' | 'Adult';
+
+/** The age dropdown's value: `all` keeps every age bracket in the list. */
+export type HerdAgeFilter = 'all' | HerdAgeGroup;
 
 export interface HerdAgeBracket {
   key: HerdAgeGroup;
@@ -125,10 +128,17 @@ export interface HerdBreedOption {
  * side by side can pick one. An animal with no breed text is not in this list; the Herd breed view
  * adds the no-breed group separately with `countHerdNoBreedAnimals`.
  */
+function normalizeHerdBreedLabel(raw: string): string {
+  const t = raw.trim();
+  if (!t.includes('×')) return t;
+  const parts = t.replace(/[()]/g, '').split('×').map((p) => p.trim()).filter(Boolean);
+  return parts.filter((p, i) => parts.findIndex((q) => q.toLowerCase() === p.toLowerCase()) === i).join(' × ');
+}
+
 export function listHerdBreeds(animals: Animal[]): HerdBreedOption[] {
   const byKey = new Map<string, { breed: string; count: number }>();
   for (const a of animals) {
-    const breed = (a.breed || '').trim();
+    const breed = normalizeHerdBreedLabel(a.breed || '');
     if (!breed) continue;
     const key = breed.toLowerCase();
     const found = byKey.get(key);
@@ -234,6 +244,55 @@ export function countHerdFilterTabCounts(
   };
 }
 
+export interface HerdVisibleFacetCounts {
+  activeCount: number;
+  cullCount: number;
+  archivedCount: number;
+  maleCount: number;
+  femaleCount: number;
+  allAgesCount: number;
+  kitCount: number;
+  juniorCount: number;
+  adultCount: number;
+  forSaleCount: number;
+  sampleCount: number;
+  withdrawalCount: number;
+  needsAttentionCount: number;
+  needsFixCount: number;
+  conflictsCount: number;
+}
+
+/**
+ * The counts a keeper reads beside the filters, each counting the rows the list would show for
+ * that choice while every other active filter stays in force. The status choices exclude the
+ * status scope, the sex choices exclude the sex scope, the age choices exclude the age scope, and
+ * the flag chips exclude the chip scope, so the selected choice and the footer always agree.
+ */
+export function countHerdVisibleFacets(
+  inputs: HerdFilterAndSortInputs
+): HerdVisibleFacetCounts {
+  const base: HerdFilterAndSortInputs = { ...inputs, sortBy: 'default' };
+  const countFor = (overrides: Partial<HerdFilterAndSortInputs>): number =>
+    filterAndSortHerdAnimals({ ...base, ...overrides }).length;
+  return {
+    activeCount: countFor({ statusFilter: 'Active' }),
+    cullCount: countFor({ statusFilter: 'Cull' }),
+    archivedCount: countFor({ statusFilter: 'Archived' }),
+    maleCount: countFor({ sexFilter: 'Male' }),
+    femaleCount: countFor({ sexFilter: 'Female' }),
+    allAgesCount: countFor({ ageFilter: 'all' }),
+    kitCount: countFor({ ageFilter: 'Kit' }),
+    juniorCount: countFor({ ageFilter: 'Junior' }),
+    adultCount: countFor({ ageFilter: 'Adult' }),
+    forSaleCount: countFor({ filterKey: 'ForSale' }),
+    sampleCount: countFor({ filterKey: 'Sample' }),
+    withdrawalCount: countFor({ filterKey: 'Withdrawal' }),
+    needsAttentionCount: countFor({ filterKey: 'NeedsAttention' }),
+    needsFixCount: countFor({ filterKey: 'NeedsFix' }),
+    conflictsCount: countFor({ filterKey: 'Conflicts' }),
+  };
+}
+
 export function buildFullCarrierAnalysisById(
   animals: Animal[],
   herdById: Map<string, Animal>,
@@ -257,8 +316,8 @@ export interface HerdFilterAndSortInputs {
   breedFilter?: string;
   /** Dropdown sex scope: `all` or one sex. */
   sexFilter?: 'all' | 'Male' | 'Female';
-  /** Dropdown age scope, or absent for every age bracket. */
-  ageFilter?: HerdAgeGroup;
+  /** Dropdown age scope, or `all`/absent for every age bracket. */
+  ageFilter?: HerdAgeFilter;
   /** The species' junior-age line and today, so an age chip's rows match its count. */
   speciesProfile?: JuniorAgeProfile | null;
   todayIso?: string;
@@ -294,16 +353,20 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
   const q = query.trim().toLowerCase();
   const rawBreedFilter = breedFilter.trim();
   const noBreedFilter = rawBreedFilter === HERD_NO_BREED_FILTER;
-  const breedKey = noBreedFilter ? '' : rawBreedFilter.toLowerCase();
+  const breedKey = noBreedFilter ? '' : normalizeHerdBreedLabel(rawBreedFilter).toLowerCase();
   const filtered = animals.filter((a) => {
     if (!animalInHerdScope(a, statusFilter)) return false;
     if (noBreedFilter) {
       if ((a.breed || '').trim() !== '') return false;
-    } else if (breedKey && (a.breed || '').trim().toLowerCase() !== breedKey) {
+    } else if (breedKey && normalizeHerdBreedLabel(a.breed || '').toLowerCase() !== breedKey) {
       return false;
     }
     if (sexFilter !== 'all' && a.sex !== sexFilter) return false;
-    if (ageFilter && resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter) {
+    if (
+      ageFilter &&
+      ageFilter !== 'all' &&
+      resolveHerdAgeGroup(a, speciesProfile, todayIso) !== ageFilter
+    ) {
       return false;
     }
     if (filterKey === 'Male' && a.sex !== 'Male') return false;
@@ -341,7 +404,6 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
     if (!q) return true;
     return (
       a.name.toLowerCase().includes(q) ||
-      a.id.toLowerCase().includes(q) ||
       a.tattoo.toLowerCase().includes(q) ||
       a.registrationNumber.toLowerCase().includes(q) ||
       a.grandChampionNumber.toLowerCase().includes(q) ||
@@ -377,7 +439,10 @@ export function filterAndSortHerdAnimals(inputs: HerdFilterAndSortInputs): Anima
       return a.name.localeCompare(b.name);
     }
     if (sortBy === 'tattoo') {
-      return (a.tattoo || '').localeCompare(b.tattoo || '') || a.name.localeCompare(b.name);
+      const ta = (a.tattoo || '').trim();
+      const tb = (b.tattoo || '').trim();
+      if (!ta !== !tb) return ta ? -1 : 1;
+      return ta.localeCompare(tb) || a.name.localeCompare(b.name);
     }
     if (sortBy === 'newest_dob') {
       return (b.birthDateIso || '').localeCompare(a.birthDateIso || '') || a.name.localeCompare(b.name);

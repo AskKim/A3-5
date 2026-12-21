@@ -480,7 +480,7 @@ describe('CalendarSection backlog arms', () => {
 
   it('saves the breeding-chore and reminder controls through the calendar settings', () => {
     const { props } = mountSection();
-    fireEvent.click(screen.getByLabelText(/Include chores auto-generated from new breeding events/));
+    fireEvent.click(screen.getByLabelText(/Include tasks auto-generated from new breeding events/));
     expect(props.onUpdateSettings).toHaveBeenCalledWith(
       { calendarSync: expect.objectContaining({ includeBreedingTasks: false }) },
       { silent: true }
@@ -827,7 +827,7 @@ describe('breeding outcome finished arms', () => {
     act(() => result.current.setOutBirthIso('2026-12-10'));
     act(() =>
       result.current.setOutMilestones([
-        { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', entryMode: 'total' },
+        { id: 'm1', ageDaysInput: '7', label: '', liveCountInput: '', weightInput: '', weightUnit: 'lbs_oz', entryMode: 'total' },
       ])
     );
     await act(async () => {
@@ -896,7 +896,10 @@ describe('hub action finished arms', () => {
     await act(async () => {
       await result.current.handleDownloadSqlite();
     });
-    expect(params.setBackupError).toHaveBeenCalledWith('disk full');
+    expect(params.setBackupError).toHaveBeenCalledWith(
+      'Could not export the database file. Try again, or use Timestamped Backup (.JSON).'
+    );
+    expect(params.setBackupError).not.toHaveBeenCalledWith('disk full');
   });
 
   it('asks before building a photos-only archive on a low-memory device', async () => {
@@ -1019,7 +1022,8 @@ describe('hub upload finished arms', () => {
       await result.current.handleSqliteUpload(file, true);
     });
     expect(params.onImportSqliteBytes).not.toHaveBeenCalled();
-    expect(params.setImportError).toHaveBeenCalledWith(expect.stringMatching(/exceeds the rational/i));
+    expect(params.setImportError).toHaveBeenCalledWith(expect.stringMatching(/which is over the/i));
+    expect(params.setImportError).not.toHaveBeenCalledWith(expect.stringMatching(/rational/i));
   });
 
   it('reports a failed restore inspection', async () => {
@@ -1071,6 +1075,9 @@ describe('hub upload finished arms', () => {
       await result.current.handleDownloadPhotosOnlyZip(true);
     });
     expect(params.setBackupError).toHaveBeenCalledWith(
+      'Could not build the photos-only archive (.ZIP) on this device or browser, so use Timestamped Full Backup (.JSON) instead.'
+    );
+    expect(params.setBackupError).not.toHaveBeenCalledWith(
       expect.stringContaining('archive read failed')
     );
   });

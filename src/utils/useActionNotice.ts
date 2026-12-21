@@ -27,7 +27,7 @@ export interface ActionNoticeState {
 export const ACTION_NOTICE_MIN_MS = 6000;
 
 /** Longer sentences get a little longer, capped so a notice never becomes furniture. */
-export function actionNoticeDurationMs(message: string): number {
+function actionNoticeDurationMs(message: string): number {
   const words = message.trim().split(/\s+/).filter(Boolean).length;
   return Math.max(ACTION_NOTICE_MIN_MS, Math.min(15000, 2000 + words * 350));
 }

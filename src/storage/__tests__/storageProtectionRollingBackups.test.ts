@@ -164,6 +164,39 @@ describe('rolling snapshot backups', () => {
       expect(await loadRollingSnapshotBackup(keys[2])).not.toBeNull();
     });
 
+    it('keeps the just-written backup and lists it newest when the clock moves backward (NETWORK-GAIN-LOSS-1-Y)', async () => {
+      const nowSpy = vi.spyOn(Date, 'now');
+      try {
+        const base = baseSnapshot();
+        const times = [
+          Date.UTC(2026, 11, 18, 12, 0, 0),
+          Date.UTC(2026, 11, 18, 12, 0, 1),
+          Date.UTC(2026, 11, 18, 11, 59, 59),
+        ];
+        for (let i = 0; i < 3; i++) {
+          nowSpy.mockReturnValue(times[i]);
+          const animals = Array.from({ length: i + 1 }, (_, idx) => ({
+            ...base.animals[0],
+            id: `animal-backward-${i + 1}-${idx}`,
+            name: `Backward ${i + 1}-${idx}`,
+          }));
+          await saveRollingSnapshotBackup(
+            { ...base, animals },
+            { dehydratePhotos: false, maxRollingBackups: 2 }
+          );
+        }
+
+        const kept = await listRollingSnapshotBackups();
+        expect(kept).toHaveLength(2);
+        expect(kept[0].animalCount).toBe(3);
+        expect(kept[1].animalCount).toBe(2);
+        const restored = await loadRollingSnapshotBackup(kept[0].key);
+        expect(restored?.animals).toHaveLength(3);
+      } finally {
+        nowSpy.mockRestore();
+      }
+    });
+
     it('dehydrates photo payloads for the mirror tier but keeps a thumbnail to show', async () => {
       const snapshot = baseSnapshot();
       await saveRollingSnapshotBackup(snapshot, { dehydratePhotos: false, maxRollingBackups: 2 });

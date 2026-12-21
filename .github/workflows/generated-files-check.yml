@@ -1,0 +1,67 @@
+# SPDX-FileCopyrightText: 2024-2026 AskKim
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# PART 1 — FOR HUMANS: Runs every day on the newest `main` and checks that the generated files
+#   and catalogs still match their generators: the wire and ask indexes, the knowledge base,
+#   MODULES.md, EXTRACTION_INVENTORY.md, the agent primers, the changelog modules line and the Admin
+#   workflows catalog. (The two plan checks left with the plans queue on 2026-12-19.) If a generated file
+#   is stale, it updates ONE rolling GitHub issue labelled `generated-files-check` that names each
+#   stale file, the command that fixes it and the tree SHA. When everything is clean, it updates
+#   the same issue with a short clean result. It never edits a repository file, never pushes to
+#   `main` and never opens a pull request.
+# PART 2 — FOR AI / DEVELOPERS: Scheduled caller for `scripts/check-generated-files.ts`. Uses only
+#   the default `GITHUB_TOKEN` (`GH_TOKEN`), with `contents: read` for the checkout and `issues:
+#   write` for the rolling issue. No secrets, no branch, no PR, no repository file written. This is
+#   Option 2 of `docs/agent/state/recurring-job-offload-design-2026-12-19.md`: the Merge Train
+#   already rebuilds both team indexes and most catalogs after every landing, so this job only
+#   reports a generated file that goes stale without a landing. Why 10:37 UTC: repo-ops owns Sunday
+#   02:00, Weekly Doc Sweep Sunday 02:23, cleanup-failed-branches minute 17 every six hours,
+#   Security Audit Monday 06:00, CodeQL Monday 05:00, Report Failed Branches 08:47, Nightly Upkeep
+#   09:17, Owner Register Digest 09:27, Doc Index Check 09:53 and the Merge Train poll every five
+#   minutes, so this off-hour slot collides with none of them and is overnight in the owner's
+#   timezone. A stale file is reported in the issue, never made red on `main`.
+
+name: Generated Files Check
+
+on:
+  schedule:
+    - cron: "37 10 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: generated-files-check
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check generated files
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout newest main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Check generated files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: npx tsx scripts/check-generated-files.ts

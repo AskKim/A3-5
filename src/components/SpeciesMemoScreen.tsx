@@ -44,6 +44,11 @@ import {
   toggleMemoChecklistLine,
 } from '../domain/speciesMemo';
 
+export type MemoScope = 'species' | 'all';
+
+const ALL_SPECIES_MEMO_ID = '__all-species-memo__';
+const ALL_SPECIES_MEMO_OPTION = '__all-species__';
+
 interface SpeciesMemoScreenProps {
   speciesProfile: SpeciesProfile;
   onSaveMemo: (
@@ -54,9 +59,21 @@ interface SpeciesMemoScreenProps {
   onBackToHub: () => void;
   onOpenJournal?: () => void;
   onOpenBackupHub?: () => void;
+  /** Every species pad offered in the scope dropdown, beside the All species entry. */
+  speciesProfiles?: readonly Pick<SpeciesProfile, 'id' | 'name'>[];
+  /** Which pad is showing: the active species pad or the shared All species pad. */
+  memoScope?: MemoScope;
+  /** Called with 'all' or a species name when the scope dropdown changes. */
+  onSelectMemoScope?: (scope: 'all' | string) => void;
+  allSpeciesMemoText?: string;
+  allSpeciesMemoUpdatedAt?: string;
+  onUpdateSettings?: (
+    patch: { allSpeciesMemoText: string; allSpeciesMemoUpdatedAt: string },
+    options?: { silent?: boolean }
+  ) => Promise<unknown> | void;
 }
 
-function renderInlineTokens(tokens: MemoInlineToken[]) {
+export function renderInlineTokens(tokens: MemoInlineToken[]) {
   return tokens.map((tok, i) => {
     if (tok.type === 'bold') {
       return (
@@ -82,8 +99,30 @@ export function SpeciesMemoScreen({
   onBackToHub,
   onOpenJournal,
   onOpenBackupHub,
+  speciesProfiles,
+  memoScope = 'species',
+  onSelectMemoScope,
+  allSpeciesMemoText,
+  allSpeciesMemoUpdatedAt,
+  onUpdateSettings,
 }: SpeciesMemoScreenProps) {
-  const persistedMemo = sanitizeSpeciesMemo(speciesProfile.memoText ?? '');
+  const isAllSpecies = memoScope === 'all';
+  const targetId = isAllSpecies ? ALL_SPECIES_MEMO_ID : speciesProfile.id;
+  const targetName = isAllSpecies ? 'All species' : speciesProfile.name;
+  const persistedMemo = sanitizeSpeciesMemo(
+    isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
+  );
+  const persistedUpdatedAt = isAllSpecies
+    ? allSpeciesMemoUpdatedAt
+    : speciesProfile.memoUpdatedAt;
+  const scopeOptions = (() => {
+    const base =
+      speciesProfiles && speciesProfiles.length > 0 ? [...speciesProfiles] : [speciesProfile];
+    if (!isAllSpecies && !base.some((sp) => sp.name === speciesProfile.name)) {
+      base.unshift(speciesProfile);
+    }
+    return base;
+  })();
   const [draft, setDraft] = useState<string>(persistedMemo);
   const [viewMode, setViewMode] = useState<'edit' | 'preview'>('edit');
   const [showEmojiBar, setShowEmojiBar] = useState<boolean>(true);
@@ -91,26 +130,38 @@ export function SpeciesMemoScreen({
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const pendingSelectionRef = useRef<{ start: number; end: number } | null>(null);
-  const activeSpeciesIdRef = useRef<string>(speciesProfile.id);
+  const activeTargetIdRef = useRef<string>(targetId);
   const draftRef = useRef<string>(draft);
   const lastSavedRef = useRef<string>(persistedMemo);
-  const onSaveMemoRef = useRef(onSaveMemo);
+  const onSaveTargetRef = useRef<
+    (id: string, text: string, options?: { silent?: boolean }) => Promise<unknown> | void
+  >(() => {});
 
   draftRef.current = draft;
-  onSaveMemoRef.current = onSaveMemo;
-
-  // Reset local editor cleanly when switching species
-  useEffect(() => {
-    const prevId = activeSpeciesIdRef.current;
-    if (prevId !== speciesProfile.id && draftRef.current !== lastSavedRef.current) {
-      void onSaveMemoRef.current(prevId, sanitizeSpeciesMemo(draftRef.current), { silent: true });
+  onSaveTargetRef.current = (id, text, options) => {
+    if (id === ALL_SPECIES_MEMO_ID) {
+      return onUpdateSettings?.(
+        { allSpeciesMemoText: text, allSpeciesMemoUpdatedAt: new Date().toISOString() },
+        options
+      );
     }
-    activeSpeciesIdRef.current = speciesProfile.id;
-    const clean = sanitizeSpeciesMemo(speciesProfile.memoText ?? '');
+    return onSaveMemo(id, text, options);
+  };
+
+  // Reset local editor cleanly when switching species or between a species pad and All species
+  useEffect(() => {
+    const prevId = activeTargetIdRef.current;
+    if (prevId !== targetId && draftRef.current !== lastSavedRef.current) {
+      void onSaveTargetRef.current(prevId, sanitizeSpeciesMemo(draftRef.current), { silent: true });
+    }
+    activeTargetIdRef.current = targetId;
+    const clean = sanitizeSpeciesMemo(
+      isAllSpecies ? allSpeciesMemoText ?? '' : speciesProfile.memoText ?? ''
+    );
     lastSavedRef.current = clean;
     setDraft(clean);
     setConfirmClear(false);
-  }, [speciesProfile.id, speciesProfile.memoText]);
+  }, [targetId, isAllSpecies, speciesProfile.memoText, allSpeciesMemoText]);
 
   // Flush any pending unsaved text when navigating away (e.g. straight to Settings & Backups)
   useEffect(() => {
@@ -118,7 +169,7 @@ export function SpeciesMemoScreen({
       const clean = sanitizeSpeciesMemo(draftRef.current);
       if (clean !== lastSavedRef.current) {
         lastSavedRef.current = clean;
-        void onSaveMemoRef.current(activeSpeciesIdRef.current, clean, { silent: true });
+        void onSaveTargetRef.current(activeTargetIdRef.current, clean, { silent: true });
       }
     };
   }, []);
@@ -126,14 +177,14 @@ export function SpeciesMemoScreen({
   // Debounced local autosave while typing
   useEffect(() => {
     if (draft === lastSavedRef.current) return;
-    const targetId = speciesProfile.id;
+    const targetIdForSave = targetId;
     const nextValue = sanitizeSpeciesMemo(draft);
     const timer = window.setTimeout(() => {
       lastSavedRef.current = nextValue;
-      void onSaveMemoRef.current(targetId, nextValue, { silent: true });
+      void onSaveTargetRef.current(targetIdForSave, nextValue, { silent: true });
     }, 450);
     return () => window.clearTimeout(timer);
-  }, [draft, speciesProfile.id]);
+  }, [draft, targetId]);
 
   // Restore cursor/selection cleanly after formatting bar action
   useEffect(() => {
@@ -151,7 +202,7 @@ export function SpeciesMemoScreen({
       setDraft(clean);
     }
     lastSavedRef.current = clean;
-    void onSaveMemo(speciesProfile.id, clean, { silent });
+    void onSaveTargetRef.current(targetId, clean, { silent });
   };
 
   const handleDraftChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -194,14 +245,14 @@ export function SpeciesMemoScreen({
     const next = toggleMemoChecklistLine(draft, lineIndex);
     setDraft(next);
     lastSavedRef.current = next;
-    void onSaveMemo(speciesProfile.id, next, { silent: true });
+    void onSaveTargetRef.current(targetId, next, { silent: true });
   };
 
   const handleClearMemo = () => {
     setDraft('');
     lastSavedRef.current = '';
     setConfirmClear(false);
-    void onSaveMemo(speciesProfile.id, '', { silent: false });
+    void onSaveTargetRef.current(targetId, '', { silent: false });
   };
 
   const hasUnsavedChanges = draft !== lastSavedRef.current;
@@ -215,7 +266,7 @@ export function SpeciesMemoScreen({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-1 min-w-0">
             <BackControl
-              place={`${speciesProfile.name} Hub`}
+              place={isAllSpecies ? 'All Species' : `${speciesProfile.name} Hub`}
               onBack={() => {
                 flushSaveNow(true);
                 onBackToHub();
@@ -225,15 +276,41 @@ export function SpeciesMemoScreen({
               id="page-title"
               className="font-display text-2xl sm:text-3xl font-semibold tracking-tight"
             >
-              {speciesProfile.name} Memo Pad
+              {targetName} Memo Pad
             </h1>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Permanent local scratch pad for {speciesProfile.name.toLowerCase()} notes, feed ratios,
-              show reminders, and quick checklists. Saved automatically on this device.
+              {isAllSpecies
+                ? 'Permanent local scratch pad shared across every species on this device. Saved automatically on this device.'
+                : `Permanent local scratch pad for ${speciesProfile.name.toLowerCase()} notes, feed ratios, show reminders, and quick checklists. Saved automatically on this device.`}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 max-w-full">
+            <div className="flex items-center gap-2">
+              <label
+                htmlFor="memo-pad-scope"
+                className="text-xs text-[var(--workspace-muted)]"
+              >
+                Memo pad:
+              </label>
+              <select
+                id="memo-pad-scope"
+                aria-label="Memo pad scope"
+                value={isAllSpecies ? ALL_SPECIES_MEMO_OPTION : speciesProfile.name}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  onSelectMemoScope?.(value === ALL_SPECIES_MEMO_OPTION ? 'all' : value);
+                }}
+                className="min-h-[38px] min-w-0 px-3 py-1.5 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-semibold"
+              >
+                {scopeOptions.map((sp) => (
+                  <option key={sp.id} value={sp.name}>
+                    {sp.name}
+                  </option>
+                ))}
+                <option value={ALL_SPECIES_MEMO_OPTION}>All species</option>
+              </select>
+            </div>
             <div
               role="group"
               aria-label="Memo view mode"
@@ -284,7 +361,7 @@ export function SpeciesMemoScreen({
                 </>
               )}
             </button>
-            {onOpenJournal && (
+            {onOpenJournal && !isAllSpecies && (
               <button
                 type="button"
                 onClick={() => {
@@ -306,7 +383,7 @@ export function SpeciesMemoScreen({
         {/* Basic Formatting Toolbar */}
         <div
           role="toolbar"
-          aria-label={`${speciesProfile.name} memo formatting toolbar`}
+          aria-label={`${targetName} memo formatting toolbar`}
           className="px-3 sm:px-4 py-2.5 border-b border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/60 space-y-2"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -425,7 +502,7 @@ export function SpeciesMemoScreen({
           {confirmClear && (
             <div className="p-2.5 rounded-xl bg-[var(--workspace-surface)] border border-[var(--workspace-danger)]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[var(--workspace-ink)] font-medium">
-                Clear all notes in the {speciesProfile.name} Memo Pad?
+                Clear all entries in the {targetName} Memo Pad?
               </span>
               <div className="flex items-center gap-2">
                 <button
@@ -451,7 +528,7 @@ export function SpeciesMemoScreen({
         {viewMode === 'edit' ? (
           <div className="p-3 sm:p-4 space-y-2">
             <label htmlFor="species-memo-textarea" className="sr-only">
-              {speciesProfile.name} Memo Pad Notes
+              {targetName} Memo Pad
             </label>
             <textarea
               id="species-memo-textarea"
@@ -462,7 +539,7 @@ export function SpeciesMemoScreen({
               onBlur={() => flushSaveNow(true)}
               rows={14}
               maxLength={MAX_SPECIES_MEMO_CHARS}
-              placeholder={`Write permanent ${speciesProfile.name.toLowerCase()} scratch notes here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
+              placeholder={`Write permanent ${isAllSpecies ? 'notes for all species' : `${speciesProfile.name.toLowerCase()} scratch notes`} here...\n\nTips:\n## Section Heading\n**Bold** or *italic* text\n- Bullet item\n- [ ] Checklist item\nType any emoji from your keyboard or tap the bar above.`}
               className="w-full min-h-[320px] p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] focus:outline-none focus:ring-2 focus:ring-[var(--workspace-sage)] text-sm leading-relaxed resize-y"
             />
           </div>
@@ -470,7 +547,7 @@ export function SpeciesMemoScreen({
           <div className="p-4 sm:p-6 min-h-[340px]">
             {blocks.length === 0 ? (
               <p className="text-sm text-[var(--workspace-muted)] italic">
-                Nothing written in {speciesProfile.name} Memo Pad yet. Switch to Write to add notes.
+                Nothing written in {targetName} Memo Pad yet. Switch to Write to add an entry.
               </p>
             ) : (
               <div className="space-y-2 text-sm leading-relaxed text-[var(--workspace-ink)] break-words">
@@ -539,8 +616,8 @@ export function SpeciesMemoScreen({
             text only (scripts disabled)
           </span>
           <span>
-            {speciesProfile.memoUpdatedAt
-              ? `Last saved ${formatReadableDate(speciesProfile.memoUpdatedAt.slice(0, 10))}`
+            {persistedUpdatedAt
+              ? `Last saved ${formatReadableDate(persistedUpdatedAt.slice(0, 10))}`
               : 'Stored locally on device'}
           </span>
         </div>
@@ -549,7 +626,7 @@ export function SpeciesMemoScreen({
       <aside className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)]/70 px-4 py-2.5 flex items-start gap-2.5 text-xs text-[var(--workspace-muted)]">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-[var(--workspace-muted)]" aria-hidden="true" />
         <p className="leading-relaxed line-clamp-2">
-          Notes are saved on this device. Keep your own backup copy
+                      Memo Pad entries are saved on this device. Keep your own backup copy
           {onOpenBackupHub ? (
             <>
               {': '}
@@ -561,7 +638,7 @@ export function SpeciesMemoScreen({
                 }}
                 className="font-semibold text-[var(--workspace-sage)] underline underline-offset-2 hover:opacity-80"
               >
-                Open Backup Hub
+                Open Import/Export
               </button>
               .
             </>

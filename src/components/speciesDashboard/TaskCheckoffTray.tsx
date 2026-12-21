@@ -357,7 +357,7 @@ export function BirthCheckoffTray({
           onChange={(e) => setQuickShiftPostBirth(e.target.checked)}
           className="accent-[var(--workspace-sage)]"
         />
-        Shift pending weaning/rebreed chores to actual date
+        Shift pending weaning/rebreed tasks to actual date
       </label>
       <div className="flex justify-end gap-2">
         <button

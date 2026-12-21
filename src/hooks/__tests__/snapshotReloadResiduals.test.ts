@@ -357,6 +357,53 @@ describe('freeze lifecycle listener', () => {
     expect(h.spies.loadSnapshot).toHaveBeenCalledTimes(1);
   });
 
+  it('catches up a tab that was asleep when tab A saved while it was hidden', async () => {
+    const before = snapshotWith({ animals: [makeAnimal('a1')] });
+    const after = snapshotWith({ animals: [makeAnimal('a1'), makeAnimal('a2')] });
+    const h = makeHarness({ fresh: before });
+    let stored = before;
+    h.spies.loadSnapshot.mockImplementation(async () => stored);
+    channels.loadOps.mockResolvedValue([]);
+    channels.loadConflicts.mockResolvedValue([]);
+    const sync = vi.fn(async () => {
+      // Tab A saved while tab B was hidden: the persisted image moved.
+      stored = after;
+      return true;
+    });
+    (h.deps.adapterRef.current as unknown as { syncFromPersistedStorageIfStale?: () => Promise<boolean> })
+      .syncFromPersistedStorageIfStale = sync;
+    renderHook(() => useSnapshotReload(h.deps));
+
+    // Tab B goes to sleep (hidden): the photo and ancestor caches are trimmed.
+    freeze.listeners[0].onHidden?.();
+    expect(h.ancestorCache.size).toBe(0);
+
+    // Tab B wakes (visible): it syncs once and reloads the moved image once.
+    await act(async () => {
+      freeze.listeners[0].onVisible?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(sync).toHaveBeenCalledTimes(1);
+    expect(h.spies.loadSnapshot).toHaveBeenCalledTimes(1);
+    expect(h.spies.loadSnapshot).toHaveBeenCalledWith({ lightweightPhotos: true });
+    expect(h.deps.snapshotRef.current).toBe(after);
+    expect(h.spies.setSnapshot).toHaveBeenCalledTimes(1);
+    expect(h.spies.setSnapshot).toHaveBeenCalledWith(after);
+    expect(h.spies.setSnapshot).not.toHaveBeenCalledWith(before);
+
+    // A second wake with no new save does not reload the image again.
+    sync.mockImplementation(async () => false);
+    await act(async () => {
+      freeze.listeners[0].onVisible?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
+    expect(sync).toHaveBeenCalledTimes(2);
+    expect(h.spies.loadSnapshot).toHaveBeenCalledTimes(1);
+    expect(h.spies.setSnapshot).toHaveBeenCalledTimes(1);
+  });
+
   it('skips the visible reload when the stored copy is already current', async () => {
     const h = makeHarness();
     (h.deps.adapterRef.current as unknown as { syncFromPersistedStorageIfStale?: () => Promise<boolean> })

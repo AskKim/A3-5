@@ -38,6 +38,7 @@ import {
   getSafeLocalStorage,
   getSafeSessionStorage,
   getSafeStorageManager,
+  isQuotaExceededError,
   trackActiveIdbConnection,
   triggerIndexedDbOpfsDump,
 } from './storageProbes';
@@ -143,6 +144,7 @@ let writesSinceRetentionPrune = 0;
 let fallbackConsoleError: ((...args: unknown[]) => void) | null = null;
 let reportingFallback = false;
 const reportedSelfFailures = new Set<string>();
+let quotaHistoryLossNoted = false;
 
 export function setFallbackConsoleError(fn: ((...args: unknown[]) => void) | null): void {
   fallbackConsoleError = fn;
@@ -781,6 +783,30 @@ function openLogsIdbNamed(dbName: string): Promise<IDBDatabase> {
   });
 }
 
+/**
+ * Names a lost diagnostic entry in the crash log the keeper can read when a full browser store
+ * blocks the IndexedDB history write. The synchronous ring buffer is the readable fallback, so
+ * one plain line lands in Developer -> Diagnostic & Crash Logs. Written once per session and
+ * never routed through `logDiagnosticEvent`, which would re-enter the failing write.
+ */
+function noteQuotaHistoryLoss(entry: DiagnosticLogEntry): void {
+  if (quotaHistoryLossNoted) return;
+  quotaHistoryLossNoted = true;
+  const subject = sanitizeLogString(entry.message, 120);
+  writeRingBufferSync({
+    id: generateUuid(),
+    timestampIso: new Date().toISOString(),
+    timestampMs: Date.now(),
+    sessionId: SESSION_ID,
+    level: 'error',
+    category: 'storage',
+    route: currentRoute,
+    message: `Could not save the error log entry for "${subject}" because browser storage is full. Free some space, or export a backup first.`,
+    memory: captureMemorySample(),
+  });
+  notifySubscribers();
+}
+
 export async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void> {
   if (!getSafeIndexedDb()) return;
   let db: IDBDatabase | null = null;
@@ -797,14 +823,17 @@ export async function persistEntryToIdb(entry: DiagnosticLogEntry): Promise<void
       },
       undefined,
       {
-        settleOnFailure: (error) =>
-          reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', error),
+        settleOnFailure: (error) => {
+          if (isQuotaExceededError(error)) noteQuotaHistoryLoss(entry);
+          reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', error);
+        },
       }
     );
     scheduleRetentionPrune();
   } catch (err) {
     // The ring buffer already holds critical entries synchronously, but a verbose-only entry is
     // now lost without a word — say so instead of swallowing the failure.
+    if (isQuotaExceededError(err)) noteQuotaHistoryLoss(entry);
     reportLoggerSelfFailure('Diagnostic entry could not be persisted to IndexedDB', err);
   } finally {
     untrackDb?.();

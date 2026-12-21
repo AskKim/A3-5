@@ -90,6 +90,8 @@ interface HomeSpeciesScreenProps {
   onApplyLowMemorySettings?: (patch: Partial<WorkspaceSettings>) => void;
   onOpenSettings?: () => void;
   onOpenImportExportHub?: (section?: ImportExportHubSection) => void;
+  /** Opens the shared All species memo pad directly from Home. */
+  onOpenAllSpeciesMemo?: () => void;
   /** Returned so the sample-data strip can hold its busy state for the whole write. */
   onRemoveAllSampleData?: () => void | Promise<void>;
   onRemoveSpeciesSampleData?: (speciesName: string) => void | Promise<void>;
@@ -123,6 +125,7 @@ export function HomeSpeciesScreen({
   onApplyLowMemorySettings,
   onOpenSettings,
   onOpenImportExportHub,
+  onOpenAllSpeciesMemo,
   onRemoveAllSampleData,
   onRemoveSpeciesSampleData,
   onLoadSampleData,
@@ -357,6 +360,7 @@ export function HomeSpeciesScreen({
       {showOnboarding && (
         <section
           aria-label="Set Your Farm Name"
+          style={{ order: 3 }}
           className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
         >
           <div className="space-y-1">
@@ -408,7 +412,10 @@ export function HomeSpeciesScreen({
       {snapshot.animals.length === 0 &&
         snapshot.speciesProfiles.length > 0 &&
         isAppRouteEnabled('herd') && (
-        <section className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3">
+        <section
+          style={{ order: 3 }}
+          className="bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] rounded-2xl p-4 sm:p-5 space-y-3"
+        >
           <h2 className="font-display text-lg font-semibold">Start your herd</h2>
           <button
             type="button"
@@ -430,7 +437,7 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      <section aria-label="Home notices" className="flex flex-col gap-2">
+      <section aria-label="Home notices" style={{ order: 2 }} className="flex flex-col gap-2">
         {showHomeBackupNotice && backupStatus && (
           <div
             role="status"
@@ -516,17 +523,9 @@ export function HomeSpeciesScreen({
         )}
       </section>
 
-      {/* Workspace Hero Header. It sits after Your Livestock on every width (C17). */}
-      <section className="space-y-3.5" style={{ order: 7 }}>
+      {/* Workspace title header. The page title comes first, then the pre-alpha notice. (ALLSPECIES-HEADER-ORDER-1) */}
+      <section className="space-y-3.5" style={{ order: 1 }}>
         <div className="space-y-1.5 max-w-2xl">
-          <div className="space-y-0.5">
-            <p className="text-xs text-[var(--workspace-muted)]">
-              The Free Pedigree Project &mdash; Multi-Species Management System
-            </p>
-            <p className="text-xs text-[var(--workspace-muted)]">
-              100% local app ownership — offline-first with zero cloud lock-in.
-            </p>
-          </div>
           <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-balance pt-1">
             {snapshot.settings.workspaceName || 'My Workspace'}
           </h2>
@@ -543,10 +542,35 @@ export function HomeSpeciesScreen({
               upgrading or deleting records.
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* Secondary workspace intro and summary. It sits below the species cards so the title,
+          notices, cards and Add Species button read in that order at every width. */}
+      <section className="space-y-3.5" style={{ order: 6 }}>
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="space-y-0.5">
+            <p className="text-xs text-[var(--workspace-muted)]">
+              The Free Pedigree Project &mdash; Multi-Species Management System
+            </p>
+            <p className="text-xs text-[var(--workspace-muted)]">
+              100% local app ownership — offline-first with zero cloud lock-in.
+            </p>
+          </div>
           <p className="text-sm text-[var(--workspace-muted)]">
             Choose a livestock species below to open its isolated workspace hub, manage records, or
-            reorder cards to match your daily chore route.
+            reorder cards to match your daily task route.
           </p>
+          {isAppRouteEnabled('memo') && onOpenAllSpeciesMemo && (
+            <button
+              type="button"
+              onClick={onOpenAllSpeciesMemo}
+              className="min-h-[44px] px-4 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-2"
+            >
+              <StickyNote className="w-4 h-4" aria-hidden="true" />
+              Open All species Memo Pad
+            </button>
+          )}
         </div>
 
         {/* Ultra-Compact Optional 4-Metric Summary Bar */}
@@ -578,7 +602,7 @@ export function HomeSpeciesScreen({
               {tasksEnabled && (
                 <div className="px-2.5 py-1 rounded-lg flex items-center justify-between gap-2">
                   <span className="text-[11px] text-[var(--workspace-muted)] truncate">
-                    Open Chores
+                    Open Tasks
                   </span>
                   <span className="font-mono text-xs font-semibold tabular-nums">
                     {openTasks}
@@ -608,7 +632,7 @@ export function HomeSpeciesScreen({
         <section
           aria-label="Week Ahead — Next 7 Days"
           className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl overflow-hidden"
-          style={{ order: 8 }}
+          style={{ order: 5 }}
         >
           <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2">
             <button
@@ -705,8 +729,8 @@ export function HomeSpeciesScreen({
               {agenda.items.length === 0 ? (
                 <div className="py-4 text-center text-xs text-[var(--workspace-muted)]">
                   {agendaHorizonDays === 7
-                    ? 'No chores or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a chore in Tasks.'
-                    : 'No chores or expected births scheduled within the next 14 days. Add a chore in Tasks to see it here.'}
+                    ? 'No tasks or expected births scheduled within the next 7 days. Switch to Next 14 Days above, or add a task in Tasks.'
+                    : 'No tasks or expected births scheduled within the next 14 days. Add a task in Tasks to see it here.'}
                 </div>
               ) : (
                 <ul className="divide-y divide-[var(--workspace-border)]/70 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] overflow-hidden">
@@ -777,10 +801,9 @@ export function HomeSpeciesScreen({
         </section>
       )}
 
-      {/* Reorderable Species Hub Cards Grid. It sits ahead of the hero and agenda (order 6) on
-          every width so the keeper's own herd comes before the marketing paragraph, pre-alpha note
-          and stats strip (C17); both blocks and the strip stay on the screen below it. */}
-      <section className="space-y-3" style={{ order: 6 }}>
+      {/* Reorderable Species Hub Cards Grid. It sits after the title and notices (order 4), with
+          Add Species and Import/Export below the cards at every width (ALLSPECIES-HEADER-ORDER-1). */}
+      <section className="space-y-3" style={{ order: 4 }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
             Your Livestock ({snapshot.speciesProfiles.length})
@@ -1028,7 +1051,7 @@ export function HomeSpeciesScreen({
                           onClick={() => onOpenSpecies(sp.name, 'breeding')}
                           className="min-h-[32px] px-2.5 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap shrink-0"
                         >
-                          View Breeding
+                          View Breeding Record
                         </button>
                       </div>
                     </div>
@@ -1190,7 +1213,7 @@ export function HomeSpeciesScreen({
                           />
                           <div className="min-w-0">
                             <div className="font-medium text-[var(--workspace-ink)]">
-                              Memo Pad Notes
+                              Memo Pad
                             </div>
                             <div className="text-[11px] text-[var(--workspace-muted)] truncate">
                               {memoAlert.previewText}
@@ -1203,7 +1226,7 @@ export function HomeSpeciesScreen({
                             onClick={() => onOpenSpecies(sp.name, 'memo')}
                             className="min-h-[28px] px-2 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-medium text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                           >
-                            Open Pad
+                            Open Memo Pad
                           </button>
                           <button
                             type="button"
@@ -1242,7 +1265,7 @@ export function HomeSpeciesScreen({
               className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
             >
               <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Open Import / Export Hub (Backups, Restore &amp; Sync)
+              Open Import/Export (Backups, Restore &amp; Sync)
             </button>
           )}
         </div>

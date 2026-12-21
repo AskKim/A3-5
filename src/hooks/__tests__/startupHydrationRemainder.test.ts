@@ -151,7 +151,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
 
     expect(landing.statusMessage).toBe(
-      'Linked calendar chore was not found in local records (it may have been deleted).'
+      'Linked calendar task was not found in local records (it may have been deleted).'
     );
   });
 
@@ -164,7 +164,7 @@ describe('resolveStartupLanding — a link that names a pen or a chore', () => {
     );
     expect(
       resolveStartupLanding(snapshot, makeDeepTarget({ taskId: 'x' }), null).statusMessage
-    ).toBe('Linked calendar chore was not found in local records on this device.');
+    ).toBe('Linked calendar task was not found in local records on this device.');
   });
 });
 
@@ -176,7 +176,7 @@ describe('useStartupHydration — the crash that recovers from a rolling backup'
 
     await waitFor(() => expect(setters.setRoute).toHaveBeenCalledWith('home'));
     expect(setters.setErrorMessage).toHaveBeenCalledWith(
-      'Local database hit a startup error and automatically recovered using rolling backup (2026-12-01T09:00:00.000Z). Open Settings -> Developer -> Diagnostics & Support to inspect logs.'
+      'The database could not be opened, so the app used a saved copy. Review recent edits and download a backup.'
     );
     expect(setters.setIsLoading).toHaveBeenCalledWith(false);
     expect(setters.setSnapshot).toHaveBeenCalledTimes(1);

@@ -25,6 +25,7 @@
 
 import { sanitizePlainText, sanitizeSingleLineText } from '../inputSanitization';
 import { Animal, BiologicalSex, formatWeight, WeightUnit } from '../models';
+import { normalizeSexLoose } from './pedigreeImportEngine';
 import { gramsFromPoundsOunces } from '@engine/primitives/weightUnits';
 import { normalizeFlexibleDateIso, parseFlexibleWeightToGrams } from '@engine/codecs/archiveAndCsvUtils';
 
@@ -285,31 +286,6 @@ export function createEmptyPedigreeOcrSlots(defaultBreed = ''): PedigreeOcrSlotD
     rawSnippet: '',
     included: false,
   }));
-}
-
-function normalizeSexLoose(
-  raw: string | undefined,
-  fallback: BiologicalSex = 'Unknown'
-): BiologicalSex {
-  const s = (raw || '').trim().toLowerCase();
-  if (!s) return fallback;
-  if (
-    /^(?:m|male|buck|ram|bull|boar|stallion|stud|rooster|cock|drake|gander|tom|billy|jack|hob|dog|sire)$/.test(
-      s
-    ) ||
-    /\b(?:male|buck|ram|bull|boar|stallion|sire)\b/.test(s)
-  ) {
-    return 'Male';
-  }
-  if (
-    /^(?:f|female|doe|ewe|cow|heifer|sow|gilt|mare|hen|duck|goose|queen|nanny|jenny|jill|bitch|dam)$/.test(
-      s
-    ) ||
-    /\b(?:female|doe|ewe|cow|heifer|sow|mare|dam)\b/.test(s)
-  ) {
-    return 'Female';
-  }
-  return fallback;
 }
 
 export function parseOcrWeightSegment(

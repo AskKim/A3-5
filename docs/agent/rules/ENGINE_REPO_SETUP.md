@@ -6,18 +6,21 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ## PART 1 — FOR HUMANS
 
 You create two repositories and set three switches. Everything else is a push an agent can make, and
-one command proves it worked. This unblocks C2 → C4 in `handoff-v4-boot-lock-shims-and-cutover` and,
-once P3 lands here (`handoff-v4-package-shell-and-gate-split`), J3 in
-`workorder-browser-libs-audit-size-and-c4`. P3 supplies the standalone config needed by the first push.
+one command proves it worked. This unblocks C2 → C4 in
+`AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml` and, once P3 lands here
+(`AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml`), J3 in
+`AskKim/staging/plans/workorder-browser-libs-audit-size-and-c4.yaml`. P3 supplies the standalone config needed by the first push.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
 **One line:** you create two repositories and set three switches. Everything else is a push that an agent
 can make, and one command proves it worked.
 
-This unblocks C2 → C4 in `handoff-v4-boot-lock-shims-and-cutover` and, once P3 lands here
-(`handoff-v4-package-shell-and-gate-split`), J3 in `workorder-browser-libs-audit-size-and-c4`. P3
-supplies the standalone config needed by the first push.
+This unblocks C2 → C4 in
+`AskKim/staging/plans/handoff-v4-boot-lock-shims-and-cutover.yaml` and, once P3 lands here
+(`AskKim/staging/plans/handoff-v4-package-shell-and-gate-split.yaml`), J3 in
+`AskKim/staging/plans/workorder-browser-libs-audit-size-and-c4.yaml`. P3 supplies the standalone
+config needed by the first push.
 
 ---
 

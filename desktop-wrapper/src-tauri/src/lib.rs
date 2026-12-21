@@ -10,7 +10,7 @@ use std::fs;
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpListener};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -20,20 +20,24 @@ use tauri::webview::PageLoadEvent;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
+use tauri_plugin_updater::UpdaterExt;
 
 mod oauth_loopback;
 mod sandboxes;
 mod shell_naming;
+mod update_gate;
 
 use oauth_loopback::{
     http_response_for_request, is_allowed_oauth_authorize_url, OAuthCallbackPayload,
     OAUTH_LOOPBACK_ADDR, OAUTH_LOOPBACK_REDIRECT_URI, OAUTH_LOOPBACK_TIMEOUT_SECS,
 };
 use sandboxes::{
-    is_valid_sandbox_id, migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root,
+    is_backup_destination, is_portable_build, is_valid_sandbox_id, legacy_ebwebview_source,
+    migrate_legacy_ebwebview_if_needed, resolve_sandboxes_root, runtime_identifier,
     sanitize_sandbox_id, SandboxEntry, SandboxManifest, SANDBOX_MANIFEST_FILE,
 };
 use shell_naming::{next_print_window_label, safe_file_name, safe_storage_key};
+use update_gate::{is_shell_busy_reason, is_trusted_update_metadata};
 
 /// Static page in `dist/` that shows one document and calls the system print dialog.
 /// It never starts the app, so a print never opens the PWA or its storage a second time.
@@ -41,6 +45,26 @@ const PRINT_WINDOW_PAGE: &str = "desktop-print.html";
 
 /// One active loopback listener at a time; a new sign-in stops the old one first.
 static OAUTH_LISTENER: Mutex<Option<OAuthListener>> = Mutex::new(None);
+
+/// Native save dialogs currently blocking a bridge command (export or sandbox backup).
+static NATIVE_DIALOGS_IN_FLIGHT: AtomicUsize = AtomicUsize::new(0);
+/// True while an update download/install command is running.
+static UPDATE_APPLYING: AtomicBool = AtomicBool::new(false);
+
+struct NativeDialogGuard;
+
+impl NativeDialogGuard {
+    fn enter() -> Self {
+        NATIVE_DIALOGS_IN_FLIGHT.fetch_add(1, Ordering::SeqCst);
+        Self
+    }
+}
+
+impl Drop for NativeDialogGuard {
+    fn drop(&mut self) {
+        NATIVE_DIALOGS_IN_FLIGHT.fetch_sub(1, Ordering::SeqCst);
+    }
+}
 
 struct OAuthListener {
     stop: Arc<AtomicBool>,
@@ -179,18 +203,12 @@ async fn bridge_oauth_start(app: AppHandle, auth_url: String) -> Result<serde_js
 }
 
 fn storage_root(app: &AppHandle) -> Result<PathBuf, String> {
-    if let Some(manager) = app.try_state::<SandboxManager>() {
-        if let Ok(guard) = manager.inner.lock() {
-            return Ok(guard
-                .sandboxes_root
-                .join(&guard.manifest.active_id)
-                .join("bridge-storage"));
-        }
-    }
-    app.path()
-        .app_data_dir()
-        .map(|dir| dir.join("bridge-storage"))
-        .map_err(|err| err.to_string())
+    let manager = app.state::<SandboxManager>();
+    let guard = manager.inner.lock().map_err(|err| err.to_string())?;
+    Ok(guard
+        .sandboxes_root
+        .join(&guard.manifest.active_id)
+        .join("bridge-storage"))
 }
 
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -236,11 +254,13 @@ async fn bridge_export_binary(
             "error": "Export byte length mismatch"
         }));
     }
-    let picked = app
-        .dialog()
-        .file()
-        .set_file_name(&safe_name)
-        .blocking_save_file();
+    let picked = {
+        let _dialog_guard = NativeDialogGuard::enter();
+        app.dialog()
+            .file()
+            .set_file_name(&safe_name)
+            .blocking_save_file()
+    };
     let Some(target) = picked else {
         return Ok(json!({ "ok": true, "status": "canceled" }));
     };
@@ -398,6 +418,147 @@ async fn bridge_open_external(app: AppHandle, url: String) -> Result<bool, Strin
     Ok(true)
 }
 
+fn is_portable_shell(app: &AppHandle) -> bool {
+    if let Some(manager) = app.try_state::<SandboxManager>() {
+        if let Ok(guard) = manager.inner.lock() {
+            return guard.is_portable;
+        }
+    }
+    false
+}
+
+fn open_print_window_count(app: &AppHandle) -> usize {
+    app.webview_windows()
+        .keys()
+        .filter(|label| shell_naming::is_print_window_label(label.as_str()))
+        .count()
+}
+
+fn shell_interrupt_reason(app: &AppHandle) -> Option<&'static str> {
+    is_shell_busy_reason(
+        false,
+        open_print_window_count(app),
+        NATIVE_DIALOGS_IN_FLIGHT.load(Ordering::SeqCst),
+    )
+}
+
+fn shell_busy_reason(app: &AppHandle) -> Option<&'static str> {
+    is_shell_busy_reason(
+        UPDATE_APPLYING.load(Ordering::SeqCst),
+        open_print_window_count(app),
+        NATIVE_DIALOGS_IN_FLIGHT.load(Ordering::SeqCst),
+    )
+}
+
+fn updater_for(app: &AppHandle, timeout_secs: u64) -> Result<tauri_plugin_updater::Updater, String> {
+    app.updater_builder()
+        .timeout(Duration::from_secs(timeout_secs))
+        .build()
+        .map_err(|err| err.to_string())
+}
+
+/// Quiet update check. Returns available metadata only when Tauri reports a signature and an
+/// HTTPS download URL; otherwise none, portable, or a failed status. Result shape:
+/// `BRIDGE_CONTRACT.md` §2 `bridge_update_check`.
+#[tauri::command]
+async fn bridge_update_check(app: AppHandle) -> Result<serde_json::Value, String> {
+    if is_portable_shell(&app) {
+        return Ok(json!({ "ok": true, "status": "portable" }));
+    }
+    let updater = match updater_for(&app, 20) {
+        Ok(updater) => updater,
+        Err(error) => return Ok(json!({ "ok": false, "status": "failed", "error": error })),
+    };
+    match updater.check().await {
+        Ok(Some(update)) => {
+            if !is_trusted_update_metadata(&update.signature, update.download_url.as_str()) {
+                return Ok(json!({
+                    "ok": false,
+                    "status": "failed",
+                    "error": "Update metadata is unsigned or not from a secure address."
+                }));
+            }
+            let date = update
+                .raw_json
+                .get("pub_date")
+                .and_then(|value| value.as_str())
+                .map(|value| value.to_string());
+            Ok(json!({
+                "ok": true,
+                "status": "available",
+                "signed": true,
+                "version": update.version,
+                "notes": update.body,
+                "date": date
+            }))
+        }
+        Ok(None) => Ok(json!({ "ok": true, "status": "none" })),
+        Err(error) => Ok(json!({ "ok": false, "status": "failed", "error": error.to_string() })),
+    }
+}
+
+/// Reports whether the shell must hold an update restart right now: an install already running,
+/// an open print window, or a native Save dialog. Result shape: `BRIDGE_CONTRACT.md` §2.
+#[tauri::command]
+async fn bridge_update_busy(app: AppHandle) -> Result<serde_json::Value, String> {
+    Ok(json!({ "ok": true, "busy": shell_busy_reason(&app) }))
+}
+
+/// Downloads the signed update, verifies it again after the download, checks that no print window
+/// or native dialog opened meanwhile, then installs. The app itself must already be idle: the
+/// keeper's renderer checks saves, imports and dialogs before it calls this command.
+/// Result shape: `BRIDGE_CONTRACT.md` §2 `bridge_update_apply`.
+#[tauri::command]
+async fn bridge_update_apply(app: AppHandle) -> Result<serde_json::Value, String> {
+    if is_portable_shell(&app) {
+        return Ok(json!({ "ok": false, "status": "portable" }));
+    }
+    if let Some(reason) = shell_busy_reason(&app) {
+        return Ok(json!({ "ok": false, "status": "busy", "reason": reason }));
+    }
+    if UPDATE_APPLYING
+        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        return Ok(json!({ "ok": false, "status": "busy", "reason": "applying" }));
+    }
+
+    let outcome = async {
+        let updater = updater_for(&app, 60)?;
+        let Some(update) = updater.check().await.map_err(|err| err.to_string())? else {
+            return Ok::<serde_json::Value, String>(json!({ "ok": true, "status": "none" }));
+        };
+        if !is_trusted_update_metadata(&update.signature, update.download_url.as_str()) {
+            return Ok(json!({
+                "ok": false,
+                "status": "failed",
+                "error": "Update metadata is unsigned or not from a secure address."
+            }));
+        }
+        // Download verifies the signature and the signed version before any installer runs.
+        let bytes = update
+            .download(|_chunk, _total| {}, || {})
+            .await
+            .map_err(|err| err.to_string())?;
+        // Re-check shell busy state after the download delay: a print window or Save dialog may
+        // have opened while the bytes were arriving. Never restart during either.
+        if let Some(reason) = shell_interrupt_reason(&app) {
+            return Ok(json!({ "ok": false, "status": "busy", "reason": reason }));
+        }
+        update.install(&bytes).map_err(|err| err.to_string())?;
+        #[cfg(not(windows))]
+        app.request_restart();
+        Ok(json!({ "ok": true, "status": "installed" }))
+    }
+    .await;
+
+    UPDATE_APPLYING.store(false, Ordering::SeqCst);
+    match outcome {
+        Ok(value) => Ok(value),
+        Err(error) => Ok(json!({ "ok": false, "status": "failed", "error": error })),
+    }
+}
+
 const CHOOSER_WINDOW_PAGE: &str = "desktop-sandbox-chooser.html";
 const SKIP_CHOOSER_ONCE_FILE: &str = "_skip_chooser_once";
 
@@ -412,6 +573,14 @@ struct SandboxManagerInner {
 
 struct SandboxManager {
     inner: Mutex<SandboxManagerInner>,
+}
+
+fn records_folder_label(is_portable: bool) -> &'static str {
+    if is_portable {
+        "Beside the app (portable)"
+    } else {
+        "App data folder (installed)"
+    }
 }
 
 fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
@@ -432,7 +601,7 @@ fn manifest_to_json(inner: &SandboxManagerInner) -> serde_json::Value {
         "isPortable": inner.is_portable,
         "isAdminTest": inner.is_admin_test,
         "productName": inner.product_name,
-        "sandboxesRoot": inner.sandboxes_root.to_string_lossy(),
+        "recordsFolderLabel": records_folder_label(inner.is_portable),
         "activeId": inner.manifest.active_id,
         "askOnLaunch": inner.manifest.ask_on_launch,
         "sandboxes": entries,
@@ -526,17 +695,19 @@ fn init_sandbox_manager(app: &AppHandle, init_script: String) -> Result<SandboxM
         .config()
         .product_name
         .clone()
-        .unwrap_or_else(|| "The Free Pedigree Project".to_string());
+        .unwrap_or_else(|| "Free Pedigree Project".to_string());
 
     let manifest_path = sandboxes_root.join(SANDBOX_MANIFEST_FILE);
     let manifest = if let Some(loaded) = load_manifest_from_disk(&manifest_path) {
         loaded
     } else {
         let first_id = "default".to_string();
-        let legacy_ebwebview = app_local_data_dir.join("EBWebView");
+        // Legacy EBWebView data belongs to the installed build only; a portable copy must
+        // never seed itself from %LOCALAPPDATA% or the installed records folder.
+        let legacy_source = legacy_ebwebview_source(is_portable, &app_local_data_dir);
         let _ = migrate_legacy_ebwebview_if_needed(
             &sandboxes_root,
-            Some(&legacy_ebwebview),
+            legacy_source.as_deref(),
             is_admin_test,
             &first_id,
         );
@@ -631,6 +802,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
     fn add_dir_entries(
         base: &Path,
         current: &Path,
+        dest_zip: &Path,
         writer: &mut zip::ZipWriter<fs::File>,
         options: zip::write::SimpleFileOptions,
     ) -> Result<(), String> {
@@ -638,6 +810,9 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         for entry in entries {
             let entry = entry.map_err(|err| err.to_string())?;
             let path = entry.path();
+            if is_backup_destination(&path, dest_zip) {
+                continue;
+            }
             let rel = path
                 .strip_prefix(base)
                 .map_err(|err| err.to_string())?
@@ -647,7 +822,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
                 writer
                     .add_directory(format!("{rel}/"), options)
                     .map_err(|err| err.to_string())?;
-                add_dir_entries(base, &path, writer, options)?;
+                add_dir_entries(base, &path, dest_zip, writer, options)?;
             } else if path.is_file() {
                 writer
                     .start_file(&rel, options)
@@ -658,7 +833,7 @@ fn zip_directory(src_dir: &Path, dest_zip: &Path) -> Result<(), String> {
         }
         Ok(())
     }
-    add_dir_entries(src_dir, src_dir, &mut writer, options)?;
+    add_dir_entries(src_dir, src_dir, dest_zip, &mut writer, options)?;
     writer.finish().map_err(|err| err.to_string())?;
     Ok(())
 }
@@ -696,14 +871,17 @@ async fn bridge_sandbox_create(
         guard.manifest.active_id = id.clone();
     }
     save_sandbox_manifest(&guard)?;
-    if should_switch && app.get_webview_window("main").is_some() {
+    let should_restart = should_switch && app.get_webview_window("main").is_some();
+    if should_restart {
         let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
-        drop(guard);
-        app.restart();
     }
     let mut out = manifest_to_json(&guard);
     if let Some(obj) = out.as_object_mut() {
         obj.insert("createdId".to_string(), json!(id));
+    }
+    drop(guard);
+    if should_restart {
+        app.request_restart();
     }
     Ok(out)
 }
@@ -717,12 +895,16 @@ async fn bridge_sandbox_switch(app: AppHandle, id: String) -> Result<serde_json:
     }
     guard.manifest.active_id = id;
     save_sandbox_manifest(&guard)?;
-    if app.get_webview_window("main").is_some() {
+    let should_restart = app.get_webview_window("main").is_some();
+    if should_restart {
         let _ = fs::write(guard.sandboxes_root.join(SKIP_CHOOSER_ONCE_FILE), "1");
-        drop(guard);
-        app.restart();
     }
-    Ok(manifest_to_json(&guard))
+    let out = manifest_to_json(&guard);
+    drop(guard);
+    if should_restart {
+        app.request_restart();
+    }
+    Ok(out)
 }
 
 #[tauri::command]
@@ -794,11 +976,13 @@ async fn bridge_sandbox_backup(app: AppHandle, id: String) -> Result<serde_json:
     if !src_dir.is_dir() {
         return Ok(json!({ "ok": false, "status": "failed", "error": "Sandbox folder does not exist." }));
     }
-    let picked = app
-        .dialog()
-        .file()
-        .set_file_name(&safe_name)
-        .blocking_save_file();
+    let picked = {
+        let _dialog_guard = NativeDialogGuard::enter();
+        app.dialog()
+            .file()
+            .set_file_name(&safe_name)
+            .blocking_save_file()
+    };
     let Some(target) = picked else {
         return Ok(json!({ "ok": true, "status": "canceled" }));
     };
@@ -844,6 +1028,20 @@ async fn bridge_sandbox_launch_main(app: AppHandle, id: String) -> Result<serde_
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // A portable copy gets its own runtime identifier per sandboxes root, so the
+    // single-instance lock and Tauri app directories never collide with the installed app
+    // (or with another portable folder). The installed EXE keeps its bundled identifier.
+    let mut context = tauri::generate_context!();
+    if let Some(exe_dir) = std::env::current_exe()
+        .ok()
+        .and_then(|path| path.parent().map(|dir| dir.to_path_buf()))
+    {
+        if is_portable_build(&exe_dir) {
+            let base_id = context.config().identifier.clone();
+            let root = exe_dir.join("sandboxes");
+            context.config_mut().identifier = runtime_identifier(&base_id, true, &root);
+        }
+    }
     tauri::Builder::default()
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
@@ -866,6 +1064,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let init_script = format!(
                 r#"window.__PEDIGREE_DESKTOP_CONFIG__ = Object.freeze({{ oauthLoopbackRedirectUri: {:?} }});
@@ -892,15 +1091,20 @@ window.__pOAuth = function (authUrl, pendingKey) {{
     try {{ if (pendingKey) window.sessionStorage.removeItem(pendingKey); }} catch (e) {{}}
     throw err instanceof Error ? err : new Error('Could not start sign-in in the system browser.');
   }});
-}};"#,
-                OAUTH_LOOPBACK_REDIRECT_URI
+}};
+window.__pedigreeDesktopUpdateAutoStart = true;
+{}"#,
+                OAUTH_LOOPBACK_REDIRECT_URI,
+                include_str!("desktop_update.js")
             );
             let manager = init_sandbox_manager(app.handle(), init_script)
                 .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
+            app.manage(manager);
+            let state = app.state::<SandboxManager>();
             let product_name;
             let show_chooser;
             {
-                let guard = manager
+                let guard = state
                     .inner
                     .lock()
                     .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err.to_string()))?;
@@ -919,7 +1123,6 @@ window.__pOAuth = function (authUrl, pendingKey) {{
                         .map_err(|err| std::io::Error::new(std::io::ErrorKind::Other, err))?;
                 }
             }
-            app.manage(manager);
 
             let show_item = MenuItem::with_id(app, "show", "Show App", true, None::<&str>)?;
             let back_item = MenuItem::with_id(app, "back", "Back", true, None::<&str>)?;
@@ -980,6 +1183,9 @@ window.__pOAuth = function (authUrl, pendingKey) {{
             bridge_print_document,
             bridge_storage_op,
             bridge_open_external,
+            bridge_update_check,
+            bridge_update_busy,
+            bridge_update_apply,
             bridge_oauth_start,
             bridge_sandbox_state,
             bridge_sandbox_create,
@@ -990,6 +1196,6 @@ window.__pOAuth = function (authUrl, pendingKey) {{
             bridge_sandbox_set_ask_on_launch,
             bridge_sandbox_launch_main
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running the Pedigree desktop shell");
 }

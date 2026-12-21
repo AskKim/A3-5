@@ -34,16 +34,18 @@
  *
  * The scan is the same kind of small JSX tag reader `verify:a11y-targets` uses rather than a
  * compiler pass: it reads only the attribute it needs and never assumes the file typechecks.
+ * The route lists are imported from the modules the app uses (`ROUTE_TITLES` and
+ * `DEEP_LINKABLE_ROUTE_NAMES`), so an equivalent rewrite of either declaration cannot empty them.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { DEEP_LINKABLE_ROUTE_NAMES } from '../src/domain/deepLinkRoutes';
+import { ROUTE_TITLES } from '../src/hooks/workspaceStore/workspaceRoutes';
 import { FEATURES_DIR, UTILS_DIR } from './lib/framework-paths';
 
 const ROOT = process.cwd();
 const CONTROL_TAGS = new Set(['input', 'select', 'textarea']);
 const SCAN_ROOTS = ['src/components', FEATURES_DIR, 'src/app', 'src/hooks', UTILS_DIR];
-const ROUTE_SOURCE = path.join(ROOT, 'src/hooks/workspaceStore/workspaceRoutes.ts');
-const DEEP_LINK_SOURCE = path.join(ROOT, 'src/domain/deepLinkRoutes.ts');
 
 /** A `min-w-[<n>px]` floor above this cannot share a 305px row with a meaningful sibling. */
 const MAX_DECLARED_FLOOR = 200;
@@ -220,50 +222,33 @@ for (const root of SCAN_ROOTS) {
   }
 }
 
-const routeSource = fs.existsSync(ROUTE_SOURCE) ? fs.readFileSync(ROUTE_SOURCE, 'utf8') : '';
-const titlesBlock = /export const ROUTE_TITLES[^=]*=\s*\{([\s\S]*?)\n\};/.exec(routeSource)?.[1] ?? '';
-// Quoted keys (`'e-legs'`) are the same route ids as bare ones (`herd`), so read both forms.
-const shippedRoutes = [
-  ...titlesBlock.matchAll(/^\s{2}(?:'([^']+)'|"([^"]+)"|([A-Za-z][\w]*)):/gm),
-].map((entry) => entry[1] ?? entry[2] ?? entry[3]);
-
-const deepLinkSource = fs.existsSync(DEEP_LINK_SOURCE) ? fs.readFileSync(DEEP_LINK_SOURCE, 'utf8') : '';
-const linkableBlock =
-  /export const DEEP_LINKABLE_ROUTE_NAMES\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(deepLinkSource)?.[1] ?? '';
-const deepLinkable = new Set([...linkableBlock.matchAll(/'([^']+)'/g)].map((entry) => entry[1]));
+const shippedRoutes: string[] = Object.keys(ROUTE_TITLES);
+const deepLinkable = new Set<string>(DEEP_LINKABLE_ROUTE_NAMES);
 
 /** Routes the browser sweep does not measure, printed so a screen is never invisible by omission. */
 let notMeasured: string[] = [];
 
-if (shippedRoutes.length === 0) {
-  problems.push(`could not read ROUTE_TITLES from ${path.relative(ROOT, ROUTE_SOURCE)} — the sweep coverage cannot be checked`);
-} else if (deepLinkable.size === 0) {
+const measurable = shippedRoutes.filter((route) => route === 'home' || deepLinkable.has(route));
+notMeasured = shippedRoutes.filter((route) => !measurable.includes(route));
+const missing = measurable.filter((route) => !SWEPT_ROUTES.includes(route as never));
+const overclaimed = SWEPT_ROUTES.filter((route) => !measurable.includes(route));
+const gone = SWEPT_ROUTES.filter((route) => !shippedRoutes.includes(route));
+if (missing.length > 0) {
   problems.push(
-    `could not read DEEP_LINKABLE_ROUTE_NAMES from ${path.relative(ROOT, DEEP_LINK_SOURCE)} — the sweep coverage cannot be checked`
+    `route(s) ${missing.join(', ')} can be opened with a ?route= link but are not in SWEPT_ROUTES — measure them at ` +
+      `${SWEEP_VIEWPORTS.map((viewport) => `${viewport.cssWidth}x${viewport.cssHeight}@${viewport.devicePixelRatio}x`).join(' and ')} ` +
+      `(a 1280-wide window at ${SWEEP_VIEWPORTS.map((viewport) => `${viewport.zoomPercent}%`).join(' and ')}) before listing them`
   );
-} else {
-  const measurable = shippedRoutes.filter((route) => route === 'home' || deepLinkable.has(route));
-  notMeasured = shippedRoutes.filter((route) => !measurable.includes(route));
-  const missing = measurable.filter((route) => !SWEPT_ROUTES.includes(route as never));
-  const overclaimed = SWEPT_ROUTES.filter((route) => !measurable.includes(route));
-  const gone = SWEPT_ROUTES.filter((route) => !shippedRoutes.includes(route));
-  if (missing.length > 0) {
-    problems.push(
-      `route(s) ${missing.join(', ')} can be opened with a ?route= link but are not in SWEPT_ROUTES — measure them at ` +
-        `${SWEEP_VIEWPORTS.map((viewport) => `${viewport.cssWidth}x${viewport.cssHeight}@${viewport.devicePixelRatio}x`).join(' and ')} ` +
-        `(a 1280-wide window at ${SWEEP_VIEWPORTS.map((viewport) => `${viewport.zoomPercent}%`).join(' and ')}) before listing them`
-    );
-  }
-  if (overclaimed.length > 0) {
-    problems.push(
-      `SWEPT_ROUTES claims ${overclaimed.join(', ')}, but no ?route= link can open ${overclaimed.length === 1 ? 'it' : 'them'} ` +
-        `without a preselected record: the browser sweep would measure the dashboard instead. Drop ` +
-        `${overclaimed.length === 1 ? 'it' : 'them'} from the sweep list — a screen nobody can link to is printed as not measured, not counted as swept.`
-    );
-  }
-  if (gone.length > 0) {
-    problems.push(`SWEPT_ROUTES names ${gone.join(', ')}, which ROUTE_TITLES no longer has — drop it from the sweep list`);
-  }
+}
+if (overclaimed.length > 0) {
+  problems.push(
+    `SWEPT_ROUTES claims ${overclaimed.join(', ')}, but no ?route= link can open ${overclaimed.length === 1 ? 'it' : 'them'} ` +
+      `without a preselected record: the browser sweep would measure the dashboard instead. Drop ` +
+      `${overclaimed.length === 1 ? 'it' : 'them'} from the sweep list — a screen nobody can link to is printed as not measured, not counted as swept.`
+  );
+}
+if (gone.length > 0) {
+  problems.push(`SWEPT_ROUTES names ${gone.join(', ')}, which ROUTE_TITLES no longer has — drop it from the sweep list`);
 }
 
 if (problems.length > 0) {

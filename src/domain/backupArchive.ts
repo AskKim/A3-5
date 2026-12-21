@@ -34,6 +34,7 @@ import {
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
 import {
   isSvgImageInput,
+  isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchive,
@@ -385,7 +386,7 @@ export function buildPhotosOnlyZipArchive(
           : []),
         '',
         'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-        'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub',
+        'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Import/Export',
         'to merge these photos back onto matching animals on any device.',
       ].join('\n')
     ),
@@ -539,7 +540,7 @@ export function buildCompleteBackupZipFiles(
           : []),
         '',
         'Contents:',
-        '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
+        '- pedigree-backup.json: Complete herd, lineage, breeding, task, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
         '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
         ...(binderCount > 0
           ? [
@@ -550,7 +551,7 @@ export function buildCompleteBackupZipFiles(
         '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
         '',
         'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
-        'Open Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
+        'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
       ].join('\n')
     ),
     { level: 6 },
@@ -816,7 +817,7 @@ export async function streamPhotosOnlyZipArchive(
         : []),
       '',
       'Folders inside photos/ hold standard viewable image files (.webp / .jpg / .png).',
-      'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub',
+      'Use "Merge (.JSON / .ZIP)" in Settings -> Backup, Install & Shortcuts -> Open Import/Export',
       'to merge these photos back onto matching animals on any device.',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
@@ -964,7 +965,7 @@ export async function streamCompleteBackupZipArchive(
         : []),
       '',
       'Contents:',
-      '- pedigree-backup.json: Complete herd, lineage, breeding, chore, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
+      '- pedigree-backup.json: Complete herd, lineage, breeding, task, care log, show, and species memo pad database, including cold-store animals with their photos, care logs and cold-store flag.',
       '- records/animals.csv: The herd roster as a spreadsheet (UTF-8 CSV), readable without this app.',
       ...(binderCount > 0
         ? [
@@ -975,7 +976,7 @@ export async function streamCompleteBackupZipArchive(
       '- photos/manifest.json: Index linking every image file to its animal UUID, tattoo, cover flag, and caption.',
       '',
       'To restore or merge everything back into The Free Pedigree Project on any phone or PC (a cold-store animal lands in the herd when its cold-store bundle is not on that phone):',
-      'Open Settings -> Backup, Install & Shortcuts -> Open Backup & Export Hub -> Restore / Replace (.JSON / .ZIP).',
+      'Open Settings -> Backup, Install & Shortcuts -> Open Import/Export -> Restore / Replace (.JSON / .ZIP).',
     ].join('\n');
     await pushTextToZipDeflate(zip, 'README.txt', readme, flushChunks);
 
@@ -998,10 +999,6 @@ export async function streamCompleteBackupZipArchive(
     }
     throw err;
   }
-}
-
-function isZipMagicBytes(bytes: Uint8Array): boolean {
-  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 }
 
 function findEntryCaseInsensitive(
@@ -1027,7 +1024,10 @@ export function parseBackupArchiveInput(
   fallbackSettings: WorkspaceSettings
 ): ParsedBackupArchive {
   const lowerName = (fileName || '').toLowerCase();
-  const isZip = isZipMagicBytes(bytes) || lowerName.endsWith('.zip');
+  // Read the contents, not the name: a JSON backup renamed `.zip` stays JSON, and a ZIP renamed
+  // `.json` stays a ZIP. The extension only breaks the tie when the bytes match neither shape.
+  const head = strFromU8(bytes.subarray(0, 64)).replace(/^\uFEFF/, '').trimStart();
+  const isZip = isZipMagicBytes(bytes) || (!head.startsWith('{') && lowerName.endsWith('.zip'));
 
   const sizeCheck = validateUploadFileSize(
     fileName || 'backup',
@@ -1061,6 +1061,7 @@ export function parseBackupArchiveInput(
   const manifestBytes = findEntryCaseInsensitive(unzipped, 'photos/manifest.json');
   let manifestEntries: BackupPhotoManifestEntry[] = [];
   const reconstructedPhotos: AnimalPhoto[] = [];
+  let missingPhotoFiles = 0;
 
   if (manifestBytes) {
     if (manifestBytes.byteLength > MAX_JSON_BACKUP_BYTES) {
@@ -1084,7 +1085,10 @@ export function parseBackupArchiveInput(
         const archivePath = sanitizeSingleLineText(entry?.archivePath || '', 400);
         if (!archivePath || !entry?.animalId) continue;
         const imgBytes = findEntryCaseInsensitive(unzipped, archivePath);
-        if (!imgBytes || imgBytes.byteLength === 0) continue;
+        if (!imgBytes || imgBytes.byteLength === 0) {
+          missingPhotoFiles += 1;
+          continue;
+        }
 
         const mimeType = sanitizeSingleLineText(entry.mimeType || 'image/webp', 80) || 'image/webp';
         if (isSvgImageInput(mimeType, archivePath, imgBytes)) {
@@ -1146,6 +1150,10 @@ export function parseBackupArchiveInput(
       parseWorkspaceBackupJsonWithStamp(strFromU8(mainBackupBytes), fallbackSettings);
     const mergedPhotos =
       reconstructedPhotos.length > 0 ? reconstructedPhotos : parsedSnap.animalPhotos;
+    const missingPhotoWarning =
+      missingPhotoFiles > 0
+        ? `${missingPhotoFiles} photo file(s) named in "${fileName || 'backup.zip'}" were missing, so they were left out. Every other record was restored.`
+        : null;
     return {
       kind: 'full_snapshot',
       snapshot: {
@@ -1155,7 +1163,9 @@ export function parseBackupArchiveInput(
       photosReconstructed: mergedPhotos.length,
       sourceFormat: 'zip',
       declaredSchemaVersion,
-      readWarnings,
+      readWarnings: missingPhotoWarning
+        ? [...readWarnings, missingPhotoWarning]
+        : readWarnings,
     };
   }
 

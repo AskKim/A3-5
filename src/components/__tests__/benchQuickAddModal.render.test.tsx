@@ -90,6 +90,7 @@ function renderModal(
 
 afterEach(() => {
   cleanup();
+  sessionStorage.clear();
   vi.restoreAllMocks();
 });
 
@@ -104,12 +105,12 @@ describe('BenchQuickAddModal', () => {
     const { onSaveAnimal, onCreated, onClose } = renderModal();
 
     fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  Maple  ' } });
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: ' M-1 ' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: ' M-1 ' } });
     fireEvent.change(screen.getByLabelText('Sex'), { target: { value: 'Male' } });
     fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-02-02' } });
-    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
-    fireEvent.change(screen.getByLabelText('Sire (Father)'), { target: { value: 's1' } });
-    fireEvent.change(screen.getByLabelText('Weight (kg)'), { target: { value: '2.2' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
+    fireEvent.change(screen.getByLabelText('Sire (Buck)'), { target: { value: 's1' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.2' } });
     fireEvent.change(screen.getByLabelText('Cage / Pen (optional)'), {
       target: { value: 'R-2' },
     });
@@ -148,7 +149,7 @@ describe('BenchQuickAddModal', () => {
 
   it('falls back to the tattoo when the name is blank', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
-    fireEvent.change(screen.getByLabelText('Ear Tattoo / ID'), { target: { value: 'NZR-301' } });
+    fireEvent.change(screen.getByLabelText('ID'), { target: { value: 'NZR-301' } });
     fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
 
     await waitFor(() => expect(onCreated).toHaveBeenCalled());
@@ -166,6 +167,28 @@ describe('BenchQuickAddModal', () => {
     expect(onSaveAnimal).not.toHaveBeenCalled();
   });
 
+  it('PRE-BIRTH-DATE-PARENT-1: refuses a birth date before the chosen dam and keeps the typed values', async () => {
+    const lateDam = makeAnimal('d1', {
+      name: 'Clover',
+      sex: 'Female',
+      birthDateIso: '2026-06-01',
+    });
+    const { onSaveAnimal } = renderModal({ animals: [lateDam] });
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Early Kit' } });
+    fireEvent.change(screen.getByLabelText('Birth Date'), { target: { value: '2026-05-01' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+
+    expect(await screen.findByRole('alert')).toHaveProperty(
+      'textContent',
+      'Birth date 2026-05-01 is before its Dam Clover (born 2026-06-01). Fix the birth date or choose another parent.'
+    );
+    expect(onSaveAnimal).not.toHaveBeenCalled();
+    expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('Early Kit');
+    expect((screen.getByLabelText('Birth Date') as HTMLInputElement).value).toBe('2026-05-01');
+    expect((screen.getByLabelText('Dam (Doe)') as HTMLSelectElement).value).toBe('d1');
+  });
+
   it('reports a refused save without closing', async () => {
     const onSaveAnimal = vi.fn(async (): Promise<string | null> => null);
     const { onClose } = renderModal({ onSaveAnimal, onCreated: vi.fn() });
@@ -181,7 +204,7 @@ describe('BenchQuickAddModal', () => {
 
   it('lists only the dam litters and fills sire and birth date from one tap', () => {
     renderModal();
-    fireEvent.change(screen.getByLabelText('Dam (Mother)'), { target: { value: 'd1' } });
+    fireEvent.change(screen.getByLabelText('Dam (Doe)'), { target: { value: 'd1' } });
 
     expect(screen.getByText(/Recent Litters for Dam/)).toBeTruthy();
     const litters = screen.getAllByText(/Sire: Bramble · 7 born/);
@@ -189,15 +212,15 @@ describe('BenchQuickAddModal', () => {
     expect(screen.getByText(/^Bred/)).toBeTruthy();
 
     fireEvent.click(litters[0]);
-    expect((screen.getByLabelText('Sire (Father)') as HTMLSelectElement).value).toBe('s1');
+    expect((screen.getByLabelText('Sire (Buck)') as HTMLSelectElement).value).toBe('s1');
     expect((screen.getByLabelText('Birth Date') as HTMLInputElement).value).toBe('2026-02-02');
     expect(screen.getByText('Matches date')).toBeTruthy();
   });
 
   it('keeps archived and other-species animals out of the parent lists', () => {
     renderModal();
-    const dam = screen.getByLabelText('Dam (Mother)');
-    const sire = screen.getByLabelText('Sire (Father)');
+    const dam = screen.getByLabelText('Dam (Doe)');
+    const sire = screen.getByLabelText('Sire (Buck)');
     const damOptions = Array.from((dam as HTMLSelectElement).options).map((o) => o.textContent);
     const sireOptions = Array.from((sire as HTMLSelectElement).options).map((o) => o.textContent);
 
@@ -213,7 +236,8 @@ describe('BenchQuickAddModal', () => {
   it('opens the breed picker from its arrow without focusing the input and saves the chosen breed', async () => {
     const { onSaveAnimal, onCreated } = renderModal();
     const input = screen.getByRole('combobox', { name: 'Breed' });
-    const arrow = screen.getByRole('button', { name: 'Open Breed options' });
+    const arrow = input.parentElement?.querySelector<HTMLElement>('[data-testid$="-toggle"]');
+    if (!arrow) throw new Error('Breed arrow visual missing');
     fireEvent.pointerDown(arrow);
     fireEvent.click(arrow);
     expect(screen.getByRole('listbox', { name: 'Breed options' })).toBeTruthy();
@@ -225,6 +249,23 @@ describe('BenchQuickAddModal', () => {
 
     await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
     expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ breed: 'Holland Lop' });
+  });
+
+  it('MUTT-BREEDS-TOP-1 pins the four Mutt breeds above the named breeds in Bench Quick Add', () => {
+    renderModal();
+    const input = screen.getByRole('combobox', { name: 'Breed' });
+    const arrow = input.parentElement?.querySelector<HTMLElement>('[data-testid$="-toggle"]');
+    if (!arrow) throw new Error('Breed arrow visual missing');
+    fireEvent.click(arrow);
+    const values = screen.getAllByRole('option').map((option) => option.textContent?.trim());
+
+    expect(values.slice(0, 4)).toEqual([
+      'Mutt - Meat Type',
+      'Mutt - Pet Type',
+      'Mutt - Giant Type',
+      'Mutt - Wool Type',
+    ]);
+    expect(values[4]).toBe('American');
   });
 
   it('closes from the header button and from Cancel', () => {
@@ -252,5 +293,31 @@ describe('BenchQuickAddModal', () => {
     rerender(<BenchQuickAddModal open={false} {...props} />);
     rerender(<BenchQuickAddModal open {...props} />);
     expect((screen.getByLabelText('Name') as HTMLInputElement).value).toBe('');
+  });
+});
+
+describe('BenchQuickAddModal weight unit', () => {
+  it('shows a unit control beside the weight and saves the same grams after a unit change', async () => {
+    const { onSaveAnimal, onCreated } = renderModal();
+    const unit = screen.getByLabelText('Weight unit') as HTMLSelectElement;
+    expect(unit.value).toBe('kg');
+
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Maple' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '2.04' } });
+    fireEvent.change(unit, { target: { value: 'grams' } });
+
+    expect((screen.getByLabelText('Weight') as HTMLInputElement).value).toBe('2040');
+    fireEvent.submit(screen.getByRole('button', { name: /Add & Open in Bench/ }).closest('form')!);
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'));
+    expect(onSaveAnimal.mock.calls[0][0]).toMatchObject({ weightGrams: 2040 });
+  });
+
+  it('remembers the last unit used in the session when reopened', () => {
+    const first = renderModal();
+    fireEvent.change(screen.getByLabelText('Weight unit'), { target: { value: 'lbs' } });
+    first.unmount();
+
+    renderModal({ weightUnit: 'kg' });
+    expect((screen.getByLabelText('Weight unit') as HTMLSelectElement).value).toBe('lbs');
   });
 });

@@ -20,6 +20,7 @@ import {
   ProcessingStatus,
   resolveSpeciesWeightUnit,
   todayDateIso,
+  WeightUnit,
   YouthOrgType,
   YouthProjectBook,
 } from '../../domain/models';
@@ -57,6 +58,8 @@ export interface ProcessingFormDraft {
   animalCount: string;
   liveWeightInput: string;
   dressedWeightInput: string;
+  liveWeightUnit?: WeightUnit;
+  dressedWeightUnit?: WeightUnit;
   peltCount: string;
   peltGrade: PeltGrade;
   peltColorNotes: string;
@@ -94,7 +97,7 @@ export function parseCurrencyInputToCents(input: string): number {
   return Math.round(num * 100);
 }
 
-export function formatCentsToInput(cents: number | undefined): string {
+function formatCentsToInput(cents: number | undefined): string {
   if (typeof cents !== 'number' || !Number.isFinite(cents) || cents <= 0) return '';
   return (cents / 100).toFixed(2);
 }
@@ -173,6 +176,8 @@ export function processingToDraft(
     animalCount: String(log.animalCount || 1),
     liveWeightInput: formatWeightInputValue(log.liveWeightGrams, weightUnit),
     dressedWeightInput: formatWeightInputValue(log.dressedWeightGrams, weightUnit),
+    liveWeightUnit: weightUnit,
+    dressedWeightUnit: weightUnit,
     peltCount: String(log.peltCount || 0),
     peltGrade: log.peltGrade || '',
     peltColorNotes: log.peltColorNotes || '',

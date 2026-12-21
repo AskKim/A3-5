@@ -57,8 +57,9 @@
     "^\\.clinerules$",
     "^\\.roorules$",
     "^\\.roo/rules/project\\.md$",
-    "^docs/agent/REMAINING_WORK\\.md$",
-    "^src/app/adminPlanRunSummary\\.ts$",
+    "^docs/agent/state/REMAINING_WORK\\.md$",
+    "^docs/agent/team/wire/INDEX\\.md$",
+    "^docs/agent/team/ask/INDEX\\.md$",
     "^scripts/chunk-budget\\.json$",
     "^tsconfig\\.tsbuildinfo$",
     "^docs/agent/rules/AGENT_READING_MAP\\.md$"

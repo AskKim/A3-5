@@ -18,6 +18,83 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 17:47 CST — casey
+
+- Did: Removed the last stale command names and wrong paths from the boot-read pages and script comments: scripts/README.md pre-merge row now says npm run pre-merge:check -- --no-fetch; scripts/pre-merge-check.ts example gate is verify:knowledge-base; docs/agent/rules/LANDING.md drops verify:plans and states the current plan rule (AskKim/staging plans/, claim on the wire, delete then move to plans/completed/) with a link to WORK_ORDER_PROTOCOL.md. The other listed script headers were already fixed on origin/main before this branch.
+- Ref: branch queue-boot-dead-names based on origin/main 5e565c65b; no plan claimed; lands through the Merge Train
+- Do not repeat: Do not re-add plans:sync, verify:plans or plans:claim to those pages; check the current origin/main before repeating a listed fix that already landed.
+
+### 2026-12-20 17:26 CST — casey
+
+- Did: docs: D4 cut round rebased onto origin/main 7178641c5 — removed 7 pages (five dated state pages, REFACTOR_PLAN_WORKSPACE_STORE.md, retired wake card c4912ab.md) with copies kept in AskKim/buffy agent/archive/state/, repointed 5 rule State page links and 2 REFACTOR links to those buffy paths, replaced PLAN_LIFECYCLE.md with a short retired notice, reduced START_HERE.md to the AGENT_READING_MAP.md §1 pointer, shortened every state and findings row in docs/agent/README.md, fixed POLL_LIST.md item 3 and wake/README.md, let verify:wake-cards pass with zero cards, fixed the docs/plans/ lines in HANDS_OFF.md and platforms/freebuff.md and regenerated FREEBUFF.md; measured 67,760 B saved in docs (67,942 B with the 182 B script cut; tree base `/`, direction down, all modules); new tip 31c798705.
+- Ref: Claimed no plan; checks on this branch: npm test 853 files / 9,654 passed, verify:gates PASS, audit:docs -- --check 0 findings, verify:agent-doc-links PASS, verify:agent-index PASS, verify:live-docs PASS, verify:wake-cards PASS, verify:wire PASS, verify:wire-index PASS, verify:poll-list PASS, verify:landing-tree PASS, git diff --check clean.
+- Do not repeat: Kim: nothing; held pages SWEEP_RULED_OUT_AND_PHASES.md and PLATFORM_RULES_FINDINGS.md stay in place (PLATFORM_RULES_FINDINGS byte figures were refreshed by regen:agent-config), and COVERAGE.md and R3/R4 review page claims stay untouched.
+
+### 2026-12-20 15:47 CST — casey
+
+- Did: Added Nora (Buffy E) as the eighth team seat at the owner's word: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists nora at the end; added the new wire/nora.md opening entry and ask/nora.md empty page; rebuilt the wire and ask indexes; updated ASK.md, the team README counts, wake README, docs/README author links, and the teamWire/teamAsk/teamWake comment headers; updated both roster test assertions.
+- Ref: This landing; docs/agent/team/wire/nora.md, docs/agent/team/ask/nora.md, docs/README.md, docs/agent/team/ASK.md, docs/agent/team/README.md, docs/agent/team/wake/README.md.
+- Do not repeat: Wake cards stay per chat, so no Nora wake card was added; docs/agent/team/WIRE.md is not in A3-5 (moved to AskKim/buffy in Batch 5), so its author list was not edited here; no rule, gate, ceiling, workflow or deploy file changed.
+
+### 2026-12-20 15:34 CST — casey
+
+- Did: Completed the T2 zero-behavior cuts on fresh origin/main 5b22843a4: removed six dead declarations (four unused architecture-scan constants plus the stale header, start-here required, pushGuard remoteUrlForGuard), removed the two tracked hidden-boot-eager JS chunks and their .gitignore exceptions, corrected the fixture README and reworded the historical WIRE.md mention; kept walkNonTestTsFiles, the test-held exports and boot-map.json.
+- Ref: branch freebuff/t2-zero-behavior-cuts; docs/agent/findings/CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md; audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check pass; npm test has pre-existing UI failures in adminQuickAdd (3) and one parallel-run sampleDataNudges failure that passes alone, all on origin/main.
+- Do not repeat: Held and untouched pending Kim: shared merge-integrity extraction, shared team log and plain-text helper extraction, hidden-boot-allowlist.json; no test, workflow or deploy file changed. The adminQuickAdd failures come from origin/main fc3b65880 and are unrelated to T2.
+
+### 2026-12-20 14:54 CST — casey
+
+- Did: Reviewed the T2 scripts lib and fixtures chunk read-only on fresh origin/main 108fb6c05: 22 production lib files and 7 fixture files (29 files; six lib tests read for holder evidence); wrote CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md with 3 duplicate groups in chunk plus the root plainTextProblems reimplementation still present, 9 exact duplicate function bodies, 33 function/const and 30 type exports with 0 importers, 6 dead declarations, 0 live broken references, token-cost measurements and 3 unread fixture files plus a stale fixture README block.
+- Ref: docs/agent/findings/CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20.md; report-only; no script, workflow, package.json, source, test, deploy file or other review page changed; no files deleted.
+- Do not repeat: Kim: confirm the follow-up cuts (shared merge-integrity helpers, six dead declarations, shared team log and plain-text helpers) and leave the fixture allowlist alone until its done-plan record is updated; verify-wire plainTextProblems remains the one T1-named root copy.
+### 2026-12-20 15:15 CST — casey
+
+- Did: Reviewed the D4 agent text chunk read-only on fresh origin/main 4708255af: 118 Markdown pages across rules, team, state, findings, platforms and docs/agent root/reports; wrote CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md with boot path cost, 8 repetition groups, 11 stale pages or patterns, 0 unread pages, 0 broken Markdown links, 29 dead path claims, 7 leftovers, held check-read pages, and three highest-value cuts.
+- Ref: docs/agent/findings/CODE_REVIEW_D4_AGENT_TEXT_2026-12-20.md; report-only; no page, source, test, workflow or other review page changed; no file deleted.
+- Do not repeat: Kim: confirm archiving the five dated scheduled-job state pages and REFACTOR_PLAN_WORKSPACE_STORE.md, trimming PLAN_LIFECYCLE.md and START_HERE.md in place, and shortening the docs/agent/README state and findings rows; held pages SWEEP_RULED_OUT_AND_PHASES.md and PLATFORM_RULES_FINDINGS.md stay where checks read them.
+
+### 2026-12-20 13:53 CST — casey
+
+- Did: Reviewed the T1 scripts root chunk read-only on fresh origin/main eb5de244a: 149 root files (126 TS, 9 MJS, 2 SH, 1 PY, 10 JSON, 1 README) and 39,473 lines; wrote CODE_REVIEW_T1_SCRIPTS_2026-12-20.md with 21 exact duplicate groups, 8 runnable scripts with no production caller (3 unheld leftovers), 40 of 138 runnable scripts without a direct package entry, 17 stale references over 16 targets, and token-cost measurements (431,918 estimated tokens; median import closure figures).
+- Ref: docs/agent/findings/CODE_REVIEW_T1_SCRIPTS_2026-12-20.md; report-only; no script, workflow, package.json, source, test, deploy file or other review page changed; no files deleted.
+- Do not repeat: Kim: confirm archiving the three unheld leftovers (generate-tier-sample-sets.ts plus its manifest, edge-case-probe.ts and edge-case-probe-3.ts; about 2,557 lines with manifest) and the follow-up duplicate-helper cuts; the Tier 2 mover move-no-reader-docs.ts stays while its test and live-docs allowance hold it.
+
+### 2026-12-20 13:19 CST — casey
+
+- Did: Reviewed R5 screens chunk read-only on fresh origin/main 8603d41d8: src/screens is absent, so read the 117 root files of src/components (116 production + 1 README, 0 tests, 56,376 lines); wrote CODE_REVIEW_R5_SCREENS_2026-12-20.md with a measured optimization table and three highest-value cuts, 6 duplicate groups, 1 test-only candidate (PWAInstallButton.tsx), 7 stale or contradictory statements and 7 screen code/doc disagreements.
+- Ref: docs/agent/findings/CODE_REVIEW_R5_SCREENS_2026-12-20.md; report-only; no source, test, workflow, deploy setting or other review page changed.
+- Do not repeat: Kim: confirm removal of PWAInstallButton.tsx and its test-only coverage, and which side of the 14 doc/code conflicts to fix next; if removed, the file leaves A3-5 for AskKim/staging or AskKim/buffy and does not come back.
+
+### 2026-12-20 12:24 CST — casey
+
+- Did: Deleted the 23 dead screen test files named on the R4 findings page on fresh origin/main d684bb458 in commit 524e1a19f, after moving the five one-line assertions into staying tests in commit b1556818f; updated the R4 page done table (23 of 23 files deleted with the commit shas), pointed the Printable Reports door rule in decisions.json at backupExportSurfaces, regenerated KNOWLEDGE_BASE.md, and ran the full suite (852 test files passed, 1 skipped; 9639 tests passed, 5 skipped, 0 failed).
+- Ref: Land the R4 screen-test deletions through the merge train; moves commit b1556818f, deletes commit 524e1a19f and this docs update; npm test, verify:gates, audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index and git diff --check.
+- Do not repeat: The 23 files are deleted; do not restore them. Two source comments in PrintableReportsButton.tsx and woolHiddenModule.render.test.tsx still name hiddenModuleDoors.render.test.tsx and were left alone by scope.
+
+### 2026-12-20 12:13 CST — casey
+
+- Did: Reviewed every test file under src/components and src/screens for the optimization review on fresh origin/main ac46a1d01 and wrote docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md: 251 files, 2,853 declared tests (2,872 table rows with loop cases), 228 files earn their place, 23 files earn nothing (83 tests saved, deletable whole), 0 broken or blind files; the updated page adds the 23-file deletion done table; this docs landing changes no source or test file.
+- Ref: Land the R4 screen-tests review page through the merge train; page plus README, LIVE_DOCS and wire rows; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: The 23-file deletion commits 59b86dbaf and ec4976ca6 are not on main yet, so the done table is not landed work; do not repeat the deletion as complete until those commits land.
+
+### 2026-12-20 12:13 CST — casey
+
+- Did: Read-only review of every test file under src/hooks on fresh origin/main 550bdd881: 188 files, 113 test files plus 3 support files in the test folders, 1,369 declared tests; wrote docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md with 110 files earning their place (1,360 tests), 3 files earning nothing (9 tests saved, deletable whole: slicePorts.test.ts 4, syncStateSlice.test.ts 3, storeFacades.test.ts 2), 0 broken or blind; README and LIVE_DOCS rows added; no code changes.
+- Ref: Land the R3 hooks review page through the merge train; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: Nothing until landing; do not chase the merge train queue.
+
+### 2026-12-20 12:12 CST — casey
+
+- Did: Read-only storage chunk optimization review on fresh origin/main 550bdd881 (176 files, 64,697 lines): 16 duplicate groups (45 copies, 29 redundant), 0 files nothing needs, 53 tests to delete (34 mock-only, 8 visible-code-only, 11 duplicate-assertion copies), 2 broken comment paths, 56 files >= 400 lines and 13 exact duplicate blocks; wrote docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md with README and LIVE_DOCS rows; no code changed.
+- Ref: Land the R2 storage review page through the merge train; checks audit:docs -- --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: Nothing until landing; do not chase the merge train queue.
+
+### 2026-12-19 10:13 CST — casey
+
+- Did: Added Dana (Buffy D) as a full team seat: PERSON_AUTHORS in scripts/lib/teamWire.ts now lists seven people; added new wire/dana.md and ask/dana.md; rebuilt the wire and ask indexes; updated the team README, WIRE.md, ASK.md and wake README counts; updated the roster assertions in teamWirePerAuthor and teamAskPerAuthor tests.
+- Ref: This landing; docs/agent/team/README.md, WIRE.md, ASK.md, wake/README.md, wire/dana.md, ask/dana.md; focused roster tests 12/12 pass.
+- Do not repeat: Wake cards stay per chat, so no Dana wake card was added; AGENT_READING_MAP regeneration wrote 0 files; no rule, gate, ceiling, workflow or deploy file changed.
+
 ### 2026-12-16 16:50 CST — casey
 
 - Did: docs and checks after 15:11 on 2026-12-16: tag gates re-checked green at 1909ebfbe (56 gates, 764 test files / 8,306 tests); TAG_READINESS header refreshed to 4ee477841 (137 shas, 44 state pages, 9 findings pages, no verdict changed); plain-English V3 tag-at-a-glance page for Kim landed, an independent check against its two sources found wording gaps, and two rounds of fixes closed it; proof-screenshot audit of 17 dated folders and 370 PNGs found 0 missing, 0 broken and 0 unmentioned, and the follow-up named screenshot folders in six README rows; desktop Firefox 159.0 and Playwright WebKit 27.2 first look at 1280x900 on build edfd16a3 ran the same three-step path (own CSV out and back, calendar review, delete and restore).

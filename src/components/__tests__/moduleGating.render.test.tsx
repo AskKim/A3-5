@@ -438,14 +438,14 @@ describe('module gating in the shell', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
     const hiddenDialog = await screen.findByRole('dialog');
-    expect(within(hiddenDialog).queryByText(/Import \/ Export Hub/)).toBeNull();
+    expect(within(hiddenDialog).queryByText(/Import\/Export/)).toBeNull();
     cleanup();
 
     HIDDEN_MODULES.delete('importExport');
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: /keyboard shortcuts help/i }));
     const shownDialog = await screen.findByRole('dialog');
-    expect(within(shownDialog).getByText(/Import \/ Export Hub/)).toBeTruthy();
+    expect(within(shownDialog).getByText(/Import\/Export/)).toBeTruthy();
   });
 
   it('ignores the hidden module key while its neighbour still navigates', () => {
@@ -465,7 +465,7 @@ describe('module gating in the species hub', () => {
     renderHub();
 
     // Pulse strip: the breeding metric card is driven by the species' birth-event label.
-    const pulseStrip = screen.getByText('Open Chores').closest('section') as HTMLElement;
+    const pulseStrip = screen.getByText('Open Tasks').closest('section') as HTMLElement;
     expect(pulseStrip).not.toBeNull();
     expect(within(pulseStrip).queryByText(new RegExp(`${speciesProfile.birthEventLabel}s`))).toBeNull();
     expect(within(pulseStrip).getAllByText(new RegExp(speciesProfile.name)).length).toBeGreaterThan(0);

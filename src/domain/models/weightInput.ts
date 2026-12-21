@@ -10,6 +10,7 @@
  * a weight input import this module. Parsing rules (WEIGHT-UNITS-ENTRY-1):
  * - A named unit is read as written and always wins: `450 g`, `1.2 kg`, `7 oz`, `7 lb`, `7 lbs`.
  * - `10#8` is 10 lb 8 oz in any pound unit.
+ * - Compound `4 lb 8 oz` (and `4 lbs 8 oz`, `4 pounds 8 ounces`) is 4 lb 8 oz in any unit.
  * - In `lbs_oz` and `lbs_oz_hash`, a dot is pounds.ounces (`10.5` is 10 lb 5 oz).
  * - In `lbs`, a dot stays decimal pounds.
  * - A bare number is read in the active unit (grams, kg, or decimal pounds).
@@ -50,6 +51,21 @@ export function formatWeightInputValue(weightGrams: number, unit: WeightUnit): s
   return poundsFromGrams(weightGrams).toFixed(2);
 }
 
+/**
+ * Converts a typed weight from one unit to another for display, keeping the stored grams the same.
+ * Empty or unreadable text is returned as typed so the keeper never loses what they entered.
+ */
+export function convertWeightInputUnit(
+  input: string,
+  fromUnit: WeightUnit,
+  toUnit: WeightUnit
+): string {
+  if (fromUnit === toUnit) return input;
+  const grams = parseWeightInputToGrams(input, fromUnit);
+  if (!grams || grams <= 0) return input;
+  return formatWeightInputValue(grams, toUnit);
+}
+
 /** Returns input labels and example placeholders for a given weight unit. */
 export function getWeightInputMeta(unit: WeightUnit): {
   unitLabel: string;
@@ -62,6 +78,14 @@ export function getWeightInputMeta(unit: WeightUnit): {
 
 /** Returns the plain inline message for ounces 16 or more, or `null` when readable. */
 export function getWeightInputError(input: string, unit: WeightUnit): string | null {
+  const compound = /^(\d+)\s*(?:lbs?|pounds?)\s*(\d+)\s*(?:oz|ounces?)$/i.exec(input.trim());
+  if (compound) {
+    const lbs = num(compound[1]);
+    const oz = num(compound[2]);
+    if (oz < 16) return null;
+    const totalOunces = lbs * 16 + oz;
+    return `Ounces must be 15 or less. Use ${Math.floor(totalOunces / 16)} lb ${totalOunces % 16} oz.`;
+  }
   const match = /^(\d+)(?:#(\d+)|\.(\d{1,2}))$/.exec(input.trim());
   if (!match || (match[3] && !/lbs_oz/.test(unit))) return null;
   const lbs = num(match[1]);
@@ -73,6 +97,15 @@ export function getWeightInputError(input: string, unit: WeightUnit): string | n
 export function parseWeightInputToGrams(input: string, unit: WeightUnit): number {
   const clean = input.trim();
   if (!clean) return 0;
+
+  // Compound pounds and ounces: "4 lb 8 oz", "4 lbs 8 oz", "4 pounds 8 ounces".
+  const compoundMatch =
+    /^(\d+(?:\.\d+)?)\s*(?:lbs?|pounds?)\s*(\d+(?:\.\d+)?)\s*(?:oz|ounces?)$/i.exec(clean);
+  if (compoundMatch) {
+    const lbs = num(compoundMatch[1]);
+    const oz = num(compoundMatch[2]);
+    return finite(lbs) && finite(oz) && oz < 16 ? gramsFromPoundsOunces(lbs, oz) : 0;
+  }
 
   // A named unit is read as written and never guessed: "7 oz", "7lb", "7 lbs", "450 g", "1.2 kg".
   const unitMatch =

@@ -135,8 +135,8 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                 <div className="space-y-1.5">
                   <div className="flex justify-between text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
                     <span>
-                      Used: {formatByteSizePure(storageStatus.usageBytes)} /{' '}
-                      {formatByteSizePure(storageStatus.quotaBytes)}
+                      Space the app uses: {formatByteSizePure(storageStatus.usageBytes)} of{' '}
+                      {formatByteSizePure(storageStatus.quotaBytes)} the browser allows
                     </span>
                     <span>{storageStatus.percentUsed}%</span>
                   </div>
@@ -152,6 +152,9 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                       style={{ width: `${Math.max(2, storageStatus.percentUsed)}%` }}
                     />
                   </div>
+                  <p className="text-[11px] text-[var(--workspace-muted)]">
+                    Counts the app&apos;s own files, copies and rolling mirrors. Your records alone are smaller.
+                  </p>
                 </div>
               )}
 
@@ -498,15 +501,14 @@ export function StorageWorkspace({ snapshot, storageStatus, opfsSupported, opfsV
                     Database Collection Footprint &amp; Rolling Mirrors
                   </h2>
                   <span className="font-mono text-[11px] tabular-nums text-[var(--workspace-muted)]">
-                    ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
+                    Records you entered: ~{formatByteSizePure(collectionFootprint.totalEstimatedBytes)} ·{' '}
                     {rollingBackups.length} rolling mirror(s) (
                     {formatByteSizePure(rollingTotalBytes)})
                   </span>
                 </div>
                 <p className="text-xs text-[var(--workspace-muted)] mt-0.5">
-                  Per-table record distribution across all {collectionFootprint.collections.length}{' '}
-                  snapshot stores, photo full-res vs thumbnail breakdown, and IndexedDB rolling
-                  mirror snapshots.
+                  Rough size of the records you entered, estimated per record. This is not all the
+                  space the app uses.
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 shrink-0 text-[var(--workspace-muted)] group-hover:text-[var(--workspace-ink)] pt-0.5">

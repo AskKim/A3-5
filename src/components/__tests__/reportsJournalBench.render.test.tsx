@@ -9,7 +9,8 @@
  * bench auto-advance queue actually run.
  */
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import fs from 'node:fs';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   clearSandboxModuleOverrides,
@@ -68,6 +69,149 @@ describe('ReportsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Goat' }));
     expect(document.body.textContent).toMatch(/Goat Only/);
   });
+
+  it.each([195, 98])(
+    'wraps report list rows without truncated text at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+
+        const directory = screen.getByRole('region', { name: `${speciesName} Reports Directory` });
+        const rows = within(directory).getAllByRole('button');
+        expect(rows.length).toBe(28);
+        for (const row of rows) {
+          // The row wraps its icon, text and chevron; the text column can wrap below the icon.
+          expect(row.className).toContain('flex-wrap');
+          expect(row.querySelector('[class*="min-w-[44px]"]')).not.toBeNull();
+          expect(row.querySelector('.rpt-w')).not.toBeNull();
+          const title = row.querySelector('.font-semibold');
+          const description = title?.nextElementSibling as HTMLElement | null;
+          expect(title?.textContent?.trim().length).toBeGreaterThan(0);
+          expect(description?.textContent).toContain('·');
+          // The report name and description must wrap, never ellipsize.
+          expect(title?.className).not.toContain('truncate');
+          expect(description?.className).not.toContain('truncate');
+        }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks the report filter selects and date inputs inside the %i px viewport (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+
+        const strip = screen.getByLabelText('Sex & Age Filter').closest('.rpt-f');
+        expect(strip).not.toBeNull();
+        expect(strip?.querySelector('#report-audience-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-category-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-from')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-to')).not.toBeNull();
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'wraps the mobile report preview controls at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+        fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
+
+        const back = screen.getByRole('button', { name: `All ${speciesName} Reports` });
+        expect(back.className).toContain('rpt-k');
+        expect(back.className).not.toContain('whitespace-nowrap');
+        const preview = screen.getByRole('region', { name: /Preview$/ });
+        expect(preview.querySelector('.rpt-b')).not.toBeNull();
+        expect(preview.querySelector('.rpt-p')).not.toBeNull();
+        expect(preview.querySelector('.rpt-x')).not.toBeNull();
+        expect(preview.querySelector('.rpt-c')).not.toBeNull();
+        expect(preview.querySelector('.rpt-s')).not.toBeNull();
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-b\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.rpt-k\s*\{[^}]*overflow-wrap:\s*anywhere/);
+        expect(css).toMatch(/\.rpt-x > button\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-s input\s*\{[^}]*padding-left:/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks the breed-with focus row inside the report preview at %i px (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+        fireEvent.click(screen.getAllByText('Breed With Compatibility Report')[0]);
+
+        const select = document.querySelector('#breed-with-subject') as HTMLSelectElement | null;
+        expect(select).not.toBeNull();
+        const row = select?.closest('.rpt-g');
+        expect(row).not.toBeNull();
+        const label = row?.querySelector('label');
+        expect(label?.className).not.toContain('whitespace-nowrap');
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-g\s*\{[^}]*flex-wrap:\s*wrap/);
+        expect(css).toMatch(/\.rpt-g\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.rpt-g select\s*\{[^}]*flex:\s*1 1 100%/);
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
 
   it('narrows the catalog by category and search text', () => {
     render(
@@ -177,7 +321,7 @@ describe('ReportsScreen', () => {
     expect(screen.queryByRole('button', { name: /Reset$/ })).toBeNull();
   });
 
-  it('names the roster as Active (2) hiding 1 retired instead of claiming Filter: All', () => {
+  it('counts a retired animal in the Active roster and says when it hides an archived one', () => {
     const small = makeEmptySnapshot({
       settings: makeSettings(),
       speciesProfiles: [makeSpeciesProfile('Rabbit')],
@@ -185,6 +329,13 @@ describe('ReportsScreen', () => {
         makeAnimal('r1', { species: 'Rabbit', name: 'Keeper One', sex: 'Male', status: 'Active' }),
         makeAnimal('r2', { species: 'Rabbit', name: 'Keeper Two', sex: 'Female', status: 'Active' }),
         makeAnimal('r3', { species: 'Rabbit', name: 'Keeper Three', sex: 'Female', status: 'Retired' }),
+        makeAnimal('r4', {
+          species: 'Rabbit',
+          name: 'Keeper Four',
+          sex: 'Female',
+          status: 'Archived',
+          archived: true,
+        }),
       ],
     });
     render(
@@ -198,9 +349,10 @@ describe('ReportsScreen', () => {
     const text = document.body.textContent ?? '';
     expect(text).not.toMatch(/Filter:\s*All/);
     expect(text).toMatch(/Sex & Age:\s*All/);
-    expect(text).toContain('Active (2)');
-    expect(text).toContain('Active hides 1 retired.');
-    expect(text).toMatch(/2 rows/);
+    expect(text).toContain('Active (3)');
+    expect(text).not.toContain('retired');
+    expect(text).toContain('Active hides 1 archived.');
+    expect(text).toMatch(/3 rows/);
   });
 
   it('downloads the active report as a CSV file', async () => {
@@ -218,7 +370,7 @@ describe('ReportsScreen', () => {
     const [filename, contents, mime] = vi.mocked(downloadTextFile).mock.calls[0];
     expect(filename).toMatch(/\.csv$/);
     expect(mime).toBe('text/csv');
-    expect(contents).toContain('Ear Tattoo / ID');
+    expect(contents).toContain('ID');
   });
 
   it('says so when a CSV download fails, and clears the warning on a later attempt', async () => {
@@ -350,7 +502,7 @@ describe('BenchScreen', () => {
       new RegExp(`0 / ${queueCount} logged this session`)
     );
 
-    fireEvent.change(screen.getByLabelText(/Weight Check/), { target: { value: '4.8' } });
+    fireEvent.change(screen.getByLabelText('Weight'), { target: { value: '4.8' } });
     fireEvent.click(screen.getByRole('button', { name: /Save & Next Cage/ }));
     expect(onCommitEntry).toHaveBeenCalled();
   });

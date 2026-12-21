@@ -75,7 +75,8 @@ type HealthIssueCode =
   | 'NEGATIVE_NUMERIC_FIELD'
   | 'BREEDING_MISSING_PARENT'
   | 'BREEDING_PARENT_ARCHIVED'
-  | 'CARE_LOG_BEFORE_BIRTH';
+  | 'CARE_LOG_BEFORE_BIRTH'
+  | 'KINDLING_BEFORE_DAM_BIRTH';
 
 interface HealthIssue {
   code: HealthIssueCode;
@@ -84,6 +85,8 @@ interface HealthIssue {
   count: number;
   title: string;
   detail: string;
+  /** Plain sentences naming the rows behind a date-order finding. */
+  examples?: string[];
 }
 
 export interface HealthReport {
@@ -207,7 +210,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: missingSpecies.length,
       title: `Records found for unconfigured species: ${missingSpecies.join(', ')}`,
-      detail: 'Creating missing species hubs makes those hidden animals, breedings, and chores visible again.',
+      detail: 'Creating missing species hubs makes those hidden animals, breedings, and tasks visible again.',
     });
   }
 
@@ -267,7 +270,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: danglingCount,
       title: `${danglingCount} dangling parent link(s) pointing to deleted/missing animals`,
-      detail: 'Auto-repair saves the old ID into Animal Notes and clears the broken pointer cleanly.',
+      detail: 'Auto-repair saves the old ID into Memo Pad and clears the broken pointer cleanly.',
     });
   }
   if (crossSpeciesCount > 0) {
@@ -277,7 +280,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: true,
       count: crossSpeciesCount,
       title: `${crossSpeciesCount} cross-species parent link(s)`,
-      detail: 'Auto-repair documents the mismatched parent in Animal Notes and unlinks it safely.',
+      detail: 'Auto-repair documents the mismatched parent in Memo Pad and unlinks it safely.',
     });
   }
   if (cyclicCount > 0) {
@@ -376,10 +379,18 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     });
   }
 
-  // 3c. A pairing with no parent, an open pairing whose parent was archived, and a care log dated
-  // before its animal was born. Reported only: the row stays and the breeder corrects it.
+  // 3c. A pairing with no parent, an open pairing whose parent was archived, a kindling before its
+  // dam was born, and a care log dated before its animal was born. Reported only: rows stay as written.
+  const bornOn = (value: unknown): string => {
+    const text = safeStr(value).trim();
+    return /^\d{4}-\d{2}-\d{2}/.test(text) && text >= '1800-01-01' ? text.slice(0, 10) : '';
+  };
+  const animalLabel = (animal: Animal | undefined, fallback: string): string =>
+    safeStr(animal && animal.name).trim() || safeStr(animal && animal.tattoo).trim() || fallback;
   let noParent = 0;
   let archivedParent = 0;
+  let kindlingBeforeDam = 0;
+  const kindlingBeforeDamExamples: string[] = [];
   for (const b of Array.isArray(snapshot.breedings) ? snapshot.breedings : []) {
     if (!isPlainObject(b)) continue;
     const sire = allById.get(safeStr(b.sireId));
@@ -391,13 +402,31 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       (isAnimalArchived(sire) || isAnimalArchived(dam))
     )
       archivedParent++;
+    const damBorn = bornOn(dam && dam.birthDateIso);
+    const kindled = bornOn(b.actualBirthDateIso);
+    if (damBorn && kindled && kindled < damBorn) {
+      kindlingBeforeDam++;
+      kindlingBeforeDamExamples.push(
+        `Kindling ${kindled} for dam ${animalLabel(dam, 'Unnamed dam')} (born ${damBorn}).`
+      );
+    }
   }
   let earlyLog = 0;
+  const earlyLogExamples: string[] = [];
   for (const l of Array.isArray(snapshot.careLogs) ? snapshot.careLogs : []) {
     if (!isPlainObject(l)) continue;
-    const born = safeStr(allById.get(safeStr(l.animalId))?.birthDateIso).slice(0, 10);
-    const on = safeStr(l.dateIso).slice(0, 10);
-    if (born && on && on < born) earlyLog++;
+    const animal = allById.get(safeStr(l.animalId));
+    const born = bornOn(animal && animal.birthDateIso);
+    const on = bornOn(l.dateIso);
+    if (born && on && on < born) {
+      earlyLog++;
+      const type = safeStr(l.type).trim();
+      const label = type === 'Weight Check' ? 'Weigh-in' : type || 'Care log';
+      const species = safeStr(animal && animal.species).trim() || 'animal';
+      earlyLogExamples.push(
+        `${label} ${on} for ${animalLabel(animal, 'Unnamed animal')} (${species} born ${born}).`
+      );
+    }
   }
   if (noParent > 0)
     issues.push({
@@ -425,6 +454,17 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       count: earlyLog,
       title: `${earlyLog} care log(s) dated before the animal was born`,
       detail: 'Kept because the note may still be right. Correct the date on the animal profile.',
+      examples: earlyLogExamples,
+    });
+  if (kindlingBeforeDam > 0)
+    issues.push({
+      code: 'KINDLING_BEFORE_DAM_BIRTH',
+      severity: 'warn',
+      autoRepairable: false,
+      count: kindlingBeforeDam,
+      title: `${kindlingBeforeDam} kindling(s) before the dam birth`,
+      detail: 'Kept as written; one date is wrong.',
+      examples: kindlingBeforeDamExamples,
     });
 
   // 4. Photos primary flag & orphaned photos
@@ -465,7 +505,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       autoRepairable: false,
       count: orphanedPhotoCount,
       title: `${orphanedPhotoCount} photo(s) whose parent animal record no longer exists`,
-      detail: 'Kept untouched to guarantee zero data loss; export a Complete Archive (.ZIP) if you want raw files.',
+      detail: 'Kept untouched to guarantee zero data loss; download a Complete Backup (.ZIP) if you want raw files.',
     });
   }
 
@@ -481,17 +521,26 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
     if (!allById.has(safeStr(wh.animalId))) orphanedWoolHarvests++;
   }
   // 4c. A parent born after its own kit means one of the two dates was typed the wrong way round.
-  const bornOn = (value: unknown): string => {
-    const text = typeof value === 'string' ? value.trim() : '';
-    return /^\d{4}-\d{2}-\d{2}$/.test(text) && text >= '1800-01-01' ? text : '';
-  };
   const parentBirth = (id: string): string => bornOn(allById.get(id)?.birthDateIso);
   let parentBornAfterChild = 0;
+  const parentBornAfterChildExamples: string[] = [];
   for (const animal of rawAnimals) {
     const born = bornOn(animal.birthDateIso);
     if (!born) continue;
-    if ([parentBirth(safeStr(animal.damId)), parentBirth(safeStr(animal.sireId))].some((d) => d && d > born)) {
+    const damId = safeStr(animal.damId);
+    const sireId = safeStr(animal.sireId);
+    const damBorn = parentBirth(damId);
+    const sireBorn = parentBirth(sireId);
+    const later: string[] = [];
+    if (damBorn && damBorn > born)
+      later.push(`Dam ${animalLabel(allById.get(damId), 'Unnamed dam')} born ${damBorn}`);
+    if (sireBorn && sireBorn > born)
+      later.push(`Sire ${animalLabel(allById.get(sireId), 'Unnamed sire')} born ${sireBorn}`);
+    if (later.length > 0) {
       parentBornAfterChild++;
+      parentBornAfterChildExamples.push(
+        `Kit ${animalLabel(animal, 'Unnamed animal')} born ${born} before its ${later.join(' and ')}.`
+      );
     }
   }
   if (parentBornAfterChild > 0) {
@@ -502,6 +551,7 @@ export function analyzeWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthR
       count: parentBornAfterChild,
       title: `${parentBornAfterChild} animal(s) born before a parent was born`,
       detail: 'Kept as written. One of the two birth dates is wrong.',
+      examples: parentBornAfterChildExamples,
     });
   }
 
@@ -674,7 +724,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.sireId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Animal Notes).`);
+        repairsApplied.push(`Unlinked missing sire ID on "${animal.name}" (saved ID in Memo Pad).`);
       } else if (!isSameSpecies(sire.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,
@@ -704,7 +754,7 @@ export function repairWorkspaceDataHealth(snapshot: WorkspaceSnapshot): HealthRe
         );
         animal.damId = '';
         changed = true;
-        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Animal Notes).`);
+        repairsApplied.push(`Unlinked missing dam ID on "${animal.name}" (saved ID in Memo Pad).`);
       } else if (!isSameSpecies(dam.species, animal.species)) {
         animal.notes = appendRepairNote(
           animal.notes,

@@ -484,6 +484,7 @@ function importCsvPedigreeEntryPass1(
       classification: 'animals',
       rowCount: rows.length,
       animalsRead,
+      refusedRowCount: tableWarnings.length,
       headers,
       matchedColumns: resolution.matchedColumns,
       unmappedColumns: resolution.unmappedColumns,
@@ -530,9 +531,9 @@ function resolveCsvParentLinksPass2(
   options: ImporterRunOptions
 ): void {
   const {
-    pendingCsvParentRows, animalsById, animalLookup, resolvedRealAnimalIds,
+    pendingCsvParentRows, animalsById, existingWorkspaceById, animalLookup, resolvedRealAnimalIds,
     registerToken, findExistingWorkspaceParent, resolveOrInsertAnimal,
-    unresolvedParentLinks, linkParentSafe,
+    unresolvedParentLinks, linkParentSafe, warnings,
   } = state;
     const createPlaceholdersForUnlinked = options.createPlaceholderAncestorsForUnlinked !== false;
     for (const item of pendingCsvParentRows) {
@@ -655,6 +656,27 @@ function resolveCsvParentLinksPass2(
         else if (spec.childRole === 'sire' && spec.linkSide === 'dam') roleAnimals.pgd = resolvedParentTarget;
         else if (spec.childRole === 'dam' && spec.linkSide === 'sire') roleAnimals.mgs = resolvedParentTarget;
         else if (spec.childRole === 'dam' && spec.linkSide === 'dam') roleAnimals.mgd = resolvedParentTarget;
+      }
+    }
+
+    const warned = new Set<string>();
+    for (const item of pendingCsvParentRows) {
+      const child = animalsById.get(item.subject.id);
+      if (!child?.birthDateIso) continue;
+      for (const [role, parentId] of [
+        ['Dam', child.damId],
+        ['Sire', child.sireId],
+      ] as const) {
+        const parent = parentId
+          ? animalsById.get(parentId) ?? existingWorkspaceById.get(parentId)
+          : undefined;
+        if (!parent?.birthDateIso || parent.birthDateIso <= child.birthDateIso) continue;
+        const key = `${child.id}|${role}|${parent.id}`;
+        if (warned.has(key)) continue;
+        warned.add(key);
+        warnings.push(
+          `"${child.name}" (born ${child.birthDateIso}) is born before its ${role} "${parent.name}" (born ${parent.birthDateIso}). One of the two birth dates is wrong.`
+        );
       }
     }
 
@@ -805,7 +827,7 @@ export const UniversalPedigreeImporter: PlatformImporter = {
   supportsMultiZip: true,
   acceptedExtensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
   summary:
-    'Imports other programs’ spreadsheets — Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe files (UTF-8, UTF-16, or Windows-1252) — and generic JSON pedigrees. For the app’s own Herd Records Spreadsheet (.CSV), use Import Herd Roster (.CSV) in 2A above.',
+    'Imports other programs’ spreadsheets — Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe files (UTF-8, UTF-16, or Windows-1252) — and generic JSON pedigrees. For the app’s own Herd (.CSV), use Import Herd (.CSV) in 2A above.',
   instructions:
     'Drop another program’s CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
   parse: (inputs, existingSnapshot, options) =>

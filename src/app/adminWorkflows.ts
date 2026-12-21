@@ -88,7 +88,7 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/build-windows-admin-test.yml',
     name: 'Build Windows Admin-Test Portable',
     group: 'Repository ops & promotion',
-    humans: 'TEST-ONLY build of the Windows portable app with Admin always on. This is a debug copy of the Windows installer workflow. It builds a separate admin-test portable where the Admin tools are always active, so Kim can test Admin screens on Windows. It is a noindex build and it is for testing only: do not install it as the normal app. Its artifacts have their own names (windows-admin-test-*) so they cannot be mixed with the normal Windows installer. It runs only by hand from Actions, runs the repository checks first, uploads the three targets as workflow artifacts and never publishes a release, tag or deploy. The files are UNSIGNED, so Windows SmartScreen warns when you open them: choose More info, then Run anyway.',
+    humans: 'TEST-ONLY build of the Windows installers (NSIS .exe, .msi) and portable zip with Admin always on. It is a noindex build for testing only: do not install it as the normal app. Its artifacts have their own names (windows-admin-test-*) so they cannot be mixed with the normal Windows installer. It runs only by hand from Actions, runs the repository checks first, uploads the three targets as workflow artifacts and never publishes a release, tag or deploy. The files are UNSIGNED, so Windows SmartScreen warns when you open them: choose More info, then Run anyway.',
   },
   {
     file: '.github/workflows/build-windows-installer.yml',
@@ -127,6 +127,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Daily report-only refresh of the `failed-*` Merge Train branches still kept off `main`. It fetches fresh `origin/main` and origin `failed-*` heads, reuses the cleanup workflow\'s own `git cherry` test, lists each unmerged branch with its age and the failed gate it names when known, names branches older than 3 days, and notes the three kept branches that need a call. It comments only on the existing `failed-branch-cleanup` rolling issue and never deletes a branch, pushes to `main`, edits repo files, opens a PR or opens a new issue.',
   },
   {
+    file: '.github/workflows/generated-files-check.yml',
+    name: 'Generated Files Check',
+    group: 'Repository ops & promotion',
+    humans: 'Runs every day on the newest `main` and checks that the generated files and catalogs still match their generators: the wire and ask indexes, the knowledge base, MODULES.md, EXTRACTION_INVENTORY.md, the agent primers, the changelog modules line and the Admin workflows catalog. (The two plan checks left with the plans queue on 2026-12-19.) If a generated file is stale, it updates ONE rolling GitHub issue labelled `generated-files-check` that names each stale file, the command that fixes it and the tree SHA. When everything is clean, it updates the same issue with a short clean result. It never edits a repository file, never pushes to `main` and never opens a pull request.',
+  },
+  {
     file: '.github/workflows/land-queue.yml',
     name: 'Merge Train (queue-* -> main)',
     group: 'Repository ops & promotion',
@@ -154,13 +160,19 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     file: '.github/workflows/push-to-dev-repo.yml',
     name: 'Push Main to Dev Repo',
     group: 'Repository ops & promotion',
-    humans: 'Copies this repository\'s `main` branch into a Dev repository. If no dev repo is assigned or it doesn\'t exist yet, it creates one automatically (`dry_run: true` and `create_backup: true` by default so you can preview diffs safely first). After a successful push it keeps the two newest backups on the dev repo and deletes older ones with the same prefix.',
+    humans: 'Copies `main` to a Dev repo (creating it if needed; defaults `dry_run: true`, `create_backup: true`) and keeps only the two newest backups after a successful push.',
+  },
+  {
+    file: '.github/workflows/queue-preflight.yml',
+    name: 'Queue Preflight (parallel queue-* check)',
+    group: 'Repository ops & promotion',
+    humans: 'Runs parallel pre-checks on pushed `queue-*` branches so broken ones are flagged early without stalling the Merge Train.',
   },
   {
     file: '.github/workflows/repo-ops.yml',
     name: 'Repository Operations',
     group: 'Repository ops & promotion',
-    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, expired artifacts, and security advisories.',
+    humans: 'Weekly Sunday maintenance sweep checking live-site uptime, broken doc links, build reproducibility, oversized images, and security advisories.',
   },
   {
     file: '.github/workflows/weekly-doc-sweep.yml',
@@ -247,6 +259,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     humans: 'Checks that the repository has a matching open-source `LICENSE` file (and optionally checks SPDX headers in source files).',
   },
   {
+    file: '.github/workflows/reusable-platform-setup.yml',
+    name: 'Reusable Platform Setup',
+    group: 'Reusable building blocks',
+    humans: 'The one shared setup every platform build runs first: install Node, cache npm downloads, install dependencies, run the repository checks, build the web app at the root base, and upload the built `dist/` folder for the platform packaging job.',
+  },
+  {
     file: '.github/workflows/reusable-smoke-test.yml',
     name: 'Reusable Post-Deploy Smoke Test',
     group: 'Reusable building blocks',
@@ -305,6 +323,12 @@ export const ADMIN_WORKFLOWS: readonly AdminWorkflowEntry[] = [
     name: 'Reusable Weekly Repo-Ops & Health Digest',
     group: 'Reusable building blocks',
     humans: 'Checks live site uptime, doc links, Pages branch settings, and outdated packages, then writes one weekly digest issue (only when findings exist). Local dev URLs are not treated as dead references, and actions are not pinned to commit SHAs (see the decision ledger).',
+  },
+  {
+    file: '.github/workflows/reusable-windows-installer.yml',
+    name: 'Reusable Windows Installer Build',
+    group: 'Reusable building blocks',
+    humans: 'The one shared source for the Windows installer builds. It runs the shared platform setup, downloads and verifies the pinned WebView2 Fixed Version Runtime, builds the NSIS `.exe` and `.msi`, assembles the portable folder with its `portable.marker`, and uploads the three artifacts. The portable folder is uploaded as a folder, so GitHub wraps it in one zip on download. It never publishes a release, tag or deploy.',
   },
   {
     file: '.github/workflows/reusable-actionlint.yml',

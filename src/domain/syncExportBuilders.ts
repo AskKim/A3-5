@@ -74,7 +74,7 @@ function escapeHtml(raw: string): string {
 /** Paper orientation for a printed pedigree. */
 export type PedigreePrintOrientation = 'landscape' | 'portrait';
 
-/** Options for an Evans-style HTML pedigree print. */
+/** Options for a formal HTML pedigree print. */
 export interface PedigreePrintOptions {
   /** Page orientation for 8.5" x 11" printing & PDF export (default: 'landscape'). */
   orientation?: PedigreePrintOrientation;
@@ -281,6 +281,7 @@ export function generateFormalPedigreeHtml(
 
     return `<td rowspan="${rowspan}" class="cell ${idx % 2 === 0 ? 'sire' : 'dam'}">
       ${ancSafePhoto ? `<div class="anc-photo-row"><img class="anc-photo" src="${ancSafePhoto}" alt="${escapeHtml(a.name)}" /><div>` : ''}
+      <div class="meta">${idx % 2 === 0 ? 'Sire' : 'Dam'}</div>
       <div class="name">${escapeHtml(a.name)}</div>
       ${metaParts.length ? `<div class="meta">${metaParts.join(' &middot; ')}</div>` : ''}
       ${!compactMode && a.birthDateIso ? `<div class="meta">DOB: ${escapeHtml(formatReadableDate(a.birthDateIso))}</div>` : ''}
@@ -345,8 +346,8 @@ export function generateFormalPedigreeHtml(
       role: 'subj',
     });
     const gen1Slots: Array<{ idx: number; label: string; role: 'sire' | 'dam' }> = [
-      { idx: 0, label: `Sire (${sp.maleLabel})`, role: 'sire' },
-      { idx: 1, label: `Dam (${sp.femaleLabel})`, role: 'dam' },
+      { idx: 0, label: 'sire', role: 'sire' },
+      { idx: 1, label: 'dam', role: 'dam' },
     ];
     for (const entry of gen1Slots) {
       const anc = slotMap.get(`1:${entry.idx}`)?.animal;
@@ -479,7 +480,7 @@ export function generateFormalPedigreeHtml(
       ${safePhoto ? `<img class="subject-photo" src="${safePhoto}" alt="${escapeHtml(subject.name)}" />` : ''}
       <div class="subject-box">
         <div><strong>Name:</strong> ${escapeHtml(subject.name)}</div>
-        <div><strong>Tattoo / ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
+        <div><strong>ID:</strong> ${escapeHtml(subject.tattoo || 'Unmarked')}</div>
         <div><strong>Breed &amp; Variety:</strong> ${escapeHtml(subjectBreedName)} ${escapeHtml(subject.variety)}</div>
         <div><strong>Sex:</strong> ${escapeHtml(formatSexForSpecies(subject.sex, sp))}</div>
         <div><strong>DOB:</strong> ${escapeHtml(formatReadableDate(subject.birthDateIso))}</div>
@@ -745,13 +746,13 @@ export function generateBlankPedigreeHtml(
       if (r % span === 0) {
         const slotIdx = Math.floor(r / span);
         const isSire = slotIdx % 2 === 0;
-        const roleLabel = isSire ? maleLabel : femaleLabel;
+        const roleLabel = isSire ? 'sire' : 'dam';
         const detailLines =
           depth >= 6
             ? `<div class="blank-line">ID / Reg: ______________________</div>`
             : depth === 5
             ? `<div class="blank-line">ID: ___________________ &nbsp; Color: ____________</div>`
-            : `<div class="blank-line">Tattoo / ID: _____________________ &nbsp; DOB: ____________</div>
+            : `<div class="blank-line">ID: _____________________ &nbsp; DOB: ____________</div>
                <div class="blank-line">Variety / Wt: ____________________ &nbsp; Reg #: __________</div>`;
         cells.push(`<td rowspan="${span}" class="cell ${isSire ? 'sire' : 'dam'}">
           <div class="blank-role">${escapeHtml(roleLabel)} Name: ___________________________</div>
@@ -850,7 +851,7 @@ export function generateBlankPedigreeHtml(
     <div class="subject-wrap">
       <div class="subject-grid">
         <div class="subject-field"><strong>Name:</strong></div>
-        <div class="subject-field"><strong>Tattoo / Ear #:</strong></div>
+        <div class="subject-field"><strong>ID:</strong></div>
         <div class="subject-field"><strong>Breed &amp; Variety:</strong></div>
         <div class="subject-field"><strong>Sex:</strong></div>
         <div class="subject-field"><strong>DOB:</strong></div>

@@ -18,8 +18,6 @@
  */
 
 /** Canonical format-tag prefix, used by every writer in this app. */
-export const FORMAT_TAG_PREFIX = 'pedigree-';
-
 /** True when `value` is exactly the canonical tag. */
 export function formatTagMatches(value: unknown, canonical: string): boolean {
   return typeof value === 'string' && value.length > 0 && value === canonical;

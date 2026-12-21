@@ -18,6 +18,7 @@ import {
   extractBaseLanguageCode,
   normalizeBcp47LanguageTag,
   nowEpochMs,
+  PREDEFINED_SPECIES_PRESETS,
 } from './models';
 
 export const ALLOWED_VET_DOCS_REMINDER_INTERVALS = [14, 30, 60, 90] as const;
@@ -806,20 +807,103 @@ export const HEALTH_WIKI_REFERENCES: ReadonlyArray<HealthWikiReference> =
       doesWikiLanguageMatchAllowed(entry.language, DEFAULT_ALLOWED_WIKI_LANGUAGES)
   );
 
+function normalizeSpeciesPhrase(raw: string): string {
+  return raw.trim().toLowerCase().replace(/\s+/g, ' ');
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Whole-word / whole-phrase containment: "rabbit" in "Meat Rabbit (New Zealand)", never "cat" in "cattle". */
+function containsWholeSpeciesPhrase(haystack: string, phrase: string): boolean {
+  if (!phrase) return false;
+  return new RegExp(`(^|[^a-z0-9])${escapeRegExp(phrase)}([^a-z0-9]|$)`).test(haystack);
+}
+
+interface SpeciesPhraseGroup {
+  /** Canonical preset name plus every listed alias and slash-separated part, all lower-cased. */
+  names: ReadonlySet<string>;
+}
+
+/**
+ * Species aliases kept beside the matcher so it stays out of the genetics spec chunk. They mirror
+ * `aliases` in `src/domain/genetics/speciesSpecs.ts` for each predefined preset; the test pins the
+ * two lists together so a rename in the genetics specs cannot silently drop an alias here.
+ */
+const SPECIES_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> = {
+  Rabbit: ['rabbit', 'rabbits', 'oryctolagus'],
+  Cat: ['cat', 'cats', 'feline'],
+  Dog: ['dog', 'dogs', 'canine'],
+  Goat: ['goat', 'goats', 'caprine'],
+  Sheep: ['sheep', 'ovine'],
+  Cattle: ['cattle', 'cow', 'bovine'],
+  'Swine / Pig': ['swine / pig', 'swine', 'pig', 'pigs', 'porcine'],
+  Alpaca: ['alpaca', 'alpacas'],
+  'Guinea Pig': ['guinea pig', 'guinea pigs', 'cavy', 'cavies'],
+  Chinchilla: ['chinchilla', 'chinchillas'],
+  Ferret: ['ferret', 'ferrets'],
+};
+
+export const HEALTH_REFERENCE_SPECIES_ALIASES: Readonly<Record<string, ReadonlyArray<string>>> =
+  SPECIES_ALIASES;
+
+function buildSpeciesPhraseGroups(): ReadonlyArray<SpeciesPhraseGroup> {
+  return PREDEFINED_SPECIES_PRESETS.map((preset) => {
+    const names = new Set<string>();
+    const addName = (raw: string): void => {
+      const clean = normalizeSpeciesPhrase(raw);
+      if (!clean) return;
+      names.add(clean);
+      for (const part of clean.split('/')) {
+        const cleanPart = normalizeSpeciesPhrase(part);
+        if (cleanPart) names.add(cleanPart);
+      }
+    };
+    addName(preset.name);
+    for (const alias of SPECIES_ALIASES[preset.name] ?? []) addName(alias);
+    return { names };
+  });
+}
+
+const SPECIES_PHRASE_GROUPS: ReadonlyArray<SpeciesPhraseGroup> =
+  /*#__PURE__*/ buildSpeciesPhraseGroups();
+
+/**
+ * Resolves a species profile name to its listed names. An exact match wins first (so "Guinea Pig"
+ * stays Guinea Pig and never falls through to "Pig"); otherwise the longest whole phrase found
+ * inside a custom name wins ("Meat Rabbit (New Zealand)" -> Rabbit).
+ */
+function resolveSpeciesPhraseGroup(speciesName: string): SpeciesPhraseGroup | null {
+  const cleanSpecies = normalizeSpeciesPhrase(speciesName);
+  if (!cleanSpecies) return null;
+  for (const group of SPECIES_PHRASE_GROUPS) {
+    if (group.names.has(cleanSpecies)) return group;
+  }
+  let bestGroup: SpeciesPhraseGroup | null = null;
+  let bestLength = 0;
+  for (const group of SPECIES_PHRASE_GROUPS) {
+    for (const name of group.names) {
+      if (name.length > bestLength && containsWholeSpeciesPhrase(cleanSpecies, name)) {
+        bestGroup = group;
+        bestLength = name.length;
+      }
+    }
+  }
+  return bestGroup;
+}
+
 function doesReferenceMatchSpecies(ref: HealthWikiReference, speciesName: string): boolean {
-  const cleanSpecies = speciesName.trim().toLowerCase();
+  const cleanSpecies = normalizeSpeciesPhrase(speciesName);
   if (!cleanSpecies) return false;
+  const resolved = resolveSpeciesPhraseGroup(cleanSpecies);
+  const acceptedNames = resolved ? resolved.names : new Set([cleanSpecies]);
   return ref.speciesTags.some((tag) => {
-    const cleanTag = tag.trim().toLowerCase();
+    const cleanTag = normalizeSpeciesPhrase(tag);
     if (!cleanTag || cleanTag === 'general') return false;
-    if (cleanTag === cleanSpecies) return true;
-    const parts = cleanTag.split('/').map((p) => p.trim()).filter(Boolean);
-    return parts.some(
-      (part) =>
-        part === cleanSpecies ||
-        cleanSpecies.includes(part) ||
-        (cleanSpecies.length >= 3 && part.includes(cleanSpecies))
-    );
+    if (acceptedNames.has(cleanTag)) return true;
+    const parts = cleanTag.split('/').map((p) => normalizeSpeciesPhrase(p)).filter(Boolean);
+    return parts.some((part) => acceptedNames.has(part));
   });
 }
 

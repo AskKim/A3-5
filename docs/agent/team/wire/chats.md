@@ -22,12 +22,2113 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:19 CST — chats (chat: freebuff-v3-tag-fix)
+
+- Did: fixed docs/agent/V3_TAG.md: FULL-STORAGE-CRASHLOG-1 marked fixed by 203202da8 with its crashLoggerSelfReporting test; two-tab one-click animal save marked fixed by ccf92ccb7 with the twoTabsSameAnimal tests; dev-preview precache ceiling (base `/A3-5/`, dev preview direction) re-read to 4,957 KiB
+- Ref: open owner rows, offline five-path claim, desktop measurement command debt and post-V3 .XPEDX work left as they are
+- Do not repeat: waits on Merge Train landing
+- Chat: freebuff-v3-tag-fix
+
+### 2026-12-20 19:08 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: C2 of workorder-agent-struggle-ledger (Buffy, owner said ignore the V3 gating): wrote the gates.json decision-source inventory as a new section in docs/agent/rules/MEASURING.md covering all 57 entries with build-derived / config-loaded / text-with-a-reason / not-a-shipped-fact labels; converted verify:browser-floor and verify:reflow to import the values the build and app use (new scripts/buildTargets.ts read by vite.config.ts; BROWSER_WARNING_FLOORS exported from src/engine/primitives/deviceCapabilityProfile.ts; ROUTE_TITLES and DEEP_LINKABLE_ROUTE_NAMES imported from their modules); before/after proof on equivalent rewrites: rewriting the build targets as an IIFE made the old verify:browser-floor fail 2 floor problems, rewriting the warning floors as named constants failed 5, wrapping ROUTE_TITLES in a spread made the old verify:reflow fail, and the same rewrites pass both gates after the change; updated OLD_DEVICE_AND_BROWSER_FLOOR.md and regenerated KNOWLEDGE_BASE.md; verify:gates PASS 57/57, build PASS, tsc PASS, deviceCapability and gateScriptsFailClosed tests 15/15.
+- Ref: Commit cddb9a55f in AskKim/A3-5; AskKim/staging d5cac4f moves workorder-agent-struggle-ledger.yaml to plans/completed/ with C2 [DONE], no open row left and no claim held.
+- Do not repeat: Nothing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+### 2026-12-20 19:08 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Owner said yes on 2026-12-21 to owner row decision-w1-store-split (start W1 of workorder-spaghetti-shape-residuals). Wrote AskKim/staging plans/workorder-w1-store-split.yaml: P1 builds a recorded-replay proof gate over keeper flows, P2 proves the gate can fail by mutation, P3 records the baseline, P4-P6 split useWorkspaceStore, sampleData and LitterOutcomeModal one landing each, P7 closes on the audit:long-functions before/after with the command. Closed workorder-spaghetti-shape-residuals (all rows DONE, moved to plans/completed/). Removed the finished decision-w1-store-split row from src/domain/humanAttentionRegister.ts and bumped HUMAN_REGISTER_REVIEWED_ON to 2026-12-21. No source in the three named files was touched.
+- Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+### 2026-12-20 19:10 CST — chats (chat: zoom-reflow-8 reports preview show editor)
+
+- Did: Fixed Reports mobile preview and Show editor modal at 390 wide, 200% and 400% zoom: Reports back/export buttons wrap and search/Breed With controls stack (.rpt-*); Show editor reuses the .aad-* whole-sheet overlay with wrapped header/footer and stacked results cards (.shw-rc/.shw-r3); 100% unchanged. Added red-first 195/98 px tests in reportsJournalBench and showsScreen suites (8 failed before, 50 tests pass after); npx tsc --noEmit, verify:gates, verify:bundle-budget both directions, verify:wire, verify:wire-index and verify:landing-tree PASS; updated ZOOM_REFLOW_2026-12-20.md with walk tables, limits and 10 screenshots.
+- Ref: Branch freebuff/bef8eb512895b3440fb924a3 based on fresh origin/main cfb47a2ec (merged newer origin/main da26afe1b); exact precache base /A3-5/ (dev preview) 5,075,951 B of 5,075,968 B (17 B headroom), base / (keeper) 4,714,973 B of 4,750,336 B (35,363 B headroom); growth paid by removing duplicate/unused CSS selectors (.font-display, .tabular-nums, .scrollbar-hidden, .kb-sheet-70/76/88vh, .kb-h-88vh, @supports fallbacks for h/max-h 92/88dvh, duplicate .header-admin-button); no ceiling or budget file changed.
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Reports search placeholder, Breed With option copy, summary labels and table scroll, Show editor native select/date/placeholder copy and checkbox-name ellipsis remain copy limits without copy changes; other screens remain out of scope.
+- Chat: zoom-reflow-8 reports preview show editor
+### 2026-12-20 19:12 CST — chats (chat: freebuff-findings-sweep)
+
+- Did: did: findings sweep round: corrected 10 findings pages where fixes landed (V3_TAG_PAGE_CHECK_2026-12-19, BOOT_NAMES_SWEEP_2026-12-20, CODE_REVIEW_D4_AGENT_TEXT_2026-12-20, CODE_REVIEW_R1_DOMAIN_2026-12-20, CODE_REVIEW_R5_SCREENS_2026-12-20, CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20, DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20, MEMORY_MAP_PAGE_CHECK_2026-12-20, SITE_FIELD_GUIDE_READ_2026-12-20, STANDING_CHECKS_2026-12-20)
+- Ref: claim: those findings pages now name the landed commits and tests where present; OFFLINE-SWITCH-NETWORK-WALK, KEEPER-ERROR-MESSAGES, docs-no-reader-2026-12-19 and R6/R7/R8/T1 reviews stay open because no fix landed or the repo cannot settle them
+- Do not repeat: waits: Merge Train landing of this branch
+- Chat: freebuff-findings-sweep
+
+### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
+
+- Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
+- Ref: Ref: docs/agent/state/SITE_FIELD_GUIDE.md; fixes follow docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md B1-B19; no source, test, workflow, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: the six not-checkable or browser-observation claims stay as they are; MEMORY_MAP.md:244 pre-existing check:doc-claims failure is not part of this round.
+- Chat: freebuff/site-field-guide-fix-2026-12-20
+
+### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
+- Ref: No record, photo storage, pixel-limit, layout, App.tsx or boot-lock change; no new dependency.
+- Do not repeat: Land through the Merge Train; checks run before landing are listed in the Ref line after landing.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
+### 2026-12-20 18:35 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 48e3da995 (merge a19fa87b6 on main): added the print-dialog caveat to the TAP-TARGETS-44 rows in docs/README.md:35, docs/agent/README.md:38 and docs/agent/LIVE_DOCS.txt:166, same row lengths. Staging claim claims/tap-targets-index-rows.md claimed 2026-12-21T00:32:51Z; stopped and claim deleted at 2026-12-21T00:35:10Z. verify:gates PASS, gen-preflight PASS.
+- Ref: All three rows on main in a19fa87b6; no other lines touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+### 2026-12-20 18:44 CST — chats (chat: freebuff/site-field-guide-read-2026-12-20)
+
+- Did: Fresh cold read of docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main 3d2f6f4e0: 39 claim groups checked, 20 hold and 19 break; wrote docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md with one row per break (page line, source line, what is wrong), plus the findings rows in docs/README.md and docs/agent/README.md and the LIVE_DOCS line. Breaks include the reversed Settings/Back claim, four-vs-five shell lazy dialogs, stale 'More menu', 'Import hub', three route labels, 'Start with a sample herd', six-vs-seven herd sorts, 'chores' cascade label, old print-preview buttons and option names, UUID/_rev SQLite overclaims, deleted planClaims.ts, Alpaca 324/358 vs 324/357, IAGARB print style still included, and AnimalProfileView wool line refs 1398-1408 vs 1414-1424. Wire author used: chats.
+- Ref: Ref: docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md; docs/agent/state/SITE_FIELD_GUIDE.md untouched; no source, test, workflow, deploy, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: this is a read-only round; the 19 breaks wait for the fix round, and the 6 browser/cross-repo claims left unverified are listed on the page.
+- Chat: freebuff/site-field-guide-read-2026-12-20
+
+### 2026-12-20 18:28 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
+
+- Did: Landed 06039a68f (merge f9c6f8648 on main): two joining sentences, AskKim/A3-5 docs/agent/V3_TAG.md:14 and docs/agent/rules/ALPHA_3_RELEASE_READINESS.md:8. Staging claim claims/v3-alpha3-gate-sentences.md claimed 2026-12-21T00:25:39Z; stopped and claim deleted at 2026-12-21T00:28:44Z. verify:gates PASS (57 gates), gen-preflight PASS.
+- Ref: Both joining sentences on main in f9c6f8648; no other pages touched.
+- Do not repeat: Nothing.
+- Chat: freebuff/e94068b7902311c0b27aa7cc
+
+### 2026-12-20 18:20 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: Corrected two dated records with correction notes, docs only. ZOOM_REFLOW_2026-12-20.md: the Pedigree at 390 is not a two-column tree; resolveStackedTreeLayout stacks one generation per row below 640 px (src/components/pedigree/pedigreeTypes.ts:88-92), landed in 4329b1817, and no open-list item for 100% exists. TAP-TARGETS-44-2026-12-20.md: the sweep scope did not include the print dialogs; PreviewToolbar.tsx:92-298 still has min-h-[38px] buttons and its 44 px fix is added as an open item. Start 2026-12-21 00:19 UTC; end 2026-12-21 00:20 UTC.
+- Ref: docs/agent/findings/ZOOM_REFLOW_2026-12-20.md and docs/agent/state/TAP-TARGETS-44-2026-12-20.md, corrections dated 2026-12-21; code untouched.
+- Do not repeat: No code change and no other content on either page corrected; print-preview toolbar 44 px targets stay open for a later work order.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
+
+### 2026-12-20 18:07 CST — chats (chat: freebuff-health-reference-findings)
+
+- Did: Fixed the Health Reference species walk findings page to match current main: marked the species-matching defect fixed by commit 160af4516 with tests in src/domain/__tests__/healthReference.test.ts, updated the stale tag and function line references (Cat 413, Cattle 353, Guinea Pig 363, Swine / Pig 343, doesReferenceMatchSpecies 896-908, getHealthWikiLinksForSpecies 916-970), and corrected the after-fix proof commit from 33208b27a to 160af4516.
+- Ref: branch fix-health-walk-findings based on origin/main cc6ec31d0; docs-only on one findings page; lands through the Merge Train
+- Do not repeat: Do not use 33208b27a as proof; it is on failed-1797757116998-33208b2, not main. Keep the screenshots unchanged.
+- Chat: freebuff-health-reference-findings
+### 2026-12-20 17:54 CST — chats (chat: zoom-reflow-7 form controls)
+
+- Did: Fixed form controls at 390 wide, 200% and 400% zoom on Pedigree, Reports and Shows: shared Species switcher (.ass) wraps label and select and fits Rabbit at 200% (161x44) and 400% (64x44, 10px CSS); Reports filter strip (.rpt-f) stacks all four selects and date inputs at 200% and 400% so boxes fit (145x44 / 48x44); Pedigree page-card buttons (.pbtn) and offspring chip (.ped-k) wrap at 400% (44-48 wide, 44-128 tall); Shows entry buttons (.shw-e) wrap at 400% (44x96/128); 100% unchanged. Added red-first 195/98 px tests in 4 suites (74 tests pass), npx tsc --noEmit, verify:gates, verify:bundle-budget both directions. Walked Pedigree, Reports and Shows at 100%, 200% and 400% with the audit build (base /, all modules), updated screenshots and rewrote finding page rows with native select/date/search text limits left per rule 3.
+- Ref: commits 680774287 + b012e1059 (merged main 003aac721; newer origin/main fa43472a9 and cc6ec31d0 absorbed); exact precache base /A3-5/ (dev preview) 5,075,956 B of 5,075,968 B (12 B headroom), CSS/JS growth paid by merging duplicate media blocks and trimming new declarations plus the duplicate flex-basis declaration in .flex-wrap > div.flex-1.min-w-0 (no existing selector removed); base / (keeper) 4,714,967 B of 4,750,336 B (35,369 B headroom).
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Pedigree subject select, Reports Sex & Age Filter/category/date/search text, and Add animal native selects remain text-limited without copy changes; Reports mobile preview, Show editor modal and other app screens remain out of scope.
+- Chat: zoom-reflow-7 form controls
+
+### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
+
+- Did: Fixed top header and bottom nav at 390 px wide, 200% and 400% zoom on Pedigree and Reports: header wraps the brand beside Settings then stacks at 400%, bottom nav moves into page flow and wraps the six items into 3x2 at 200% and 2x3 at 400%, all targets at least 44 px, no labels shortened. Added red-first 195/98 px test; browser walk at 390 wide at 100%, 200% and 400% on both screens (audit build, base /, all modules) shows header and Settings inside the viewport, labels inside buttons, no sideways scroll, coveredAtTop 0; 10 screenshots replaced and finding rows updated. After merging the newer origin/main (which added 340 B of app code), trimmed redundant CSS selectors (low-power blur list and base/keyboard-open kb-sheet lists) to keep the merged tree inside the unchanged ceiling. Checked 6 focused render test files (121/121), npx tsc --noEmit, verify:gates, preflight:lint and verify:bundle-budget.
+- Ref: f00c82acc + 2f1f68fff (merge 5dacdda15); exact precache base /A3-5/ (dev preview) 5,075,714 B of 5,075,968 B (254 B headroom), with frame CSS +376 B paid inside this change and 564 B of CSS freed from redundant selectors; base / (keeper) 4,714,725 B of 4,750,336 B (35,611 B headroom).
+- Do not repeat: Do not re-fix header or bottom nav at 200%/400% or shorten nav labels; Species and filter selects, date inputs, search boxes and page-card controls remain out of scope.
+- Chat: zoom-reflow-6 app frame
+
+### 2026-12-20 16:29 CST — chats (chat: css-headroom-zoom-fix-2026-12-20)
+
+- Did: Freed bytes from src/index.css with no visible change in commit 54eb46946: removed the layered @media (hover:none) button[class] / role / summary / a[href] min-height:44px rule already covered by the unlayered same-selector rule which sets min-width and min-height 44px, and merged the duplicate .safe-area-header padding-left and padding-right rules (base and min-width 640px) into the matching .safe-area-inline rules; on base /A3-5/ (dev preview) precache is 5,075,562 B of 5,075,968 B, 406 B headroom, freeing 405 B from 5,075,967 B; proved with before/after audit-build screenshots (base /, all modules) of Pedigree, Add animal, Shows and Reports at 390 wide at 100% and 200%: 17 of 18 PNGs byte-identical and add-animal-100-mid differs only by 18 pixels with max channel delta 2 at the bottom edge, while a baseline recapture differed there by 16 pixels max delta 3, so no visible change; focused CSS-touching render tests 82/82, npx tsc --noEmit clean, npm run verify:gates PASS, dev-preview verify-chunk-graph PASS.
+- Ref: Commit 54eb46946, branch freebuff/bef8eb512895b3440fb924a3; dev preview budget stays at 5,075,968 B ceiling on base /A3-5/ (dev preview) with 406 B headroom for the next zoom fixes.
+- Do not repeat: Do not raise or re-record the precache ceiling; next zoom fixes can use the 406 B headroom on base /A3-5/ (dev preview); Pedigree, Add animal, Shows and Reports unchanged on screen.
+- Chat: css-headroom-zoom-fix-2026-12-20
+
+### 2026-12-20 16:10 CST — chats (chat: shows-action-zoom-fix-2026-12-20)
+
+- Did: Fixed the Shows screen show card action columns and Add Show button at 390 wide at 200% and 400% zoom in commit 1a9c0ecbe: at max-width 24rem the show card padding is 6 px, the show row wraps, the action column takes full width under the show title, and all four action buttons and Add Show use flex-wrap with tighter padding so every label is readable and inside a 44 x 44 px or bigger target; added a red-first render test at 195 and 98 px, focused shows tests 32/32, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base /A3-5/ (dev preview) at 5,075,967 B of 5,075,968 B (1 byte headroom), browser walk at 390 wide at 100/200/400 in the all-modules audit build (base /) shows all 8 action buttons and Add Show readable with 0 clipped, 0 outside, 0 small, 0 offscreen and 0 overlap; updated ZOOM_REFLOW_2026-12-20.md Shows rows and screenshots.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen show card action columns or Add Show; header link, Settings, Species select, card heading truncation, entry buttons and fixed bottom nav remain out of scope for later turns.
+- Chat: shows-action-zoom-fix-2026-12-20
+
+### 2026-12-20 15:48 CST — chats (chat: reports-list-rows-zoom-fix-2026-12-20)
+
+- Did: Fixed the Reports screen report list rows at 390 wide at 200% and 400% zoom in commit 9b375a013: rows wrap, report names and descriptions stay readable with no truncation, keep a target of at least 44 x 44 px, and the page does not scroll sideways; added a red-first render test at 195 and 98 px, updated ZOOM_REFLOW_2026-12-20.md Reports rows and screenshots, focused reports tests 20/20, tsc clean, verify:gates PASS, dev-preview chunk budget PASS on base `/A3-5/` (dev preview) with 22 bytes headroom, browser walk at 390 wide at 100/200/400 in the all-modules audit build (base `/`) shows 0 clipped, 0 offscreen and 0 overlap.
+- Ref: Land through the Merge Train; branch freebuff/bef8eb512895b3440fb924a3; finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md.
+- Do not repeat: Do not reopen report list rows; header link, Settings, Species and filter selects, date inputs, search box and fixed bottom nav remain out of scope for later turns.
+- Chat: reports-list-rows-zoom-fix-2026-12-20
+
+### 2026-12-20 15:24 CST — chats (chat: pedigree-ancestor-card-zoom-fix-2026-12-20)
+
+- Did: Fixed the Pedigree Gen 1-3 ancestor cards at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): at max-width 24rem the stacked tree grid becomes one readable column per generation, ancestor names and ID lines wrap instead of truncating, and each name button keeps a 44x44 px target; at max-width 12rem tree/card padding shrinks and the Sire/Dam mark sits above the full-width name button. Added a red-first focused render test at 195 px and 98 px, re-walked 390 wide at 100%, 200% and 400% (14/14 ancestor names and IDs visible at 200% and 400%, 0 clipped, 0 offscreen, 0 overlap, docWidth 195/98), updated the Pedigree rows of the finding page and replaced the screenshots under docs/agent/state/zoom-reflow-2026-12-20/ with after-fix shots (added 100% control shots). Commit c26997141.
+- Ref: Container and scoped width rules only in src/components/pedigree/PedigreeCanvas.tsx and src/index.css, plus a new focused test in src/components/__tests__/pedigreeExplorer.render.test.tsx and finding/screenshot updates; no field, label, validation, save path, print path, tree toolbar button, header link, bottom nav, master prompt, scorecard, deploy file, budget or ceiling changed, and no existing test was weakened or removed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: pedigree-ancestor-card-zoom-fix-2026-12-20
+
+### 2026-12-20 14:47 CST — chats (chat: add-animal-zoom-fix-2026-12-20)
+
+- Did: Fixed the Add animal dialog container at 200% and 400% browser zoom on 390 wide (finding docs/agent/findings/ZOOM_REFLOW_2026-12-20.md): removed the 90vh sheet cap and inner 48 px scroll slot at narrow/short viewports so the overlay scrolls the whole dialog as a page body; container-scoped CSS stacks segmented rows, wraps birth-date, weight and footer, and keeps every control at least 44x44 px at 100%, 200% and 400%; added a focused render test, updated the Add animal rows and added 12 screenshots under docs/agent/state/add-animal-zoom-fix-2026-12-20/.
+- Ref: Container-only fix in src/components/AnimalEditorModal.tsx and src/index.css plus test and finding rows; no field, label, validation, save path, other screen, module hider, gate, ceiling, master prompt, scorecard or deploy file changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: add-animal-zoom-fix-2026-12-20
+
+### 2026-12-20 14:20 CST — chats (chat: zoom-reflow-2026-12-20)
+
+- Did: Walked Pedigree, Add animal form, Shows and Reports at 390 wide at 200% and 400% browser zoom in the chat browser (audit build, base /, fresh origin/main d62025d4c): took 18 screenshots under docs/agent/state/zoom-reflow-2026-12-20/ and wrote docs/agent/findings/ZOOM_REFLOW_2026-12-20.md with one table per screen naming every clipped, overlapping or disappearing control; clipped controls 21/24 Pedigree, 8/19 Add animal, 10/23 Shows, 37/41 Reports (200%/400%); the Add animal form is confined to a 48 px scroll slot at both zooms; no page scrolls sideways; README rows added.
+- Ref: Report-only zoom reflow findings page and screenshots; no source, test, copy, gate, ceiling, master prompt, scorecard or deploy file changed.
+- Do not repeat: Nothing; next job fixes the named controls. Landing through the Merge Train.
+- Chat: zoom-reflow-2026-12-20
+
+### 2026-12-20 13:58 CST — chats (chat: shows-empty-location-fix-2026-12-20)
+
+- Did: Fixed finding 8 of docs/app/admin/KEEPER_WALK_SHOWS_AWARDS_AND_LEGS_2026-12-15.md (shows form): empty show now refused with Add at least one animal to the show string to save., blank/whitespace Location refused with Add a show location to save., required fields starred (Show Name, Location, Sanctioning Body, Event Date, Show String) and existing empty shows marked No animals entered in this show.; removed remaining-work from SITE_FIELD_GUIDE line 354; screenshots at 390 and 1280 under docs/agent/state/shows-empty-and-location-fix-2026-12-20; focused shows test, tsc, verify:gates green.
+- Ref: Empty show refuses and Location is required; landing through the Merge Train; no delete, results, certificate, dependency, gate, ceiling, prompt or deploy file changed.
+- Do not repeat: Nothing waits; merge train landing only.
+- Chat: shows-empty-location-fix-2026-12-20
+
+### 2026-12-20 13:46 CST — chats (chat: docs-cleanup-stale-names-2026-12-20)
+
+- Did: Fixed six stale names in docs on fresh origin/main: retired plans:claim/sync/index/list claims, docs/plans/claims and docs/plans/handoff-* paths, scripts/remaining-work.ts and verify:remaining-work, BREED_SPELLING_F10-4.md, and two deleted walk screenshot folders; wrote the true current facts (plans in AskKim/staging read-only, claims on the wire, screenshot folders removed 2026-12-20) and regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Docs-only cleanup; no source, tests, prompts/master_system_prompt.md, scorecard or deploy files changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: docs-cleanup-stale-names-2026-12-20
+
+### 2026-12-20 13:29 CST — chats (chat: freebuff/59d68623bdfd720654cc8b4f)
+
+- Did: Wrote report-only remote branch triage docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md on fresh origin/main 8603d41d8 after fetching every remote branch: 340 remote branch refs at measurement (339 non-main); 170 merged into main (103 other plus 67 queue-*/freebuff/*/failed-* landed leftovers on 66 commits), 53 stale with unique work older than 7 days, 116 with unique work newer than 7 days, and 25 cross-cutting odd refs (main protected, 5 names with !, 2 malformed ids, 4 merge-only tips, shared-commit duplicates); no ref over GitHub's ref length limit; added rows to docs/agent/README.md and docs/README.md and a LIVE_DOCS.txt line; no branch deleted, renamed or pushed and no code, test, gate, ceiling, prompt or deploy file changed.
+- Ref: Page docs/agent/findings/BRANCH_TRIAGE_2026-12-20.md; checks verify:agent-doc-links, verify:doc-index/agent-index, audit:docs -- --check and verify:gates.
+- Do not repeat: Kim decides which branches, if any, to delete; no branch is deleted without her word.
+- Chat: freebuff/59d68623bdfd720654cc8b4f
+
+### 2026-12-20 08:36 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Added the reusable GoogleSignInNotice in src/components/ActionNotice.tsx (warm terracotta warning box; wording Google sign-in is not ready yet / Connecting may not finish. The rest of the app works without it.) and showed it in the Settings Calendar Integration panel, the Add to Google Calendar dialog hosted by ShellModals/CalendarIntegrationModals, and the Google Drive AppFolder cloud sync panel; no button disabled and no sign-in function changed. Trimmed redundant sign-in copy in the same blocks so the unchanged precache ceiling held.
+- Ref: 5 affected render test files / 96 tests pass; npx tsc --noEmit and verify:bundle-budget pass in both build directions; looked at Settings in dark and light at phone and desktop widths, the Add to Google Calendar dialog, and the Import/Export cloud panel in the browser; no console errors.
+- Do not repeat: Notice only; SettingsOverviewPanel has no Google connected status so its only Google path is the Calendar section that now carries the note. Temporary notice until Google Auth is ready for V3.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-20 07:07 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Finished the 2026-12-19 09:01 CST Google OAuth redirect look job on fresh main 64518157d: confirmed the OAUTH-REDIRECT-BASE-1 fix and its tests are already on main as commit 75e8141e9 (ported from the quarantined queue branches), wrote docs/agent/state/google-oauth-redirect-setup-2026-12-19.md with copy-ready Google console values and proof, added README rows and this entry.
+- Ref: 6 focused files / 227 tests and npx tsc --noEmit pass on fresh main; /Pedigree/ build with a test client ID exits 0, points at /Pedigree/assets/index-BXZf5Q2x.js and inlines the ID 2 times; docs checks pass; verify:gates timed out locally at 295 s.
+- Do not repeat: Owner: set Google console JavaScript origin https://askkim.github.io and redirect URIs https://askkim.github.io/A3-5/, https://askkim.github.io/Pedigree/, org.askkim.wrapper.oauth:/oauth2redirect, http://127.0.0.1:45871/oauth/callback; set VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID in AskKim/A3-5 and AskKim/Pedigree; republish live.
+- Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-20 07:32 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: W2 read-only unused-export look on fresh origin/main e9fe87d2e: AST scan found 142 runtime exports read nowhere outside their own file across 80 files (9 plain delete, 108 un-export only, 25 keep for dynamic import or string-title evidence); full suite exit 0 with 873 passed and 1 skipped test file, 9,685 passed and 5 skipped tests; all 117 hypothetical safe deletions remove 426 statements, 370 lines, 104 functions and 460 branches (373, 331, 90 and 369 covered), every area floor stays clear and no file falls to zero coverage; wrote the full per-symbol report and landed docs only, no code deleted.
+- Ref: docs/agent/state/spaghetti-w2-unused-exports-2026-12-20.md; base e9fe87d2e; prior W2 commits 3ef813998 and 7d183e563; no app code, tests, package.json, gates, ceilings, budget, prompts, deploy files or AskKim/Pedigree touched.
+- Do not repeat: Kim picks delete or un-export for the 117 safe candidates and confirms the 25 keep items; the W2 plan row lives in AskKim/staging and was not edited.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-20 07:26 CST — chats (chat: keeper-walk-triage-2026-12-20)
+
+- Did: Triaged the three 2026-12-19 keeper-walk findings pages at docs/agent/findings/ against origin/main 64518157d in commit c953cbfcc: Herd finding 1 fixed and 2-16 still real; Pedigree 1 and 3 fixed and 2 and 4-10 still real; Tasks 2, 3, 4, 5, 6 and 9 fixed and 1, 7, 8 and 10 still real; each page now has a dated state table with file:line.
+- Ref: Commit c953cbfcc; docs-only, no code fixed, no new work orders.
+- Do not repeat: Do not re-triage; phone re-check steps are noted on Pedigree 1, 3 and 5, and the still-real items need work orders.
+- Chat: keeper-walk-triage-2026-12-20
+
+### 2026-12-20 05:42 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
+
+- Did: Diagnosed the 11:32 UTC Merge Train freeze from run logs: runs 50613214618 (schedule, failure 22 min) and 50615495975 (push, failure) both ended on the script's 15-minute soft budget after midpoint bisection (21 -> 11 -> 6 -> 3 -> 2) of batches failing verify:merge-integrity then verify:wire, each check costing about 3 minutes, ending 'Done — 0 landed, 0 quarantined'; cancelled runs 50617873961 and 50617873961 had no jobs because GitHub cancels the older pending run in the same concurrency group when a new push queues (cancel-in-progress false protects only the running run). Fixed scripts/merge-train.ts: large accepted batches skip the combined check and are landed in pairs through drainSubBatch, so a clean pair lands or a bad branch is quarantined before budget. mergeTrain tests 26 pass.
+- Ref: No gate, ceiling, prompt or deploy file changed. Duplicate queue refs sharing one commit can be removed safely while keeping one ref.
+- Do not repeat: Owner call on queue- (changes master_system_prompt.md) and on the kindling branch tip that raises a chunk budget ceiling; dispatching the workflow on a temporary branch runs the fixed script without touching main.
+- Chat: freebuff/34d88a4bc156a32c0b8a650b
+### 2026-12-20 05:26 CST — chats (chat: lessons-enforced-2026-12-20)
+
+- Did: Enforced two lessons from docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md (moved out of docs/agent/ earlier): added docs/agent/rules/POLL_LIST.md for lesson 11 with scripts/verify-poll-list.ts wired as verify:poll-list in package.json, scripts/gates.json, .github/workflows/ci.yml and scripts/README.md, plus a jogger pointer, index rows, LIVE_DOCS line, reading-map row and regenerated KNOWLEDGE_BASE.md; added one unenforced line to docs/agent/rules/ASSISTANT_ROUND.md for the vary-briefs rule because briefs are not stored in the repo.
+- Ref: Red-first scratch copies failed exit 1 (lost rulings read, gone docs/agent/state/IDLE_WORK.md path, jogger without pointer) and the real tree passes verify:poll-list exit 0; lint, audit:docs -- --check, verify:sweep-parity, verify:live-docs, verify:rule-duplication, verify:agent-doc-links, verify:agent-config, verify:agent-index, verify:knowledge-base, verify:wake-cards, verify:landing-tree, preflight:lint, verify:dual-audience, verify:silent-catches, verify:sweep-hygiene, verify:workflows-catalog, verify:structure, verify:decisions, verify:human-register, verify:pages-publication, verify:engine and verify:layers PASS on main tip a346bcc56; a full verify:gates run exceeded the five-minute shell locally.
+- Do not repeat: No prose-only gate for the vary-briefs rule; briefs are not stored in the repo, so no check can see the shape of work they ask for.
+- Chat: lessons-enforced-2026-12-20
+### 2026-12-20 04:06 CST — chats (chat: freebuff-kindling-chore)
+
+- Did: Fixed Tasks finding 7: logging a kindling closes the pairing's Expected Kindling Check & Kit Count chore (completed, row kept, persisted, early or late dates; other chores untouched; no new UI words).
+- Ref: Kindling check chore now closes on litter save.
+- Do not repeat: Nothing; awaiting Merge Train landing.
+- Chat: freebuff-kindling-chore
+
+### 2026-12-20 02:53 CST — chats (chat: freebuff/34d88a4bc156a32c0b8a650b)
+
+- Did: Diagnosed the 2026-12-20 Merge Train stall: 300 land-queue runs (push 70 success, 48 failure, 175 cancelled pending, 2 pending; schedule only 5 runs in about 20 hours); drains froze main with FATAL on an over-long failed-* ref (run 50600202934, GH005), FATAL on a vanished queue branch (run 50602144101), and a 15-minute budget exit landing 1 and deferring 12 (run 50598500759). Fixed scripts/merge-train.ts only: shortest-name primary for duplicate SHAs, safe refusal when the failed-* name would exceed GitHub's ref length limit, skip a branch deleted mid-drain. Wrote docs/agent/findings/MERGE_TRAIN_STALL_2026-12-20.md and indexed it in both READMEs and LIVE_DOCS.
+- Ref: No workflow, gate, budget, prompt or scorecard changed; verify:gates, verify:landing-tree, verify:workflows-catalog and the 26 mergeTrain tests pass.
+- Do not repeat: Landing this fix through the same train; owner may need to delete any remaining 244-character queue-* branch that cannot be quarantined.
+- Chat: freebuff/34d88a4bc156a32c0b8a650b
+### 2026-12-20 02:42 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review domain chunk (442 files, 437 code, 262 tests): 18 duplicate-code groups, 3 test-only files with 2 remove candidates, 16 low-value tests, 12 broken path occurrences over 8 targets and 17 token-cost items; added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R1_DOMAIN_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index and git diff --check to pass.
+- Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-20 11:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md on fresh origin/main ac46a1d01 for Kim's optimization review app and shell chunk (121 files: 116 src/app plus 5 shell files, 48 test files, 444 declared tests): 19 duplicate groups, 2 test-only remove candidates, 17 weak tests, 17 stale or contradictory statements, and 12 broken-link occurrences over 8 targets rechecked (6 moved, 1 deleted, 1 wrong link); added docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt rows; no code, test or source changed.
+- Ref: Findings page docs/agent/findings/CODE_REVIEW_R7_APP_SHELL_2026-12-20.md; checks audit:docs --check, verify:agent-doc-links, verify:agent-index, verify:wire, verify:wire-index, verify:landing-tree and git diff --check.
+- Do not repeat: No fixes in this round; follow-up work is Kim's choice. Do not poll the merge train after pushing the queue branch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-20 00:24 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Cleared the decision block: removed remaining D1 docs/screenshots items, D2 history-only folders, D3 wire-history folders, out/import-audit-* and scratch/goats-3000.csv; kept the two D3 24-hour holds, live D2 readers, D3 findings text pages and public/ assets; updated CODE_REVIEW_IMAGES_2026-12-20.md and indexes; changed 14 link targets in PEDIGREE_KEEPER_WALK_2026-12-19.md to plain code text.
+- Ref: Decision block cleared; live readers and 24-hour holds untouched; buffy not edited.
+- Do not repeat: Owner fixing 163 buffy pages from the report; 24-hour holds remain.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
+### 2026-12-19 23:52 CST — chats (chat: freebuff-4bad12444441a81329a86e9e)
+
+- Did: Removed the findings-only and safe-now pictures in D1 docs/screenshots, D2 docs/agent/state old screenshot folders and dead root PNGs, D3 docs/agent/findings buffy-linked image folders, plus dead out files, out/rt-export.json and scratch/bulk-3000.csv; kept live readers and public/ocr; updated CODE_REVIEW_IMAGES_2026-12-20.md with action taken, totals, remaining decision items and buffy pages to fix; changed 58 link targets in two A3 findings pages to plain code text so the link gate passes.
+- Ref: Report and action record updated; live readers untouched; buffy pages listed but not edited.
+- Do not repeat: Owner decision on history/wire-only items and 24-hour wait for two D3 folders; owner to fix buffy links.
+- Chat: freebuff-4bad12444441a81329a86e9e
+
+### 2026-12-19 22:54 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Wrote report-only findings page docs/agent/findings/CODE_REVIEW_IMAGES_2026-12-20.md for the code-review image/junk chunks D1-D3 and T6 on fresh origin/main 3cf9fbd9f and AskKim/buffy 043009b: fresh counts, live readers or none per folder, where STATE_SCREENSHOT_FOLDERS_2026-12-19.md was wrong, all 95 byte-identical groups (124 extra copies), T6 readers and build/check answers, remove-now, waiting-on-decision and 24-hour-wait totals, and three highest-value cuts; no file removed or moved.
+- Ref: Indexed in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; report only; land through the merge train.
+- Do not repeat: Do not remove or move any listed image or T6 file until the decisions in the page are taken.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:51 CST — chats (chat: freebuff/7d49ad68c5c8d5bc4b277790)
+
+- Did: Handled TRAIN-BLOCK-QUEUE-BRANCH-1: the retired-animal importer test change in commit bce1a5b5d3 was already on main as 862ad0f7c, and its other edits touched files the plans drop removed. Dropped that stale branch; no test was kept from it. Landed only this wire entry as a harmless commit through the Merge Train.
+- Ref: Unblock the Merge Train for the next queue drain. queue-1797740646689-bce1a5b5d was quarantined to failed-1797740646689-bce1a5b5d and can be deleted.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/7d49ad68c5c8d5bc4b277790
+
+### 2026-12-19 21:36 CST — chats (chat: freebuff-memory-map-check)
+
+- Did: Wrote docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md on fresh origin/main 0887baa05 (initial read d403a01f2; concurrent 10ea1c524 fixed the pedigree floor, npm run build, CSV count, settle/CDP range, seed size and timestamp while the read was open): five-check table (no dead paths, no false state/findings home claim, MEASURING.md still names the page), remaining breaks worst first (after-first-pass pedigree table and ten-photo reading have no named script, seed, command or raw output and measure-pedigree-cap.mjs exists unnamed needing /tmp/mm-ped-390-before; Commit 1a93771e8 is not docs-only over later e3d204ed6; two reductions intro lists three outcomes; clean-checkout claim omits npx playwright install chromium and scripts/setup-browser-libs.sh; missing SPDX lines; page-update rule and LIVE_DOCS reason unenforced); page untouched, findings row in both READMEs, LIVE_DOCS line and wire entry added.
+- Ref: Findings page docs/agent/findings/MEMORY_MAP_PAGE_CHECK_2026-12-20.md; docs/agent/state/MEMORY_MAP.md itself is not fixed in this landing (10ea1c524 changed it while this read was open).
+- Do not repeat: Do not fix docs/agent/state/MEMORY_MAP.md in this landing; a later fix round should take the unnamed second-pass script/seed/raw output first, then the wrong commit/base pair and the clean-checkout browser setup. Leave docs/repo/README.md, docs/agent/state/REMAINING_WORK.md and docs/plans/ to their owners.
+- Chat: freebuff-memory-map-check
+### 2026-12-19 21:19 CST — chats (chat: freebuff-tasks-print)
+
+- Did: Added a Print task list button to the Tasks screen: prints the rows the screen shows with title, due date, category, priority and linked animal; proved in Chromium at 390x844 and 1280x900 with two added tasks, Done filter, and saved print previews under docs/agent/findings/tasks-print-2026-12-20/.
+- Ref: Land this change through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff-tasks-print
+### 2026-12-19 21:32 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Shape 15 standing checks audit landed as docs/agent/findings/STANDING_CHECKS_2026-12-20.md, with rows in both indexes: sorted 107 checks from scripts/gates.json (56), package verify/check entries outside gates (24) and workflow-only checks (27); 88 prove a fact, 11 prove only a path or name exists, 8 prove neither. Most expensive measured check is verify:merge-integrity at 179s; three least proof for cost: verify:merge-integrity (replace with a cheaper fact check on the landing merge), repo-ops reusable-build-hygiene (remove: baseline 0, advisory, no check), repo-ops reusable-repo-health (keep: report-only external facts no local gate sees). No check changed; check:doc-claims reports 18 stale claims on base.
+- Ref: Read the standing-checks audit page and act on its three recommendations, one at a time; fix or retire the 18 stale doc claims separately.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 22:08 CST — chats (chat: branch-triage-2026-12-19)
+
+- Did: Wrote the 2026-12-19 branch triage report in AskKim/staging staging/branch-triage-2026-12-19/ with the counts per label and the C and D branch names. Ported the unlanded OAuth redirect base fix onto fresh main with its tests; two findings pages cover the unlanded due-date shared check and the healthReference backlog test.
+- Ref: Lands only the OAuth redirect base fix on main; the report and findings stay in AskKim/staging.
+- Do not repeat: Nothing blocks. Owner decides the old Dependabot dev-dependencies branch and lets the fresh queue-* branches finish.
+- Chat: branch-triage-2026-12-19
+### 2026-12-19 22:09 CST — chats (chat: tier2-move-batch-1)
+
+- Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state on fresh main e8a5b9dbd (TIER2-MOVE-BATCH-1, from Bea 2026-12-19 10:05pm CST, dry run then same selection): 0 moved, 14 skipped (all protected, 0 unknown: 5 keep pages ARCHIVE.md, MEMORY_MAP.md, MODULE_KEEP_OFF.md, REMAINING_WORK.md, SITE_FIELD_GUIDE.md; 7 rule or check read pages doc-index-check, nightly-upkeep, orphan-docs-retired-cards, owner-register-digest, repeat-questions, starter-csv-template-2a, weekly-doc-sweep; 2 handoff pages job-13-qr-handoff and two-device-handoff). The Tier 2 state move is already complete: buffy agent/archive/state holds 432 pages and the map has 428 state rows.
+- Ref: No page changed in A3-5 or buffy; wire entry only. No link broken or left unfixed.
+- Do not repeat: Nothing waits; the 2 handoff state pages stay for Bo's handoff move and no safe state page is left to move.
+- Chat: tier2-move-batch-1
+### 2026-12-19 22:25 CST — chats (chat: freebuff-breeding-born-label)
+
+- Did: Changed the kindling form label Live Born (kits) to Born (kits) in LitterOutcomeModal.tsx and updated only the label text in the two breeding render test files; browser proof at 390x844 on the built app with the sample herd showed Born (kits), and 6 born / 5 weaned with no death or foster showed the missing-kit prompt with Save Outcome still held.
+- Ref: Kindling form label matches src/domain/litterKitCount.ts counting total born before stillbirths; other screens and prompt wording unchanged.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff-breeding-born-label
+### 2026-12-19 22:20 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed docs/agent/state/ARCHIVE.md against fresh origin/main: kept the 432 state and 100 findings buffy counts, added the 14 state and 9 findings pages still in A3-5, said the Tier 2 state move is finished and the findings move has one page left, corrected the Tier 2 wording to match the keep pages and handoff pages, and qualified the batch history with the smaller final batches.
+- Ref: Land the ARCHIVE.md fix through the merge train; docs-only, no gates, ceilings, bundle budget, workflow or deploy files changed.
+- Do not repeat: Nothing; the counts came from git ls-tree -r --name-only on fresh origin/main and AskKim/buffy main.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-19 20:46 CST — chats (chat: weight compound fix)
+
+- Did: Fixed weight input to accept compounds like 4 lb 8 oz and store the same grams as 4#8, with weight, animal-editor and care-journal tests.
+- Ref: No plan file claimed; defect fix for compound pounds-and-ounces weight entry.
+- Do not repeat: Nothing waits.
+- Chat: weight compound fix
+### 2026-12-19 20:53 CST — chats (chat: boot-file stale-name sweep)
+
+- Did: Swept the boot-read rule and index files for stale names: fixed the AGENTS.md landing-cleanup link from the moved docs/agent/rules/HOUSEKEEPING.md to AskKim/buffy agent/HOUSEKEEPING.md and refreshed the agent-config size renders; no retired verify check or missing page path remained, and the 14 state pages stay indexed.
+- Ref: Land the boot-file stale-name sweep through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: boot-file stale-name sweep
+### 2026-12-19 21:06 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Updated docs/repo/README.md counts to fresh main 9702c4cd2 after the plans README drop removed two agent process pages: 144 docs pages = 33 app docs + 72 repo-admin pages + 38 agent process pages + 1 signpost; docs/agent 99, docs/app 14, docs/agent/state 14 reader-held. No new state path refs.
+- Ref: Keep the repo-admin signpost counts true on main; verify:agent-index, verify:agent-doc-links, audit:docs -- --check, git diff --check and wire checks pass.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-19 20:42 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Fixed docs/repo/README.md counts from the tree: 146 docs pages = 33 app docs (14 under docs/app/ + 19 listed app docs) + 72 repo-admin pages (including 40 rules pages) + 40 agent process pages + 1 signpost; added the reader-held state sentence (14 state pages; other state pages on AskKim/buffy agent/archive/state/) and removed the stale windows-shell-updater row. Rewired stale state paths to buffy in repeat-questions, doc-index-check, orphan-docs-retired-cards, owner-register-digest, weekly-doc-sweep, NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK, and ask/casey; left historical wire, audit and findings mentions alone.
+- Ref: Land the repo-admin signpost count and state-reader fix through the Merge Train; verify:agent-index, verify:agent-doc-links, audit:docs -- --check, git diff --check, verify:wire and verify:wire-index pass.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 20:41 CST — chats (chat: freebuff/11b5c723b75f836bbf5e4da8)
+
+- Did: Added Edit to existing tasks on the Tasks screen and to existing care journal entries on the animal page. Both reuse the same forms filled from the record and save over the same id; the care journal gained an updateCareLog store action so it keeps its place and id. Browser proof at 390x844 touch and 1280x900 on the sample herd: task count 6 open / 2 done before and after edit, care count 1 entry before and after edit, row text changed and stayed after leaving and returning, and delete still worked.
+- Ref: Land freebuff/11b5c723b75f836bbf5e4da8 through the Merge Train; tsc, targeted tests, build, verify:gates and verify:chunks are green.
+- Do not repeat: Nothing. The named findings file docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md is not on origin/main, so the gap was confirmed in the browser instead.
+- Chat: freebuff/11b5c723b75f836bbf5e4da8
+
+### 2026-12-19 19:08 CST — chats (chat: tasks-care-breeding-keeper-walk)
+
+- Did: Wrote docs/agent/findings/TASKS_CARE_BREEDING_KEEPER_WALK_2026-12-19.md on fresh origin/main 55d313d6e and walked Tasks, Care Journal and Breeding on the public preview https://askkim.github.io/A3-5/ build CwfEQK05 (commit 55d313d6) at 390 x 844 touch emulation and 1280 x 900 with Bramble CP-001 and Clover CP-002: tasks add/tick/undo/delete/long title/future date/Breeding Tick Sheet; Care Journal empty, long Journal Note, future date, weight format, delete; Breeding pairing and kindling 6 live/1 stillborn/5 weaned -> 5 kits, cascade tasks and certificate; 21 screenshots under docs/agent/findings/tasks-care-breeding-keeper-walk-2026-12-19/; 10 findings worst first; README rows and LIVE_DOCS.txt line.
+- Ref: Docs and findings page only: no source, test, rule, gate, prompt, scorecard, deploy or budget changed.
+- Do not repeat: Nothing waits on another author; checks and landing reported in the chat.
+- Chat: tasks-care-breeding-keeper-walk
+### 2026-12-19 19:41 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved 1 reader-free state page (docs/agent/state/delete-restore-counts-2026-12-19.md) to AskKim/buffy agent/archive/state/ as Batch 25 with the move tool; removed its two docs index rows and left 19 protected or guarded state pages in A3-5 (REMAINING_WORK.md stays this round). docs/repo/README.md page counts stay as main has them.
+- Ref: Land Batch 25 through the Merge Train after focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:decisions, verify:gates and git diff --check.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 20:00 CST — chats (chat: freebuff-windows-updater-doc-tidy)
+
+- Did: Retired the last doc-reading test and the still-open drumbeat around the Windows shell updater: dropped the windowsShellUpdater.test.ts case that read docs/agent/state/windows-shell-updater-1-2026-12-18.md (all other cases kept, including the UPDATER_RELEASE.md guard), reworded desktop-wrapper/UPDATER_RELEASE.md to a real-Windows checklist with what each run checks and what is next (no still-open proof wording), dropped the matching README line, removed the state page and its rows in docs/README.md and docs/agent/README.md and its docs/agent/LIVE_DOCS.txt line from A3-5, and moved the page unchanged in words (relative links adjusted) to AskKim/buffy agent/archive/state/windows-shell-updater-1-2026-12-18.md (buffy commit 39144e53).
+- Ref: Land through the merge train; updater test file, tsc, audit:docs, doc-links, live-docs, agent-index, wire, wire-index, decisions, gates and git diff --check green; no workflow, deploy, updater code, ceiling or bundle change.
+- Do not repeat: Nothing; the copy in AskKim/buffy keeps its history words as requested.
+- Chat: freebuff-windows-updater-doc-tidy
+### 2026-12-19 19:49 CST — chats (chat: docs/app move)
+
+- Did: Moved the 13 app-read pages from docs/agent/state and docs/agent/findings to docs/app/admin with docs/app/README.md, updated the 13 humanAttentionRegister.ts evidence paths, LIVE_DOCS.txt, both READMEs, docs-no-reader, STATE_SCREENSHOT_FOLDERS, job-13 state page, nightly-upkeep comment and the moved pages' relative links, and recorded Kim's 2026-12-19 ruling in decisions.json and DECISIONS.md; verify:human-register, its 4 test files, tsc, audit:docs, agent-doc-links, live-docs, agent-index, remaining-work, wire, wire-index, decisions, landing-tree and verify:gates pass; admin owner queue at 390 and 1280 shows docs/app/admin paths.
+- Ref: Land the docs/app move through the Merge Train.
+- Do not repeat: Nothing until the landing.
+- Chat: docs/app move
+
+### 2026-12-19 18:24 CST — chats (chat: freebuff-full-storage-close)
+
+- Did: Did: Closed FULL-STORAGE-CRASHLOG-1 red-first: when a full browser store blocks an IndexedDB diagnostic write, crashLogStore now writes one plain line into the crash log the keeper can reach (Developer Diagnostic & Crash Logs) that names the lost entry, once per session and without re-entering logDiagnosticEvent. Also removed the dd-restore-1-2026-12-16 state page and its two index rows from A3-5 (screenshot folder kept) after pointing its DATA_DICTIONARY link in AskKim/buffy at the buffy archive (buffy commit 13ea13931).
+- Ref: Ref: Land the A3-5 deletion through the merge train; focused tests, tsc, docs, wire, live-docs, agent-index, human-register, decisions, gates and diff checks green; no workflow, deploy or gate files changed.
+- Do not repeat: Do not repeat: Do not add a new screen or log system; the buffy link is already fixed on buffy main.
+- Chat: freebuff-full-storage-close
+### 2026-12-19 19:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes check of docs/agent/V3_TAG.md. Fixed the scope to the live row 2026-12-14-v3-gate-csv-in-and-out-imports-after-v3 (CSV in and CSV out fully at V3; a friend imports their own herd through CSV, uses the app a day without a dead end, gets data out and in whole; Evans and Everbreed after V3 and before V4), fixed the boot ceilings to 1,213 KiB keeper (base `/`) and 1,217 KiB dev preview (base `/A3-5/`), dev preview precache to 4,955 KiB (base `/A3-5/`), pointed the retired wording record at the buffy archive, aligned the wording line to Bea team ruling and not Kim approval, added the 2026-12-19 firm offline-fix tag block with Kim one phone check over them and the OAuth callback row and said it has not happened, fixed the same stale scope in ALPHA_3_RELEASE_READINESS PART 1 and both README descriptions, and wrote docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 is not landed: regenerated against staging 28fd5fc it reads 17 plans, 74 open rows, Admin 17 total / 17 free / 0 claimed / 6 gated / 11 not blocked; the open count fell from 78 to 74 because W2, W4 and W7 in workorder-spaghetti-shape-residuals and F1 in workorder-test-signals-and-fixtures were marked done in the staging plans, not lost work.
+- Ref: Findings docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. Packet 3 cannot stay on main because the merge train post-merge script runs plan-run-summary --write and plans:index --write with no staging checkout, falls back to empty docs/plans and rewrites both files to 0; fdaff58cb was reverted by 914907d45 and Dana logged it in buffy 21fe74b. Needs the train to check out staging with PLANS_ROOT or stop the rewrite.
+- Do not repeat: No plan row, source, test, gate, workflow, deploy file, ceiling or bundle value changed. Do not re-land packet 3 against the current train until the rewrite is fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-19 17:57 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Walked Shape 10 delete-and-restore counts at 390x844 on keeper build assets/index-Co1e5Cpl.js of fresh origin/main a5fcd82a1 in a scratch Delete Restore Counts workspace, checking every screen count against direct OPFS SQLite reads after animal Move to Archived and restore, photo delete/restore, Journal Note delete/restore, Grooming & Hoof log delete/restore, Weight Check delete/restore, and whole-record Delete anyway plus direct row restore and baseline backup restore; wrote docs/agent/state/delete-restore-counts-2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
+- Ref: Shape 10 look job done; every shown count matched true SQLite counts, no defect opened, docs only, no app code, gate, ceiling, budget, release or deploy file changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 17:16 CST — chats (chat: freebuff-full-storage-fix)
+
+- Did: Fixed three full-storage defects from OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19 and re-walked them with the CDP quota stub at 390x844 and 1280x900: the editor save-failure alert now has an in-modal Open Recovery & Backups button (closes editor, opens backup section), editor save alert and Hub backup error alert scroll into view on appearance, and the ZIP failure sentence names Timestamped Full Backup (.JSON) in one plain sentence; added tests for the ZIP fallback name, backup alert scroll, editor alert scroll and recovery button; closed the three defects in the findings page with lines on what changed.
+- Ref: Land the fix round through the merge train; no gates, ceilings, bundle budget, release.yml or live deploy files changed.
+- Do not repeat: Nothing; FULL-STORAGE-CRASHLOG-1 left open.
+- Chat: freebuff-full-storage-fix
+
+### 2026-12-19 16:48 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Removed 19 of the 20 Batch 18 duplicate state pages from A3-5 after comparing each with its AskKim/buffy agent/archive/state copy: 16 identical and 3 differing only in link form (reading-cycle-built-2026-12-19, reading-cycle-walkthrough-2026-12-19, recurring-job-offload-design-2026-12-19); guards found 0 readers; removed 20 rows for those 19 pages from docs/README.md and docs/agent/README.md. Skipped readiness-base-audit-2026-12-15 (differs only in link form) because it changed in the last hour (commit f07d1cd88).
+- Ref: Land through the merge train; buffy MOVED map rows updated in place as duplicate notes (19 rows, no new rows).
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-19 16:32 CST — chats (chat: freebuff-offline-full-storage-walk)
+
+- Did: Drove IDLE_WORK_SHAPES shape 8 offline and near-full-storage core walks at 390x844 and 1280x900 in local Playwright Chrome on production keeper build base / (assets/index-D5aTNURz.js); offline passed cleanly after one online load through onboarding, add Biscuit, weight edit to 5 lb, search, pedigree, JSON and ZIP downloads and offline reload; near-full CDP quota (usage + 1000 B) opened clean, refused add/edit with the full-storage banner and kept typed entries (nothing failed survived reload), JSON backup and Save Snapshot Now worked, ZIP backup failed with fallback wording; wrote findings page docs/agent/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md with rows in docs/README.md and docs/agent/README.md.
+- Ref: Shape 8 look job done; named FULL-STORAGE-RECOVERY-BUTTON-1 (Open Recovery & Backups covered by editor modal at both widths), FULL-STORAGE-EDITOR-ALERT-OFFSCREEN-1 (390 modal alert below fold), FULL-STORAGE-ZIP-BACKUP-1 (Complete Backup .ZIP failed under near-full quota, fallback name mismatch and 390 clipping), FULL-STORAGE-CRASHLOG-1 (console-only); docs only, no app code changed, no screenshots kept.
+- Do not repeat: Owner decision or fix job on the full-storage recovery button and ZIP fallback; nothing else.
+- Chat: freebuff-offline-full-storage-walk
+### 2026-12-19 16:16 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Removed 24 duplicate state pages from A3-5 after checking the buffy archive copies: all 25 buffy copies exist, guards found 0 readers, and older commits predate the last hour; skipped dd-restore-1-2026-12-16 by instruction. Removed 24 rows from docs/README.md and docs/agent/README.md; buffy MOVED map keeps the same row count with 24 duplicate notes.
+- Ref: Land through the merge train; buffy MOVED map rows updated as duplicate notes; focused tests, tsc, docs, wire, live-docs, human-register, decisions, gates and diff checks green.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 14:32 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 state pages from A3-5 to buffy agent/archive/state (tool label Batch 13) with scripts/move-no-reader-docs.ts; skipped 116 pages: 60 changed in the last hour (commits 2531829b5 and cd8a953e7), 43 target already exists in AskKim/buffy (Batch 11 pages), 3 stay-put on LIVE_DOCS with check readers, 2 stay-put on LIVE_DOCS with humanAttentionRegister anchors, 1 LIVE_DOCS rule page, 5 rule-read pages, 1 handoff page, 1 humanAttentionRegister anchor (plus repeats). No moved page is on LIVE_DOCS or in buffy map.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy holds the 50 pages and their map rows.
+- Do not repeat: Duplicate control checked before real move and before queue; 43 already-gone Batch 11 pages were skipped, not moved.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 14:54 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Removed 19 duplicate state pages from A3-5 after blob-hash comparison with AskKim/buffy agent/archive/state copies: same hashes, deleted A3-5 copies, removed 20 docs/README.md rows and 19 docs/agent/README.md rows, rewrote 5 remaining A3 links to buffy, and updated the 19 existing buffy Batch 11 map rows to note duplicate, already in buffy with buffy commit 2111e6d. Kept 25 different-hash pages; guards found 0 protected pages, and dd-restore-1-2026-12-16 was also changed in the last hour by e8ade8730.
+- Ref: Land freebuff/5aef3b0d2bf27b75b94672dd through the merge train; buffy MOVED map holds the duplicate notes; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:live-docs, verify:human-register, verify:decisions and git diff --check are green.
+- Do not repeat: Do not delete the 25 kept pages until their link-only differences from buffy are decided; their buffy targets already existed from Batch 11.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 14:12 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved docs/agent/TAG_READINESS_2026-12-14.md alone to AskKim/buffy agent/archive/state/TAG_READINESS_2026-12-14.md with the move tool: 1 moved, 0 skipped. Recorded the reason in buffy agent/MOVED_FROM_A3_5.md (Batch 12): Kim's 2026-12-19 ruling overrides the 2026-12-16 Keep; no reader; audit Keep line left unchanged. Rewrote A3 links and removed its two README rows; move tool now lets an explicitly named single file bypass the one-hour live heuristic.
+- Ref: Land the TAG_READINESS move as its own small landing through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:gates and git diff --check are green.
+- Do not repeat: Nothing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 14:20 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 50 state pages from A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 13) with scripts/move-no-reader-docs.ts. Skipped 63: 44 pages whose buffy target already exists, 9 changed in the last hour (commit 2531829b5, looks live), 2 LIVE_DOCS pages anchored in src/domain/humanAttentionRegister.ts, 1 humanAttentionRegister anchor, 1 handoff page (job-13-qr-handoff-2026-12-16), 2 rule-read pages, 3 LIVE_DOCS check-read pages, 1 LIVE_DOCS rule-read page. Updated 9 docs/decisions/decisions.json where fields for DATA_DICTIONARY_2026-12-16.md.
+- Ref: Land freebuff/5aef3b0d2bf27b75b94672dd through the merge train; buffy holds the 50 pages and Batch 13 rows in agent/MOVED_FROM_A3_5.md; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:live-docs, verify:human-register, verify:decisions and git diff --check are green.
+- Do not repeat: No follow-up for the three unique pages from the stopped local Batch 11; DATA_DICTIONARY_2026-12-16.md moved here and its 9 decisions.json where fields now point at AskKim/buffy agent/archive/state/DATA_DICTIONARY_2026-12-16.md.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 13:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 10) with scripts/move-no-reader-docs.ts; skipped 5 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), readiness-base-audit-2026-12-15 (changed in the last hour, looks live), spaghetti-w6-coat-explorer-allele-options (anchored in src/domain/humanAttentionRegister.ts). No page on docs/agent/LIVE_DOCS.txt was in the candidate list.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy holds the 50 pages and Batch 10 rows in agent/MOVED_FROM_A3_5.md.
+- Do not repeat: Nothing; verify:live-docs must stay green with the moved pages gone.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 13:44 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Moved the next oldest 50 docs/agent/state pages (Batch 10) to AskKim/buffy agent/archive/state with the move tool: 50 moved, 5 protected skipped, 0 unknown; docs 511 -> 461. Skip list: FRIEND_READY_FLOOR (LIVE_DOCS + verify-poll-list), MODULE_KEEP_OFF (LIVE_DOCS + verify-keep-off-modules), REMAINING_WORK (LIVE_DOCS + post-git-merge), readiness-base-audit (changed in last hour), spaghetti-w6-coat-explorer-allele-options (humanAttentionRegister anchor). Updated scripts/move-no-reader-docs.ts to treat every LIVE_DOCS page and handoff pages as stay-put, and to support single-file moves and map notes for TAG_READINESS.
+- Ref: Land the state batch through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:live-docs, verify:gates and git diff --check are green.
+- Do not repeat: TAG_READINESS_2026-12-14.md is outside this slice and moves in its own small landing next.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-19 13:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Archived 50 oldest state pages from A3-5 to buffy agent/archive/state (Batch 9) with scripts/move-no-reader-docs.ts; skipped 7 protected pages: FRIEND_READY_FLOOR (read by scripts/verify-poll-list.ts), MODULE_KEEP_OFF (read by scripts/verify-keep-off-modules.ts), REMAINING_WORK (read by scripts/post-git-merge.sh), and idle-a6, TWO_TABS_FIX, backup-binder-kinship-lookups, docs-start-fast-2026-12-15 (each changed in the last hour, looks live). No handoff, rule, test-read or humanAttentionRegister page was in the batch.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the merge train; buffy main holds the 50 pages and their Batch 9 rows in agent/MOVED_FROM_A3_5.md.
+- Do not repeat: No published state-page guard list was on main at run or land time; if one lands naming a moved page, restore that page and drop its buffy row.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-19 13:05 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the verify:live-docs guard: docs/agent/LIVE_DOCS.txt lists the 125 A3-5 docs pages that must stay with reasons, scripts/verify-live-docs.ts fails an unlisted page with no reader, red-first tests cover fail/list/delete, and the gate is wired into gates.json, scripts/README.md, CI and package.json; the 485 pages still waiting on the running Tier 2 move are tolerated only while the 2026-12-19 audit page remains.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc --noEmit, audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check are green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 12:49 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Archived 46 oldest findings pages from A3-5 docs/agent/findings to AskKim/buffy agent/archive/findings with scripts/move-no-reader-docs.ts; 11 findings pages skipped and named (10 protected, plus docs-no-reader-2026-12-19.md kept because verify:live-docs reads it); state Batch 7 and Batch 9 links reconciled in buffy.
+- Ref: AskKim/buffy agent/archive/findings Batch 8; scripts/move-no-reader-docs.ts; docs/agent/findings/docs-no-reader-2026-12-19.md (stays in A3-5).
+- Do not repeat: Nothing waits; 10 protected findings pages stay in A3-5.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 12:13 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Row F1 of workorder-test-signals-and-fixtures on branch freebuff/76ea3e02d5a6ef96ebe83198 from fresh origin/main 93e3bb817: the app-wiring premise is wrong for this file (no store and no saved app record); its three useAccessibleDialog focus tests that called screen.getByText('First') inside waitFor now wait on the hook's recorded focus write through new trackFocusWrites and waitForFocusWrite helpers, keeping the document.activeElement assertion and every rendered assertion (test commit 2986b7a8b); removing the three hook focus writes failed all 3 changed tests at the write wait with AssertionError expected false to be true and 35 passed, not a timeout; restored passed 38 of 38 in 485 ms with the default 1 s waitFor timeout and none raised.
+- Ref: Row F1 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f1-app-residuals-focus-signal-2026-12-19.md and README rows added; plan next_action now names D1 as the only open row; claim c76ea3e released; branch lands through the Merge Train; no gate, ceiling, budget, release.yml, deploy file or src/App.tsx changed.
+- Do not repeat: Nothing blocks; the remaining row D1 waits for 0.1.0-alpha.3.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-19 11:46 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Moved 45 no-reader docs pages from AskKim/A3-5 to AskKim/buffy (Batch 5) at audit paths; fixed links and README rows; recorded Kim's ruling and ARCHIVE signpost.
+- Ref: buffy 0fb50a257178b5159c65b426dd504e3ede0337fe; A3-5 Batch 5 landing; docs/agent/findings/docs-no-reader-2026-12-19.md.
+- Do not repeat: Nothing; Dana seat files kept.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 11:34 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Closed all 13 break groups from the data dictionary fresh-eyes findings page (docs/agent/state/data-dictionary-2026-12-19.md) against fresh origin/main be5d8e643 in commit 4245d52ab: fixed mapSqliteAnimalRow name and every animal CSV cite, Animal type-only cites, breeding sireId/damId CSV claim, judge-expense ranges, backup restore/export and model ranges, CSV writer ranges and grouped cites (clientCrm.ts:579-712, judgeNotebook.ts:637-745), defaultGenerations mapper cite, Growth and IdentitySection cites, 11 Animal Notes and 4 Herd Status labels plus 2 species labels, 32 top-level settings keys and the Herd CSV 41-column statement; added 5 reverse-direction rows for LitterWeightMilestone.id (herdRecords.ts:156, generated :194-195), BreedingRecord._rev (:253), CareLog._rev (:303), WorkspaceSettings._rev (settingsAndSpecies.ts:351) and WorkspaceTask._rev (:273), now 663 rows = 465 + 28 type-only + 139 JSON + 31 browser; findings page marks each group fixed in 4245d52ab, README rows updated.
+- Ref: Docs-only fix round; every touched cite re-checked against tree be5d8e643; field inventory 23 tables / 465 columns unchanged; mileage restore block tight bounds 1142-1146 noted; no app code, release.yml, live deploy, gates, ceilings or bundle budget changed.
+- Do not repeat: Land commit 4245d52ab plus its docs bookkeeping through the Merge Train.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
+### 2026-12-19 11:28 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Browser-walked every WeightField screen at 200% zoom (phone 195x422 CSS and desktop 640x450 CSS) on the audit build: Bench weigh-in, Bench Quick Add, Care Journal weight, animal add/edit, Litter outcome milestones, Growth and Survival goal checkpoints, Wool Harvest Prime Weight and Grade/Seconds, and Processing Live Weight and Dressed Carcass Weight. Fixed the phone 200% clipping: compact visible unit labels (lb/oz, lb#oz, lb, kg, g; full aria labels kept), no 48% select cap, custom chevron, tighter select/input padding, responsive card padding, Wool grid 2 columns at sm and 4 at lg, and DialogShell scroll cues moved in flow so they no longer cover fields. Red-first tests weightFieldLayout.test.tsx and the cue assertion in animalEditor.render.test.tsx failed before the fixes and pass after; geometry checker passed all 26 fields with 16px gap, 44x48 minimum targets, one line, inside viewport and no clipping; browser conversions and saves passed on all screens (Quick Add exact 4990 g stored; Add Rabbit reached but stopped at optional blank-breed confirmation).
+- Ref: src/components/__tests__/weightFieldLayout.test.tsx; src/components/__tests__/animalEditor.render.test.tsx; WeightUnitSelect.tsx, DialogShell.tsx and src/components/README.md; focused 7 files/119 tests pass, npx tsc --noEmit exit 0, npm run verify:bundle-budget PASS, audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index and git diff --check pass; landing through the Merge Train; temporary screenshots deleted before landing and findings stay in landing text.
+- Do not repeat: Nothing blocks; no gate, ceiling, bundle budget, release.yml, deploy file or prompt touched; hidden screens walked with audit build and browser-local module overrides only, not the keeper release build.
+- Chat: freebuff/4bad12444441a81329a86e9e
+
+### 2026-12-19 10:48 CST — chats (chat: pre-birth-date-guards-final)
+
+- Did: Finished PRE-BIRTH-DATE-KINDLING-1 and PRE-BIRTH-DATE-RESTORE-1 readWarnings on fresh origin/main b7c60bc86 in commits 5395bfa45, f63707760 and bda1e8c68 (merged as f1a219cc1): shared kindlingBeforeParentBirthMessage in helpers.ts refuses a kindling before the dam's or sire's birth in updateBreedingOutcomeAction, completeBreedingTaskWithOutcomeAction and planKindlingImport while keeping the existing blank, before-bred, future, due and weaning refusals; collectPreBirthDateWarnings in helpers.ts names care-log, kindling and child birth dates before a birth in readWarnings while keeping every restored row and the 08:55 Inspector list; both plan rows DONE and the finished plan removed. Red-first 8 checks failed on b7c60bc86; after the fix focused 13 files / 292 tests PASS, npx tsc --noEmit PASS, npm run lint PASS, lint:code 0 errors, docs checks PASS, bundle budget PASS both directions with no ceiling raised (shared helpers, AnimalEditorSections repeated class strings and PALPATION_RECORDED folded with no behavior change), knowledge base regenerated; verify:gates rerun after the knowledge write before landing.
+- Ref: Land freebuff/76ea3e02d5a6ef96ebe83198 through the Merge Train; PRE-BIRTH-DATE-RESTORE-1 keeps the 08:55 main fix and adds readWarnings naming; no ceiling raised.
+- Do not repeat: No owner input needed; no gate, ceiling, bundle budget, release.yml or live deploy changed; the finished plan and claim are removed; the look job's June 5 date typo is noted in the state page and red-first tests use May 5 and June 1 before June 2.
+- Chat: pre-birth-date-guards-final
+### 2026-12-19 10:17 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Extended the shared WeightField to litter milestone weights, growth goal-curve weights, wool harvest prime/grade weights and processing log live/dressed weights; added unit state per row/modal, kept stored grams and existing validation, added a red-first wool unit conversion test and a source guard in weightUnitSingleSource.test.ts for raw weight boxes; README updated.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; no ceiling or budget changed.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 10:13 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Follow-up to the B5 entry: moved getSpeciesParentLabels into src/domain/models.ts (the existing models barrel) and pointed src/storage/archiveAndImport.worker.ts at models/helpers and the workspace type modules directly, so the import worker no longer carries a second copy of the helper; dev preview (base `/A3-5/`) drops to 113 chunks, 661 static edges, 132 entries / 4954 KiB and keeper (base `/`) drops to 105 chunks, 615 edges, 125 entries / 4589 KiB, all unchanged ceilings; updated the B5 state page, README rows and generated docs; no gate, ceiling, budget, release or deploy file changed.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS both directions, verify:gates and merge-train landing follow.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 09:26 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Added the shared weight field with unit drop-down (44px targets, 16px gap, group announcement) to Bench, Bench Quick Add, Care Journal and the animal editor; unit changes convert the shown number and keep grams; Quick Add remembers the session unit; red-green tests for conversion and remembered unit; README row, MODULES and KNOWLEDGE_BASE refreshed.
+- Ref: Land freebuff/4bad12444441a81329a86e9e through the merge train; focused tests, tsc, audit:docs, doc links, wire, gates and bundle budget green.
+- Do not repeat: Nothing until the landing.
+- Chat: freebuff/4bad12444441a81329a86e9e
+### 2026-12-19 09:59 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Follow-up to the B5 entry: moved getSpeciesParentLabels into src/domain/models/helpers.ts (still exported from models.ts) and removed src/domain/models/parentLabels.ts so the helper rides the existing boot module instead of adding a Rolldown chunk; trimmed unused alias bytes so the dev preview precache stays under its unchanged ceiling; PDF warning fields stay plain Sire and Dam; docs page, README rows and generated docs updated; no budget, gate, ceiling, release or deploy file changed.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS in both directions, verify:wire/index and merge-train landing follow.
+- Do not repeat: Do not repeat the move or helper edits; landing follows.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-19 22:23 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Fixed IMPORTER-FLOWS-RED-1: universalPedigreeImporterFlows expected a Retired imported animal to be archived, which is stale after 95ec99ceb made Retired stay in the herd until archived. Flipped that one expectation to false with the rule comment; no app behavior changed.
+- Ref: Focused file 9/9 passed and domain suite 260 files / 2538 tests passed.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
+### 2026-12-19 09:53 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: W7 cleanup on fresh origin/main 83d64df86: added npm run scan:duplicate-helpers (91 non-test helper names before, 361 with tests) and merged safe duplicates parseDollarsToCents, isValidYmdIso, chartXAt (was xAt), sha256HexPure/rotr, engine toUint8Array and detectDelimiter into existing homes with exports kept; focused 9 files / 114 tests, tsc, gates and bundle budget pass both directions with no ceiling changed (dev preview base /A3-5/ 115 chunks / 674 edges / 4953 KiB, boot 25 / 1216 KiB; keeper base / 107 / 628 / 4587 KiB, boot 25 / 1212 KiB); plan row W7 DONE, state page w7-duplicate-helpers-2026-12-19.md and README rows updated; 85 names left with reasons including readKeeperAction/escapeRegExp/openSaveFailureWarning for chunk or layer boundaries.
+- Ref: Land through the Merge Train; no ceiling, gate, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+
+### 2026-12-19 09:10 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed PRE-BIRTH-DATE-RESTORE-1 on fresh origin/main 4858a2a89: restore never refuses or drops rows; data health adds missing KINDLING_BEFORE_DAM_BIRTH and plain named examples for care logs, kindlings and kits; archiveInspector carries preBirthDateWarnings from the data-health report into JSON, ZIP and SQLite inspections; Pre-Restore Inspector lists the named bad dates before Confirm and keeps Confirm enabled; Diagnostics data health shows the named dates after restore. Red-first 6 checks failed on 4858a2a89, then 8 focused files / 160 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; hub class strings folded into constants and data-health scan compacted so no chunk or precache entry joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.
+- Ref: Land freebuff/bf002b3d277b211ffee7fd50 through the Merge Train; no ceiling raised.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 09:13 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Recorded the owner ruling on K2 in workorder-keeper-budget-direction on fresh origin/main 28b35280e: commit 92bab78ef marked K2 [DONE] with Kim's 2026-12-19 ruling to keep the keeper-direction build in the Merge Train and CI and change no keeper ceiling; then deleted the finished plan file under the plan lifecycle and added the 2026-12-19 owner-ruling line to docs/agent/state/BUDGET_DIRECTIONS.md; regenerated docs/agent/state/REMAINING_WORK.md. No app code, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Ref: K2 is [DONE] and the finished plan is deleted; no claim was added; the owner ruling is recorded in the state page.
+- Do not repeat: Landing through the Merge Train follows; no owner input needed.
+- Chat: freebuff/a598081882abded4577ebf76
+
+### 2026-12-19 08:30 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed PRE-BIRTH-DATE-CARE-1 in commit dde68a2de: addCareLogAction and commitBenchEntryAction now refuse pre-birth and after-today dates with a shared recordDateRefusalMessage guard; Herd and Bench show the plain sentence beside the action and keep weight/date; Bench Task Date has min; plan row, state page and README rows updated.
+- Ref: Ref: docs/agent/state/pre-birth-date-doors-2026-12-19.md; focused 4 files / 61 tests, tsc, verify:gates and verify:bundle-budget pass; no ceiling, budget, gate, release.yml, live deploy or master prompt changed.
+- Do not repeat: Do not repeat: Nothing; other three pre-birth date defects (KINDLING-1, PARENT-1, RESTORE-1) remain open in workorder-pre-birth-date-guards.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 08:36 CST — chats (chat: retired-active-1 fix round)
+
+- Did: Applied Kim's C1 ruling: status Retired no longer counts as archived; a retired animal stays Active until archived, stays out of new breeding pairs, stays excluded only via archived boolean, and restores keep Retired; Add/Edit parent lists include retired by default; updated tests and C1 state note.
+- Ref: Red-first tests updated and focused 13 files / 325 tests passed; lint, audit:docs, verify:agent-doc-links, verify:wire, verify:wire-index passed; gates and bundle budget running; no control, gate, ceiling or budget changed.
+- Do not repeat: Still open: how the Retired flag displays (editor Herd Status select still lists Retired because B2 was set aside; animal header prints raw stored status).
+- Chat: retired-active-1 fix round
+### 2026-12-19 08:47 CST — chats (chat: freebuff-e6e378b94d2da8883ccb6760)
+
+- Did: Cleared the red main unit suite: aligned task wording in prerender/manifest and re-pinned the boot lock, recorded the breed-variety pedigree PDF digest, and skipped empty fallback-mirror writes so migration recovery opens the newest good backup; landed as 82a4a58.
+- Ref: Nothing.
+- Do not repeat: Nothing.
+- Chat: freebuff-e6e378b94d2da8883ccb6760
+### 2026-12-19 08:38 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed PRE-BIRTH-DATE-PARENT-1 on fresh origin/main c51f61b96: shared parentBirthOrderMessage refuses a birth date before a chosen sire or dam; saveAnimalAction refuses at the store layer with deps.notify and no write; Bench Quick Add and AnimalEditorModal check before saving and show the sentence with typed values kept; CSV/spreadsheet import keeps the rows and adds one warning per bad pair naming the animal, parent and both dates. Chose warning over skipping the row so the keeper keeps the record and sees the exact date to fix. Red-first 5 checks failed on c51f61b96, then 5 focused files / 87 tests pass and lint PASS. Budget PASS both directions with no ceiling raised: dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB; repeated field-label/input classes folded into constants and store check inlined so no new chunk joined. Updated state page pre-birth-date-doors-2026-12-19.md, plan row [DONE] and README rows.
+- Ref: Land the fix, red-first checks, state page, plan row and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 09:27 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: B5 parent-label wording round: added getSpeciesParentLabels in src/domain/models/parentLabels.ts (exported from models.ts) and switched the animal editor, direct lineage, pedigree dialog, pedigree controls, pedigree slots, printed certificates, PDFs, binder report and Rabbit help docs to it; built-in presets with keeper words keep the parenthetical, Dog uses plain labels, and custom or unknown species default to plain; kept Linked Sire and Linked Dam; added exact per-species tests, state page parent-labels-b5-2026-12-19.md, B5 row and status update, README rows and domain README row; no release, deploy, gate, ceiling or budget change.
+- Ref: Focused tests pass, lint/tsc 0, audit:docs 0 findings, verify:agent-doc-links PASS, verify:bundle-budget PASS, git diff --check PASS; verify:wire/index and merge-train landing follow.
+- Do not repeat: Do not repeat the wording change or the helper; no browser walk, text and tests only. Merge-train landing follows.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-19 08:14 CST — chats (chat: freebuff-5aef3b0d2bf27b75b94672dd)
+
+- Did: Shape 27 real-size look job: built audit build at base `/` on fresh origin/main cd876c1a (entry assets/index-D9bGO2_E.js, sha256 prefix 4b4836980214, builtAt 2026-12-19T13:19:31.663Z); restored a synthetic Rabbit workspace with 2,000 active animals and 500 photos through the app's real Import/Export Restore/Replace door (temporary JSON generator outside repo, no fixture code); timed 3 runs each in headless Chromium 159.0.8154.6 on the build VM at 390 x 844 and 1280 x 900 — medians: first screen interactive 634 / 499 ms, Herd list 50 / 70 ms (first open 397 / 381 ms), search 125 / 162 ms from first key (47 / 44 ms from last key), record open 48 / 50 ms, record photo panel 63 / 64 ms (4 images drawn, 9 of 12 metadata placeholders); animal-only growth about 0.3 MB heap and 0.5 MB storage per 500 animals, full workspace 8.32 MB heap / 153.22 MB storage; wrote docs/agent/findings/REAL_SIZE_TIMINGS_FRESH_EYES_2026-12-19.md and added rows to both README tables.
+- Ref: Land through the merge train; docs only, no app code, tests, workflows, ceilings or bundle budget changed; run audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check.
+- Do not repeat: Nothing until landing.
+- Chat: freebuff-5aef3b0d2bf27b75b94672dd
+### 2026-12-19 08:38 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 7, Care Journal Entries, as a seventh frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked because after tasks the next daily keeper record is care on the animal page and doc 3 covered only weigh-ins; covers where entries live, logging an entry, the seven visible entry types and their fields, medication withdrawal and the animal-page warning, reading and paging the journal, deleting an entry, and the words that differ; passed over Herd search and filters; documentation stays hidden and the modal keeps its notice and no doc list; added a seventh-doc test, state page and README rows; open cases recorded for Palpation row saying Scan, entries vs care logs, medicine-name fallback to Short summary, species-wide score boxes, and PRE-BIRTH-DATE-CARE-1.
+- Ref: Ref: Focused tests 3 files / 55 tests, tsc 0; audit:docs, verify:readmes, verify:landing-tree, verify:gates and git diff --check; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Do not repeat: verify:gates and merge-train landing follow.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
+### 2026-12-19 07:44 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed RESTORE-DROP-LIST-LONG-1 on fresh origin/main 766fc1625: the Pre-Restore Inspector now names the dropped count first, shows the first 3 names with 'and N more', hides the full list behind Show all N names / Show fewer names, and puts Confirm/Cancel in the inspector's top action row; all warning text and the safety-backup sentence stay. Red-first 3440-animal test failed ('expected ... not to contain Dropped Animal 4') then focused 4 files / 104 tests pass, lint PASS, verify:bundle-budget PASS both directions with no ceiling raised (dev preview (base /A3-5/) 134 entries / 4955 KiB; keeper (base /) 127 entries / 4589 KiB); real browser at 390/1280 measured collapsed panel 632/430 px (was 33,043/7,383 px), full 3147 names one tap away, no sideways scroll or clipped button. Added state page, README rows, DONE row RESTORE-DROP-LIST-LONG-1 in workorder-durable-backup-now-1.yaml.
+- Ref: Land the fix, test, state page, plan row and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 08:05 CST — chats (chat: keeper-wording-rulings-2026-12-19)
+
+- Did: Applied Kim's 2026-12-19 keeper wording rulings: A3 confirmed Add Task; C5 renamed the four backup files to Downloadable Backups, Complete Backup (.ZIP), Complete Backup + Binders (.ZIP) and Photos Folder Backup (N) (.ZIP) across the hub, Settings/About reminders, AboutModal, Help docs quick-start and tests; B4 printed keeper labels now say ID on pedigrees, blank pedigrees, batch print, breeding certificate, show entry/remark cards, binder shared-ancestor table, youth project report and sales agreement, and calendar copy says Animal ID, while CSV format columns and importer aliases stay and the ARBA ear-number exception applies only where a label names an ARBA ear number; B5, B1 and C1 follow-up rulings recorded in the state page with no B5 wording change and the B1 drop-down round queued next. Red-first focused tests failed then passed (21 files, 309 tests); lint, audit:docs -- --check, verify:agent-doc-links, verify:bundle-budget and git diff --check passed.
+- Ref: State page docs/agent/state/one-thing-two-names-2026-12-18.md updated for all six rulings; strings, tests and state page only; no gate, ceiling, bundle budget, release.yml or live deploy file changed.
+- Do not repeat: verify:gates and merge-train landing follow.
+- Chat: keeper-wording-rulings-2026-12-19
+### 2026-12-19 08:17 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 6, Tasks and the Master Task List, as a sixth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked because after kindling the cascaded chores on the species hub Master Task List and the Tasks — Rabbit screen are the next keeper task; covers where tasks live, list filters and row date words, linked animals and sold/archived notice, ticking with Done notice and Undo, hub quick controls for palpation, kindling and weaning, adding a task, deleting and clearing overdue tasks, and the Breeding Tick Sheet and Print list sheets; documents the real differences between the Tasks screen and hub (delete confirmation only on the Tasks screen, clear/tick/row wording); passed over Care Journal entries and Herd search and filters; documentation stays hidden and the modal keeps its notice and no doc list; added a sixth-doc test, state page and README rows; open cases recorded for hidden modules and wording differences.
+- Ref: Focused tests 3 files / 54 tests passed, tsc 0; audit:docs 0 findings in 5021 files, verify:readmes, verify:landing-tree, verify:gates and git diff --check PASS; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the wording differences are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 08:51 CST — chats (chat: data-dictionary-fresh-eyes-2026-12-19)
+
+- Did: Read docs/agent/state/data-dictionary-2026-12-19.md (1,189 lines, 658 rows) against fresh origin/main 7287f24aa and wrote docs/agent/findings/DATA_DICTIONARY_FRESH_EYES_2026-12-19.md plus the two README rows.
+- Ref: 13 break groups: wrong mapAnimalRow name/cite on 48 animal rows, wrong animal type-only and CSV cites, breeding CSV format mismatch, judge-expense off-by-one ranges, backup restore/export and model line ranges, CSV writer ranges, missing LitterWeightMilestone.id and three _rev rows, copied keeper labels, two count/prose errors. Schema coverage (23 tables/465 columns) and Required rules hold.
+- Do not repeat: Dictionary author to fix the page; no app code or tests touched.
+- Chat: data-dictionary-fresh-eyes-2026-12-19
+
+### 2026-12-19 07:34 CST — chats (chat: freebuff/428ccc20a08209cd302fc9bc)
+
+- Did: Built Option 2 (monitor-only) of the recurring-job offload design on Kim's 2026-12-19 call: added .github/workflows/generated-files-check.yml (daily 37 10 * * * UTC and workflow_dispatch; contents read + issues write only; default GITHUB_TOKEN; no secrets, branch, PR or file write) and scripts/check-generated-files.ts (npm run check:generated-files, --dry-run prints the issue text), which runs verify:wire-index, verify:ask-index, verify:knowledge-base, verify:modules, verify:inventory, verify:remaining-work, verify:agent-config, verify:changelog-modules and the adminWorkflowsCatalog/adminPlanRunSummary drift tests on fresh main and updates one rolling issue labelled generated-files-check listing each stale file, its fix command and the tree SHA (short clean result when all pass). None of the checks needs a build. Added tests src/domain/__tests__/generatedFilesCheck.test.ts, state page docs/agent/state/recurring-job-offload-monitor-2026-12-19.md, both README rows, structure.txt line, regenerated src/app/adminWorkflows.ts, KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Monitor workflow, script, tests and clean dry run pass; no file write or auto-fix built; no existing workflow, prompt, deploy file, budget or AskKim/Pedigree changed
+- Do not repeat: Landing through the Merge Train follows; dispatch Generated Files Check once by hand after landing to confirm the rolling issue.
+- Chat: freebuff/428ccc20a08209cd302fc9bc
+### 2026-12-19 07:39 CST — chats (chat: shape-29 data-dictionary-pass-2)
+
+- Did: Completed docs/agent/state/data-dictionary-2026-12-19.md on fresh origin/main 771d0b2b9: added the 18 tables left out of the partial first pass (species_profiles, animal_photos, cages, shows, feed_batches, feed_allocations, ledger_entries, processing_logs, youth_project_books, client_contacts, waitlist_entries, animal_reservations, wool_harvests, mileage_logs, journal_entries, judge_clubs, judge_assignments, judge_expenses), all nested JSON shapes, the settings JSON keys (extra_settings_json, custom_colors_json, calendar/weather/backup meta) and 31 browser-store rows; page now 658 rows (465 physical SQLite columns + 24 type-only/never-written fields + 138 JSON fields + 31 browser rows), no gap list remains; added the short how-to-use-for-a-change note at the top; fixed the first pass's count error (it covered five tables and left 18 missing, not six and 17) without changing first-pass rows; updated both README rows and the seam text.
+- Ref: The dictionary now covers all 23 tables, 465 columns, the model JSON shapes and browser stores with owner and reader cites; docs-only checks and merge-train landing follow.
+- Do not repeat: Nothing waits on Kim; future field additions should update their row by the how-to-use note.
+- Chat: shape-29 data-dictionary-pass-2
+### 2026-12-19 07:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 5, Litters and Kits, as a fifth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after Breeding and Kindling the code has kit animal records, the Herd Age list and a species-hub weaning tray; covers where a litter lives on the pairing and ledger/hub/doe displays, finding kits in Herd where Age opens on Adults and Kits must be picked, kit lineage and litter note, editing kit records and auto-Junior at species age, delete warning, the two weaning doors (Log Kindling / Counts and species hub Tasks Wean Kits Record Weaning tray), Add weaned kits to the herd and lower counts keeping kits; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the five doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-5-litters-and-kits-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, Herd Age default Adults, weaning not creating or promoting kits, birth-date edit breaking litter match, pairing name order and stillborn records.
+- Ref: Focused tests 3 files / 53 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; the guides screen, doc display and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:44 CST — chats (chat: pre-birth date doors 2026-12-19)
+
+- Did: Looked at every pre-birth date door on fresh origin/main 766fc1625 with a temporary 10-check probe suite; all 10 checks failed because bad dates save. Opened PRE-BIRTH-DATE-CARE-1 (Herd care-log form bypass and Bench weight check), PRE-BIRTH-DATE-KINDLING-1 (litter outcome, task quick birth and kindling CSV import), PRE-BIRTH-DATE-PARENT-1 (Bench Quick Add, animal save and CSV/spreadsheet import) and PRE-BIRTH-DATE-RESTORE-1 (restored JSON fixture/backup keeps the bad dates with no warning). State page docs/agent/state/pre-birth-date-doors-2026-12-19.md; four [TODO] rows in new docs/plans/workorder-pre-birth-date-guards.yaml; README rows added; no app code or committed test changed.
+- Ref: Four open Medium defects with failing checks recorded; no door refused all three bad dates.
+- Do not repeat: Next fix job should claim PRE-BIRTH-DATE-CARE-1 first; app fix, red-first tests, gates, ceilings, budget, release.yml, live deploy, master prompt and AskKim/Pedigree untouched.
+- Chat: pre-birth date doors 2026-12-19
+
+### 2026-12-19 07:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the OLD-FILE-7 and OLD-FILE-8 restore checks in a real keeper build from fresh origin/main 771d0b2b9 at 390x844 and 1280x800 with sample Copper Creek (3440 animals, 11 species) and fresh-context Friend Barn (293 animals) backups exported from the app: all four cases PASS — renamed SQLite .json opens the SQLite inspector and JSON .sqlite opens the JSON inspector with no wrong-format refusal; plain header cut and header-passing truncated SQLite each refuse with the exact cut-short sentence and leave records and backups untouched; the Friend Barn inspector names the barn, Replace Current App Data, the dropped local animals and the safety backup, and confirm switches to 293 animals and creates a new rolling snapshot holding the old 3440-animal workspace; refusal and inspector text fit at 390 with unclipped buttons and no sideways scroll. Wrote docs/agent/state/backup-restore-browser-walk-2026-12-19.md with README rows; no defect opened, no app code changed.
+- Ref: Land the docs-only state page and wire entry through the Merge Train.
+- Do not repeat: Nothing.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 07:13 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 4, Breeding and Kindling, as a fourth frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because after states, backups and weighing a new keeper with a bred doe needs to record the mating, read the due date and log the kindling; covers starting a pairing from Breeding Record or the doe record, parent lists, quick-typed parents as Needs Attention, initial status, the six default Rabbit auto-cascade chores, due date from species gestation days and breed override, editing a pairing and shifting linked chores, the kindling dialog fields, date refusals and due-date warning, kit rows and duplicate-ID override, zero-kit confirmation, kits joining as Kit and Junior age, reopen updating existing kits instead of duplicating, lower counts keeping kits, Add weaned kits to the herd, Missed cleanup and delete pairing; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning the four doc ids, all four section headings and key sentences; added state page docs/agent/state/help-doc-4-breeding-and-kindling-2026-12-19.md plus README rows and component README update; open cases recorded for hidden genetics/economics/growth/reports/cages, pairing name order, kindled litters staying on the hub, sticky logger form, lowered counts, quick-typed parent toast and stillborn records.
+- Ref: Focused tests 3 files / 52 tests passed, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; Litters and Kits, the guides screen and the open wording cases are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 07:22 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Ran the web half of the Windows tab-close proof on fresh origin/main 0fdb973d4 keeper build at 390x844 then 1280x800 with the shipped Reflow Seed Rabbit fixture restored before each case; all three cases passed at both widths (6 runs, 0 failures) — save A stayed after early close during save B, post-commit close kept counts (careLogs 1 to 2) and the new weigh-in record, and network-off late save survived an offline reopen then an online reopen; wrote docs/agent/state/tab-close-windows-web-half-2026-12-19.md and README rows; no defect opened and no app code changed.
+- Ref: Nothing; the existing workorder-windows-installer TODO for a real Windows run stays open for the shell half.
+- Do not repeat: The Windows Tauri/WebView2 shell is still not run; this proves the web build only.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 06:15 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Walked the other side of the OLD-FILE-5 guard on fresh origin/main afb2dfabf with real SQLite files: today's backup restores; every older schema shape v0-v17 is accepted, migrates and keeps its settings and animal (not too tight); another keeper's app backup is accepted and the Pre-Restore Inspector names the incoming workspace, replace impact and dropped local animals (state-page gap recorded, decision added); fixed OLD-FILE-7 (renamed SQLite/JSON/ZIP backups were judged by extension; backupArchive parseBackupArchiveInput and hub restore handlers now route by contents) and OLD-FILE-8 (truncated SQLite whose header still passes got generic could-not-be-read/Try again; describeDamagedSqliteRefusal now gives one cut-short-or-damaged sentence with records untouched); red-first 6 failed / 77 passed then 4 files / 83 tests, related 13 files / 262 tests, lint PASS; updated state page, README rows and wire.
+- Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; src/components/hub/backupSentences.ts; src/components/hub/useHubBackupActions.ts; src/domain/backupArchive.ts; tests in webSqliteAdapterEphemeral.test.ts, importRestorePlainSentences.test.tsx, backupArchiveGuards.test.ts, importExportHubBackupRestore.render.test.tsx; src/storage/README.md; src/components/README.md; src/domain/README.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 refusal unchanged.
+- Do not repeat: Nothing; landing through the Merge Train follows. OLD-FILE-5 and OLD-FILE-6 fixes stay as landed.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-19 06:54 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Reconciled two stale-figure plans on fresh origin/main 4db37b0f5 in a docs-only bookkeeping pass. Picked handoff-v4-barrel-and-import-cleanup because B2/B3 still quoted 2026-12-14 counts and B1/B3/B4/B6/B7 line refs pointed at moved code: recounted B2 to 200 non-test (361 total) utils imports plus 69 vi.mock sites and 55 typeof import references, B3 to 15 non-test (37 total) cross-boundary imports, updated current line refs, confirmed CalendarImportModal.tsx:63 already uses @features/ics-calendar, and left every B row TODO because the plan waits for alpha.3 and M1; B5 left alone. Picked workorder-after-tag-tidy because its goal and state row quoted old file counts and rows cited retired or moved paths: updated counts by git ls-files (5,014 tracked; 1,645 state files; 176 findings; 726 screenshots), corrected the boot ceiling to 29 chunks from scripts/chunk-budget.json and plan-freshness, replaced the retired EVANS_NAMING path with docs/agent/state/EVANS_XPEDX_FORMAT.md and the retirement record, and moved useStartupHydration, useTaskCalendarActions and AnimalEditorSections to their current paths; left all 29 rows TODO for the V3 tag and kept the screenshot row historical snapshot. Corrected only proven items, dated every changed row or line 2026-12-19, added no claims, and started no work.
+- Ref: docs/plans/handoff-v4-barrel-and-import-cleanup.yaml; docs/plans/workorder-after-tag-tidy.yaml; docs/agent/state/plan-reconcile-v4-barrel-2026-12-19.md; docs/agent/state/plan-reconcile-after-tag-tidy-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no app code, tests, workflows, release.yml, live deploy, gates, ceilings, budget, master prompt or AskKim/Pedigree changed; no claim added.
+- Do not repeat: No claim row is needed; both plans are free and unclaimed. All rows stay open: barrel waits on alpha.3 and M1; after-tag waits on the V3 tag; landing through the Merge Train follows.
+- Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 06:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Could not run the Windows Tauri/WebView2 tab-close check from this Linux cloud sandbox: no Windows, Rust/Cargo, Wine, WebView2 or Chromium is installed; the latest Windows Installer run 50469298422 succeeded on main cb8253e9b before the fallback-mirror fix landed, and no shell build or run on current main exists. Static inspection only: desktop-wrapper uses Option A SQLite WASM + OPFS in WebView2 and the landed mirror refresh sits in that shared WebSqliteAdapter path, but this is not a Windows runtime proof. No defect opened and no pass claimed; no Windows result exists.
+- Ref: Ran npx vitest run src/storage/__tests__/tabCloseStaleFallback.test.ts src/domain/__tests__/windowsShellPhase1.test.ts src/engine/storage/__tests__/nativeBridgeStorageKeys.test.ts (3 files / 30 tests PASS) and npm run verify:windows-installer PASS. No app, gate, ceiling, budget, release, workflow or live repo file changed; wire entry only. Existing workorder-windows-installer TODO row for the real Windows run stays open.
+- Do not repeat: Need a real Windows 11 run of the desktop shell built from main after 6f139d13b (installer or portable exe): save A late close, save B early close, reopen must keep A; close right after commit, reopen counts and last record; network off during a late save, restart with network off, then back on. Kim or Bea must run it or provide a Windows machine.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 06:48 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 3, Weights and Weigh-ins, as a third frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, picked next because weighing is the next daily keeper task and the unit entry rules changed on 2026-12-18; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning all three doc ids and key weight sentences; added state page docs/agent/state/help-doc-3-weights-and-weigh-ins-2026-12-19.md plus README rows and component README update; open cases recorded for hidden growth/reports, no unit picker in Log Weight / Care, browser-only pre-birth date limit and the guides screen.
+- Ref: Focused tests 3 files / 51 tests, tsc 0; docs checks and gates follow at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Landing through the Merge Train follows; guides screen and the doc 2 snapshot wording remain separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 06:52 CST — chats (chat: shape 21 tap targets contrast phone 2026-12-19)
+
+- Did: Shape 21 tap-target and contrast look job on fresh origin/main cd876c1aa, audit build assets/index-D9bGO2_E.js at 390x844 in headless Chromium mobile/touch with all hidden modules on via browser-local override: measured Home, Herd, animal record, Add Animal, Care Journal, Bench, Import/Export and Settings plus hidden Personal Journal; 0 breaks — 0 of 384 enabled keeper controls under 44x44 or 24 px (411 with journal), 0 enabled text/placeholder/icon contrast failures across 1,413 text / 27 placeholders / 266 icons (1,461 / 28 / 284 with journal), lowest enabled 4.50:1 (#ffffff on #aa6548) and 4.54:1; disabled-only pairs named (Home reorder icons 1.84:1, Bench Save & Stay 3.37:1, Save & Next Cage 2.45:1). Wrote findings page and README rows; docs only, app code unchanged.
+- Ref: Findings page docs/agent/findings/TAP_TARGETS_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check run on this tree.
+- Do not repeat: Nothing.
+- Chat: shape 21 tap targets contrast phone 2026-12-19
+### 2026-12-19 06:53 CST — chats (chat: shape-29 data-dictionary-2026-12-19)
+
+- Did: Wrote docs/agent/state/data-dictionary-2026-12-19.md as an honest partial shape 29 dictionary from the real schema, models, writers, mappers and export column lists: 136 field rows for workspace_settings (13), animals (48 + 4 type-only fields), breedings (29 + 7 litter weight milestone fields), care_logs (22) and workspace_tasks (13), each with keeper label, internal name, table.column, type and units, schema-level required, writer owner file:line, mapper/snapshot/screen/export reader cites and JSON-backup vs CSV format; 17 remaining tables and modules are named as gaps with no invented rows; added a seam section tracing the weight field family (animals.weight_grams and care_logs.weight_grams plus workspace/species preferred_unit) against the 2026-12-19 screen-reader page and the 2026-12-16 one-thing-two-names B1 pair, and noted backup-vs-CSV breadth; added one row to docs/README.md and docs/agent/README.md.
+- Ref: Dictionary exists for the six covered tables with verified rows and explicit gaps for the other 17 tables; weight seam is visible against the rows; docs-only checks and merge-train landing follow.
+- Do not repeat: The 17 missing tables/modules (species profiles, photos, cages, shows, feed, economics/mileage, CRM, journal/calendar/judge, wool, browser sync/backup keys, extra_settings_json subkeys and nested JSON fields) need a later turn to add rows.
+- Chat: shape-29 data-dictionary-2026-12-19
+### 2026-12-19 07:52 CST — chats (chat: shape 22 search walk)
+
+- Did: Shape 22 look job on fresh origin/main cd876c1a: built audit build assets/index-D9bGO2_E.js, seeded 3,000 rabbits through real CSV import, put target Zephyr Search Target (TARGET-1500), linked task, reservation and pairing, walked every search route at 1280 x 900 and 390 x 844, and wrote findings page plus README rows.
+- Ref: No app code, tests, gates, ceilings, budget, release.yml or live deploy touched. Findings page records tap counts, exact no-result words, hidden-id single-letter matches, 3,000/1,500-row selects, missing global/task/calendar search, filter-blaming empty states and missing navigation entries.
+- Do not repeat: Wait for Merge Train landing of the docs-only queue branch.
+- Chat: shape 22 search walk
+
+### 2026-12-19 06:32 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Reconciled the two edited unclaimed plans from the 04:18 plan check on fresh origin/main a5f4dbfb2. network-gain-loss-1: corrected the S/T verified count 49 to 51 on the 2026-12-19 tree (48 at fix commit fbc92790c); left the one open row (physical Chrome-on-Android recheck) [TODO]. windows-installer: corrected row 14 from four bridge commands and the Back event to the five Phase 1 bridge commands and both events (recounted 2026-12-19), corrected row 20 and verified test counts from 16 to 17 and 36 to 37 on 2026-12-19, corrected row 5 line reference to pwaUpdateManager.ts:601, and updated the stale windows-installer-phase-1 state page (built by run 49501968556; run 50442297392 failed on empty TAURI_CONFIG fixed in 38fb9c204; five commands and two events). Both plans remain correctly unclaimed: no claimed_by marker and no claim file; no claim added. Left open rows [TODO] for physical Android recheck, real Windows run and updater proof, and Phase 2/3 extras; owner row 15 left on account-sign-in-redirect-uris; walk DONE rows backed by plan and state page records; no app code changed.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml; docs/plans/workorder-windows-installer.yaml; docs/agent/state/windows-installer-phase-1-2026-12-15.md; docs/agent/state/plan-reconcile-network-windows-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no app code, tests, fixture, gate, ceiling, budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: No claim row is needed; both plans are free and unclaimed. Real Windows run and physical Chrome-on-Android recheck remain open for the owners; landing through the Merge Train follows.
+- Chat: freebuff/a598081882abded4577ebf76
+
+### 2026-12-19 06:33 CST — chats (chat: shape-4 empty-states fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md on fresh origin/main ee2b553b0, commit 1a49a5c5e: all 13 failing rows fixed with the proposed sentences, filters named only when active (Bench, Growth picker, CRM tabs, Economics ledger, Mileage); red-first checks added in the existing suites for each row (11 checks failed on old words across 7 suites; 9 focused suites / 145 tests pass; lint and lint:code pass); rows 10-13 marked fixed and each closes a 2026-12-15 row (21, 23, 24, 27); corrected Q2 on docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md to name the four AskKim/buffy ideas/ prose pages and appended Casey's Q2 answer to docs/agent/team/ask/casey.md with index rebuilt (casey 0 open, bo 6 open).
+- Ref: No release.yml, live deploy files, gates, ceilings, bundle budget or AskKim/Pedigree touched; app source changes only in the 11 empty-state files and 7 test files.
+- Do not repeat: Nothing; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, verify:bundle-budget and git diff --check follow before landing.
+- Chat: shape-4 empty-states fix round 2026-12-19
+### 2026-12-19 06:24 CST — chats (chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19)
+
+- Did: Shape 20 look job on fresh origin/main afb2dfabf (audit build assets/index-D5_FL47-.js, auditBuild true, built 2026-12-19T11:58:03.601Z): walked one Rabbit keeper flow end to end in the full cloud browser at 1024x693 with a fresh empty workspace and Chromium CDP Accessibility.getFullAXTree: Getting Started setup, All Species dashboard, empty Herd, Add Rabbit with both optional panels and Breed options open, Save Anyway on blank breed, Herd after save, search SR20-001, open Screen Reader One Flow, Edit dialog, rename Screen Reader One Flow Edited, Save Anyway; 13 captured states, 484 control occurrences; 0 breaks: 0 bare-number, 0 single-letter, 0 icon/punctuation-only and 0 empty spoken names; verified weight unit options speak Kilograms (Metric) and Grams (Metric), Birth Date fields speak Birth month/Birth day/Birth year and Choose a birth date, Herd row reads Open Screen Reader One Flow with avatar S aria-hidden, Clear herd search, Dismiss save notice, dialog names Add Rabbit/Edit Screen Reader One Flow, Save Rabbit, Go Back and Save Anyway; docs only, no app code, copy, plans or workflows changed.
+- Ref: Findings page docs/agent/findings/SCREEN_READER_ONE_FLOW_FRESH_EYES_2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; source check cites primitives.ts, AnimalEditorModal.tsx, HerdListCard.tsx, HerdScreen.tsx, App.tsx, AnimalProfileView.tsx, AnimalEditorSections.tsx; audit build served from fresh copy /tmp/serve-sr20 on preview hostname port 3000; main moved to de880ad3e during walk (help docs only).
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: shape 20 screen-reader one-flow fresh-eyes 2026-12-19
+### 2026-12-19 06:07 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Closed TAB-CLOSE-STALE-FALLBACK-1 in 6f139d13b: the fallback IndexedDB mirror is refreshed after every committed save and refreshed at boot from a loaded primary, so an early tab close after a late save restores the latest committed state and never loses a reopened save. Added red-first tabCloseStaleFallback.test.ts (failed before with Hollow Oak Juniper vs Hollow Oak Juniper TC-D1, passed after); 11 related storage files / 127 tests, tsc lint and bundle budget passed. Re-ran Shape 30 on the 4-animal Hollow Oak Rabbitry workspace: edit, weigh-in, CSV import and backup early cuts opened old state, late cuts opened new state, forced renderer crash opened old state, and the defect sequence (save A late, save B early close) reopened state A TC-D1 4309 g, not baseline and not TC-D2.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md updated to Closed with fix, check and after-fix results; one new row in docs/README.md and docs/agent/README.md; wire INDEX.md regenerated. Only src/storage/webSqliteAdapter.ts, src/storage/__tests__/tabCloseStaleFallback.test.ts, KNOWLEDGE_BASE.md and docs changed; landing through the Merge Train from freebuff/61d61a3395ed8dab67342250.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; the cloud preview browser is headless Chromium at 390 x 844, not a real phone kill. Page.crash dropped the shared preview CDP connection once; non-phone limits remain as recorded.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 05:59 CST — chats (chat: shape 19 fresh-eyes sweep)
+
+- Did: Swept every done/fixed defect in the repo's defect list for a check and fix commit.
+- Ref: 34 entries checked: 29 closed FRIEND_READY_FLOOR rows plus 5 linked-page fixes; M5 is the only entry with no check for its fixed symptom (404 viewport meta; base links checked by verify:site-identity); no swept defect can be hit by a keeper today; 32 test files / 650 tests, verify:hidden-omission and verify:site-identity pass.
+- Do not repeat: Nothing for Kim; M5's viewport meta has no test or gate and waits for a later fix or gate if wanted.
+- Chat: shape 19 fresh-eyes sweep
+### 2026-12-19 05:58 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Merged fresh origin/main afb2dfabf into the help-doc-2 branch; fresh main now carries the OLD-FILE-5 (adef66204) and OLD-FILE-6 (74a76bfb2) fixes, so updated the Backups, Restore and Snapshots doc and its test to include the foreign SQLite and cut-short/too-small SQLite refusal sentences, and updated the state page and README rows; snapshot-management wording stays recorded as open.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; docs/README.md; docs/agent/README.md; merge 3a70396c8; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and snapshot-management wording are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
+### 2026-12-19 05:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Drafted help doc 2, Backups, Restore and Snapshots, as a second frozen entry in KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx, written from code and state pages; documentation module stays hidden, modal keeps its notice and no doc list; added a test pinning both doc ids and key sentences; added state page docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md plus README rows and component README update; open cases OLD-FILE-5/OLD-FILE-6 foreign and cut-short SQLite refusal left out of the doc and snapshot-management wording recorded.
+- Ref: docs/agent/state/help-doc-2-backups-restore-snapshots-2026-12-19.md; src/components/HelpDocumentationModal.tsx; src/components/__tests__/HelpDocumentationModal.test.tsx; src/components/README.md; docs/README.md; docs/agent/README.md; focused tests, tsc, gates and doc checks at landing; no gate, ceiling, budget, release.yml, live deploy, master prompt or app screen changed.
+- Do not repeat: Merge Train landing follows; guides screen and foreign SQLite refusal fix are separate jobs.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 06:16 CST — chats (chat: shape-4 empty-states look 2026-12-19)
+
+- Did: Shape 4 look job on fresh origin/main afb2dfabf: built the all-modules audit build, walked a fresh empty Rabbit workspace at 1280 x 900 and 390 x 844 with every hidden module switched on, and wrote docs/agent/findings/EMPTY_STATES_FRESH_EYES_2026-12-19.md; 49 empty states checked, 36 pass and 13 fail on 7 screens (Bench heading blames a filter, Growth picker / cohort benchmark / heritability trait cards lack a next action, all three Client CRM tabs blame a filter, Calendar day and Agenda lack why and next, Economics ledger / margins and Mileage blame a filter or lack next); added one row to docs/README.md and docs/agent/README.md; each failure has current words, file:line and the sentence it should carry.
+- Ref: Look job only: no app source, tests, fixtures, gates, ceilings or budgets changed; findings page, two README rows and the chats wire entry/index are the only edits; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates and git diff --check follow.
+- Do not repeat: Nothing; a later fix job, if asked, should take the 13 failing rows in EMPTY_STATES_FRESH_EYES_2026-12-19.md.
+- Chat: shape-4 empty-states look 2026-12-19
+
+### 2026-12-19 05:07 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Fixed OLD-FILE-6 on fresh origin/main bcb6c0c7a: backupSentences.ts now has describeCutShortSqliteRefusal so a too-small or cut-short SQLite backup gets one clear cut-short/too-small reason with the sizes and asks for the complete backup file, instead of the generic wrong-file or wrong-archive sentence; added red-then-green test names a cut-short or too-small SQLite backup instead of calling it another app's file in importRestorePlainSentences.test.tsx; closed OLD-FILE-6 on docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; OLD-FILE-5 untouched for the other chat; updated stale COVERAGE_DARK_LINES path mentions in docs/agent/rules/COVERAGE.md so check:doc-index no longer reports the missing rule page; updated both README state rows.
+- Ref: src/components/hub/backupSentences.ts; src/components/__tests__/importRestorePlainSentences.test.tsx; docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/agent/rules/COVERAGE.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no fixture, gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; OLD-FILE-5 left open for another chat
+- Do not repeat: OLD-FILE-5 fix in the other chat; 4 unrelated missing state-page README rows remain in check:doc-index for a later docs pass
+- Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 05:27 CST — chats (chat: red-main-wire-proof fix round)
+
+- Did: Fix round for docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 6e4df3797, commit 7eeb65ddf: all 5 breaks fixed — named both tests updated by 2afa92ca0 (storageStressPage.edge.test.tsx:147 and storageStressPage.finish.test.tsx:86); credited ed8b77495 with adding one 21:48 bo entry with heading bo (chat: c8c703f), which reached main in merge cc52f53d7; recorded the rule at cc52f53d7, marked 851061591 as superseding it (a person's entry carries no chat label; bo re-signed in 502b8211c) and pointed WIRE_HOWTO at AskKim/buffy agent/team/WIRE_HOWTO.md after a1dc8c987; said full-suite totals were not recorded for that run (the wire entry records only targeted test 3 passed, verify:wire and verify:wire-index PASS); fixed docs/agent/README.md:413 to src/components/__tests__/storageStressPage.edge.test.tsx:196 and one full stop. Updated both state README rows and added the findings fix-status block with hash 7eeb65ddf. Correction to the 2026-12-14 22:09 CST bo wire entry: its allowed bo (chat: c8c703f) heading and a person's heading may carry (chat: label) statements were superseded by 851061591; the old bo entry is left as written history.
+- Ref: Findings page fix status records commit 7eeb65ddf and all 5 breaks fixed; break count stays 5; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; docs/README.md; docs/agent/README.md; old wire entries left as history; docs only.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fix round
+
+### 2026-12-19 05:25 CST — chats (chat: shape-17 repeat-questions fix round 2026-12-19)
+
+- Did: Fix round for docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md on fresh origin/main 2e0f7feba: added FIX-1..FIX-3 real GitHub links on docs/README.md, docs/agent/README.md and the AGENT_READING_MAP.md rule table; updated per-assistant-memory-tasks-2026-12-17.md to record Bea and Casey's move replies (box 2026-12-17 10:02 and 10:05 CST); appended Casey's Q3 answer in docs/agent/team/ask/casey.md, recorded it in scratch-todo-and-idle-pages-2026-12-16.md, rebuilt the ask index (bo open 10 to 8), and noted Q2 waits on Bea while Q5 waits on Bo.
+- Ref: docs/README.md, docs/agent/README.md, docs/agent/rules/AGENT_READING_MAP.md, docs/agent/state/per-assistant-memory-tasks-2026-12-17.md, docs/agent/state/scratch-todo-and-idle-pages-2026-12-16.md, docs/agent/team/ask/casey.md, docs/agent/team/ask/INDEX.md, docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:ask-index, verify:gates and git diff --check
+- Do not repeat: Do not redo FIX-1..FIX-3, Q1 or Q3; Q2 waits on Bea and Q5 waits on Bo; Q4 work-order staging folder remains open.
+- Chat: shape-17 repeat-questions fix round 2026-12-19
+
+### 2026-12-19 05:24 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed OLD-FILE-5 on fresh origin/main bcb6c0c7a, commit adef66204: a valid foreign SQLite file with a widgets table or an unrelated animals table was accepted as an empty workspace backup; added assertDatabaseIsAppBackup in webSqliteSchema.ts to check the file's own tables/columns (workspace_settings/barn_settings or animals with app columns) before migrations in inspectRawSqliteBytes and importRawSqliteBytes, with a keeper sentence naming another program and unchanged records; legacy pre-v10 barn_settings/barn_name/barn_tasks backups still accepted with their settings and animal kept; red-first old checks 3 failed / 20 passed then focused 5 files / 60 tests pass; lint, verify:gates and verify:bundle-budget PASS both directions with no ceiling or budget change; OLD-FILE-6 stays open.
+- Ref: State page docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md updated, README rows in docs/README.md, docs/agent/README.md, src/storage/README.md and src/components/README.md, wire INDEX rebuilt; app code changed only in webSqliteSchema.ts, webSqliteAdapter.ts, backupSentences.ts and their tests; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed.
+- Do not repeat: Merge Train landing follows; Kim can recheck choosing a foreign .sqlite and an old app .sqlite backup on device.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 07:24 CST — chats (chat: freebuff-reading-cycle)
+
+- Did: Built the reading cycle: new docs/agent/rules/READING_CYCLE.md with eight groups and current paths, MEMORY_JOGGER line, buffy starter groups (9a6ea19a8) and TIMINGS slots (1543c4da6), verify:reading-cycle in gates and CI, deleted register row decision-reading-cycle-shape.
+- Ref: Land freebuff/0799b218eb2a163df9d10a8b through the Merge Train; verify:reading-cycle and verify:human-register green.
+- Do not repeat: Nothing after landing.
+- Chat: freebuff-reading-cycle
+
+### 2026-12-19 05:11 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Landed cold-start bullet into docs/agent/MEMORY_JOGGER.md in merge 535761a2d (main 076a7576f) after an earlier stale-base landing also carried it; removed the duplicate second copy so the jogger has one bullet.
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; duplicate removed; docs only.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
+### 2026-12-19 04:46 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fix job 2026-12-19 04:31 CST for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main 967c4fdb2: opened and closed NARROW-HERD-TAIL-1 and NARROW-LITTER-KIT-1 with red-first render tests. HerdListCard.tsx subtitle now uses break-words whitespace-normal instead of truncate: at 390/360/320/1280 all 7 active rows show the full breed/status line ending Active with scrollWidth == clientWidth (142/182/212/283-364 px); row heights 107-143 / 123-143 / 143-163 / 44 px; button keeps min-h-[44px]. LitterOutcomeModal.tsx now uses 3-row textareas for kit names (258/228/188/161.5 px wide, 82/82/82/66 px tall, scrollHeight == clientHeight, full names visible) and a 4-row scrollable textarea for Litter outcome notes (314/284/244/452 px wide, 99.3/99.3/99.3/78 px tall, overflow-y auto; at 320 shows 97 px of 140 px scroll area, fits at 360/390/1280); no page sideways scroll and desktop layout checked at 1280. Red-first 2 failed / 66 skipped, then focused 2 files 68 passed (111 across 3 files with breedingScreen.deep); lint PASS; verify:gates PASS after knowledge:write; verify:bundle-budget PASS both directions (dev preview base `/A3-5/` 4955 KiB, keeper base `/` 4589 KiB) after trimming classes that briefly read 4956 KiB on the dev preview base `/A3-5/`; updated state page, README rows (deduped docs/README row) and wire.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/herd/HerdListCard.tsx; src/components/breeding/LitterOutcomeModal.tsx; src/components/__tests__/herdRegistry.render.test.tsx; src/components/__tests__/breedingScreenResiduals.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck Herd rows and Update Kindling at 320/360/390 on her A16.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 05:04 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+### 2026-12-19 05:09 CST — chats (chat: freebuff-faf796259a8e5bc0aab80be4)
+
+- Did: Wrote design-only page docs/agent/state/recurring-job-offload-design-2026-12-19.md on fresh origin/main 7055c9420: confirmed every generator is a no-op on an unchanged tree, listed the generated files, three offload options, shared-wire/index and same-minute races, queue-* collisions, quarantine and permission facts, recommended a queue-branch job first limited to the two team indexes with a workflow_dispatch smoke step; docs only.
+- Ref: State page docs/agent/state/recurring-job-offload-design-2026-12-19.md; README rows in docs/README.md and docs/agent/README.md; no workflow, script, prompt, deploy file or ceiling changed; waiting on Merge Train landing.
+- Do not repeat: Nothing in this page builds a job; Kim must decide the write permission and app-token route before any scheduled job is added.
+- Chat: freebuff-faf796259a8e5bc0aab80be4
+### 2026-12-19 05:05 CST — chats (chat: shape-17 repeat-questions fresh-eyes 2026-12-19)
+
+- Did: Shape 17 look job on fresh origin/main 883a4de99: wrote docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md from the ask files (all 10 open bo entries are 5 repeated pairs) and Dev chat box artifact 01a270b8 (revision 459); added one row to docs/README.md and docs/agent/README.md; 5 findings: 3 plain gaps (Kim upcoming-modules prose page, answers to What would you change about scratch todo, Dev chat box pruning owner/rule), 1 partial gap (work-order staging folder; moved pages answered by buffy MOVED_FROM_A3_5.md), 1 stale state page plus missing direct buffy per-assistant README link; 3 missing entry-page links listed as FIX-1..FIX-3 for a later fix; timings, recap, daily cap and chat-box durability left out as already answered by linked pages.
+- Ref: docs/agent/findings/REPEAT_QUESTIONS_AND_FILES_FRESH_EYES_2026-12-19.md, docs/README.md, docs/agent/README.md, docs/agent/team/wire/chats.md; checks audit:docs --check, verify:agent-doc-links, verify:wire, verify:wire-index, verify:gates, git diff --check
+- Do not repeat: Q2 Kim prose page and Q3 scratch-todo answers wait on Bea and Casey; Q4 work-order staging folder and Q5 chat-box pruning rule wait on a later fix; FIX-1..FIX-3 are entry-page links left for a later fix; Q1 state page needs the Bea/Casey move confirmations; ask lines remain open.
+- Chat: shape-17 repeat-questions fresh-eyes 2026-12-19
+### 2026-12-19 05:05 CST — chats (chat: red-main-share-and-growth fix round)
+
+- Did: Fix round for docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main e3ab73a14, commit 294aeedf3: all 4 breaks fixed in the state page and its docs/README.md state row — gating-test setup commit 56b6e153e replaced by 3a68d7bd5 in both Test 2 statements and the README row; no-count-moved replaced with generated KNOWLEDGE_BASE.md test-line counts (205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d, and 205,578 to 205,591 in landing merge 16b14adab), and README row fixed; LANDED cites now point to AskKim/buffy agent/team/LANDED.md after Batch 4 a1dc8c987; lands-through-npm-run-land replaced with landing merge 16b14adab via queue queue-1797349852197-5990e3e (branch head 5990e3e40, merging bafa7ada0). Findings fix-status added with hash 294aeedf3, break count stays 4; Last-Edited Timestamp updated to 2026-12-19. Old wire entries left as written history. Docs only.
+- Ref: docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md status block; docs/agent/state/red-main-share-and-growth-2026-12-15.md; docs/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed; focused 5 files / 284 tests pass.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fix round
+
+### 2026-12-19 04:42 CST — chats (chat: freebuff/cb4a9141036076bf240ae398)
+
+- Did: Added one cold-start bullet to docs/agent/MEMORY_JOGGER.md next to the per-assistant files bullet: if something feels cold after a reset, say so plainly in the next reply instead of guessing past it, patch your own memory.md, tasks.md or scratch.md so the gap does not come back, then recheck timings (poll, watchers, timers).
+- Ref: One bullet in docs/agent/MEMORY_JOGGER.md pointing to AskKim/buffy agent/TIMINGS.md; docs only; start pages checked and left alone.
+- Do not repeat: Merge Train landing follows; nothing else.
+- Chat: freebuff/cb4a9141036076bf240ae398
+
+### 2026-12-19 04:46 CST — chats (chat: freebuff/a598081882abded4577ebf76)
+
+- Did: Shape 24 look job on fresh origin/main 967c4fdb2: wrote docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; legacy v4 fixture restores (proof test) and 2026-12-18 old/foreign refusals recorded done with checks; probed next unrun files — foreign-product.zip refused with clear not-a-backup sentence, future-version-99.json and future-database.sqlite (v19) refused with newer-version sentences, truncated-backup.json half-a-backup sentence; opened two defects with ids and failing checks: OLD-FILE-5 (High) valid foreign SQLite with widgets table accepted as empty workspace backup in Pre-Restore Inspector with Confirm Replace enabled (inspectRawSqliteBytes resolved instead of refusing), OLD-FILE-6 (Low) a short truncated SQLite file gets generic not-a-backup sentence instead of cut-short reason; added README rows to docs/README.md and docs/agent/README.md; focused existing 9 files / 134 tests passed; no app code/test/fixture changed.
+- Ref: docs/agent/state/refuse-old-and-foreign-backups-2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no gate, ceiling, bundle budget, release.yml, live deploy, master prompt or AskKim/Pedigree changed; known-red list empty so failing checks are recorded with reproduction
+- Do not repeat: OLD-FILE-5 follow-up fix job to add app-database identity check before accepting a SQLite backup and a red-first test; OLD-FILE-6 follow-up to give cut-short SQLite a reason sentence; wire and docs audits at landing
+- Chat: freebuff/a598081882abded4577ebf76
+### 2026-12-19 04:30 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Fixed CRASH-REPORT-6 in c806b8835 and fbaa4a95b: added optional What were you doing? field to crash, Developer crash, route-error and wiped-storage exports; reports carry it in TXT (ZIP/JSON too); TXT-only kept; boot budgets unchanged; updated state page and both README rows.
+- Ref: Failing checks CRASH-REPORT-6 failed on 7c609aac6 (4 failed / 21 passed), then pass (4 files / 25 tests; 5 files / 35 tests); tsc 0; verify:bundle-budget PASS both directions.
+- Do not repeat: Land through Merge Train; Kim recheck the field on a device.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 04:45 CST — chats (chat: red-main-wire-proof fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-wire-proof-2026-12-15.md on fresh origin/main 967c4fdb2: wrote docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md with 5 breaks (line 12 one test vs two in 2afa92ca0; line 16 cc52 added entry vs ed8b77495 one entry; line 35 valid WIRE_HOWTO rule superseded by 851061591 and WIRE_HOWTO moved in a1dc8c987; line 45 full-suite totals not in wire entry; docs/agent/README.md:413 wrong test path) and added one findings row to each README.
+- Ref: Findings docs/agent/findings/RED_MAIN_WIRE_PROOF_FRESH_EYES_2026-12-19.md; state page docs/agent/state/red-main-wire-proof-2026-12-15.md; README rows docs/README.md and docs/agent/README.md; runs 49458602019, 49456987216, 49459519459; focused replays at 5976, cc52, 17e004765 and tip; no code, plan, workflow or old wire entry changed.
+- Do not repeat: Nothing; landing through the Merge Train follows.
+- Chat: red-main-wire-proof fresh-eyes read
+### 2026-12-19 04:34 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 30 tab-close-mid-write on keeper build assets/index-C-pFy9vD.js (2ef824cf3) at 390 x 844 in the sample Rabbit workspace and a 4-animal Hollow Oak Rabbitry workspace: early and late tab close during animal edit, weigh-in, CSV import and backup, plus one forced renderer crash per workspace. Clean early cuts reopened old state, clean late cuts reopened new state, forced crash reopened old state. Found one open High defect TAB-CLOSE-STALE-FALLBACK-1: after a late-commit save A, an early close during save B restored a stale IndexedDB fallback mirror and reopened the baseline, losing save A; repro and failing check are in the state page. Docs only.
+- Ref: State page docs/agent/state/tab-close-mid-write-2026-12-19.md, its row in docs/README.md and docs/agent/README.md, and the open defect row TAB-CLOSE-STALE-FALLBACK-1 in that page; no app code or tests changed; landing through the Merge Train.
+- Do not repeat: Kim should recheck tab close on a real phone and installed PWA; this walk used CDP Page.crash instead of closing the shared browser context and could not kill a real phone app. A follow-up job is needed to fix TAB-CLOSE-STALE-FALLBACK-1.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 04:35 CST — chats (chat: red-main-share-and-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-share-and-growth-2026-12-15.md on fresh origin/main 967c4fdb2 (read started at 052781baf, target unchanged): wrote docs/agent/findings/RED_MAIN_SHARE_AND_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: wrong commit 56b6e153e for the animal-page gating test setup (actual 3a68d7bd5 added the HIDDEN_MODULE_ID delete/restore; 56b6e153e only removed leg-entry; docs/README.md row repeats it), false no-count-moved claim because generated KNOWLEDGE_BASE.md moved test lines 205,436 to 205,442 in 54d473ffb, to 205,449 in d6f6a2c5d and 205,578 to 205,591 in landing merge 16b14adab (docs/README.md row repeats it), stale docs/agent/team/LANDED.md path after Batch 4 a1dc8c987 moved it to AskKim/buffy, and stale lands-through-npm-run-land status (landed in merge 16b14adab via queue queue-1797349852197-5990e3e). Replayed ad351e1b two files (2 failed / 56 passed), a7a5843b1 two files (1 failed / 57 passed; moduleGating 39/39), 54d473ffb five files (253 passed), tip five files (284 passed, moduleGating also forces growth on after 246bd3f0f). Added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Share code/tests, line cites ad351e1b:1033 and :407, d6f6a2c5d shows pin, bo wire entry and old LANDED line match; run 49569063235 and historical full suite/tsc/build/chunks/gates not replayed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-share-and-growth fresh-eyes read
+
+### 2026-12-19 04:18 CST — chats (chat: red-main-rule-duplication sweep-parity fix round)
+
+- Did: Fix round for docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main 052781baf, commit 952df93bc: all 7 breaks fixed — corrected the title and opening so the two rule files were red on main from ad82a13d3 (16:24:35 UTC) until d9b3fd983 landed in 10ef1185f (22:19:11 UTC), and run 49410923902 on main at ce6dfd4f failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), fixed by 682fc2292 and merged in 1762f1b55; dated the replay to 49d19c81b, the branch base nine first-parent steps before ce6dfd4f, with both files passing 22/22 at ce6dfd4f; ordered the timeline (d9b3fd983 landed 22:19:11 UTC before 656fba085 was committed 23:07:32 UTC) and recorded branch merges d52c8218a and 0e65b621d; recorded landing merge 86c04cec3 (23:21:09 UTC) from queue queue-1797290445157-0e65b62, follow-up merges 1762f1b55 and 4a9d52b06, and the deploy results; changed 37 to 35 moved rule pages (37 in the folder at 49d19c81b after 53e9b2193 and 9c19cb57f); labelled the checks table as the 656fba085 reading and added the fresh tip 052781baf reading (54 rule sources, 1,376 blocks; 60 chain gates, 68 CI commands; 22 passed); noted the LANDED.md bullet now lives in AskKim/buffy agent/team/LANDED.md after a1dc8c987; updated both state README rows and the docs/README.md row label.
+- Ref: Findings page fix status records commit 952df93bc and all 7 breaks fixed; break count stays 7; old wire entries left as history.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fix round
+### 2026-12-19 04:20 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fix job for docs/agent/state/narrow-width-dense-screens-2026-12-19.md on fresh origin/main cdd842431: closed all 3 look defects with red-first render tests. NARROW-TASK-PREVIEW-CLOSE-1: task print preview Close preview was 22x38 now 38x44 at 390/360/320 via index.css flex-wrap selector skipping min-w-* controls and mobile close min-h-[44px] min-w-[38px]. NARROW-LINEAGE-320-1: Direct Lineage sire button now wraps inside 226x40 at 320 (right 268 <= 320) via flex-1 wrapper and break-words/whitespace-normal button. NARROW-PREVIEW-TITLE-1: shared PreviewToolbar h2 changed once from truncate to break-words whitespace-normal for the PHONE-WIDTH-PEDIGREE-1 root cause; titles show full width scrollWidth == clientWidth. Red-first 3 failed / 101 skipped, then focused 2 files / 104 passed, tsc PASS, verify:gates PASS, bundle budget PASS both directions; updated state page, both README rows and wire.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; src/components/print-preview/PreviewToolbar.tsx; src/index.css; src/components/herd/AnimalProfileView.tsx; src/components/__tests__/printPreviewModes.render.test.tsx; src/components/__tests__/animalProfileView.render.test.tsx; KNOWLEDGE_BASE.md; docs/README.md; docs/agent/README.md; no gate, ceiling, bundle budget, release.yml, live deploy or master prompt changed.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three fixes on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
+### 2026-12-19 03:55 CST — chats (chat: red-main-service-worker-growth fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-service-worker-growth-2026-12-15.md on fresh origin/main 3ca77ef6f: wrote docs/agent/findings/RED_MAIN_SERVICE_WORKER_GROWTH_FRESH_EYES_2026-12-19.md with 4 breaks: stale current tip 1f7e23b5e (main was already d1533fa3a at page commit; docs/agent/README.md row repeats it), false no-count-moved claim and omitted generated KNOWLEDGE_BASE.md (test lines 206,943 to 206,944 in 615f5a4a0; docs/README.md row repeats it), shortened quoted test name lacking 'even when the landing shell is cached', and stale Lands-through-Merge-Train/Run domain unit tests CI step (landed in merge cc361305a via queue queue-1797356091415-cd52025; step later replaced by CI gate). Replayed focused serviceWorker test at 1f7e23b5e (1 failed / 38 passed, line 733) and at tip (48 passed), full-suite replay at 615f5a4a0 gave 2 failed / 8065 passed / 3 skipped of 8070; added rows to docs/README.md and docs/agent/README.md. Docs only; target page untouched.
+- Ref: Cause, hashes, test file/line 733, /herd/ repoint, sw.ts SHELL_ROUTES, 749-file/8070-test totals, 3 skipped and both README links match; runs 49600031376/49601127548 and historical merged-tree gates not replayed; docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-service-worker-growth fresh-eyes read
+### 2026-12-19 03:56 CST — chats (chat: red-main-unit-suite fix round)
+
+- Did: Fix round for docs/agent/state/red-main-unit-suite-2026-12-18.md on fresh origin/main 2b4a66046, commit 31ad15795: fixed all 4 breaks — replaced getByText(/./) with queryByText(/./); dated Proof and Checks at c9a75c6d4, added the current-tip what-is-still-open line naming the stale index.html lock after 184ffd89a (focused five 185/186; relock:boot exit 1), and marked the 824b7d36 App pin historical beside the current 145a044b value after 9eeb5ad8e; confirmed the quoted old Reports regex has one backslash; corrected the crash fixture timestamp to 2026-12-11T00:00:00.000Z. Moved both state README rows. Added the findings fix-status block with hash 31ad15795 and fix-round note; old wire entries left as written history. Docs only.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md; docs/agent/state/red-main-unit-suite-2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; queue landing follows for this fix round.
+- Chat: red-main-unit-suite fix round
+### 2026-12-19 03:50 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 3 narrow-width dense-screen look job on fresh origin/main 1e375b2b0 and keeper build assets/index-CbVS7EXh.js at 390, 360 and 320 px: wrote docs/agent/state/narrow-width-dense-screens-2026-12-19.md with what a keeper loses on Pedigree, Pedigree/Breeding/Birth certificate previews, one-sheet task print, Herd list, Update Kindling litter dialog, Weights & Care Journal, Bench and Species Hub; 3 open defect IDs NARROW-TASK-PREVIEW-CLOSE-1 (task preview Close preview 22x38 at all widths), NARROW-LINEAGE-320-1 (Sire lineage button right 347.7 > 320, 27.7 px clipped), NARROW-PREVIEW-TITLE-1 (preview h2 title tail clipped, existing PHONE-WIDTH-PEDIGREE-1 root cause); added one README row to docs/README.md and docs/agent/README.md.
+- Ref: docs/agent/state/narrow-width-dense-screens-2026-12-19.md; docs/README.md; docs/agent/README.md; no app code or tests changed; cloud browser used because local headless Chromium lacks system libraries.
+- Do not repeat: Wait: Merge Train landing follows; Kim can recheck the three defects on her A16 at 360/390 px.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:43 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Corrected crash-report-without-terminal state page after fresh-eyes read: closed all 15 breaks on fresh origin/main 2ef824cf3; added open CRASH-REPORT-6; updated both README state rows.
+- Ref: State page docs/agent/state/crash-report-without-terminal-2026-12-18.md corrected; docs only.
+- Do not repeat: Bea to land through Merge Train; owner to close CRASH-REPORT-6.
+- Chat: bf002b3d277b211ffee7fd50
+
+### 2026-12-19 03:24 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Walked Shape 13 two-device handoff on keeper build assets/index-B-C7Xrgp.js (cb8253e9b): loaded the Rabbit + Goat sample workspace, exported the full JSON backup and Herd, Litter Records, Task List and Registry CSVs, then restored the backup into a fresh second browser context with the real Restore / Replace route and Pre-Restore Inspector. All 586 animals, 6 breedings/litters, 13 tasks, 2 photos, 16 weight-check care logs, 26 cages, 4 shows, 2 species profiles and all 586 sample flags arrived deep-equal; only device-local backup-history settings changed (old backup stamp and snooze absent, new restore stamp added). Wrote the state page with exact steps, counts, warnings, choices, limits and no defects.
+- Ref: State page docs/agent/state/two-device-handoff-2026-12-19.md; README rows; landing through the Merge Train; docs checks green.
+- Do not repeat: Kim should recheck the same export/import on two real devices (phone Files / Downloads and Windows shell); this walk could not test two real phones, Windows, encrypted backups, ZIP/SQLite restore, merge into a non-empty workspace, CSV re-import or large real photos.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-19 03:20 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Wrote fresh-eyes findings page for crash-report-without-terminal state page on fresh origin/main 5a874a228: 151 lines checked, 15 breaks found in stale fix status, UI wording/defaults, test names/counts and report helper descriptions; added README rows.
+- Ref: Findings page docs/agent/findings/CRASH_REPORT_WITHOUT_TERMINAL_FRESH_EYES_2026-12-19.md plus docs/README.md and docs/agent/README.md rows; focused 11 files / 106 tests pass.
+- Do not repeat: Bea to land through Merge Train; owner to fix the state page.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:22 CST — chats (chat: red-main-seven-tests fix round)
+
+- Did: Fix round for the RED_MAIN_SEVEN_TESTS fresh-eyes read on fresh origin/main 7410aa499: fixed all 4 breaks in docs/agent/state/red-main-seven-tests.md in commit 93bcf52c9 (recorded landing merge 10ef1185f and queue branch queue-1797286728813-8579059; changed Files touched to three test files and named the two extra test files, the new state page, docs/README.md row and generated KNOWLEDGE_BASE.md; replaced rule-duplication counts with fresh tip output 54 sources, 1,376 blocks, 78 pinned). Marked each break fixed with hash and added a fix-round note in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; no state README row needed moving (both already present and accurate); focused 7 files / 186 tests pass; rule-duplication PASS. Docs only.
+- Ref: Findings status block in docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md; docs/agent/state/red-main-seven-tests.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fix round
+### 2026-12-19 03:23 CST — chats (chat: windows installer code defects recheck fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 7410aa499, fix commit 4796f70a1: all 3 breaks fixed — opening/Defect 7 now give the checked-on-launch and waiting-version update-line text set in b160b10e8 instead of the removed In-app update sentence; the recheck basis says the plan has no claimed_by and no claim file and chat label c61d61a was not recorded as a claim; vaultSnapshot ignores key/data, writes no file, and creates the empty bridge-storage folder if missing (fs::create_dir_all at lib.rs:371). Findings fix-status added, break count stays 3; old wire entries left as written history; target page, findings page and chats wire changed; no code, plan, workflow or other page edited.
+- Ref: No state page README row changed; docs only; focused 4 files / 67 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fix round
+### 2026-12-19 03:43 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/simulate-errors-1-2026-12-19.md on fresh origin/main 4deac5333: wrote docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md with 3 breaks — SimulateErrorsPage.tsx has a runtime import from ../app/simulatedFaults despite 'no runtime imports', boot-panic and render-error recovery labels omit the (.TXT) suffix (Logs Only (.TXT), Download Crash Logs (.TXT)), and the Files list repeats simulatedFaults.ts while omitting changed vite.config.ts; eight tiles, seam throws and recovery routes, marker and Stop all, SIMULATED log, reload clearing, Admin-only and keeper omission, tests, keeper build and budget counts match. Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/SIMULATE_ERRORS_1_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; docs/agent/state/simulate-errors-1-2026-12-19.md unchanged; focused tests, keeper build, hidden-omission and verify:bundle-budget both directions PASS; historical red-first, tsc and gates not replayed.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 03:09 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/misc-bridge-2026-12-16.md on fresh origin/main 3a97d5603d: wrote docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md with 5 breaks (AskKim/Misc renamed to AskKim/staging; kim/ folder deleted; three Files touched paths moved to AskKim/buffy by Batch 4 a1dc8c987; branch landed through queue queue-1797407316659-e87880b in merge 27e64038b, not pushed and not queued; Last-Edited Timestamp 2026-12-16 stale after a1dc8c987). Added one findings row in docs/README.md and docs/agent/README.md; target state page not edited; docs only.
+- Ref: docs/agent/findings/MISC_BRIDGE_FRESH_EYES_2026-12-19.md; docs/README.md; docs/agent/README.md; source docs/agent/state/misc-bridge-2026-12-16.md unchanged.
+- Do not repeat: Nothing; Merge Train landing follows for this findings page.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 03:15 CST — chats (chat: red-main-unit-suite fresh-eyes)
+
+- Did: Did: Fresh-eyes read of docs/agent/state/red-main-unit-suite-2026-12-18.md at origin/main cb8253e9b; wrote docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md with 4 breaks (wrong queryByText name, current tip focused five 185/186 and relock exit 1 on stale index.html lock after 184ffd89a, extra backslash in quoted Reports regex, missing .000 in crash fixture timestamp) and added one findings row to each README.
+- Ref: Ref: docs/agent/findings/RED_MAIN_UNIT_SUITE_FRESH_EYES_2026-12-18.md
+- Do not repeat: Do not repeat: Nothing; queue landing follows.
+- Chat: red-main-unit-suite fresh-eyes
+### 2026-12-19 03:31 CST — chats (chat: red-main-rule-duplication sweep-parity fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-rule-duplication-sweep-parity.md on fresh origin/main cb8253e9b: wrote docs/agent/findings/RED_MAIN_RULE_DUPLICATION_PARITY_FRESH_EYES_2026-12-19.md with 7 breaks: the ce6dfd4f Pages deploy run 49410923902 failed at Run domain unit tests on agentWirePlainTextProof.test.ts:76 (a chats wire heading), not on ruleDuplication.test.ts and sweepParity.test.ts which pass 22/22 at ce6dfd4f because d9b3fd983 landed in 10ef1185f; 49d19c81b is the branch base nine first-parent steps before ce6dfd4f, not a tip after it; d9b3fd983 landed at 22:19 UTC before 656fba085 was committed at 23:07 UTC, not while the branch waited; the landing is stale (landed 86c04cec3 via queue queue-1797290445157-0e65b62); ad82a13d3 moved 35 rule pages not 37 (37 in the folder at 49d after 53e9b2193 and 9c19cb57f); gate counts are the 656fba085 reading (tip prints 54 sources/1,376 blocks and 60 chain gates/68 CI commands); docs/agent/team/LANDED.md moved to AskKim/buffy in a1dc8c987. Added rows to docs/README.md and docs/agent/README.md.
+- Ref: Failure replay at 49d (1 failed / 8 passed and 13 failed / 0 passed), fix diff 656fba085, both test files 22 passed, ad82a13d3 rewiring, README state rows and not-touched footprint match; replayed rule-duplication and sweep-parity at 656fba085 and tip; old tsc, gates and audit:docs not replayed; target state page, code, tests, plans and old wire entries not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-rule-duplication sweep-parity fresh-eyes read
+
+### 2026-12-19 02:49 CST — chats (chat: bf002b3d277b211ffee7fd50)
+
+- Did: Built Admin Simulate errors page with eight simulated fault tiles, global marker and Stop all, SIMULATED diagnostics and gating tests; bundle budget passes both directions.
+- Ref: Merge Train landing and Kim recheck on dev preview.
+- Do not repeat: Bea to land through the Merge Train; Kim to recheck the page on a dev preview build.
+- Chat: bf002b3d277b211ffee7fd50
+### 2026-12-19 03:03 CST — chats (chat: windows installer code defects recheck fresh-eyes)
+
+- Did: Fresh-eyes recheck of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main 3a97d5603, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_RECHECK_FRESH_EYES_2026-12-19.md (requested FRESH_EYES path already holds the earlier 99-line read, left untouched): 150 lines checked after b160b10e8; 3 breaks — PART 1/Defect 7 still quote the removed In-app update sentence as current though AdminBuildStamp now names the shell update line; plan claim c61d61a has no claimed_by or claim file (only old c01fb0a released in c21934578); vaultSnapshot calls create_dir_all so 'writes nothing' is too strong; five defect fixes, two shell checks, red-first 8 failed/38 passed, 73-test fix counts, 67 recheck tests and 9-file/106-test rerun pass, commits, plan row 13, README rows and wire match; target page untouched, docs only.
+- Ref: No state page, code, plan, workflow or old README row changed; findings rows added to docs/README.md and docs/agent/README.md; focused 9 files / 106 tests pass at tip.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows installer code defects recheck fresh-eyes
+### 2026-12-19 03:05 CST — chats (chat: red-main-seven-tests fresh-eyes read)
+
+- Did: Fresh-eyes read of docs/agent/state/red-main-seven-tests.md on fresh origin/main 1f146f031: wrote docs/agent/findings/RED_MAIN_SEVEN_TESTS_FRESH_EYES_2026-12-19.md with 4 breaks: stale in-flight/next-step status (landed in merge 10ef1185f via queue queue-1797286728813-8579059), Files touched says four test files when only three of the four named test files changed (componentsBindingResiduals.test.tsx unchanged), Files touched omits docs/agent/state/red-main-seven-tests.md, docs/README.md and generated KNOWLEDGE_BASE.md, and stale rule-duplication counts (57 sources/1,365 blocks; tip prints 54 sources/1,376 blocks/78 pinned); replayed seven focused files at ce2468e05 (22 failed / 137 passed) and at tip (186 passed), rule-duplication PASS, vitest --changed exit 0; added rows to docs/README.md and docs/agent/README.md.
+- Ref: Seven failing test names, paths and test-side/code-side causes, the three extra red files, fix commit d9b3fd983, scan scope and fix, audit row 7 and README state rows match; chat/branch history and full suite not replayed; target state page not edited, docs only.
+- Do not repeat: Nothing; landing through the Merge Train.
+- Chat: red-main-seven-tests fresh-eyes read
+
+### 2026-12-19 02:37 CST — chats (chat: s8b-vet-docs-folder-internals fix)
+
+- Did: Did: Fix round for the S8B_VET_DOCS_FOLDER_INTERNALS fresh-eyes read on fresh origin/main d4e362948: fixed all 5 breaks in docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md in commit 4d0badddd (corrected the restricted and preferred wiki-source writes count; named generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts and qualified the tests/docs/bookkeeping and no-hand-authored-source claim; dated the measured pair at 9b3fb3294 with the branch-base failure history and the fresh-tip no-flag pass of 124 files / 1,325 tests at b4ff5f9da; recorded the plan removed in 42b1ee991 and S7c 4ad6cc117 / S7b 8ce2b5d09 closed; cited docs/agent/rules/COVERAGE.md:282). Moved both state README rows and both findings README rows; added the fix status block with per-break hash to the findings page. Old wire entry left as history.
+- Ref: Ref: docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Do not repeat: Nothing; queue landing follows.
+- Chat: s8b-vet-docs-folder-internals fix
+### 2026-12-19 02:21 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Rechecked SAMPLE-PARENT-REMINDER-1 / SAMPLE-PARENT-CHILD-TAG-1 on fresh origin/main 23842337f7 against existing feature commit 45632adfc: fixed the edited built-in sample parent warning to follow sample-managed detection, fixed collectSampleManagedAnimalIds to run to a fixed point so descendants at any depth are sample-managed, and excluded sample-parent children from the OPFS prior-use sentinel nonTestingCount; added red-first tests for the warning, deep descendants and sentinel count; focused 4 files / 39 tests and 8 files / 73 tests pass, tsc 0.
+- Ref: State page docs/agent/state/sample-parent-reminder-1-2026-12-19.md; base 23842337f7; existing feature commit 45632adfc; src/domain/models/helpers.ts, src/components/herd/AnimalEditorSections.tsx, src/components/bench/BenchQuickAddModal.tsx, src/storage/opfsStorage.ts and tests; README rows in docs/README.md and docs/agent/README.md; docs only otherwise.
+- Do not repeat: Wait: merge train landing and Kim APK recheck; no other chat blocked.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 02:58 CST — chats (chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md on fresh origin/main 706e2db3f: all 68 lines (48 non-blank) checked; wrote docs/agent/findings/HERD_BREED_MENU_NAV_OVERLAP_1_FRESH_EYES_2026-12-18.md with 2 breaks: line 9 Files changed omits generated docs/agent/team/wire/INDEX.md changed by af348a12e, and lines 47/67 say the full herdRegistry test file had 49 passed while at the tip it has 50 tests and passes 50 after later commit dde8b9d4d added the BREED-VARIETY-DASH-1 test; HerdScreen class and diff, MobileBottomNav, test name/assertions, Shape 22 geometry, viewport table, fixture names, commits af348a12e/57e7eb4e9/162dfccb2, landing 27082c5c3, gates 58, README rows and wire entry match; old red-first/Playwright walk, tsc, build, gates and landed browser looks not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 2 breaks for a later fix round; base 9a98/165096, landing 27082c5c3 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: HERD-BREED-MENU-NAV-OVERLAP-1 fresh-eyes
+### 2026-12-19 02:57 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/tap-and-contrast-phone-2026-12-18.md on fresh origin/main 3c04debb3: all 102 lines checked against git, source, tests and the later fix page; 3 breaks — Settings chore labels are now task labels after 184ffd89a, check:doc-index now reports 4 missing docs/agent/README state rows not 5, and Next job is stale because fix job 61e4b7425 already landed with 0 controls under 44 px and 0 contrast failures; wrote docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md.
+- Ref: Findings page docs/agent/findings/TAP_AND_CONTRAST_PHONE_FRESH_EYES_2026-12-18.md; source state page not edited; docs only.
+- Do not repeat: Do not edit the source state page from the old build findings; its old-build measurements remain valid for 629ddbf3; old wire entry left as history.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 02:24 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fix round)
+
+- Did: Fix round for docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main d4e362948, commit ab822478e: all 4 breaks fixed — dated the measured pair to row commit 8d2b2351e (before tree 6a1b61fef) and added the tip reading (112 files / 1,364 tests; 98.63/90.78/95.77/99.42; exits 1 under the src/hooks/** functions threshold of 96); recorded landing merge 25878640d (2026-12-18 09:53:01 UTC) via queue-1797587548482-56ea130 with branch merges 05f2b0a90, 5e084727b and 56ea13042 and Next exact step none; added KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts to Files touched; noted the plan file removal in 42b1ee991; both state README rows updated.
+- Ref: Use-workspace-store-refusals state page now matches the landed row and the tip; break count stays 4.
+- Do not repeat: Nothing.
+- Chat: USE-WORKSPACE-STORE-REFUSALS fix round
+### 2026-12-19 02:37 CST — chats (chat: SPECIES-AGE-BOUNDS-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/species-age-bounds-1-2026-12-19.md on fresh origin/main 43bb13132: all 107 lines (84 non-blank) checked; wrote docs/agent/findings/SPECIES_AGE_BOUNDS_1_FRESH_EYES_2026-12-19.md with 7 breaks: stale Part 2 after 40e06a393 (API default/fallback todayDateIso vs UTC slice, regex wording plural vs birthDateIso only, It is marked Active vs It is Active, editor call missing todayDateIso fourth arg, footer class still has removed font-medium), line 81 single-test claim vs 12 failures in two files now passing after 97a05b94d/1860d96b5, and Files changed omits generated EXTRACTION_INVENTORY.md, MODULES.md and docs/agent/rules/AGENT_READING_MAP.md changed by b68a1014b; 30 keys/27 bounds/28 sources, warning sentences, placement, shared paths, red-first names, focused 4 files / 87 tests, bundle budget, landing efc2f9ef1, README rows and wire entry match; old red-first, tsc, build, gates and browser walk not replayed; state page, code, tests and old wire entries not edited.
+- Ref: Findings page and README rows record the 7 breaks for a later fix round; base 47b/7d317, landing efc2f9ef1 and all matched claims documented.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1 fresh-eyes
+
+### 2026-12-19 02:07 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fix round)
+
+- Did: Fixed all 6 breaks from docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md in docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md and both README state rows in commit 5e8ab5a7e, and updated docs/agent/rules/COVERAGE.md:297: 2a86cd1f9 as the 20-test commit, generated bookkeeping files named and No other changes qualified, storageBacklogResiduals failure limited to the branch base before ca4598242 with 82 tests passing at tip, dark lines moved to 621/768-771 with caller 656-658 and entry guard 753-758, Row bullet rewritten as closed plan history (S8b 9b3fb3294, S7b 8ce2b5d09, plan removed 42b1ee991), and Landing recorded via merge 1602b1016 (queue-1797588228632-a262787) with CI failure kept as dated history; findings page status block marks each break fixed in 5e8ab5a7e.
+- Ref: Findings status block in docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/agent/rules/COVERAGE.md:297; docs/README.md; docs/agent/README.md; docs only; no code, plan, workflow or unrelated page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fix round
+### 2026-12-19 02:16 CST — chats (chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1)
+
+- Did: Fixed the 12 red-main test expectations on fresh origin/main d4e362948 in animalEditorModal.render.test.tsx and animalEditor.deep.render.test.tsx: tests only now check the ruled blank-breed warning then Save Anyway and assert the saved blanks, keeping every original weight, photo, save-failure and ear-number assertion; no app code, warning wording, gate, ceiling or budget changed; red run 2 files / 12 failed / 40 passed, after fix 2 files / 52 passed, tsc and focused 7 files / 100 tests passed.
+- Ref: The two stale editor test files now match BLANK-BREED-SAVE-GUIDE-1 and main is green for them; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: RED-MAIN-ANIMAL-EDITOR-TESTS-1
+### 2026-12-19 02:21 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fresh-eyes read of docs/agent/state/new-guidance-pages-wired-2026-12-18.md on fresh origin/main d4e362948: 35 lines (29 non-blank) checked; 4 breaks — START_FAST.md and START_AS_A_NEW_ASSISTANT.md paths gone from A3-5 after Batch 4 a1dc8c987 moved them to AskKim/buffy, both READMEs lost the fourteen-page START_AS description, Changed omits docs/agent/team/LANDED.md and wire INDEX.md/chats.md from 970a5b23a, and wire entry has no check result; findings page docs/agent/findings/NEW_GUIDANCE_PAGES_WIRED_FRESH_EYES_2026-12-18.md; pointer content in buffy, AGENT_READING_MAP, README state rows, sources, untouched list match; target state page not edited.
+- Ref: Nothing; read-only findings page only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 02:00 CST — chats (chat: s8b-vet-docs-folder-internals fresh-eyes)
+
+- Did: Did: Fresh-eyes read of docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md on fresh origin/main b4ff5f9da: all 73 lines (59 non-blank) checked; wrote docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md with 5 breaks: wrong three wiki-source writes count in the no-localStorage test (actual two wiki writes plus one language change), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing/--coverage.reportOnFailure caveat and stale measured-pair counts (exact command now passes 124 files / 1,325 tests with coverage table at tip; 121 files, 1,213 to 1,219 tests with 1 failed is the old tip), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S7c statuses (S7c 4ad6cc117, S7b 8ce2b5d09, plan removed 42b1ee991), and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:282); 18/19/5/11 test counts and six added Arms names match, 502 and 524-525 line refs match, target state rows already present in both READMEs; no target page, code, plan or old wire entry changed.
+- Ref: Ref: docs/agent/findings/S8B_VET_DOCS_FOLDER_INTERNALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s8b-vet-docs-folder-internals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Do not repeat: Wait: none; queue landing follows.
+- Chat: s8b-vet-docs-folder-internals fresh-eyes
+
+### 2026-12-19 01:56 CST — chats (chat: stress marked-count fix round)
+
+- Did: Fix round for the stress marked-count fresh-eyes break: line 25 now names the defect row in git at ea885b4aa^:docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md:40-42 and the live failing-check file, and line 10 names the removed findings file, ea885b4aa, the retirement list line 96 and the old git path instead of pointing to itself; added the fix commit ce5299ab7 and base e41316a4c, the other test paths, the PHONE_TEST_LIST.md update and the phone-recheck limit; findings fix-status added, break count stays 1; both state README rows did not repeat the wrong claim and are unchanged.
+- Ref: docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md; docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md; docs only; no code, plans, workflows or other pages changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: stress marked-count fix round
+
+### 2026-12-19 01:53 CST — chats (chat: SPECIES-AGE-BOUNDS-1)
+
+- Did: Fixed SPECIES-AGE-BOUNDS-1: one domain table of generous per-species maximum plausible ages with sourced numbers in docs/agent/state/species-age-bounds-1-2026-12-19.md; Add/Edit animal editor footer beside Save and animal record under Birth Date show a plain non-blocking warning when the birth date implies an age over the species bound or a negative age, mentioning Active status; future birth dates now warn and save still goes through; red-first tests failed on 47b1bf3a1, then focused tests/tsc/build/chunks/budget/gates passed; 390 x 844 and 1280 x 900 looks recorded.
+- Ref: The species age table, warning on both editor and record, non-blocking save, red-first tests, state page, wire entry and bundle budget pass; landing through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: SPECIES-AGE-BOUNDS-1
+### 2026-12-19 02:02 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Request WINDOWS-INSTALLER-ICON-1: set NSIS bundle.windows.nsis.installerIcon and uninstallerIcon to icons/icon.ico in desktop-wrapper/src-tauri/tauri.conf.json; app icon.ico is multi-size 48/32/16 and byte-identical to public/favicon.ico; Tauri v2 WiX has no icon key, MSI and installed app already use bundle.icon's icons/icon.ico; admin-test config inherits base; added red-first test src/domain/__tests__/windowsInstallerIcon.test.ts (2 failed / 1 passed on old main, 3 files / 42 tests pass after), tsc, build, verify:chunks, bundle budget, gates and docs audits pass; installer wizard not seen on real Windows.
+- Ref: Nothing; request work only.
+- Do not repeat: Nothing.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 01:32 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fresh-eyes read of docs/agent/state/calendar-empty-state-1-2026-12-18.md on fresh origin/main f1e378f394, rechecked at merged fresh tip 115a90438: all 68 lines (49 non-blank) checked; wrote docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with 3 breaks: Files touched omits KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md changed in 2af6b88de; green same focused run count 3 passed/46 skipped does not match the shown -t CALENDAR-EMPTY-STATE-1 command which yields 1 passed/48 skipped at tip; quoted sentence is stale after 184ffd89a changed Chore to Task at CalendarSection.tsx:828 and test line 868 (both state README rows repeat the old Chore sentence); added both README rows; target page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/CALENDAR_EMPTY_STATE_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only.
+- Do not repeat: Nothing waits on another chat; all three breaks are in the target state page and left unfixed in this read.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 01:48 CST — chats (chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/use-workspace-store-refusals-2026-12-18.md on fresh origin/main 115a90438: 56 lines checked; 4 breaks — measured pair and 111 files / 1,326 tests no longer match the tip (same command passes 112 files / 1,364 tests, reads 98.63/90.78/95.77/99.42 and exits 1 under the src/hooks/** functions threshold of 96), landing recorded only as queued with a stale Next exact step (landed as 25878640d via queue-1797587548482-56ea130), Files touched omits KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, and the plan file was removed in 42b1ee991 without a note; row M3 H1 [DONE], claim c6e17cd, 21 tests (focused suite passes), covered-feature list, COVERAGE.md residual lines, state README rows and bo.md wire entry match; old pre-landing measurement, tsc and local housekeeping not replayed; source page not edited, docs only.
+- Ref: Findings page docs/agent/findings/USE_WORKSPACE_STORE_REFUSALS_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index and git diff --check run before landing.
+- Do not repeat: Do not re-open the M3 H1 state page in this round; its four breaks wait for the fix round. The coverage command currently exits 1 on the tip because store functions coverage is 95.77% against a 96% threshold.
+- Chat: USE-WORKSPACE-STORE-REFUSALS fresh-eyes
+### 2026-12-19 01:37 CST — chats (chat: s7c-cloud-app-folder-sync-refusals fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md on fresh origin/main 47b1bf3a1: all 71 lines (58 non-blank) checked; wrote docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md with 6 breaks: wrong 20-test commit 56376e501 (actual 2a86cd1f9), Changed/no-source claim omits generated KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts, stale storageBacklogResiduals.test.ts failing-on-main claim (passes 82 tests at tip), stale dark line refs 614/650/740/763 and bare COVERAGE.md (row at docs/agent/rules/COVERAGE.md:297), removed workorder-coverage-repo-sweep-3.yaml with stale S7b/S8b statuses, and stale NOT-landed/CI-red status (landed in merge 1602b1016); target state rows already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
+- Ref: docs/agent/findings/S7C_CLOUD_APP_FOLDER_SYNC_REFUSALS_FRESH_EYES_2026-12-18.md; docs/agent/state/s7c-cloud-app-folder-sync-refusals-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: s7c-cloud-app-folder-sync-refusals fresh-eyes
+### 2026-12-19 01:37 CST — chats (chat: stress marked-count fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/stress-marked-count-mixup-1-2026-12-18.md on fresh origin/main 6fb237e5e: 33 lines checked; 1 break — line 25 says the defect row and failing check are in STRESS_MARKED_COUNT_MIXUP_1_2026-12-18.md, which ea885b4aa retired and removed (listed at docs/agent/state/findings-retirement-landed-2026-12-18.md:96), and line 10's see target is the state page itself; 27,231 rows in 10 batches, refused batch 11 profile/11,543 animals/1,154 breedings and 39,919 distinct rows arithmetic match source, pre-fix countClearableRows max, whole-batch edge storage and Small run label match ce5299ab7^, stressRowSetWritten, marked-count memo, partial storage and Clear failure label/time match, 3 markedCount tests, edge 6 distinct expectation, focused 11 files / 80 tests pass at tip, ce5299ab7/ea885b4aa dates, both state README rows and wire entry match; state row already present in docs/agent/README.md:125; missing commit hash/base and phone-recheck limit noted; red-first, tsc and gates not replayed; page not edited, docs only.
+- Ref: Findings docs/agent/findings/STRESS_MARKED_COUNT_MIXUP_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; no code, workflow or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: stress marked-count fresh-eyes
+### 2026-12-19 01:42 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed MUTT-BREEDS-TOP-1: the four Mutt breed suggestions now come first in breedSuggestionsForSpecies for every shared breed picker (Add/Edit Rabbit and Bench Quick Add); red-first 3 tests failed on 47b1bf3a1 with American before Mutt, then focused 6 files / 57 tests, tsc, gates, budget, build, verify:chunks, docs audits and 390 x 844 / 1280 x 900 looks passed; counts, ids and breed data unchanged.
+- Ref: State page docs/agent/state/mutt-breeds-top-1-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck the breed picker order.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-19 01:08 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fix round)
+
+- Did: Fix round for the WEIGHT_UNITS_ENTRY_1 fresh-eyes read on fresh origin/main 67c63ec32: fixed both breaks in docs/agent/state/weight-units-entry-1-2026-12-18.md. Files touched and Judgement calls now say the findings page was retired in ea885b4aa and point to git at 25118047a:docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md; Chat and plan gives chat label 1f11ce254120a2b3ac1668e5 only and says no plan or claim file was recorded; Housekeeping drops 'plan file deleted, claim released' and says no plan or claim file was recorded. Fix status block added to the findings page (break count stays 2); both findings README rows note the fix round; old wire entry left as history. Docs only; no code, plan, workflow or other page changed.
+- Ref: docs/agent/state/weight-units-entry-1-2026-12-18.md; docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md
+- Do not repeat: nothing.
+- Chat: WEIGHT-UNITS-ENTRY-1 fix round
+
+### 2026-12-19 01:01 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-4 and CRASH-REPORT-5: RouteErrorBoundary and WipedStorageRecoveryModal now each have Download Error Logs (.TXT) using the shared report builder with appVersion/buildStamp and logs-only privacy defaults; wiped dialog stays non-dismissible and recovery choices unchanged; red-first tests failed before the fix and pass after; bundle ceilings unchanged via class-token dedupe.
+- Ref: Defects CRASH-REPORT-4 and CRASH-REPORT-5 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix commit a86a5dfe0; landing through the Merge Train.
+- Do not repeat: No Copy text action was added because the keeper boot ceiling had no spare room; do not add JSON/Copy to these screens without freeing bundle room. CRASH-REPORT-2 remains open.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 23:46 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 from the Shape 24 state page; OLD-FILE-1 stays marked fixed and was not redone. OLD-FILE-3: backupSentences.ts now names a CSV as a spreadsheet, not an app backup (send other programs' spreadsheets to 2B or use the app's JSON/ZIP/SQLITE backup) and an XPEDX as an Evans .XPEDX pedigree file whose reader is not built yet, both with nothing-changed and no try-again; generic fallback stays. OLD-FILE-4: archiveAndCsvUtils.ts treats .xpedx as media/binary and pedigreeImportEngine.ts warns by name that it is an Evans .XPEDX pedigree file and the .XPEDX reader is not built yet, keeping 0 animals and Merge disabled. OLD-FILE-2: csvExport.ts adds isHerdRosterCsvText and ImportExportHubScreen.tsx refuses a non-own CSV at 2A with a reason sentence pointing to 2B, before setting nativeCsvSeed or opening the mapping review; own roster CSV still opens at 2A and every CSV still works at 2B. Red-first checks for all three failed on old code then passed; 13 focused files / 353 tests, lint and build pass; state page, both README rows, wire index and KNOWLEDGE_BASE refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in backupSentences.ts, csvExport.ts, ImportExportHubScreen.tsx, pedigreeImportEngine.ts, archiveAndCsvUtils.ts and the related tests; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-1 confirmed fixed; OLD-FILE-2/3/4 fixes go through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-19 01:20 CST — chats (chat: shape 23 wording fix)
+
+- Did: Applied Kim's shape 23 ruled wording to keeper copy: A1-A9, B1, B3, B4, B5, C1 (copy only), C2, C3, C5 (partly), C7, and C9 following C1; updated the one-thing-two-names state page with applied and open items.
+- Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; code landings f14a27109 and 184ffd89a on main
+- Do not repeat: Do not redo applied wording. Kim/Bea to confirm the A3 Add Task read, C5 Archive replacement wording, B1 weight unit drop-downs on Bench, Care Journal and Bench Quick Add, and the C1 stored status model change later.
+- Chat: shape 23 wording fix
+
+### 2026-12-19 00:50 CST — chats (chat: network U/V fix round)
+
+- Did: Fix round for network U/V fresh-eyes breaks: line 22 now points to plan rows U and V and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa, with docs/agent/state/findings-retirement-landed-2026-12-18.md:96 as the carrier; line 54 scope now names all changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts, docs/plans/claims/workorder-network-gain-loss-1.json, the findings page and docs/agent/team/wire/INDEX.md; plan row V's garbled sentence fixed; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
+- Ref: docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md; docs/plans/workorder-network-gain-loss-1.yaml row V; docs only; no code, workflow or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network U/V fix round
+### 2026-12-19 01:09 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed BREED-VARIETY-DASH-1, SAMPLE-BREED-VARIETY-1 and BLANK-BREED-SAVE-GUIDE-1 in one pass: shared formatBreedVariety with one em dash and no separator when empty; sample Rabbit/Guinea Pig varieties now real ARBA lists with counts and ids stable; Add/Edit Rabbit blank breed+variety warning in the existing style with Go Back and Save Anyway, imports/Quick Add still save blanks. Red-first 3 files / 8 failed on c1ce79cce; focused tests, tsc, gates, budget, build, verify:chunks and 390 x 844 look recorded.
+- Ref: State page docs/agent/state/breed-variety-dash-blank-guide-2026-12-19.md with rows in docs/README.md and docs/agent/README.md; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to recheck on phone/Windows portable.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-18 23:10 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Fixed CRASH-REPORT-3: default bug report ZIP has data and photos off with plain labels; diagnostics remove workspace/breeder names, herd counts and species counts, redact known names from log text, keep only a Browser / OS label plus heap/storage numbers and a Privacy Note; red-first checks failed then passed, focused 16 files / 268 tests passed, tsc 0, build 0.
+- Ref: Updated docs/agent/state/crash-report-without-terminal-2026-12-18.md defect 3 with fix note and both README rows; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to review the remaining Shape 25 defects CRASH-REPORT-1, -2, -4 and -5.
+- Chat: freebuff/10d6434243caae03996dc973
+### 2026-12-19 00:36 CST — chats (chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/weight-units-entry-1-2026-12-18.md on fresh origin/main 91910f3fd (53 lines, 45 non-blank): 2 breaks — (1) Files touched and Judgement calls point at docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FINDING_2026-12-18.md, deleted by findings retirement ea885b4aa; (2) claim c1f11ce, plan workorder-weight-units-entry-1 in AskKim/A3-5 and 'plan file deleted, claim released' name records absent at the tip and in git history (docs/plans/claims holds only README and workorder-android-sign-in-return.json). Settings five units and note, Use main setting, four weightInput helpers, text keyboards, comboboxNav grouping, favicon exclusion, budget ceilings, PHONE_TEST_LIST.md Step 11, landing 647713479/41d8e97ea, follow-up 2d9b30e4e, state README rows and old wire entry match; test counts, build/budget and browser checks not re-run. Page, code, plans and old wire not edited; findings page, both README findings rows and wire index added; state rows already existed.
+- Ref: docs/agent/findings/WEIGHT_UNITS_ENTRY_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs/agent/team/wire/chats.md; docs/agent/team/wire/INDEX.md. Page not edited; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: fix round; Kim runs Step 11 on a real phone.
+- Chat: WEIGHT-UNITS-ENTRY-1 fresh-eyes
+
+### 2026-12-18 23:07 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed CRASH-REPORT-1: every downloaded diagnostics report (TXT, JSON, ZIP and logs-only ZIP) now carries the app version and runtime build stamp (compiled commit plus booted entry module); red-first test stamps the app version and running build into every downloaded report, plus docs note in the crash-report state page.
+- Ref: Defect CRASH-REPORT-1 from docs/agent/state/crash-report-without-terminal-2026-12-18.md; fix in src/domain/supportBundle.ts and runtime callers; landing through the Merge Train.
+- Do not repeat: Do not add a terminal step or fetch /build.json for report metadata; the stamp comes from CURRENT_APP_VERSION, VITE_BUILD_COMMIT and the booted entry module.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-19 00:00 CST — chats (chat: network U/V fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md on fresh origin/main 809600553: 58 lines checked; 2 breaks — line 22 cites retired/absent docs/agent/findings/NETWORK_FRESH_EYES_2026-12-18.md removed by ea885b4aa, and line 54 Scope only names the two code files and focused tests while 218732366/b3b144e0c also changed KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md and src/app/adminPlanRunSummary.ts (record commits changed both READMEs, plan rows, claim file, state page and wire INDEX.md); U one-fetch handlers/effect, V window.onstorage sync, red-first test names, 83 fix-tree tests (focused 84 pass at tip), tsc 0, landing c9d1894b1, both README rows and wire entry match; plan row V has a garbled sentence; walk and red-first run not replayed; page, code, plans and old wire entries not edited.
+- Ref: Findings docs/agent/findings/NETWORK_GAIN_LOSS_1_U_V_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows, plans and old wire entries not edited.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network U/V fresh-eyes
+### 2026-12-19 01:08 CST — chats (chat: settings-erase-all-position-1 fix round)
+
+- Did: Fix round for the 2 SETTINGS-ERASE-ALL-POSITION-1 fresh-eyes breaks: state page now says the move changed only placement and records later 9e2884d3c plain error wording and 64efe9964 lowercase typed phrase erase everything (matched without regard to case), with current heading and buttons; recheck line asks for current copy and lowercase phrase; both README state rows corrected; added docs/agent/state/factory-reset-everywhere.md and KNOWLEDGE_BASE.md to What changed; findings fix-status added, break count stays 2.
+- Ref: docs/agent/state/settings-erase-all-position-1-2026-12-18.md; docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md; docs/README.md; docs/agent/README.md; docs only; no code, workflow, plan or other page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: settings-erase-all-position-1 fix round
+
+### 2026-12-19 00:50 CST — chats (chat: settings-erase-all-position-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/settings-erase-all-position-1-2026-12-18.md on fresh origin/main 5c82707f2: all 30 lines (23 non-blank) checked; wrote docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md with 2 breaks: stale FactoryResetPanel wording and typed-phrase unchanged claims after later commits 9e2884d3c and 64efe9964 (typed phrase now lowercase erase everything), and What changed omits docs/agent/state/factory-reset-everywhere.md and KNOWLEDGE_BASE.md; target state row already present in both READMEs; no target page, code, workflow, plan or old wire entry changed.
+- Ref: docs/agent/findings/SETTINGS_ERASE_ALL_POSITION_1_FRESH_EYES_2026-12-18.md; docs/agent/state/settings-erase-all-position-1-2026-12-18.md; docs/README.md; docs/agent/README.md; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: settings-erase-all-position-1 fresh-eyes
+
+### 2026-12-19 00:09 CST — chats (chat: network N/X fix round)
+
+- Did: Fix round for the 3 network N/X fresh-eyes breaks: Defects bullet cites live carrier docs/agent/state/findings-retirement-landed-2026-12-18.md:96 and marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa; Limits bullet lists open rows S, T, U, V, W, Y and the Android recheck at 051590785 and says row E was already [DONE] (old wire line 207 left as history, not edited); added the N/X state row to docs/agent/README.md and a Docs bullet naming both README rows; findings fix-status added, break count stays 3.
+- Ref: docs/agent/state/network-gain-loss-1-nx-2026-12-19.md; docs/agent/README.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md; docs only; no code, workflow, plan or other page changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network N/X fix round
+
+### 2026-12-18 23:32 CST — chats (chat: windows-shell-updater-1 fix round)
+
+- Did: Fix round for the 3 windows-shell-updater-1 fresh-eyes breaks: added the state row to docs/agent/README.md (and named both README rows in the state page), replaced the false 'honest new installer text' wording with the checked-on-launch sentence set in b160b10e8 and noted the earlier sentence, and removed the 'before claim' / --mine claim wording: no plan claim or claimed_by exists, earlier claim c01fb0a was released in c21934578; findings fix-status added, break count stays 3; the docs/README.md state row did not repeat the wrong claims and is unchanged.
+- Ref: docs/agent/state/windows-shell-updater-1-2026-12-18.md; docs/agent/README.md; docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-shell-updater-1 fix round
+### 2026-12-18 23:44 CST — chats (chat: network N/X fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-nx-2026-12-19.md on fresh origin/main 37ac43a28: 64 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md with 3 breaks (lines 19-21 cite retired findings page NETWORK_FRESH_EYES_2026-12-18.md removed in ea885b4aa; line 63 calls row E open though E is DONE at 051590785, repeated in old wire line 207; docs/agent/README.md has no N/X state-page row, only docs/README.md:132), added both README findings rows; accepted-response Date-skew helper and five callers, five red-first test names, 278 fix-tree tests (focused 8 files / 283 pass at tip), tsc 0, landing ea449e8df, plan rows N/X, docs README row and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_NX_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-nx-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows N/X; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network N/X fresh-eyes
+
+### 2026-12-18 23:14 CST — chats (chat: network W/Y fix round)
+
+- Did: Fix round for network W/Y fresh-eyes breaks: line 16 now marks NETWORK_FRESH_EYES_2026-12-18.md retired and removed in ea885b4aa with the retirement page as carrier; line 24 scope now names all 13 changed paths, adding KNOWLEDGE_BASE.md, docs/agent/state/REMAINING_WORK.md, src/app/adminPlanRunSummary.ts and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 2; state README rows did not repeat either wrong claim and are unchanged.
+- Ref: docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fix round
+### 2026-12-18 23:09 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Fixed OLD-FILE-1 from the Shape 24 state page: a header-only backup with format pedigree-backup and no animals, settings, speciesProfiles, speciesConfigs or profile is now refused by workspaceBackupParsing.ts with a reason sentence in backupSentences.ts before the inspector opens, so no Confirm button renders and the herd stays untouched; complete zero-animal backups still open the inspector with Confirm enabled. Red-first tests in importExportHubBackupRestore.render.test.tsx use the real reader and inspector, failed old code with Confirm enabled on Replace and Merge, then passed; focused 6 files / 89 tests, lint and build pass; KNOWLEDGE_BASE.md refreshed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md updated; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; app code changed only in src/domain/workspaceBackupParsing.ts, src/components/hub/backupSentences.ts and their test; no gate, ceiling, budget, release.yml, live repo or prompt changed.
+- Do not repeat: No blocker; OLD-FILE-2, OLD-FILE-3 and OLD-FILE-4 remain open from the look; the OLD-FILE-1 fix goes through the Merge Train.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 23:22 CST — chats (chat: help-doc-1 fix round)
+
+- Did: Fixed the 2 breaks in docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md in 27c2b69fb: the page now says there is no doc list or category and names the four gated doors into the modal in staying screens (shortcuts dialog button, About dialog button, Settings quick launcher, desktop footer Docs & Species Guides), hidden while documentation is off; and the page now lists the modal copy shown while hidden (header subtitle, still-being-written notice, caution line, footer note) instead of only its one notice; added a fix-status block to docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md (break count stays 2).
+- Ref: Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; state README rows did not repeat the wrong claims; no code, workflows, plans or old wire entries edited; docs only.
+- Do not repeat: Do not repeat: Nothing; both breaks fixed.
+- Chat: help-doc-1 fix round
+
+### 2026-12-18 22:55 CST — chats (chat: network W/Y fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/network-gain-loss-1-wy-2026-12-19.md on fresh origin/main e5a170817: 24 lines checked; wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md with 2 breaks (line 16 cites retired findings page NETWORK_FRESH_EYES_2026-12-18.md absent since ea885b4aa before the fix; line 24 Scope only list omits KNOWLEDGE_BASE.md, REMAINING_WORK.md, adminPlanRunSummary.ts and wire/INDEX.md changed by 3a6a60c32/e1f7596b5), added both README rows; W offline guard and sentence, Y monotonic stamp/key and sort, three red-first test names, 90 fix-tree tests (focused 96 pass at tip), tsc 0, landing c743c9a1d, plan rows W/Y, README rows and wire entry match; state page, code and old wire entries untouched.
+- Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_WY_FRESH_EYES_2026-12-18.md; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; docs/plans/workorder-network-gain-loss-1.yaml rows W/Y; old wire open-row list is dated history; docs only.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network W/Y fresh-eyes
+
+### 2026-12-18 23:01 CST — chats (chat: windows-shell-updater-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-shell-updater-1-2026-12-18.md on fresh origin/main 165096d1e (tip moved to bc3c4c787): 3 breaks — no docs/agent/README.md state row (docs/README.md has one), the AdminBuildStamp fallback 'new installer' text was 'In-app update is not available yet.' at 89e3574d2 and was replaced in b160b10e8, and no plan claim file or claimed_by exists despite the '--mine cc63608' and 'before claim' basis line; signed metadata, updater plugin, commands, guards, init-script embed, banner/event texts, docs, plan row [TODO], README row and wire entry match; focused 20 + 17 tests pass at the tip.
+- Ref: Findings docs/agent/findings/WINDOWS_SHELL_UPDATER_1_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page, code, workflows and old wire entries not edited.
+- Do not repeat: Nothing; the 3 breaks stay for a fix round.
+- Chat: windows-shell-updater-1 fresh-eyes
+### 2026-12-18 23:01 CST — chats (chat: buffy team pages move batch 4 fix)
+
+- Did: Fixed the 3 fresh-eyes breaks in docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md and both state README rows: scope now names scripts/verify-decisions.ts and one decision-check test case; page no longer says all repo-path mentions were adjusted and names the live buffy pages that still point to A3-5 paths; pointer lists now say AGENTS.md is only partly rewired, with line 181 still linking deleted docs/agent/rules/HOUSEKEEPING.md; added fix-status block to findings page; old wire entries left as history; deleted own failed-1797653515658-9c6251b branch after confirming its commit is on main.
+- Ref: docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md; docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md; fix commit 3620a9d5d; docs/README.md and docs/agent/README.md.
+- Do not repeat: none; queue landing follows.
+- Chat: buffy team pages move batch 4 fix
+
+### 2026-12-18 22:40 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Fixed HERD-BREED-MENU-NAV-OVERLAP-1: the Herd breed filter menu now opens upward on phone widths (max-sm:bottom-full max-sm:mb-1) so every option stays above the fixed bottom nav, while desktop keeps its menu below the trigger with sm:mt-1; option names, counts, filter meaning and the bottom nav are unchanged; red-first test HERD-BREED-MENU-NAV-OVERLAP-1 and Playwright hit-test/click pass at 390x844, 390x667, 360x640, 320x568 and 1280x900.
+- Ref: State page docs/agent/state/herd-breed-menu-nav-overlap-1-2026-12-18.md and README rows; fixes failure 1 from docs/agent/state/one-record-among-thousands-2026-12-18.md.
+- Do not repeat: Do not hide or move the bottom nav, change breed option names or counts, or move the desktop menu above the trigger.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+### 2026-12-18 22:29 CST — chats (chat: network S/T fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md on fresh origin/main f0fbf5801: 55 lines checked against code, tests, walk record, plan rows S/T, fbc92790c/7036e7fd9 and landing 01cc1dfb0, README rows and wire; 0 breaks — page clean; focused 3 files / 51 tests pass at tip (48 at fbc92790c), tsc 0; findings NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; page/code/workflows/plans/old wire not edited.
+- Ref: Ref: docs/agent/findings/NETWORK_GAIN_LOSS_1_S_T_FRESH_EYES_2026-12-18.md; old wire line 86 open-row list is dated history, rows now all DONE; walk and red-first run not replayed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: network S/T fresh-eyes
+### 2026-12-18 22:34 CST — chats (chat: freebuff-2faf252bdbbd7633b3ee3af6)
+
+- Did: Fixed WIN-INSTALLER-EMPTY-TAURI-CONFIG-1: reusable-windows-installer.yml removes an empty or whitespace TAURI_CONFIG before cargo tauri build and still passes --config only for a non-empty value; verify:windows-installer and focused red-first tests reject the old shape; state page docs/agent/state/windows-installer-empty-tauri-config-2026-12-19.md.
+- Ref: Land through the merge train; no Windows dispatch by this chat.
+- Do not repeat: Bea dispatches build-windows-installer.yml to confirm the real Windows build.
+- Chat: freebuff-2faf252bdbbd7633b3ee3af6
+### 2026-12-18 22:32 CST — chats (chat: help-doc-1 fresh-eyes read)
+
+- Did: Did fresh-eyes read of docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md on fresh origin/main 165096d1e: 52 lines checked; wrote docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md with 2 breaks (line 39 says no door, but four gated doors into the modal exist in staying screens and are hidden while documentation is off; line 18 says the modal shows only its one calm notice, but the modal also shows the header subtitle, a caution line and a footer note), added both README rows; doc text, folded C1 ruling, hidden state, commits, focused 3 files / 49 tests, tsc 0, gates PASS and audit 0 findings in 4,928 files at the tip match; state page, code and old wire entries untouched.
+- Ref: Ref: docs/agent/findings/HELP_DOC_1_FRESH_EYES_2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; docs/agent/state/one-thing-two-names-2026-12-18.md:100; docs/agent/team/wire/chats.md:38-43; old wire entries left as history; docs only.
+- Do not repeat: Open: the 2 breaks wait for a fix round on the state page; box entry 20:57/20:58 timestamps are not in this repo.
+- Chat: help-doc-1 fresh-eyes read
+### 2026-12-18 22:45 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 24 fresh-eyes look on fresh origin/main 96d341f3f and keeper build assets/index-DSFeQBuE.js at 390 x 844: eight invented old/foreign files tried at the Import doors, legacy v4 restore page not repeated; old v1 schema, not-a-backup JSON, truncated JSON and empty JSON refused clearly; 4 defects - 1 High (header-only missing-herd backup accepted as empty backup in Replace and Merge inspector), 2 Medium (Everbreed-like CSV accepted at 2A Import Herd Roster into 2B merge review; CSV/XPEDX at native backup doors gives generic could-not-read and try-same-file advice), 1 Low (Evans XPEDX at 2B skipped by generic warning with no XPEDX check); existing herd stayed 293 animals / 3 breedings; no app code changed.
+- Ref: State page docs/agent/state/old-backup-and-other-product-files-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; docs only, no src, gate, ceiling, budget, release.yml, live repo or prompt touched.
+- Do not repeat: No blocker; the 4 defects (OLD-FILE-1 to OLD-FILE-4) wait on owner decision or a fix job, no app code changed by this look.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:50 CST — chats (chat: freebuff/10d6434243caae03996dc973)
+
+- Did: Walked the keeper build 165096d1e at 390 x 844 and 1280 x 900: Settings -> Developer -> Logs & Support reaches TXT/JSON/ZIP exports in 5 taps online and offline; opened the files and recorded 5 defects (CRASH-REPORT-1 no build/version, -2 no keeper action, -3 default data/photos in ZIP, -4 route-error screen has no export, -5 wiped-storage recovery dialog blocks app with no export).
+- Ref: Docs-only state page docs/agent/state/crash-report-without-terminal-2026-12-18.md with one row in each README and this wire entry; land through the Merge Train.
+- Do not repeat: Landing of the queue branch; then Kim to decide fixes for CRASH-REPORT-1..5 and the Admin/Developer address observations.
+- Chat: freebuff/10d6434243caae03996dc973
+
+### 2026-12-18 22:16 CST — chats (chat: shape 23 rulings correction)
+
+- Did: Aligned the landed shape 23 rulings fold with Bea's brief: marked A3 as read as Add Task under C3 and not confirmed by Kim, marked C9 as set aside following C1 with no separate ruling, cleared the stale open-for-Kim lines in the state page, and updated both README rows; no app copy or code changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; the earlier fold landed on main as 2237c9823 and 368e393eb from another chat; landing through the Merge Train.
+- Do not repeat: Wait: a later awake two-platform session for B2, C4, C6, C8, C10 and C9 if Kim revisits it; Kim's confirmation on whether Chore stays at A3; the wording fix chat applies the rulings after the red tests land.
+- Chat: shape 23 rulings correction
+
+### 2026-12-18 21:56 CST — chats (chat: buffy team pages move batch 4 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md on fresh origin/main 8896a585f (tip moved to 8a644844e): 3 breaks — scope says docs only though a1dc8c987 changes scripts/verify-decisions.ts and one decision-check test case; live buffy pages agent/START_FAST.md:73-74 and agent/START_AS_A_NEW_ASSISTANT.md:107,120 still name AskKim/A3-5 paths for moved pages; AGENTS.md:181 still links deleted docs/agent/rules/HOUSEKEEPING.md (both state README rows and bo.md:23 repeat all live pointers rewired); 14 paths and count, buffy commit 4aa2e49, Batch 4 rows, README pointers, decision rows, verify-decisions script/test, gate scan and stay-in-A3-5 files match; target page, workflows and code not edited.
+- Ref: Findings docs/agent/findings/BUFFY_TEAM_PAGES_MOVE_BATCH_4_FRESH_EYES_2026-12-18.md with rows in docs/README.md and docs/agent/README.md; docs only; target page not edited.
+- Do not repeat: Nothing; the 3 breaks stay in the read-only state page.
+- Chat: buffy team pages move batch 4 fresh-eyes
+### 2026-12-18 22:00 CST — chats (chat: windows-installer-rebuild fix round)
+
+- Did: Fix round for windows-installer-rebuild fresh-eyes break: the Files touched list now names all 30 files changed by b51016212, adding .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md; findings fix-status added, break count stays 1; the state README rows did not repeat the count and are unchanged.
+- Ref: docs/agent/state/windows-installer-rebuild-2026-12-18.md; docs/agent/findings/WINDOWS_INSTALLER_REBUILD_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: windows-installer-rebuild fix round
+### 2026-12-18 22:06 CST — chats (chat: shape 23 rulings fold)
+
+- Did: Did fold Kim's shape 23 word rulings (Dev chat box 2026-12-18 20:48 to 21:34 Central, via Bea) into docs/agent/state/one-thing-two-names-2026-12-18.md: added the 24-pair rulings table in her plain words, marked B2/C4/C6/C8/C10 set aside and open, added the round-status line (all 24 ruled or set aside; C9 follows C1), C1 help-doc pointer and source note, and updated both README rows; no code, strings, tests, workflows or plans changed.
+- Ref: Ref: docs/agent/state/one-thing-two-names-2026-12-18.md; docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; old wire entries left as history.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: shape 23 rulings fold
+
+### 2026-12-18 21:43 CST — chats (chat: help-doc-1 Active Archived Retired)
+
+- Did: Drafted help doc 1, Active, Archived, and Retired, from Kim's 2026-12-18 ruling into KEEPER_HELP_DOCS in src/components/HelpDocumentationModal.tsx; modal keeps its notice and shows no doc, documentation module stays hidden, no doc list exists; added state page and both README rows.
+- Ref: docs/agent/state/help-doc-1-active-archived-retired-2026-12-18.md; code draft landed in 4e548e47b; focused HelpDocumentationModal, shellModals and hiddenOmissionPlan tests 3 files / 49 tests pass, tsc 0, gates PASS; no app behaviour, module switch, gate, ceiling or budget changed.
+- Do not repeat: Open: how Retired displays and junior/kits wording wait on Kim/Bea; showing the doc later needs a doc list and the documentation module turned on.
+- Chat: help-doc-1 Active Archived Retired
+### 2026-12-18 21:50 CST — chats (chat: home-banner-calm-1 fix round)
+
+- Did: Did fix round for home-banner-calm-1 fresh-eyes break: state page now says persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after export or expired Snooze 24h) overrides Home's Infinity snooze input, so showDismissibleBanner can return on Home; both state README rows updated, findings fix-status added, break count stays 1.
+- Ref: Ref: docs/agent/state/home-banner-calm-1-2026-12-18.md; docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md; old wire entries left as history; code untouched.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: home-banner-calm-1 fix round
+
+### 2026-12-18 21:26 CST — chats (chat: freebuff/bf002b3d277b211ffee7fd50)
+
+- Did: Fixed the 17 red tests from full-suite run c743c9a1d: updated 15 stale plain-copy assertions across 11 test files, moved the clock-skew Date header in passphraseAndClockSkew to the accepted PUT 200 for NETWORK-GAIN-LOSS-1-N/X, and fixed the real defect in useHubImportActions that hid the exporter's plain 'Nothing to export' sentence; focused 12 files/235 tests and tsc pass.
+- Ref: State page docs/agent/state/empty-states-and-errors-2026-12-18.md follow-up 2026-12-19; landing through the Merge Train; no gate, ceiling, budget, prompt or live-repo change.
+- Do not repeat: None; verify:gates and a fresh full suite are running on this branch.
+- Chat: freebuff/bf002b3d277b211ffee7fd50
+### 2026-12-18 22:04 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Shape 11 one-record end-to-end look on fresh origin/main 8a644844e and keeper build assets/index-BOtNzbAy.js at 390 x 844: followed sample rabbit Copper Creek Firestorm (NZR-201) from Herd through animal record, Edit Animal, weight form, Bench, Breeding, Tasks, Memo, Pedigree and print previews; 5 seams — 3 kits on the animal/Pedigree vs 2 in the breeding ledger (Ember Cross NZR-405 has no Firestorm x Tansy pairing), show 3 legs/GC vs 1 recorded show leg and 100% toward a GC already held, Breeding Certificate owner The Free Pedigree Project vs stored ownerName My Workspace, Pedigree card shows only Red (breed omitted), and Breeding Cert Record ID says Sample record vs seed-rabbit-breeding-active; the nine requested fields otherwise agree; no app code changed.
+- Ref: Ref: State page docs/agent/state/one-record-end-to-end-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; wire INDEX rebuilt; no plan row, gate, ceiling, budget, workflow, live repo or app code touched.
+- Do not repeat: Do not repeat: No blocker; sample-data seams in breeding ledger/Ember Cross parentage and shows legs/GC plus the certificate owner fallback need Kim's decision if any fix is wanted.
+- Chat: freebuff/61d61a3395ed8dab67342250
+### 2026-12-18 22:08 CST — chats (chat: freebuff/3a0b14d148bcebe28c38d70a)
+
+- Did: Shape 22 fresh-eyes walk on fresh origin/main 375059b8f at 390 x 844 on the keeper build with a seeded 3,000-animal Rabbit workspace: target Bulk Rabbit 1500 found by name, ear tattoo/ID, registration, sex/age filters, all 7 sort orders, Bench Quick Jump and task link, with tap counts and exact Herd/Bench no-result words; breed filter New Zealand option blocked by fixed bottom nav, memo pad has no animal link, default Adults filter hides active Juniors/Kits; no app code changed.
+- Ref: State page docs/agent/state/one-record-among-thousands-2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; docs only, no src, gate, ceiling, budget, release.yml, live deploy, prompt or AskKim/Pedigree changed.
+- Do not repeat: Breed filter New Zealand (1500) option is under the bottom nav at 390 x 844; memo pad is text only with no animal link; Herd defaults to Adults (2460) while Active (3000) includes Juniors and Kits; leave these open for a follow-up, no code changed by this look job.
+- Chat: freebuff/3a0b14d148bcebe28c38d70a
+
+### 2026-12-18 21:25 CST — chats (chat: scanner-pretag-1 fix round)
+
+- Did: Did fix round for scanner-pretag-1 fresh-eyes breaks: corrected INSTALLER-REPO-SLUG-1 to BASE_URL split (dev preview and root keeper AskKim/A3-5, /Pedigree/ AskKim/Pedigree), marked retired findings page in defects and housekeeping, and updated both state README rows; findings fix-status added, break count stays 3.
+- Ref: Ref: docs/agent/state/scanner-pretag-1-2026-12-18.md; docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; no code, workflow, plan or old wire entry changed.
+- Do not repeat: Wait: none; queue landing follows.
+- Chat: scanner-pretag-1 fix round
+### 2026-12-18 21:23 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-rebuild-2026-12-18.md on fresh origin/main 01cc1dfb0: 1 break — the Files touched list names 26 files but b51016212 changed 30, omitting .github/WORKFLOWS_GUIDE.md, KNOWLEDGE_BASE.md, docs/agent/rules/AGENT_READING_MAP.md and docs/agent/team/wire/INDEX.md.
+- Ref: Windows workflows, the WebView2 pin block, SHA-256 before extraction, runtime version and Microsoft signature checks, the Tauri CLI pin, action SHA pins, verify:windows-installer in gates.json and ci.yml, plan steps 2-3 DONE, landing commits and merges, README rows and the wire entry match; historical gate and actionlint runs and a real Windows run not re-run.
+- Do not repeat: none; the real Windows run still waits for a Windows machine.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 21:25 CST — chats (chat: freebuff/61d61a3395ed8dab67342250)
+
+- Did: Rechecked the LOW Windows shell checks row on current main: built dist/index.html has no service-worker registration script; fixed the shell AdminBuildStamp stale 'In-app update is not available yet.' sentence red-first (1 failed/16 passed -> 17 passed) to name the shell update line now that WIN-SHELL-UPDATER-1 landed; measured dormant bridge_storage_op write harmless (vaultSnapshot only lists files, write key-checked under sandbox). Plan row marked DONE; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Ref: workorder-windows-installer LOW row completed; no workflow, release.yml, live deploy, gate, ceiling, budget or prompt changed.
+- Do not repeat: Real Windows Phase 1 run and the real-Windows updater proof in desktop-wrapper/UPDATER_RELEASE.md still wait on Kim.
+- Chat: freebuff/61d61a3395ed8dab67342250
+
+### 2026-12-18 20:51 CST — chats (chat: NETWORK-GAIN-LOSS-1-U and V fix)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-U and NETWORK-GAIN-LOSS-1-V in 218732366 on fresh origin/main 95816bdf9: weather location/manual-coordinate handlers only persist settings so the settings-change effect sends one forecast request and sets weatherFailed; a storage event for pedigree_manual_offline_v1 updates the snapshot, notifies listeners and the service worker. Red-first tests failed with 2 forecast calls and manualOffline false, then passed; focused 4 files / 83 tests, tsc 0, 390 x 844 headless Chromium walk 0 page errors.
+- Ref: Plan rows U and V updated in docs/plans/workorder-network-gain-loss-1.yaml; state page docs/agent/state/network-gain-loss-1-u-v-2026-12-19.md; README rows updated; no gate, ceiling, budget, prompt or gated file changed.
+- Do not repeat: No other NETWORK-GAIN-LOSS rows fixed; release.yml and live deploy untouched.
+- Chat: NETWORK-GAIN-LOSS-1-U and V fix
+### 2026-12-18 20:59 CST — chats (chat: freebuff/f52b5edb69d4b1702b9d3556)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-S and -T in fbc92790c: fetchInstallerBuilds races the GitHub read against a 10 s timeout and returns the existing plain failure; defaultIsOffline() and isOfflineNow() now use getEffectiveOnlineStatus() so Manual Offline Mode makes no GitHub or stamp build.json request and shows the offline message. Red-first 4 focused tests failed then 3 files / 48 tests and tsc passed; 390 x 844 dev-server walk recorded on docs/agent/state/network-gain-loss-1-s-t-2026-12-19.md.
+- Ref: Land through the Merge Train.
+- Do not repeat: Nothing from Bea/Kim for S/T; plan rows N, U, V, W, X, Y remain open.
+- Chat: freebuff/f52b5edb69d4b1702b9d3556
+### 2026-12-18 21:06 CST — chats (chat: scanner-pretag-1 fresh-eyes)
+
+- Did: Did fresh-eyes read of docs/agent/state/scanner-pretag-1-2026-12-18.md on fresh origin/main 8896a585f: checked 68 lines against git, code, workflows, tests, README rows and wire; found 3 breaks (row 4 keeper/root installer repo resolves AskKim/A3-5 not Pedigree; details/failing-checks findings-page pointer stale after ea885b4aa retirement; housekeeping kept findings page/README rows stale); focused 11 files/188 tests pass.
+- Ref: Ref: docs/agent/findings/SCANNER_PRETAG_1_FRESH_EYES_2026-12-18.md; page, workflows, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: scanner-pretag-1 fresh-eyes
+
+### 2026-12-18 20:53 CST — chats (chat: freebuff/c16b4fb1f95ad0eb610a4ecf)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-W and -Y in 3a6a60c32: reloadFromNetwork() returns offline before clearing workers or caches and the build stamp shows the plain offline sentence; saveRollingSnapshotBackup stamps a monotonic saved time and key from the last saved time plus 1 ms so a backward clock correction keeps the newest rolling backup. Red-first W and Y tests failed then passed; tsc 0; keeper build verify:chunks boot 25 chunks / 1213 KiB (1,242,102 B, 10 B under the unchanged 1,242,112 B ceiling); 390 x 844 walk on dev preview build base /A3-5/ kept caches offline and restored the 3-animal rolling save.
+- Ref: docs/plans/workorder-network-gain-loss-1.yaml rows W and Y; docs/agent/state/network-gain-loss-1-wy-2026-12-19.md; Merge Train landing; no gate, ceiling, budget, prompt or other row changed.
+- Do not repeat: Other open rows N and S-V, X remain for later chats; live repo AskKim/Pedigree untouched.
+- Chat: freebuff/c16b4fb1f95ad0eb610a4ecf
+### 2026-12-18 20:48 CST — chats (chat: HOME-BANNER-CALM-1 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/home-banner-calm-1-2026-12-18.md on fresh origin/main bbc4a59bf: 40 lines (33 non-blank) checked; 1 break — the page says the shell backup banner is off Home only and that Home uses the snooze input to suppress it, but a persisted snapshot.settings.backupReminderSnoozedUntilMs (0 after a backup export, a timestamp after Snooze 24h) overrides the Home Infinity input, so showDismissibleBanner can be true again on Home; paths, quoted copy, retired findings page and defect-row history, base f22e12bf4, test names and focused 17/17 tests match; walks, red-first and old-tree build/check runs not re-run; docs only.
+- Ref: WO fresh-eyes; findings docs/agent/findings/HOME_BANNER_CALM_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
+- Do not repeat: Source state page still needs a fix round for the 1 break; the same claim is repeated in docs/README.md:114, docs/agent/README.md:110 and docs/agent/team/wire/chats.md:837.
+- Chat: HOME-BANNER-CALM-1 fresh-eyes
+### 2026-12-18 20:46 CST — chats (chat: c6de48d)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-N and -X in 6951816db: clock skew is recorded only from accepted, validated responses through recordAcceptedResponseDateSkew across fetchJsonNoStore, probeNetworkConnectivity, AdminBuildStamp, googleCalendarClient and cloudAppFolderSync; red-first tests and tsc pass; plan rows N and X updated and state page added.
+- Ref: workorder-network-gain-loss-1 claimed by c6de48d; rows N and X done, landing through the Merge Train.
+- Do not repeat: Landing through the Merge Train; other rows E, S, T, U, V, W, Y and the physical Android recheck stay open.
+- Chat: c6de48d
+### 2026-12-18 20:44 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fix round on docs/agent/state/durable-backup-now-1-2026-12-18.md: fixed all 3 fresh-eyes breaks in place and fixed the three state README rows that repeated a stale figure or called the measured boot size a ceiling.
+- Ref: Dev preview (base `/A3-5/`) boot ceiling now reads as the 1,217 KiB cap with the measured size and the 29-chunk cap; dev preview precache ceiling reads as 4,939 at landing and the current tip value; REMAINING_WORK.md and adminPlanRunSummary.ts are attributed to the parallel landing 60d897728. Stale repeated ceiling prose in the plan constraint, V3_TAG, budget reasons and old wire entries left as written; break count stays 3.
+- Do not repeat: none; D2 import/restore waits for after the V3 tag.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-18 20:33 CST — chats (chat: new-user onboarding tidy 1 fix round)
+
+- Did: Fixed 4 breaks in docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 95816bdf9, commit 33d8ac9af: rebase base is 4a2ef90e7; dev preview (base /A3-5/) precache 4,939 KiB (5,057,509 B) against the landing tree's 4,949 KiB ceiling with 10,267 B spare and the tip ceiling 4,955 KiB; onboarding landing queue-1797569333055-4a2ef90e7 / merge 24f5a30fa and fresh-eyes read landing queue-1797645378329-5dfb7774d / merge 9284aa5fc recorded; Next exact step no longer waits; both state README rows fixed; fix-status block added to findings page; break count stays 4.
+- Ref: Findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, state page docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md, both state README rows in docs/README.md and docs/agent/README.md; old wire entries left as written history; no code or other file changed.
+- Do not repeat: No other file changed; 4 breaks fixed in place and the break count stays 4.
+- Chat: new-user onboarding tidy 1 fix round
+
+### 2026-12-18 20:22 CST — chats (chat: landing timing fresh-eyes fix)
+
+- Did: Did fix all 6 breaks in docs/agent/state/landing-timing-2026-12-18.md in commit d76dbe455: enqueue 18:10:46.934 / 4 min 18.5 s to LANDED (4 min 16.1 s to push), 2a9aa60dc landed 18:06:54.3 / pushed 18:06:55, reflow gate 47 s with browser install 13 s separate, install 2-5 s, added generated KNOWLEDGE_BASE.md to Files touched, and c288e51b2 is on main (only e4199957 is not); updated both state-page README rows and added fix-status block to the findings page.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; break count stays 6; old wire entries left as written history.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: landing timing fresh-eyes fix
+### 2026-12-19 04:06 CST — chats (chat: reading cycle decision row)
+
+- Did: Added open decision row decision-reading-cycle-shape to src/domain/humanAttentionRegister.ts after owner:queue showed 66 rows and none covered the reading cycle design in AskKim/buffy ideas/reading-cycle-design-2026-12-18.md (commit 9280d3b19, paths fixed in 27e5230c2); bumped reviewed-on stamp to 2026-12-19; added state page docs/agent/state/reading-cycle-decision-row-2026-12-19.md and README rows; no existing register row changed.
+- Ref: Row decision-reading-cycle-shape in the decisions section, soft; evidence anchors on the new state page; docs and register only.
+- Do not repeat: Kim on the go-ahead and three calls: heaviest blocks (day 2 afternoon and day 3 morning), one shared cycle or one per seat, and block times; Merge Train landing follows.
+- Chat: reading cycle decision row
+
+### 2026-12-18 20:11 CST — chats (chat: landing timing fresh-eyes)
+
+- Did: Did landing timing state page fresh-eyes read on fresh origin/main 34d731369 (tip moved to bbc4a59bf): checked 114 lines against git, the named test, README rows, wire and GitHub Actions runs 50358321464, 50358992868, 50357535437, 50357367994 plus drain logs; found 6 breaks (enqueue timestamp/duration, fix landing 18:06:54.3 not 18:07:07, reflow step 47 s not 60 s, install 2 s not 3-5 s, missing KNOWLEDGE_BASE.md in files touched, c288e51b2 is on main).
+- Ref: Ref: docs/agent/findings/LANDING_TIMING_FRESH_EYES_2026-12-18.md; page, code and README not edited; docs only.
+- Do not repeat: Do not repeat: Other chats' branches and plans untouched; no source change.
+- Chat: landing timing fresh-eyes
+### 2026-12-18 20:06 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/durable-backup-now-1-2026-12-18.md on fresh origin/main 6bf64d43bbcf (tip moved to 2d1d63fd4e07 before landing): 3 breaks — the dev preview boot ceiling is misquoted (the measured boot was taken for the ceiling), the dev preview precache ceiling is stale at the tip, and the generated REMAINING_WORK/adminPlanRunSummary refresh is attributed to the wrong landing; rescue path, tests (focused 7 files / 55 tests re-run pass), paths, plan D1/D2, README rows and wire match; phone walk and broader 45/452 not re-run.
+- Ref: Findings docs/agent/findings/DURABLE_BACKUP_NOW_1_FRESH_EYES_2026-12-18.md; rows added in docs/README.md and docs/agent/README.md; target page, code, plans and old README rows not edited.
+- Do not repeat: Old wire entry and wrong ceiling text left as history; no code, plan or target page change from this read.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-18 19:42 CST — chats (chat: timings page 1 fix round)
+
+- Did: Fixed docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main 3763d0f42, commit 68d2fd4bf: line 35 now says gates changed (verify:timings added to scripts/gates.json and .github/workflows/ci.yml by 1c3a2b517) and keeps master prompt, ceilings and scorecard unchanged; break count stays 1.
+- Ref: Fix-status block added to docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md; neither README state row repeated the wrong gates-untouched claim, so no README row changed; old bo.md wire entry left as written history; no other file edited.
+- Do not repeat: Nothing.
+- Chat: timings page 1 fix round
+### 2026-12-18 19:45 CST — chats (chat: NEW-USER-ONBOARDING-TIDY-1-FRESH-EYES (chat cd9a7581a83ee2a49e1c2399))
+
+- Did: Fresh-eyes read of docs/agent/state/new-user-onboarding-tidy-1-2026-12-18.md on fresh origin/main 6bf64d43b; 4 breaks: wrong landing rebase 3176d9195 (final code parent 4a2ef90e7), stale dev preview (base /A3-5/) ceiling/spare (said 4939 KiB ceiling and 27 B spare; landing tree ceiling 4949 KiB with 10,267 B under the recorded 5,057,509 B, tip ceiling 4955 KiB), landing queue branch and merge sha absent from the old chats wire entry although landed as queue-1797569333055-4a2ef90e7 / 24f5a30fa, and stale Next exact step still waiting for that landing; seven faults/fixes, source lines, quoted wording, 5/9 screenshot count, commits and other wire claims checked; walk/red-first/build hashes not re-run; docs only.
+- Ref: WO fresh-eyes; findings docs/agent/findings/NEW_USER_ONBOARDING_TIDY_1_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; source state page, code and other README content untouched; old wire entries left as history.
+- Do not repeat: Do not repeat this read; source state page still needs a fix round for the 4 breaks; walk, red-first and old-tree build checks were not re-run; 27 B spare is repeated in both state README rows and the old wire entry.
+- Chat: NEW-USER-ONBOARDING-TIDY-1-FRESH-EYES (chat cd9a7581a83ee2a49e1c2399)
+
+### 2026-12-18 19:52 CST — chats (chat: failed-branch rule)
+
+- Did: aligned AGENTS.md, RULE_DETAILS.md and LANDING.md: own failed-* branch may be deleted after comparing with main
+- Ref: docs/agent/rules/HOUSEKEEPING.md
+- Do not repeat: nothing
+- Chat: failed-branch rule
+### 2026-12-18 19:25 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fix round for docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main b517e2b49, commit 72527439b: fixed all 8 fresh-eyes breaks in place — move attributed to cdffc3346 (parent be33c34c0), merged c6f81b037; old state draft 1020 lines / 6 flags at 2da6df9dd and 1028 / 7 after bef7417ba; code and plan line now names follow-up 75f022e4f (handoff plan + 3 source comments only) with workflows not edited and 4 rule pages path-token only; dictionary move and merge commits named; docs/README.md 6 table rows with ONE_OWNER_STORE a bullet; refs START_AS_A_NEW_ASSISTANT.md:130 and START_FAST.md:79; counts 51/394 at cdffc3346 and 63/400 at b517e2b49.
+- Ref: All 8 breaks fixed in place; break count stays 8 in docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md with a fix-status block; both README findings rows note the fix; old wire entry left as written history; source page fixed in 72527439b; no other file edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 19:31 CST — chats (chat: timings page 1 fresh-eyes)
+
+- Did: Read docs/agent/state/timings-page-1-2026-12-18.md on fresh origin/main df21e70d9 and wrote docs/agent/findings/TIMINGS_PAGE_1_FRESH_EYES_2026-12-18.md (1 break) with rows in both READMEs.
+- Ref: Fresh-eyes read only; found target line 35 and wire bo.md:42 claim gates untouched although landing commit 1c3a2b517 added verify:timings to scripts/gates.json and ci.yml; target page, rules, code and README rows not edited.
+- Do not repeat: Nothing; optional fix of the gates-untouched wording is left to a fix round.
+- Chat: timings page 1 fresh-eyes
+
+### 2026-12-18 19:17 CST — chats (chat: windows installer code defects fix round)
+
+- Did: Fix round for docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main b517e2b49, commit 9db9d239f: replaced the two wrong audit-item citations in the defect 6 and defect 7 headings with shell check references to docs/plans/workorder-windows-installer.yaml:13; break count stays 2.
+- Ref: Both README findings rows note the fix round; fix-status block added to docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md; old wire entries left as written history; README state rows did not repeat the wrong citations; no workflow or code edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fix round
+
+### 2026-12-18 19:04 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fixed 21 breaks in findings-second-pass-3-2026-12-18.md: marked the two RETIRE findings files deleted in ea885b4aa, corrected findings, source, wire and tag line refs, updated both README state rows and added the fix-status block to FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md.
+- Ref: Fix commit 605a5bf38 on branch freebuff/76ea3e02d5a6ef96ebe83198; break count stays 21; old wire entry kept as history.
+- Do not repeat: Nothing waits; all 21 breaks fixed.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 19:01 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 2c9f8c383, commit 414c2788d: noted the 3 cited findings files later deleted by ea885b4aa (12 of 14 table files remain), updated verdicts and counts to KEEP 9 / CARRIED 4 / RETIRE 1 after plan rows IMPORT-EXPORT-HUB-WORDS-1, EMPTY-STATES-1, ERROR-WORDS-1 and FIRST-IMPORT-COPY-1 now carry items for rows 2, 4, 5, 8 and 14, corrected the exporter labels, hook/editor paths and AnimalEditorModal lines, and fixed the CAL, empty-fails, EMPTY_STATES, backup-destination and ImportMappingSection refs; both README state rows updated.
+- Ref: All 7 fresh-eyes breaks fixed in place; break count stays 7 in docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as written history; no other state page, plan or code edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 19:09 CST — chats (chat: windows installer code defects fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/windows-installer-code-defects-2026-12-18.md on fresh origin/main d3d11bf7f, findings at docs/agent/findings/WINDOWS_INSTALLER_CODE_DEFECTS_FRESH_EYES_2026-12-18.md: 2 breaks — defect 6 calls the service-worker check audit item 6 and defect 7 calls update control audit item 7, but audit items 6 and 7 are the print-close and backup self-zip defects and the audit has no shell checks; both checks are in docs/plans/workorder-windows-installer.yaml:13.
+- Ref: Defect quotes, tests, code commit 58d7053e2, basis 2754c082f, page landing d969e9706/ac092106f, README rows and wire entry match; target page, code and workflows not edited.
+- Do not repeat: None.
+- Chat: windows installer code defects fresh-eyes
+
+### 2026-12-18 18:47 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-reference-moves-2026-12-18.md on fresh origin/main 9de75d811: 8 breaks (wrong be33c34c0 basis for the moved state paths; wrong old-draft add figures and 2da6df9dd removal/move commit attribution; false code/plans-not-edited claim; README table-row count; stale START_AS_A_NEW_ASSISTANT:126 and START_FAST:77 refs; stale 51/394 counts at tip 59/400; stale wire entry). Findings page docs/agent/findings/FINDINGS_REFERENCE_MOVES_FRESH_EYES_2026-12-18.md written; README rows added in docs/agent/README.md and docs/README.md.
+- Ref: Fresh tip 9de75d811; 7 moves, links, decisions, README rows and follow-up fixes matched; no state page, findings file, rule, code or plan edited.
+- Do not repeat: Nothing; the 8 breaks stay in the read-only state page.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 18:55 CST — chats (chat: empty states and errors fix round)
+
+- Did: Fix round for docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 79530bf22, commit 744a593e1: fixed all 9 fresh-eyes breaks — Calendar empty state marked fixed by 2af6b88de, counts and next job updated, seven source-anchor entries corrected, and fix-log row 13 quote completed; break count stays 9.
+- Ref: Wrote fix-status block in docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entries left as history.
+- Do not repeat: Nothing waits on another chat.
+- Chat: empty states and errors fix round
+
+### 2026-12-18 18:34 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Read findings-second-pass-3-2026-12-18.md on fresh origin/main 9de75d811: 21 breaks — two RETIRE findings files and ADD_ANIMAL_TAB_ORDER deleted in ea885b4aa while the page says 13 stay; findings line refs past EOF or wrong section; wrong source, wire and tag line refs; counts, README rows, wire entry and landing merge 560e97358 match. Wrote FINDINGS_SECOND_PASS_3_FRESH_EYES_2026-12-18.md and README rows.
+- Ref: Fresh-eyes read of findings-second-pass-3 on fresh origin/main 9de75d811: 21 breaks; target page, findings files, other README rows and code untouched.
+- Do not repeat: Nothing waits; Kim or the owner picks fixes for the 21 breaks.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 18:41 CST — chats (chat: empty states and errors fresh-eyes correction)
+
+- Did: Correction: fresh origin/main 338cea853 includes ed6f66e2b, which recorded batch 4/5 merge shas cd4cbd498 and 9de75d811; the empty states and errors fresh-eyes break count is 9, not 11.
+- Ref: Updated docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and both README rows to the fresh tip; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 9 breaks.
+- Chat: empty states and errors fresh-eyes correction
+
+### 2026-12-18 18:36 CST — chats (chat: empty states and errors fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/empty-states-and-errors-2026-12-18.md on fresh origin/main 38be51165: 11 breaks — Calendar empty state still marked failing and next job though fixed by 2af6b88de, wrong source anchors in AnimalPhotoGallery, useAnimalsCrud, useHubBackupActions, backupSentences, backupArchive, useHubImportActions and useExternalImporterBindings, batch 4/5 merge shas not recorded, and fix-log row 13 partial quote; 26 error rows fixed and strings match source, counts/commits/README/wire checked; walk claims not re-run.
+- Ref: Wrote docs/agent/findings/EMPTY_STATES_AND_ERRORS_FRESH_EYES_2026-12-18.md and added both README rows; no state page, code, README content or wire history edited.
+- Do not repeat: Nothing waits on another chat; the page owner can fix the 11 breaks.
+- Chat: empty states and errors fresh-eyes
+
+### 2026-12-18 18:18 CST — chats (chat: findings second pass 2 fix round)
+
+- Did: Fix round for docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main cec3340e6, commit 73cbe2ade: fixed all 22 fresh-eyes breaks — noted 7 of 14 findings files deleted at tip by ea885b4aa, named the 5 KEEP plan rows, corrected bo.md/index.css/ZOOM_REFLOW/WINDOWS_SHELL/JOB_8/NEW_KEEPER line refs and paths, and updated both README rows; break count stays 22.
+- Ref: Wrote fix-status block in docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added this wire entry; old wire entry left as history.
+- Do not repeat: Nothing waits on another chat; ONE_THING_TWO_NAMES and NEW_KEEPER still have no plan row.
+- Chat: findings second pass 2 fix round
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 5)
+
+- Did: landed plain sentences for rows 25-26 (print preview, iOS share/export); all 26 rows fixed with README rows updated
+- Ref: merge 9de75d811
+- Do not repeat: none
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 5
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 4)
+
+- Did: landed plain sentences for rows 20-24 (calendar import, cold store, Google Calendar, logo, factory reset) with tests and docs
+- Ref: merge cd4cbd498
+- Do not repeat: batch 5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 4
+
+### 2026-12-18 18:30 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batch 3)
+
+- Did: landed plain sentences for rows 13-19 (photos-only restore, missing photo warning, export failures, empty guard, vault, exporters, file checks) with tests and docs
+- Ref: merge 1e49733b8
+- Do not repeat: batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batch 3
+
+### 2026-12-18 18:18 CST — chats (chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2)
+
+- Did: landed plain error sentences for rows 1-12 (save, startup, toast, update, canary, editor, photos, bench, tasks, pairing, migration, store change) with tests and docs
+- Ref: merge bdd627891
+- Do not repeat: batch 3 landing, then batches 4-5
+- Chat: ERROR-COPY-RAW-DETAIL-1 batches 1-2
+### 2026-12-18 17:49 CST — chats (chat: findings second pass 2 fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-2-2026-12-18.md on fresh origin/main 047965419: 22 breaks — 7 of 14 findings files deleted at the tip by ea885b4aa, 5 KEEP files now have plan rows, wrong line refs/paths in bo.md, index.css, ZOOM_REFLOW, WINDOWS_SHELL, JOB_8 and NEW_KEEPER, and stale wire '7 KEEP still need homes'; counts 5 CARRIED / 2 RETIRE / 7 KEEP, verdicts at basis 36d610969, named commits, page landing 6c6c6a479/961d00f22 and README rows match; source page not edited.
+- Ref: Wrote docs/agent/findings/FINDINGS_SECOND_PASS_2_FRESH_EYES_2026-12-18.md and added both README rows; no findings file, state page, README content, code or plan edited.
+- Do not repeat: Nothing waits on another chat; the 5 KEEP plan rows and 2 remaining KEEP files need owner or plan attention.
+- Chat: findings second pass 2 fresh-eyes
+
+### 2026-12-18 17:33 CST — chats (chat: freebuff/25408c2473e90dc2a090e31f)
+
+- Did: Fixed CALENDAR-EMPTY-STATE-1 on fresh origin/main 5c3731238: the empty Settings calendar task row now reads No open chore has a date yet, so add a date to a chore in Tasks, then come back to export the calendar.; disabled Export 0 Open Tasks (.ICS) button and label unchanged; other screens, error rows and layout unchanged. Red-first test failed then focused 3 tests and tsc passed; empty workspace walked at 390 x 844 and 1280 x 900.
+- Ref: State page calendar-empty-state-1-2026-12-18.md with README rows; landing through the Merge Train.
+- Do not repeat: Nothing before landing; boot ceilings unchanged; no other chat work waits.
+- Chat: freebuff/25408c2473e90dc2a090e31f
+### 2026-12-18 17:50 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fix round for docs/agent/state/findings-retirement-landed-2026-12-18.md on fresh origin/main 02547f6cb, commit 7d463f99b: corrected the left-on-main count to 58 at landing merge 397263987 (59 came from 3 screenshot folders; 52 at 629ddbf38 after the REFERENCE move, 57 at the fix read), corrected the landing-time post-sweep count to 9, stated plainly that 5 KEEP/NEEDS/post-sweep files and 1 skipped file were edited in place by the link sweep, and added docs/agent/team/wire/chats.md to Files touched; fixed both README rows for this findings page.
+- Ref: All 4 fresh-eyes breaks fixed in place; break count stays 4 in docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entries left as written history; no other state page, judged or deleted findings file, plan, code or register edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 18:06 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-second-pass-1-2026-12-18.md on fresh origin/main 047965419: 7 breaks (3 cited findings files deleted after landing; stale verdicts/carriers after plan rows added by cd9e6e019; out-of-range exporter-labels ref; wrong hook/editor paths and stale editor lines; wrong or partial findings/state refs). Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md written; README rows added; four checks run before landing.
+- Ref: Findings page docs/agent/findings/FINDINGS_SECOND_PASS_1_FRESH_EYES_2026-12-18.md with break table and PART 2 proof; README rows at docs/README.md and docs/agent/README.md; no target page, findings, plan or README edited by hand; pre-commit hook refreshed src/app/adminPlanRunSummary.ts finishedToday 4 to 0.
+- Do not repeat: Nothing waits on this read; the second-pass page and its verdicts remain for Kim or the owner; files 15-40 of the CHECK list remain for later batches.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
+### 2026-12-18 17:29 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Re-checked docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 5c3731238: all 96 lines checked again against git, scripts and the public GitHub Actions API; 0 breaks; added the fresh re-check note to findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md and refreshed both README rows.
+- Ref: State page unchanged since 04d778e6a; findings page MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md; source page, code, workflows and plans not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 17:20 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fix round for docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main 0ceac9e4a, commit 054b1b376: corrected the no-code-edited lines and Files touched (added src/app/adminPlanRunSummary.ts openSteps 13 to 29), fixed the 22 second-pass page line refs and the exporter-labels ref to 75-81, and fixed both README state rows.
+- Ref: All 3 fresh-eyes breaks fixed in place; break count stays 3 in docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md with a fix-status block; old wire entry left as history; no findings file, batch page, plan, code or register edited.
+- Do not repeat: Nothing.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 17:19 CST — chats (chat: freebuff-keeper-chunk-reread)
+
+- Did: Fresh-eyes read of docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md on fresh origin/main 0e2ae3f61: 4 breaks — largestChunkKiB is 372 for both keeper (base `/`) and dev preview (base `/A3-5/`) (not 372 / 373), quoted keeper/dev-preview and audit totals are stale at the fresh tip (keeper (base `/`) 127 / 4,587 KiB, largest 371 KiB; release 3,601 KiB; audit ceiling 5,713 KiB; dev preview (base `/A3-5/`) 134 / 4,953 KiB), test adds five manifest-reuse assertions (not three), and Files changed omits generated KNOWLEDGE_BASE.md and docs/agent/team/wire/INDEX.md.
+- Ref: New findings page KEEPER_CHUNK_BUDGET_REUSE_FRESH_EYES_2026-12-18.md with README rows in both READMEs; cause, fix scripts, f250 red reproduction, 2a9 green results, chunkCount ceilings and README rows match; source page, scripts and budget file not edited.
+- Do not repeat: Nothing.
+- Chat: freebuff-keeper-chunk-reread
+### 2026-12-18 17:27 CST — chats (chat: freebuff/567216f56188ff02b21253f3)
+
+- Did: Did: Fix job TAP-AND-CONTRAST-PHONE-FIX-1 for TAP-UNDER-44-1 and CONTRAST-DOE-1: unlayered 44 px touch floor for buttons, inputs, selects, textareas and checkbox labels plus Settings privacy link hit area; selected Pedigree Doe label uses ink; red-first test phoneTapAndContrastFix.test.tsx; fresh keeper build re-walk at 390 x 844 shows 0 controls under 44 px and 0 contrast failures, selected Doe 9.88:1 and unselected Doe 5.98:1 unchanged, keeper boot at base `/` (keeper direction) is 25 chunks / 1213 KiB.
+- Ref: Ref: docs/agent/findings/TAP_AND_CONTRAST_PHONE_FIX_2026-12-18.md with README rows in docs/README.md and docs/agent/README.md; lands through the Merge Train.
+- Do not repeat: Do not repeat: No gate, ceiling, budget, prompt or live-repo change; Kim need not recheck this measurement.
+- Chat: freebuff/567216f56188ff02b21253f3
+
+### 2026-12-18 16:55 CST — chats (chat: freebuff-ci-deploy-dedup-reread-2)
+
+- Did: Fresh-eyes reread of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ac322c547: all 114 lines checked against tree, git history and public GitHub Actions API; 0 breaks. Earlier two breaks fixed in 134c709a5 and verified against deploy-pages.yml and package.json.
+- Ref: Rewrote docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md with 0 breaks, updated its README row in docs/agent/README.md and added its row in docs/README.md. Source state page, workflows, scripts and other README text were not edited.
+- Do not repeat: Nothing; local mock bash runs and housekeeping remain records only.
+- Chat: freebuff-ci-deploy-dedup-reread-2
+
+### 2026-12-18 16:40 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-retirement-landed-2026-12-18.md on fresh origin/main 629ddbf38: 4 breaks — wrong 59-left count (58 Markdown findings at landing merge 397263987), landing-time 10 post-sweep count was 9, false not-touched claim for 3 KEEP + 1 NEEDS + 1 post-sweep files edited by link fixes (+ 1 skipped), and Files touched omits docs/agent/team/wire/chats.md; 151 deletions, 307 README rows, 98 inbound links, 9 register-cited skips, plan row 12 and decisions matched.
+- Ref: New findings page docs/agent/findings/FINDINGS_RETIREMENT_FRESH_EYES_2026-12-18.md and README rows in docs/README.md and docs/agent/README.md; no state page, findings, plans, code or other README rows edited.
+- Do not repeat: Nothing; state page left unchanged for the owner.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 16:51 CST — chats (chat: freebuff/1d9429c7d497e451b84e786f)
+
+- Did: Idle shape 23 one thing, two names on fresh HEAD 9580512c8: walked the keeper build in the cloud browser at 390 x 844 (Home, Species Hub, Herd Active/Archived, active and archived animal records, Add Rabbit Record, Edit Animal, Breeding, kindling dialog, Bench, Tasks, Memo Pad, Pedigree, Settings, Import / Export Hub, About) and wrote docs/agent/state/one-thing-two-names-2026-12-18.md listing 23 keeper-facing pairs with exact wording and screen each. Weight wording is now consistent pounds and ounces; Herd filter options changed; archived/retired, kindling/litter, task/chore and backup/export pairs remain. Added docs/README.md and docs/agent/README.md rows; no app copy, code, gate, ceiling or budget changed.
+- Ref: docs/agent/state/one-thing-two-names-2026-12-18.md and README rows; landing through the Merge Train.
+- Do not repeat: Kim to recheck the wording choices and any new pairs; no other work waits.
+- Chat: freebuff/1d9429c7d497e451b84e786f
+
+### 2026-12-18 16:51 CST — chats (chat: freebuff/4dff84c7975d06dfeff0bebe)
+
+- Did: Shape 21 look job at 390 × 844 on keeper build assets/index-FBTcXqBv.js (629ddbf3): measured Home, Herd, Pedigree, Tasks and Settings all sections open in headless Chromium with touch emulation and wrote docs/agent/state/tap-and-contrast-phone-2026-12-18.md with README rows; 68 enabled controls under 44 px (Home 2, Herd 12, Pedigree 5, Tasks 13, Settings 36) and 1 contrast failure (selected Pedigree card Doe label #c88265 on #293c2e at 3.83:1); 0 placeholder or icon failures; no app code changed.
+- Ref: State page docs/agent/state/tap-and-contrast-phone-2026-12-18.md on main; lands through a queue branch and Merge Train.
+- Do not repeat: No gate, ceiling, budget, prompt or source change; Kim need not recheck the measurement here, and the next job is the fix for the 68 tap targets and the selected-card Doe pair.
+- Chat: freebuff/4dff84c7975d06dfeff0bebe
+### 2026-12-18 17:03 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Walked the keeper screens on fresh origin/main 0ae4f481d (tree 629ddbf38) for idle shapes 4 and 5: 1 failing empty state (Settings -> Calendar Integration shows only 0 open dated tasks available and a disabled export button) and 26 failing error-message rows; wrote the state page and README rows; no app code changed.
+- Ref: docs/agent/state/empty-states-and-errors-2026-12-18.md; no plan row; chat branch freebuff/8e4fdf8092620b031c8ca95b.
+- Do not repeat: Nothing before landing; next job named on the page: fix the Settings Calendar empty state, then the raw-error rows in a separate code job.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
+
+### 2026-12-18 16:29 CST — chats (chat: freebuff-timings-fresh-eyes-2)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main c6f81b037 after fix commit a40f47080: 0 breaks; all 11 fixed items, every section 5 cron and Central time, intervals, numbers, commands, scripts, paths and README rows checked; verify:timings and its focused test passed.
+- Ref: New findings page TIMINGS_FRESH_EYES_2026-12-18.md with README rows in docs/agent/README.md and docs/README.md; TIMINGS.md, scripts and workflows were not edited.
+- Do not repeat: Nothing; noted stale LANDING.md:178 30-minute cron wording left untouched because this read is read-only.
+- Chat: freebuff-timings-fresh-eyes-2
+### 2026-12-18 16:44 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-keep-homes-2026-12-18.md on fresh origin/main c6f81b037: 3 breaks (false no-code-edited claim and missing src/app/adminPlanRunSummary.ts openSteps 13 to 29 in Files touched; 22 wrong or partial second-pass page line refs; out-of-range exporter-labels-match-files.md:75-84); findings page docs/agent/findings/FINDINGS_KEEP_HOMES_FRESH_EYES_2026-12-18.md, README rows and this wire entry added.
+- Ref: 28 KEEP files, 16 plan rows/ids/counts, verdicts, suggested wording, README rows and landing commit cd9e6e019 (merge ba4b06630) checked; state page, findings, plans, code and register not edited.
+- Do not repeat: Nothing; the 3 breaks stay open in the read-only state page.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+
+### 2026-12-18 15:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Moved the 7 REFERENCE findings pages per Casey's sweep report out of docs/agent/findings into docs/agent/state with the same names: EVANS_XPEDX_FORMAT, ONE_OWNER_STORE, DEVICE_CLOCK_AND_ZONE, DATA_DICTIONARY_2026-12-16, MEMORY_MAP, SITE_FIELD_GUIDE, V4_ENGINE_SHAPE_SURVEY. All 7 are reference or survey pages, none rule-shaped. The accepted data dictionary replaces the older same-name state draft; its duplicate README rows became one state row. Fixed own sibling links, inbound links in 11 pages, README rows in both READMEs, and the 10 decision where/why strings in decisions.json; added the record docs/agent/state/findings-reference-moves-2026-12-18.md and this wire entry. No other findings file, rule text, code, workflow or plan changed; the 151 retired findings files stay deleted.
+- Ref: All 7 REFERENCE findings pages now live in docs/agent/state with the same file names; the 2026-12-16 data dictionary at state is the accepted newer version, the old state draft is removed; checks pass and the landing goes through a queue branch and Merge Train.
+- Do not repeat: Nothing; docs/plans/handoff-v4-engine-extraction.yaml line 17 and a comment in src/domain/__tests__/ddRestore1.test.ts still name the old findings dictionary/survey path, left as is because plans and code were not edited.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 15:14 CST — chats (chat: freebuff-home-content-order-1)
+
+- Did: Fixed HOME-CONTENT-ORDER-1 on fresh origin/main 46672c14d: measured Home at 1280x900 and 1440x800, ruled out DOM/CSS order and sticky overlap at scrollY 0, reproduced browser history scroll restoration reopening Home at scrollY 120 with the sample banner clipped behind the sticky nav, added red-first tests (scrollRestoration stayed auto), and fixed useRouteChrome to set history.scrollRestoration = manual so Back/Forward and reload no longer restore a saved offset; first-paint focus and hash targets keep native behaviour. 147 focused tests, tsc, build, gates, chunks and bundle budgets passed; keeper build (base /) boot 25 chunks / 1,213 KiB, dev preview build (base /A3-5/) boot 25 chunks / 1,216 KiB, ceilings unchanged.
+- Ref: Code commits 63e75a10a and efdaa2290 (merged origin/main 7055c9420; boot trim keeps keeper build base / boot at 1,242,101 B = 1,212.99 KiB) on branch freebuff/7c4da9dc56ca7573c88c0f95; findings HOME_CONTENT_ORDER_1_2026-12-18.md and state home-content-order-1-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Kim to recheck Home in a desktop browser and in the installed Windows build (Back/Forward after reload, reload on Home, and #main-content links); real Windows/WebView2 behaviour remains unproved here.
+- Chat: freebuff-home-content-order-1
+
+### 2026-12-18 15:05 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement landing on fresh origin/main f54f1cbd9: confirmed 160 RETIRE/CARRIED findings files from Casey's sweep and the three second-pass pages, deleted 151, left 9 in place as humanAttentionRegister evidence, removed 307 README rows, changed 98 inbound links to plain text naming the carrier, added docs/agent/state/findings-retirement-landed-2026-12-18.md; no source change, no screenshots touched, 7 REFERENCE files left for the separate move job.
+- Ref: Checks: audit:docs --check, verify:agent-doc-links, verify:gates, git diff --check. Landing through queue branch and Merge Train.
+- Do not repeat: Wait for the Merge Train merge; 9 skipped files wait on their owner-register rows and the 7 REFERENCE files wait on their separate move job.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+### 2026-12-18 15:16 CST — chats (chat: freebuff/c63608c381c7956dc5be9118)
+
+- Did: Built WIN-SHELL-UPDATER-1: tauri-plugin-updater with embedded minisign public key, HTTPS endpoint and requireSignedVersion; bridge_update_check/busy/apply with unsigned/tampered refusal, post-download busy re-check and native dialog/print guards; main-window update script desktop-wrapper/src-tauri/src/desktop_update.js embedded in the init script (no new chunk or precache entry) with launch check, keeper-visible waiting line, and install gated on Web Lock pedigree_db_write_v1, open dialog, running import and shell print/native-dialog busy; AdminBuildStamp waiting text; UPDATER_RELEASE.md signing and real-Windows checklist; state page, tests, plan row and wire entry.
+- Ref: Linux checks pass: tsc, windowsShellUpdater 20, adminBuildStamp 16, rustc update_gate 4, verify:versions/windows-installer/layers/plans/structure/readmes/extraction/inventory, build, verify:chunks, verify:bundle-budget (keeper and dev preview ceilings held). Real-Windows proof still open.
+- Do not repeat: Kim or a Windows chat must run the nine-step real-Windows checklist in desktop-wrapper/UPDATER_RELEASE.md (older installed build -> signed newer release -> install/restart on new version); move desktop-wrapper/updater-signing.key into the TAURI_SIGNING_PRIVATE_KEY secret and delete the working copy.
+- Chat: freebuff/c63608c381c7956dc5be9118
+### 2026-12-18 15:04 CST — chats (chat: freebuff-timings-fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/rules/TIMINGS.md on fresh origin/main b6da6ced7: 11 breaks (missing REVIEW_DECISIONS.md, watcher/cursor/claim/merge-train/security-audit/day/reset/recap/section 7 mismatches); wrote docs/agent/findings/TIMINGS_RULE_FRESH_EYES_2026-12-18.md and both README rows.
+- Ref: 11 breaks in the shared timings page; crons, triggers, 8h heartbeat, 15-minute floor and other sources matched; no rule page, check script, code or plan changed.
+- Do not repeat: Nobody; the 11 breaks remain for the timings page owner.
+- Chat: freebuff-timings-fresh-eyes
+### 2026-12-18 15:31 CST — chats (chat: freebuff/0bcf6faf50f14ac91cd8722e)
+
+- Did: Fixed SANDBOX-PORTABLE-EXE-LEAK-1 on fresh origin/main 89f39f3e1: portable and installed shared identifier org.askkim.pedigree so the single-instance plugin handed an installed EXE launch to the running portable window; portable now gets a per-sandboxes-root runtime identifier, legacy EBWebView migration is installed-only, storage_root has no shared app_data_dir fallback, manager manages before windows open; red-first guard 4 failed then 26 passed, tsc 0; state page docs/agent/state/sandbox-portable-exe-leak-1-2026-12-18.md.
+- Ref: Land through the Merge Train; no records moved or deleted.
+- Do not repeat: Windows run needed: open one portable sandbox, close portable, open installed EXE and confirm only installed data; Rust tests unrun here (no rustc).
+- Chat: freebuff/0bcf6faf50f14ac91cd8722e
+
+### 2026-12-18 14:52 CST — chats (chat: freebuff/a3385de5019e67234914d743)
+
+- Did: Fixed SETTINGS-ERASE-ALL-POSITION-1 on fresh origin/main b6da6ced7: moved the Settings erase-everything box out of the left column to the bottom of the Settings page after every section (wording, confirmation and behaviour unchanged; Storage Stress copy kept), added settingsEraseAllPosition.render test that fails on the old order, added Windows uninstall note naming %LOCALAPPDATA%\org.askkim.pedigree\ and the Settings erase box before uninstalling (uninstaller unchanged), and added the state page.
+- Ref: Land the small fix through the Merge Train.
+- Do not repeat: Kim to recheck the erase box at the bottom of Settings on phone and desktop.
+- Chat: freebuff/a3385de5019e67234914d743
+### 2026-12-18 14:54 CST — chats (chat: freebuff/7f3697890ac00093bcf40faa)
+
+- Did: Fixed WINDOWS-PORTABLE-DOUBLE-ZIP-1: reusable-windows-installer.yml uploads the portable folder instead of Compress-Archive, so the GitHub artifact is one zip with the single top-level folder, exe, WebView2 runtime and portable.marker inside; admin-test caller drops portable-zip; guard and focused tests updated; state page docs/agent/state/windows-portable-double-zip-2026-12-18.md.
+- Ref: Land through the Merge Train on fresh origin/main 46672c14d.
+- Do not repeat: Next Windows dispatch confirms the downloaded portable zips are one zip with one top-level folder.
+- Chat: freebuff/7f3697890ac00093bcf40faa
+
+### 2026-12-18 14:23 CST — chats (chat: findings-needs fresh-eyes)
+
+- Did: Fresh-eyes read of docs/agent/state/findings-needs-2026-12-18.md on fresh origin/main ec14bb317: 5 breaks; wrote docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md with PART 1/2 and added both README rows; no edits to the needs page, findings files, plans or code.
+- Ref: Findings page docs/agent/findings/FINDINGS_NEEDS_FRESH_EYES_2026-12-18.md; breaks: stale ORPHAN DECISION fixed in 17a68d333; false no-source claim because f6c20beb4 changed src/app/adminPlanRunSummary.ts openSteps 10 to 13; stale pwaUpdateManager.ts line refs; stale chats.md:903 wire ref (entry at 1029 on this tip); wrong TAG_READINESS 370-371 ref; plan row wording, counts 10 to 13 and cron line 31 matched.
+- Do not repeat: The 5 breaks remain for the needs-page author or owner; README rows repeat the stale DECISION; nothing waits on another chat; no size quoted.
+- Chat: findings-needs fresh-eyes
+### 2026-12-18 14:34 CST — chats (chat: freebuff-findings-keep-homes)
+
+- Did: Added 16 post-tag plan rows and listed 17 owner/decision items in docs/agent/state/findings-keep-homes-2026-12-18.md.
+- Ref: The 28 KEEP findings files now have a plan row or a listed owner question; no findings, batch page, code or register changed.
+- Do not repeat: Kim or Bea to decide the 17 owner/decision items left under Left for Kim or Bea.
+- Chat: freebuff-findings-keep-homes
+
+### 2026-12-18 14:21 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/ci-deploy-dedup-2026-12-18.md on fresh origin/main ec14bb317: all 114 lines (96 non-blank) checked against the workflow files, rule page, commits and the public GitHub Actions API; 2 breaks (removed deploy steps add a non-existent tsc step; after line says CI is the only place builds run though Deploy keeps its Bun build and verify:chunks); findings page docs/agent/findings/CI_DEPLOY_DEDUP_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; dedup page, rule page, code, workflows and plans not edited.
+- Ref: Two breaks in the dedup state page; the deploy workflow step lists, gate logic, LIVE_HOSTING lines, commits and Actions readings otherwise match.
+- Do not repeat: Nobody; findings second pass batch 3 still runs in another chat; KEEP rows held.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 14:22 CST — chats (chat: freebuff/1ed92e24c1c39ef1b9d90bc5)
+
+- Did: Changed installed app display names from The Free Pedigree Project to Free Pedigree Project per Kim via Bea: Windows keeper/admin-test Tauri productName, Android default appName, PWA manifest name/short_name, iOS home-screen meta title and lib.rs product-name fallback; boot locks relocked for index.html; in-app top bar, page titles, OAuth text, docs and repo name unchanged; state page docs/agent/state/installed-app-names-free-pedigree-project-2026-12-18.md added.
+- Ref: Commit on freebuff/1ed92e24c1c39ef1b9d90bc5; no artifact names renamed; NSIS/MSI output names follow productName; portable folder/zip and GitHub artifact names unchanged.
+- Do not repeat: No Windows or Android build run here; a dispatch confirms installer file names and launcher label.
+- Chat: freebuff/1ed92e24c1c39ef1b9d90bc5
+
+### 2026-12-18 13:47 CST — chats (chat: chat 807b019b)
+
+- Did: Tightened NETWORK-GAIN-LOSS-1-J marker helper/check to keep keeper boot budget unchanged: keeper build (base /) boot closure 1,242,109 B = 1,213 KiB (3 B under), verify:bundle-budget PASS for both directions; final fix commit f84d5bdc1 supersedes 3f78d33e4 and 28e78c682, focused staleShell tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit f84d5bdc1
+- Do not repeat: Land via fresh queue branch; open rows I and M-Y stay.
+- Chat: chat 807b019b
+
+### 2026-12-18 12:50 CST — chats (chat: chat 807b019b)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-J on main: stale-shell one-reload marker uses one monotonic clock anchored to wall time (freshReloadNowMs), future stamps expire; red-first staleShell.test.ts failed for forward and backward jumps, then 6 focused files / 64 tests and tsc pass.
+- Ref: workorder-network-gain-loss-1 defect J, commit 3f78d33e4
+- Do not repeat: Landing through Merge Train; open rows I and K-Y stay for other runs.
+- Chat: chat 807b019b
+### 2026-12-18 16:30 CST — chats (chat: GUIDANCE-PAGES-WIRED-2026-12-18)
+
+- Did: Wired the two AskKim/buffy guidance pages into the new-assistant reading path: pointers in docs/agent/rules/START_FAST.md, docs/agent/rules/START_AS_A_NEW_ASSISTANT.md reading order and how-we-work-together, docs/agent/rules/AGENT_READING_MAP.md section 1 and section 4, updated README rows and added docs/agent/state/new-guidance-pages-wired-2026-12-18.md; pointers only, no copied guidance.
+- Ref: State page docs/agent/state/new-guidance-pages-wired-2026-12-18.md; docs only, no code, gate, ceiling, budget, prompt or live repo change.
+- Do not repeat: None; lands through the Merge Train.
+- Chat: GUIDANCE-PAGES-WIRED-2026-12-18
+
+### 2026-12-18 13:43 CST — chats (chat: ci-deploy-dedup)
+
+- Did: Removed the duplicate CI checks from Deploy and gated the dev Pages publish on the CI push run for the exact commit; commits e25bb38e7 and fcf3e2c4f landed on main as d2c05e4fd and 3e094d451 (only .github/workflows/deploy-pages.yml changed); state page docs/agent/state/ci-deploy-dedup-2026-12-18.md.
+- Ref: CI still runs the full unit suite with coverage, versions, decisions, layers/engine/extraction, lint and builds once per push; Deploy waits for that CI run, fails closed when CI is red, cancelled, missing or late, then runs only its Bun install, Bun subpath build, verify:chunks, artifact checks, site-identity check, upload and deploy; fail-closed observed in runs 50364909754, 50366936461 and 50368691690; no post-fix successful publish observed because CI 50371929555 on 3e094d451 is red at the test-baseline gate and no Deploy run was dispatched for that tip.
+- Do not repeat: Nothing.
+- Chat: ci-deploy-dedup
+### 2026-12-18 14:04 CST — chats (chat: freebuff/0e9096aaab0aa6ecdecf50c5)
+
+- Did: Fixed the five open Windows installer code defects from the audit (friendly records folder label, print-close rejection fallback, backup self-zip skip, request_restart returning state, chooser inline rename) plus honest shell build stamp and service-worker index check; red-first 8 failed then 73 focused tests, builtServiceWorker 4, tsc and build pass; code commit 58d7053e2.
+- Ref: Land through the Merge Train on fresh origin/main 2754c082f; state page docs/agent/state/windows-installer-code-defects-2026-12-18.md.
+- Do not repeat: Windows run row and dormant bridge_storage_op check still open; rustc not installed here so Rust tests unrun.
+- Chat: freebuff/0e9096aaab0aa6ecdecf50c5
+
+### 2026-12-18 13:16 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/merge-train-timing-2026-12-18.md on fresh origin/main 961d00f22: all 96 lines (82 non-blank) checked against git, scripts and the public GitHub Actions API; 0 breaks; findings page docs/agent/findings/MERGE_TRAIN_TIMING_FRESH_EYES_2026-12-18.md, README rows and this wire entry added; source page, code, workflows and plans not edited.
+- Ref: No break in the timing state page; all GitHub Actions readings re-checked via the public API match.
+- Do not repeat: Nobody; findings second pass batches 2 and 3 still run in other chats.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 13:19 CST — chats (chat: freebuff-windows-audit-fresh-eyes)
+
+- Did: Read docs/audits/windows-installer-build-2026-12-18.md fresh on origin/main a65e86f77 and wrote docs/agent/findings/WINDOWS_INSTALLER_BUILD_AUDIT_FRESH_EYES_2026-12-18.md with 4 breaks and README rows.
+- Ref: Ref: 4 breaks in the audit: nothing run on Windows contradicted by recorded Windows builds 49501968556 and 49990832125; shell_naming.rs:24-27 misses the label format line 23; unreachable_code after app.restart() is not in the tree; windowsShellPhase1.test.ts:320-350 is past EOF and only checks the HTML reference. Pins, tags, plan, gates.json, commits and counts match.
+- Do not repeat: Do not repeat: Audit page, code, workflows and plans unchanged; only docs plus wire entry.
+- Chat: freebuff-windows-audit-fresh-eyes
+### 2026-12-18 13:20 CST — chats (chat: freebuff/1e026f468f57ac73c012d3eb)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-M: collectSharedTargetFiles wraps each share-inbox key read, name decode and delete in its own try/catch, so a later throwing key is skipped without deleting it and earlier read files are returned. Red-first incomingFilePort.test.ts read-throw and name-decode tests failed with [] instead of ['a.json'] before fix 37d0ec8fa; focused 2 files / 40 tests and tsc pass. Added state page docs/agent/state/network-gain-loss-1-m-2026-12-18.md and README rows.
+- Ref: NETWORK-GAIN-LOSS-1-M row DONE; state page and README rows on branch freebuff/1e026f468f57ac73c012d3eb.
+- Do not repeat: Plan claim on workorder-network-gain-loss-1 is live under ca8621c (refused as c1e026f); row M otherwise ready to land through the Merge Train.
+- Chat: freebuff/1e026f468f57ac73c012d3eb
+### 2026-12-18 13:21 CST — chats (chat: docs-only-ci-skip)
+
+- Did: Added docs-only path filtering: ci.yml changes job skips Test, Typecheck & Build and Build & Size Checks on docs-only diffs while both names still report skipped, and merge-train skips dev Pages dispatch on docs-only drains; measured docs-only push 961d00f22 (CI 50367879881, 16 s jobs, no deploy) and code push 0cbbf3d40 (CI 50366931247 attempt 2, 7m36s, full pipeline).
+- Ref: State page docs/agent/state/docs-only-ci-skip-2026-12-18.md; code commit 10aac766c merged as 0cbbf3d40; required Test, Typecheck & Build on Pedigree Main unchanged; branch protection, live deploy, prompts, budgets and test thresholds untouched.
+- Do not repeat: Kim decides whether the existing fail-closed deploy losing to a cancelled pending CI run on rapid landings should stay or get its own job; nothing else waits.
+- Chat: docs-only-ci-skip
+
+### 2026-12-18 13:04 CST — chats (chat: coverage-scope)
+
+- Did: Scoped CI coverage to changed src files: verify:coverage now delegates to scripts/coverage-scope.ts (full/scoped/none from the diff against previous main), CI passes COVERAGE_BASE_REF on push/PR while still running every test and writing the baseline report; shared layers, measurement inputs, over 40 files, missing base, local verify, workflow_dispatch and daily stay whole-repo; floor values unchanged; added 9 tests in src/domain/__tests__/coverageScope.test.ts and state page docs/agent/state/coverage-scoped-2026-12-18.md.
+- Ref: Whole suite still catches regressions; measured before 254.6 s whole-repo vs 279.7 s scoped one-file run on this VM; shared engine/features changes still cost the full run.
+- Do not repeat: Kim: decide whether shared layers stay whole-repo and whether a real wall-time cut (fewer tests per push) is wanted.
+- Chat: coverage-scope
+### 2026-12-18 12:33 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Claim follow-up: cfb00ae's claim was released on main fd89954d3, so workorder-network-gain-loss-1 is now claimed by cd95ede for the NETWORK-GAIN-LOSS-1-I row after the fix and docs commits.
+- Ref: Claim file docs/plans/claims/workorder-network-gain-loss-1.json and claimed_by cd95ede; fix commit a9bbc8dcd, docs commit 7ec30efe3.
+- Do not repeat: Merge train landing follows; no other defect, gate, ceiling, budget or master prompt changed.
+- Chat: network-gain-loss-1-i
+
+### 2026-12-18 12:27 CST — chats (chat: network-gain-loss-1-i)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-I: isWeatherCacheFresh now defaults to adjusted nowEpochMs(), the same clock nowIsoUtc() uses for fetchedAtIso; red-first skew tests (device behind and device ahead) failed on 36d610969 with expected live to be cache, then weatherForecast.test.ts passed 19/19 and tsc passed.
+- Ref: Fix commit a9bbc8dcd; state page docs/agent/state/network-gain-loss-1-i-2026-12-18.md; row marked DONE in workorder-network-gain-loss-1; branch lands through the Merge Train.
+- Do not repeat: Plan claim remained with cfb00ae (R landing); no gates, ceilings, master prompt or other defects changed.
+- Chat: network-gain-loss-1-i
+### 2026-12-18 14:03 CST — chats (chat: freebuff/5aef3b0d2bf27b75b94672dd)
+
+- Did: Findings retirement second pass, batch 3 (last 13 CHECK files) on fresh origin/main 5fac10d06: verdicts KEEP 10, CARRIED 1, RETIRE 2. KEEP: OFFLINE_INVENTORY_2026-12-16, ONE_THING_TWO_NAMES_2026-12-16, SCREEN_READER_FLOW_2026-12-16, SLOW_SAVE_LOADED_STORE_2026-12-16, STANDING_CHECK_COSTS_2026-12-16, TWO_TABS, EVERY_SCREEN_390_1280_2026-12-17, ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-17, ZOOM_REFLOW_200_400_2026-12-17. CARRIED: CALENDAR_BRED_DUE_2026-12-17. RETIRE: AT_REAL_SIZE_5000_ANIMALS_5000_PHOTOS_2026-12-17, DATABASE_MIGRATION_KILL_2026-12-17.
+- Ref: State page docs/agent/state/findings-second-pass-3-2026-12-18.md carries the verdict table, carriers with line refs and one-line row wording for each KEEP item; README rows added; no findings file edited, no source change, no deletion; four checks run before landing through a queue branch and the Merge Train.
+- Do not repeat: Nothing waits on the batch; Kim or the owner picks which KEEP items get a plan row or owner-register row; batch 2 landed while this job ran and was not touched.
+- Chat: freebuff/5aef3b0d2bf27b75b94672dd
+
+### 2026-12-18 12:55 CST — chats (chat: findings second pass 2)
+
+- Did: Findings retirement second pass batch 2: reviewed the 14 CHECK files on fresh origin/main 36d610969; 5 CARRIED, 2 RETIRE, 7 KEEP; wrote docs/agent/state/findings-second-pass-2-2026-12-18.md with per-file open items, carriers and suggested one-line rows; added both README rows; no findings file edited or deleted.
+- Ref: State page docs/agent/state/findings-second-pass-2-2026-12-18.md; batch 1 files and page untouched; KEEP list: ONE_THING_TWO_NAMES_2026-12-15, PHONE_WIDTH_PEDIGREE_CERTIFICATE_PRINT_2026-12-15, TAP_TARGETS_AND_CONTRAST_2026-12-15, ZOOM_REFLOW_2026-12-15, CSV_IMPORT_CLICKS_2026-12-16, DOC_REACHABILITY_2026-12-16, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-16; no size quoted.
+- Do not repeat: The 7 KEEP files still need homes for their uncarried items; nothing waits on another chat.
+- Chat: findings second pass 2
+### 2026-12-18 12:47 CST — chats (chat: freebuff/a8621c03c8b36ca6d19e6075)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-L: checkForPwaUpdateNow now races waitingRegistration.update() against an 8 s bound (UPDATE_CHECK_TIMEOUT_MS = 8000), clears the timer, and lets the existing catch return unavailable with checking false. Red-first check pwaUpdateFinalSeams.test.ts 'settles within the bound and reports unavailable (NETWORK-GAIN-LOSS-1-L)' failed with checking still true after 8000 ms before fix 19ae14119; focused 4 files / 31 tests pass, tsc 0; keeper (base `/`) boot closure 1,242,103 B (9 B under the unchanged ceiling). Added state page docs/agent/state/network-gain-loss-1-l-2026-12-18.md and README rows.
+- Ref: Land freebuff/a8621c03c8b36ca6d19e6075 through the Merge Train; plan row L [DONE], manifest handling UPDATE-CHECK-HANG-1 and rows I-N untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/a8621c03c8b36ca6d19e6075
+### 2026-12-18 12:56 CST — chats (chat: freebuff/388b6a1ccda4000316e8f649)
+
+- Did: Windows installer rebuild steps 2 and 3 plus cross-platform setup wrap: both Windows callers now use reusable-windows-installer.yml (one WebView2 159.0.4402.55 pin block, SHA-256 before expand.exe, ProductVersion and Microsoft Authenticode checks, one portable.marker, one build), Android and Windows share reusable-platform-setup.yml, actions and Tauri CLI 2.13.1 are pinned, and verify:windows-installer is in gates.json and CI with focused tests.
+- Ref: Branch freebuff/388b6a1ccda4000316e8f649; plan docs/plans/windows-installer-rebuild-2026-12-18.md steps 2-3 DONE (Markdown plan has no claimable yaml row); state page docs/agent/state/windows-installer-rebuild-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Real Windows 11 dispatch and launch of both workflows (step 4) still waits on Kim; no live repo, release.yml, deploy, prompt, budget or ceiling changed.
+- Chat: freebuff/388b6a1ccda4000316e8f649
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
+### 2026-12-18 12:52 CST — chats (chat: network-gain-loss-1-k cb41578)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-K in 4778e28c3: cacheFirst falls back to the network when caches.match fails and returns the fetched response when caches.open/cache.put fails (QuotaExceededError); red-first serviceWorker.test.ts tests failed then passed 48/48.
+- Ref: Claimed and released workorder-network-gain-loss-1; row K set [DONE]; state page docs/agent/state/network-gain-loss-1-k-2026-12-18.md and README rows added.
+- Do not repeat: Nothing; row K lands through the Merge Train.
+- Chat: network-gain-loss-1-k cb41578
+### 2026-12-18 12:39 CST — chats (chat: freebuff-findings-needs)
+
+- Did: Read the 5 NEEDS findings files from Casey's sweep on fresh origin/main b1c17aa1c, checked plans, state pages, decisions, owner register, tag bar, wire/LANDED, code and tests, and wrote docs/agent/state/findings-needs-2026-12-18.md with README rows; verdicts: 1 CARRIED (APP_UPDATE_DURING_SAVE fixed as UPDATE-RELOAD-MID-WRITE-1 in b6e4f36cf), 3 HOME rows added to docs/plans/workorder-after-tag-tidy.yaml (WebKit real-device rechecks, PHOTO-GALLERY-DIM-1, QADD-NIT-1/QADD-NIT-2), 1 DECISION (Kim or Bea approve correcting the stale 02:17 cleanup-time comments).
+- Ref: State page docs/agent/state/findings-needs-2026-12-18.md; plan docs/plans/workorder-after-tag-tidy.yaml; findings files unchanged; no code, humanAttentionRegister.ts, decisions.json or workflow changed.
+- Do not repeat: No code or findings edits; ORPHAN comment DECISION still open; PHOTO-GALLERY-DIM-1 and QADD nits wait after the V3 tag.
+- Chat: freebuff-findings-needs
+
+### 2026-12-18 12:21 CST — chats (chat: freebuff-merge-train-timing)
+
+- Did: Landed one test-only assertion in src/utils/__tests__/perfTiming.test.ts (commit a34155594, merge 42e1bde2c on queue-1797616716853-a3415559, tip c2e6d2dc3), measured Merge Train and CI phases, and wrote docs/agent/state/merge-train-timing-2026-12-18.md with README rows.
+- Ref: Queue run 50355305404 (branch status success; run red later in the drain pass), CI 50356807353 success, Deploy 50357477144 success; enqueue-to-merged 8m18s; longest phases drain 7m32s, unit suite 5m36s, deploy domain tests 3m13s; state page docs/agent/state/merge-train-timing-2026-12-18.md.
+- Do not repeat: No gate, budget or threshold changed and no source change; first queue branch failed chunk budget and was retried on fresh main.
+- Chat: freebuff-merge-train-timing
+### 2026-12-18 12:27 CST — chats (chat: landing-timing c28480b9)
+
+- Did: Did landing timing job: landed one test-only case in src/utils/__tests__/virtualWindow.test.ts (c288e51b2, queue c6b303737, merge d1e5ba9bf, main 010a83582): enqueue 18:10:49.934 to LANDED 18:15:05.48 = 4 min 15 s; CI run 50358321464 unit suite 207 s, install 3 s, typecheck 4 s, build 1 s, build-size 32 s; deploy run 50358992868 domain tests 225 s, deploy 10 s; also hit and documented the DEV_PAGES_REPO keeper-dist bug fixed by 2a9aa60dc.
+- Ref: Ref: docs/agent/state/landing-timing-2026-12-18.md; no gate, ceiling, budget, threshold, workflow or live repo changed.
+- Do not repeat: Do not repeat: Other chats' branches untouched; failed branches failed-1797612132455-c288e51 and failed-1797615146642-e419995 kept.
+- Chat: landing-timing c28480b9
+### 2026-12-18 12:43 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Findings retirement second pass, batch 1 of the CHECK list in AskKim/staging staging/findings-retirement-sweep-2026-12-18/REPORT.md: read the first 14 files in full on fresh origin/main 36d610969 and checked every open observation or undecided choice for a carrier in plans, state pages, decisions, humanAttentionRegister.ts, TAG_READINESS, LANDED, wire and current code; verdicts KEEP 11, CARRIED 2, RETIRE 1. KEEP: KEEPER_WALK_CALENDAR_AND_IMPORT_2026-12-14, KEEPER_WALK_IMPORT_EXPORT_FLOWS_2026-12-14, EMPTY_STATES_2026-12-15, ERROR_MESSAGES_2026-12-15, KEEPER_WALK_ANIMAL_RECORD_2026-12-15, KEEPER_WALK_BACKUP_RESTORE_COLD_STORE_2026-12-15, KEEPER_WALK_BREEDING_AND_KINDLING_2026-12-15, KEEPER_WALK_SETTINGS_AND_DEVICE_SETUP_2026-12-15, KEYBOARD_AND_CONTROL_NAMES_2026-12-15, LOW_END_ONBOARDING_2026-12-15, NEW_KEEPER_FIRST_TEN_MINUTES_2026-12-15. CARRIED: IMPORT_RECEIPT_WORDS, KEEPER_WALK_HERD_2026-12-15. RETIRE: ABOUT_PANEL_PLAIN_WORDS_2026-12-15.
+- Ref: State page docs/agent/state/findings-second-pass-1-2026-12-18.md carries the verdict table, carriers with line refs and one-line row wording for each KEEP item; README rows added; no findings file edited, no source change, no deletion; four checks run before landing through a queue branch and the Merge Train.
+- Do not repeat: Nothing waits on the batch; Kim or the owner picks which KEEP items get a plan row or owner-register row; files 15-28 of the CHECK list remain for a later batch.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
+### 2026-12-18 10:13 CST — chats (chat: backlog speciesMigration)
+
+- Did: Closed backlog file src/domain/speciesMigration.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/speciesMigrationBacklog.test.ts (12 tests, tests only, no source change, module never mocked): unknown and duplicate family selections, shared child and selected parent, pedigree cycle, alias preset creation, unaffected rows of every collection, solo/duplicate/shared cage moves, blank pen labels, blank-parent breedings, tasks/logs linked only through a breeding, litter allocations, shows split by results and remaining animals, absent optional collections, and a blank-species animal; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/speciesMigration.ts --coverage.reportOnFailure=true (249 files, 2379 tests before; 250 files, 2391 after), statements 91.33 (295/323) to 99.07 (320/323), branches 78.50 (241/307) to 97.39 (299/307), functions 97.95 (48/49) to 100.00 (49/49), lines 92.97 (278/299) to 100.00 (299/299); three unreachable statements and eight branch arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-speciesmigration-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog speciesMigration
+### 2026-12-18 12:14 CST — chats (chat: freebuff/121e7f227a73b8a98105f5f8)
+
+- Did: Fixed NETWORK-GAIN-LOSS-1-H on fresh origin/main 05f329df7: attachControllerChangeReloadGuard in src/storage/pwaUpdateManager.ts captured bootedWithController once, so a page that booted with no controller ignored a later waiting-worker takeover and applyPwaUpdateNow stayed applying until the 10 s timeout. The guard now tracks whether the page has a controller: the first claim still does not reload, a later takeover reloads once, and pages that booted with a controller keep their once-only reload. Red-first check controllerChangeReloadGuard.test.ts 'reloads once when a waiting worker takes over after a first claim (NETWORK-GAIN-LOSS-1-H)' failed with reload called 0 times before fix 92edddd1e; focused 5 files / 55 tests pass, tsc 0. Added state page docs/agent/state/network-gain-loss-1-h-2026-12-18.md and README rows.
+- Ref: Land freebuff/121e7f227a73b8a98105f5f8 through the Merge Train; plan row H [DONE], rows I-V and physical-phone row untouched, gates/ceilings/scorecard/master prompt untouched.
+- Do not repeat: Nothing from other chats; rows I-N remain open for separate triage.
+- Chat: freebuff/121e7f227a73b8a98105f5f8
+
+### 2026-12-18 11:34 CST — chats (chat: c637ec5)
+
+- Did: MEMO-ALL-SPECIES-1 follow-up: trimmed boot/entry size to pass both bundle budgets (keeper (base `/`) boot 1213 KiB, dev preview (base `/A3-5/`) entry 372 KiB) by moving the shared-memo save into the lazy memo screen through the existing updateSettings action; store contract is now 209 keys (memoScope and openAllSpeciesMemo only) and focused tests are 6 files / 76 tests.
+- Ref: No feature behavior changed: All species dropdown entry, Home button, persistence and separation stay; keeper and dev preview verify:bundle-budget PASS.
+- Do not repeat: Nothing waits on another chat; physical phone recheck remains for Kim.
+- Chat: c637ec5
+
+### 2026-12-18 10:49 CST — chats (chat: c637ec5)
+
+- Did: MEMO-ALL-SPECIES-1 (Kim via Bea): added a shared All species memo pad on this device; the memo pad scope dropdown lists All species beside the species pads, the All Species home page has one Open All species Memo Pad button, and the notes persist in workspace settings separate from every species pad. Focused 6 files / 78 tests passed, tsc passed, build passed, every gate passed (merge-integrity PASS), and the UI was looked at at 390x844 and 1280x900 with saving, switching scope and reload persistence checked.
+- Ref: Defect rows MEMO-ALL-SPECIES-1-A..E closed and plan moved to DONE; files src/components/SpeciesMemoScreen.tsx, src/components/ActiveSpeciesSwitcher.tsx, src/components/HomeSpeciesScreen.tsx, src/components/routes/memo.tsx, src/components/routes/home.tsx, src/hooks/useWorkspaceStore.ts, src/hooks/workspaceStore/useSpeciesProfileWrites.ts, storeFacades.ts, settings model/storage/backup/checksum/sanitization/sample data, tests; store contract 210 keys; plan file deleted and claim c637ec5 released.
+- Do not repeat: No live repo, gate, ceiling, budget, master prompt, src/App.tsx, release or deploy file changed. Physical phone recheck remains for Kim.
+- Chat: c637ec5
+### 2026-12-18 11:51 CST — chats (chat: m7-x5-arch-scan)
+
+- Did: M7 X5 of workorder-coverage-repo-sweep-3: added scripts/lib/__tests__/architectureScanArms.test.ts (3 tests, real module) for a path with no modules, a module with no index file and a missing path; scripts/lib/architecture-scan.ts statements 94.44 (17/18) to 100.00 (18/18), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 unchanged, lines 100.00 unchanged; updated the row note that X1 to X4 already landed owned suites under scripts/lib/__tests__/; no source change.
+- Ref: Row M7 X5 [DONE]; branch freebuff/da812f5443a5fe0740e0dd67 lands through the Merge Train.
+- Do not repeat: Nothing waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m7-x5-arch-scan
+
+### 2026-12-18 10:39 CST — chats (chat: freebuff/9dc4968eab4e523e3ec8c86c)
+
+- Did: Covered the reachable arms of src/domain/breedingCalendar.ts with new src/domain/__tests__/breedingCalendarArms.test.ts (5 tests, module not mocked, no source change). Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/breedingCalendar.ts (249 files, 2,376 tests): statements 91.83 (281/306) to 100.00 (306/306), branches 79.00 (207/262) to 98.85 (259/262), functions 95.45 (21/22) to 100.00 (22/22), lines 96.65 (260/269) to 100.00 (269/269). Recorded three unreachable branch arms in docs/agent/rules/COVERAGE.md: line 178 false arm and the two line 516 fallback arms.
+- Ref: Coverage-backlog item src/domain/breedingCalendar.ts; sweep workorder rows and claims left alone; no production change.
+- Do not repeat: Nothing; shared docs merged against newest origin/main and landing through the Merge Train.
+- Chat: freebuff/9dc4968eab4e523e3ec8c86c
+### 2026-12-18 10:15 CST — chats (chat: c8148ea)
+
+- Did: Completed workorder-merge-train-speedup-2: cache save-always, fixed REMAINING_WORK/wire/ask merge drivers, direct tsx in run-gates.ts, --reuse-keeper-dist in verify-bundle-budget.ts, retryTransient and per-drain render+fast-gate batching in merge-train.ts
+- Ref: none
+- Do not repeat: none
+- Chat: c8148ea
+
+### 2026-12-18 10:03 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Fresh-eyes read of docs/agent/state/landing-next-three-2026-12-14.md on fresh origin/main 028d87e66: all 90 lines checked; 6 breaks — three audit file counts each one low (2,327 vs 2,328, 2,332 vs 2,333, 2,333 vs 2,334), ARBA readiness card wording later changed to Not eligible for ARBA show registration yet and still needed, breed-alias question ruled Option C in e427e6403 rather than open owner call, and ARBA Reg (15) badge now 15 things to fix in the 3-gen tree; branch tips, queue/landing merges, train statuses, conflicts, sample counts, commands and pointers match; source page not edited.
+- Ref: Findings docs/agent/findings/LANDING_NEXT_THREE_FRESH_EYES_2026-12-18.md, README rows in docs/README.md and docs/agent/README.md; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check pass; no code, gate, ceiling or source page changed.
+- Do not repeat: Source page untouched; nothing waits on Kim.
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+### 2026-12-18 10:31 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Fresh-eyes read of docs/agent/state/coverage-weak-spots-2026-12-17.md on fresh origin/main 028d87e66: all 24 lines (19 non-blank) checked; 4 breaks found — stale In flight line 21, stale Next exact step line 24, plan path docs/plans/workorder-coverage-weak-spots.yaml removed on purpose in 30f43a7bc (written in 75bc2086e), and incomplete Files touched list on line 23; landed docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md and rows in docs/README.md and docs/agent/README.md in commit 595e4ad68 (merge 8d9566c77).
+- Ref: Findings page docs/agent/findings/COVERAGE_WEAK_SPOTS_FRESH_EYES_2026-12-18.md; source page not edited; 14 rows, test files, generated docs, coverage-floor claim and overall readings match; wire follow-up lands through the Merge Train.
+- Do not repeat: Do not re-run this fresh-eyes read on 028d87e66; source page not edited and the 4 breaks remain open for a follow-up edit; no code, source page, prompt, scorecard, deploy file, budget, gate or ceiling changed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
+### 2026-12-18 10:41 CST — chats (chat: freebuff/backlog-backupStatus)
+
+- Did: Swept the coverage backlog file src/domain/backupStatus.ts by extending src/domain/__tests__/backupStatus.test.ts from 10 to 17 tests (tests only, no source change, module never mocked): statements 85.15 (195/229) to 100.00 (229/229), branches 73.55 (203/276) to 100.00 (276/276), functions 81.25 (39/48) to 100.00 (48/48), lines 90.00 (171/190) to 100.00 (190/190); no dark arms remain.
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-backupstatus-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupStatus.ts; branch freebuff/backlog-backupStatus lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim, COVERAGE row or other row touched.
+- Chat: freebuff/backlog-backupStatus
+
+### 2026-12-18 09:57 CST — chats (chat: freebuff/backlog-syncExportBuilders)
+
+- Did: Swept the coverage backlog file src/domain/syncExportBuilders.ts with new src/domain/__tests__/syncExportBuildersCoverage.test.ts (17 tests, tests only, no source change, builders never mocked): statements 98.18 (216/220) to 100.00 (220/220), branches 82.30 (535/650) to 99.69 (648/650), functions 100.00 (18/18) unchanged, lines 98.54 (203/206) to 100.00 (206/206); two dark branch arms recorded in docs/agent/rules/COVERAGE.md (line 267 ancestor highestIagarbScore, line 488 gcField true arm).
+- Ref: Backlog only, no sweep workorder row or claim touched; added docs/agent/state/coverage-backlog-syncexportbuilders-2026-12-18.md and both docs README rows; proof command npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncExportBuilders.ts --coverage.reportOnFailure=true; branch freebuff/backlog-syncExportBuilders lands through the Merge Train.
+- Do not repeat: Nothing else; no source, workorder row, claim or other row touched.
+- Chat: freebuff/backlog-syncExportBuilders
+### 2026-12-18 10:04 CST — chats (chat: freebuff/0b99716e4489569bcf8063af)
+
+- Did: Covered the reachable arms of src/components/herd/HerdOverlays.tsx by extending src/components/__tests__/herdOverlays.render.test.tsx from 21 to 28 tests (module real; switches at the dialog stubs and the wool override). Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/herd/HerdOverlays.tsx --coverage.reportOnFailure=true: statements 79.06 (68/86) to 100.00 (86/86), branches 90.14 (128/142) to 95.07 (135/142), functions 73.07 (38/52) to 100.00 (52/52), lines 78.08 to 100.00. Recorded seven unreachable store/prop guard arms in docs/agent/rules/COVERAGE.md (lines 276, 283, 296, 337, 343, 348, 353) and removed the old HerdOverlays boundary onClose row now covered by error-boundary tests.
+- Ref: Coverage-sweep backlog item src/components/herd/HerdOverlays.tsx; no source change and no sweep workorder row or claim changed. Shared docs stay fresh against newest origin/main and land through the Merge Train.
+- Do not repeat: Nothing waits on another chat; no production change.
+- Chat: freebuff/0b99716e4489569bcf8063af
+
+### 2026-12-18 09:55 CST — chats (chat: backlog backupArchive)
+
+- Did: Covered the remaining reachable arms of src/domain/backupArchive.ts with new src/domain/__tests__/backupArchiveArms.test.ts (16 tests, module never mocked): unknown/blank MIME extensions, folder fallbacks and collisions, photo ordering, legacy snapshots without animalPhotos, skipped photos in complete READMEs, surrogate-safe CSV slicing, oversized manifest chunking, zip entry-name refusal, blank fileName parsing, manifest row fallbacks, oversized photo skip, JSON entry search and merge metadata/updatedAt/tie-break fallbacks. Measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/backupArchive.ts --coverage.reporter=text --coverage.reporter=json --coverage.reporter=json-summary --coverage.reportOnFailure=true: statements 95.38 (413/433) to 97.92 (424/433), branches 82.75 (288/348) to 96.55 (336/348), functions 100.00 (43/43) both ways, lines 96.00 (385/401) to 98.25 (394/401). Recorded unreachable arms in docs/agent/rules/COVERAGE.md: 149, 470-471, 642-645, 762/765/771-772/781-782, 906-907, 1066-1067 and 1142-1143; removed the now-covered collision-loop row.
+- Ref: Coverage backlog item src/domain/backupArchive.ts; no source change, no sweep workorder row or claim changed.
+- Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
+- Chat: backlog backupArchive
+
+### 2026-12-18 09:51 CST — chats (chat: backlog syncAndExports)
+
+- Did: Closed backlog file src/domain/syncAndExports.ts of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/domain/__tests__/syncAndExportsBacklog.test.ts (8 tests, tests only, no source change, module never mocked): photo merge blob preservation and empty timestamps, sparse snapshot merges, matched-import extras, filename defaults and reasons, missing species/name sorting, missing collection counts and payloads, both chunk-yield boundaries, sample stripping across every collection, and sparse/linked species exports; measured with npx vitest run src/domain/__tests__ --coverage --coverage.include=src/domain/syncAndExports.ts --coverage.reportOnFailure=true (248 files, 2371 tests before; 249 files, 2379 after), statements 91.21 (301/330) to 100.00 (330/330), branches 61.73 (263/426) to 99.29 (423/426), functions 85.29 (58/68) to 100.00 (68/68), lines 93.47 (272/291) to 100.00 (291/291); three branch arms (191, 829, 846) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-syncandexports-2026-12-18.md; README rows added; no work-order row or other row marked; branch lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog syncAndExports
+
+### 2026-12-18 09:27 CST — chats (chat: backlog AnimalPhotoGallery)
+
+- Did: Closed backlog file src/components/AnimalPhotoGallery.tsx of workorder-coverage-repo-sweep-3 (rows and claims left alone) with new src/components/__tests__/animalPhotoGalleryBacklog.render.test.tsx (21 tests, tests only, no source change, component never mocked): inspectRequest effect, upload/caption/primary/delete/hydration refusal fallbacks, caption pulse timer, zero-byte and missing-name metadata, thumbnail and alt fallbacks, delete focus return to Add Photos, backdrop close and deferred hydration cancellation; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/AnimalPhotoGallery.tsx --coverage.reportOnFailure=true (234 files, 2,740 tests before with one unrelated syncConflictHarnessPanel timeout; 235 files, 2,761 after), statements 93.05 (268/288) to 97.91 (282/288), branches 81.14 (185/228) to 92.98 (212/228), functions 96.77 (60/62) to 100.00 (62/62), lines 93.86 (245/261) to 98.46 (257/261); six defensive statements (238, 240, 398-400, 409) and 16 branch arms (238, 239, 273, 306, 310, 323, 401, 409, 526, 639, 650, 898, 909) recorded in docs/agent/rules/COVERAGE.md.
+- Ref: State page docs/agent/state/coverage-backlog-animalphotogallery-2026-12-18.md; README rows added; no work-order row or other row marked; branch freebuff/animal-photo-gallery-coverage lands through the Merge Train.
+- Do not repeat: Nothing; do not re-measure the recorded unreachable arms; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog AnimalPhotoGallery
+
+### 2026-12-18 09:20 CST — chats (chat: freebuff/2773f8f79271e90a75c3bc19)
+
+- Did: Covered the reachable arms of src/storage/photoHydration.ts with src/storage/__tests__/photoHydrationArms.test.ts (18 tests, module not mocked). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/photoHydration.ts: statements 91.26 (188/206) to 99.51 (205/206), branches 74.45 (137/184) to 98.91 (182/184), functions 94.28 (33/35) to 100 (35/35), lines 96.04 (170/177) to 99.43 (176/177). Recorded three unreachable arms in docs/agent/rules/COVERAGE.md: statement 96 and branch arms 344 and 391.
+- Ref: Coverage-sweep backlog item src/storage/photoHydration.ts after sqliteRowMappers and sqliteRowWriters; no source change and no sweep workorder row or claim changed.
+- Do not repeat: Shared docs merged against newest origin/main and landing through the Merge Train; nothing waits on another chat.
+- Chat: freebuff/2773f8f79271e90a75c3bc19
+
+### 2026-12-18 09:12 CST — chats (chat: backlog PrintPreviewModal)
+
+- Did: Swept the coverage backlog file src/components/PrintPreviewModal.tsx with new src/components/__tests__/printPreviewCoverage.render.test.tsx (24 tests, tests only, no source change, module never mocked): statements 93.24 (400/429) to 97.66 (419/429), branches 78.01 (220/282) to 92.55 (261/282), functions 96.29 (52/54) to 98.14 (53/54), lines 94.86 to 98.53; remaining timer, ref-absence, hidden-callback and stylesheet guard arms recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Backlog outside workorder-coverage-repo-sweep-3 (no workorder row or claim touched); added docs/agent/state/coverage-backlog-print-preview-modal-2026-12-18.md and both docs README rows.
+- Do not repeat: Branch freebuff/print-preview-coverage lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog PrintPreviewModal
+
+### 2026-12-18 08:48 CST — chats (chat: backlog sqliteRowWriters)
+
+- Did: Swept the coverage backlog file src/storage/sqliteRowWriters.ts with new src/storage/__tests__/sqliteRowWritersCoverage.test.ts (31 tests, tests only, no source change, real SQLite schema): statements 59.25 (48/81) to 98.76 (80/81), branches 39.31 (285/725) to 100.00 (725/725), functions 54.16 (13/24) to 100.00 (24/24), lines 62.33 (48/77) to 98.70 (76/77); one defensive image-lookup catch at line 104 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Marked the sqliteRowWriters backlog line [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; added docs/agent/state/coverage-backlog-sqliterowwriters-2026-12-18.md and both docs README rows; pair recorded.
+- Do not repeat: Branch freebuff/backlog-sqliterowwriters lands through the Merge Train; no source, prompt, scorecard, deploy file, budget or AskKim/Pedigree changed.
+- Chat: backlog sqliteRowWriters
+
+### 2026-12-18 08:43 CST — chats (chat: sweep M8 A3)
+
+- Did: M8 A3 of workorder-coverage-repo-sweep-3 (src/app/animalCsvConfig.ts), tests only: extended src/app/__tests__/animalCsvConfigArms.test.ts from 4 to 11 tests for a config with no weight column, a duplicated Animal Name header, an unrecognised birth date, the sex normaliser, fallback species/default unit, a missing legs-count default and every export column plus the empty-parent fallback; measured with npx vitest run src/app/__tests__/animalCsvConfigArms.test.ts --coverage --coverage.include=src/app/animalCsvConfig.ts --coverage.reportOnFailure=true: statements 63.04 (29/46) to 100.00 (46/46), branches 65.71 (46/70) to 100.00 (70/70), functions 39.28 (11/28) to 100.00 (28/28), lines 61.36 (27/44) to 100.00 (44/44); no dark arms, no source change.
+- Ref: Row M8 A3 set [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a3-2026-12-18.md; README rows updated; closed note in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a3-animal-csv-config merged onto fresh origin/main e1518a1c7 with both sides of the four shared docs files kept; queue through the Merge Train.
+- Do not repeat: Landing waits on the Merge Train; no other chat needs to act.
+- Chat: sweep M8 A3
+
+### 2026-12-18 08:33 CST — chats (chat: backlog sqliteRowMappers)
+
+- Did: Closed backlog file src/storage/sqliteRowMappers.ts of workorder-coverage-repo-sweep-3 with new src/storage/__tests__/sqliteRowMappersCoverage.test.ts (30 tests, tests only, no source change): every mapper driven with rich, sparse and malformed rows; measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteRowMappers.ts --coverage.reportOnFailure=true, statements 92.91 (118/127) to 100.00 (127/127), branches 70.05 (482/688) to 100.00 (688/688), functions 91.89 (34/37) to 100.00 (37/37), lines 93.49 to 100.00; no dark statement, branch arm or function remains; state page docs/agent/state/coverage-backlog-sqliterowmappers-2026-12-18.md.
+- Ref: Lands through the Merge Train; work-order [DONE] backlog line added, COVERAGE.md closed note added, README rows added.
+- Do not repeat: Nothing; main tip recorded after landing.
+- Chat: backlog sqliteRowMappers
+
+### 2026-12-18 08:26 CST — chats (chat: sweep M8 A6)
+
+- Did: Row M8 A6 of workorder-coverage-repo-sweep-3 on src/native/pedigreeBridge.ts: tests only, no source change. New src/native/__tests__/pedigreeBridgeArms.test.ts (22 tests, real bridge never mocked) proves an absent window/document/URL/btoa, Android and iOS bridge methods throwing Error and non-Error strings on export, vault sync and control posts, and adapter capabilities reported false by the shell, plus the remaining reachable dark arms (SharedArrayBuffer copy, legacy receiver and origin refusal, container info fields and fallbacks, reminders, native print payload, OAuth refusals, incoming file limits and unsubscribe, Android onmessage host, Web Share success, download catches, diagnostic ring cap, vault defaults, subscribeOAuthRedirect). Measured with npx vitest run src/native --coverage --coverage.include=src/native/pedigreeBridge.ts --coverage.reportOnFailure=true (4 files, 70 tests before; 5 files, 92 after): statements 92.54 (509/550) to 98.36 (541/550), branches 83.03 (372/448) to 98.21 (440/448), functions 95.29 (81/85) to 100.00 (85/85), lines 93.79 (499/532) to 98.30 (523/532).
+- Ref: Row M8 A6 marked [DONE] in docs/plans/workorder-coverage-repo-sweep-3.yaml; state page docs/agent/state/coverage-sweep-3-m8-a6-2026-12-18.md; README rows in docs/README.md and docs/agent/README.md; residual rows in docs/agent/rules/COVERAGE.md; branch freebuff/m8-a6-pedigree-bridge lands through the Merge Train.
+- Do not repeat: No source change. Nine defensive statements (428, 470, 673, 719, 911, 1105, 1113, 1131, 1146) and eight branch arms (427, 469, 672, 718, 1096 false, 1112, 1128 false, 1130) stay dark and are recorded in COVERAGE.md; do not re-measure them. No prompt, scorecard, deploy file, budget or AskKim/Pedigree change.
+- Chat: sweep M8 A6
+
+### 2026-12-18 08:17 CST — chats (chat: sweep M8 A5)
+
+- Did: Closed workorder-coverage-repo-sweep-3 row M8 A5 (src/utils/webFileActions.ts) with tests only, no source change: new src/utils/__tests__/webFileActionsRefusals.test.ts (16 tests) proves a download the host refuses, a sanitised file name before OPFS staging, a host with no share sheet, and the remaining reachable dark arms; measured with npx vitest run src/utils/__tests__ --coverage --coverage.include=src/utils/webFileActions.ts --coverage.reportOnFailure=true, statements 97.80 (267/273) to 99.63 (272/273), branches 91.81 (213/232) to 100.00 (232/232), functions 97.22 (35/36) unchanged, lines 97.70 (255/261) to 99.61 (260/261); only line 65 and its anonymous function stay dark, recorded in docs/agent/rules/COVERAGE.md
+- Ref: row M8 A5 on branch freebuff/m8-a5-web-file-actions from fresh origin/main f8ace68eb; docs/plans/workorder-coverage-repo-sweep-3.yaml marked [DONE]; state page docs/agent/state/coverage-sweep-3-m8-a5-2026-12-18.md
+- Do not repeat: next sweep rows in M8 are A1, A3, A4 and A6; do not re-measure src/utils/webFileActions.ts line 65
+- Chat: sweep M8 A5
+
+### 2026-12-18 08:10 CST — chats (chat: sweep M8 A4)
+
+- Did: Closed row M8 A4 of workorder-coverage-repo-sweep-3 on src/app/pedigreePdfActions.ts with new src/app/__tests__/pedigreePdfActionsRefusals.test.ts (19 tests, tests only, no source change, module real with real scan, builders, warning store and web PDF adapter): clean print without a dialog, unprintable name asking first with yes/cancel/no-dialog, all four byte builders throwing, and photo/logo/parent/companion fallback arms; the row's quoted 75.0/68.1/80.0 with 7 dark statements was stale after 75bc2086e; measured with npx vitest run src/app/__tests__/pedigreePdfActionsRefusals.test.ts --coverage --coverage.include=src/app/pedigreePdfActions.ts --coverage.reportOnFailure=true: before fresh origin/main (existing suite alone) and after (new suite alone, 19 tests) both statements 100.00 (28/28), branches 100.00 (47/47), functions 100.00 (5/5), lines 100.00 (24/24); no dark arm remains; state page docs/agent/state/coverage-sweep-3-m8-a4-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a4-pedigree-pdf-actions through the Merge Train.
+- Do not repeat: Nothing; the row's no-selection shape does not exist in this module and no arm stays dark.
+- Chat: sweep M8 A4
+
+### 2026-12-18 07:46 CST — chats (chat: sweep M8 A2)
+
+- Did: Closed row M8 A2 of workorder-coverage-repo-sweep-3 on src/app/ports/incomingFile.tsx with new src/app/__tests__/incomingFilePortArms.test.tsx (8 tests, tests only, no source change): empty chosen file and empty shared-inbox entry, native payload over the guard, rejecting shared-inbox reader, two-file sort, launchQueue with no files, service-worker share-intake observer, web readBytes; measured statements 93.19 (137/147) to 97.95 (144/147), branches 87.83 (65/74) to 94.59 (70/74), functions 87.50 (35/40) to 95.00 (38/40), lines 93.84 (122/130) to 97.69 (127/130); three dark statements and four branch arms recorded in docs/agent/rules/COVERAGE.md; state page docs/agent/state/coverage-sweep-3-m8-a2-2026-12-18.md; row marked [DONE].
+- Ref: Land freebuff/m8-a2-incoming-file through the Merge Train.
+- Do not repeat: Nothing; private helpers useIncomingFilePort and IncomingFilePortProvider stay unreachable without a production change.
+- Chat: sweep M8 A2
+
+### 2026-12-18 07:44 CST — chats (chat: sweep M8 A1)
+
+- Did: Did M8 A1 of workorder-coverage-repo-sweep-3 (src/app/pedigreeAppWiring.ts), tests only, no source change: extended src/app/__tests__/pedigreeAppWiringRefusals.test.ts from 9 to 22 tests (module never mocked) to prove an iOS bridge with no storage port leaves the ideas store null and makes createPedigreeStorageRuntime refuse, a wiring with no bridge creates and caches the default adapter, and the lazy-route update callbacks resolve when the update port answers nothing, plus forwarded callbacks, vault export/restore, print/download, encrypted ZIP, P2P, deep links, QR and the blank-species fallback; measured with npx vitest run src/app/__tests__/pedigreeAppWiringRefusals.test.ts --coverage --coverage.include=src/app/pedigreeAppWiring.ts --coverage.reportOnFailure=true (1 file, 9 tests before; 22 after), statements 64.92 (87/134) to 100.00 (134/134), branches 55.38 (36/65) to 100.00 (65/65), functions 38.88 (21/54) to 100.00 (54/54), lines 64.12 (84/131) to 100.00 (131/131).
+- Ref: Row M8 A1 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m8-a1-2026-12-18.md and README rows added; COVERAGE.md closed note only, no dark arms; branch freebuff/m8-a1-wiring-refusals lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: sweep M8 A1
+
+### 2026-12-18 07:15 CST — chats (chat: freebuff/m7-x3-merge-integrity)
+
+- Did: Did M7 X3 of workorder-coverage-repo-sweep-3 (scripts/lib/merge-integrity.ts), tests only, no source change: new scripts/lib/__tests__/mergeIntegrityLegs.test.ts (17 tests, real module never mocked) builds throwaway git repos for a clean merge that drops nothing, first- and second-parent whole-tree copies, a stale single file, path drops from both sides and from one side, more than 20 dropped paths, a stale allowedDrops entry after a later restore, an entry naming only one path, a missing .gitattributes, a shallow clone SKIP, a no-merge-base history and a no-ref SKIP; measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true --coverage.include=scripts/lib/merge-integrity.ts (250 files, 2,394 tests after, one unrelated alpha3ModularWiring failure), statements 89.95 (197/219) to 98.17 (215/219), branches 68.11 (126/185) to 89.18 (165/185), functions 87.50 (42/48) to 100.00 (48/48), lines 93.88 (169/180) to 99.44 (179/180).
+- Ref: Claim row M7 X3 is [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x3-2026-12-18.md; README rows updated; four defensive dark statements (109, 233, 268, 334) and 20 branch arms recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m7-x3-merge-integrity lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m7-x3-merge-integrity
+
+### 2026-12-18 07:13 CST — chats (chat: c07a0e2)
+
+- Did: M7 X4 of workorder-coverage-repo-sweep-3 (scripts/lib/skip-table.ts, scripts/lib/module-cycles.ts), tests only, no source change: new scripts/lib/__tests__/architectureTables.test.ts (9 tests, both modules real) proves a skip-table line that matches nothing, a skip table with no rows, a digit run too large to be finite, rewrite and figure-problem paths, and a cycle scan on an acyclic graph plus cycles through relative, alias, index and self imports. Measured with COVERAGE_AREA=scripts npx vitest run src/domain/__tests__ scripts --coverage --coverage.reportOnFailure=true (249 files, 2,377 tests before; 250 files, 2,386 after, one unrelated failure in alpha3ModularWiring.test.ts): skip-table.ts statements 95.83 (23/24) to 100.00 (24/24), branches 92.85 (13/14) to 100.00 (14/14), functions 100.00 (5/5), lines 100.00 (21/21); module-cycles.ts statements 98.63 (72/73) to 100.00 (73/73), branches 95.34 (41/43) to 97.67 (42/43), functions 100.00 (8/8), lines 100.00 (58/58). One unreachable branch arm at line 112 recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Row M7 X4 [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x4-2026-12-18.md; README rows updated; branch freebuff/07a0e2bf92df96bcd9363b4a lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: c07a0e2
+
+### 2026-12-18 07:08 CST — chats (chat: M7 X1 chunkBudgetDevPreview)
+
+- Did: M7 X1 of workorder-coverage-repo-sweep-3 (scripts/lib/chunk-budget-dev-preview.ts), tests only for the module: new scripts/lib/__tests__/chunkBudgetDevPreview.test.ts (14 tests, real module) proves the preview budget against a tree-shaped fixture with a devPreview branch and the same tree with no dev preview, all writer refusals and the keeper/dev caps split. Measured with npm run coverage:scripts (same shard command plus --coverage.reportOnFailure=true because of the unrelated alpha3ModularWiring.test.ts failure; 249 files, 2,377 tests before; 250 files, 2,391 after): statements 0.00 (0/51) to 98.03 (50/51), branches 0.00 (0/63) to 96.82 (61/63), functions 0.00 (0/6) to 100.00 (6/6), lines 0.00 (0/48) to 97.91 (47/48); three unreachable arms (71, 170/171) recorded in docs/agent/rules/COVERAGE.md. The row's quoted 47 statements and no-test-imports wording were stale: a src app suite imported it but sat outside the scripts shard, and this is the second scripts/lib suite after X2 landed the first.
+- Ref: Row M7 X1 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m7-x1-2026-12-18.md and README rows added; branch freebuff/de68010748c9f0e14ba315c8.
+- Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
+- Chat: M7 X1 chunkBudgetDevPreview
+
+### 2026-12-18 06:43 CST — chats (chat: cda7ea53)
+
+- Did: M7 X2 of workorder-coverage-repo-sweep-3 (scripts/lib/framework-paths.ts), tests only for the module: new scripts/lib/__tests__/frameworkPaths.test.ts (6 tests, first owned scripts suite) measures 71.42/44.44/50.00/75.00 (10/14 stmts, 4/9 branches, 2/4 funcs, 9/12 lines) to 100 across all four: inside the framework, outside it, exactly a framework directory root, sibling prefix, backslashes, env root forms, frameworkDir explicit/default, frozen constants. Fixed a real wiring defect red-first: vitest projects scanned only src and coverage:scripts filtered only src/domain/__tests__, so a scripts test could not run; vitest.config.ts now scans scripts and coverage:scripts runs src/domain/__tests__ scripts. Shard run 248 files/2,371 tests to 249/2,377, one unrelated failure in alpha3ModularWiring.test.ts on csvImporterArms.test.ts.
+- Ref: Row M7 X2 [DONE], branch freebuff/cda7ea5371abeedc70ccb113 from origin/main 310fed0ab
+- Do not repeat: Other M7 chats also touch vitest.config.ts/package.json; keep both sides if the train quarantines.
+- Chat: cda7ea53
+
+### 2026-12-18 06:35 CST — chats (chat: freebuff/3c3f76b0cee8a8d0a842539e)
+
+- Did: Did M6 F5 of workorder-coverage-repo-sweep-3 (src/features/document-export/htmlPrintPackage.ts), tests only, no source change: new htmlPrintPackageArms.test.ts (11 tests) covers a package with no custom stylesheet, a script tag escaped in title/subtitle/footer (bodyHtml is left as given; the file strips nothing), a blank title falling back to Printable Document, whitespace-only chrome, subtitle/footer/landscape/customCss, print and download dispatch, and the feature module lifecycle; measured with npx vitest run src/features --coverage --coverage.include=src/features/document-export/htmlPrintPackage.ts (8 files, 88 tests to 9 files, 99 tests), branches 0.00 (0/17) to 100.00 (17/17), statements 0.00 (0/17) to 100.00 (17/17), functions 0.00 (0/7) to 100.00 (7/7), lines 0.00 (0/17) to 100.00 (17/17).
+- Ref: Row M6 F5 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f5-2026-12-18.md; README rows updated; no dark arm remains and COVERAGE.md has the closed note only; branch freebuff/3c3f76b0cee8a8d0a842539e lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/3c3f76b0cee8a8d0a842539e
+
+### 2026-12-18 06:24 CST — chats (chat: m6-f3 680bd1f2)
+
+- Did: Did M6 F3 of workorder-coverage-repo-sweep-3 (src/features/reminders/reminderSchedule.ts), tests only, no source change: extended the existing reminderSchedule.test.ts from 17 to 25 tests for due-exactly-now, empty-list rebuild, stale snooze and invalid milestone anchor targets, and the reachable dark arms; measured with npx vitest run src/features/reminders --coverage --coverage.include=src/features/reminders/reminderSchedule.ts, statements 91.96 (103/112) to 95.53 (107/112), branches 83.48 (91/109) to 94.49 (103/109), functions 100.00 (11/11), lines 98.88 to 100.00.
+- Ref: Row M6 F3 marked [DONE]; state page docs/agent/state/coverage-sweep-3-m6-f3-2026-12-18.md; README rows updated; residual dark arms 136, 178, 180, 222, 277 and 296 recorded in docs/agent/rules/COVERAGE.md; branch freebuff/m6-f3 lands through the Merge Train.
+- Do not repeat: No pending waits; no AskKim/Pedigree push and no live deploy.
+- Chat: m6-f3 680bd1f2
+
+### 2026-12-18 06:15 CST — chats (chat: freebuff/03cd13cbd29fe4507e133a2d)
+
+- Did: Row M6 F4 of workorder-coverage-repo-sweep-3: extended src/features/backup-vault/__tests__/portableVaultCaps.test.ts from 6 to 13 tests (tests only, no source change, module never mocked) to prove a compressed archive without vault-backup.json, an envelope for newer format engine-portable-vault-v2, the pre-parsed object path, non-object envelopes, expected app-format tag match/mismatch, uncompressed export and the feature module lifecycle. Measured with npx vitest run src/features/backup-vault --coverage --coverage.include=src/features/backup-vault/portableVault.ts --coverage.reportOnFailure=true (1 file, 6 tests before; 1 file, 13 after): statements 76.92 (40/52) to 100.00 (52/52), branches 76.19 (32/42) to 100.00 (42/42), functions 55.55 (5/9) to 100.00 (9/9), lines 76.47 (39/51) to 100.00 (51/51); no dark arms, no unreachable notes added.
+- Ref: Row M6 F4 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f4-2026-12-18.md and both README rows added; branch freebuff/03cd13cbd29fe4507e133a2d lands through the Merge Train.
+- Do not repeat: No source file changed; no fake tests; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/03cd13cbd29fe4507e133a2d
+
+### 2026-12-18 05:56 CST — chats (chat: freebuff/m6-f2)
+
+- Did: Row M6 F2 of workorder-coverage-repo-sweep-3: new src/features/csv-importer/__tests__/csvImporterArms.test.ts (22 tests, tests only, no source change) covers a duplicate header column, a row shorter than its header, an import where every row fails validation, plus column overrides, every field type, validation, unmapped columns, runCsvImport save outcomes and the feature module lifecycle. Measured with npx vitest run src/features/csv-importer --coverage --coverage.include=src/features/csv-importer/csvImporter.ts --coverage.reportOnFailure=true (2 files, 17 tests before; 3 files, 39 after): statements 59.15 (84/142) to 99.29 (141/142), branches 41.26 (52/126) to 98.41 (124/126), functions 53.33 (8/15) to 100.00 (15/15), lines 59.55 (81/136) to 100.00 (136/136); two dark arms stay (222, 227) with reasons in docs/agent/rules/COVERAGE.md.
+- Ref: Row M6 F2 marked [DONE] with the pair; state page docs/agent/state/coverage-sweep-3-m6-f2-2026-12-18.md and README rows added; branch freebuff/m6-f2 lands through the Merge Train.
+- Do not repeat: No source file changed; no fake test for 222 or 227; no AskKim/Pedigree push and no live deploy.
+- Chat: freebuff/m6-f2
+
+### 2026-12-18 05:52 CST — chats (chat: freebuff-m6-f1)
+
+- Did: Row M6 F1 of workorder-coverage-repo-sweep-3 on branch freebuff/01fee9670d4a675cf3aff3a5: new src/features/ocr-parser/__tests__/ocrTextPipelineArms.test.ts (6 tests, tests only, no source change) covers every zone side, repeated-key skip, regex fallbacks and empty captures, normalizer, module lifecycle, empty text layer and an 800-token stream with and without confidence; focused command before 0.00/0.00/0.00/0.00 because the folder had no test (residuals suite alone 90.24/64.71/100/95.83), after statements 98.78 (81/82), branches 96.07 (49/51), functions 100.00 (22/22), lines 100.00 (72/72); one statement (60) and two branch arms (60, 167) stay dark and are recorded in docs/agent/rules/COVERAGE.md.
+- Ref: Row M6 F1 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m6-f1-2026-12-18.md and README rows added; branch lands through the Merge Train.
+- Do not repeat: No AskKim/Pedigree push, no live deploy.
+- Chat: freebuff-m6-f1
+
+### 2026-12-18 05:38 CST — chats (chat: freebuff/db62d0a873dd15155a680c55)
+
+- Did: Row M5 E6 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/browserProbesArms.test.ts (18 tests, tests only, real module never mocked) covers each probe answering absent, throwing and present plus the error classifiers, IDB connection and transaction tracking with throwing edges, closeTrackedDb, broadcast-channel tracking and release, pending web-lock aborts, the foreground transfer lease and the IndexedDB OPFS dumper. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserProbes.ts (17 files, 316 tests before; 18 files, 334 after): statements 58.52 (103/176) to 100.00 (176/176), branches 54.16 (52/96) to 100.00 (96/96), functions 58.33 (21/36) to 100.00 (36/36), lines 62.04 (103/166) to 100.00 (166/166); no dark arms.
+- Ref: Row M5 E6 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e6-2026-12-18.md and README rows added; COVERAGE.md notes no dark arms; branch freebuff/db62d0a873dd15155a680c55 lands through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: freebuff/db62d0a873dd15155a680c55
+
+### 2026-12-18 05:25 CST — chats (chat: freebuff-m5-e5)
+
+- Did: row M5 E5 of workorder-coverage-repo-sweep-3: new src/engine/__tests__/nativeBridgeStorageAdapterRefusals.test.ts (8 tests, tests only) covers an absent bridge, a bridge whose capabilities report no native bridge, refused writes and deletes with and without a host error, bad read/list shapes and every reachable dark arm of src/engine/storage/nativeBridgeStorageAdapter.ts. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/nativeBridgeStorageAdapter.ts --coverage.reportOnFailure=true (16 files, 300 tests to 17 files, 308 tests): statements 73.41 (58/79) to 100.00 (79/79), branches 55.38 (36/65) to 100.00 (65/65), functions 95.00 (19/20) to 100.00 (20/20), lines 84.12 (53/63) to 100.00 (63/63); no dark arms remain.
+- Ref: Row M5 E5 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e5-2026-12-18.md and README rows added; branch freebuff/9a94256767e3f33ceb2be2e6 lands through the Merge Train.
+- Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy.
+- Chat: freebuff-m5-e5
+
+### 2026-12-18 05:11 CST — chats (chat: freebuff-m5-e4)
+
+- Did: row M5 E4 of workorder-coverage-repo-sweep-3: the file has no start/stop functions, so the row was wrong-shaped; new src/engine/__tests__/lifecycleCoordinatorArms.test.ts (11 tests, tests only) covers the real dark arms of src/engine/storage/lifecycleCoordinator.ts — visibility and pause probes, checkpoint before and after yield, paused-job subscribers and resume, release failures on hidden/pagehide, the foreground-transfer lease defer path and minor-job auto-resume; measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/lifecycleCoordinator.ts --coverage.reportOnFailure=true (15 files, 279 tests before; 16 files, 290 after): statements 55.00 (55/100) to 100.00 (100/100), branches 40.38 (21/52) to 100.00 (52/52), functions 29.62 (8/27) to 100.00 (27/27), lines 55.55 (55/99) to 100.00 (99/99); no dark arm.
+- Ref: Row M5 E4 marked [DONE] with the measured pair; state page docs/agent/state/coverage-sweep-3-m5-e4-2026-12-18.md and README rows added; COVERAGE.md notes the row closed with no dark arms; branch freebuff/f89fd43af8420abe2fac4a2a lands through the Merge Train.
+- Do not repeat: Nothing waits.
+- Chat: freebuff-m5-e4
+
 ### 2026-12-18 05:04 CST — chats (chat: freebuff/763dfdbab3a60b77b65bcdc3)
 
 - Did: Closed M5 E3 of workorder-coverage-repo-sweep-3: extended deviceCapabilityProfile.test.ts from 272 to 279 tests (tests only, no source change) for the real identity and surface-resolution arms and the capability object of all 14 surfaces; measured 88.5/79.77/85/97.35 to 99.5/98.47/95/99.33; one statement and four branch arms stay dark with reasons in COVERAGE.md.
 - Ref: Row M5 E3 marked [DONE]; state page coverage-sweep-3-m5-e3-2026-12-18.md; branch freebuff/763dfdbab3a60b77b65bcdc3 lands through the Merge Train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff/763dfdbab3a60b77b65bcdc3
+
+### 2026-12-18 05:00 CST — chats (chat: freebuff/0e1844bd3d7e858431893ace)
+
+- Did: M5 E2 browserStorageAdapters arms: the row was wrong-shaped (no capability ladder); new src/engine/__tests__/browserStorageAdaptersArms.test.ts (16 tests, tests only, real module never mocked) covers a quota-refused IndexedDB write and retry, missing or blocked indexedDB/navigator.storage, a lazy first read on an adapter that never opened, the VersionError reset and every deleteDatabase answer, request-error fallbacks, OPFS filename decode and clear edges, and the write-refused warning on a second quota refusal. Measured with npx vitest run src/engine/__tests__ --coverage --coverage.include=src/engine/storage/browserStorageAdapters.ts (15 files, 285 tests): statements 78.91 (262/332) to 99.39 (330/332), branches 63.69 (107/168) to 98.80 (166/168), functions 76.82 (63/82) to 100.00 (82/82), lines 81.57 (248/304) to 99.34 (302/304); two statements stay dark and are recorded in docs/agent/rules/COVERAGE.md (325, 568).
+- Ref: Row M5 E2 of workorder-coverage-repo-sweep-3 marked [DONE] with the pair; state page docs/agent/state/m5-e2-browser-storage-adapters-2026-12-18.md and README rows added; branch freebuff/0e1844bd3d7e858431893ace lands through the Merge Train.
+- Do not repeat: Land through the Merge Train; no source file changed; no fake test for 325 or 568.
+- Chat: freebuff/0e1844bd3d7e858431893ace
 
 ### 2026-12-18 04:55 CST — chats (chat: freebuff-m5-e1)
 
@@ -57,18 +2158,19 @@ marker, newest first.
 - Do not repeat: Land through the Merge Train; newest origin/main merged keeping both README/wire/work-order sides and rebuilding generated files.
 - Chat: 99d5452aefd16705b21b590e
 
-### 2026-12-18 04:22 CST — chats (chat: c3435f5)
-
-- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
-- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
-- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
-- Chat: c3435f5
 ### 2026-12-18 04:24 CST — chats (chat: cf55a4a)
 
 - Did: Closed M4 C5 of workorder-coverage-repo-sweep-3 (HubImportsPanel.tsx, tests only): new hubImportsPanel.states.render.test.tsx (9 tests) covers the no-importer panel, all four hidden file doors, SQLite and archive large-restore proceed, SQLite-unavailable reason, encrypted prompt error/typing/Cancel, encrypted inspector with feed counts, OCR stage callback scroll, and a completed import line naming counts; hubImportsPanel.render.test.tsx adds one test for a chosen invalid JSON that shows and focuses the refusal alert. Measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/hub/HubImportsPanel.tsx (--coverage.reportOnFailure=true): statements 86.56 (58/67) to 100.00 (67/67), branches 92.06 (116/126) to 97.61 (123/126), functions 73.07 (19/26) to 100.00 (26/26), lines 86.36 to 100.00; no dark statements; arms 293, 477, 734 recorded in COVERAGE.md.
 - Ref: Row M4 C5 marked [DONE]; state page docs/agent/state/m4-c5-hub-imports-panel-2026-12-18.md and docs/README row added; branch freebuff/f55a4a8a3a2087e1786f3ffb.
 - Do not repeat: No source change; no waits except Merge Train landing.
 - Chat: cf55a4a
+
+### 2026-12-18 04:22 CST — chats (chat: c3435f5)
+
+- Did: Did: row M4 C1 of workorder-coverage-repo-sweep-3 on branch freebuff/3435f57f88c71bbefa33d78c from fresh origin/main 1602b1016: extended src/components/__tests__/animalEditorModalRefusals.render.test.tsx from 7 to 27 tests (no source change) for src/components/AnimalEditorModal.tsx; measured 89.72/85.65/84.46/91.01 to 98.74/96.94/99.02/99.55, six dark statements, one function and six branch-only arms recorded in docs/agent/rules/COVERAGE.md; row marked [DONE], state page and README rows added.
+- Ref: Ref: workorder-coverage-repo-sweep-3 M4 C1; docs/agent/state/coverage-sweep-3-m4-c1-2026-12-18.md; branch freebuff/3435f57f88c71bbefa33d78c lands through the Merge Train.
+- Do not repeat: Do not repeat: No source file changed; no AskKim/Pedigree push or live deploy; remaining dark lines are unreachable through honest fixtures, do not add fake tests for 344, 518, 547, 785, 797, 1138, 548, 754, 1074, 1745, 1785 or 1968.
+- Chat: c3435f5
 
 ### 2026-12-18 00:35 CST — chats (chat: SCANNER-PRETAG-1 ROW-3 (chat eb1817f7da4c6597e81cca3a))
 
@@ -112,18 +2214,19 @@ marker, newest first.
 - Do not repeat: No repeat of :is() CSS or longer copy on onboarding without budget room (dev precache spare 27 B); Merge Train lands this queue branch then state page records landing sha; nothing waits on Kim.
 - Chat: NEW-USER-ONBOARDING-TIDY-1 (chat eb1817f7da4c6597e81cca3a)
 
-### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
-
-- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
-- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
-- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
-- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 ### 2026-12-17 22:34 CST — chats (chat: a59808 scanner-pretag)
 
 - Did: Completed SCANNER-PRETAG-1: fixed OAuth callback crosstalk, Windows print stage cleanup and print-page sanitizer, Tauri storage key colon encoding, installer repo slug identity, and pinned official Microsoft WebView2 runtime URL with SHA-256 check; staged scanner work orders; added findings/state pages and phone rows
 - Ref: claim: workorder-scanner-pretag rows 1-5
 - Do not repeat: SCANNER-POSTTAG-1 waits for the V3 tag and Kim's word; real Android/Windows device checks are Kim's
 - Chat: a59808 scanner-pretag
+
+### 2026-12-17 22:17 CST — chats (chat: freebuff/cd9a7581a83ee2a49e1c2399)
+
+- Did: Retired the two old A3-5 free-time pages (docs/agent/state/IDLE_WORK.md and docs/agent/rules/OFF_HOURS.md) and rewired live pointers to AskKim/buffy agent/IDLE_WORK_SHAPES.md and agent/TOKEN_FREE_WORK.md; removed their README rows, fixed broken links, and added short '(now AskKim/buffy ...)' notes to dated records; docs and links only.
+- Ref: Branch docs/retire-free-time-pages from origin/main b83e36c0e; audit:docs --check, verify:agent-doc-links, verify:gates and git diff --check green; no script, gate, prompt, scorecard, deploy file, ceiling or AskKim/Pedigree changed; old wire entries stay append-only history.
+- Do not repeat: No app code, gate, ceiling, budget, prompt, deploy file or live repo changed; old wire entries keep the historical page names because the wire is append-only; docs and links only, no browser walk needed.
+- Chat: freebuff/cd9a7581a83ee2a49e1c2399
 
 ### 2026-12-17 22:08 CST — chats (chat: c8148ea)
 
@@ -146,19 +2249,19 @@ marker, newest first.
 - Do not repeat: E remains deferred to workorder-after-tag-tidy after the V3 tag; open rows H-N remain for separate triage; physical Chrome-on-Android recheck still needs a device.
 - Chat: c76ea3e
 
-### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
-
-- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
-- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
-- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
-- Chat: freebuff/aa14facc93f6a6991558a2dd
-
 ### 2026-12-17 19:44 CST — chats (chat: freebuff/05cc64a062055c9d46cf578c)
 
 - Did: Fixed HERD-NOBREED-FILTER-1 on fresh origin/main 7a35e65e9: Kim's no-breed rabbit showed in Herd but the breed filter could not narrow to it because listHerdBreeds skipped empty breed text, filterAndSortHerdAnimals rejected non-matching breeds and HerdScreen hid the picker with one named breed. Added HERD_NO_BREED_FILTER and countHerdNoBreedAnimals in src/components/herd/herdSelectors.ts, handled the no-breed filter branch, fixed the wrong listHerdBreeds comment, and added the No breed (N) option, group-count picker visibility and closed label in src/components/HerdScreen.tsx; red-first 4 new assertions failed before the fix, then focused 2 files / 79 tests, tsc --noEmit, verify:gates and build passed; findings docs/agent/findings/HERD_NOBREED_FILTER_1_2026-12-18.md, state page and PHONE_TEST_LIST quick check added.
 - Ref: Defect HERD-NOBREED-FILTER-1 fixed; tests in src/components/__tests__/herdSelectors.test.ts and src/components/__tests__/herdRegistry.render.test.tsx; findings/state rows in docs/README.md and docs/agent/README.md; PHONE_TEST_LIST.md quick check row added.
 - Do not repeat: No live repo, gate, ceiling, budget, master prompt, named breed grouping, sort order, All breeds default or BenchScreen change; browser/phone look not run; tracked scratch CSVs, another chat's claim file and pre-existing local branches left untouched.
 - Chat: freebuff/05cc64a062055c9d46cf578c
+
+### 2026-12-17 19:35 CST — chats (chat: freebuff/aa14facc93f6a6991558a2dd)
+
+- Did: Fixed INSTALLER-GITHUB-UNREACHABLE-MSG-1: Kim's Admin Installer builds page blamed the internet while online because the built page CSP connect-src omitted https://api.github.com, so Chrome threw TypeError: Failed to fetch; live API probes answered 200 with CORS * and rate limit remaining 54, ruling out CORS, offline and rate limit.
+- Ref: Added https://api.github.com to scripts/vite-plugin-csp.ts and desktop-wrapper/src-tauri/tauri.conf.json CSP; installerBuilds.ts failure carries detail (error name or HTTP status and reset time from x-ratelimit-reset or Retry-After), online message says the build list could not be reached from this browser, offline message kept, AdminInstallerBuildsPage shows Detail and keeps Check again; red-first 8 failed then focused 4 files / 48 tests, tsc, build and gates; findings docs/agent/findings/INSTALLER_GITHUB_UNREACHABLE_MSG_1_2026-12-18.md, state docs/agent/state/installer-github-unreachable-msg-1-2026-12-18.md.
+- Do not repeat: No gate, ceiling, budget, master prompt, live repo or workflow changed; no claim file because no plan file exists for this defect.
+- Chat: freebuff/aa14facc93f6a6991558a2dd
 
 ### 2026-12-17 19:02 CST — chats (chat: freebuff/05ba347a4f4da626c836aab9)
 
@@ -188,6 +2291,13 @@ marker, newest first.
 - Do not repeat: waits Kim on boot bundle room for update-check and Google Calendar fixes and outbox drain
 - Chat: c20579c
 
+### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
+
+- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
+- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s6b-local-sync-internals
+
 ### 2026-12-17 16:40 CST — chats (chat: c20579c)
 
 - Did: correction to NETWORK-GAIN-LOSS-1 entry: the keeper (base /) boot closure had only 156 bytes of room; Google Calendar timeout and offline-connect fixes were recorded not fixed so keeper (base /) boot stays inside the unchanged 1213 KiB budget; fixed defects are MANUAL-OFFLINE-NOTICE-STALE-1, UPDATE-CHECK-HANG-1, BUILD-STAMP-HANG-1 and OCR-IMPORT-HANG-1; focused tests 60/60; emit 0 open
@@ -202,26 +2312,19 @@ marker, newest first.
 - Do not repeat: No store-held herd rows exist in this render test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/c77667a905c6825311be4cb5
 
-### 2026-12-17 16:16 CST — chats (chat: c20579c)
-
-- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
-- Ref: claim workorder-network-gain-loss-1 released
-- Do not repeat: waits Kim on outbox drain decision
-- Chat: c20579c
-### 2026-12-17 16:48 CST — chats (chat: s6b-local-sync-internals)
-
-- Did: Closed M2 S6b of workorder-coverage-repo-sweep-3: the landed localSyncFolderHandlesInternals.test.ts (34 tests) covers the sync IndexedDB open arms and settle guards, the outbox append edge rows, the meta and saved-handle reads, the read-failure report and the folder configure/re-authorize/directory-write paths; kept all 34 and added 1 test to localSyncFolderHandlesArms.test.ts for the open error handler fallback when req.error is absent (line 185). Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/localSyncFolderHandles.ts: statements 93.93 (464/494) to 99.39 (491/494), branches 86.04 (302/351) to 90.02 (316/351), functions 90.24 (74/82) to 100.00 (82/82); three statements stay dark with reasons (171, 255, 719). Tests and docs only, no source change.
-- Ref: Row S6b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s6b-local-sync-folder-handles-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable-arm row added for 171, 255 and 719.
-- Do not repeat: No open dependency; claim released after landing.
-- Chat: s6b-local-sync-internals
-
-
 ### 2026-12-17 16:25 CST — chats (chat: cd90720)
 
 - Did: F16 of workorder-test-signals-and-fixtures on branch freebuff/d90720590e71158de8cd8be9 from fresh origin/main 9504fef8c: HealthReferencePanel keeps no store and writes no row; its save ports (saveVetDocsLocationNote, markVetDocsBackedUpNow, snoozeVetDocsBackupReminder, setVetDocsReminderIntervalDays and the four add/remove wiki-source ports) are synchronous app-layer calls already asserted by call, and the async folder/PDF ports (connectVetDocsFolder, reauthorizeVetDocsFolder, refreshVetDocsFolderScan, disconnectVetDocsFolder, readVetPdfFromHandle, downloadBlobDirect) drive status, scan, preview and download state; the five folder/PDF tests now wait on each port's recorded call and settled promise (resolved, or rejected for picker failure and refused re-authorization) before reading the rendered status, scan count, alert or preview header (test commit 44c009b0f); removing those port calls failed all 5 at the port wait with assertion errors, not timeouts, the 14 unchanged passed, restored passed 19 of 19 in 1006 ms with the default 1 s timeout and none raised.
 - Ref: Row F16 marked [DONE] and rewritten to the real signal; claim cd90720 released; branch freebuff/d90720590e71158de8cd8be9 lands through the Merge Train.
 - Do not repeat: No store or row write exists on HealthReferencePanel; the failed folder status check remains a text wait on the getVetDocsFolderStatus read; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: cd90720
+
+### 2026-12-17 16:16 CST — chats (chat: c20579c)
+
+- Did: did NETWORK-GAIN-LOSS-1 on branch freebuff/20579cbba2901a580adaf7d1 from fresh origin/main e18cb4ad2: wrote docs/agent/findings/NETWORK_GAIN_LOSS_1_2026-12-17.md (23 cases at 390x844 online and offline) and docs/agent/state/network-gain-loss-1-2026-12-17.md; fixed with red-first tests NETWORK-GAIN-LOSS-1-MANUAL-OFFLINE-NOTICE-STALE-1 (also QUEUE-STALE-2), -UPDATE-CHECK-HANG-1, -BUILD-STAMP-HANG-1, -GCAL-HANG-1, -GCAL-CONNECT-OFFLINE-1, -OCR-IMPORT-HANG-1; recorded -SW-NAV-FLAKY-1, -CAPTIVE-NO-AUTOCHECK-1, -ONLINE-NO-RETRIGGER-1; 102 focused and 114 neighbouring tests pass; 7 red failures before fix
+- Ref: claim workorder-network-gain-loss-1 released
+- Do not repeat: waits Kim on outbox drain decision
+- Chat: c20579c
 
 ### 2026-12-17 16:11 CST — chats (chat: freebuff/5e9992bdff622fe9f28e47f1)
 
@@ -230,12 +2333,6 @@ marker, newest first.
 - Do not repeat: No store or row write exists on FeedLedgerScreen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/5e9992bdff622fe9f28e47f1
 
-### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
-
-- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
-- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
-- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: freebuff/2bd22e7b322886b7836ac6ed
 ### 2026-12-17 15:58 CST — chats (chat: cf601bd)
 
 - Did: F14 of workorder-test-signals-and-fixtures on branch wo/f14-external-importer-parse-signal from fresh origin/main e18cb4ad2: ExternalImporterPanel keeps no store and writes no workspace row; its parse effect calls the app port parseExternalImportOffThread and writes the resolved PlatformImportPreview with setArchivePreview(parsed) (or previewParseError on rejection). The five parse tests in externalImporterPanel.render.test.tsx now wait on the parse port's recorded call and its settled preview promise (waitForParseSettled, or waitForParseFailed for the rejection) before reading the rendered counts, merge button or alert, keeping every screen assertion (test commit 220ab92a9). Removing the port call failed all five at the parse-port wait with assertion errors (expected 0 to be greater than 0), not timeouts, the two tests that do not parse passed, and restored passed 7 of 7 in 1.69 s with the default 1 s timeout and none raised.
@@ -249,12 +2346,6 @@ marker, newest first.
 - Ref: Row S5b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s5b-crash-log-store-internals-2026-12-17.md added to both READMEs; COVERAGE.md unreachable row updated for 712-713 and 717.
 - Do not repeat: No open dependency; claim released after landing.
 - Chat: s5b-crash-log-internals
-### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
-
-- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
-- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
-- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
 
 ### 2026-12-17 15:41 CST — chats (chat: c097d89)
 
@@ -263,18 +2354,40 @@ marker, newest first.
 - Do not repeat: No store or workspace row exists in this panel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: c097d89
 
-### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
+### 2026-12-17 15:25 CST — chats (chat: freebuff/2bd22e7b322886b7836ac6ed)
 
-- Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
-- Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
-- Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
-- Chat: freebuff/7e43a1d280d93ef8ca57a409
+- Did: F12 of workorder-test-signals-and-fixtures on branch wo/f12-economics-ledger-save-port-signal from fresh origin/main 1cebfaf78: the saved-ledger-row premise is wrong for economicsLedger.render.test.tsx (EconomicsLedgerScreen keeps no store and writes no ledger row; activeData is a prop, and the three ledger-save tests already wait on the onSaveLedgerEntry port call); the two real rendered-text waits after a write now wait on the receipt optimizeImageFile port call and its settled rejected promise and on the downloadTextFile port calls and their settled resolved promises before reading the alert and the Exported 2 processing logs to CSV. notice (test commit 5325d6145); removing the port calls failed both changed tests at the port wait with expected "vi.fn()" to be called 1 times, but got 0 times, restored passed 13 of 13 with no timeout raised; row F12 marked [DONE] and rewritten; state page docs/agent/state/f12-economics-ledger-save-port-signal-2026-12-17.md with README rows; claim c2bd22e released.
+- Ref: Row F12 marked [DONE] and rewritten to the real signal; claim c2bd22e released; branch wo/f12-economics-ledger-save-port-signal lands through the Merge Train.
+- Do not repeat: No store or ledger-row write exists on this screen; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/2bd22e7b322886b7836ac6ed
+
+### 2026-12-17 15:25 CST — chats (chat: freebuff/d4cfd9ff46fb7fd923ba7a88)
+
+- Did: F11 of workorder-test-signals-and-fixtures on branch freebuff/d4cfd9ff46fb7fd923ba7a88 from fresh origin/main fe8446fb4: diagnosticsAndSupportPanel.deep.render.test.tsx keeps no store, so the copied report waits on the copyTextWithFallback clipboard port and the diagnostics log/config, clear, export, quota, photo-prune, health, cache and rebuild writes wait on their port calls and settled promises before reading rendered status, copy label, box, quota warning, feedback or closed confirmation; removing the write port calls failed all 13 changed tests at their port waits with assertion errors, restored passed 19 of 19 with the default 1 s timeout and none raised (test commit cf42d3a6b).
+- Ref: Row F11 marked [DONE] and rewritten to the real signal; claim cd4cfd9 released; branch freebuff/d4cfd9ff46fb7fd923ba7a88 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DiagnosticsAndSupportPanel; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: freebuff/d4cfd9ff46fb7fd923ba7a88
+
 ### 2026-12-17 15:14 CST — chats (chat: freebuff/f2cd70fd808bf0b1ac6eb6aa)
 
 - Did: Rewrote the hard row decision-offline-outbox-drain-or-stop in src/domain/humanAttentionRegister.ts so its ask carries Kim's leaning from AskKim/buffy ideas/keeper-outbox-design-2026-12-17.md (commit b93e9f718): keeper settings rather than a hard stop, default 30-day prune with old-device room line, two gentle timed notices and a third by situation, honest warnings, fresh cloud backup reminder, stale-data overwrite tracking, and aggressive testing; kept evidence anchors and hard tier, added note with the ideas page path, updated state docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md.
 - Ref: Row updated from Kim's leaning; no app code, other row, prompt, scorecard, deploy file, verify threshold or protected folder changed.
 - Do not repeat: Kim's answer and a future work order for the settings and notices; no other chat waits.
 - Chat: freebuff/f2cd70fd808bf0b1ac6eb6aa
+
+### 2026-12-17 14:59 CST — chats (chat: freebuff/7e43a1d280d93ef8ca57a409)
+
+- Did: ADMIN-DEV-BULLETPROOF-1: precached Admin cluster and Developer, raised only measured precache ceilings, made SW refresh failure-safe; stale A to B offline walk at 390x844 56/56 checks
+- Ref: branch freebuff/7e43a1d280d93ef8ca57a409 from fresh origin/main 9ff1a30bf
+- Do not repeat: Kim rechecks Admin and cold Developer offline/after update on A16 Chrome and APK
+- Chat: freebuff/7e43a1d280d93ef8ca57a409
+
+### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
+
+- Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
+- Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
+- Do not repeat: No open dependency; claim released after landing.
+- Chat: s4b-sqlite-idb-dumps
 
 ### 2026-12-17 14:50 CST — chats (chat: freebuff/8f304e48099e7fbd027afa81)
 
@@ -283,12 +2396,6 @@ marker, newest first.
 - Do not repeat: No store-row write exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/8f304e48099e7fbd027afa81
 
-### 2026-12-17 14:56 CST — chats (chat: s4b-sqlite-idb-dumps)
-
-- Did: Closed M2 S4b of workorder-coverage-repo-sweep-3: the landed sqliteIdbPersistenceDumps.test.ts (9 tests, 51d74aa54) covers the open timeout, upgrade-error dump, open-error dump and fallback delete; kept all 9 and added one test to sqliteIdbPersistenceArms.test.ts for the open-error fallback message. Measured with npx vitest run src/storage/__tests__ --coverage --coverage.include=src/storage/sqliteIdbPersistence.ts: statements 90.63 (116/128) to 100.00 (128/128), branches 88.89 (32/36) to 100.00 (36/36), functions 76.47 (26/34) to 94.12 (32/34); two functions stay dark (78, 97, rescue-dump rejection callbacks that cannot run because the dump resolves null). Tests and docs only, no source change.
-- Ref: Row S4b marked [DONE] with the measured pair and reasons; state page docs/agent/state/s4b-sqlite-idb-persistence-dumps-2026-12-17.md added to docs/agent/README.md; five other split rows S5b, S6b, S7b, S7c and S8b stay [TODO] on purpose.
-- Do not repeat: No open dependency; claim released after landing.
-- Chat: s4b-sqlite-idb-dumps
 ### 2026-12-17 14:24 CST — chats (chat: freebuff/ffb894d8867e91a294fed1)
 
 - Did: F9 of workorder-test-signals-and-fixtures on branch freebuff/ffb894d8867e91a294fed1 from fresh origin/main 2258499e5: developmentPanels.render.test.tsx has no stored developer override to wait on; DevelopmentScreen keeps no store and no test writes the PWA update-policy override (portState.setPolicy is mocked but never called), so the one text wait after the storage quota probe now waits on the recorded verifyStorageQuotaForDiagnosticAction port call and its settled deferred promise (the panel writes quotaProbeReport with setQuotaProbeReport(res) before onRefreshStorageStatus) before reading the rendered headline and OPFS inventory (test commit 45bbb9837); removing the port call failed the test at the port wait and removing setQuotaProbeReport failed it at the rendered headline; restored passed 8 of 8 with no timeout raised.
@@ -302,6 +2409,7 @@ marker, newest first.
 - Ref: Row F8 marked [DONE] and rewritten to the real signal; state page docs/agent/state/f8-crash-boundary-state-signal-2026-12-17.md with README rows; claim c9b5a18 released; branch lands through the Merge Train.
 - Do not repeat: No lazy import or rejected import exists in this test; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
 - Chat: freebuff/9b5a18a5b681d1a060568975
+
 ### 2026-12-17 13:39 CST — chats (chat: freebuff/5168c47a8e28d3f7c5b0b825)
 
 - Did: F7 of workorder-test-signals-and-fixtures on branch freebuff/5168c47a8e28d3f7c5b0b825 from fresh origin/main a600be17a: componentsScreenResiduals.test.tsx has no store row to wait on; no residual screen holds a store in these tests and none writes a store row (SpeciesDashboardScreen gets a store stub and only reads rendered launchers and the photo map), so each write path is a mock port whose settled promise drives the screen (Bench onCommitEntry and onArchiveAnimal; Economics downloadTextFile, optimizeImageFile and onSaveYouthProjectBook; Suggestions load, save, remove and clear; E-Legs optimizeImageFile and onSaveShow; Journal onSaveJournalEntry); the twelve text-wait tests now wait on each port's recorded call and its settled promise before reading the next row, notice, alert, closed dialog or panel, or kept editor (test commit 20d9bb3fa); removing the port calls failed all twelve at that wait and restored passed 48 of 48 with no timeout raised.
@@ -329,6 +2437,7 @@ marker, newest first.
 - Ref: Claims the retrigger defect from docs/agent/state/queue-stuck-1-8-outcome-2026-12-17.md; QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 stay recorded; keeper drain/clear owner decision stays Kim's.
 - Do not repeat: Do not touch the owner register, scorecard, prompts, deploy files, verify thresholds or budgets; hidden cloud-sync path only, no new transport or hidden-module change.
 - Chat: freebuff/2f11badf946d94193863bbd0
+
 ### 2026-12-17 13:00 CST — chats (chat: freebuff/2c077bf441dd8aea6ef6f005)
 
 - Did: Added one hard owner decision row decision-offline-outbox-drain-or-stop to src/domain/humanAttentionRegister.ts (Decisions section): in the keeper build the outbox is a local change log with no reachable drain transport, so queued offline operations stay in IndexedDB after the network returns and the switch is turned off; the row asks whether the keeper gets a reachable way to drain or clear the offline outbox or the app stops queueing when no transport exists; defects QUEUE-STALE-1, QUEUE-STALE-2 and QUEUE-UI-3 recorded and no code changed; added state page docs/agent/state/offline-outbox-drain-or-stop-decision-2026-12-17.md and its README rows.
@@ -384,6 +2493,21 @@ marker, newest first.
 - Ref: State page docs/agent/state/variety-list-keyboard-jump-2026-12-17.md; tests in src/components/__tests__/animalEditorSpeciesFields.render.test.tsx and src/components/__tests__/breedPickerArms.render.test.tsx; landing through the Merge Train on branch freebuff/99dfd7820c1548c9b986bd95.
 - Do not repeat: Do not treat Variety/Color as a native datalist again; no gate, ceiling, budget, prompt or useKeyboardInset change was made.
 - Chat: freebuff/99dfd7820c1548c9b986bd95
+
+### 2026-12-17 11:41 CST — chats (chat: freebuff/47851e0fa6352372bc4bdf1a)
+
+- Did: Additional cloud-browser walk of idle job 48 network-back-after-queue on fresh origin/main cff50d4ea with production keeper build assets/index-DTwc90wU.js (378,402 B, commit cff50d4e, base /, dev false, precache 128 entries / 4407.78 KiB) at 1024 × 693 with in-page offline emulation; seeded sample Rabbit (My Workspace: 293 animals, 327 records, 3 breedings, 7 tasks, 1 photo, DB 520,192 B, sync_outbox 0 ops), queued 16 outbox ops across 8 offline items (Job48 Queue Rabbit to Job48 Queue Edited/Q48-ADD with Job48 offline weight; breeding plus 6 cascaded chores; Job48 offline chore; Job48 Queue Farm; Google Calendar mode + auto-add settings; Job48 calendar probe), toggled Manual Offline Mode on and off, then restored network: nothing arrived, was written or was shown twice, all 16 ops stayed in IndexedDB sync_outbox with 0 sync requests before the deliberate online reload (server log 248 to 254 normal page-load lines), and post-reload screens each showed the saved items once; recorded defects QUEUE-STUCK-1 to QUEUE-STUCK-8 (8 queued items did not drain), QUEUE-STALE-1 (Development shows Outbox: 0 / 0 ops · 0 conflicts · 0 events with 16 queued ops until Reload Sync Outbox State shows Outbox: 16 / 16 ops), QUEUE-STALE-2 (Manual App Offline Mode active — network actions held locally. stays under Status: Online & Reachable after disabling until full reload) and QUEUE-UI-3 (Open Sync & Delta Channel UI opens Import / Export Hub with no Sync section); no code fixed.
+- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; state docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md; complementary to the earlier headless walk docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 proof extended; docs/README.md and docs/agent/README.md rows; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or verify thresholds changed.
+- Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
+- Chat: freebuff/47851e0fa6352372bc4bdf1a
+
+### 2026-12-17 11:39 CST — chats (chat: cf255d5)
+
+- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
+- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
+- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
+- Chat: cf255d5
+
 ### 2026-12-17 11:28 CST — chats (chat: freebuff/566d6cabc49f794966366507)
 
 - Did: Gated OFFLINE-NET-3 app-initiated service-worker update check: src/storage/pwaUpdateManager.ts now calls startServiceWorker() from initPwaUpdater() only when getEffectiveOnlineStatus() is true, keeps registerSWImpl deferred while the switch is on, and starts it from checkForPwaUpdateNow() once the switch turns off so registration.update() still runs; shared hardReload() and one local fetchImpl offset the 69 B added to the keeper (base `/`) boot closure (keeper boot 1,242,104 B = 1213 KiB, 8 B under the keeper (base `/`) ceiling; dev preview (base `/A3-5/`) boot 1216 KiB of 1217 KiB); red-first test failed before the change (register called once with immediate:true while switch on) and passes 3/3 after, with five existing PWA suites 41/41; browser check on production keeper build in cloud Chrome 158 showed 0 app register/update calls with switch on, normal register+update and two GET /sw.js checks with switch off, manual registration.update() also fetched /sw.js, and one residual browser-driven GET /sw.js on navigation while switch on remains as the named limit (cannot stop without unregistering the worker).
@@ -481,6 +2605,7 @@ marker, newest first.
 - Ref: State page docs/agent/state/per-assistant-memory-tasks-2026-12-17.md and README rows; let the Merge Train land it
 - Do not repeat: No bea or casey file written; dated state and findings pages, wire and ask entries untouched
 - Chat: docs/per-assistant-files-2026-12-17
+
 ### 2026-12-17 09:04 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 45 on fresh origin/main 5e4bc4da2, production keeper build assets/index-AxVyO8SZ.js (builtAt 2026-12-17T14:29:09.202Z, commit 5e4bc4da, dev false, base /, entry sha256 6856677d961a63b53e6d0f93387f32535b98e3970d65bd411a7f1ef386716afc, 378,402 B, precache 128 entries / 4407.78 KiB): Manual Offline Mode ON in Settings → Developer → Runtime & Sync (Status: Manual App Offline Mode; Manual App Offline Mode active — network actions held locally.; header pill Manual Offline — work saved here; localStorage pedigree_manual_offline_v1 true; navigator.onLine true); walked 24 action phases plus 4 s idle with server and browser request logs: after switch-on only reload at /settings/ made 3 server requests (GET /settings/, GET /build.json, GET /sw.js) and fresh new-tab initial load at / made 2 (GET /build.json, GET /sw.js), 5 post-switch server hits total; focus 5,600 ms, manual Check Release Manifest Now (Skipped update check because device is offline.), every keeper screen (Dashboard, Herd, Bench, Breeding, Pedigree, Memo, Tasks, Import/Export Hub, Settings, Development), animal save, breeding save, weight save, photo add, formal pedigree preview + Print, task save, Herd Records CSV export, full JSON backup, own-roster CSV import + merge, Settings workspace-name save and idle made 0 server requests; 157 non-baseline browser-visible events all same-origin, 0 external, 0 failed; done condition MET; 3 defects named with request and not fixed: OFFLINE-NAV-ORIGIN-FIRST-1 (GET /settings/ on reload; src/sw.ts respondToNavigation network-first), OFFLINE-BUILD-MANIFEST-1 (GET /build.json on every page load; detectStaleShell() route check and SW network-only /build.json route), OFFLINE-SW-SELF-UPDATE-1 (GET /sw.js on every page load; unguarded registerSW worker registration/self-update); switch is intended to stop the app's own update checks/guarded actions, not all network (its note names page opens and service-worker self-update; browser stays online; use airplane mode for total cutoff), and no request is accepted as background; headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43167, shared Ubuntu 24.04.5 host yoh4qov0c9; limits: headless desktop only, not phone/PWA/airplane mode, focus script-dispatched, Startup Recovery Guard keys cleared, other-screen reloads/first scan/first SW install/background timers/external links/cloud sync not tested, native print not verified, console/page errors not collected; wrote docs/agent/findings/OFFLINE_SWITCH_NETWORK_REQUESTS_2026-12-17.md, docs rows, IDLE_WORK job 45; no app code or copy changed; scratch removed.
@@ -515,30 +2640,41 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/OFFLINE_SWITCH_NETWORK_LOG_2026-12-17.md and state page docs/agent/state/offline-switch-network-log-2026-12-17.md added with README rows in both indexes; done condition MET with each remaining outbound request named as a defect; audit:docs -- --check, verify:agent-doc-links, verify:gates and verify:wire-index pass; land through the Merge Train.
 - Do not repeat: No code defect fixed here; next job revealed is gating detectStaleShell()'s /build.json fetch (OFFLINE-NET-2) and deciding whether the SW navigation fetch (OFFLINE-NET-1) should respect the switch; job 48 remains open.
 - Chat: freebuff/350667a980d29f0d60f58ba7
+
 ### 2026-12-17 08:37 CST — chats (chat: freebuff/aa1c7a9b8bf3de206f60d6ad)
 
 - Did: Renamed live mentions of the public bridge repo to AskKim/staging in the live rules, team pages, tidy plan, owner-register summary/action and README index rows, keeping the staging/<job>/, todo/ and logs/ layout unchanged; left 92 historical mentions in dated findings/state pages, LANDED.md, wire/ask entries, the plan's dated verified line and one register evidence quote; added state page docs/agent/state/staging-repo-rename-2026-12-17.md and README rows; no script or workflow built a URL or checked a path with the old name.
 - Ref: Branch docs/staging-repo-rename-2026-12-17 from fresh origin/main d45f86992; state page docs/agent/state/staging-repo-rename-2026-12-17.md; checks audit:docs -- --check, verify:agent-doc-links, verify:gates, verify:landing-tree, verify:wire and verify:wire-index pass; land through the Merge Train.
 - Do not repeat: Nothing from Kim; no prompt, scorecard, deploy file, budget, ceiling, verify:* threshold, AskKim/Pedigree, export/, import/, upload/ or old/ file changed; no A3-5 folder renamed.
 - Chat: freebuff/aa1c7a9b8bf3de206f60d6ad
+
 ### 2026-12-17 08:27 CST — chats (chat: freebuff/123d9b9df1b1caf84ecd14ac)
 
 - Did: Idle job 47 offline cold boot on fresh origin/main 948116b8c, production keeper build assets/index-BQ0MpXhC.js (builtAt 2026-12-17T14:13:58.592Z, commit 948116b8, dev false, base /, entry sha256 b16a5638444bd3f3eddab032e99c540e57f78215c14f2f6b1250fad66aadfd, 378,402 B, precache 128 entries / 4407.78 KiB) in the Cloud browser (Chrome 158 UA on Windows) at 390 × 844, 1024 × 633 and 1280 × 900: loaded once online with sample Rabbit (My Workspace: 293 sample animals, 327 records, DB 520,192 B), service worker sw.js active controlling with 128 precache entries, cut network with context.setOffline(true) (cross-origin probe Failed to fetch; same-origin / 200, 20,186 B from SW; navigator.onLine stayed true in cloud browser), force-closed tab and reopened same context/storage offline: Home My Workspace — All Species fully rendered in 757 ms at 390 × 844 (867 ms at 1280 × 900), 0 page errors, only background version.json / status.json / build.json probes failed in console; walked Herd -> Add Rabbit -> Keep both -> Add Rabbit Record: Job47 Cold Boot Rabbit (CB-47, Doe) saved offline, toast Job47 Cold Boot Rabbit (CB-47) saved., Active 11 -> 12, repeat at 390 × 844 Job47 Phone Width Rabbit (CB-47P) Active 12 -> 13; opened Formal Pedigree (.HTM / PDF) — Job47 Cold Boot Rabbit preview in 1,529 ms (5-generation certificate, iframe 14,529 chars) and Save PDF gave pedigree-CB-47.pdf in 1,364 ms, Pet Birth Certificate — Job47 Cold Boot Rabbit in 992 ms and Save PDF gave birth-certificate-job47-cold-boot-rabbit.pdf in 1,336 ms, 390 × 844 preview 1,022 ms and pedigree-CB-47P.pdf 805 ms while Print left dialogs open with no notice in headless; second cold boot at 1280 × 900 opened Home in 867 ms and Herd showed Active (12), Viewing 1–8 of 8, Job47 Cold Boot Rabbit persisted; done condition MET, no defect found; limits: Cloud browser not phone/PWA/real airplane mode, preview_playwright viewport reset to 1024 × 633 between calls, cloud download bytes unreadable, native print dialog not observable; wrote docs/agent/findings/OFFLINE_COLD_BOOT_2026-12-17.md, docs/agent/state/offline-cold-boot-2026-12-17.md, README rows in docs/README.md and docs/agent/README.md, IDLE_WORK job 47; no app code or copy changed; scratch removed.
 - Ref: Land docs/offline-cold-boot-2026-12-17 through the Merge Train on fresh origin/main 948116b8c; docs, wire and gates green.
 - Do not repeat: Job 47 done, job 48 remains open; no defect fix needed. Job 43 covers warm Manual Offline Mode day and job 46 covers mid-save cuts; this walk covers offline cold boot only.
 - Chat: freebuff/123d9b9df1b1caf84ecd14ac
-### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
 
-- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
-- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
-- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
-- Chat: c9c9dc5
+### 2026-12-17 08:19 CST — chats (chat: freebuff/2ab481ff8f0434db76d5b37f)
+
+- Did: Idle job 46 on fresh origin/main 1cb4d3ae4, production keeper build assets/index-CCtklXdY.js (builtAt 2026-12-17T14:01:57.661Z, commit 1cb4d3ae, dev false, base /, entry 378,402 B, sha256 3e6377def2d2c3850045eb0c043715b201063f25c6b2f3cea01fe30f4a43016a, precache 128 entries / 4407.78 KiB): seeded sample Rabbit (My Workspace: 293 animals, 3 breedings, 8 care logs, 1 photo, 7 tasks, DB 520,192 B, schema 18) and cut the network during each save at 1280 x 900 for add rabbit (Job46 Airplane Add / J46-ADD -> Job46 Airplane Edited), weight (7.25 lb Job46 airplane weight -> Weight Check logged., care_logs 8 -> 9), breeding (Job46 airplane breeding -> Logged Copper Creek Firestorm x Cinnamon Hollow Ember and cascaded 6 chores.; breedings 3 -> 4, tasks 7 -> 13), litter (2 live / 1 stillborn Job46 airplane litter -> Litter updated & 2 kit records created.; animals 294 -> 296), chore (Job46 airplane chore -> Chore saved.; 11 open · 2 done -> 12 open · 2 done; tasks 13 -> 14), settings Farm / Rabbitry Name blur (Job46 Airplane Farm -> Preferences saved successfully.; workspace_settings updated), Manual App Offline Mode switch (pedigree_manual_offline_v1 true/false, no Save button), plus Add Rabbit at 390 x 844 (Job46 Phone Add / J46-390 -> saved., Offline Workspace Mode — all records saved locally on device.; animals 296 -> 297); all nine flows kept typed data, landed in OPFS SQLite (final DB 524,288 B), showed success or updated state, and survived reload; no typed data lost, no false success, no defect found; done condition MET; cloud preview browser Chrome 158, Playwright 1.65.2, shared Ubuntu 24.04.5 host; limits: browser-level network cut with navigator.onLine override, local OPFS writes not blocked by network loss, no phone/PWA/disk failure/reload/cold boot/network-restore queue/screenshots. Wrote docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, docs/agent/state/network-cut-mid-save-2026-12-17.md, README rows and IDLE_WORK job 46; docs only.
+- Ref: Land through the Merge Train; docs/wire/gates green. Findings docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, state docs/agent/state/network-cut-mid-save-2026-12-17.md.
+- Do not repeat: No defect fix needed; job 46 done, job 47 remains open; no app code, copy, gate, budget, dependency, decision or prompt changed.
+- Chat: freebuff/2ab481ff8f0434db76d5b37f
+
 ### 2026-12-17 08:17 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
 - Did: Idle job 44 on fresh origin/main bdf3e4ba4, production keeper build assets/index--tN7GTFz.js (builtAt 2026-12-17T13:54:16.897Z, commit bdf3e4ba, dev false, base /, entry sha256 c790028c9466dcefbd0539f9d3056ba039e72c4449a54ee3cbef55a46cad7f2c, 378,402 B, precache 128 entries / 4,515,586 B = 4,409.8 KiB) against same-origin marker build B assets/index-Br7Dmc7F.js: with Manual Offline Mode ON in Settings → Developer → Runtime & Sync and build B deployed, focus check waited 10,019 ms, 0 requests, loads stayed 2, entry stayed A, no banner/controllerchange; Check Release Manifest Now showed Skipped update check because device is offline. in 45 ms, 0 requests, stayed A; switch OFF + focus updated exactly once (controllerchange +466 ms, banner App Update Ready Offline at +467 ms, reload +1,472 ms, entry B at +1,580 ms, loads 2 → 3); repeat focus 5,010 ms, manual reload 5,285 ms (loads 3 → 4) and final focus 3,000 ms fetched only version/status/sw and did not loop; 18/18 checks, 0 errors; done condition MET; switch is intended to stop the app's own update checks, not all network use; defects recorded not fixed: minor wording OFFLINE-UPDATE-WORDS-1 (says device offline while navigator.onLine true) and side finding UPDATE-PRECACHE-EMPTY-1 (Workbox precache 128 → 0 entries after online update; offline use after update not tested); headless Chrome for Testing 159.0.8154.6, 1280 × 900, loopback 43166, shared Ubuntu 24.04.5 host; limits: headless desktop only, script-dispatched focus, same version/schema, no phone/PWA/real deploy, switch-on reload/background SW update not tested, guard keys cleared; no app code or copy changed.
 - Ref: Done condition MET and written in docs/agent/findings/OFFLINE_SWITCH_UPDATE_2026-12-17.md; IDLE_WORK job 44 marked Done; docs only, no app code, copy, gate, budget or dependency change.
 - Do not repeat: Nothing from Kim; job 45 remains open and was not started.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
+### 2026-12-17 08:14 CST — chats (chat: c9c9dc5)
+
+- Did: F19 of workorder-test-signals-and-fixtures: the prompts directory writes no prompt record, so the seven folder-scan refresh tests in promptsDirectoryScreenFlows.render.test.tsx now wait on the fetch manifest port's recorded call and settled manifest read (or rejection) before they read the rendered record or status (test commit 8db1cc092); red-first with the scan fetch removed failed all seven at the new port wait, with the state write removed failed four at the rendered record, restored passed 13 of 13 with no timeout raised.
+- Ref: Row F19 marked [DONE] and rewritten to the real signal; claim c9c9dc5 released; branch wo/f19-prompts-manifest-port-signal lands through the Merge Train.
+- Do not repeat: No prompt-record write exists on this screen; no timeout, gate, budget, ceiling or known-red-tests file changed.
+- Chat: c9c9dc5
 
 ### 2026-12-17 07:58 CST — chats (chat: freebuff/eb46ee02b3e3812d517abe78)
 
@@ -553,13 +2689,6 @@ marker, newest first.
 - Ref: Land docs/doc-claims-after-docs-move through the Merge Train; check:doc-claims, audit:docs, verify:agent-doc-links and verify:gates pass.
 - Do not repeat: No file moved or deleted, no check weakened, no rule, prompt, scorecard, deploy file, budget, ceiling or AskKim/Pedigree file changed; LANDED.md stays on dev (inventory UNCLEAR).
 - Chat: freebuff/5dd8d3c83eb4cd0e6a3c7e33
-
-### 2026-12-17 08:19 CST — chats (chat: freebuff/2ab481ff8f0434db76d5b37f)
-
-- Did: Idle job 46 on fresh origin/main 1cb4d3ae4, production keeper build assets/index-CCtklXdY.js (builtAt 2026-12-17T14:01:57.661Z, commit 1cb4d3ae, dev false, base /, entry 378,402 B, sha256 3e6377def2d2c3850045eb0c043715b201063f25c6b2f3cea01fe30f4a43016a, precache 128 entries / 4407.78 KiB): seeded sample Rabbit (My Workspace: 293 animals, 3 breedings, 8 care logs, 1 photo, 7 tasks, DB 520,192 B, schema 18) and cut the network during each save at 1280 x 900 for add rabbit (Job46 Airplane Add / J46-ADD -> Job46 Airplane Edited), weight (7.25 lb Job46 airplane weight -> Weight Check logged., care_logs 8 -> 9), breeding (Job46 airplane breeding -> Logged Copper Creek Firestorm x Cinnamon Hollow Ember and cascaded 6 chores.; breedings 3 -> 4, tasks 7 -> 13), litter (2 live / 1 stillborn Job46 airplane litter -> Litter updated & 2 kit records created.; animals 294 -> 296), chore (Job46 airplane chore -> Chore saved.; 11 open · 2 done -> 12 open · 2 done; tasks 13 -> 14), settings Farm / Rabbitry Name blur (Job46 Airplane Farm -> Preferences saved successfully.; workspace_settings updated), Manual App Offline Mode switch (pedigree_manual_offline_v1 true/false, no Save button), plus Add Rabbit at 390 x 844 (Job46 Phone Add / J46-390 -> saved., Offline Workspace Mode — all records saved locally on device.; animals 296 -> 297); all nine flows kept typed data, landed in OPFS SQLite (final DB 524,288 B), showed success or updated state, and survived reload; no typed data lost, no false success, no defect found; done condition MET; cloud preview browser Chrome 158, Playwright 1.65.2, shared Ubuntu 24.04.5 host; limits: browser-level network cut with navigator.onLine override, local OPFS writes not blocked by network loss, no phone/PWA/disk failure/reload/cold boot/network-restore queue/screenshots. Wrote docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, docs/agent/state/network-cut-mid-save-2026-12-17.md, README rows and IDLE_WORK job 46; docs only.
-- Ref: Land through the Merge Train; docs/wire/gates green. Findings docs/agent/findings/NETWORK_CUT_MID_SAVE_2026-12-17.md, state docs/agent/state/network-cut-mid-save-2026-12-17.md.
-- Do not repeat: No defect fix needed; job 46 done, job 47 remains open; no app code, copy, gate, budget, dependency, decision or prompt changed.
-- Chat: freebuff/2ab481ff8f0434db76d5b37f
 
 ### 2026-12-17 07:41 CST — chats (chat: freebuff/0235c0d7f343d1fc039b9708)
 
@@ -672,6 +2801,7 @@ marker, newest first.
 - Ref: Checks: audit:docs -- --check, verify:agent-doc-links, verify:wire, verify:wire-index, git diff --check; landing through the Merge Train. Job 1 done; the Pedigree card clip and 390 tree crop are Tier B candidates if Kim or Bo opens one.
 - Do not repeat: Nothing from Kim; verify:coverage stays CI-owned for this docs-only routine; no prompt, scorecard, deploy file, budget, ceiling, keep-off list or AskKim/Pedigree file changed.
 - Chat: freebuff/0235c0d7f343d1fc039b9708
+
 ### 2026-12-17 00:42 CST — chats (chat: freebuff-633db320e0726e495991958b)
 
 - Did: Fixed DEPLOY-CHUNKS-BUDGET-1: replaced ten Admin-only lucide icons with icons already in vendor-icons and added the red-first guard adminClusterIcons.test.ts. On the deploy-like dev preview build (base /A3-5/, VITE_GOOGLE_CALENDAR_OAUTH_CLIENT_ID set), boot fell from 1,246,261 B = 1217.052 KiB (reported as 1218 KiB, 53 B over the 1217 KiB budget) to 1,243,377 B = 1214.235 KiB (reported as 1215 KiB, 2,831 B under); vendor-icons fell from 43,873 B to 40,990 B. bootAllowanceKiB stayed 4 and no ceiling moved.
@@ -755,6 +2885,7 @@ marker, newest first.
 - Ref: Land SETUP-HEADING-STACK-1 through the merge train; tsc, touched tests, verify:gates and build green, verify:chunks PASS; browser look at 390x844 and 1280x900.
 - Do not repeat: Nothing.
 - Chat: freebuff/e4af52e3cf4f90dbb5e4a4b9
+
 ### 2026-12-15 15:24 CST — chats (chat: show-leg-saves-1)
 
 - Did: Edit Details now gates both Show Legs Won and Grand Champion # on the Shows module alone. Both fields are absent while Shows is hidden even with E-Legs on, and present and saving as before when Shows is on. Stored leg counts and Grand Champion numbers are untouched and stay readable on the profile; its read-only Show Legs / GC and Show Honors summary were not changed. Replaced the old shows-and-e-legs test with red-first tests for both fields hidden with Shows off and present and saving with Shows on.
@@ -776,19 +2907,19 @@ marker, newest first.
 - Do not repeat: A3-5 hides Shows and E-Legs by default, so Kim should say whether this button should be visible in the keeper build; no other chat needs to touch the care panel.
 - Chat: show-leg-saves-1
 
-### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
-
-- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
-- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
-- Do not repeat: Nothing.
-- Chat: KINDLE-SHEET-STUCK-1
-
 ### 2026-12-15 14:19 CST — chats (chat: BENCH-SAVE-NEXT-1)
 
 - Did: Fixed BENCH-SAVE-NEXT-1: the Bench save notice now sits beside the Save & Next Cage button in the entry panel, reads 'Saved <animal>. Next: <animal>.' or 'Saved <animal>. Queue finished.' on the last animal, and on failure shows '<animal> was not saved. Your entries are still here.' beside the button with the draft intact; the keyboard form submit uses the same notice. Red-first tests added in benchScreenFlows.render.test.tsx.
 - Ref: Branch freebuff/6536efeca6cb74699f05d34e; focused suites 56 tests pass, npx tsc --noEmit exit 0, npm run build exit 0, browser look on built dist at 390x844 and 1280x900 with the Rabbit sample queue saved two entries and showed the placed notice in view without scrolling.
 - Do not repeat: No decision needed; nothing from Kim. The keeper build hides the Cages module so the built button reads Save & Next Animal; the cage variant uses the same notice path.
 - Chat: BENCH-SAVE-NEXT-1
+
+### 2026-12-15 14:18 CST — chats (chat: KINDLE-SHEET-STUCK-1)
+
+- Did: Fixed KINDLE-SHEET-STUCK-1 on the Update Kindling sheet: useKeyboardInset now drops --kb-inset and data-kb-open to zero on focusout when no text field has focus, even when iOS Safari leaves visualViewport at its keyboard-open height or offset, and ignores checkbox/select/date pickers; the sheet returns to its resting position instead of staying raised with a dark gap. Added the overlay home-indicator padding with the keyboard down and kept the 8px keyboard gap. Red-first tests in useKeyboardInset.test.ts failed 2 before the fix and pass after; browser looked at 390x844 on the built app with a simulated 300px keyboard going to 0 while the sheet was open, including a scroll, a tap between kit rows and the expanded kit rows; npm run verify:gates green; npm run build green.
+- Ref: Land freebuff/090225c5af3c14523e081ec9 through the merge train.
+- Do not repeat: Nothing.
+- Chat: KINDLE-SHEET-STUCK-1
 
 ### 2026-12-15 14:13 CST — chats (chat: UPDATE-CHECK-STALE-1)
 
@@ -867,7 +2998,6 @@ marker, newest first.
 - Do not repeat: Do not change DEFAULT_SPECIES_HUB_BLOCK_ORDER, schema or stored cage data; no hidden-doors gate exists.
 - Chat: HIDE-CAGES-1
 
-
 ### 2026-12-15 11:10 CST — chats (chat: freebuff/134bc287200326a261467d13)
 
 - Did: Fixed HIDE-CROSSBREED-1: crossbreeding controls and sentences leave keeper screens for V3 (species Crossbreed Naming block, animal editor split and parent-check lines, profile and pedigree HTML/PDF crossbreed names), stored crossbreed data still parses, saves and exports unchanged, with failing-first render tests.
@@ -882,6 +3012,13 @@ marker, newest first.
 - Do not repeat: Do not repeat: no module status, module gating or stored-order migration touched; saved keeper order still wins; HIDE-CAGES-1 remains another chat's work.
 - Chat: freebuff/2fc432367b4e9de1f42f11d6
 
+### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
+
+- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
+- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
+- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
+- Chat: freebuff-d62f695698d92410e03bd206
+
 ### 2026-12-15 10:45 CST — chats (chat: freebuff-breed-notes-flicker)
 
 - Did: Fixed BREED-NOTES-FLICKER-1 on the global keyboard-inset hook: useKeyboardInset now calls scrollIntoView on the focused field at most once per focus (resets on focusout) and no longer re-runs it on every visual-viewport resize/scroll inset change or as a duplicate next-frame call from 73bdec136. Red-first test BREED-NOTES-FLICKER-1 in useKeyboardInset.test.ts: 6 scrollIntoView calls on the old hook, 1 with the fix; a second test pins one reveal per newly focused field.
@@ -889,12 +3026,6 @@ marker, newest first.
 - Do not repeat: Nothing blocks; Kim should re-check the Breeding notes field on her iPhone Safari.
 - Chat: freebuff-breed-notes-flicker
 
-### 2026-12-15 10:47 CST — chats (chat: freebuff-d62f695698d92410e03bd206)
-
-- Did: Hid the Growth & Survival Lab for this release: set growth to hidden in MODULE_STATUS, wrapped the Growth-owned Litter Weight-Gain Milestones card in ModuleOwned growth, added the keep-off row (HIDE-GROWTH-1), updated the changelog, admin reference, module overlap list, walk floor, hidden-build scenario and tests; stored milestones stay readable and survive an outcome save. Built and looked at 390x844 and 1280x900: no Growth door, no console errors.
-- Ref: State page docs/agent/state/hide-growth-1.md; failing-first suite src/components/__tests__/growthHiddenModule.render.test.tsx; keep-off, module-hidability, changelog-modules, tsc, build, chunks, hidden-boot and hidden-omission all PASS.
-- Do not repeat: Land this branch through the merge train (npm run land) on green main; no dependency or budget moved.
-- Chat: freebuff-d62f695698d92410e03bd206
 ### 2026-12-15 10:42 CST — chats (chat: BREED-PICKER-1)
 
 - Did: Fixed BREED-PICKER-1 in the Add Rabbit Record dialog: the Breed field now uses a typeable combobox and listbox with a visible arrow button that opens and toggles the list, reopens after a dismiss, closes on Escape and on choosing a breed, filters as the keeper types, and still saves a typed breed that is not on the list; render tests cover the picker and custom-breed save; browser looked at 390x844 and 1280x900 on the built app with the list fully clear of the dialog footer; state unchanged for the breed list and other fields.
@@ -1013,18 +3144,3 @@ marker, newest first.
 - Ref: Land freebuff/f47e041d6fe2508d68439799 through the merge train.
 - Do not repeat: Nothing until the landing.
 - Chat: freebuff-stock-sheet
-
-
-### 2026-12-17 11:41 CST — chats (chat: freebuff/47851e0fa6352372bc4bdf1a)
-
-- Did: Additional cloud-browser walk of idle job 48 network-back-after-queue on fresh origin/main cff50d4ea with production keeper build assets/index-DTwc90wU.js (378,402 B, commit cff50d4e, base /, dev false, precache 128 entries / 4407.78 KiB) at 1024 × 693 with in-page offline emulation; seeded sample Rabbit (My Workspace: 293 animals, 327 records, 3 breedings, 7 tasks, 1 photo, DB 520,192 B, sync_outbox 0 ops), queued 16 outbox ops across 8 offline items (Job48 Queue Rabbit to Job48 Queue Edited/Q48-ADD with Job48 offline weight; breeding plus 6 cascaded chores; Job48 offline chore; Job48 Queue Farm; Google Calendar mode + auto-add settings; Job48 calendar probe), toggled Manual Offline Mode on and off, then restored network: nothing arrived, was written or was shown twice, all 16 ops stayed in IndexedDB sync_outbox with 0 sync requests before the deliberate online reload (server log 248 to 254 normal page-load lines), and post-reload screens each showed the saved items once; recorded defects QUEUE-STUCK-1 to QUEUE-STUCK-8 (8 queued items did not drain), QUEUE-STALE-1 (Development shows Outbox: 0 / 0 ops · 0 conflicts · 0 events with 16 queued ops until Reload Sync Outbox State shows Outbox: 16 / 16 ops), QUEUE-STALE-2 (Manual App Offline Mode active — network actions held locally. stays under Status: Online & Reachable after disabling until full reload) and QUEUE-UI-3 (Open Sync & Delta Channel UI opens Import / Export Hub with no Sync section); no code fixed.
-- Ref: Findings docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_CLOUD_WALK_2026-12-17.md; state docs/agent/state/network-back-after-queue-cloud-walk-2026-12-17.md; complementary to the earlier headless walk docs/agent/findings/NETWORK_BACK_AFTER_QUEUE_2026-12-17.md; IDLE_WORK job 48 proof extended; docs/README.md and docs/agent/README.md rows; no app code, copy, tests, prompts, scorecard, deploy files, budgets, ceilings or verify thresholds changed.
-- Do not repeat: Do not repeat job 43 offline keeper day, job 45 offline-switch request walk, job 46 mid-save network cut or job 47 offline cold boot. Limits: cloud browser Chrome 158 only, offline emulated in-page (navigator.onLine override + offline event + page fetch reject), 1024 × 693 only, native folder picker aborted by cloud browser, no cloud endpoint, second device or screenshots. Next job: give the keeper a reachable way to drain or clear the queued outbox (or stop queueing without a transport), load the real outbox count on Development entry (QUEUE-STALE-1), clear the stale Manual App Offline notice on disable (QUEUE-STALE-2), and fix or hide Open Sync & Delta Channel UI (QUEUE-UI-3).
-- Chat: freebuff/47851e0fa6352372bc4bdf1a
-
-### 2026-12-17 11:39 CST — chats (chat: cf255d5)
-
-- Did: F6 of workorder-test-signals-and-fixtures on branch freebuff/f255d54a06e3f3108140eb81 from fresh origin/main 4f4330e34: componentsScreenPanelsResiduals.test.tsx has no store row to wait on; DevelopmentScreen keeps no store and writes no row, its destructive-lab handler props and verifyStorageQuotaForDiagnosticAction, runOpfsExportCanary and terminateIdleArchiveWorker ports drive labFeedback/quotaProbeReport/opfsToolFeedback/workerActionFeedback screen state, and SampleDataNotice resets busy/confirm state after onRemoveAllSampleData settles; the five text-wait tests in that file now wait on each port's recorded call and settled promise before reading rendered feedback or the closed confirmation, and the quota/canary tests open their real panel headers and click their probes (test commit 10c548a1d); removing the port calls failed the four dev tests at that wait and the SampleDataNotice removal test before its wait, removing the state writes failed all five at rendered feedback or confirmation, restored passed 66 of 66 with no timeout raised.
-- Ref: Row F6 marked [DONE] and rewritten to the real signal; claim cf255d5 released; branch freebuff/f255d54a06e3f3108140eb81 lands through the Merge Train.
-- Do not repeat: No store or row write exists on DevelopmentScreen or SampleDataNotice; no timeout, gate, budget, ceiling, known-red-tests file, prompt, scorecard, deploy file, AskKim/Pedigree, export/, import/, upload/ or old/ file changed.
-- Chat: cf255d5

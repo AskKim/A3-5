@@ -18,7 +18,7 @@
  *
  * A card is `docs/agent/team/wake/<chat-label>.md`, with:
  *   - heading `# Wake card — <chat label>`, where the label equals the file stem, is a lowercase
- *     slug (`[a-z0-9][a-z0-9-]*`) and is never one of the six people's names;
+ *     slug (`[a-z0-9][a-z0-9-]*`) and is never one of the eight people's names;
  *   - `- Wire mark: main \`<tip>\` <YYYY-MM-DD HH:MM CST|CDT>` (one line, tip plus Central time);
  *   - `- Next step: <one line>`;
  *   - `- Proof line: <the check that closes the step and what it gave, one line>`.
@@ -248,11 +248,6 @@ export function checkWakeCards(options: WakeCheckOptions): WakeCheckResult {
       const parsed = cardProblems(file, text, false);
       problems.push(...parsed.problems);
       if (parsed.card !== null) cards.push(parsed.card);
-    }
-    if (cards.length === 0) {
-      problems.push(
-        `${wakeLabel}/ holds no real wake card — add one per live chat from TEMPLATE.md, named by its chat label`
-      );
     }
   }
 

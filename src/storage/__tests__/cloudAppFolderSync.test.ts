@@ -29,6 +29,7 @@ import {
 import { makeEmptySnapshot } from '../../domain/__tests__/testFixtures';
 import type { Mock } from 'vitest';
 import { logDiagnosticEvent } from '../crashLogger';
+import { getRecordedClockSkewMs, resetConnectivityStateForTests } from '../storageProtection';
 
 vi.mock('../crashLogger', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../crashLogger')>();
@@ -468,6 +469,22 @@ describe('storage/cloudAppFolderSync — real provider transports', () => {
     expect(init?.headers).toMatchObject({ Authorization: 'Bearer drive-token' });
   });
 
+  it('does not record clock skew from an error response (NETWORK-GAIN-LOSS-1-X)', async () => {
+    resetConnectivityStateForTests();
+    try {
+      setCloudSyncMemoryToken('google_drive', 'drive-token');
+      const skewed = new Date(Date.now() + 2 * 60 * 60_000).toUTCString();
+      vi.stubGlobal(
+        'fetch',
+        vi.fn(async () => new Response('unavailable', { status: 503, headers: { date: skewed } }))
+      );
+      await expect(createGoogleDriveAppFolderTransport().listFiles()).rejects.toBeDefined();
+      expect(getRecordedClockSkewMs()).toBeNull();
+    } finally {
+      resetConnectivityStateForTests();
+    }
+  });
+
   it('downloads Google Drive file text through the encoded media URL', async () => {
     setCloudSyncMemoryToken('google_drive', 'drive-token');
     const mock = vi.fn(async (..._args: FetchArgs) => new Response('{"format":"chunk"}', { status: 200 }));
@@ -694,6 +711,8 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
   function stubWindow(options: {
     crypto?: unknown;
     href?: string;
+    origin?: string;
+    pathname?: string;
     tauri?: boolean;
     loopbackRedirectUri?: string;
     pedigreeNative?: unknown;
@@ -705,12 +724,14 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     const assign = vi.fn<(url: string) => void>();
     const replaceState = vi.fn<(data: unknown, title: string, url: string) => void>();
     const pOAuth = vi.fn(async (_url: string, _pendingKey: string) => true);
+    const origin = options.origin ?? 'https://app.example';
+    const pathname = options.pathname ?? '/pedigree/';
     const win: Record<string, unknown> = {
       crypto: options.crypto ?? globalThis.crypto,
       location: {
-        origin: 'https://app.example',
-        pathname: '/pedigree/',
-        href: options.href ?? 'https://app.example/pedigree/',
+        origin,
+        pathname,
+        href: options.href ?? `${origin}${pathname}`,
         assign,
       },
       history: { replaceState },
@@ -739,11 +760,13 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
       configurable: true,
     });
     clearAllCloudSyncState();
+    vi.stubEnv('BASE_URL', '/pedigree/');
   });
 
   afterEach(() => {
     clearAllCloudSyncState();
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   it('refuses a blank client id and a browser without WebCrypto PKCE', async () => {
@@ -800,6 +823,27 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(url.searchParams.get('code_challenge')).toBeTruthy();
     expect(url.searchParams.get('state')).toBe(pending.state);
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
+
+    const { assign: onedriveAssign } = stubWindow({});
+    await startCloudOAuthPkceRedirect('onedrive', 'client-od');
+    expect(String(onedriveAssign.mock.calls[0][0])).toMatch(
+      /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
+    );
+  });
+
+  it('OAUTH-REDIRECT-BASE-1 uses the build base when sign-in starts from a nested screen', async () => {
+    for (const [origin, base, startPath] of [
+      ['https://askkim.github.io', '/Pedigree/', '/Pedigree/settings/'],
+      ['https://askkim.github.io', '/A3-5/', '/A3-5/import-export/'],
+    ] as const) {
+      vi.stubEnv('BASE_URL', base);
+      const { assign } = stubWindow({ origin, pathname: startPath });
+      await startCloudOAuthPkceRedirect('google_drive', 'client-abc');
+      const pending = JSON.parse(memorySessionStorage.getItem('pedigree.cloudPkcePending.v1') || '{}');
+      expect(pending.redirectUri).toBe(`${origin}${base}`);
+      const url = new URL(String(assign.mock.calls[0][0]));
+      expect(url.searchParams.get('redirect_uri')).toBe(`${origin}${base}`);
+    }
   });
 
   it('uses the configured loopback redirect URI in the desktop shell', async () => {
@@ -832,14 +876,6 @@ describe('storage/cloudAppFolderSync — OAuth PKCE redirect', () => {
     expect(pOAuth).toHaveBeenCalledWith(expect.any(String), 'pedigree.cloudPkcePending.v1');
     const url = new URL(String(pOAuth.mock.calls[0][0]));
     expect(url.searchParams.get('redirect_uri')).toBe('https://app.example/pedigree/');
-  });
-
-  it('redirects OneDrive sign-in to the Microsoft identity endpoint', async () => {
-    const { assign } = stubWindow({});
-    await startCloudOAuthPkceRedirect('onedrive', 'client-od');
-    expect(String(assign.mock.calls[0][0])).toMatch(
-      /^https:\/\/login\.microsoftonline\.com\/common\/oauth2\/v2\.0\/authorize\?/
-    );
   });
 
   it('returns through the Android wrapper scheme when window.pedigreeNative is present', async () => {

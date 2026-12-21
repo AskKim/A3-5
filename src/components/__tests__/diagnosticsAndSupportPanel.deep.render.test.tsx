@@ -707,6 +707,78 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     });
   });
 
+  it('puts the typed keeper action in the TXT, JSON and both ZIP report downloads', async () => {
+    mocks.state.entries = [logEntry({ level: 'error', message: 'Broken save' })];
+    renderPanel();
+    await waitFor(() => expect(mocks.listDiagnosticLogs).toHaveBeenCalled());
+
+    const action = 'Adding a rabbit called Clover';
+    const box = screen.getByLabelText(/What were you doing/i) as HTMLTextAreaElement;
+    expect(box.required).toBe(false);
+    fireEvent.change(box, { target: { value: action } });
+
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.TXT\)/i }));
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(1));
+    const [, txtContent] = mocks.downloadTextFile.mock.calls[0];
+    expect(txtContent).toContain('What you were doing:');
+    expect(txtContent).toContain(action);
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.txt/i));
+
+    fireEvent.click(screen.getByRole('button', { name: /Download Error Logs \(\.JSON\)/i }));
+    await waitFor(() => expect(mocks.downloadTextFile).toHaveBeenCalledTimes(2));
+    const [, jsonContent] = mocks.downloadTextFile.mock.calls[1];
+    expect(JSON.parse(jsonContent)).toMatchObject({ whatYouWereDoing: action });
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/Downloaded .*\.json/i));
+
+    const dataBox = screen.getByLabelText(
+      /Include a copy of my workspace records and settings/i
+    );
+    fireEvent.click(dataBox);
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    await waitFor(() =>
+      expect(mocks.buildBundle).toHaveBeenCalledWith(
+        expect.objectContaining({ includeData: true, keeperAction: action })
+      )
+    );
+    await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(dataBox);
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+    await waitFor(() =>
+      expect(mocks.buildBundle).toHaveBeenCalledWith(
+        expect.objectContaining({ includeData: false, keeperAction: action })
+      )
+    );
+  });
+
+  it('defaults to a logs-only bug report with workspace data and photos off', async () => {
+    const { onHydrateSnapshotForExport } = renderPanel();
+
+    const dataBox = screen.getByLabelText(
+      /Include a copy of my workspace records and settings/i
+    ) as HTMLInputElement;
+    expect(dataBox.checked).toBe(false);
+    expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
+    expect(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /Bug Report \+ Data/i })).toBeNull();
+
+    const binaryAnswer = deferred<undefined>();
+    mocks.downloadBinaryFile.mockReturnValueOnce(binaryAnswer.promise);
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
+
+    await waitFor(() => expect(mocks.downloadBinaryFile).toHaveBeenCalledTimes(1));
+    expect(mocks.buildBundle).toHaveBeenCalledWith(
+      expect.objectContaining({ includeData: false, includePhotos: false })
+    );
+    expect(onHydrateSnapshotForExport).not.toHaveBeenCalled();
+    await act(async () => {
+      binaryAnswer.resolve(undefined);
+      await binaryAnswer.promise;
+    });
+    expect(screen.getByRole('status').textContent).not.toMatch(/animals/i);
+  });
+
   it('rejects an invalid recipient before building a bundle', async () => {
     renderPanel();
 
@@ -715,16 +787,20 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     });
     expect(screen.getByRole('alert').textContent).toMatch(/email/i);
 
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
 
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/email/i));
     expect(mocks.buildBundle).not.toHaveBeenCalled();
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
   });
 
-  it('hydrates the export snapshot and downloads a bundle with workspace data and photos', async () => {
+  it('hydrates the export snapshot and downloads a bundle with workspace data and photos after the keeper ticks both boxes', async () => {
     const { onHydrateSnapshotForExport, snapshot } = renderPanel();
 
+    fireEvent.click(
+      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+    );
+    fireEvent.click(screen.getByLabelText(/Include photos/i));
     fireEvent.change(screen.getByLabelText(/Recipient Email/i), {
       target: { value: 'support@example.com' },
     });
@@ -752,7 +828,9 @@ describe('DiagnosticsAndSupportPanel exports', () => {
       screen.getByRole('link', { name: /Open Email Draft \(support@example\.com\)/i })
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByLabelText(/Include a copy of my-workspace data/i));
+    fireEvent.click(
+      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+    );
     expect(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i })).toBeTruthy();
     expect(screen.queryByLabelText(/Include photos/i)).toBeNull();
   });
@@ -766,7 +844,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     });
     const sharedAnswer = deferred<typeof mocks.state.shareMode>();
     mocks.shareBinaryFileOrDownload.mockReturnValueOnce(sharedAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(1));
     expect(mocks.shareBinaryFileOrDownload.mock.results[0]?.value).toBe(sharedAnswer.promise);
@@ -777,11 +855,13 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     expect(screen.getByRole('status').textContent).toMatch(/Opened Share Sheet with/i);
     expect(mocks.downloadBinaryFile).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByLabelText(/Include a copy of my-workspace data/i));
+    fireEvent.click(
+      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+    );
     mocks.state.shareMode = 'cancelled';
     const cancelledAnswer = deferred<typeof mocks.state.shareMode>();
     mocks.shareBinaryFileOrDownload.mockReturnValueOnce(cancelledAnswer.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Send Bug Report \+ Data \(\.ZIP\)/i }));
 
     await waitFor(() => expect(mocks.shareBinaryFileOrDownload).toHaveBeenCalledTimes(2));
     expect(mocks.shareBinaryFileOrDownload.mock.results[1]?.value).toBe(cancelledAnswer.promise);
@@ -795,6 +875,10 @@ describe('DiagnosticsAndSupportPanel exports', () => {
   it('confirms a heavy bundle on a tier-1 device and can drop the photos instead', async () => {
     renderPanel({ deviceCapability: tierOneController() });
 
+    fireEvent.click(
+      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+    );
+    fireEvent.click(screen.getByLabelText(/Include photos/i));
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
     await waitFor(() => expect(screen.getByText(/Memory Caution for Older or Lower-Memory Device/i)).toBeTruthy());
     expect(mocks.buildBundle).not.toHaveBeenCalled();
@@ -815,6 +899,10 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.quota = 'confirm';
     renderPanel();
 
+    fireEvent.click(
+      screen.getByLabelText(/Include a copy of my workspace records and settings/i)
+    );
+    fireEvent.click(screen.getByLabelText(/Include photos/i));
     const firstQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(firstQuota.promise);
     fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
@@ -881,7 +969,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     const blockedQuota = deferred<DiagnosticQuotaPreflightResult>();
     mocks.verifyQuota.mockReturnValueOnce(blockedQuota.promise);
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
     await waitFor(() => expect(mocks.verifyQuota).toHaveBeenCalledTimes(1));
     expect(mocks.verifyQuota.mock.results[0]?.value).toBe(blockedQuota.promise);
     await act(async () => {
@@ -894,7 +982,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
     mocks.state.quota = 'ok';
     mocks.state.bundleError = new Error('Browser storage quota exceeded while zipping');
     const failingBundleCalls = mocks.buildBundle.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
     // The bundle port rejecting is the signal; both status sentences are read after it.
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(failingBundleCalls + 1)
@@ -908,7 +996,7 @@ describe('DiagnosticsAndSupportPanel exports', () => {
 
     mocks.state.bundleError = new Error('Worker unavailable');
     const workerFailureCalls = mocks.buildBundle.mock.calls.length;
-    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \+ Data \(\.ZIP\)/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Download Bug Report \(\.ZIP\)/i }));
     await waitFor(() =>
       expect(mocks.buildBundle.mock.calls.length).toBe(workerFailureCalls + 1)
     );

@@ -233,15 +233,15 @@ describe('Stage B storage & network resilience (IMP-023)', () => {
         if (method === 'POST') {
           return new Response(JSON.stringify({ error: { code: 409 } }), {
             status: 409,
-            headers: {
-              'content-type': 'application/json',
-              date: new Date(Date.now() + 10 * 60_000).toUTCString(),
-            },
+            headers: { 'content-type': 'application/json' },
           });
         }
         return new Response(JSON.stringify({ htmlLink: 'https://calendar.google.com/e/1' }), {
           status: 200,
-          headers: { 'content-type': 'application/json' },
+          headers: {
+            'content-type': 'application/json',
+            date: new Date(Date.now() + 10 * 60_000).toUTCString(),
+          },
         });
       });
 

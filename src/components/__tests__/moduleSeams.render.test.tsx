@@ -144,7 +144,7 @@ function profileProps(): AnimalProfileViewProps {
     appBaseUrl: 'https://example.test/',
     careLogSubmitLock,
     effectiveWeightUnit: 'lbs_oz',
-    idLabels: { fieldLabel: 'Ear Tattoo / Tag ID', shortLabel: 'ID', placeholder: 'NZR-201' },
+    idLabels: { fieldLabel: 'ID', shortLabel: 'ID', placeholder: 'NZR-201' },
     includeThermalCageCardQr: false,
     inlineAnimalLock: noopLock,
     logAdministrationRoute: '',

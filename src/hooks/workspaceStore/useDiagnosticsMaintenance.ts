@@ -91,6 +91,12 @@ export async function analyzePhotoStorageFootprintAction(
 }
 
 /** Remove photo rows that no animal, feed batch or ledger receipt still references. */
+const PHOTO_CHECK_EMPTY_NOTICE = 'Photo check finished — zero orphan attachments found.';
+const PHOTO_REOPTIMIZE_NOOP_NOTICE =
+  'All animal photos already fit cleanly inside the active optimization preset.';
+const PHOTO_FULLRES_NOOP_NOTICE = 'No full-resolution photo payloads needed compacting.';
+
+/** Remove photo rows that no animal, feed batch or ledger receipt still references. */
 export async function pruneOrphanAnimalPhotosAction(
   deps: DiagnosticsMaintenanceDeps
 ): Promise<{ removedCount: number; reclaimedBytes: number }> {
@@ -100,13 +106,13 @@ export async function pruneOrphanAnimalPhotosAction(
     const { removeOrphanPhotosFromSnapshotPure } = await loadPhotoMaintenance();
     const preCheck = removeOrphanPhotosFromSnapshotPure(base);
     if (preCheck.removedCount === 0) {
-      deps.notify('Photo check finished — zero orphan attachments found.');
+      deps.notify(PHOTO_CHECK_EMPTY_NOTICE);
       return { removedCount: 0, reclaimedBytes: 0 };
     }
     const hydrated = await deps.hydrateSnapshotForExport(base);
     const res = removeOrphanPhotosFromSnapshotPure(hydrated);
     if (res.removedCount === 0) {
-      deps.notify('Photo check finished — zero orphan attachments found.');
+      deps.notify(PHOTO_CHECK_EMPTY_NOTICE);
       return { removedCount: 0, reclaimedBytes: 0 };
     }
     await deps.saveSafetyRollingBackup(hydrated, 'Pre-orphan-photo-prune safety snapshot');
@@ -136,13 +142,13 @@ export async function reoptimizeOversizedAnimalPhotosAction(
       await Promise.all([loadPhotoMaintenance(), import('../../storage/webImageOptimizer')]);
     const preReport = analyzePhotoStorageFootprintPure(base, targetPreset);
     if (preReport.oversizedPhotoIds.length === 0) {
-      deps.notify('All animal photos already fit cleanly inside the active optimization preset.');
+      deps.notify(PHOTO_REOPTIMIZE_NOOP_NOTICE);
       return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
     }
     const hydrated = await deps.hydrateSnapshotForExport(base);
     const report = analyzePhotoStorageFootprintPure(hydrated, targetPreset);
     if (report.oversizedPhotoIds.length === 0) {
-      deps.notify('All animal photos already fit cleanly inside the active optimization preset.');
+      deps.notify(PHOTO_REOPTIMIZE_NOOP_NOTICE);
       return { updatedCount: 0, oversizedFound: 0, reclaimedBytes: 0 };
     }
     const oversizedSet = new Set(report.oversizedPhotoIds);
@@ -204,13 +210,13 @@ async function pruneFullResPhotoPayloadsKeepingThumbnailsAction(
       await loadPhotoMaintenance();
     const preReport = analyzePhotoStorageFootprintPure(base);
     if (preReport.fullResPrunableIds.length === 0) {
-      deps.notify('No full-resolution photo payloads needed compacting.');
+      deps.notify(PHOTO_FULLRES_NOOP_NOTICE);
       return { prunedCount: 0, reclaimedBytes: 0 };
     }
     const hydrated = await deps.hydrateSnapshotForExport(base);
     const res = pruneFullResPayloadsFromSnapshotPure(hydrated, undefined, deps.nowIsoUtc());
     if (res.prunedCount === 0) {
-      deps.notify('No full-resolution photo payloads needed compacting.');
+      deps.notify(PHOTO_FULLRES_NOOP_NOTICE);
       return { prunedCount: 0, reclaimedBytes: 0 };
     }
     await deps.saveSafetyRollingBackup(hydrated, 'Pre-fullres-photo-prune safety snapshot');

@@ -30,7 +30,6 @@ import {
   isSameSpecies,
   nowIsoUtc,
   PREDEFINED_SPECIES_PRESETS,
-  resolveSpeciesProfile,
   SpeciesProfile,
 } from '../models';
 import {
@@ -44,9 +43,9 @@ import {
   PreexistingAnimalMatch,
 } from './conflictResolver';
 import type { CsvTableColumnResolution } from './csvColumnMapper';
+import { createMissingSpeciesProfile } from './herdBossNormalization';
 import type {
   CsvTableMappingSummary,
-  CustomSpeciesImportOverride,
   DetectedTableDiagnostic,
   ImporterRunOptions,
   PlatformImportPreview,
@@ -364,34 +363,6 @@ export function detectSpeciesFromText(
     return 'Guinea Pig';
   }
   return fallbackSpecies || 'Rabbit';
-}
-
-export function createMissingSpeciesProfile(
-  speciesName: string,
-  sortOrder: number,
-  ts: string,
-  override?: CustomSpeciesImportOverride
-): SpeciesProfile {
-  const preset = PREDEFINED_SPECIES_PRESETS.find((p) => isSameSpecies(p.name, speciesName));
-  if (preset && !override) {
-    return { ...preset, sortOrder, createdAt: ts, updatedAt: ts };
-  }
-  const base = resolveSpeciesProfile(speciesName, []);
-  return {
-    ...base,
-    id: preset?.id || `species-${slugifySegment(speciesName, 'item')}`,
-    name: speciesName,
-    sortOrder,
-    gestationDays: Math.max(1, Math.round(override?.gestationDays ?? base.gestationDays)),
-    weanDaysAfterBirth: Math.max(1, Math.round(override?.weanDaysAfterBirth ?? base.weanDaysAfterBirth)),
-    rebreedDaysAfterBirth: Math.max(1, Math.round(override?.rebreedDaysAfterBirth ?? base.rebreedDaysAfterBirth)),
-    maleLabel: (override?.maleLabel || '').trim() || base.maleLabel,
-    femaleLabel: (override?.femaleLabel || '').trim() || base.femaleLabel,
-    offspringLabel: (override?.offspringLabel || '').trim() || base.offspringLabel,
-    birthEventLabel: (override?.birthEventLabel || '').trim() || base.birthEventLabel,
-    createdAt: ts,
-    updatedAt: ts,
-  };
 }
 
 /** File families the shared pedigree parser reads; each registered importer picks one. */
@@ -761,6 +732,7 @@ export function createPedigreeImportState(
     speciesDetectedSet,
     ensureSpecies,
     animalsById,
+    existingWorkspaceById,
     matchedExistingByAnimalId,
     animalLookup,
     tagCollisions,
@@ -844,8 +816,11 @@ export function buildPedigreeImportPreview(
   } = state;
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
+      const xpedx = binaryUnsupportedNames.find((name) => /\.xpedx$/i.test(name));
       warnings.push(
-        `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
+        xpedx
+          ? `Skipped "${xpedx}": Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`
+          : `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
       );
     }
 

@@ -197,7 +197,7 @@ export function getSnapshotThumbnailBudgetCharsForTier(tier: DeviceCapabilityTie
   return getGenericTierStoragePolicy(tier).snapshotThumbnailBudgetChars;
 }
 
-export const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
+const GENERIC_DEVICE_CAPABILITY_TIERS: Record<
   DeviceCapabilityTierNumber,
   GenericDeviceTierDefinition
 > = {

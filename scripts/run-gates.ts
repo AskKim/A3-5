@@ -7,7 +7,7 @@
  * A list written as a single `&&` chain can only run one gate at a time, so thirty-four gates that
  * each read the repo and exit cost a serial minute where four workers cost a fraction of it. This
  * runner reads the same list from `scripts/gates.json`, starts the three gates the rest is read
- * against first (the typecheck, the engine typecheck and the merge-integrity history check), then
+ * against first (the typecheck, the engine typecheck and the landing-merge check), then
  * runs everything else through four workers. Results are printed in list order, so a failure reads
  * where the gate sits in the chain instead of where its process happened to finish.
  *
@@ -24,7 +24,7 @@
  *   - adding a gate is one entry in `scripts/gates.json`, not an edit to a shell chain only one
  *     process can walk.
  *
- * Execution order is not report order: wave 1 (`lint`, `verify:engine`, `verify:merge-integrity`)
+ * Execution order is not report order: wave 1 (`lint`, `verify:engine`, `verify:landing-merge`)
  * runs concurrently first, and wave 2 is a bounded four-worker pool over the remaining entries. Exit
  * 0 only when every gate exited 0; a failing gate prints `[verify:gates] FAIL <entry>` with its own
  * output and the run exits 1, so a red half can never be read as green.
@@ -32,9 +32,10 @@
 
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildNpmCommand } from './lib/processCommand';
+import { buildNodeCliCommand, buildNpmCommand } from './lib/processCommand';
 
 interface GateResult {
   entry: string;
@@ -45,10 +46,12 @@ interface GateResult {
 const ROOT = process.cwd();
 const LIST_PATH = path.join(ROOT, 'scripts', 'gates.json');
 /** Gates the rest are read against: types, the engine-in-isolation types, and the merge history. */
-const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:merge-integrity']);
+const WAVE_ONE = new Set(['lint', 'verify:engine', 'verify:landing-merge']);
 /** Gates that run full Vite production builds; skipped only when `--skip-build` defers them to the caller. */
 const BUILD_GATES = new Set(['verify:audit-budget']);
-const WORKERS = 4;
+/** Code/type/extraction gates skipped only when `--docs-only` is passed for strictly non-bundled doc diffs. */
+const CODE_ONLY_GATES = new Set(['lint', 'verify:engine', 'verify:extraction']);
+const WORKERS = Math.min(8, Math.max(4, Number(process.env.GATES_WORKERS) || availableParallelism()));
 const COVERAGE_NOTICE =
   '\n[verify:gates] PASS — every gate in this half is green.\n' +
   '[verify:gates] Coverage floor NOT run by this command: this half alone is not a full verification; ' +
@@ -111,9 +114,43 @@ export function buildGateCommand(
   return buildNpmCommand(args, platform);
 }
 
-/** Run one gate through npm, collecting stdout and stderr together so a failure quotes itself. */
-function runGate(entry: string): Promise<GateResult> {
-  const { command, args, shell } = buildGateCommand(entry);
+export function buildDirectGateCommand(
+  entry: string,
+  packageScripts: Readonly<Record<string, string>>,
+  root: string = ROOT,
+  platform: NodeJS.Platform = process.platform
+): GateCommand {
+  const { command, extra } = parseEntry(entry);
+  const scriptBody = packageScripts[command];
+  if (
+    typeof scriptBody === 'string' &&
+    scriptBody.startsWith('tsx ') &&
+    !/[|&;<>()$`\\"]/.test(scriptBody)
+  ) {
+    const scriptArgs = scriptBody.slice(4).trim().split(/\s+/).filter(Boolean);
+    try {
+      return buildNodeCliCommand(root, 'tsx', 'tsx', [...scriptArgs, ...extra]);
+    } catch {
+      // Fall back to npm when tsx's package bin cannot be resolved (e.g. synthetic fixtures).
+    }
+  }
+  return buildGateCommand(entry, platform);
+}
+
+function readPackageScripts(root: string): Record<string, string> {
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    return raw.scripts ?? {};
+  } catch {
+    return {};
+  }
+}
+
+/** Run one gate directly via node+tsx when possible, else through npm, collecting stdout and stderr. */
+function runGate(entry: string, packageScripts: Readonly<Record<string, string>>): Promise<GateResult> {
+  const { command, args, shell } = buildDirectGateCommand(entry, packageScripts);
   return new Promise((resolve) => {
     const child = spawn(command, args, {
       cwd: ROOT,
@@ -145,27 +182,32 @@ async function main(): Promise<void> {
   }
 
   const skipBuild = process.argv.includes('--skip-build');
-  const skipped = skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : [];
-  const gates = skipBuild ? allGates.filter((entry) => !BUILD_GATES.has(parseEntry(entry).command)) : allGates;
+  const docsOnly = process.argv.includes('--docs-only');
+  const skipExtraction = process.argv.includes('--skip-extraction');
+  const skipped = [
+    ...(skipBuild ? allGates.filter((entry) => BUILD_GATES.has(parseEntry(entry).command)) : []),
+    ...(docsOnly ? allGates.filter((entry) => CODE_ONLY_GATES.has(parseEntry(entry).command)) : []),
+    ...(skipExtraction && !docsOnly
+      ? allGates.filter((entry) => parseEntry(entry).command === 'verify:extraction')
+      : []),
+  ];
+  const skippedSet = new Set(skipped);
+  const gates = skippedSet.size > 0 ? allGates.filter((entry) => !skippedSet.has(entry)) : allGates;
 
+  const packageScripts = readPackageScripts(ROOT);
   const results = new Map<string, GateResult>();
   const first = gates.filter((entry) => WAVE_ONE.has(parseEntry(entry).command));
   const rest = gates.filter((entry) => !first.includes(entry));
-
-  await Promise.all(
-    first.map(async (entry) => {
-      results.set(entry, await runGate(entry));
-    })
-  );
+  const orderedQueue = [...first, ...rest];
 
   let cursor = 0;
-  const workerCount = Math.min(WORKERS, Math.max(1, rest.length));
+  const workerCount = Math.min(WORKERS, Math.max(1, orderedQueue.length));
   await Promise.all(
     Array.from({ length: workerCount }, async () => {
-      while (cursor < rest.length) {
-        const entry = rest[cursor];
+      while (cursor < orderedQueue.length) {
+        const entry = orderedQueue[cursor];
         cursor += 1;
-        results.set(entry, await runGate(entry));
+        results.set(entry, await runGate(entry, packageScripts));
       }
     })
   );

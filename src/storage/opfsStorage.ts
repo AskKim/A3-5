@@ -35,6 +35,7 @@ import {
   WorkspaceSnapshot,
   WorkspaceSettings,
   buildEmptyFallbackSettings,
+  collectSampleManagedAnimalIds,
   isSampleTestingId,
   nowIsoUtc,
 } from '../domain/models';
@@ -568,7 +569,10 @@ export function readPriorUseSentinel(): PriorUseSentinel | null {
 export function markPriorUseSentinelFromSnapshot(snapshot: WorkspaceSnapshot): void {
   const ls = getSafeLocalStorage();
   if (!ls) return;
-  const nonTestingCount = snapshot.animals.filter((a) => !isSampleTestingId(a.id)).length;
+  const sampleManagedIds = collectSampleManagedAnimalIds(snapshot.animals);
+  const nonTestingCount = snapshot.animals.filter(
+    (a) => !isSampleTestingId(a.id) && !sampleManagedIds.has(a.id)
+  ).length;
   const hasReal = hasNonTestingWorkspaceData(snapshot) || Boolean(snapshot.settings.workspaceNameOnboarded);
   if (!hasReal && !readPriorUseSentinel()) {
     return;

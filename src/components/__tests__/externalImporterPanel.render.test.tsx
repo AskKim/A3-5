@@ -13,6 +13,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlatformImportPreview } from '../../domain/importers/importerTypes';
 import type { ConflictSelectionMap } from '../../domain/importers/conflictResolver';
+import { UniversalPedigreeImporter } from '../../domain/importers/universalPedigreeImporter';
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { Animal, AnimalPhoto } from '../../domain/models';
 import { ExternalImporterPanel } from '../ExternalImporterPanel';
@@ -267,6 +268,47 @@ describe('ExternalImporterPanel', () => {
     const positions = lines.map((line) => text.indexOf(line));
     expect(positions.every((pos) => pos >= 0)).toBe(true);
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
+  });
+
+  it('says plainly that a refused row is not in the receipt file-row total', async () => {
+    const snapshot = buildFullPredefinedSampleSnapshot();
+    const mixedBody = [
+      'Name,Tattoo,Sex,Breed,DOB,Notes',
+      'Mixed Maple,MM-1,Doe,New Zealand Red,2024-01-01,ok',
+      'Mixed Juniper,MJ-2,Buck,New Zealand Red,2024-01-02,ok',
+      'Mixed Clover,MC-3,Doe,New Zealand Red,2024-01-03,ok',
+      'Mixed Birch,MB-4,Buck,New Zealand Red,2024-01-04,ok',
+      'Mixed Willow,MW-5,Doe,New Zealand Red,2024-01-05,ok',
+      'Mixed Broken, MX-6, Doe, New Zealand Red, 2024-01-06, note, extra',
+      ',,Doe,New Zealand Red,2024-01-07,',
+    ].join('\n');
+    const preview = UniversalPedigreeImporter.parse(
+      [{ fileName: 'mixed-messy.csv', bytes: new TextEncoder().encode(mixedBody) }],
+      snapshot,
+      { fallbackSpeciesName: 'Rabbit' }
+    );
+    expect(preview.diagnostics[0]?.rowCount).toBe(6);
+    expect(preview.warnings[0]).toContain('row 7 has 7 cells but the header has 6');
+    parseExternalImportMock.mockResolvedValue(preview);
+    const { container, onCommitImport } = renderPanel({ snapshot });
+    const callsBefore = parseExternalImportMock.mock.calls.length;
+
+    fireEvent.change(container.querySelector('input[type="file"]') as HTMLInputElement, {
+      target: {
+        files: [new File([mixedBody], 'mixed-messy.csv', { type: 'text/csv' })],
+      },
+    });
+    await waitForParseSettled(callsBefore, preview);
+    fireEvent.click(screen.getByRole('button', { name: /Merge 5 Animals/i }));
+    await waitFor(() => expect(onCommitImport).toHaveBeenCalledTimes(1));
+
+    const receipt = screen.getByRole('status', { name: /Import receipt/i });
+    const text = receipt.textContent?.replace(/\s+/g, ' ') ?? '';
+    expect(text).toContain('Came in: 5 animal rows from a 6-row file.');
+    expect(text).toContain('Left out: 1 row — no animal name or ear tag, so it was skipped.');
+    expect(text).toContain(
+      'Refused: 1 row — not in the 6-row file total above (named in the preview warning).'
+    );
   });
 
   it('opens the app’s own roster CSV under the spreadsheet reader from the 2A door', async () => {

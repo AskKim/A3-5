@@ -134,7 +134,7 @@ export function CalendarScreen({
             Calendar — {speciesProfile.name}
           </h1>
           <p className="text-xs text-[var(--workspace-muted)]">
-            Shows and entry deadlines, open chores, and breedings, on one month. Reading only — each
+            Shows and entry deadlines, open tasks, and breedings, on one month. Reading only — each
             record is changed on its own screen.
           </p>
         </div>
@@ -239,7 +239,7 @@ export function CalendarScreen({
           Shows: <strong>{model.showCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-          Chores: <strong>{model.taskCount}</strong>
+          Tasks: <strong>{model.taskCount}</strong>
         </span>
         <span className="px-2.5 py-1 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)]/40 text-[var(--workspace-terracotta)]">
           Due: <strong>{model.dueCount}</strong>
@@ -293,7 +293,8 @@ export function CalendarScreen({
                 )}
                 {selectedCell.events.length === 0 ? (
                   <p className="text-xs text-[var(--workspace-muted)] italic">
-                    Nothing dated for {speciesProfile.name} on this day.
+                    Nothing dated for {speciesProfile.name} on this day. Add a show, task, or
+                    breeding to put it on the calendar.
                   </p>
                 ) : (
                   <div className="space-y-1.5">
@@ -324,7 +325,8 @@ export function CalendarScreen({
         >
           {agendaEvents.length === 0 ? (
             <p className="p-5 text-sm text-[var(--workspace-muted)]">
-              Nothing dated in {model.monthLabel} for {speciesProfile.name}.
+              Nothing dated in {model.monthLabel} for {speciesProfile.name}. Add a show, task, or
+              breeding to put it on the calendar.
             </p>
           ) : (
             agendaEvents.map((event) => (

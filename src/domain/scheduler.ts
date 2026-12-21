@@ -14,6 +14,7 @@
 
 import {
   addDaysIso,
+  diffCalendarDaysIso,
   WorkspaceTask,
   BreedingRecord,
   SpeciesProfile,
@@ -106,18 +107,6 @@ const WEEKDAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 /**
- * Computes exact signed calendar days (`toIso - fromIso`) using `Date.UTC`.
- */
-function diffYmdDays(fromIso: string, toIso: string): number | null {
-  if (!isValidYmdIso(fromIso) || !isValidYmdIso(toIso)) return null;
-  const [y1, m1, d1] = fromIso.split('-').map(Number);
-  const [y2, m2, d2] = toIso.split('-').map(Number);
-  const t1 = Date.UTC(y1, m1 - 1, d1);
-  const t2 = Date.UTC(y2, m2 - 1, d2);
-  return Math.round((t2 - t1) / 86_400_000);
-}
-
-/**
  * Evaluates smart priority escalation rules for a single `WorkspaceTask` relative to `todayIso`.
  * Time-critical biological tasks (such as overdue or due-today `Nestbox` and `Birth Check` tasks)
  * automatically escalate to `High` priority with an explicit explanation.
@@ -135,14 +124,14 @@ export function evaluateTaskPriorityEscalation(
       effectivePriority: storedPriority,
       isEscalated: false,
       isOverdue: false,
-      daysUntilDue: isValidYmdIso(task.dueDateIso) ? diffYmdDays(todayIso, task.dueDateIso) : null,
+      daysUntilDue: isValidYmdIso(task.dueDateIso) ? diffCalendarDaysIso(todayIso, task.dueDateIso) : null,
       isCriticalTimeWindow: false,
       reason: '',
       urgencyScore: PRIORITY_RANK[storedPriority] * 10,
     };
   }
 
-  const daysUntilDue = diffYmdDays(todayIso, task.dueDateIso)!;
+  const daysUntilDue = diffCalendarDaysIso(todayIso, task.dueDateIso)!;
   const isOverdue = daysUntilDue < 0;
   const overdueDays = isOverdue ? Math.abs(daysUntilDue) : 0;
 
@@ -250,7 +239,7 @@ function resolveTaskSpanDates(task: Pick<WorkspaceTask, 'startDateIso' | 'dueDat
   const due = task.dueDateIso.trim();
   let start = isValidYmdIso(task.startDateIso) ? task.startDateIso.trim() : due;
   if (start > due) start = due;
-  const diff = diffYmdDays(start, due) ?? 0;
+  const diff = diffCalendarDaysIso(start, due) ?? 0;
   return {
     startDateIso: start,
     dueDateIso: due,
@@ -413,7 +402,7 @@ export function buildGanttTimeline(params: {
     if (params.grouping === 'category') {
       lane = ensureLane(`cat:${task.category}`, {
         label: task.category,
-        subtitle: `${params.speciesProfile.name} chores`,
+        subtitle: `${params.speciesProfile.name} tasks`,
         category: task.category,
       });
     } else if (task.linkedBreedingId && breedingById.has(task.linkedBreedingId)) {
@@ -432,14 +421,14 @@ export function buildGanttTimeline(params: {
       });
     } else {
       lane = ensureLane('general:facility', {
-        label: 'General Chores',
+        label: 'General Tasks',
         subtitle: `${params.speciesProfile.name} facility & routine tasks`,
       });
     }
 
-    const rawStartOffset = diffYmdDays(windowStartIso, span.startDateIso)!;
-    const rawDueOffset = diffYmdDays(windowStartIso, span.dueDateIso)!;
-    const todayOffset = diffYmdDays(windowStartIso, todayIso)!;
+    const rawStartOffset = diffCalendarDaysIso(windowStartIso, span.startDateIso)!;
+    const rawDueOffset = diffCalendarDaysIso(windowStartIso, span.dueDateIso)!;
+    const todayOffset = diffCalendarDaysIso(windowStartIso, todayIso)!;
 
     // Visual overdue tail extends from due date toward today if uncompleted & overdue
     const effectiveVisualEndOffset =

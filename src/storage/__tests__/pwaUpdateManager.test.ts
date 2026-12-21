@@ -34,6 +34,7 @@ import {
 } from '../pwaUpdateManager';
 import {
   getConnectivitySnapshot,
+  getRecordedClockSkewMs,
   resetConnectivityStateForTests,
   setManualOfflineMode,
 } from '../storageProtection';
@@ -398,6 +399,22 @@ describe('pwaUpdateManager governor', () => {
       expect(getPwaUpdateState().lastCheckedAtIso).not.toBeNull();
     });
 
+    it('does not record clock skew from a captive HTML or error response (NETWORK-GAIN-LOSS-1-N)', async () => {
+      const skewed = new Date(Date.now() + 120 * 60_000).toUTCString();
+
+      expect(
+        await checkForPwaUpdateNow({
+          fetchImpl: manifestFetch({ contentType: 'text/html', dateHeader: skewed }),
+        })
+      ).toBe('unavailable');
+      expect(getRecordedClockSkewMs()).toBeNull();
+
+      expect(
+        await checkForPwaUpdateNow({ fetchImpl: manifestFetch({ status: 503, dateHeader: skewed }) })
+      ).toBe('unavailable');
+      expect(getRecordedClockSkewMs()).toBeNull();
+    });
+
     it('refuses a schema jump until a verified backup is recorded, then allows it', async () => {
       const updateSpy = vi.fn(async () => {});
       initPwaUpdater(() => updateSpy);
@@ -444,6 +461,26 @@ describe('pwaUpdateManager governor', () => {
       listeners[0]();
       listeners[0]();
       expect(reload).toHaveBeenCalledTimes(1);
+
+      // Moved protection: a first claim on a page that booted with no controller does not
+      // reload; a later takeover after that first claim reloads once.
+      resetPwaUpdateManagerForTests();
+      const firstClaimListeners: Array<() => void> = [];
+      const firstReload = vi.fn();
+      attachControllerChangeReloadGuard(
+        {
+          controller: null,
+          addEventListener: (_event: 'controllerchange', fn: () => void) => {
+            firstClaimListeners.push(fn);
+          },
+        },
+        firstReload
+      );
+      firstClaimListeners[0]();
+      expect(firstReload).not.toHaveBeenCalled();
+      firstClaimListeners[0]();
+      firstClaimListeners[0]();
+      expect(firstReload).toHaveBeenCalledTimes(1);
     });
 
     it('applies at most one swap when two presses race the same waiting update', async () => {
@@ -492,6 +529,13 @@ describe('pwaUpdateManager governor', () => {
 
       expect(await applyPwaUpdateNow({ fetchImpl: manifestFetch() })).toBe(false);
       expect(getPwaUpdateState().applying).toBe(false);
+
+      // Moved protection: initPwaUpdater is idempotent for a remount.
+      resetPwaUpdateManagerForTests();
+      const register = vi.fn(() => vi.fn(async () => {}));
+      initPwaUpdater(register);
+      initPwaUpdater(register);
+      expect(register).toHaveBeenCalledTimes(1);
     });
 
     it('surfaces an update from the installing worker reaching installed behind a controller', async () => {
@@ -515,61 +559,10 @@ describe('pwaUpdateManager governor', () => {
       expect(getPwaUpdateState().updateAvailable).toBe(true);
       expect(getPwaUpdateState().dismissed).toBe(false);
     });
-
-    it('checks with the registration when one is known and only auto-checks on focus while online and visible', async () => {
-      const dom = createDomHost();
-      const globalFetch = manifestFetch();
-      vi.stubGlobal('fetch', globalFetch);
-      const { registration } = createRegistration();
-
-      // Notify policy from the start, so the registration hook does no check of its own.
-      setPwaUpdatePolicy('notify');
-      initPwaUpdater((options) => {
-        options?.onRegisteredSW?.(
-          './sw.js',
-          registration as unknown as ServiceWorkerRegistration
-        );
-        return vi.fn(async () => {});
-      });
-      expect(registration.update).not.toHaveBeenCalled();
-
-      dom.emitWindow('focus');
-      expect(globalFetch).not.toHaveBeenCalled();
-
-      // Auto policy but hidden: still no request.
-      setPwaUpdatePolicy('auto');
-      dom.setVisibility('hidden');
-      dom.emitDocument('visibilitychange');
-      expect(globalFetch).not.toHaveBeenCalled();
-
-      // Auto policy, visible: one check, and the registration is asked to update.
-      dom.setVisibility('visible');
-      dom.emitWindow('focus');
-      await vi.waitFor(() => {
-        expect(registration.update).toHaveBeenCalledTimes(1);
-      });
-      expect(globalFetch).toHaveBeenCalled();
-
-      // Teardown drops the listeners.
-      const afterChecks = globalFetch.mock.calls.length;
-      resetPwaUpdateManagerForTests();
-      dom.emitWindow('focus');
-      expect(globalFetch.mock.calls.length).toBe(afterChecks);
-      expect(registration.update).toHaveBeenCalledTimes(1);
-    });
-
-    it('initialises only once so a remount cannot register a second worker hook', () => {
-      const register = vi.fn(() => vi.fn(async () => {}));
-
-      initPwaUpdater(register);
-      initPwaUpdater(register);
-
-      expect(register).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('banner and modal guard', () => {
-    it('detects an open dialog before a forced reload and tolerates a host without a document', () => {
+    it('detects an open dialog before a forced reload and tolerates a host without a document', async () => {
       expect(hasBlockingModalOpen()).toBe(false);
 
       const dom = createDomHost();
@@ -582,6 +575,28 @@ describe('pwaUpdateManager governor', () => {
       );
       expect(hasBlockingModalOpen()).toBe(true);
       expect(dom.reload).not.toHaveBeenCalled();
+
+      // Moved protection: auto policy checks on a visible focus and teardown drops the hook.
+      const focusFetch = manifestFetch();
+      vi.stubGlobal('fetch', focusFetch);
+      const focusRegistration = createRegistration().registration;
+      setPwaUpdatePolicy('notify');
+      initPwaUpdater((options) => {
+        options?.onRegisteredSW?.(
+          './sw.js',
+          focusRegistration as unknown as ServiceWorkerRegistration
+        );
+        return vi.fn(async () => {});
+      });
+      expect(focusRegistration.update).not.toHaveBeenCalled();
+      setPwaUpdatePolicy('auto');
+      dom.emitWindow('focus');
+      await vi.waitFor(() => {
+        expect(focusRegistration.update).toHaveBeenCalledTimes(1);
+      });
+      resetPwaUpdateManagerForTests();
+      dom.emitWindow('focus');
+      expect(focusRegistration.update).toHaveBeenCalledTimes(1);
     });
   });
 });

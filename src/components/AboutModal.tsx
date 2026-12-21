@@ -134,7 +134,7 @@ export function AboutModal({
               <span>Backups you can keep</span>
             </div>
             <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
-              A backup file is a full copy of your records and photos. Open Import &amp; Export Hub
+              A backup file is a full copy of your records and photos. Open Import/Export
               to save one to your phone or computer, then keep it somewhere safe outside this
               browser.
             </p>
@@ -157,7 +157,7 @@ export function AboutModal({
               <strong className="text-[var(--workspace-ink)]">Your records and backups:</strong> Your
               records live in this browser on this device and do not go to a company. This browser
               can clear its storage, so keep a backup file somewhere safe outside it. Open
-              Import &amp; Export Hub and choose Complete Archive (.ZIP) or Timestamped Full Backup
+              Import/Export and choose Complete Backup (.ZIP) or Timestamped Full Backup
               (.JSON). The file goes to your browser&apos;s Downloads folder; on a phone, open Files
               → Downloads.
             </p>
@@ -225,7 +225,7 @@ export function AboutModal({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Database className="w-4 h-4 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
                   <div className="min-w-0">
-                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Import &amp; Export Hub</div>
+                    <div className="font-semibold text-[var(--workspace-ink)] truncate">Import/Export</div>
                     <div className="text-[10px] text-[var(--workspace-muted)] truncate">Back up, restore and import records</div>
                   </div>
                 </div>

@@ -30,6 +30,7 @@ import type {
 } from '../../domain/models';
 import {
   doesAnimalNeedAttention,
+  formatBreedVariety,
   formatBreedingStatusForSpecies,
   formatCurrencyCents,
   formatIsoDateForDisplay,
@@ -37,10 +38,13 @@ import {
   formatSexForSpecies,
   formatWeight,
   getCullKind,
+  getSpeciesParentLabels,
   isAnimalArchived,
   isAnimalAvailableForSale,
   isAnimalCullPending,
   normalizeOwnershipType,
+  speciesAgeWarning,
+  todayDateIso,
 } from '../../domain/models';
 import { formatGenotypeArray } from '../../domain/geneticsEngine';
 import { formatPairingLabel } from '../../domain/pairingLabel';
@@ -62,7 +66,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
-import { buildShowHonorParts, formatGrandChampionNumber } from '../../domain/grandChampionLabel';
+import { formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
 import { ColoredGenotypeDisplay } from '../ColoredGenotypeDisplay';
@@ -98,12 +102,15 @@ export interface AnimalProfileViewProps {
   logFecalEggCount: string;
   logMedicationName: string;
   logNotes: string;
+  editingCareLogId?: string | null;
+  onEditCareLog?: (log: CareLog) => void;
   onRecordShowLeg: () => Promise<ShowLegRecordResult>;
   logTitle: string;
   logType: CareLogType;
   logUltrasoundFetalCount: string;
   logUltrasoundResult: UltrasoundResult;
   logWeightInput: string;
+  logWeightUnit?: WeightUnit;
   logWithdrawalDays: string;
   offspring: Animal[];
   onDeleteCareLog: (id: string) => void;
@@ -133,6 +140,7 @@ export interface AnimalProfileViewProps {
   setLogUltrasoundFetalCount: Dispatch<SetStateAction<string>>;
   setLogUltrasoundResult: Dispatch<SetStateAction<UltrasoundResult>>;
   setLogWeightInput: Dispatch<SetStateAction<string>>;
+  setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
   setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
@@ -188,12 +196,15 @@ export function AnimalProfileView({
   logFecalEggCount,
   logMedicationName,
   logNotes,
+  editingCareLogId = null,
+  onEditCareLog,
   onRecordShowLeg,
   logTitle,
   logType,
   logUltrasoundFetalCount,
   logUltrasoundResult,
   logWeightInput,
+  logWeightUnit,
   logWithdrawalDays,
   offspring,
   onDeleteCareLog,
@@ -223,6 +234,7 @@ export function AnimalProfileView({
   setLogUltrasoundFetalCount,
   setLogUltrasoundResult,
   setLogWeightInput,
+  setLogWeightUnit,
   setLogWithdrawalDays,
   setMigrationModalState,
   setPreviewDoc,
@@ -243,7 +255,14 @@ export function AnimalProfileView({
 }: AnimalProfileViewProps) {
   // Two-press arm for the terminal cull: the first press asks, the second archives for good.
   const [confirmFinishHardCull, setConfirmFinishHardCull] = useState(false);
+  const parentLabels = getSpeciesParentLabels(speciesProfile);
   const cullKind = getCullKind(activeAnimal);
+  const ageWarning = speciesAgeWarning(
+    activeAnimal.birthDateIso,
+    activeAnimal.species,
+    isAnimalArchived(activeAnimal) ? undefined : activeAnimal.status,
+    todayDateIso()
+  );
   // On unless a keeper turns it off in Settings; off keeps the plain inbreeding sentence only.
   const showShowBreederTerms = settings.showShowBreederTerms !== false;
   // The gallery sits below the metrics: at 390 wide its own Inspect button was 1,142 px down, off
@@ -583,7 +602,7 @@ export function AnimalProfileView({
             ? ` · ${normalizeOwnershipType(activeAnimal.ownershipType)}`
             : ''}
           {cullKind ? ` · ${cullKind === 'Hard' ? 'Hard cull (terminal)' : 'Soft cull (to sell)'}` : ''}
-          {isAnimalArchived(activeAnimal) ? ' · Archived (Pedigree Retained)' : ''}
+          {isAnimalArchived(activeAnimal) ? ' · Archived (records box)' : ''}
           {isAppRouteEnabled('cages') && activeAnimal.cageLocation
             ? ` · ${activeAnimal.cageLocation}`
             : ''}
@@ -592,10 +611,18 @@ export function AnimalProfileView({
           {activeAnimal.name}
         </h2>
         <p className="text-sm text-[var(--workspace-muted)]">
-          {formatSexForSpecies(activeAnimal.sex, speciesProfile)} ·{' '}
-          {activeAnimal.breed} {activeAnimal.variety} · DOB{' '}
+          {formatSexForSpecies(activeAnimal.sex, speciesProfile)}
+          {formatBreedVariety(activeAnimal.breed, activeAnimal.variety)
+            ? ` · ${formatBreedVariety(activeAnimal.breed, activeAnimal.variety)}`
+            : ''}
+          {' · Birth Date '}
           {formatReadableDate(activeAnimal.birthDateIso)}
         </p>
+        {ageWarning && (
+          <p role="status" className="text-xs text-[var(--workspace-terracotta)]">
+            {ageWarning}
+          </p>
+        )}
         <p className="text-xs text-[var(--workspace-muted)] pt-0.5">
           <span>Breeder: {activeAnimal.breederName || 'Not recorded'}</span>
           {' · '}
@@ -803,7 +830,7 @@ export function AnimalProfileView({
             </div>
             {factsCompleteness && (
               <div className="text-[11px] font-mono tabular-nums text-[var(--workspace-muted)]">
-                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ({factsCompleteness.percent3Gen}%)
+                {factsCompleteness.known3Gen}/{factsCompleteness.max3Gen} 3-gen ancestors named ({factsCompleteness.percent3Gen}%)
                 {factsCompleteness.isIncompleteZeroOutcross ? ' · incomplete pedigree' : ''}
               </div>
             )}
@@ -821,18 +848,26 @@ export function AnimalProfileView({
       </div>
       <div>
         <div className="text-[var(--workspace-muted)]">Show Legs / GC</div>
-        <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
-          {formatLegCount(activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount)}
-        </div>
-        {activeAnimalShowSummary && (
-          <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
-            {/* One stored GC form and one leg-count form, from the one display owners. */}
-            {buildShowHonorParts({
-              grandChampionNumber: activeAnimal.grandChampionNumber,
-              shortLabel: activeAnimalShowSummary.gcProgress.shortLabel,
-            }).legsLabel}
-          </div>
-        )}
+        {(() => {
+          const primaryLegText = formatLegCount(
+            activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount
+          );
+          const honorLabel = activeAnimalShowSummary
+            ? activeAnimalShowSummary.gcProgress.statusLabel
+            : '';
+          return (
+            <>
+              <div className="font-mono text-sm font-semibold tabular-nums mt-0.5">
+                {primaryLegText}
+              </div>
+              {honorLabel && honorLabel !== primaryLegText && (
+                <div className="text-[11px] font-mono text-[var(--workspace-sage)] truncate">
+                  {honorLabel}
+                </div>
+              )}
+            </>
+          );
+        })()}
       </div>
         {/* A number with no sentence beside it reads as jargon to a first-time keeper, and a
             0% over a hole in the pedigree is not the same 0% as a 0% between two known and
@@ -881,18 +916,16 @@ export function AnimalProfileView({
                   : 'bg-[var(--workspace-canvas)] border-[var(--workspace-border)]'
               }`}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <div className="text-[var(--workspace-muted)]">
-                  {isSire
-                    ? `Sire (${speciesProfile.maleLabel})`
-                    : `Dam (${speciesProfile.femaleLabel})`}
+                  {isSire ? parentLabels.sire : parentLabels.dam}
                 </div>
                 {parent ? (
                   <>
                     <button
                       type="button"
                       onClick={() => store.setSelectedAnimalId(parent.id)}
-                      className="font-medium text-sm underline hover:text-[var(--workspace-sage)] truncate block mt-0.5"
+                      className="font-medium text-sm underline hover:text-[var(--workspace-sage)] break-words whitespace-normal text-left block w-full max-w-full mt-0.5"
                     >
                       {parent.name} ({parent.tattoo || 'No ID'})
                       {isAnimalArchived(parent) ? ' [Archived]' : ''}
@@ -955,7 +988,9 @@ export function AnimalProfileView({
         </div>
         {doeBreedings.length === 0 ? (
           <p className="text-xs text-[var(--workspace-muted)]">
-            No breeding recorded for {activeAnimal.name} yet.
+            {offspring.length > 0
+              ? `No breeding event for ${activeAnimal.name}; ${offspring.length} linked by parent fields.`
+              : `No breeding recorded for ${activeAnimal.name} yet.`}
           </p>
         ) : (
           <div className="space-y-2">
@@ -1337,6 +1372,8 @@ export function AnimalProfileView({
       setLogDateIso={setLogDateIso}
       logWeightInput={logWeightInput}
       setLogWeightInput={setLogWeightInput}
+      logWeightUnit={logWeightUnit}
+      setLogWeightUnit={setLogWeightUnit}
       logTitle={logTitle}
       setLogTitle={setLogTitle}
       currentLegCount={activeAnimalShowSummary?.effectiveLegs ?? activeAnimal.legsCount}
@@ -1345,6 +1382,8 @@ export function AnimalProfileView({
       setLogNotes={setLogNotes}
       logMedicationName={logMedicationName}
       setLogMedicationName={setLogMedicationName}
+      editingCareLogId={editingCareLogId}
+      onEditCareLog={onEditCareLog}
       logDosage={logDosage}
       setLogDosage={setLogDosage}
       logAdministrationRoute={logAdministrationRoute}
@@ -1386,7 +1425,7 @@ export function AnimalProfileView({
 
     {activeAnimal.notes && (
       <div className="border-t border-[var(--workspace-border)] pt-4 text-xs text-[var(--workspace-muted)]">
-        <strong className="text-[var(--workspace-ink)]">Notes:</strong> {activeAnimal.notes}
+        <strong className="text-[var(--workspace-ink)]">Memo Pad:</strong> {activeAnimal.notes}
       </div>
     )}
   </div>

@@ -41,7 +41,7 @@ import {
 } from '../../domain/models';
 import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
 
-export function getExporterCategoryIcon(category: ExporterCategory) {
+function getExporterCategoryIcon(category: ExporterCategory) {
   switch (category) {
     case 'spreadsheet':
       return FileSpreadsheet;

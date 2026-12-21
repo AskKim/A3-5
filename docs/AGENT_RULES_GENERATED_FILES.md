@@ -38,12 +38,11 @@ refuses the commit, so a merge cannot end looking clean with the pre-merge ledge
   direct push to `main` and a push carrying conflict markers — and
   `npm run pre-merge:check -- --merged` stays available as an opt-in diagnostic of the merged tree.
 
-- **A plan claim is a pair, and it self-repairs.** A plan's `claimed_by:` with
-`docs/plans/claims/<plan>.json` merge as separate files, so one side can come from another chat.
-`scripts/post-git-merge.sh` runs `plans:claim reconcile`, which rewrites the marker from the claim
-(the claim wins); `verify:plans` names the command on a disagreeing pair. The improvement id claims
-this bullet used to cover retired with the registry, and a decision has no id to reserve: it is one
-row in one file.
+- **A plan claim is not a file pair in A3-5 any more.** The plan queue was removed on 2026-12-19:
+the `docs/plans/claims/<plan>.json` claim files, the `plans:claim` reconcile step in
+`scripts/post-git-merge.sh`, and `verify:plans` are gone. Plans live in `AskKim/staging` `plans/` as
+read-only copies, and a chat claims one on the wire. The improvement id claims this bullet used to
+cover retired with the registry, and a decision has no id to reserve: it is one row in one file.
 
 - **A prompt guardrail is a decision row.** A substring that a `/prompts/` file must keep, or must
 never regain, is an `invariants` entry on a `gated` row in `docs/decisions/decisions.json`, checked

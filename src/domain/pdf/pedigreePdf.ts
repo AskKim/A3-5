@@ -35,6 +35,7 @@ import {
 import {
   Animal,
   WorkspaceSettings,
+  formatBreedVariety,
   formatPedigreeWeight,
   formatReadableDate,
   formatSexForSpecies,
@@ -90,7 +91,7 @@ export interface PedigreePdfExportParams {
 
 /**
  * Builds a clean, vector-text + optional JPEG-image US Letter PDF (`Uint8Array`)
- * for 3–8 generation ARBA/Evans pedigrees.
+ * for 3–8 generation ARBA formal pedigrees.
  * - 3–5 Generations: Single-page US Letter certificate.
  * - 6–7 Generations: 2-page US Letter chart (Sire's Line, Dam's Line). Six generations used to
  *   share one sheet, which left a 6th-generation cell about 8 pt tall and cut a long name with an
@@ -171,8 +172,8 @@ export function buildPedigreePdfBytes(params: PedigreePdfExportParams): Uint8Arr
   // HIDE-CROSSBREED-1: print the stored breed; crossbreed naming is hidden for V3.
   const subjectFields: string[] = [
     `Name: ${subject.name}`,
-    `Tattoo/ID: ${subject.tattoo || 'Unmarked'}`,
-    `Breed & Variety: ${[subject.breed, subject.variety].filter(Boolean).join(' ') || 'Unspecified'}`,
+    `ID: ${subject.tattoo || 'Unmarked'}`,
+    `Breed & Variety: ${formatBreedVariety(subject.breed, subject.variety) || 'Unspecified'}`,
     `Sex: ${formatSexForSpecies(subject.sex, sp)}`,
     `DOB: ${formatReadableDate(subject.birthDateIso)}`,
   ];
@@ -778,7 +779,7 @@ function renderPedigreeAncestorTable(
       const slot = slotMap.get(`${g}:${globalSlotIdx}`);
       const animal = slot?.animal;
       const isSire = globalSlotIdx % 2 === 0;
-      const roleTag = isSire ? sp.maleLabel : sp.femaleLabel;
+      const roleTag = isSire ? 'sire' : 'dam';
 
       drawRect(gx, cy, colW, cellH, {
         fillRgb: [1, 1, 1],

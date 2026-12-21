@@ -18,6 +18,254 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 13:34 CST — bo
+
+- Did: Rule 15 is now live in AskKim/buffy agent/WORKING_TOGETHER.md: check the repository list and its protection before saying a repo cannot be written, before sending work away and before opening a work chat; protected today are AskKim/A3-5 (Merge Train only), AskKim/Pedigree (live) and AskKim/A3-6 (AI Studio only); every other AskKim repo takes a direct commit.
+- Ref: Docs only, no code, gate, ceiling, prompt or deploy file.
+- Do not repeat: Nothing.
+
+### 2026-12-20 12:13 CST — bo
+
+- Did: Trimmed repeated boot strings in workspaceStore errors, diagnostics notices, crash-share message and Google Calendar prefix, and restored chunk-budget.json to origin/main; keeper build (base `/`) boot is 1,241,685 B against the unchanged 1,242,112 B (1213 KiB) ceiling measured with `npm run verify:bundle-budget`, and the kindling chore fix from bda3855 is cherry-picked onto fresh origin/main
+- Ref: Kindling check chore closes on litter save with no budget raise; build budget passes in both directions
+- Do not repeat: Merge Train landing; nothing else
+
+### 2026-12-19 19:23 CST — bo
+
+- Did: Trimmed the Settings troubleshooting block (shared button class, one warning icon, shorter warning line) so the merged tree fits the 4955 KiB precache ceiling of the dev preview build (base `/A3-5/`, 136 precache entries); retook 390 and 1280 screenshots on build 90b40193
+- Ref: Settings troubleshooting block retrimmed to fit the bundle budget
+- Do not repeat: Merge Train landing
+
+### 2026-12-19 18:20 CST — bo
+
+- Did: Moved Settings Developer and Admin doors into a separate 'Tools for troubleshooting' block with a keeper warning; screenshots in docs/screenshots/settings-troubleshooting-2026-12-20/.
+- Ref: Settings list shows everyday launchers first and the helper tools apart at the end; Developer and Admin screens unchanged.
+- Do not repeat: none
+
+### 2026-12-19 18:17 CST — bo
+
+- Did: labeled the three storage numbers on Settings Storage & Photos and the Developer console in keeper words (space the app uses, records you entered), with before/after screenshots at 390 and 1280
+- Ref: branch freebuff/c5b9fcf3dcd0c36bdc0d78ff on 89f7dbb0b; not landed because main CI build jobs are red
+- Do not repeat: do not change the green Protected badge, install/backup wording, or the protected boot files; finding 1 of SETTINGS_KEEPER_WALK_2026-12-19
+
+### 2026-12-19 18:55 CST — bo
+
+- Did: Phone pedigree tree fix in src/components/pedigree/{PedigreeCanvas.tsx,pedigreeTypes.ts,usePedigreeScreenBindings.tsx}: at 390 the chart was a 1074 px sideways canvas in a 364 px window, clipped with 15/15 cards out of view at 4 Gen and 11 px detail lines in 14 px boxes; on phone widths (under 640 px) the same visible slots now stack one generation per row (Subject (Gen 0), Parents (Gen 1), Grandparents (Gen 2), Great-Grandparents (Gen 3), 4th to 8th Generation), two cards per row with a Sire or Dam mark on each ancestor card, branch expanders kept under their Gen 3 cards, and no sideways scroll. Measured on the local build at 390 px with touch emulation: chart 364 px wide and 364 px scrollWidth, 0 cards clipped and 0 overlapping lines at 3, 4 and 8 Gen; expanding one branch showed all 8 generation headings, 77 cards and native touch scroll; 1280 px desktop canvas unchanged (3 and 4 Gen no overlap; 8 Gen still clips its 38 px cards, unchanged); print code untouched. tsc 0, 6 focused pedigree suites 172 tests pass, verify:fast affected 404 tests pass, build 0, verify:gates PASS, gen-preflight 0, preflight:lint OK, audit:docs 0 findings, verify:landing-tree PASS.
+- Ref: commit 4329b1817 on freebuff/13760a2b9637f0a72f7184c9; no plan file exists in docs/plans for this one-off fix, so no plan claim file was written or released. Before proof on public preview build BvDRyva6 (bf6382ed) at 390 and 1280 for 3, 4 and 8 Gen is in docs/agent/findings/pedigree-phone-tree-2026-12-20/ (untracked workspace screenshots); after proof comes from the same public URL once the branch lands and Pages deploys.
+- Do not repeat: Do not touch src/main.tsx, src/App.tsx, index.html, prompts/master_system_prompt.md, the scorecard, release, the two deploy workflows, any gate, ceiling, chunk budget or the 4-generation document floor. Desktop 8 Gen card clipping and the other keeper-walk findings are still open.
+### 2026-12-19 18:25 CST — bo
+
+- Did: Fixed the red verify:test-baseline on main: updated the stale herdScreenStoreProps key list to include the new optional onOpenImportExportHub callback (added in d7c68fc85) and asserted it is undefined when not supplied
+- Ref: No test, gate or assertion was weakened: expected keys now match buildHerdScreenProps, including the new optional key
+- Do not repeat: Nothing waits; land through the Merge Train on top of origin/main 5c13a949b
+### 2026-12-19 18:28 CST — bo
+
+- Did: Fixed PEDIGREE_KEEPER_WALK_2026-12-19 finding 1 (print printed the app screen): print media with the print preview open now hides the app shell and modal chrome and shows only the pedigree sheet at 390 and 1280; proof screenshots in docs/agent/findings/pedigree-print-fix-2026-12-19/; checks and landing after this entry.
+- Ref: workorder-pedigree-print, claim c01d9bc released
+- Do not repeat: none.
+
+### 2026-12-19 16:46 CST — bo
+
+- Did: Fixed keeper first-hour finding 1: one shared StarterCsvTemplateButton (ArchiveStagingSection.tsx) and one shared downloadStarterCsvTemplateFile (useExternalImporterBindings.tsx) put Download Starter CSV Template in 2A beside Import Herd (.CSV) and keep it in 2B; same file, same notice, no wording change; new 2A render test, 8 focused files / 265 tests, tsc, build, chunks, gates, landing-tree and 390 / 1280 browser looks with download recorded; state page docs/agent/state/starter-csv-template-2a-2026-12-19.md.
+- Ref: Commit 07c5bc17f on branch freebuff/4e111c73885c7eb75a6d60ac; landed through the Merge Train.
+- Do not repeat: Nothing; the other keeper first-hour findings are untouched.
+### 2026-12-19 17:24 CST — bo
+
+- Did: walked Settings as a rabbit keeper three weeks in on the public preview https://askkim.github.io/A3-5/ (base /A3-5/, dev preview build 2ccd948d) at 390x844 touch and 1280x900: farm Willow Rabbitry, 40 rabbits added by hand, one .ZIP backup; Settings is one tap from cold Home but not plainly named for a keeper
+- Ref: Wrote docs/agent/findings/SETTINGS_KEEPER_WALK_2026-12-19.md with 12 findings worst first and 26 screenshots under settings-keeper-walk-2026-12-19/: on this base /A3-5/ dev preview the storage numbers disagree across three screens (9.71 MB quota line, 12.18 MB in Developer, 26.0 KB actual records) and the Protected badge reads as safe; the plain where-my-data-lives answer sits only in the bottom Privacy and data map link and About; the device panel prints memory and browser numbers; Developer and Admin sit one tap from Settings with no warning; the calendar TWO-WAY badge contradicts the chosen Offline mode; no backup reminder setting and Snooze 24h is silent; units and theme changes work well; one additive row in docs/agent/README.md and docs/README.md; docs only, no source, test, rule, prompt, gate or workflow changed
+- Do not repeat: main is red at e7fb0f59c (CodeQL Analyze java-kotlin fails; a5fcd82a1 had CI and Deploy to GitHub Pages failing), so the page and this entry stay unlanded on branch freebuff/7f84c965707e555a6d2da42d; land it through the Merge Train when main is green
+### 2026-12-19 17:35 CST — bo
+
+- Did: F1 of workorder-test-signals-and-fixtures on branch freebuff/8cf9b5ede951a48b50443728 from fresh origin/main bf6382ed4: already satisfied on main by commit 2986b7a8b, so no test-file edit was needed; src/app/__tests__/utilsFeaturesAppResiduals.test.tsx has no app wiring, store or saved record, and its three useAccessibleDialog focus tests already wait on the hook's recorded focus write through trackFocusWrites and waitForFocusWrite before reading document.activeElement, with no text wait and no timeout option over the default 1 s. Re-verified on origin/main: removing the initial focus writes in src/utils/useAccessibleDialog.ts failed 4 of 38 tests (3 at the focus-write wait with AssertionError expected false to be true after about 1 s, plus the disabled-controls activeElement assertion) and 34 passed; restored passed 38 of 38 in 484 ms with the default 1 s timeout.
+- Ref: Claim c8cf9b5 released (finished); no code change lands for this row because the accepted signal is already in main at 2986b7a8b.
+- Do not repeat: Staging row F1 is still TODO and needs the rewritten row text from the closing message; nothing else waits.
+
+### 2026-12-19 16:56 CST — bo
+
+- Did: W7 of plans/workorder-spaghetti-shape-residuals.yaml: renamed the one truly divergent helper pair, printPreviewGestures.ts getTouchMetrics to getViewportTouchMetrics (3 sites, because it maps touches through toViewportCoords with iframe offset and zoom); left parseDollarsToCents (JudgeNotebookScreen.tsx and MileageTaxPanel.tsx, same rule with one temp variable) and safeNonNegNumber (HerdScreen.tsx and WoolHarvestPanel.tsx, identical body with different line wrapping) untouched for separate merge rows.
+- Ref: Commit 4c5eeefe6 on branch freebuff/b5a00fbeeda792a777594a91, based on origin/main a5fcd82a1. Proof: npx tsc --noEmit pass; 7 printPreview test files / 129 tests pass; npm run build pass; verify:gates pass; verify:chunks pass (105 chunks, 615 static edges, 0 cycles); verify:landing-tree pass. No gate, floor, allowlist, budget, test assertion or timeout moved.
+- Do not repeat: Not landed: main CI run 50550001688 on a5fcd82a1 failed at 'Verify no unit test fails that is not on the known-red list'; land this branch through the Merge Train once main is green.
+### 2026-12-19 17:09 CST — bo
+
+- Did: Wrote docs/agent/findings/PEDIGREE_KEEPER_WALK_2026-12-19.md on fresh origin/main 7048020ad and walked Pedigree on the public preview https://askkim.github.io/A3-5/ build A4-C-75_ (last successful Pages deploy 2ccd948dc; later deploy a5fcd82a1 failed) at 390 x 844 touch emulation and 1280 x 900, with 15 typed rabbits and a 12.5% inbred Juniper family: click counts, depth 3/4/8 Gen screen versus print, four export doors plus Blank Template, 14 screenshots under docs/agent/findings/pedigree-keeper-walk-2026-12-19/, 10 findings worst first, README rows.
+- Ref: Print calls window.print() on the main app page (print-media view still shows dark app and modal; Chromium PDF 2 pages) while Save PDF gives a clean 4-page PDF; 8 Gen draws 15/511 cards and says 8-Gen; phone tree 1074 px in a 364 px window with overlapping card text; 8 Gen desktop cards 138x38 with 2 px detail lines; no generation or sire/dam labels on the drawn tree; Share Web Page shares/saves an .htm not a web link; desktop toolbar clips Save PDF/Print; 3 Gen prints 3 generations below the 4-generation document floor; Pedigree opens on Alder with hidden selector label; docs and findings only, no source/test/rule/gate/prompt/scorecard/deploy/workflow/budget change.
+- Do not repeat: No fix made; findings only. Native print dialog, real system share sheet, real phone touch and Expand All Gen 4+ were not tested; all findings wait for triage.
+- Did: Ran scripts/move-no-reader-docs.ts on docs/agent/state to agent/archive/state (Batch 21, date 2026-12-19): 0 moved, 24 skipped (all protected, 0 unknown: 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 changed in the last hour by f07d1cd88, 2 handoffs, 1 already in the buffy map, 1 test-read, 1 in LIVE_DOCS); the direct state tree is nearly picked over.
+- Ref: Batch 21 on fresh A3-5 origin/main e7fb0f59c; buffy main d51e914 already held Batch 20 rows and archive records through batch 19, so 20 was taken and 21 is the next free number; record page buffy agent/archive/state/docs-move-batch-21-2026-12-19.md (buffy commit 76a2896).
+- Do not repeat: findings-needs-2026-12-18.md waits for its f07d1cd88 one-hour window; the 20 Batch 20 mapped pages left A3-5 in 250d2611c; no direct docs/agent/state page is left to move.
+### 2026-12-19 17:11 CST — bo
+
+- Did: Relocked the boot-entry SHA-256 pin for src/App.tsx after the intended ddb546a1c change folded alert class strings into constants to keep boot under its ceiling; ran relock:boot -- --write, which updated src/domain/bootEntryLocks.ts and EXTRACTION_INVENTORY.md §0.2; keeper boot is 23 chunks / 1212 KiB against the unchanged 29 chunks / 1213 KiB ceiling (base /, keeper direction).
+- Ref: commit on freebuff/13c96a3e599d8e64f438ddda based on main a5fcd82a1; fixes the modularLayerArchitecture boot-entry lock test that made the CI Test, Typecheck & Build job and the CI-gated deploy build job red.
+- Do not repeat: no gate, ceiling or budget moved; other chats do not need to relock App.tsx for this change.
+
+### 2026-12-19 16:30 CST — bo
+
+- Did: Moved the next docs/agent/state batch out of A3-5 to AskKim/buffy agent/archive/state/ with scripts/move-no-reader-docs.ts (Batch 19, date 2026-12-19): 2 moved (refuse-old-and-foreign-backups-2026-12-19.md, restore-drop-list-long-1-2026-12-19.md), 67 skipped (all protected, 0 unknown: 27 changed in the last hour by 79e8c0150, 19 already in the buffy map, 8 rule-read, 5 check-read, 4 anchored in humanAttentionRegister, 2 handoffs, 1 test-read, 1 in LIVE_DOCS); A3-5 README rows removed, no relative Markdown pointer left.
+- Ref: Batch 19 on fresh A3-5 origin/main 86384190d; buffy main tip 2f8befc; record page buffy agent/archive/state/docs-move-batch-19-2026-12-19.md; block 17-18 rows already in the buffy map, so 19 is the next number.
+- Do not repeat: Next state batch waits for the 79e8c0150 one-hour live window; the 19 pages already in the buffy map are skips, not moves.
+### 2026-12-19 16:28 CST — bo
+
+- Did: Merged two of W4's three byte-identical helper pairs from plans/workorder-spaghetti-shape-residuals.yaml: parseMoneyToCents now lives only in src/components/AnimalEditorModal.tsx and is imported by src/components/breeding/useBreedingBindings.tsx (commit 768d0b1d4), and renderInlineTokens now lives only in src/components/SpeciesMemoScreen.tsx and is imported by src/components/JournalScreen.tsx (commit 70359285b). Left the third pair, toBase64Url, untouched and reverted its commit b50717942 (revert 562b26e98): keeping it in utils/googleCalendarClient.ts and importing it from storage/cloudAppFolderSync.ts created the chunk cycle pedigreeAppWiring <-> storage-sqlite <-> storage-sync that verify:chunks refuses, and keeping it in storage with utils importing it breaks verify:layers (utils may import engine only), so that pair has no safe home under the cross-module-import ruling. Proof: npx tsc --noEmit pass; 46 affected test files, 842 tests pass; keeper build (base /, keeper direction) verify:chunks 105 chunks / 616 static edges / 0 cycles / boot closure 23 chunks / 1212 KiB (before 615 static edges, same boot closure); verify:gates, verify:landing-tree, verify:wire-index and git diff --check pass.
+- Ref: Branch freebuff/03c0b994aab271072ca0b9f2 carries commits 768d0b1d4 and 70359285b plus revert 562b26e98; parseMoneyToCents lives in AnimalEditorModal.tsx, renderInlineTokens lives in SpeciesMemoScreen.tsx, and toBase64Url stays unchanged in both storage/cloudAppFolderSync.ts and utils/googleCalendarClient.ts. Chunk edge count moved 615 -> 616 because BreedingScreen now imports the AnimalEditorModal chunk; keeper build (base /, keeper direction) boot closure stayed 23 chunks / 1212 KiB because JournalScreen is hidden in the keeper build.
+- Do not repeat: Do not retry the toBase64Url merge across storage and utils without a chunk-boundary or layer decision; the other two W4 pairs are done and the row is recorded in AskKim/staging.
+
+### 2026-12-19 16:16 CST — bo
+
+- Did: Landed docs/agent/findings/KEEPER_FIRST_HOUR_2026-12-19.md on main 850aaf6bb (commit 5677dfcba, merged as d68de2b0a): one keeper first hour walked on the public preview https://askkim.github.io/A3-5/ build ebf7d64e in the Cloud browser at 1024 x 659 with the app's own starter data (farm Oakfield Rabbitry, Maple OAK-1, offline Clover OAK-2, starter CSV read in review only, one ZIP backup); 8-step click and screen log, 18 screenshots under docs/agent/findings/keeper-first-hour-2026-12-19/, unknown-word list, 10 findings by severity, README rows; no source, test, prompt, scorecard, deploy, workflow, staging or Pedigree change.
+- Ref: Three worst findings: (1) no door for a paper herd book - Import/Export is not in the top nav and the only starter CSV template sits inside 2B External Platform Importer, not 2A Herd CSV; (2) the first screen never says what the app is for - a Device Setup Check panel of memory numbers, tiers and /db dominates before any plain purpose line; (3) one backup is seven format buttons in jargon - Complete Backup (.ZIP) vs Timestamped Full Backup (.JSON) - and the header says Last: Never backed up next to 2 snapshots. No real defect confirmed: offline reload worked, the second rabbit saved, the ZIP backup downloaded and the starter template mapped 15 of 15 columns in review.
+- Do not repeat: Nothing waits; findings only, no fix made.
+### 2026-12-19 16:26 CST — bo
+
+- Did: W2 of workorder-spaghetti-shape-residuals: removed only the export keyword (or the dead re-export name) from 28 exported symbols that nothing outside their own file reads, across ModuleBadgeInspector.tsx (7), arbaBreeds.ts (5), pedigreeAppWiring.ts (4, including the dead PEDIGREE_APP_CONFIG re-export; readers import it from ModuleHider), vetDocsFolder.ts (6) and themeColor.ts (6); kept 85 exports because a reader needs them — 43 are read only by tests and 42 are read by other files — and deleting or un-exporting those would break a test or a reader. Test-only symbols and their test paths: ModuleBadgeInspector.tsx — src/components/__tests__/moduleBadgeInspector.render.test.tsx, moduleMaintenanceSection.render.test.tsx, componentsScreenPanelsResiduals.test.tsx, componentsEditorAndModalResiduals.test.tsx, printPreview.render.test.tsx, moduleOwned.render.test.tsx, hiddenModuleFieldHomes.render.test.tsx; arbaBreeds.ts — src/domain/__tests__/arbaBreeds.test.ts, sampleData.test.ts; pedigreeAppWiring.ts — src/app/__tests__/pedigreeAppWiringRefusals.test.ts, bridgeDiagnosticDelivery.test.ts, src/domain/__tests__/alpha3ModularWiring.test.ts, modularLayerArchitecture.test.ts; vetDocsFolder.ts — src/storage/__tests__/vetDocsFolder.test.ts, vetDocsFolderArms.test.ts, vetDocsFolderBranches.test.ts, vetDocsFolderInternals.test.ts; themeColor.ts — src/domain/__tests__/modularLayerArchitecture.test.ts via the @engine/primitives barrel. No symbol was deleted, renamed or changed in behaviour.
+- Ref: commits 3ef813998 and 7d183e563; no boot-locked file, prompts file, scorecard, deploy file, workflow file or AskKim/staging file was touched.
+- Do not repeat: W2 plan row edit goes to the owner for AskKim/staging (read-only to chats); the stale App.tsx boot-lock pin (relock:boot) is outside this row and still needs its owner.
+
+### 2026-12-19 15:26 CST — bo
+
+- Did: Moved 50 state pages from AskKim/A3-5 docs/agent/state to AskKim/buffy agent/archive/state (Batch 16) with scripts/move-no-reader-docs.ts. Skipped 72 protected: 50 already in AskKim/buffy map, 4 anchored in src/domain/humanAttentionRegister.ts, 8 rule-read, 4 check-read, 1 LIVE_DOCS, 1 handoff page, 3 changed in the last hour (looks live); 0 unknown skips.
+- Ref: Base e27cce1a5; tool exit 0; buffy holds the 50 pages and Batch 16 rows in agent/MOVED_FROM_A3_5.md, plus state page agent/archive/state/docs-move-batch-16-2026-12-19.md
+- Do not repeat: Nothing waits; lands through the Merge Train if green
+### 2026-12-19 15:20 CST — bo
+
+- Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 1: added --gate to scripts/workflow-catalog.ts and npm script verify:workflows-catalog (tsx scripts/workflow-catalog.ts --gate) in scripts/gates.json beside the other index checks. It compares the committed Admin Workflows page src/app/adminWorkflows.ts against what the generator would write from .github/workflows/*.yml using the shared compareWorkflowCatalog moved to scripts/lib/workflowCatalog.ts, which the drift test adminWorkflowsCatalog.test.ts now also uses, so there is one definition of fresh. No vitest, no build; measured 0.26s on a clean tree. Exits 1 naming npm run workflows:write on stale rows or text drift; proved green on clean tree and red on a scratch edit, then restored. Added MERGE_TRAIN_ONLY exemption for verify:workflows-catalog in scripts/verify-sweep-parity.ts because ci.yml runs the drift test in verify:coverage only on non-docs diffs; no workflow file, merge-train, post-merge or generator output changed. The page is checked on every landing, not rebuilt; scripts/post-git-merge.sh stays untouched.
+- Ref: The Admin Workflows page is now checked on every landing by verify:gates without vitest.
+- Do not repeat: none
+
+### 2026-12-19 14:53 CST — bo
+
+- Did: Closed CATALOG_FRESHNESS_2026-12-19 gap 2: added --gate to scripts/check-doc-index.ts and npm script verify:agent-index (tsx scripts/check-doc-index.ts --gate) in scripts/gates.json beside verify:wire-index and verify:ask-index, so any missing state/findings row, stale row or missing rule-named page fails a landing. Plain check:doc-index exited 0 on findings by design, so the gate mode now exits 1 and writes no issue; the scheduled workflow stays report-only and untouched. Added the 4 pre-existing missing state rows to docs/agent/README.md; added MERGE_TRAIN_ONLY exemption for verify:agent-index in scripts/verify-sweep-parity.ts because ci.yml skips docs-only diffs while the Merge Train verify:gates runs every landing; no workflow file changed. Regenerated KNOWLEDGE_BASE.md and AGENT_READING_MAP.md.
+- Ref: Fresh origin/main c807620bd; scratch README with one row removed made verify:agent-index exit 1 in 655 ms and the README was restored; clean verify:agent-index 671-707 ms (0.7 s), check:doc-index --dry-run 777-951 ms (0.8 s); verify:gates --skip-build PASS (219 s), audit:docs -- --check PASS, verify:agent-doc-links PASS, sweepParity focused test 13 passed.
+- Do not repeat: Nothing waits; owner may add one verify:agent-index step to ci.yml later if CI should cover it too, but ci.yml skips docs-only diffs and the Merge Train gates it now
+
+### 2026-12-19 14:26 CST — bo
+
+- Did: Landed Dana's packet for docs/DEPLOY_WHAT_PUBLISHES_WHAT.md: fixed the guard job's step order, named the shared Pages availability check, named the two files (.github/workflows/deploy-pages.yml and the publish steps in .github/workflows/release.yml), and added base b3ce3c899 with a recheck command; three wording breaks stay open for Bea
+- Ref: Fresh origin/main ba77b514e; docs only; audit:docs -- --check, verify:agent-doc-links, verify:pages-publication and verify:gates PASS; check:doc-claims reports 97 pre-existing findings on other pages and none on this page
+- Do not repeat: Nothing waits; Breaks 4, 5 and 6 stay open for Bea
+
+### 2026-12-19 14:07 CST — bo
+
+- Did: Closed the plans move: plans now live and are checked in AskKim/staging, and A3-5 keeps only the pointer page docs/plans/README.md, docs/plans/claims/ and docs/plans/suggestions-backlog.md. Added one sentence to docs/plans/README.md and docs/agent/rules/WORK_ORDER_PROTOCOL.md: the Plans Check first run found four stale rows in the staging plan copies, they are being cleared in staging, and a red Plans Check means the staging plans drifted, never that A3-5 broke.
+- Ref: Fresh origin/main b9a929fd6; docs only. No workflow, gate list, script, staging repo, master prompt, scorecard, deploy file, budget, keep-off list, AskKim/Pedigree or release branch changed.
+- Do not repeat: The four stale rows are being cleared in AskKim/staging; no staging plan was edited from A3-5. Nothing waits on the owner.
+### 2026-12-19 14:47 CST — bo
+
+- Did: Fixed the two plan checks for plans that live in AskKim/staging: emptied scripts/legacy-plan-files.json and set LEGACY_PLAN_FILE_LIMIT to 0 while keeping the shrink-only rule; limited the retired handoff-/plan- prefix rule and legacy-list existence check to A3-5 docs/plans; made a claimed_by: marker in a staging plan report once as one STAGING-MARKER line with the exact sed removal command instead of failing the daily job, while A3-5 docs/plans still fails a marker with no claim file; named the plans folder in the missing-directory and claim-file messages; made verify:plan-freshness read DONE-row history from A3-5 docs/plans instead of the staging repo tree and skip a staging-only plan with advice; added staging tests
+- Ref: Branch freebuff/a09a638b4f9b57e267c5df57; tests for the touched scripts 22 passed, tsc exit 0, verify:gates PASS, preflight:lint PASS, npm run build PASS; staging verify:plans PASS, staging verify:plan-freshness still names 1 pre-existing DONE row (handoff-v4-engine-extraction.yaml:22 docs/PRODUCT_CHARTER.md) that also failed on A3-5 before the move, docs/plans both PASS
+- Do not repeat: Do not weaken the marker rule or the DONE-row check; the one remaining freshness finding is in read-only staging and needs the owner or plan holder to fix it; no workflow, prompt, scorecard, deploy file, budget, keep-off list, AskKim/staging or AskKim/Pedigree file changed
+
+### 2026-12-19 13:47 CST — bo
+
+- Did: Added .github/workflows/plans-check.yml: daily at 07:37 UTC and workflow_dispatch, contents read only, checks out main and AskKim/staging, sets PLANS_ROOT to the staging plans, and runs npm run verify:plans and npm run verify:plan-freshness so the scripts print the plan file and one-line fix on failure. No auto-commit, auto-fix or write step. Added the workflow to .github/README.md, .github/WORKFLOWS_GUIDE.md, .github/structure.txt and the docs/plans/README.md pointer.
+- Ref: Branch freebuff/cd3b9017c922c4586f23f768; the staging checkout uses the default GITHUB_TOKEN only, and the job prints an explicit unreadable-path error and exits non-zero if AskKim/staging cannot be read.
+- Do not repeat: No secret or wider permission was added. If AskKim/staging is not readable with the default token, the owner must decide whether to make it readable. Do not add verify:plans or verify:plan-freshness back to scripts/gates.json or ci.yml.
+### 2026-12-19 13:46 CST — bo
+
+- Did: Wrote docs/agent/findings/CATALOG_FRESHNESS_2026-12-19.md on fresh origin/main fca51e923: every check and generator for KNOWLEDGE_BASE.md, MODULES.md, EXTRACTION_INVENTORY.md, REMAINING_WORK.md, wire and ask indexes, adminPlanRunSummary.ts, the reading map and agent primers, what runs each today and how often, and six gaps where a page can still go stale with its fix command; added README rows; docs only
+- Ref: npm run verify:gates, npm run audit:docs -- --check and npm run verify:agent-doc-links PASS; base origin/main fca51e923; no workflow, source, prompt, scorecard, deploy file, budget, keep-off list or docs/plans file changed
+- Do not repeat: Nothing waits on Kim; lands through the Merge Train if green
+
+### 2026-12-19 12:03 CST — bo
+
+- Did: Recorded the two later AskKim/buffy starter-page passes: (1) the team section and who is warm on what, the plain no, pushback and the second round, and the claim holds (buffy commit e199cfc); (2) the prompt-file rule and the sharpened claim wording (buffy commit c887460)
+- Ref: AskKim/buffy commits e199cfc and c887460 updated agent/START_AS_A_NEW_ASSISTANT.md and agent/START_FAST.md; the buffy-side commits could not run the pre-commit hook, so this bo entry records both later passes on A3-5
+- Do not repeat: Nothing waits on anyone.
+
+### 2026-12-19 11:26 CST — bo
+
+- Did: Added the 2026-12-19 decision that only files an AI platform loading the code needs, plus what the build, a check or a poll reads, stay in A3-5, and updated AskKim/buffy starter pages START_AS_A_NEW_ASSISTANT.md and START_FAST.md to that rule plus the TIMINGS.md line on tokens or hours (buffy commit 9194930)
+- Ref: verify:decisions, verify:reading-cycle and verify:poll-list PASS
+- Do not repeat: Nothing waits; lands through the Merge Train if green
+
+### 2026-12-19 09:18 CST — bo
+
+- Did: Audited every tracked Markdown page under docs/ on fresh origin/main f8ad84cae: 698 checked, 116 have a real reader and 582 have none. Wrote docs/agent/findings/docs-no-reader-2026-12-19.md with all 582 rows grouped by folder (434 state pages kept, 96 findings pages kept, 45 proposed moves to AskKim/buffy, 7 other keeps), added the README rows, and moved, deleted or rewired nothing.
+- Ref: npm run audit:docs -- --check, npm run verify:agent-doc-links and npm run verify:gates PASS; base origin/main f8ad84cae20d15bbd78aad43f378cf5eafb385b3; this is report only.
+- Do not repeat: Do not move or rewire from this findings page without a separate move job and wire record; state and findings pages stay on A3-5 by the 2026-12-16 decision, and prompts stay untouched.
+### 2026-12-19 09:07 CST — bo
+
+- Did: Added verify:poll-list (scripts/verify-poll-list.ts, 3-test verifyPollList.test.ts, wired into package.json, scripts/gates.json, ci.yml, scripts/README.md) enforcing lesson 11: MEMORY_JOGGER.md names all 11 poll reads, its A3-5 paths exist, and the archived lesson 11 rule text keeps the list; added state page docs/agent/state/lessons-enforced-2026-12-19.md with the all-lessons enforcement table and red-first proof on scratch copies (exit 1), regenerated KNOWLEDGE_BASE.md, added README rows
+- Ref: verify:poll-list PASS (11 poll reads, 20 paths); verifyPollList.test.ts 3 passed; scratch proof exit 1 for deleted lesson 11 block and deleted jogger wire line
+- Do not repeat: nothing waits; lands through the Merge Train if green
+
+### 2026-12-19 08:18 CST — bo
+
+- Did: Fixed the 2026-12-19 reading-cycle walkthrough findings in A3-5 docs (poll list, moved team-page pointers, DECISIONS start pages, lesson 11, MEASURING hidden count, MODULE_FIELD_HOMES legs wording, state page plus README rows) and made the matching edits in AskKim/buffy commit 30fda49
+- Ref: Docs-only; state page docs/agent/state/reading-cycle-walkthrough-2026-12-19.md landed with the fixes; both rule conflicts logged in AskKim/buffy AGENT_CHURN.md and NEEDS_CLARITY.md
+- Do not repeat: Nothing waits; Casey keeps the two rule pages aligned
+
+### 2026-12-18 19:56 CST — bo
+
+- Did: Moved 14 Buffy-only team pages from A3-5 to AskKim/buffy (buffy commit 4aa2e49): deleted A3-5 copies, rewired live pointers, replaced README rows with pointers, updated decisions.json and verify:decisions for repo-qualified where paths, added state page docs/agent/state/buffy-team-pages-move-batch-4-2026-12-18.md.
+- Ref: Batch 4 moved: START_AS_A_NEW_ASSISTANT, START_FAST, WORKING_TOGETHER, RECAP, MEMORY_AND_JUDGEMENT, WHAT_AN_ASSISTANT_CAN_DO, HOUSEKEEPING, CHANNEL, STATE_OF_PLAY, RULINGS_2026-12-13, OWNERSHIP, LANDED, MISC_BRIDGE, WIRE_HOWTO; wire/ask/wake files and MEMORY_JOGGER stay in A3-5.
+- Do not repeat: Nothing; buffy owns those 14 pages now.
+
+### 2026-12-18 19:29 CST — bo
+
+- Did: Moved the shared timings page out of A3-5: deleted docs/agent/rules/TIMINGS.md and pointed MEMORY_JOGGER.md, CHANNEL.md, the README indexes and the findings link to AskKim/buffy agent/TIMINGS.md; removed verify:timings from scripts, package.json, gates.json, ci.yml, scripts/README.md and its test, updated the state page and regenerated KNOWLEDGE_BASE.md.
+- Ref: A3-5 no longer holds a copy of the shared timings page; workflows are the source of truth for crons.
+- Do not repeat: Nothing; buffy owns the timings page now.
+
+### 2026-12-18 15:47 CST — bo
+
+- Did: Correction to the 15:01 CST entry: the Lesson 8 and MEMORY_JOGGER edit on branch freebuff/b04dc56fff7214a86da69c9a was pushed after merging fresh origin/main as commit 852bc4545 and landed by the Merge Train as merge 6ceaab355; main was red at b6da6ced7 at the time, and the exact landed commit 852bc4545 is now an ancestor of origin/main.
+- Ref: State page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md now records the landing; git merge-base --is-ancestor 852bc4545 origin/main is true; verify:wire-index, verify:agent-doc-links and verify:gates PASS.
+- Do not repeat: Do not redo Lesson 8 or the jogger edits; the branch is landed, so no queue retry and no ancestry claim is pending.
+
+### 2026-12-18 15:01 CST — bo
+
+- Did: Correction to the entry above: main is red at b6da6ced7 (CI Test, Typecheck & Build failed at Verify no unit test fails that is not on the known-red list, and build failed), so the Lesson 8 and MEMORY_JOGGER edit is committed on branch freebuff/b04dc56fff7214a86da69c9a and was not queued to the Merge Train. Merged fresh origin/main b6da6ced7 into 488c37cad as a9e959339 and resolved the two README state-row conflicts by keeping both rows.
+- Ref: State page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md now records the red main; verify:gates, verify:agent-doc-links and verify:landing-tree PASS on the merged tree; no ancestry claim yet.
+- Do not repeat: Do not queue this docs branch until main is green; check origin/main CI first, then queue and confirm landing by ancestry.
+
+### 2026-12-18 14:45 CST — bo
+
+- Did: Brought two pages in line with Kim's 2026-12-18 rules: Lesson 8 in docs/archive/agent/LESSONS_BUFFY_B_2026-12-13.md now says email wake is for simple needs as well as emergencies, skips the polling wait, is not set up or monitored yet so do not plan work around it or build self-maintenance on it, and still never hesitate when a teammate is stuck or quiet; bumped its Last-Edited Timestamp to 2026-12-18. MEMORY_JOGGER.md adds two lines for the priority order (red servers and whole-team blockers, then rescuing a teammate including one gone quiet outside normal time ranges, then own task-list work, then ordinary work orders; most work orders are not priority unless Kim names a sprint or says own work is urgent, ask Kim when unsure) and the quiet-teammate extreme priority (ping and use email wake if it helps, never hesitate to ping); dropped the earlier duplicate per-assistant folder line and kept the fuller later per-assistant files line. Added state page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md and its two README state rows. Docs only: prompts, master prompt, scorecard and deploy files untouched.
+- Ref: Branch freebuff/b04dc56fff7214a86da69c9a from fresh origin/main e70b70263; sources AskKim/buffy agent/email-wake-shortcut.md and agent/work-chat-guidance.md; state page docs/agent/state/lesson8-and-jogger-kim-rules-2026-12-18.md; lands through the Merge Train.
+- Do not repeat: Do not redo Lesson 8 or the two jogger lines; no generated index changed; email wake is still not set up or monitored, so do not plan work around it.
+
+### 2026-12-19 12:28 CST — bo
+
+- Did: Added the safe-work interruption rule to AskKim/buffy agent/SAFE_WORK.md under How to use a shape and one timings row to agent/TIMINGS.md dated Kim, 2026-12-19, with the matching LANDED line
+- Ref: AskKim/buffy main commit 0b05bdb updated agent/SAFE_WORK.md, agent/TIMINGS.md and agent/team/LANDED.md; docs only, git diff --check PASS
+- Do not repeat: Nothing waits on anyone.
+
+### 2026-12-18 13:48 CST — bo
+
+- Did: Landed the shared timings page TIMINGS-PAGE-1: copied TIMINGS.md from AskKim/staging 21098b15e to docs/agent/rules/TIMINGS.md with the SPDX header and README rows, added the shared-timings line and every-poll wording to MEMORY_JOGGER.md, rewrote CHANNEL.md to every poll and marked the wake-by-mail recipe intended and untested, and added verify:timings with focused tests, the state page and docs rows.
+- Ref: Landed via the Merge Train on fresh origin/main; verify:timings compares every section 5 cron and the land-queue queue-* push trigger and */5 cron against .github/workflows/ and fails when a named source path is gone; wired into package.json, gates.json, ci.yml and scripts/README.md; master prompt, gates, ceilings and scorecard untouched.
+- Do not repeat: No need to redo the timings page; keep section 5 crons in step with .github/workflows/ or verify:timings fails; the wake-by-mail recipe stays intended and untested until a cursor and watcher exist.
+### 2026-12-18 15:19 CST — bo
+
+- Did: Fixed the red main release-readiness test on fresh origin/main f9883a435: CI run 50388023329 on 1868ab75f (and run 50385143250 on b6da6ced7) failed verify:test-baseline on releaseReadiness.test.ts IMP-062 because b51016212 moved the Android install and PWA build steps from build-android-apk.yml into reusable-platform-setup.yml; the test now checks the same NODE_ENV=production scope on the shared workflow steps, with the status.json no-cache assertion unchanged.
+- Ref: Test-only fix in src/domain/__tests__/releaseReadiness.test.ts on branch fix/red-main-release-readiness; focused releaseReadiness.test.ts 8/8, tsc exit 0, verify:gates PASS; known-red-tests.json unchanged at [].
+- Do not repeat: No source behavior change; do not add rows to known-red-tests.json; prompts, master prompt, scorecard and deploy files untouched.
+
+### 2026-12-18 11:25 CST — Bo
+
+- Did: Fixed the Merge Train keeper chunk budget failure on fresh main f250d58f8: the keeper build (base /) is 107 chunks; with the train's DEV_PAGES_REPO set, verify:audit-budget --build restored a dev-preview release dist (114 chunks, auditBuild: false) and verify:bundle-budget --reuse-keeper-dist reused it as the keeper tree, so keeper was checked against 112 with the preview's 114. verify-audit-budget now builds its release half as keeper (PEDIGREE_HIDDEN_AUDIT and DEV_PAGES_REPO overridden empty), the hidden-omission manifest records devPreview, and isReusableKeeperManifest requires auditBuild: false and devPreview: false; chunk-budget.json ceilings stay 112 keeper / 115 dev preview.
+- Ref: Red-first: train env (GITHUB_REPOSITORY=AskKim/A3-5, DEV_PAGES_REPO=AskKim/A3-5) reproduced keeper 114 exceeds 112 before the fix; after it, verify:audit-budget --build PASS with release 3,596 KiB against derived 5,708 KiB, verify:bundle-budget --reuse-keeper-dist PASS reusing keeper 107 chunks and building dev preview 114 chunks, bundleBudgetGate.test.ts 4/4, state page docs/agent/state/keeper-chunk-budget-reuse-2026-12-18.md.
+- Do not repeat: No chunk was added on main and no budget was raised; do not reuse a dist without devPreview: false; master prompt, scorecard, deploy files and AskKim/Pedigree untouched.
+
+### 2026-12-18 09:16 CST — bo
+
+- Did: Found the root cause of the shared-jsdom requestAnimationFrame stall that broke Deploy on ad80db677 and ecce9bc0d: src/components/__tests__/desktopPrintScript.test.ts called vi.useFakeTimers() before saving window.requestAnimationFrame, so afterEach restored a fake-clock frame function after real timers were back. It now captures the real frame function first. Also kept the synchronous frame stubs in syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx and updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; Deploy failures on ad80db677 and ecce9bc0d
+- Do not repeat: Do not repeat: never capture requestAnimationFrame after vi.useFakeTimers() in a shared jsdom file; restore the real frame function
+
+### 2026-12-18 09:15 CST — bo
+
+- Did: Hardened the remaining Deploy timing tests: syncConflictHarnessPanel.render.test.tsx and animalEditor.render.test.tsx now stub requestAnimationFrame to run its callback synchronously, while keeping the focus, merge and nextPaint assertions and the no-requestAnimationFrame fallback. Updated the state page and README row.
+- Ref: Ref: branch freebuff/main-deploy-domain-scan-2026-12-18; earlier commit b069fba5f landed on main in 2a09e550c
+- Do not repeat: Do not repeat: do not weaken the focus/merge assertions or depend on wall-clock requestAnimationFrame in jsdom tests; Deploy on ad80db677 failed these timing cases under full-suite load
+
+### 2026-12-18 08:23 CST — bo
+
+- Did: Fixed main Deploy red: removed livestock terms from two feature tests so the alpha3ModularWiring domain-term scan passes
+- Ref: Neutral test values only in csvImporterArms.test.ts and htmlPrintPackageArms.test.ts; no rule or assertion weakened; state page docs/agent/state/main-deploy-domain-scan-2026-12-18.md added
+- Do not repeat: Merge Train lands the fix and Deploy to GitHub Pages passes on the new tip
+
 ### 2026-12-18 04:38 CST — bo
 
 - Did: M4 C7 of workorder-coverage-repo-sweep-3 done with no source change: extended src/components/__tests__/speciesPulseStrip.render.test.tsx (5 added, 10 tests total) with all route-gated shortcut cards in both layouts, singular/plural counters, a flagged feed lot, a due CRM reminder and the health route/callback guard, real module never mocked; measured with npx vitest run src/components/__tests__ --coverage --coverage.include=src/components/speciesDashboard/SpeciesPulseStrip.tsx: statements 40.90 (9/22) to 100.00 (22/22), branches 67.56 (50/74) to 100.00 (74/74), functions 38.09 (8/21) to 100.00 (21/21), lines 40.90 (9/22) to 100.00 (22/22); no statement stays dark; row marked [DONE] with state page m4-c7-species-pulse-strip-2026-12-18.md and README rows

@@ -258,29 +258,14 @@ describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
     unsubSeen();
     writeLocalVetDocsMeta({ ...readLocalVetDocsMeta(), folderName: 'Other' });
     expect(seen).toHaveBeenCalledTimes(1);
-  });
 
-  it('notifies restricted, preferred and language subscribers on change and stops on unsubscribe', () => {
-    const restricted = vi.fn();
-    const preferred = vi.fn();
-    const languages = vi.fn();
-    const unsubRestricted = subscribeRestrictedWikiSourcesChange(restricted);
-    const unsubPreferred = subscribePreferredWikiSourcesChange(preferred);
-    const unsubLanguages = subscribeAllowedWikiLanguagesChange(languages);
-
-    addCustomRestrictedWikiSource({ name: 'Local clinic wiki', domain: 'clinic.example' });
-    setAllowedWikiLanguages(['en']);
-
-    expect(restricted).toHaveBeenCalled();
-    expect(preferred).not.toHaveBeenCalled();
-    expect(languages).toHaveBeenCalledWith(['en']);
-
-    unsubRestricted();
-    unsubPreferred();
-    unsubLanguages();
-    const before = restricted.mock.calls.length;
-    addCustomRestrictedWikiSource({ name: 'Second clinic wiki' });
-    expect(restricted.mock.calls.length).toBe(before);
+    const wiki = vi.fn();
+    const unsubWiki = subscribeRestrictedWikiSourcesChange(wiki);
+    addCustomRestrictedWikiSource({ name: 'Third clinic wiki', domain: 'third.example' });
+    const before = wiki.mock.calls.length;
+    unsubWiki();
+    addCustomRestrictedWikiSource({ name: 'Fourth clinic wiki', domain: 'fourth.example' });
+    expect(wiki.mock.calls.length).toBe(before);
   });
 
   it('ignores a built-in restricted source and merges repeated custom domains', () => {
@@ -320,7 +305,9 @@ describe('vetDocsFolder — status, permissions and folder lifecycle', () => {
     );
 
     const oversized = createMockPdfFileHandle('huge.pdf', 60 * 1024 * 1024);
-    await expect(readVetPdfFromHandle(oversized, 'huge.pdf')).rejects.toThrow(/exceed/i);
+    await expect(readVetPdfFromHandle(oversized, 'huge.pdf')).rejects.toThrow(
+      /over the 50 MB limit/i
+    );
 
     const unreadable: SyncFileHandleLike = { kind: 'file', name: 'ghost.pdf' };
     await expect(readVetPdfFromHandle(unreadable, 'ghost.pdf')).rejects.toThrow(

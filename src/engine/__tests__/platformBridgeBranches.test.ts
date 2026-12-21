@@ -24,6 +24,7 @@ import {
   detectPlatformCapabilities,
   getSyncPlatformCapabilities,
 } from '../bridge/platformBridge';
+import { toUint8Array } from '../binaryEncoding';
 
 describe('host capability detection', () => {
   beforeEach(() => {
@@ -256,5 +257,15 @@ describe('storage replies from a native host', () => {
     expect(
       (globalThis as unknown as Record<string, unknown>)[DEFAULT_IOS_STORAGE_REPLY_GLOBAL]
     ).toBeUndefined();
+  });
+});
+
+describe('shared W7 helper — toUint8Array', () => {
+  it('keeps a Uint8Array identity and wraps an ArrayBuffer in a byte view', () => {
+    const bytes = new Uint8Array([1, 2, 3]);
+    expect(toUint8Array(bytes)).toBe(bytes);
+    const wrapped = toUint8Array(new Uint8Array([4, 5, 6]).buffer);
+    expect(wrapped).toBeInstanceOf(Uint8Array);
+    expect(Array.from(wrapped)).toEqual([4, 5, 6]);
   });
 });

@@ -17,7 +17,7 @@ import { assertSchemaNotFromBefore } from './models';
 import { reconcileCarrierTraitLists } from './carrierGenetics';
 import { formatTagMatches } from './formatTags';
 import { formatGenotypeArray, parseGenotypeString } from './geneticsEngine';
-import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
+import { Animal, AnimalPhoto, AnimalReservation, JournalEntry, WorkspaceSnapshot, WorkspaceSettings, WorkspaceTask, BreedingRecord, BreedingStatus, CageLocation, CareLog, CareLogType, ClientContact, assertSchemaNotFromFuture, FeedAllocation, FeedAllocationTargetType, FeedBatch, generateUuid, isAnimalArchived, JudgeAssignment, JudgeClubContact, JudgeExpense, LedgerEntry, MileageLog, readDeclaredSchemaVersion, millisToDateIso, normalizeAnimalStatus, normalizeBiologicalSex, normalizeBreedScheduleOverrides, normalizeCalendarSyncSettings, normalizeCrossbreedSettings, normalizeSpeciesHerdView, normalizeClientKind, normalizeCullKind, normalizeCurrencyCode, normalizeEarNumberUniqueness, normalizeFeedPurgeWindowDays, normalizeHousingUnitType, normalizeIgnoredConflicts, normalizeLedgerCategory, normalizeLedgerEntryType, normalizeLitterWeightMilestones, normalizeOwnershipType, normalizePalpationResult, normalizePeltGrade, normalizePreferredContactMethod, normalizeProcessingStatus, normalizeRecordStillbornOffspring, normalizeReservationStatus, normalizeRufusLevel, normalizeServiceFeeDirection, normalizeTargetWeightCurve, normalizeUltrasoundResult, normalizeWaitlistIntent, normalizeWaitlistStatus, normalizeWeatherForecastSettings, normalizeWeightUnit, normalizeYouthOrgType, normalizeYouthProjectFeedLogs, nowIsoUtc, PREDEFINED_SPECIES_PRESETS, ProcessingLog, YouthProjectBook, ShowEvent, SpeciesProfile, TaskCategory, TaskPriority, todayDateIso, WaitlistEntry, WoolHarvest } from './models';
 
 import { normalizeCalendarImportSettings } from './calendarImportSettings';import { normalizeJournalEntry } from './journal';
 import { normalizeJudgeAssignment, normalizeJudgeClubContact, normalizeJudgeExpense } from './judgeNotebook';
@@ -162,10 +162,13 @@ export function parseWorkspaceBackupHeader(jsonText: string): ParsedWorkspaceBac
     Array.isArray(raw.speciesProfiles) ||
     Array.isArray(raw.speciesConfigs) ||
     (raw.settings && typeof raw.settings === 'object') ||
-    (raw.profile && typeof raw.profile === 'object') ||
-    formatTagMatches(raw.format, 'pedigree-backup') ||
-    formatTagMatches(raw.format, 'pedigree-vault-backup');
+    (raw.profile && typeof raw.profile === 'object');
   if (!hasKnownRootCollection) {
+    if (formatTagMatches(raw.format, 'pedigree-backup')) {
+      throw new Error(
+        'Backup JSON has no workspace records (missing animals, speciesProfiles, settings or profile collections).'
+      );
+    }
     throw new Error(
       'Backup JSON root structure is invalid (missing animals, speciesProfiles, or settings collections).'
     );
@@ -274,6 +277,14 @@ export function parseWorkspaceBackupSettings(
             typeof val === 'string' ? sanitizeSingleLineText(val, 200) : undefined
           )
         : fallbackSettings.dismissedMemoAlertSignatures ?? {},
+    allSpeciesMemoText:
+      rawSettings.allSpeciesMemoText !== undefined
+        ? sanitizeSpeciesMemo(rawSettings.allSpeciesMemoText)
+        : fallbackSettings.allSpeciesMemoText ?? '',
+    allSpeciesMemoUpdatedAt:
+      rawSettings.allSpeciesMemoUpdatedAt !== undefined
+        ? sanitizeSingleLineText(rawSettings.allSpeciesMemoUpdatedAt, 40) || undefined
+        : fallbackSettings.allSpeciesMemoUpdatedAt,
     speciesHubBlockOrder:
       rawSettings.speciesHubBlockOrder &&
       typeof rawSettings.speciesHubBlockOrder === 'object'
@@ -714,7 +725,7 @@ export function parseWorkspaceBackupHerdRecords(
         projectedCoiPercent: finiteNonNeg(b.projectedCoiPercent, 0),
         liveCount: Math.round(finiteNonNeg(b.liveCount, 0)),
         stillbornCount: Math.round(finiteNonNeg(b.stillbornCount, 0)),
-        fosteredCount: Math.round(finiteNonNeg(b.fosteredCount, 0)),
+        fosteredCount: Math.round(finiteNum(b.fosteredCount, 0)),
         weanedCount: Math.round(finiteNonNeg(b.weanedCount, 0)),
         weanedDateIso: sanitizeSingleLineText(b.weanedDateIso || '', 32),
         offspringCreated: Boolean(b.offspringCreated),
@@ -750,7 +761,7 @@ export function parseWorkspaceBackupHerdRecords(
       return {
         id: safeId(t.id),
         species: inferredSpecies,
-        title: sanitizeSingleLineText(t.title, 200) || 'Chore',
+        title: sanitizeSingleLineText(t.title, 200) || 'Task',
         category: (t.category as TaskCategory) || 'Care',
         priority: (t.priority as TaskPriority) || 'Normal',
         ...(startDateIso ? { startDateIso } : {}),

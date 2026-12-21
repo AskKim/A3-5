@@ -70,7 +70,7 @@ const APP_SHELL_MODULE_ID_SET: ReadonlySet<AppModuleId> = new Set<AppModuleId>(
  * The order matters: a shell id wins over content (no id is both today, but the rule should not
  * depend on that staying true), and everything else is reusable plumbing.
  */
-export function moduleExtractionTier(id: AppModuleId): ModuleExtractionTier {
+function moduleExtractionTier(id: AppModuleId): ModuleExtractionTier {
   if (APP_SHELL_MODULE_ID_SET.has(id)) return 'app-shell';
   if (CONTENT_MODULE_ID_SET.has(id)) return 'content';
   return 'reusable';

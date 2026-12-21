@@ -491,6 +491,36 @@ describe('EconomicsLedgerScreen processing tab', () => {
     );
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   });
+
+  it('keeps the saved grams when the processing weight units change', async () => {
+    const harness = renderEconomics();
+    fireEvent.click(screen.getByRole('tab', { name: /Meat & Pelt Yields/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log Butcher \/ Harvest/ }));
+    fireEvent.change(screen.getByLabelText('Batch or Animal Title *'), {
+      target: { value: 'Unit Change Pen' },
+    });
+    fireEvent.change(screen.getByLabelText(/^Live Weight/), { target: { value: '4000' } });
+    fireEvent.change(screen.getByLabelText(/^Dressed Carcass Weight/), { target: { value: '2000' } });
+    const unitSelects = screen.getAllByLabelText('Weight unit');
+    fireEvent.change(unitSelects[0], { target: { value: 'kg' } });
+    fireEvent.change(unitSelects[1], { target: { value: 'kg' } });
+
+    expect((screen.getByLabelText(/^Live Weight/) as HTMLInputElement).value).toBe('4.00');
+    expect((screen.getByLabelText(/^Dressed Carcass Weight/) as HTMLInputElement).value).toBe(
+      '2.00'
+    );
+    expect(screen.getByText(/\(50.0% yield\)/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Save Processing Log' }));
+
+    await waitFor(() => expect(harness.onSaveProcessingLog).toHaveBeenCalledTimes(1));
+    expect(harness.onSaveProcessingLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        liveWeightGrams: 4000,
+        dressedWeightGrams: 2000,
+        dressOutPercent: 50,
+      })
+    );
+  });
 });
 
 describe('EconomicsLedgerScreen youth project tab', () => {
@@ -594,5 +624,30 @@ describe('EconomicsLedgerScreen youth project tab', () => {
     const mileageTab = screen.getByRole('tab', { name: /Mileage & Tax Log/ });
     fireEvent.click(mileageTab);
     expect(mileageTab.getAttribute('aria-selected')).toBe('true');
+  });
+});
+
+describe('EconomicsLedgerScreen empty states', () => {
+  it('gives empty ledger and margin panels their own no-filter sentence', () => {
+    renderEconomics({ ledgerEntries: [] });
+    expect(
+      screen.getByText(
+        'No ledger entries yet. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.'
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Per Litter (0)' }));
+    expect(
+      screen.getByText(
+        'No breeding or litter records in this date window yet. Log a breeding in Breeding Record to see its margin.'
+      )
+    ).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Per Animal (0)' }));
+    expect(
+      screen.getByText(
+        'No animal has revenue or expenses in this window yet. Link a ledger entry to an animal or record a sale or purchase in Herd to see its margin.'
+      )
+    ).toBeTruthy();
   });
 });

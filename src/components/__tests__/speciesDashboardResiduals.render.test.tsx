@@ -252,26 +252,26 @@ describe('species dashboard residual chore form', () => {
   it('refuses to save a chore with a blank title', async () => {
     const { saveTask } = renderHub({ activeData: { ...baseActiveData, tasks: [] } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
-    const form = screen.getByLabelText('Chore title').closest('form');
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    const form = screen.getByLabelText('Task title').closest('form');
     if (!form) throw new Error('No chore form rendered');
 
     fireEvent.submit(form);
 
     await Promise.resolve();
     expect(saveTask).not.toHaveBeenCalled();
-    expect(screen.getByLabelText('Chore title')).toBeTruthy();
+    expect(screen.getByLabelText('Task title')).toBeTruthy();
   });
 
   it('keeps the form and the typed title when the save is refused', async () => {
     const saveTask = vi.fn<SpeciesDashboardStore['saveTask']>(async () => false);
     renderHub({ activeData: { ...baseActiveData, tasks: [] }, saveTask });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Add Chore' }));
-    fireEvent.change(screen.getByLabelText('Chore title'), {
+    fireEvent.click(screen.getByRole('button', { name: 'Add Task' }));
+    fireEvent.change(screen.getByLabelText('Task title'), {
       target: { value: 'Fill the water bottles' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Chore' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save Task' }));
 
     await waitFor(() => expect(saveTask).toHaveBeenCalledTimes(1));
     const saveResult = saveTask.mock.results[0]?.value;
@@ -279,7 +279,7 @@ describe('species dashboard residual chore form', () => {
     await act(async () => {
       await saveResult;
     });
-    expect((screen.getByLabelText('Chore title') as HTMLInputElement).value).toBe(
+    expect((screen.getByLabelText('Task title') as HTMLInputElement).value).toBe(
       'Fill the water bottles'
     );
   });

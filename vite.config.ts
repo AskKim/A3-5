@@ -15,6 +15,7 @@ import path from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { buildIdentityLabel, readBuildIdentity, type BuildIdentity } from './scripts/buildIdentity.ts';
+import { BUILD_CSS_TARGETS, BUILD_SYNTAX_TARGETS } from './scripts/buildTargets.ts';
 import { emitPrerenderedPages } from './scripts/prerender.ts';
 import {
   isDevPreviewRepo,
@@ -721,6 +722,10 @@ export default defineConfig(() => {
             // and kept by the `ocr-engine` CacheFirst route in `src/sw.ts`; precaching it would make
             // every visitor download a feature most never open.
             'ocr/**',
+            // The Admin Simulate errors page is a dev-preview-only test tool, loaded lazily from
+            // AdminScreen and never part of a keeper build. It stays out of the precache so the
+            // rescue Admin chunk keeps the install budget; a keeper build omits the chunk whole.
+            'assets/SimulateErrorsPage-*.js',
             // The twelve prerendered screen pages (`<screen>/index.html`, written by
             // `scripts/prerender.ts`) exist so a crawler sees a real page at each address, and a
             // crawler is always online. They stay in the build and on the server; an installed copy
@@ -749,13 +754,13 @@ export default defineConfig(() => {
 
         manifest: {
           id: './',
-          name: 'Pedigree',
-          short_name: 'Pedigree',
+          name: 'Free Pedigree Project',
+          short_name: 'Free Pedigree Project',
           lang: 'en-US',
           // One sentence for every description surface (meta, OG, Twitter, JSON-LD, manifest): five
           // different phrasings split the entity across names nothing matches on.
           description:
-            'Free, open-source, offline-first multi-species livestock registry, pedigree generator, chore manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
+            'Free, open-source, offline-first multi-species livestock registry, pedigree generator, task manager, and Wright COI genetics lab. Works 100% offline with local SQLite.',
           theme_color: '#141814',
           background_color: '#141814',
           display: 'standalone',
@@ -903,8 +908,8 @@ export default defineConfig(() => {
     },
     build: {
       reportCompressedSize: false,
-      target: ['es2018', 'chrome68', 'safari12', 'firefox63', 'edge79'],
-      cssTarget: ['chrome68', 'safari12', 'firefox63', 'edge79'],
+      target: [...BUILD_SYNTAX_TARGETS],
+      cssTarget: [...BUILD_CSS_TARGETS],
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -1024,8 +1029,11 @@ export default defineConfig(() => {
                 // `offThreadWorkerClient` is paid back by `utils/useVirtualWindow.ts` riding here:
                 // Herd and Breeding already import this chunk, and Reports swaps its one edge to
                 // this chunk, so the dev preview stays under its unchanged static-edge ceiling.
+                // `components/WeightUnitSelect.tsx` rides here too: Bench, Quick Add, Care Journal
+                // and AnimalEditor already load this chunk through `weightInput`, so the shared
+                // unit drop-down adds no chunk, no precache entry and no new static edge.
                 name: 'comboboxNav',
-                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
+                test: /[\\/]src[\\/](?:utils[\\/](?:comboboxNav|comboboxListPlacement|useVirtualWindow)\.ts|components[\\/](?:BreedPicker|SearchableParentPicker|WeightUnitSelect)\.tsx|domain[\\/]arbaBreeds\.ts|domain[\\/]models[\\/]weightInput\.ts)$/,
                 includeDependenciesRecursively: false,
                 priority: 13,
               },

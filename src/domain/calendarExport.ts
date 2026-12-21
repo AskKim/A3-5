@@ -412,7 +412,7 @@ export function buildIcsCalendarForTasks(
         prefix
       );
       if (!config.includeAnimalName && linkedAnimal?.tattoo?.trim()) {
-        return `Animal Ear #: ${resolved}`;
+        return `Animal ID: ${resolved}`;
       }
       return resolved ? `Animal: ${resolved}` : '';
     })();
@@ -425,7 +425,7 @@ export function buildIcsCalendarForTasks(
       `Category: ${task.category}`,
       `Priority: ${task.priority}`,
       animalLine,
-      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
+      task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual task',
       taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
     ].filter(Boolean);
 
@@ -631,7 +631,7 @@ function buildTaskCalendarMetadata(
       prefix
     );
     if (!config.includeAnimalName && linkedAnimal?.tattoo?.trim()) {
-      return `Animal Ear #: ${resolved}`;
+      return `Animal ID: ${resolved}`;
     }
     return resolved ? `Animal: ${resolved}` : '';
   })();
@@ -643,7 +643,7 @@ function buildTaskCalendarMetadata(
     `Category: ${task.category}`,
     `Priority: ${task.priority}`,
     animalLine,
-    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual chore',
+    task.linkedBreedingId ? 'Source: Breeding milestone cascade' : 'Source: Manual task',
     taskDeepLink ? `Open Task in App: ${taskDeepLink}` : '',
   ].filter(Boolean);
 

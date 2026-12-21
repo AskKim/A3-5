@@ -88,6 +88,14 @@
     root.appendChild(fragment);
   }
 
+  function fallbackCloseWindow() {
+    try {
+      window.close();
+    } catch (error) {
+      // Closing is best effort from this page; the shell owns the window.
+    }
+  }
+
   function closeWindow(label) {
     if (closing) return;
     closing = true;
@@ -98,17 +106,16 @@
         typeof label === 'string' &&
         label.length > 0
       ) {
-        window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: label });
+        var pending = window.__TAURI_INTERNALS__.invoke('plugin:window|close', { label: label });
+        if (pending && typeof pending.then === 'function') {
+          pending.then(function () {}, fallbackCloseWindow);
+        }
         return;
       }
     } catch (error) {
       // Fall through to window.close() below.
     }
-    try {
-      window.close();
-    } catch (error) {
-      // Closing is best effort from this page; the shell owns the window.
-    }
+    fallbackCloseWindow();
   }
 
   // Exposed so tests can compare the exact string pass with the web print stage's sanitizer.

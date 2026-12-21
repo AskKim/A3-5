@@ -8,6 +8,7 @@
  * drawer's enable, unit, manual-coordinate, search, refresh and strip paths.
  */
 
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BreedingCalendarPanel } from '../BreedingCalendarPanel';
@@ -212,6 +213,37 @@ function bundle(overrides: Partial<WeatherForecastBundle> = {}): WeatherForecast
   };
 }
 
+/**
+ * A harness whose settings prop follows the saved patch, like the real store: the settings-change
+ * effect runs when coordinates or the label change.
+ */
+function renderStatefulPanel(
+  initialSettings: WorkspaceSettings = weatherSettings(),
+  onUpdateSettingsSpy?: (
+    patch: Partial<WorkspaceSettings>,
+    options?: { silent?: boolean }
+  ) => Promise<void> | void
+) {
+  function StatefulPanel() {
+    const [settings, setSettings] = useState<WorkspaceSettings>(initialSettings);
+    return (
+      <BreedingCalendarPanel
+        speciesProfile={species}
+        breedings={[breeding()]}
+        tasks={[task()]}
+        shows={[show()]}
+        animals={[dam, sire]}
+        settings={settings}
+        onUpdateSettings={(patch, options) => {
+          onUpdateSettingsSpy?.(patch, options);
+          setSettings((prev) => ({ ...prev, ...patch }));
+        }}
+      />
+    );
+  }
+  render(<StatefulPanel />);
+}
+
 function renderPanel(options: {
   breedings?: BreedingRecord[];
   tasks?: WorkspaceTask[];
@@ -264,7 +296,7 @@ describe('BreedingCalendarPanel month grid', () => {
     expect(kpi?.textContent).toContain('4');
     expect(screen.getByText(/^Due:/).textContent).toContain('1');
     expect(screen.getByText(/^Kindlings:/).textContent).toContain('0');
-    expect(screen.getByText(/^Chores:/).textContent).toContain('1');
+    expect(screen.getByText(/^Tasks:/).textContent).toContain('1');
     expect(screen.getByText(/^Shows:/).textContent).toContain('1');
     const strip = screen.getByText(/Month Events:/).closest('span')?.parentElement;
     expect(strip?.textContent).toContain('Bred: 1');
@@ -289,7 +321,7 @@ describe('BreedingCalendarPanel month grid', () => {
     // Bred plus the single folded due pill; the chore is inside the due event, not beside it.
     expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('2');
     expect(screen.getByText(/^Due:/).textContent).toContain('1');
-    expect(screen.getByText(/^Chores:/).textContent).toContain('0');
+    expect(screen.getByText(/^Tasks:/).textContent).toContain('0');
     expect(screen.queryByText('Expected Kindling Check & Kit Count: Daisy (× Buck)')).toBeNull();
   });
 
@@ -321,7 +353,7 @@ describe('BreedingCalendarPanel month grid', () => {
       (el) => (el.getAttribute('title') || '').includes(' — ')
     ).length;
     expect(screen.getByText(/Month Events:/).closest('span')?.textContent).toContain('4');
-    expect(screen.getByText(/^Chores:/).textContent).toContain('4');
+    expect(screen.getByText(/^Tasks:/).textContent).toContain('4');
     expect(drawnChips + 2).toBe(4);
   });
 
@@ -490,7 +522,8 @@ describe('BreedingCalendarPanel weather drawer', () => {
   });
 
   it('saves manual coordinates and falls back to a coordinate label', async () => {
-    const { onUpdateSettings } = renderPanel();
+    const onUpdateSettings = vi.fn();
+    renderStatefulPanel(weatherSettings(), onUpdateSettings);
     fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
 
     fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '45' } });
@@ -556,7 +589,8 @@ describe('BreedingCalendarPanel weather drawer', () => {
       source: 'live',
       message: 'Live 7-day forecast updated.',
     });
-    const { onUpdateSettings } = renderPanel();
+    const onUpdateSettings = vi.fn();
+    renderStatefulPanel(weatherSettings(), onUpdateSettings);
     fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
 
     fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
@@ -629,6 +663,70 @@ describe('BreedingCalendarPanel weather drawer', () => {
     expect(within(aside).getByText('Overcast')).toBeTruthy();
     expect(within(aside).getByText(/High .* · Low /)).toBeTruthy();
     expect(within(aside).getByText(/40% precip/)).toBeTruthy();
+  });
+
+  it('saves manual coordinates with exactly one forecast request (NETWORK-GAIN-LOSS-1-U)', async () => {
+    weatherMocks.fetchForecast.mockResolvedValue({
+      bundle: bundle(),
+      source: 'live',
+      message: 'Live 7-day forecast updated.',
+    });
+    renderStatefulPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '45' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-72' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(weatherMocks.fetchForecast).toHaveBeenCalledTimes(1);
+  });
+
+  it('selects a searched location with exactly one forecast request (NETWORK-GAIN-LOSS-1-U)', async () => {
+    weatherMocks.searchLocations.mockResolvedValue({
+      results: [{ label: 'Madison, WI', latitude: 43.07, longitude: -89.4 }],
+      offline: false,
+    });
+    weatherMocks.fetchForecast.mockResolvedValue({
+      bundle: bundle(),
+      source: 'live',
+      message: 'Live 7-day forecast updated.',
+    });
+    renderStatefulPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByPlaceholderText(/Madison, WI or Columbus, OH/), {
+      target: { value: 'Madison' },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    fireEvent.click(await screen.findByText('Madison, WI'));
+
+    expect(await screen.findByText('Live 7-day forecast updated.')).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 25));
+    expect(weatherMocks.fetchForecast).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Retry when saving manual coordinates fails to fetch the forecast (NETWORK-GAIN-LOSS-1-U)', async () => {
+    weatherMocks.fetchForecast.mockResolvedValue({
+      bundle: null,
+      source: 'offline',
+      message: 'Could not reach Open-Meteo — check your internet connection and try again.',
+    });
+    renderStatefulPanel();
+    fireEvent.click(screen.getByRole('button', { name: 'Weather Opt-In' }));
+
+    fireEvent.change(screen.getByLabelText('Latitude'), { target: { value: '45' } });
+    fireEvent.change(screen.getByLabelText('Longitude'), { target: { value: '-72' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    expect(
+      await screen.findByText(
+        'Could not reach Open-Meteo — check your internet connection and try again.'
+      )
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
+    expect(weatherMocks.fetchForecast).toHaveBeenCalledTimes(1);
   });
 
   it('surfaces the offline message the forecast port returns', async () => {

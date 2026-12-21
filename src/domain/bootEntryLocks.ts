@@ -21,7 +21,15 @@ export const BOOT_ENTRY_LOCK_CHECKSUMS: Readonly<Record<string, string>> = {
   // Re-pinned 2026-12-15 for NAV-UNIFY-1 (with the owner's word): the shell Settings button no
   // longer turns into a green Back on Settings, so the screen's shared Back to All Species is the
   // one way back. 69,572 -> 69,380 bytes.
-  // The lock itself is unchanged — same three files, still enforced; only the bytes moved.
-  'src/App.tsx': '824b7d36754b59ba38493905c721432c31bc7c4928076442dc7f3273a3cd3327',
-  'index.html': 'ad0d834cb2b4cc05c23554e939322a468e8d460613b459c817b7cd716e705b83',
+  // Re-pinned 2026-12-19 for `ddb546a1c` (chore(pre-birth): fold App alert classes to keep boot
+  // inside its ceiling): that intended change folded repeated alert class strings into constants
+  // with no visual or behavior change, to bring the keeper boot closure back under its ceiling.
+  // Keeper boot after the relock: 23 chunks / 1,212 KiB against the unchanged 29 chunks / 1,213 KiB
+  // ceiling. The lock itself is unchanged — same three files, still enforced; only the bytes moved.
+  // Re-pinned 2026-12-20 for `bed0d2fd6` (fix(offline-banner): add no-connection sentence and Try
+  // again): that intended change added the plain offline sentence and Try again button, and hoisted
+  // the manual-offline and unreachable predicates. The lock itself is unchanged — same three files,
+  // still enforced; only the bytes moved.
+  'src/App.tsx': 'dc4b95579d8e50b122de76f03f8d8f590479f7d6651e03c363986781d8999e8a',
+  'index.html': 'a05edcb972da94c16bd7fcf19fb46777ed28b37df269d22486e252f771dc351c',
 };

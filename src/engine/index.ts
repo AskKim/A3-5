@@ -18,3 +18,4 @@ export * from './primitives/appConfig';
 export * from './bridge';
 export * from './storage';
 export * from './codecs/archiveAndCsvUtils';
+export * from './codecs/contentCodec.interface';
