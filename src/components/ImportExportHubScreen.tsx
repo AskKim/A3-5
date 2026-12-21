@@ -97,6 +97,7 @@ export const EXPORTER_MODULE_IDS: Readonly<Record<string, string>> = Object.free
   'handover-pack': 'csv-exporter',
   'single-animal-transfer-file': 'csv-exporter',
   'herdboss-transfer-bundle': 'herdboss',
+  'evans-xml': 'evans',
   'formal-pedigree-htm': 'pedigree-print',
   'shareable-pedigree-card': 'pedigree-cards',
   'breeder-showcase-html': 'pedigree-cards',
