@@ -41,8 +41,9 @@ no new wording was added.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-**Base.** Fresh `origin/main` `3e6497aad`. Branch `fix/refused-save-no-dismissal`; landed through the
-Merge Train (merge sha recorded in the wire entry).
+**Base.** Fresh `origin/main` `3e6497aad`, merged with `origin/main` `6e24a0696` before landing.
+Landed through the Merge Train as merge `769f06f1dc252d8e843884088591e3d7e439600f` (queue
+`queue-1797868020008-4dc2e423a`, commit `4dc2e423a`, 2026-12-21 15:47:51 UTC).
 
 **Root cause.** `updateSettingsInternalAction` in `src/hooks/workspaceStore/useSettingsActions.ts`
 caught every save error and called `reportPersistenceFailure`, then resolved `void`. Its callers
