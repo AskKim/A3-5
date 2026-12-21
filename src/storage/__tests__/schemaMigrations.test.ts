@@ -10,7 +10,7 @@
  * row's own values untouched, stamp the current version, and then go quiet on a second boot.
  *
  * The repository does not keep per-version schemas, so the fixtures are a deliberate monotone
- * ladder of drift depth rather than recovered history: v0 predates every added column and v8 is
+ * ladder of drift depth rather than recovered history: v0 predates every added column and v18 is
  * missing only the most recent one. What is proven is convergence from each depth — not
  * archaeology — and a version bumped without a matching fixture fails instead of being skipped.
  */
@@ -46,7 +46,7 @@ const DRIFT_COLUMNS: readonly SqliteSchemaAlterColumn[] = SQLITE_SCHEMA_ALTER_CO
 );
 
 /**
- * Columns each historical fixture is missing: 0 predates every added column, 8 is the closest to
+ * Columns each historical fixture is missing: 0 predates every added column, 18 is the closest to
  * current. Clamped to the real list, so adding a column does not invalidate the ladder.
  */
 const LEGACY_FIXTURES: Record<number, number> = {
@@ -68,7 +68,7 @@ const LEGACY_FIXTURES: Record<number, number> = {
   15: 0,
   16: 0,
   17: 0,
-  18: 0,
+  18: 1,
 };
 
 let SQL: SqlJsStatic;
@@ -214,8 +214,8 @@ describe('forward-only SQLite migration matrix', () => {
         }
 
         const reAdded = droppedColumns(version);
-        // v9 and v10 are the newest legacy fixtures and predate no added column; the rename is
-        // what v9 proves and v10 proves a current-shape database boots unchanged.
+        // v9 and v10 predate no added column; the rename is what v9 proves and v10 proves a
+        // current-shape database boots unchanged; v18 proves the v19 deleted-date column is added.
         if (version < 9) expect(reAdded.length).toBeGreaterThan(0);
         for (const column of reAdded) {
           const expected = declaredDefault(column.ddl);
