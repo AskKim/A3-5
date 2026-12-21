@@ -219,7 +219,7 @@ describe('PAIRING-EDIT-1 — edit a pairing from the hub', () => {
     }
     // The original row's ledger actions stay in place.
     expect(screen.getByRole('button', { name: /Record births \/ counts/ })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Breeding certificate/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Breeding Certificate/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Delete breeding record' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Log Rabbit Breeding' })).toBeNull();
 

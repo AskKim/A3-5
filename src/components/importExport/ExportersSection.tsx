@@ -120,7 +120,7 @@ export function ExportersSection({
               Generate the open formats below; each card names the file it writes, and a
               switched-off module leaves this list. A spreadsheet is not a backup: photos and
               archived records travel only in the ZIP or SQLite backup. For a full copy with
-              photos, use Complete Archive (.ZIP) in Backup.
+              photos, use Complete Backup (.ZIP) in Backup.
             </p>
           </div>
           <FileSpreadsheet className="w-5 h-5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />

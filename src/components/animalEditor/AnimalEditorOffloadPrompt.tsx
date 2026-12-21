@@ -43,7 +43,7 @@ export const AnimalEditorOffloadPrompt: React.FC<AnimalEditorOffloadPromptProps>
                 <strong>{prompt.status}</strong>. You can keep its record in the local
                 Archived tab, or offload its full-resolution photos and care logs. Offloaded
                 animals leave your active herd. To bring one back, open Import/Export →
-                Offloaded animals, then press Restore to Active.
+                Offloaded animals, then press Restore to Active Herd.
               </p>
             </div>
 

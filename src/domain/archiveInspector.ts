@@ -338,7 +338,7 @@ export function inspectParsedArchiveBeforeRestorePure(
     isPhotosOnly: true,
     encrypted: Boolean(options?.encrypted),
     schemaVersion: options?.schemaVersion ?? CURRENT_BACKUP_SCHEMA_VERSION,
-    workspaceName: current?.settings.workspaceName || options?.defaultPhotosOnlyName || 'Photos-Only Archive',
+    workspaceName: current?.settings.workspaceName || options?.defaultPhotosOnlyName || 'Photos Folder Backup',
     updatedAtIso: '',
     animalCount: matchedByAnimal,
     activeAnimalCount: 0,

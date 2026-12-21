@@ -546,7 +546,7 @@ describe('AnimalPhotoGallery — viewer keyboard', () => {
 
     expect(
       screen.getByText(
-        'Photo metadata synced. Restore a Photos-Only or Complete .ZIP backup to view this image.'
+        'Photo metadata synced. Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.'
       )
     ).toBeTruthy();
 
@@ -554,8 +554,9 @@ describe('AnimalPhotoGallery — viewer keyboard', () => {
 
     expect(screen.getAllByText('field-day.jpg')).toHaveLength(2);
     expect(
-      screen.getAllByText('Restore a Photos-Only or Complete .ZIP backup to view this image.')
+      screen.getAllByText('Restore a Photos Folder Backup or Complete Backup (.ZIP) to view this image.')
     ).toHaveLength(1);
+    expect(screen.queryByText(/Photos-Only/)).toBeNull();
   });
 });
 

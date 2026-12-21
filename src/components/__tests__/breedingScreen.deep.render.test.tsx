@@ -821,7 +821,7 @@ describe('BreedingScreen ledger', () => {
 
   it('opens the printable breeding certificate and edits its note', () => {
     renderScreen();
-    fireEvent.click(screen.getAllByRole('button', { name: /Breeding certificate/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Breeding Certificate/ })[0]);
     expect(
       screen.getByRole('dialog', {
         name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
