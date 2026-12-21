@@ -34,14 +34,14 @@ export function CertificateLightbox({
         dialogRef={eLegLightboxRef}
         ariaLabel={eLegLightbox.title}
         onBackdropDismiss={closeELegLightbox}
-        className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center"
+        className="fixed inset-0 kb-overlay z-[60] bg-black/80 backdrop-blur-xs flex items-center justify-center cert-lb"
       >
         <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl">
           <div className="px-4 py-3 border-b border-[var(--workspace-border)] flex items-center justify-between gap-2">
             <div className="min-w-0">
-              <div className="text-sm font-semibold truncate">{eLegLightbox.title}</div>
+              <div className="text-sm font-semibold break-words">{eLegLightbox.title}</div>
               {eLegLightbox.subtitle && (
-                <div className="text-xs text-[var(--workspace-muted)] truncate">
+                <div className="text-xs text-[var(--workspace-muted)] break-words">
                   {eLegLightbox.subtitle}
                 </div>
               )}
@@ -50,7 +50,7 @@ export function CertificateLightbox({
               type="button"
               onClick={closeELegLightbox}
               aria-label="Close certificate preview"
-              className="min-h-[36px] min-w-[36px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
+              className="min-h-[44px] min-w-[44px] rounded-lg hover:bg-[var(--workspace-subtle)] flex items-center justify-center shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
@@ -59,7 +59,7 @@ export function CertificateLightbox({
             <img
               src={eLegLightbox.imageUrl}
               alt={eLegLightbox.title}
-              className="max-h-[70dvh] w-auto object-contain rounded-lg"
+              className="max-h-[70dvh] w-auto max-w-full object-contain rounded-lg"
             />
           </div>
         </div>
