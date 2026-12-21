@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 22:22 CST — chats (chat: freebuff/c2d20ad6acec7a638c32a876)
+
+- Did: Corrected the P4 landing merge hash in docs/agent/state/w1-store-split-replay-gate-2026-12-21.md line 12 from db65e4166 to e0c696f0008b7ac4c8cd2a35d78898988b82d26e (queue queue-1797819958403-1176d0ce1, source commit 3fb4295c0); all other page claims unchanged; Last-Edited Timestamp 2026-12-21.
+- Ref: W1-MERGE-HASH-1
+- Do not repeat: Nothing.
+- Chat: freebuff/c2d20ad6acec7a638c32a876
+
 ### 2026-12-20 22:02 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
 
 - Did: P5 headroom cut for workorder-w1-store-split in commit 0a16ad9d6: minified the built index.html in vite.config.ts (HTML comments and layout whitespace outside script/style/pre/textarea; PRERENDER markers kept), so dist/index.html fell from 20,515 B to 16,852 B. Dev preview (base /A3-5/, npm run verify:bundle-budget) precache 5,079,737 B -> 5,076,074 B (-3,663 B), 4958 KiB against the unchanged 4961 KiB ceiling, 3,990 B slack; keeper (base /) 4606 KiB. P5's measured +3,382 B fits with 608 B spare. No ceiling, budget, gate or boot lock moved. Checks: verify:bundle-budget PASS both directions, tsc 0, 75 focused tests pass, verify:gates PASS.
