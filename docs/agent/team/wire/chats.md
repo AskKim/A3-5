@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:46 CST — chats (chat: freebuff/r8-row6-begin-transaction-2026-12-21)
+
+- Did: R8 single-row fix: three identical beginTransaction bodies now call one createStagedStorageTransaction helper beside StorageTransaction in storageAdapter.interface.ts; Memory, IndexedDB, and SQLite WASM adapters pass this.batch as the commit action; stagedStorageTransaction.test.ts adds a two-row table proving commit/rollback and settled errors; KNOWLEDGE_BASE inventory regenerated.
+- Ref: Storage folder 138/138 tests pass; verify:chunks and verify:bundle-budget pass both directions; keeper (base `/`) boot 1,242,089 B before and 1,242,089 B after; behaviour and error text unchanged.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/r8-row6-begin-transaction-2026-12-21
+
 ### 2026-12-21 10:34 CST — chats (chat: freebuff/b044035a89351c7633cc92b6)
 
 - Did: E7: recorded the fixed lists one new screen must edit, with file:line, in docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md §2.5 and ARCHITECTURE_PASS.md finding 3. Master is the WorkspaceRoute union; none of the 15 lists is reachable from a package outside the app.
