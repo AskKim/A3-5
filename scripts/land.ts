@@ -234,6 +234,7 @@ function pushBatchBranches(repo: string, items: readonly { branch: string; sha: 
   try {
     assertPushAllowedInTestOrProbe(remoteUrl);
   } catch (error) {
+    // fail(2) exits with the guard's message, so this catch records the refusal and never swallows it.
     fail(2, error instanceof Error ? error.message : String(error));
   }
   const refspecs = items.map((item) => `${item.sha}:refs/heads/${item.branch}`);
@@ -243,6 +244,7 @@ function pushBatchBranches(repo: string, items: readonly { branch: string; sha: 
       env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     });
   } catch (error) {
+    // git's own refusal is the useful part; redact any token if present.
     const raw = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
     const detail = (secret ? raw.split(secret).join('***') : raw).trim().split('\n').slice(-3).join('\n');
     fail(
