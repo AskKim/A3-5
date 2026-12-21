@@ -39,6 +39,10 @@ Four things a keeper can see changed, and two parts of the row did not land.
 - **ICS-RT-12 (skip duplicate own-CSV rows):** the own-CSV importer matches only 15 of 106 exported rows because blank tattoo and birth date are part of the match; names repeat (35 unique names over 106 rows; `B478` ×24). Matching rule is Kim's choice (`ICS_AUTO_ADD_CSV_ROUNDTRIP_2026-12-17.md` → Needs from Kim item 5).
 - Other `Keep tasks` buttons in `CalendarImportModal.tsx:724` and `SpeciesHubBlocks.tsx:623` were not renamed because the row names `TasksScreen.tsx:449-464` only.
 
+### Dev preview precache re-record
+
+The first queue run was quarantined: dev preview precache measured 4960 KiB against the recorded 4957 KiB ceiling (`failed-1797818258197-6a2d8fd83`). Cause: this row's new UI text and controls in precached components added about 2.4 KiB on top of a block that had no slack. Re-measured on the dev preview direction (base `/A3-5/`, `GITHUB_REPOSITORY=AskKim/A3-5 DEV_PAGES_REPO=AskKim/A3-5 npx vite build --base /A3-5/`, then `npm run verify:chunks -- --write-dev-preview-budget`): 115 chunks, 673 static edges, largest chunk 370 KiB, 134 precache entries, 4960 KiB precache. `scripts/chunk-budget.json` `devPreview` totals are re-recorded to those measured numbers (precache 4957 → 4960 KiB, entries 136 → 134, edges 674 → 673, largest 372 → 370 KiB); keeper numbers, `boot`, the reason and the 4 KiB allowance are unchanged. Per Bea's 2026-12-13 ruling this re-record carries the measured number, base, direction and reason in the commit message.
+
 ### Checks
 
 - `npm run check:doc-claims` on fresh `origin/main` `b5b665c1b` at row start — PASS (1090 sources).
