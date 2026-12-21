@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 11:54 CST — bo
+
+- Did: Fixed the offline save truth defect on fresh origin/main 44f8f2ee3: when requests fail while navigator.onLine stays true, fetchJsonNoStore now calls markNetworkUnreachable so the existing mobile offline banner shows Unreachable or captive Wi-Fi — saving locally., and a care-log save says Weight Check saved on this device only. Not sent. instead of Weight Check logged.; an accepted response clears unreachable. Red-first src/hooks/__tests__/offlineSaveTruth.test.tsx failed on the online snapshot then passed; focused 11 files / 123 tests pass, tsc, build, verify:chunks, verify:gates, verify:bundle-budget both directions pass. Keeper boot bytes (base /, keeper direction) 1,242,089 B before, 1,242,069 B after pre-merge (entry index-B02z5BTd.js) and 1,242,069 B on merged tree (entry index-14Y5Z79Z.js, 23 chunks, 43 B headroom, cap 1,242,112 B unchanged). 390x844 browser proof with blocked requests and navigator.onLine true on build index-B02z5BTd.js.
+- Ref: State page docs/agent/state/OFFLINE-SAVE-NOT-SENT-2026-12-21.md; screenshots docs/agent/state/offline-save-not-sent-2026-12-21-banner-390.png and offline-save-not-sent-2026-12-21-toast-390.png; commit 56df9b3e0, branch merge 44e79f032, landed on main in merge 911ea657e via queue-1797875560768-44e79f032.
+- Do not repeat: Nothing from the owner. Only the care-log save notice got the new wording; the herd Bench toast was left as before to save boot bytes. Do not raise ceilings or touch prompts/master_system_prompt.md, the scorecard, deploy files, the keep-off list or AskKim/Pedigree; no branch was deleted.
+
 ### 2026-12-21 11:20 CST — bo
 
 - Did: Fixed the two red unit tests on main: animalEditorModal weight refusal test now checks aria-describedby contains both the hint id and the error id in any order (code was right, test was stale), and workspaceTidy now calls isTaskOpen from models/helpers for the tidy remove filter and the open-tidy check (code was the defect; tidy behaviour unchanged). Focused animalEditorModal + openTaskRule + workspaceTidy 3 files / 46 tests pass, tasksScreen drift 21 pass, tsc, build, verify:bundle-budget both directions and verify:gates pass. Keeper boot bytes (base `/`, keeper direction) before and after 1,242,089 B (23 boot chunks, 23 B headroom under unchanged 1,242,112 B ceiling).
