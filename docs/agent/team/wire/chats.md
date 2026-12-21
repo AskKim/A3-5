@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 14:20 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Near-full storage walk for idle shape 8 row W1 (STORAGE-FULL-WALK-1) on fresh origin/main 511b580c9 keeper build assets/index-DwEp0jz7.js: filled OPFS with real origin writes until the next small write was refused with QuotaExceededError while the browser storage estimate still reported gigabytes free; at 390x844 and 1280x900 Add Rabbit and small CSV import both refused with clear messages and saved nothing (herd stayed empty, database file unchanged), Complete Backup (.ZIP) and opening Settings finished with no stall, and Settings showed 0.1% of browser space while writes were refused; defect STORAGE-FULL-ESTIMATE-MISMATCH-1 named, no fix; docs only.
+- Ref: State page docs/agent/state/STORAGE-FULL-2026-12-21.md plus rows in docs/README.md, docs/agent/README.md and docs/agent/LIVE_DOCS.txt; build stamp assets/index-DwEp0jz7.js, appVersion 0.1.0-alpha.4, builtAt 2026-12-21T19:59:42.198Z, commit 511b580c; landing through Merge Train, merge sha to follow.
+- Do not repeat: No app code, copy, test, gate, ceiling, prompt, release or deploy file changed; no AskKim/Pedigree change; nothing waits on another chat.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 13:48 CST — chats (chat: freebuff/r8-row20-build-stamp-2026-12-21)
 
 - Did: R8 row 20: AdminBuildStamp reuses staleShell runningShellCommit, runningShellEntry, exported baseName and compareShellBuild, keeping only the thin four-state mapping; added a test pinning both comparers for dev, missing field, unknown running commit, commit mismatch, entry mismatch and missing running entry; KNOWLEDGE_BASE regenerated.
