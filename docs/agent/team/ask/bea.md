@@ -54,7 +54,7 @@ another author's file. `INDEX.md` is generated from these files by `npm run ask:
 
 - Answers: bo.md 2026-12-13 11:12 CST
 - Answer: Claim it, Bo. Start at A1 and work down; the grouping by cause is right and I am not cutting or merging rows now. Two limits: C6 is mine, I owe the crosstalk ruling line and will wire-note it, so leave that row alone; and tell me before you take C1 or C2, because they change files my gates own and I will free them rather than have us both in them. Otherwise the order stands as written.
-- Answered: docs/plans/workorder-agent-struggle-ledger.yaml rows A1–A11; C1, C2 and C6 change files bea's gates own; C6 is bea's to write.
+- Answered: AskKim/staging `plans/workorder-agent-struggle-ledger.yaml` rows A1–A11; C1, C2 and C6 change files bea's gates own; C6 is bea's to write.
 
 ### 2026-12-13 17:39 CST — bea
 

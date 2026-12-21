@@ -18,9 +18,14 @@ import {
   resetSandboxModuleOverridesCache,
   setSandboxModuleOverride,
 } from '../../app/moduleHiderIds';
+import {
+  resetConnectivityStateForTests,
+  setManualOfflineMode,
+} from '../../storage/storageProtection';
 
 afterEach(() => {
   cleanup();
+  resetConnectivityStateForTests();
   vi.restoreAllMocks();
   // A sandbox override is browser-local state: clear it so one test cannot switch a module on for the next.
   clearSandboxModuleOverrides();
@@ -225,5 +230,18 @@ describe('AboutModal', () => {
     openExternalUrl.mockReturnValueOnce(true);
     fireEvent.click(releases);
     expect(openWindow).not.toHaveBeenCalled();
+  });
+
+  it('keeps the releases link closed and says why while Manual Offline Mode is on', () => {
+    setManualOfflineMode(true);
+    const openExternalUrl = vi.spyOn(getDefaultPedigreeBridge(), 'openExternalUrl');
+    const openWindow = vi.spyOn(window, 'open').mockImplementation(() => null);
+
+    render(<AboutModal isOpen onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Project releases and app updates/i }));
+
+    expect(openExternalUrl).not.toHaveBeenCalled();
+    expect(openWindow).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert').textContent).toMatch(/Manual Offline Mode/);
   });
 });

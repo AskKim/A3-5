@@ -72,6 +72,8 @@ export interface PlatformBridgeOptions {
   printHandler?: (options: PlatformPrintOptions) => Promise<boolean>;
   /** Optional delegate for opening external safe URLs. */
   externalUrlHandler?: (url: string, purpose?: string) => Promise<boolean> | boolean;
+  /** Existing offline switch; when present and false, external links are refused. */
+  isOnline?: () => boolean;
   /** Optional delegate for native persistent storage (used on iOS WKWebView / desktop containers). */
   storageBridgeHandler?: (
     operation: NativeStorageBridgeOperation
@@ -541,6 +543,10 @@ export class PlatformBridge implements IPlatformBridge {
         'BLOCKED_UNSAFE_URL_SCHEME',
         `Blocked external URL with disallowed protocol: ${parsed.protocol}`
       );
+      return false;
+    }
+
+    if (this.options.isOnline && !this.options.isOnline()) {
       return false;
     }
 

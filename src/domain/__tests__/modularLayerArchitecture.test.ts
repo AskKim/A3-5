@@ -24,6 +24,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { findModuleCycles } from '../../../scripts/lib/module-cycles';
 import { walkNonTestTsFiles } from '../../../scripts/lib/architecture-scan';
+import { BUILD_SYNTAX_TARGETS } from '../../../scripts/buildTargets';
 import type { IPlatformBridge, PlatformCapabilities } from '@engine/bridge';
 import {
   assessGenericBrowserCompatibility,
@@ -240,7 +241,8 @@ describe('Modularity baseline: Boot-Entry Lock, Inventory Coverage & Shared Prim
     expect(tsconfig).toContain('"ES2018"');
     expect(tsconfig).toContain('"import"');
     expect(viteConfig).toContain('importFolderGuardPlugin');
-    expect(viteConfig).toContain("'es2018'");
+    expect(BUILD_SYNTAX_TARGETS).toContain('es2018');
+    expect(viteConfig).toContain('BUILD_SYNTAX_TARGETS');
     expect(vitestConfig).toContain("'import/**'");
   });
 
