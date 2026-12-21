@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:52 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: W1 P3 repo baseline and P4 first safe slice. P3: baseline commands repeated, then the two existing browser scripts ran on the pre-P4 tree and both failed before any W1 source change — verify:click-through failed 3/3 journeys because setup now lands on All Species while the script expects Dashboard/Herd, and screens:walk passed bundle-hash then timed out on the Herd search box. The full keeper UI walk (add animal, breeding + litter outcome, backup export/restore at 390x844 and 1280x900) is requested from the owner as row P3b and does not block P4 on the owner's word. P4: moved only the inline feedAutoPurgeRanRef + 2.5 s useEffect out of useWorkspaceStore into src/hooks/workspaceStore/useFeedAutoPurge.ts, called at the same spot right after useShowAndFeedActions; same hook order, guards, timer, hidden-tab skip and dependency list. No state, setter, sliceCorePorts member, wiring call or return key moved; useWorkspaceStore body 1,474 to 1,454 lines. Stopped there: remaining inline effects touch state/ref ownership or call order and were not moved. sampleData.ts and LitterOutcomeModal.tsx unchanged. State page updated; README hook-map row, module count 66 to 67, MODULES.md, KNOWLEDGE_BASE.md, AGENT_READING_MAP regenerated.
+- Ref: A3-5 commit for P4 slice; AskKim/staging 5f433b7 (P3 repo part DONE, P4 DONE, P3b owner walk TODO, heartbeat 2026-12-21T01:50:29Z); state page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md.
+- Do not repeat: P5 (sampleData.ts) waits after the owner browser walk P3b result; claim stays with this chat.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
+
 ### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to name the inner gate from a verify:gates refusal: real status description 'failed-1797814764519-ccaf079: verify:gates: [verify:gates] FAIL verify:wire' now returns verify:wire instead of verify:gates; outer verify:gates kept when no inner FAIL is present and conflicts still read merge conflict. Added scripts/report-failed-branches.test.ts (3 tests, red-first on line 23 expected verify:wire received verify:gates); focused reportFailedBranches suites 8/8 green; regenerated KNOWLEDGE_BASE.md; tsc exit 0; verify:gates 57/57 PASS.

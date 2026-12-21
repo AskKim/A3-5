@@ -32,7 +32,6 @@ import {
   Animal,
   WorkspaceSnapshot,
   isSameSpecies,
-  normalizeFeedPurgeWindowDays,
   PedigreeGenerationDepth,
 } from '../domain/models';
 import { PEDIGREE_PREVIEW_DEFAULT_GENERATIONS } from '../domain/pedigreeDepthRules';
@@ -105,6 +104,7 @@ import { useSettingsActions } from './workspaceStore/useSettingsActions';
 import { useSpeciesDataActions } from './workspaceStore/useSpeciesDataActions';
 import { useTaskCalendarActions } from './workspaceStore/useTaskCalendarActions';
 import { useShowAndFeedActions } from './workspaceStore/useShowAndFeedActions';
+import { useFeedAutoPurge } from './workspaceStore/useFeedAutoPurge';
 import { useDiagnosticsMaintenance } from './workspaceStore/useDiagnosticsMaintenance';
 import { useSpeciesSelection, type SpeciesBaseData } from './workspaceStore/useSpeciesSelection';
 import { useBackupExports } from './workspaceStore/useBackupExports';
@@ -1095,33 +1095,13 @@ export function useWorkspaceStore(options?: UseWorkspaceStoreOptions) {
     adapterRef,
   });
 
-  const feedAutoPurgeRanRef = useRef<boolean>(false);
-  useEffect(() => {
-    if (isLoading || !hasSnapshotReady || wipedRecoveryDetected || feedAutoPurgeRanRef.current) {
-      return;
-    }
-    const currentSnapshot = snapshotRef.current;
-    if (!currentSnapshot) return;
-    const windowDays = normalizeFeedPurgeWindowDays(currentSnapshot.settings.feedTagPurgeWindowDays);
-    if (windowDays <= 0) {
-      feedAutoPurgeRanRef.current = true;
-      return;
-    }
-    const hasUnpurgedTagPhoto = (currentSnapshot.feedBatches ?? []).some(
-      (b) => !b.tagPhotoPurgedAtIso && Boolean(b.tagPhotoThumbnailDataUrl || b.tagPhotoDataUrl)
-    );
-    if (!hasUnpurgedTagPhoto) {
-      feedAutoPurgeRanRef.current = true;
-      return;
-    }
-    const timer = setTimeout(() => {
-      if (feedAutoPurgeRanRef.current) return;
-      feedAutoPurgeRanRef.current = true;
-      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
-      void runFeedTagBiosecurityAutoPurge({ silent: true, windowDays });
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, [isLoading, hasSnapshotReady, wipedRecoveryDetected, runFeedTagBiosecurityAutoPurge]);
+  useFeedAutoPurge({
+    isLoading,
+    hasSnapshotReady,
+    wipedRecoveryDetected,
+    snapshotRef,
+    runFeedTagBiosecurityAutoPurge,
+  });
 
   // =============================================================================================
   // Ledger, clients, reservations and money
