@@ -5,6 +5,7 @@
 # test (a test reads it), poll (a memory jogger or reading cycle reads it), live reader (the app,
 # another platform AI or a live reader uses it).
 
+docs/agent/state/CSV-DATE-READING-2026-12-21.md — live reader: dated state page for R8 row 16 CSV date reading with Bea's 2026-12-21 dot-date rule, importer calling the one engine implementation, table test and checks; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/PER-CHAT-CLAIMS-2026-12-21.md — live reader: dated state page for PER-CHAT-CLAIMS-1 with the per-chat claim file shape, both holds, and the check's passing and failing cases; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/TRAIN-BATCH-QUEUE-2026-12-21.md — live reader: dated state page for TRAIN-BATCH-QUEUE-1 with the land:batch command, limit 6 and why, how a batch handles one bad branch, integrity guard and gates kept, and real-run proof; indexed in docs/README.md and docs/agent/README.md
 docs/agent/state/VERIFY-SCRIPTS-GROUP-2026-12-21.md — live reader: dated state page for VERIFY-SCRIPTS-GROUP-1 with the 12 small verify scripts grouped under verify:docs, verify:static, verify:import-copy, verify:print-pages and verify:naming, before/after script and gate counts, every check still run, proof outputs and checks; indexed in docs/README.md and docs/agent/README.md

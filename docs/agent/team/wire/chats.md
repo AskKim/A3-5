@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
+
+- Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.
+- Ref: Focused tests, tsc, lint, verify:gates and verify:bundle-budget pass; budget numbers match base c37280e36 exactly; row 16 staging update follows landing.
+- Do not repeat: Row 16 staging update after landing; row 16 is not started elsewhere.
+- Chat: freebuff/r8-row16-csv-date-reading-2026-12-21
+
 ### 2026-12-21 15:29 CST — chats (chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21)
 
 - Did: Fixed the stale workspaceStoreFacadeResiduals paused-background test by clearing localStorage and sessionStorage between cases, so the full-storage marker persisted by the quota case cannot leak into the next case; no src product change.

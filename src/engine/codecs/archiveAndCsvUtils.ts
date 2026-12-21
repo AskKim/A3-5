@@ -649,13 +649,20 @@ export function normalizeFlexibleDateIso(raw: string | undefined): string {
       }
       let month = Number(p1);
       let day = Number(p2);
+      // Bea's rule, 2026-12-21: a dot date with both parts 12 or under is left blank and reported, never guessed.
       // Dot-notation (DD.MM.YYYY) defaults European day-first unless middle > 12; slash defaults US unless first > 12
       const isDotStyle = s.includes('.');
+      if (
+        isDotStyle &&
+        /^\d{4}$/.test(p3) &&
+        Number(p1) >= 1 &&
+        Number(p1) <= 12 &&
+        Number(p2) >= 1 &&
+        Number(p2) <= 12
+      ) {
+        return '';
+      }
       if (isDotStyle && day <= 12 && month <= 31 && Number(p2) <= 12 && Number(p1) > 12) {
-        const tmp = month;
-        month = day;
-        day = tmp;
-      } else if (isDotStyle && Number(p2) <= 12 && Number(p1) <= 12 && p3.length === 4) {
         const tmp = month;
         month = day;
         day = tmp;
