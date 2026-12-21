@@ -174,7 +174,7 @@ export async function restoreOpfsVaultBackupUnqueued(
     },
     {
       action: 'restore backup',
-      missingMessage: 'Could not read or verify that backup file. Pick another backup.',
+      missingMessage: 'Could not verify that backup file. Pick another backup.',
       safetyNote: 'Safety snapshot before restore',
       verifyRowCounts: true,
       verifyChecksum: true,
@@ -219,7 +219,7 @@ export async function downloadOpfsVaultBackupAction(
   const storage = resolveStorage(deps);
   const res = await storage.readOpfsVaultBackupBlob(key);
   if (!res) {
-    deps.notify('Could not read the backup file for download. Reload and try again.');
+    deps.notify('Could not read that backup file. Reload and try again.');
     return;
   }
   const matched = describeOpfsVaultBackup(deps.opfsVaultBackups, key);

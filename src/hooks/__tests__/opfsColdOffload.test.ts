@@ -122,7 +122,7 @@ describe('offloadAnimalsToColdStoreUnqueued', () => {
     expect(result).toBeNull();
     expect(port.saveOpfsColdBundle).not.toHaveBeenCalled();
     expect(deps.notify).toHaveBeenCalledWith(
-      'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser to store them.'
+      'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.'
     );
   });
 

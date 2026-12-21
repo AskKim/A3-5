@@ -561,7 +561,7 @@ export function useSyncActions(deps: SyncActionsDeps) {
     async (coldKey: string) => {
       const res = await readOpfsColdBundleBlob(coldKey);
       if (!res) {
-        notify('Could not find the saved offload file in this browser. Reload and try again.');
+        notify('Could not find the saved offload file. Reload and try again.');
         return;
       }
       await downloadBlobDirect(res.fileName, res.blob);

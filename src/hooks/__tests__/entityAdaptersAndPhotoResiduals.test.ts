@@ -804,7 +804,7 @@ describe('opfs vault actions', () => {
     const listed = vaultDeps();
     await downloadOpfsVaultBackupAction(listed.deps, 'vault-1');
     expect(String((listed.deps.notify as ReturnType<typeof vi.fn>).mock.calls[0][0])).toBe(
-      'Could not read the backup file for download. Reload and try again.'
+      'Could not read that backup file. Reload and try again.'
     );
 
     const blob = { size: 4 } as unknown as Blob;
@@ -849,7 +849,7 @@ describe('opfs vault actions', () => {
       await result.current.restoreOpfsVaultBackup('vault-1');
       await result.current.restoreOpfsVaultBackupUnqueued('vault-1');
     });
-    expect(deps.notify).toHaveBeenCalledWith('Could not read or verify that backup file. Pick another backup.');
+    expect(deps.notify).toHaveBeenCalledWith('Could not verify that backup file. Pick another backup.');
   });
 });
 
@@ -913,7 +913,7 @@ describe('opfs cold-store offload wrappers', () => {
       await expect(result.current.offloadAnimalsToColdStore(['a1'])).resolves.toBeNull();
     });
     expect(deps.notify).toHaveBeenCalledWith(
-      'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser to store them.'
+      'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser.'
     );
   });
 
