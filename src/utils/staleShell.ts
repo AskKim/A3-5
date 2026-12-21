@@ -57,7 +57,8 @@ let detection: Promise<ShellBuildStatus> | null = null;
 /** The commit compiled into this bundle — the existing build stamp, not a new one. */
 export function runningShellCommit(): string {
   const stamped = import.meta.env?.VITE_BUILD_COMMIT;
-  return typeof stamped === 'string' && stamped.length > 0 ? stamped : 'unknown';
+  const trimmed = typeof stamped === 'string' ? stamped.trim() : '';
+  return trimmed.length > 0 ? trimmed : 'unknown';
 }
 
 /** The entry module the document booted from, e.g. `index-DYPudGxk.js`; empty when unreadable. */
@@ -79,7 +80,7 @@ export function shellManifestUrl(baseUrl?: string): string {
   return `${rooted}build.json`;
 }
 
-function baseName(value: unknown): string {
+export function baseName(value: unknown): string {
   if (typeof value !== 'string') return '';
   return (value.trim().split('/').pop() ?? '').split('?')[0];
 }

@@ -74,6 +74,15 @@ describe('the storage warning banner', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('shows the follower saving line quietly as a status, never an alert', () => {
+    render(<StorageWarningBanner />);
+    act(() => reportStorageWarning('follower', STORAGE_WARNING_TEXT.follower));
+
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Another tab is saving');
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('starts below the 56 px header instead of covering it', () => {
     render(<StorageWarningBanner />);
     act(() => reportStorageWarning('write-refused', STORAGE_WARNING_TEXT['write-refused']));

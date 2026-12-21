@@ -783,6 +783,7 @@ export class WebSqliteAdapter extends WebSqliteEntityWrites implements StorageAd
     preloadedSnapshot?: WorkspaceSnapshot,
     reason?: string
   ): Promise<void> {
+    if (this.backingStore?.isFollower?.()) return;
     if (this.ephemeralMode || (!this.backingStore && !getSafeIndexedDb())) {
       this.ephemeralMode = true;
       this.loadedEpoch = this.loadedEpoch + 1;

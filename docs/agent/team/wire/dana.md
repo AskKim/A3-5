@@ -23,6 +23,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: HALF-WRITE-NOTICE-1 built and checked on fresh origin/main: one plain line on the existing role=status banner after a cut-off animal save, import or Complete Backup (.ZIP) reopens in the old state; exact three sentences in src/domain/interruptedActionNotice.ts, pending mark in src/hooks/workspaceStore/pendingKeeperAction.ts, five hook points, tsc, 7 focused files / 100 tests, verify:gates and build (entry assets/index-Faaij2Gt.js, dev main 0.1.0-alpha.4; live /pedigree 0.1.0-alpha.3 at baadeb2) pass; browser cuts at 390 and 1280 plus one completed backup silent. NOT LANDED: queue-1797869284425-f6bbd3d quarantined as failed-1797869284425-f6bbd3d on bundle budget (keeper build base / boot 1215 KiB over 1213 KiB, entry +1,998 B from the two boot modules; dev preview build base /A3-5/ entry 372 KiB over 371 KiB and dev preview boot 1218 KiB over 1217 KiB). Ceiling not raised. Plan and claim stay in AskKim/staging.
 - Ref: HALF-WRITE-NOTICE-1; docs/agent/state/HALF-WRITE-NOTICE-2026-12-21.md; branch freebuff/half-write-notice-1 pushed
 - Do not repeat: Kim ruling on keeping the new boot code and raising the keeper boot ceiling by the measured 2 KiB, or a ruling to lazy-load part of it; then land the branch.
+### 2026-12-21 13:47 CST — dana
+
+- Did: raised the seven section 10 desktop control kinds to at least 24 px at 1280 (14 controls on the sample herd) and left every 390 touch size unchanged; 6 focused files / 121 tests and all required checks green; merged origin/main, relocked boot and added the missing src/app/localSaveNotice.ts inventory bullet.
+- Ref: A11Y-P2-DESKTOP-TARGETS-1 — code 6f9e21d46 (+ 3cc78785e), merge fc47c54ff; audit report section 12.1 on AskKim/staging 6e31a8c8a.
+- Do not repeat: No keeper-visible words, gate, ceiling, budget or deploy file changed; no skipped controls.
+
 ### 2026-12-21 13:20 CST — dana
 
 - Did: T3A-DROP-25-PERCENT-1: dropped the unmeasured 25-percent photo estimate from the Tier 2 workload profile

@@ -149,6 +149,12 @@ export interface IStorageAdapter {
 
   /** Tears down connections and driver locks — gate on `hasStorageOperation(adapter, 'close')` */
   close?(): Promise<void>;
+
+  /** True while another tab holds the writer lease and this adapter is a read-only follower. */
+  isFollower?(): boolean;
+
+  /** Shows the one quiet follower saving line when a follower save is skipped. */
+  noteFollowerSave?(): void;
 }
 
 /** Optional adapter member a caller can reach for; each is gated by a `StorageCapabilities` flag. */
