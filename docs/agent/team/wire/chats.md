@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:10 CST — chats (chat: zoom-reflow-8 reports preview show editor)
+
+- Did: Fixed Reports mobile preview and Show editor modal at 390 wide, 200% and 400% zoom: Reports back/export buttons wrap and search/Breed With controls stack (.rpt-*); Show editor reuses the .aad-* whole-sheet overlay with wrapped header/footer and stacked results cards (.shw-rc/.shw-r3); 100% unchanged. Added red-first 195/98 px tests in reportsJournalBench and showsScreen suites (8 failed before, 50 tests pass after); npx tsc --noEmit, verify:gates, verify:bundle-budget both directions, verify:wire, verify:wire-index and verify:landing-tree PASS; updated ZOOM_REFLOW_2026-12-20.md with walk tables, limits and 10 screenshots.
+- Ref: Branch freebuff/bef8eb512895b3440fb924a3 based on fresh origin/main cfb47a2ec (merged newer origin/main da26afe1b); exact precache base /A3-5/ (dev preview) 5,075,951 B of 5,075,968 B (17 B headroom), base / (keeper) 4,714,973 B of 4,750,336 B (35,363 B headroom); growth paid by removing duplicate/unused CSS selectors (.font-display, .tabular-nums, .scrollbar-hidden, .kb-sheet-70/76/88vh, .kb-h-88vh, @supports fallbacks for h/max-h 92/88dvh, duplicate .header-admin-button); no ceiling or budget file changed.
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Reports search placeholder, Breed With option copy, summary labels and table scroll, Show editor native select/date/placeholder copy and checkbox-name ellipsis remain copy limits without copy changes; other screens remain out of scope.
+- Chat: zoom-reflow-8 reports preview show editor
+
 ### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
 
 - Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
