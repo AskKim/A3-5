@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
 - Ref: PLAN-COUNTS-TO-JOBS-1 round 1; AskKim/staging 881308d plans/workorder-after-tag-tidy.yaml; fresh A3-5 origin/main 99926ce6a
 - Do not repeat: Do not re-walk workorder-after-tag-tidy.yaml tree counts; round 2 takes the other staging plan files and the remaining commit-stat counts in this file.
+### 2026-12-21 09:01 CST — dana
+
+- Did: Measured UNIT-SUITE-TWO-SHARD-1 on origin/main 9c7d15eb4: npm test 184.953s; npm run test:shards 281.432s (2 shards, 2 workers each). Not landed: slower.
+- Ref: Same 2 known-red failures in both shapes (9747 tests, 2 failed, 1 skipped); no check loosened.
+- Do not repeat: Row ticked in AskKim/staging with both numbers; no code landing.
 
 ### 2026-12-21 08:30 CST — dana
 
