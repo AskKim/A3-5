@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * PART 1 — FOR HUMANS: The pedigree explorer: browse three to eight generations of ancestry for one species.
+ * PART 1 — FOR HUMANS: The empty state before a subject exists — the prompt to add an animal in the Herd tab, plus the blank-template print entry, the one thing an empty pedigree can do.
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * Interactive 3- to 8-Generation Pedigree Tree Explorer (`Pedigree`).

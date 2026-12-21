@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:04 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: docs R6 section 4 rows 5-6: src/components/README.md:71 now lists the five SpeciesHubBlockId blocks (tasks, breedings, cages, feed, shows); eight src/components/pedigree/* PART 1 lines replaced with each file's own PART 2 line (pedigreeTypes.ts stopped: PART 2 too thin)
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 4 rows 5-6
+- Do not repeat: findings page marks next round; pedigreeTypes.ts header; no code changes
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-20 23:42 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: W1 P7 close (workorder-w1-store-split): P5 landed on main as merge 3c65f0b5a; P6 landed on main as merge ae808dcff. On landed tip e114d86fa, npm run audit:long-functions gives useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 lines (from 1,051) and LitterMilestonesPanel 199 lines; LitterOutcomeModal is 761 lines (from 951) by findLongFunctionsInSource threshold 100. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts passes 1/1. No gate, ceiling, budget, allowlist or lock checksum moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md records before and after; plan moved to plans/completed/ and claim deleted in AskKim/staging.
