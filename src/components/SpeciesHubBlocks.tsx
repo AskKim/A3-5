@@ -479,7 +479,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
 
             if (blockId === 'tasks') {
               return (
-                <section key={blockId} {...dragProps} className={cardClass}>
+                <section key={blockId} {...dragProps} className={`${cardClass} hub-tasks-card`}>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="flex items-start gap-1.5 min-w-0">
                       <span
@@ -739,7 +739,7 @@ export function SpeciesHubBlockMap({ deps, blockIds }: { deps: SpeciesHubBlockDe
                                 : ''
                             }`}
                           >
-                            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                            <div className="hub-task-row flex items-start justify-between gap-2 sm:gap-3">
                               <TaskRowHeader
                                 task={t}
                                 displayTitle={displayTitle}
