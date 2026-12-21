@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:18 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed M5 404 viewport meta gap: scripts/verify-indexability.ts now requires a phone viewport meta (name=viewport, content width=device-width) on 404.html and reports '404.html: no viewport meta, so a phone lays it out at 980 px.' when absent. Added two red-first tests in src/domain/__tests__/verifyIndexability.test.ts (red line: AssertionError expected [...23] to include '404.html: no viewport meta...'); 6/6 tests green; verify:indexability PASS on dist; one file and one fact only.
+- Ref: Fix lands on queue branch; M5's fixed symptom now has a standing gate check. Shape 19 note in AskKim/staging agent-notes/DEFECT_DONE_WITHOUT_CHECK_2026-12-21.md keeps M9 and C6 as written notes only (not keeper-reachable; a check would cost more machinery than it is worth).
+- Do not repeat: Nothing; staging claim claims/fix-404-viewport-meta.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
 ### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to return verify:bundle-budget for real budget refusal lines: new format dev precache:/keeper boot:/dev chunks: and the older dev preview (base /A3-5/): / keeper (base /): text still on the 22 failed branches. Added two red-first tests in scripts/report-failed-branches.test.ts (red lines expected undefined to be verify:bundle-budget at lines 35 and 48); tests 16/16 green across reportFailedBranches and bundleBudgetGate suites, tsc exit 0, verify:gates 57/57 PASS. Report check on real failed-1797805764759-06e2e6392 shows failed gate verify:bundle-budget instead of dash. summariseBudgetFailure unchanged.
