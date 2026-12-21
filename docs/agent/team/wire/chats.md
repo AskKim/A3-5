@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:30 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 20 marked fixed (dbf07a809 + 1afbfca63); row 2 kept by decision (Casey, 2026-12-21); six feed-ledger files get own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx wait (PART 2 too thin); section 1 count 10 groups; docs/README matched
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1
+- Do not repeat: row 19 two feed-ledger files; sections 3 and 4 untouched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 00:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R6 docs round: src/features/README.md:36 names the one deep icsReader import (barrel complete; 673 static-edge ceiling); pedigreeTypes.ts gets own PART 1 line; R6 findings page marks section 1 rows 6, 7, 9 fixed and section 4 rows 1, 3, 4, 5, 6 fixed with row 2 part fixed; counts 12 open groups / 1 doc statement; docs/README matched
