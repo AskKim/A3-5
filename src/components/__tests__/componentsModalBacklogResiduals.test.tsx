@@ -537,6 +537,19 @@ describe('UnifiedBackupVaultPanel backlog arms', () => {
     expect(screen.queryByRole('button', { name: 'Restore' })).toBeNull();
   });
 
+  it('says before a local backup restore that it replaces all records and does not merge', () => {
+    renderVault();
+    fireEvent.click(screen.getByRole('button', { name: opfsRestoreName }));
+    expect(screen.getByText(/replaces all records on this device with the backup/i)).toBeTruthy();
+    expect(screen.getByText(/it does not merge/i)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByText(/replaces all records on this device with the backup/i)).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: rollingRestoreName }));
+    expect(screen.getByText(/replaces all records on this device with the backup/i)).toBeTruthy();
+  });
+
   it('downloads, restores and deletes an OPFS snapshot through the confirm step', async () => {
     const handlers = renderVault();
     fireEvent.click(screen.getByRole('button', { name: 'Download manual-1.zip' }));
