@@ -1222,23 +1222,22 @@ export function StorageStressPage({ onBackToAdmin, store }: StorageStressPagePro
           Its own species, created for this purpose. Every row it writes has the id prefix{' '}
           <code className="font-mono">stress-</code>, a generated id shape for its table and the tag{' '}
           <code className="font-mono">storage-stress-generated</code>, so Clear removes exactly these
-          rows and nothing else. Keeper rows found there:{' '}
+          rows and nothing else. Your own records found there:{' '}
           <strong className="text-[var(--workspace-ink)]">{keeperRows}</strong>. Rows Clear will
           remove now:{' '}
           <strong className="text-[var(--workspace-ink)]">{markedCount}</strong>.
         </p>
         {blockingKeeperRows > 0 ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            <strong>Refused:</strong> {blockingKeeperRows} keeper row
-            {blockingKeeperRows === 1 ? '' : 's'} block this tool: inside {STRESS_SPECIES} or using
-            an id shape it reserves. This tool never overwrites or removes a keeper row. Move those
-            rows or change their ids, then run again.
+            <strong>Refused:</strong> {blockingKeeperRows} your own records block this tool: inside{' '}
+            {STRESS_SPECIES} or using an id like stress-a-1. This tool never overwrites or removes
+            your own records. Move those rows or change their ids, then run again.
           </p>
         ) : null}
         {refusal ? (
           <p className="rounded-xl border border-[var(--workspace-danger)] bg-[var(--workspace-terracotta-tint)] p-3 text-[11px] leading-relaxed text-[var(--workspace-ink)]">
-            Refused before writing: {refusal.count} keeper row
-            {refusal.count === 1 ? '' : 's'} block the tool. Nothing was written.
+            Refused before writing: {refusal.count} your own records block the tool. Nothing was
+            written.
           </p>
         ) : null}
         {spaceRefusal ? (
