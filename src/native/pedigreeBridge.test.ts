@@ -12,52 +12,7 @@ import {
   PedigreeBridge,
 } from './pedigreeBridge';
 import { MAX_JSON_BACKUP_BYTES } from '../engine/primitives/sanitization';
-
-interface MockAnchor {
-  href: string;
-  target: string;
-  rel: string;
-  download: string;
-  style: { display: string };
-  click: ReturnType<typeof vi.fn>;
-}
-
-function setupMockDom(origin = 'https://appassets.androidplatform.net') {
-  const createdAnchors: MockAnchor[] = [];
-  const win: Record<string, unknown> = {
-    location: {
-      origin: origin,
-      href: origin + '/',
-    },
-    print: vi.fn(),
-  };
-
-  const doc = {
-    body: {
-      appendChild: vi.fn(),
-      removeChild: vi.fn(),
-    },
-    createElement: vi.fn((tag: string) => {
-      const anchor: MockAnchor = {
-        href: '',
-        target: '',
-        rel: '',
-        download: '',
-        style: { display: '' },
-        click: vi.fn(),
-      };
-      if (tag === 'a') {
-        createdAnchors.push(anchor);
-      }
-      return anchor;
-    }),
-  };
-
-  vi.stubGlobal('window', win);
-  vi.stubGlobal('document', doc);
-
-  return { win, doc, createdAnchors };
-}
+import { installDom, webWindow } from './__tests__/pedigreeBridgeDomFixture';
 
 describe('PedigreeBridge', () => {
   let bridge: PedigreeBridge;
@@ -77,7 +32,7 @@ describe('PedigreeBridge', () => {
 
   describe('platform detection and browser fallbacks', () => {
     it('detects standard web browser when no native handler exists', () => {
-      setupMockDom('https://example.org');
+      installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       expect(bridge.getPlatform()).toBe('web');
@@ -87,7 +42,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('resolves getNativeContainerInfo immediately to null in standard browser', async () => {
-      setupMockDom('https://example.org');
+      installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       const info = await bridge.getNativeContainerInfo(400);
@@ -95,7 +50,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('falls back to window.print() in standard browser', () => {
-      const { win } = setupMockDom('https://example.org');
+      const { win } = installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       expect(bridge.requestPrint()).toBe(true);
@@ -103,7 +58,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('falls back to Blob download for binary exports in standard browser', async () => {
-      const { createdAnchors } = setupMockDom('https://example.org');
+      const { anchors: createdAnchors } = installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       const createObjectURL = vi.fn(() => 'blob:mock-backup');
       const revokeObjectURL = vi.fn();
       vi.stubGlobal('URL', class extends URL {
@@ -131,7 +86,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('revokes pending blob URLs and clears listeners on destroy()', async () => {
-      setupMockDom('https://example.org');
+      installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       const createObjectURL = vi.fn(() => 'blob:pending-cleanup');
       const revokeObjectURL = vi.fn();
       vi.stubGlobal('URL', class extends URL {
@@ -153,7 +108,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('returns false for syncBackupSnapshotToNative in standard browser', async () => {
-      setupMockDom('https://example.org');
+      installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       const ok = await bridge.syncBackupSnapshotToNative({
@@ -168,7 +123,7 @@ describe('PedigreeBridge', () => {
 
   describe('openExternalUrl security validation', () => {
     it('permits https: and mailto: URLs and rejects unsafe schemes', () => {
-      const { win, createdAnchors } = setupMockDom('https://example.org');
+      const { win, anchors: createdAnchors } = installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       expect(bridge.openExternalUrl('https://github.com/pedigree/pedigree', 'repo')).toBe(true);
@@ -189,7 +144,7 @@ describe('PedigreeBridge', () => {
 
   describe('Android WebMessageListener serialization and replies', () => {
     function setupAndroidMock(origin = ANDROID_ASSET_ORIGIN) {
-      const { win } = setupMockDom(origin);
+      const { win } = installDom(webWindow(origin), { anchorTagsOnly: true });
       const posted: Array<string | ArrayBuffer> = [];
       let listener: ((event: { data: unknown; origin?: string }) => void) | null = null;
 
@@ -381,7 +336,7 @@ describe('PedigreeBridge', () => {
     });
 
     it('falls back to the asset origin when the document origin is opaque', () => {
-      setupMockDom('null');
+      installDom(webWindow('null'), { anchorTagsOnly: true });
       bridge = createPedigreeBridge();
 
       expect(bridge.getExpectedOrigin()).toBe(ANDROID_ASSET_ORIGIN);
@@ -517,7 +472,7 @@ describe('PedigreeBridge', () => {
 
   describe('iOS WKScriptMessageHandler serialization', () => {
     it('serializes binary export as base64 payload for webkit messageHandlers', async () => {
-      const { win } = setupMockDom('capacitor://localhost');
+      const { win } = installDom(webWindow('capacitor://localhost'), { anchorTagsOnly: true });
       const iosPosted: unknown[] = [];
       win.webkit = {
         messageHandlers: {
@@ -558,7 +513,7 @@ describe('PedigreeBridge listener failure diagnostics', () => {
   });
 
   it('records INCOMING_FILE_LISTENER_FAILED and still delivers the file to the other listeners', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     const bridge = createPedigreeBridge();
     const second = vi.fn();
     bridge.onIncomingFile(() => {
@@ -579,7 +534,7 @@ describe('PedigreeBridge listener failure diagnostics', () => {
   });
 
   it('reports a throwing diagnostics listener once without recursing into itself', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     const bridge = createPedigreeBridge();
     const throwing = vi.fn(() => {
       throw new Error('diagnostic consumer failed');
@@ -614,7 +569,7 @@ describe('legacy native receiver validation', () => {
     JSON.stringify({ type: 'OPEN_EXTERNAL_FILE', payload });
 
   it('refuses a call from a foreign window', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
     const received = vi.fn();
     bridge.onIncomingFile(received);
@@ -630,7 +585,7 @@ describe('legacy native receiver validation', () => {
   });
 
   it('refuses the same call when its own document has an opaque origin', () => {
-    setupMockDom('null');
+    installDom(webWindow('null'), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
     const received = vi.fn();
     bridge.onIncomingFile(received);
@@ -644,7 +599,7 @@ describe('legacy native receiver validation', () => {
   });
 
   it('refuses a malformed or unknown envelope exactly as the listener path does', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
 
     bridge.handleLegacyNativeMessage('{not json');
@@ -656,7 +611,7 @@ describe('legacy native receiver validation', () => {
   });
 
   it('still accepts a legitimate payload from the app document', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
     const received = vi.fn();
     bridge.onIncomingFile(received);
@@ -674,7 +629,7 @@ describe('legacy native receiver validation', () => {
   });
 
   it('refuses a payload the listener path would refuse: a declared size over the import limit', () => {
-    setupMockDom('https://example.org');
+    installDom(webWindow('https://example.org'), { anchorTagsOnly: true });
     bridge = createPedigreeBridge();
     const received = vi.fn();
     bridge.onIncomingFile(received);
