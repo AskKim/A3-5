@@ -135,6 +135,12 @@ interface ManualPick {
   damId: string;
 }
 
+type EmptyCalendarKind = 'calendar-no-events' | 'not-calendar';
+
+function emptyCalendarKindFor(text: string): EmptyCalendarKind {
+  return /\bBEGIN:VCALENDAR\b/i.test(text) ? 'calendar-no-events' : 'not-calendar';
+}
+
 function animalLabel(animal: Animal | undefined): string {
   if (!animal) return '';
   const tattoo = animal.tattoo ? ` · ${animal.tattoo}` : '';
@@ -208,6 +214,9 @@ export function CalendarImportModal({
   const [clearMessage, setClearMessage] = useState('');
   const [readBusy, setReadBusy] = useState<string | null>(null);
   const [readError, setReadError] = useState<string | null>(null);
+  const [emptyCalendarKind, setEmptyCalendarKind] = useState<EmptyCalendarKind | null>(() =>
+    initialIcsText && eventsFromIcs(initialIcsText).length === 0 ? emptyCalendarKindFor(initialIcsText) : null
+  );
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const readRequestId = useRef(0);
   const rows = useMemo(
@@ -229,8 +238,14 @@ export function CalendarImportModal({
   useEffect(() => {
     if (!open) return;
     const seeded = Boolean(initialIcsText || initialEvents);
-    setSourceEvents(
-      !seeded ? [] : initialIcsText ? eventsFromIcs(initialIcsText) : eventsFromSource(initialEvents ?? [])
+    const seededEvents = !seeded
+      ? []
+      : initialIcsText
+        ? eventsFromIcs(initialIcsText)
+        : eventsFromSource(initialEvents ?? []);
+    setSourceEvents(seededEvents);
+    setEmptyCalendarKind(
+      initialIcsText && seededEvents.length === 0 ? emptyCalendarKindFor(initialIcsText) : null
     );
     setDateWindow(calendarImportDateWindowPreset('recent', today));
     setFileName(seeded ? (initialIcsText ? 'Sample calendar' : 'Google Calendar') : '');
@@ -571,6 +586,7 @@ export function CalendarImportModal({
     setPicks({});
     setChoices({});
     setClearMessage('');
+    setEmptyCalendarKind(null);
     setSourceEvents([]);
     let timedOut = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -585,7 +601,9 @@ export function CalendarImportModal({
         }),
       ]);
       if (requestId !== readRequestId.current) return;
-      setSourceEvents(eventsFromIcs(text));
+      const entries = eventsFromIcs(text);
+      setSourceEvents(entries);
+      setEmptyCalendarKind(entries.length === 0 ? emptyCalendarKindFor(text) : null);
     } catch {
       // The read failure is shown in this dialog's own readError line, never silently dropped.
       if (requestId !== readRequestId.current) return;
@@ -826,7 +844,9 @@ export function CalendarImportModal({
             when there is something to count, and a blank panel reads as a file that was ignored. */}
         {fileName && !readBusy && !readError && !applyMessage && sourceEvents.length === 0 && rows.length === 0 && (
           <p role="status" className="text-[11px] font-semibold text-[var(--workspace-ink)]">
-            {`“${fileName}” has no calendar entries that could be read. Choose another calendar file, or check that this one is a .ics export.`}
+            {emptyCalendarKind === 'not-calendar'
+              ? `“${fileName}” is not a calendar export, so pick a .ics calendar file from your calendar app.`
+              : `“${fileName}” is a calendar file with no events, so pick a calendar file that has events.`}
           </p>
         )}
 
