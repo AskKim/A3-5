@@ -1176,9 +1176,9 @@ export function AnimalEditorModal({
       className="fixed inset-0 kb-overlay scrollbar-themed aad-ov z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center"
     >
       <div className="aad-p bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl w-full max-w-3xl kb-sheet-90vh flex flex-col overflow-hidden">
-        <div className="aad-h flex flex-wrap items-center gap-2 px-6 py-4 border-b border-[var(--workspace-border)]">
+        <div className="aad-h flex flex-wrap items-center gap-1.5 px-6 py-2 border-b border-[var(--workspace-border)]">
           <div className="aad-t" style={{ flex: 1, minWidth: 0 }}>
-            <h2 className="font-display text-lg font-semibold">
+            <h2 className="font-display text-base font-semibold">
               {pendingOffloadPrompt
                 ? `Offload photos & logs for ${pendingOffloadPrompt.animalName}`
                 : isEditing
