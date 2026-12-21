@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Commit cddb9a55f in AskKim/A3-5; AskKim/staging d5cac4f moves workorder-agent-struggle-ledger.yaml to plans/completed/ with C2 [DONE], no open row left and no claim held.
 - Do not repeat: Nothing.
 - Chat: freebuff/a08d975345484cbc9a34508e
+### 2026-12-20 19:08 CST — chats (chat: freebuff/4649eb7bcf5759ead4e3abbe)
+
+- Did: Owner said yes on 2026-12-21 to owner row decision-w1-store-split (start W1 of workorder-spaghetti-shape-residuals). Wrote AskKim/staging plans/workorder-w1-store-split.yaml: P1 builds a recorded-replay proof gate over keeper flows, P2 proves the gate can fail by mutation, P3 records the baseline, P4-P6 split useWorkspaceStore, sampleData and LitterOutcomeModal one landing each, P7 closes on the audit:long-functions before/after with the command. Closed workorder-spaghetti-shape-residuals (all rows DONE, moved to plans/completed/). Removed the finished decision-w1-store-split row from src/domain/humanAttentionRegister.ts and bumped HUMAN_REGISTER_REVIEWED_ON to 2026-12-21. No source in the three named files was touched.
+- Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
+- Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
+- Chat: freebuff/4649eb7bcf5759ead4e3abbe
 ### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
 
 - Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
