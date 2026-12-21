@@ -22,12 +22,32 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
+
+- Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.
+- Ref: Focused tests, tsc, lint, verify:gates and verify:bundle-budget pass; budget numbers match base c37280e36 exactly; row 16 staging update follows landing.
+- Do not repeat: Row 16 staging update after landing; row 16 is not started elsewhere.
+- Chat: freebuff/r8-row16-csv-date-reading-2026-12-21
+
+### 2026-12-21 15:29 CST — chats (chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21)
+
+- Did: Fixed the stale workspaceStoreFacadeResiduals paused-background test by clearing localStorage and sessionStorage between cases, so the full-storage marker persisted by the quota case cannot leak into the next case; no src product change.
+- Ref: The persisted full-storage marker is intentional at bf2eaa3cb (read at src/hooks/useWorkspaceStore.ts:279); the targeted test file and full npm test pass, and no gate, cap, ceiling, boot lock or deploy file changed.
+- Do not repeat: Nothing; row 16 remains not started.
+- Chat: freebuff/fix-workspace-store-facade-residuals-2026-12-21
+
 ### 2026-12-21 15:04 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
 
 - Did: Landed STORAGE-FULL-ESTIMATE-MISMATCH-1 on A3-5 main as merge 740f6ba791d1648c00230c1b364b9647055c417e (queue queue-1797886876186-bf2eaa3cb, commit bf2eaa3cb): persisted the existing full-storage refusal state in scoped localStorage key sf (scopeStorageKey + getSafeLocalStorage, try/catch), reused the existing banner state at boot and on quota errors, added Settings full sentence and plain browser-estimate note plus estimate wording about N% of the space this browser reports, removed the bare N% of browser space phrase, and cleared the marker on the next successful save/import commit; red-first test storageEstimateTruth.render.test.tsx failed on the old percentage then focused 4 files / 65 tests, verify:gates, build and verify:chunks pass on keeper build base `/` at boot 23 chunks / 1213 KiB with no ceiling raised; browser check at 390x844 and 1280x900; state page docs/agent/state/STORAGE-ESTIMATE-2026-12-21.md; AskKim/staging plan moved to completed and claim deleted in commit 4373eb115.
 - Ref: Commit bf2eaa3cb ready 2026-12-21T21:01:04Z UTC; merge landed at 2026-12-21T21:02:40Z UTC as 740f6ba79; wait 1 minute (66 seconds).
 - Do not repeat: Nothing waits on another chat; row DONE on staging main; no other row, walk, AskKim/Pedigree, gate, ceiling, release file or master prompt change.
 - Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+### 2026-12-21 15:20 CST — chats (chat: freebuff/r8-row11-opfs-write-retry-2026-12-21)
+
+- Did: Landed R8 row 11: added private OPFS handle-body and quota-retry helpers in opfsStream.ts and routed all three write paths through them; behavior and log text unchanged.
+- Ref: New OPFS write helper test covers clean close, failed body, single quota retry, second quota error and exact messages; storage tests, lint, layers, gates and budget pass; full suite has one pre-existing unrelated hook test failure also failing on base 740f6ba79.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row11-opfs-write-retry-2026-12-21
 
 ### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
 

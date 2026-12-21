@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Row:** `workorder-mvp-transfer-importers-and-photos.yaml` row T3, parts (b) and (c), on `AskKim/A3-5` only. Part (a), deleting the 25-percent photo estimate, was already landed by Dana on 2026-12-21 (`7111ce6cc`, merge `7e973ea00`). No other row, no `AskKim/Pedigree` change, no gate or ceiling raise.
 
-**Base:** fresh `origin/main` from `AskKim/A3-5`, `3ead7dbb0`. Keeper build (`npm run build`, base `/`): boot 23 chunks / 1,242,079 B before and 1,242,110 B after (1212.9980 KiB, ceiling 1,242,112 B unchanged, 2 B headroom); `verify:chunks` = 107 chunks / 633 static edges / 0 cycles, 127 precache entries / 4630 KiB, boot 23 chunks / 1213 KiB.
+**Base:** fresh `origin/main` from `AskKim/A3-5`, `3ead7dbb0`, merged forward to `origin/main` `20066a76f` before landing because `T3-POINTER-SENTENCE-1` (commit `d773a3f80`) had landed the Tier 2 pointer sentence `Measured limits: see the device ladder.` on the same card and tests. Keeper build on the merged tree after this row (`assets/index-eo-e4Hvt.js`): boot 23 chunks / 1,241,954 B (1212.8457 KiB), ceiling 1,242,112 B unchanged (158 B headroom); the `origin/main` merge also changed boot, so the row's exact byte delta is not isolated. Before this row on `3ead7dbb0`: boot 1,242,079 B.
 
 ## PART 1 — FOR HUMANS
 
@@ -16,7 +16,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Exact keeper-visible words:**
 
 - Photo-off sentence, on the Tier 1 card, Settings storage panel, animal profile gallery and animal editor: `Photos are off on this device because it has very little memory, and photos can make the app slow or close.`
-- Ladder note under the workload profile on every tier: `Record limits come from a measured ladder, not a guess. See the measured ladder below.`
+- Ladder note under the workload profile on tiers whose profile has no pointer sentence (Tiers 1, 3, 4, 5): `Record limits come from a measured ladder, not a guess. See the measured ladder below.` Tier 2 already carries the landed sentence `Measured limits: see the device ladder.` from `T3-POINTER-SENTENCE-1`, so the card does not repeat the note there.
 - Tier 1 active label on the card: `Low-memory protection active (Photos off · 3-Gen default)` (Tier 2 keeps `Compact photos`).
 - Table heading: `Measured ladder`. Table note: `The numbers stay blank until one photo-heavy workspace is run on the oldest device and more animals are added until the app cracks.`
 
@@ -43,10 +43,10 @@ The blank counts are deliberate: no number is invented, and no keeper-facing str
 
 **Checks:**
 
-- Focused tests: 7 files / 178 tests pass (`deviceCapability.test.ts`, `DeviceCapabilityCard.test.tsx`, `animalPhotoGalleryEdges.render.test.tsx`, `animalEditorModal.render.test.tsx`, `animalEditorModalRefusals.render.test.tsx`, `settingsAndSyncScreenFlows.render.test.tsx`, `economicsLedger.render.test.tsx`).
+- Focused tests: 7 files / 180 tests pass (`deviceCapability.test.ts`, `DeviceCapabilityCard.test.tsx`, `animalPhotoGalleryEdges.render.test.tsx`, `animalEditorModal.render.test.tsx`, `animalEditorModalRefusals.render.test.tsx`, `settingsAndSyncScreenFlows.render.test.tsx`, `economicsLedger.render.test.tsx`).
 - `npm run lint` (tsc --noEmit) PASS.
 - `npm run verify:gates` PASS (53 gates; coverage floor is not part of this command).
-- `npm run build` PASS and `npm run verify:chunks` PASS: 107 chunks / 633 static edges / 0 cycles, boot 23 chunks / 1213 KiB (1,242,110 B under the 1,242,112 B ceiling), no ceiling or budget raised.
+- `npm run build` PASS and `npm run verify:chunks` PASS: 107 chunks / 633 static edges / 0 cycles, precache 127 entries / 4633 KiB, boot 23 chunks / 1213 KiB (1,241,954 B under the 1,242,112 B ceiling), no ceiling or budget raised.
 - `npm run knowledge:write`, `list-modules --write`, `verify-inventory --write` and `regen:agent-config` were run for the generated docs.
 
 **What was not tested / still open:**

@@ -262,7 +262,7 @@ export function DeviceCapabilityCard({
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
       {isHome && !showHomeDetails && (
-        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}flex items-center gap-2 p-3`}>
+        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}dc-row flex items-center gap-2 p-3`}>
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
@@ -274,7 +274,7 @@ export function DeviceCapabilityCard({
             aria-expanded={showHomeDetails}
             aria-controls={homeDetailsId}
             onClick={() => setShowHomeDetails(true)}
-            className="min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+            className="dc-details min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
           >
             Details
           </button>
@@ -283,7 +283,7 @@ export function DeviceCapabilityCard({
               type="button"
               onClick={controller.dismissOnHome}
               aria-label="Close device capability notice"
-              className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
+              className="dc-close min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -371,9 +371,11 @@ export function DeviceCapabilityCard({
           <p className="text-[11px] text-[var(--workspace-muted)] leading-relaxed">
             {definition.workloadProfile}
           </p>
-          <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
-            {PHOTO_MEASURED_LADDER_NOTE}
-          </p>
+          {!definition.workloadProfile.includes('Measured limits:') && (
+            <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
+              {PHOTO_MEASURED_LADDER_NOTE}
+            </p>
+          )}
           <p className="text-[10px] text-[var(--workspace-muted)] leading-snug">
             {`Backups kept for you: ${tierPolicy.monthlyCap} monthly copies, ${tierPolicy.manualCap} copies you save yourself and ${tierPolicy.rollingIdbCap} recent automatic ${tierPolicy.rollingIdbCap === 1 ? 'copy' : 'copies'} in this browser${tierPolicy.dehydrateMirrorPhotos ? ' (photos kept small)' : ''}.`}
           </p>

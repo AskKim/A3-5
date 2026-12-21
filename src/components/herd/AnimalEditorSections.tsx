@@ -550,7 +550,7 @@ export function AnimalEditorLossDetails({
                     id={`${baseId}-death-cause`}
                     type="text"
                     list="death-cause-suggestions"
-                    placeholder="e.g. Illness, Predator, Birth Complication"
+                    placeholder="e.g. Illness or Predator"
                     value={deathCause}
                     onChange={(e) => setDeathCause(e.target.value)}
                     className={EDITOR_INPUT40_CLASS}
@@ -862,7 +862,7 @@ export function AnimalEditorCullPanel({
                     id={`${baseId}-cull-reason`}
                     type="text"
                     list="cull-reason-suggestions"
-                    placeholder="e.g. Conformation, Low Production, Disposition"
+                    placeholder="e.g. Poor conformation"
                     value={cullReason}
                     onChange={(e) => setCullReason(e.target.value)}
                     className={EDITOR_INPUT38_CLASS}

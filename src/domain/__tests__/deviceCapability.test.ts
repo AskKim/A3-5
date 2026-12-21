@@ -110,6 +110,11 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     expect(photoOffNoticeForAssessment(everyday)).toBeNull();
   });
 
+  it('points the Tier 2 workload profile at the measured device ladder (T3-POINTER-SENTENCE-1)', () => {
+    const profile = DEVICE_CAPABILITY_TIERS[2].workloadProfile;
+    expect(profile).toContain('Measured limits: see the device ladder.');
+  });
+
   it('classifies mobile and tablet RAM profiles across Tiers 1 through 4 and desktops into Tier 5', () => {
     const tier1 = classifyDeviceCapability(
       makeSignals({
