@@ -158,6 +158,20 @@ export function DesktopSandboxSection() {
     }
   };
 
+  const handleToggleStartMinimized = async (checked: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const res = await client.setStartMinimized(checked);
+      applyResponse(res);
+    } catch (err: unknown) {
+      // Surfaced in the sandbox notice banner for the user.
+      showError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const sandboxes = state?.sandboxes ?? [];
 
   return (
@@ -368,6 +382,16 @@ export function DesktopSandboxSection() {
           onChange={(e) => void handleToggleAskOnLaunch(e.target.checked)}
         />
         <span>Ask which sandbox to open on launch</span>
+      </label>
+
+      <label className="flex items-center gap-2 text-[11px] text-[var(--workspace-ink)] cursor-pointer">
+        <input
+          type="checkbox"
+          checked={Boolean(state?.startMinimized)}
+          disabled={busy || !state}
+          onChange={(e) => void handleToggleStartMinimized(e.target.checked)}
+        />
+        <span>Start minimized (tray icon stays; opening a file still shows the window)</span>
       </label>
     </div>
   );

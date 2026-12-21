@@ -17,6 +17,15 @@
     "active": true,
     "targets": ["nsis", "msi"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.ico"],
+    "fileAssociations": [
+      {
+        "ext": ["json"],
+        "name": "Pedigree Backup or Transfer File",
+        "description": "Open a Pedigree backup or animal transfer file in the Import / Export hub",
+        "mimeType": "application/json",
+        "role": "Editor"
+      }
+    ],
     "windows": {
       "webviewInstallMode": {
         "type": "fixedRuntime",

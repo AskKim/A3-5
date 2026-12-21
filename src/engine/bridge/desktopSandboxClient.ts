@@ -25,6 +25,7 @@ export interface DesktopSandboxState {
   recordsFolderLabel: string;
   activeId: string;
   askOnLaunch: boolean;
+  startMinimized: boolean;
   sandboxes: DesktopSandboxEntry[];
   createdId?: string;
   error?: string;
@@ -44,6 +45,7 @@ export interface DesktopSandboxClient {
   remove: (id: string) => Promise<DesktopSandboxState>;
   backup: (id: string) => Promise<DesktopSandboxBackupResult>;
   setAskOnLaunch: (askOnLaunch: boolean) => Promise<DesktopSandboxState>;
+  setStartMinimized: (startMinimized: boolean) => Promise<DesktopSandboxState>;
 }
 
 function getInvoke(host: DesktopHostLike | undefined): TauriInvokeContainer['invoke'] | null {
@@ -77,5 +79,7 @@ export function createDesktopSandboxClient(
     backup: (id) => invokeFn<DesktopSandboxBackupResult>('bridge_sandbox_backup', { id }),
     setAskOnLaunch: (askOnLaunch) =>
       invokeFn<DesktopSandboxState>('bridge_sandbox_set_ask_on_launch', { askOnLaunch }),
+    setStartMinimized: (startMinimized) =>
+      invokeFn<DesktopSandboxState>('bridge_sandbox_set_start_minimized', { startMinimized }),
   };
 }

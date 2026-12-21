@@ -444,7 +444,7 @@ describe('SANDBOX-PORTABLE-EXE-LEAK-1 portable and installed isolation', () => {
     expect(storageFn).toContain('sandboxes_root');
     expect(storageFn).toContain('active_id');
     const manageAt = lib.indexOf('app.manage(manager)');
-    const openAt = lib.indexOf('open_main_window(app.handle(), &guard)');
+    const openAt = lib.indexOf('open_main_window(app.handle(), &guard,');
     expect(manageAt).toBeGreaterThan(-1);
     expect(openAt).toBeGreaterThan(manageAt);
   });
