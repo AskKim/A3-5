@@ -753,6 +753,7 @@ export function createPedigreeImportState(
     resolveOrInsertAnimal,
     linkParentSafe,
     binaryUnsupportedNames,
+    ocrScannerEnabled: options.ocrScannerEnabled === true,
   };
 }
 
@@ -812,7 +813,7 @@ export function buildPedigreeImportPreview(
     binaryUnsupportedNames, warnings, animalsById, matchedExistingByAnimalId, tagCollisions,
     workingSpeciesProfiles, diagnostics, parentLinksResolved,
     speciesDetectedSet, newSpeciesProfiles, placeholderAncestorsCreated,
-    csvTables, unresolvedParentLinks, showHintsByAnimalId,
+    csvTables, unresolvedParentLinks, showHintsByAnimalId, ocrScannerEnabled,
   } = state;
     if (binaryUnsupportedNames.length > 0) {
       const unclassified: string[] = [];
@@ -823,7 +824,11 @@ export function buildPedigreeImportPreview(
         } else if (/\.(?:sqlite3?|db)$/i.test(name)) {
           skip(`it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`);
         } else if (/\.pdf$/i.test(name)) {
-          skip(`PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.`);
+          skip(
+            ocrScannerEnabled
+              ? `PDF file; use the Paper & PDF Pedigree Scanner in section 2B below.`
+              : `PDF file; copy or export the pedigree rows as CSV, then import that CSV here.`
+          );
         } else if (/\.xlsx?$/i.test(name)) {
           skip(`Excel workbook; save it as CSV, then pick it here.`);
         } else {
