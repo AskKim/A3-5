@@ -160,9 +160,9 @@ async function connectGoogleCalendarAction(
     }
 
     const user = getCurrentGoogleCalendarUser();
+    const cals = await listWritableGoogleCalendars(accessToken);
     deps.setGoogleAuthConnected(true);
     deps.setGoogleUserEmail(user?.email || user?.displayName || 'Google Account');
-    const cals = await listWritableGoogleCalendars(accessToken);
     deps.setGoogleCalendars(cals);
     deps.notify(`Connected Google Calendar${user?.email ? ` (${user.email})` : ''}.`);
     return true;
@@ -170,7 +170,9 @@ async function connectGoogleCalendarAction(
     deps.setErrorMessage(
       err instanceof TypeError
         ? GOOGLE_OFFLINE_MESSAGE
-        : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
+        : String(err).includes('GOOGLE_AUTH_EXPIRED')
+          ? 'The Google session expired; reconnect or paste a fresh access token.'
+          : 'Could not connect to Google Calendar. Allow pop-ups for this app and check your connection, then try again.'
     );
     return false;
   } finally {

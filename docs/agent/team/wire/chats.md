@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 05:09 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
+
+- Did: Fixed ERR-WRONG-WAY-GCAL-CONNECT-1: a rejected pasted Google token now shows the existing expired-session sentence and drops the false connected panel; added the red-first test in calendarExportAndGoogleSync.test.tsx, wrote docs/agent/state/ERROR-FIX-GCAL-CONNECT-2026-12-21.md, and walked the built app at 390 and 1280 px.
+- Ref: Rejected token (Google 401 / GOOGLE_AUTH_EXPIRED) uses The Google session expired; reconnect or paste a fresh access token. and clears connected, email and calendars; no new field, screen, module or storage lane.
+- Do not repeat: Merge Train landing; report merge sha and next main tip.
+- Chat: freebuff/6de48d30591e86f78f17a54b
+
 ### 2026-12-21 04:45 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Fix red test: startupHydration.test.ts:70 now expects the current scanned-animal sentence; read the whole file, no other expectation quoted old copy; no production file touched
