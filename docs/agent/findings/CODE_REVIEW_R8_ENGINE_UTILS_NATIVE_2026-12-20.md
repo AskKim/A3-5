@@ -22,7 +22,7 @@ The chunk is `src/engine/` (all layers and tests), `src/features/` (including it
 
 | Section | Count |
 | --- | --- |
-| 1. Files or groups that say the same thing twice | **28 groups** (row 13 gone, fixed by `a0f4e137c`; rows 1 to 20 checked: 1 gone, 19 stand) |
+| 1. Files or groups that say the same thing twice | **28 groups** (row 13 gone, fixed by `a0f4e137c`; rows 1 to 29 checked: 1 gone, 28 stand) |
 | 2. Files nothing references and no reader needs | **0 files** |
 | 3. Tests that prove nothing a reader would miss | **53 tests** |
 | 4. Doc statements stale or contradictory | **0 statements** (all 23 closed: rows 1, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 and 23 corrected; rows 2, 8, 9, 10 and 11 were already true, files left alone) |
@@ -35,7 +35,7 @@ No production file can go whole. The strongest removals are duplicate logic insi
 
 ### 1. Files or groups that say the same thing twice — 28 groups
 
-Rows 1 to 10 checked on `d07090d08`: **0 gone, 10 stand** (rows 1, 2 and 5 changed lines; rows 3, 4, 6, 7, 8, 9 and 10 still duplicates). Rows 11 to 20 checked on `215954b3c`: **1 gone (row 13, fixed by `a0f4e137c`), 9 stand** (rows 17 and 18 changed lines; rows 11, 12, 14, 15, 16, 19 and 20 still duplicates). Rows 1 to 20 together: **1 gone, 19 stand**. No duplicate was merged or deleted.
+Rows 1 to 10 checked on `d07090d08`: **0 gone, 10 stand** (rows 1, 2 and 5 changed lines; rows 3, 4, 6, 7, 8, 9 and 10 still duplicates). Rows 11 to 20 checked on `215954b3c`: **1 gone (row 13, fixed by `a0f4e137c`), 9 stand** (rows 17 and 18 changed lines; rows 11, 12, 14, 15, 16, 19 and 20 still duplicates). Rows 21 to 29 checked on `20ed4bdc9`: **0 gone, 9 stand** (row 25 changed lines; rows 21, 22, 23, 24, 26, 27, 28 and 29 still duplicates). Rows 1 to 29 together: **1 gone, 28 stand**. The code queue is the 28 standing rows: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28 and 29. No duplicate was merged or deleted.
 
 | # | Area | Duplicate group | Copies (file:line) | Better copy to keep |
 | ---: | --- | --- | --- | --- |
@@ -63,7 +63,7 @@ Rows 1 to 10 checked on `d07090d08`: **0 gone, 10 stand** (rows 1, 2 and 5 chang
 | 22 | utils tests | Web-file test harness | `src/utils/__tests__/webFileActionsBranches.test.ts:37-98`; `src/utils/__tests__/webFileActionsRefusals.test.ts:38-103` | Extract one fixture: `buildOpfs` from `webFileActionsRefusals.test.ts:38-52` (takes overrides) and `installShareApi` from `webFileActionsBranches.test.ts:37-48` (takes options). Browser setup and `removeShareApi` also repeat. |
 | 23 | utils tests | Google Calendar `jsonResponse` helper | `src/utils/__tests__/googleCalendarOAuth.test.ts:55-63`; `src/utils/__tests__/googleCalendarFetchAll.test.ts:25-31` | One shared test fixture; the two bodies are identical. |
 | 24 | utils tests | Fake image loader classes | `src/utils/__tests__/canvasUtilsBranches.test.ts:164-180,196-212,227-243`; `src/utils/__tests__/webPdfActions.test.ts:26-46` | `ControlledImage` from `webPdfActions.test.ts:26-46` (single class with a `fail` flag); extract one fixture. |
-| 25 | utils | UTF-8 charset MIME wrapper | `src/utils/webFileActions.ts:195-200` (`toDirectBlob`); `src/utils/webFileActions.ts:506-509` (`downloadTextChunks`) | One helper beside `toDirectBlob`; both repeat the same `charset` check and `${mimeType};charset=utf-8` fallback. |
+| 25 | utils | UTF-8 charset MIME wrapper | `src/utils/webFileActions.ts:196-204` (`toDirectBlob`); `src/utils/webFileActions.ts:507-510` (`downloadTextChunks`) | One helper beside `toDirectBlob`; both repeat the same `charset` check and `${mimeType};charset=utf-8` fallback. Lines moved by `b1f049300`. |
 | 26 | native/engine | `Uint8Array`/`ArrayBuffer` normalizer | `src/native/pedigreeBridge.ts:178-183` (`toUint8Array`); `src/engine/binaryEncoding.ts:18-20` (`toUint8Array`) | `binaryEncoding.ts:18`; `pedigreeBridge.ts:13-17` already imports engine primitives. |
 | 27 | native/engine | Byte-to-base64 encoder | `src/native/pedigreeBridge.ts:201-213` (`uint8ArrayToBase64`); `src/engine/binaryEncoding.ts:124-145` (`bytesToBase64Pure`) | Prefer the engine pure encoder, but choose the no-`btoa` behavior first: `src/native/__tests__/pedigreeBridgeArms.test.ts:338-354` currently pins `base64Data: ''` when `btoa` is undefined. |
 | 28 | native tests | Native bridge DOM/native stubs | `src/native/pedigreeBridge.test.ts:25-60`; `src/native/__tests__/pedigreeBridgePlatformCalls.test.ts:62-96`; `src/native/__tests__/pedigreeBridgeArms.test.ts:56-106`; `src/native/pedigreeBridgeDeadArms.test.ts:14-47` | One shared helper modeled on `pedigreeBridgePlatformCalls.test.ts:62-96` (already returns anchors and doc). |
