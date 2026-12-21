@@ -88,7 +88,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('herd')}
                 className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {speciesProfile.name} Herd
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -103,7 +103,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('breeding')}
                 className="text-left min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {speciesProfile.birthEventLabel}s
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums whitespace-nowrap">
@@ -118,7 +118,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('tasks')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">Open Tasks</span>
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">Open Tasks</span>
                 <span className="font-mono text-xs font-semibold tabular-nums">
                   {openTasksCount}
                 </span>
@@ -131,7 +131,7 @@ export function SpeciesPulseStrip({
                 onClick={() => onNavigate('shows')}
                 className="text-left min-h-[44px] min-w-0 px-3 py-1.5 rounded-lg hover:bg-[var(--workspace-subtle)] transition-colors flex items-center justify-between gap-2"
               >
-                <span className="text-xs text-[var(--workspace-muted)] sm:truncate leading-snug">
+                <span className="text-xs text-[var(--workspace-muted)] break-words leading-snug">
                   {cagesEnabled ? 'Cages / Shows' : 'Shows'}
                 </span>
                 <span className="font-mono text-xs font-semibold tabular-nums">

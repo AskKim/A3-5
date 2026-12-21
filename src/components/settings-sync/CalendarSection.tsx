@@ -726,7 +726,7 @@ export function CalendarSection(props: CalendarSectionProps) {
                                 onChange={() => toggleAlarmOffset(opt.minutes)}
                                 className="w-3.5 h-3.5 accent-[var(--workspace-sage)] shrink-0 rounded"
                               />
-                              <span className="truncate">{opt.label}</span>
+                              <span className="break-words whitespace-normal">{opt.label}</span>
                             </label>
                           );
                         })}
