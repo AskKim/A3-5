@@ -236,9 +236,9 @@ describe('BenchScreen queue and filters', () => {
     const { onBackToHub } = renderBench({ onQuickAddAnimal: vi.fn() }, []);
     expect(screen.getByText('No rabbit records are ready for Bench yet')).toBeTruthy();
     expect(screen.queryByText(/No Rabbit Animals Match This Bench Filter/)).toBeNull();
-    expect(screen.getByText('Add your first rabbit with Quick Add Animal to start.')).toBeTruthy();
+    expect(screen.getByText('Use Add Rabbit to add your first rabbit.')).toBeTruthy();
     // One clear action in the empty card, and no second copy in the header.
-    expect(screen.getAllByRole('button', { name: 'Quick Add Animal' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Add Rabbit' })).toHaveLength(1);
     // One shared back control on the screen: no second back button in the empty card.
     expect(document.querySelectorAll('[data-back-control]')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Back to Rabbit Hub' }));

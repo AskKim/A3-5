@@ -1001,7 +1001,7 @@ describe('manual vault snapshot', () => {
     fireEvent.change(screen.getByLabelText(/Optional backup snapshot note/i), {
       target: { value: 'Pre-show weekend check' },
     });
-    fireEvent.click(screen.getByRole('button', { name: /Save Snapshot Now/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Local Backup Now/i }));
 
     await waitFor(() =>
       expect(onSaveManualOpfsVaultBackup).toHaveBeenCalledWith('Pre-show weekend check')

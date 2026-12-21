@@ -281,7 +281,7 @@ describe('ReportsScreen', () => {
     fireEvent.click(screen.getAllByText('Rabbit Roster Report')[0]);
     expect(
       screen.getByText(
-        'The rabbit herd is empty. Use Register First Rabbit in Herd to add the first record.'
+        'The rabbit herd is empty. Use Add Rabbit in Herd to add the first record.'
       )
     ).toBeTruthy();
   });

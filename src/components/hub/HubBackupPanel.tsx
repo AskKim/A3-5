@@ -501,7 +501,7 @@ export function HubBackupPanel({
             <span>
               {preUpgradeBackupLock.isSubmitting
                 ? 'Verifying Backup...'
-                : 'Verified Pre-Upgrade Snapshot'}
+                : 'Verified Pre-Upgrade Backup'}
             </span>
           </button>
         )}

@@ -282,9 +282,9 @@ describe('GettingStartedScreen', () => {
     await waitFor(() =>
       expect(screen.queryByText(/Calculating sample herd size/i)).toBeNull()
     );
-    const description = screen.getByText(/demo animals · .* demo records across 2 species/i);
-    const animals = Number(description.textContent?.match(/([\d,]+) demo animals/)?.[1].replace(/,/g, ''));
-    const records = Number(description.textContent?.match(/([\d,]+) demo records/)?.[1].replace(/,/g, ''));
+    const description = screen.getByText(/sample animals · .* sample records across 2 species/i);
+    const animals = Number(description.textContent?.match(/([\d,]+) sample animals/)?.[1].replace(/,/g, ''));
+    const records = Number(description.textContent?.match(/([\d,]+) sample records/)?.[1].replace(/,/g, ''));
     expect(animals).toBeGreaterThan(500);
     expect(records).toBeGreaterThan(animals);
     expect((screen.getByRole('radio', { name: /Explore with a sample herd/i }) as HTMLInputElement).disabled).toBe(

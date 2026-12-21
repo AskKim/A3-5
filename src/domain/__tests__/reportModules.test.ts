@@ -141,7 +141,7 @@ describe('extracted report modules', () => {
     });
     expect(report.rows).toHaveLength(0);
     expect(report.emptyMessage).toBe(
-      'The rabbit herd is empty. Use Register First Rabbit in Herd to add the first record.'
+      'The rabbit herd is empty. Use Add Rabbit in Herd to add the first record.'
     );
   });
 

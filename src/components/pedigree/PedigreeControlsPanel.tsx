@@ -356,7 +356,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
                       ? `Pedigree Conflict Alert for ${subject.name}`
                       : subjectConflict?.isIgnoredWithSoftWarning
                       ? `Soft Warning (Conflict Ignored) — ${subject.name}`
-                      : `Pedigree Tree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
+                      : `Pedigree Notices (${treeUniqueConflicts.length} conflicted ancestor${treeUniqueConflicts.length === 1 ? '' : 's'})`}
                   </div>
                   {subjectConflict?.hasAnyConflict ? (
                     <div className="text-[11px] text-[var(--workspace-muted)]">

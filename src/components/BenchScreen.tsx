@@ -544,7 +544,7 @@ export function BenchScreen({
                 className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>Quick Add Animal</span>
+                <span>Add {speciesProfile.name}</span>
               </button>
             )}
             <label
@@ -792,7 +792,7 @@ export function BenchScreen({
               ? cagesEnabled
                 ? 'Try switching back to All Rows & Cages, clearing your search filter, or picking All breeds.'
                 : 'Try switching back to All animals, clearing your search filter, or picking All breeds.'
-              : `Add your first ${speciesProfile.name.toLowerCase()} with Quick Add Animal to start.`}
+              : `Use Add ${speciesProfile.name} to add your first ${speciesProfile.name.toLowerCase()}.`}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
             {!benchFiltersActive && onQuickAddAnimal && (
@@ -802,7 +802,7 @@ export function BenchScreen({
                 className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-                <span>Quick Add Animal</span>
+                <span>Add {speciesProfile.name}</span>
               </button>
             )}
             {benchFiltersActive && (

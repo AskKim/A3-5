@@ -234,8 +234,8 @@ export function SampleDataNotice({
               </p>
               {!compact && (
                 <p className="text-[11px] text-[var(--workspace-muted)]">
-                  {setup.sampleAnimalCount.toLocaleString()} sample animals. These are demo records,
-                  not your own — remove them whenever you like.
+                  {setup.sampleAnimalCount.toLocaleString()} sample animals, not your own — remove
+                  them whenever you like.
                 </p>
               )}
             </div>
