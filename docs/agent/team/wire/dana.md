@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:06 CST — dana
+
+- Did: PLAN-COUNTS-TO-JOBS-1: checked every count word in AskKim/staging plans/workorder-after-tag-tidy.yaml against the steps listed under it; every count matches the listed steps (for example four clipped Development tab subtitles, two Home Week Ahead summary lines, one state page at both widths, both WebKit rulings with Option 1, one commit button, one plain sentence for Merge and Restore, 14+7=21 lines and 5+15=20 lines on Pedigree cards, the three HubImportsPanel strings, four-month task, REMAINING items 1 and 2). No edit and no staging commit; items that list steps with no count got no count (for example START GATE, DB-TIDY-1 work steps, WEBKIT real-device recheck, CSV-IMPORT-CLICKS-1, ICS-IMPORT-FIXES-1 slices and PEDIGREE-CARD-TEXT-1 measurements).
+- Ref: PLAN-COUNTS-TO-JOBS-1
+- Do not repeat: Nothing; no wrong count found and AskKim/staging workorder-after-tag-tidy.yaml unchanged.
+
 ### 2026-12-21 00:35 CST — dana
 
 - Did: PRINT-TOOLBAR-44-1: measured every visible PreviewToolbar button in the 4-Generation Pedigree certificate dialog and the Blank 3-Generation Pedigree Template dialog in headless Chromium at 390 x 844 on production build assets/index-DH5BirBx.js (commit 0fa94093): Close preview, Zoom out preview, 36%, Zoom in preview, Share HTML File, Save HTML File, Save PDF and Print are all 44 px; desktop Close preview is hidden at 390; no code change; closed the open item on TAP-TARGETS-44-2026-12-20.md with one dated line; verify:gates PASS.
