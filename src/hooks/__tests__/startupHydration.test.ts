@@ -67,7 +67,7 @@ describe('resolveStartupLanding', () => {
 
     expect(landing.route).toBe('home');
     expect(landing.selectedAnimalId).toBeNull();
-    expect(landing.statusMessage).toContain('not found in local records');
+    expect(landing.statusMessage).toContain('Scanned animal profile was not found on this device. Open the Herd tab to pick an animal.');
   });
 
   it('falls back to the matched species when the scanned species exists but the animal does not', () => {
