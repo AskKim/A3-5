@@ -29,6 +29,12 @@ marker, newest first.
 - Do not repeat: Nothing; staging claim claims/fix-extract-budget-gate.md removed after landing.
 - Chat: freebuff/a08d975345484cbc9a34508e
 
+### 2026-12-20 19:58 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Corrected retired plan commands in src/app/adminDocs/AGENT_EXPECTATIONS.md: removed npm run plans:index, verify:remaining-work and plans:claim; explained staging plans/claims now; checks green
+- Ref: Text-only admin doc fix; doc-claims, audit:docs, agent-doc-links, verify:gates and git diff --check pass
+- Do not repeat: nothing
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 ### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.
