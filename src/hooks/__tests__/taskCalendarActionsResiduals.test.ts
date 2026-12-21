@@ -446,6 +446,23 @@ describe('disconnect and refresh', () => {
     expect(listWritableGoogleCalendars).not.toHaveBeenCalled();
   });
 
+  it('says Calendar sync waits while Manual Offline Mode is on and makes no list call', async () => {
+    getEffectiveOnlineStatus.mockReturnValueOnce(false);
+    getGoogleCalendarAccessToken.mockReturnValue('token-1');
+    const harness = makeHarness();
+    const result = hookFor(harness.deps);
+
+    await act(async () => {
+      await result.current.refreshGoogleCalendars();
+    });
+
+    expect(listWritableGoogleCalendars).not.toHaveBeenCalled();
+    expect(harness.setGoogleSyncBusy).not.toHaveBeenCalled();
+    expect(harness.setErrorMessage).toHaveBeenCalledWith(
+      expect.stringMatching(/Manual Offline Mode/)
+    );
+  });
+
   it('drops the connection when the calendar list cannot be fetched', async () => {
     getGoogleCalendarAccessToken.mockReturnValue('token-1');
     listWritableGoogleCalendars.mockRejectedValueOnce(new Error('revoked'));
