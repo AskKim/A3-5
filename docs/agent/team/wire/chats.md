@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
+- Ref: CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md section 4 rows 20-23
+- Do not repeat: R8 section 4 page closable; R6 rows 11-18 stay for Dana
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
 ### 2026-12-21 01:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 3: section 4 rows 12, 13, 16-19 — row 12 pointed at formatPrintPreviewFileError in PrintPreviewModal (features README, printStagePresenters header, knowledge chapter); row 13 added @license header to icsLineFolding.test.ts per src/features/README.md:47 rule; rows 16-19 corrected in utils README and file headers (perfTiming always-on, keeperActionField users, webFileActions export-only, browser swap boundary) and knowledge chapter; R8 section 4 count 4 open; docs/README matched

@@ -34,10 +34,10 @@ The layer audit (`scripts/audit-layers.ts`) permits exactly one import direction
 utils: ['engine']
 ```
 
-So `src/utils/*` may import `@engine/*` and its own files, and nothing else — no `@domain/*`,
-`@app/*`, `src/storage`, `src/hooks`, `src/components`, and no Node built-ins. Anything that needs a
-domain type or a store action belongs one layer up; anything that needs a platform contract belongs
-in `@engine/*` and is called from here.
+So `src/utils/*` may import `@engine/*`, its own files and npm packages such as `react` and
+`lucide-react`, and no other app layer — no `@domain/*`, `@app/*`, `src/storage`, `src/hooks`,
+`src/components` — and no Node built-ins. Anything that needs a domain type or a store action belongs
+one layer up; anything that needs a platform contract belongs in `@engine/*` and is called from here.
 
 ## This is the browser swap boundary
 

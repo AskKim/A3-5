@@ -322,9 +322,10 @@ export class PedigreeBridge {
   }
 
   /**
-   * Subscribes to the OAuth redirect result the Android wrapper sends back from Chrome Custom
-   * Tabs (`OAUTH_RESULT`). A result that arrives before the app mounts is held and handed to the
-   * first subscriber, so a cold start that begins with the redirect is not lost.
+   * Subscribes to the OAuth redirect result a wrapper sends back (`OAUTH_RESULT`): the Android
+   * wrapper from Chrome Custom Tabs, or the desktop wrapper from its OAuth flow. A result that
+   * arrives before the app mounts is held and handed to the first subscriber, so a cold start that
+   * begins with the redirect is not lost.
    */
   public onOAuthResult(
     listener: (result: NativeOAuthRedirectResult) => void
@@ -1229,7 +1230,7 @@ export function createPedigreeBridge(): PedigreeBridge {
 
 export const pedigreeBridge = createPedigreeBridge();
 
-/** App-port facade: subscribes to the Android wrapper's `OAUTH_RESULT` through the shared bridge. */
+/** App-port facade: subscribes to a wrapper's `OAUTH_RESULT` (Android or desktop) through the shared bridge. */
 export function subscribeOAuthRedirect(
   listener: (result: NativeOAuthRedirectResult) => void
 ): () => void {
