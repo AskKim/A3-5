@@ -24,6 +24,9 @@
  *   npm run land                     # enqueue HEAD and poll until it lands or is quarantined
  *   npm run land -- --no-wait        # enqueue and return
  *   npm run land -- --sha <sha> --repo <owner/name> --timeout <ms>
+ *   npm run land:batch -- <sha> <sha> [...]
+ *                                    # push 1-6 commits to queue branches in one push so one
+ *                                    # Merge Train run carries the batch; poll each outcome
  *
  * Token: `GH_TOKEN`/`GITHUB_TOKEN` (or `gh auth`) is used to read the `merge-train` commit status;
  * the push itself uses the remote. Exit: 0 landed · 1 refused, quarantined or timed out · 2 usage or
@@ -43,6 +46,13 @@ const API = 'https://api.github.com';
 const POLL_INTERVAL_MS = 15_000;
 const DEFAULT_TIMEOUT_MS = 20 * 60_000;
 const MAIN = 'main';
+/**
+ * Most commits one `land:batch` push queues. The Merge Train tries up to 16 clean branches in one
+ * combined check, then falls back by bisecting or by chunks of 6. Six keeps a full batch inside one
+ * combined check and one fallback chunk, and keeps the wait short beside the train's 22-minute
+ * soft budget.
+ */
+export const MAX_BATCH_BRANCHES = 6;
 
 class ApiError extends Error {
   constructor(
@@ -71,6 +81,27 @@ function has(flagName: string): boolean {
 function fail(code: number, message: string): never {
   console.error(`[land] ${message}`);
   process.exit(code);
+}
+
+/** Commit targets after `--batch`, skipping the value of known value-taking flags. */
+export function batchTargetsFromArgs(args: readonly string[]): string[] {
+  const valueFlags = new Set(['--timeout', '--repo', '--sha', '--branch']);
+  const targets: string[] = [];
+  let inBatch = false;
+  for (let index = 0; index < args.length; index += 1) {
+    const arg = args[index];
+    if (arg === '--batch') {
+      inBatch = true;
+      continue;
+    }
+    if (valueFlags.has(arg)) {
+      index += 1;
+      continue;
+    }
+    if (arg.startsWith('--')) continue;
+    if (inBatch) targets.push(arg);
+  }
+  return targets;
 }
 
 function git(args: string[]): string {
@@ -191,9 +222,168 @@ function pushBranch(repo: string, branch: string, sha: string): void {
   }
 }
 
+function pushBatchBranches(repo: string, items: readonly { branch: string; sha: string }[]): void {
+  for (const item of items) {
+    if (!isValidQueueBranchName(item.branch)) {
+      fail(2, `refusing to push malformed queue branch name "${item.branch}" — expected queue-<digits>-<sha>.`);
+    }
+  }
+  const secret = process.env.GH_TOKEN ?? process.env.GITHUB_TOKEN ?? '';
+  const remote = secret ? `https://x-access-token:${secret}@github.com/${repo}.git` : 'origin';
+  const remoteUrl = remote === 'origin' ? git(['remote', 'get-url', 'origin']) || 'origin' : remote;
+  try {
+    assertPushAllowedInTestOrProbe(remoteUrl);
+  } catch (error) {
+    fail(2, error instanceof Error ? error.message : String(error));
+  }
+  const refspecs = items.map((item) => `${item.sha}:refs/heads/${item.branch}`);
+  try {
+    execFileSync('git', ['push', '--quiet', '--no-verify', remote, ...refspecs], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+      env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
+    });
+  } catch (error) {
+    const raw = error instanceof Error && 'stderr' in error ? String(error.stderr) : '';
+    const detail = (secret ? raw.split(secret).join('***') : raw).trim().split('\n').slice(-3).join('\n');
+    fail(
+      1,
+      `could not push ${items.length} queue branches — nothing was enqueued and ${MAIN} is untouched.${detail ? `\n${detail}` : ''}`
+    );
+  }
+}
+
 function remoteBranchExists(branch: string): boolean {
   const out = git(['ls-remote', '--heads', 'origin', branch]);
   return out.trim().length > 0;
+}
+
+interface BatchItem {
+  sha: string;
+  branch: string;
+  failedBranch: string;
+  landed: boolean;
+  landedSha: string;
+  failed: boolean;
+  detail: string;
+}
+
+async function landBatch(params: {
+  repo: string;
+  shas: readonly string[];
+  dryRun: boolean;
+  noWait: boolean;
+  timeoutMs: number;
+}): Promise<void> {
+  const { repo, shas, dryRun, noWait, timeoutMs } = params;
+  const now = Date.now();
+  const items: BatchItem[] = shas.map((sha, index) => {
+    const branch = buildQueueBranchName(sha, now + index);
+    return {
+      sha,
+      branch,
+      failedBranch: branch.replace(/^queue-/, 'failed-'),
+      landed: false,
+      landedSha: '',
+      failed: false,
+      detail: '',
+    };
+  });
+
+  if (dryRun) {
+    git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+    const remoteMain = git(['rev-parse', '--short', 'origin/main']);
+    console.log(
+      `[land] dry run — would push ${items.length} commit(s) to ${items
+        .map((item) => `refs/heads/${item.branch}`)
+        .join(', ')} in one push and ${
+        noWait ? 'exit (--no-wait)' : `poll until each lands on ${MAIN} or appears as failed-*`
+      }.`
+    );
+    console.log(
+      `[land] origin/main is at ${remoteMain || 'unknown'}; the Merge Train carries the batch in one run, so no ancestry check happens here.`
+    );
+    return;
+  }
+
+  const pushedAt = Date.now();
+  pushBatchBranches(repo, items);
+  console.log(
+    `[land] enqueued ${items.length} commit(s) in one push: ${items
+      .map((item) => `${item.branch}@${item.sha.slice(0, 7)}`)
+      .join(', ')}.`
+  );
+  if (noWait) {
+    console.log(
+      `[land] ENQUEUED ${items.length} batch branch(es) — not waiting (--no-wait): ${items
+        .map((item) => item.branch)
+        .join(', ')}`
+    );
+    return;
+  }
+
+  const deadline = Date.now() + timeoutMs;
+  const pending = new Set(items.map((item) => item.sha));
+  while (Date.now() < deadline && pending.size > 0) {
+    git(['fetch', '-q', 'origin', '+refs/heads/main:refs/remotes/origin/main']);
+    const tipShort = git(['rev-parse', '--short', 'origin/main']);
+    for (const item of items) {
+      if (!pending.has(item.sha)) continue;
+      if (fastForwardable(item.sha, 'origin/main')) {
+        item.landed = true;
+        item.landedSha = tipShort;
+        pending.delete(item.sha);
+        const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+        console.log(
+          `[land] BATCH LANDED ${item.branch} (${item.sha.slice(0, 7)}) -> ${MAIN} ${tipShort} after ${elapsedSec}s`
+        );
+        continue;
+      }
+      const statuses = await mergeTrainStatuses(repo, item.sha);
+      const status = statuses.find((candidate) => statusBelongsToPush(candidate, item.branch, pushedAt));
+      if (remoteBranchExists(item.failedBranch) || status?.state === 'failure' || status?.state === 'error') {
+        item.failed = true;
+        item.detail = status?.description ?? '';
+        pending.delete(item.sha);
+        console.log(
+          `[land] QUARANTINED ${item.branch} (${item.sha.slice(0, 7)}) as ${item.failedBranch}${
+            item.detail ? ` — ${item.detail.trim()}` : ''
+          }`
+        );
+      }
+    }
+    if (pending.size === 0) break;
+    const elapsedSec = Math.round((Date.now() - pushedAt) / 1000);
+    console.log(`[land] waiting for merge-train on ${pending.size}/${items.length} queue branch(es) (${elapsedSec}s)...`);
+    await sleep(POLL_INTERVAL_MS);
+  }
+
+  const unresolved = items.filter((item) => !item.landed && !item.failed);
+  const landedCount = items.filter((item) => item.landed).length;
+  const failedItems = items.filter((item) => item.failed);
+  if (unresolved.length > 0) {
+    fail(
+      1,
+      `timed out after ${Math.round(timeoutMs / 1000)}s: ${landedCount} landed, ${failedItems.length} quarantined, ${unresolved.length} still waiting (${unresolved
+        .map((item) => item.branch)
+        .join(', ')})`
+    );
+  }
+  if (failedItems.length > 0) {
+    console.error(
+      `[land] batch summary: ${landedCount} landed, ${failedItems.length} quarantined; clean branches landed and quarantined branches stayed off ${MAIN}.`
+    );
+    fail(
+      1,
+      `${failedItems.length} of ${items.length} batch branch(es) quarantined: ${failedItems
+        .map((item) => item.failedBranch)
+        .join(', ')}`
+    );
+  }
+  console.log(
+    `[land] BATCH ALL LANDED ${landedCount}/${items.length}: ${items
+      .map((item) => `${item.branch} -> main ${item.landedSha}`)
+      .join(', ')}`
+  );
 }
 
 export interface TrainStatus {
@@ -284,8 +474,28 @@ async function main(): Promise<void> {
   const dryRun = has('--dry-run');
   const noWait = has('--no-wait');
   const timeoutMs = Number(flag('--timeout') ?? DEFAULT_TIMEOUT_MS);
-  const sha = flag('--sha') ?? git(['rev-parse', 'HEAD']);
-  if (!sha) fail(2, 'cannot read HEAD; commit something first.');
+  const batchMode = has('--batch');
+  let batchShas: string[] = [];
+  if (batchMode) {
+    if (has('--sha')) fail(2, '--sha is not supported with --batch; pass commit SHAs or refs after --batch.');
+    const targets = batchTargetsFromArgs(argv);
+    if (targets.length === 0) {
+      fail(2, `usage: npm run land:batch -- <sha-or-ref> [...] (1 to ${MAX_BATCH_BRANCHES} commits)`);
+    }
+    if (targets.length > MAX_BATCH_BRANCHES) {
+      fail(2, `batch has ${targets.length} commits; the limit is ${MAX_BATCH_BRANCHES} per push.`);
+    }
+    batchShas = targets.map((target) => {
+      const resolved = git(['rev-parse', '--verify', `${target}^{commit}`]);
+      if (!resolved) fail(2, `cannot resolve "${target}" to a commit.`);
+      return resolved;
+    });
+    if (new Set(batchShas).size !== batchShas.length) {
+      fail(2, 'batch has duplicate commits; queue each commit once.');
+    }
+  }
+  const sha = batchMode ? '' : flag('--sha') ?? git(['rev-parse', 'HEAD']);
+  if (!batchMode && !sha) fail(2, 'cannot read HEAD; commit something first.');
 
   const dirty = git(['status', '--porcelain']);
   if (dirty) fail(1, `working tree is not clean — commit or discard first:\n${dirty}`);
@@ -317,6 +527,10 @@ async function main(): Promise<void> {
   // name that sorts ahead of other chats or falls outside queue-<digits>-<sha>.
   if (has('--branch')) {
     fail(2, '--branch is not supported: npm run land builds queue-<digits>-<shortsha> itself.');
+  }
+  if (batchMode) {
+    await landBatch({ repo, shas: batchShas, dryRun, noWait, timeoutMs });
+    return;
   }
   let branch: string;
   try {

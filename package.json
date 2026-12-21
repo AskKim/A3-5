@@ -72,6 +72,7 @@
     "pre-merge:check": "tsx scripts/pre-merge-check.ts",
     "guard": "node scripts/repo-guard.mjs",
     "land": "tsx scripts/land.ts",
+    "land:batch": "tsx scripts/land.ts --batch",
     "start:here": "tsx scripts/start-here.ts",
     "verify:sweep-parity": "tsx scripts/verify-sweep-parity.ts",
     "verify:a11y-keyboard": "tsx scripts/verify-a11y-keyboard.ts",
