@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to name the inner gate from a verify:gates refusal: real status description 'failed-1797814764519-ccaf079: verify:gates: [verify:gates] FAIL verify:wire' now returns verify:wire instead of verify:gates; outer verify:gates kept when no inner FAIL is present and conflicts still read merge conflict. Added scripts/report-failed-branches.test.ts (3 tests, red-first on line 23 expected verify:wire received verify:gates); focused reportFailedBranches suites 8/8 green; regenerated KNOWLEDGE_BASE.md; tsc exit 0; verify:gates 57/57 PASS.
+- Ref: Fix landed on queue branch; no keeper-visible change, only the failed-branch cleanup report cell names the real gate.
+- Do not repeat: Nothing; staging claim claims/fix-extract-failed-gate.md removed when merging lands.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
 ### 2026-12-20 19:30 CST — chats (chat: freebuff-offline-five-paths-truth)
 
 - Did: Rewrote the Manual Offline Mode five-path claim in docs/agent/V3_TAG.md on origin/main 703315801: two named paths hold (page navigation and route-open stale-shell check: OFFLINE-NET-1 e062ac391, OFFLINE-NET-2 db9aaacf7; first service-worker install: OFFLINE-NET-3 af5913951), three still leak and stay open (OCR scan-engine fetch, browser-owned GET /sw.js, outside links and pending Google Calendar OAuth token exchange; four Google Calendar read calls also leak). Also corrected the matching row in docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. The offline-switch walk finding page (OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) is archived out of A3-5 to AskKim/staging agent-archive/findings and does not make the blanket five-path claim, so it was not edited. Wire author: chats.

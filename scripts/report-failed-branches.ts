@@ -144,6 +144,10 @@ export function extractFailedGate(description: string): string | undefined {
   let text = description.trim();
   const prefix = /^failed-[^:\s]+:\s*/.exec(text);
   if (prefix) text = text.slice(prefix[0].length);
+  // A `verify:gates` refusal carries the gate that actually failed on its FAIL line, for example
+  // `verify:gates: [verify:gates] FAIL verify:wire`. Name that inner gate rather than the runner.
+  const innerGate = /^verify:gates:\s*\[verify:gates\]\s+FAIL\s+([a-z][a-z0-9:-]*)/i.exec(text);
+  if (innerGate) return innerGate[1];
   const colonGate = /^(verify:[a-z0-9-]+|preflight:[a-z0-9-]+)/i.exec(text);
   if (colonGate) return colonGate[1];
   const wordGate = /^(gen-preflight|rules:load)\b/i.exec(text);
