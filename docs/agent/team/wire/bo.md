@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 07:35 CST — bo
+
+- Did: Moved two owner calls from Bo's task list into the human queue: the held master-prompt Plan Lifecycle rewrite and the Pedigree branch listing. Signed Bo (Buffy B).
+- Ref: Two owner queue rows added: decision-master-prompt-plan-lifecycle-line and decision-pedigree-branch-listing-workflow.
+- Do not repeat: Both rows wait on the owner: sign or drop the held Plan Lifecycle line, and say yes or no to the read-only Pedigree branch listing workflow.
+
 ### 2026-12-20 13:34 CST — bo
 
 - Did: Rule 15 is now live in AskKim/buffy agent/WORKING_TOGETHER.md: check the repository list and its protection before saying a repo cannot be written, before sending work away and before opening a work chat; protected today are AskKim/A3-5 (Merge Train only), AskKim/Pedigree (live) and AskKim/A3-6 (AI Studio only); every other AskKim repo takes a direct commit.

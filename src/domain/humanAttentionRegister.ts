@@ -852,6 +852,45 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         ],
       },
       {
+        id: 'decision-master-prompt-plan-lifecycle-line',
+        title: 'Sign or drop the held Plan Lifecycle line for the master prompt',
+        summary:
+          'A rewritten Plan Lifecycle line for prompts/master_system_prompt.md was proposed on 2026-12-20 as MASTER-PROMPT-LINE-32-1. It edits the master system prompt, so it is held off main until you sign it. Three old failed-* branches still carry the same edit; the cleanup job cannot delete them because their patch is not on main. Nothing in the master prompt changes until you answer.',
+        action:
+          'Read the proposed line in prompts/master_system_prompt.md on the branch failed-!0-fc94ce18e (same edit as on failed-!0-0458d0f22 and failed-!0-4fb8be2a1; quote the branch names in the shell) and say yes to land it or no to drop it.',
+        doneWhen:
+          'You said yes or no; the line is landed with your sign-off, or the old failed branches may be cleaned up.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21, found while triaging the failed-branch pile.',
+        evidence: [
+          {
+            path: 'prompts/master_system_prompt.md',
+            contains: '**Plan Lifecycle (Delete on Wrap-Up):**',
+          },
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
+        id: 'decision-pedigree-branch-listing-workflow',
+        title: 'Say yes or no to a read-only Pedigree branch listing workflow',
+        summary:
+          'Of the workflow offload candidates of 2026-12-17, seven report-only jobs landed. Candidate 8, a branch listing for AskKim/Pedigree, was left for you because the home repo is live and any deletion there is your call. A listing would be read-only and would delete nothing.',
+        action:
+          'Say yes to a report-only workflow that only lists AskKim/Pedigree branches, or no to keep every workflow off the home repo.',
+        doneWhen: 'You said yes or no, and if yes the listing workflow is on main.',
+        tier: 'soft',
+        note: 'Moved from Bo\'s task list 2026-12-21; candidate 8 of the 2026-12-17 workflow offload.',
+        evidence: [
+          {
+            path: 'docs/agent/team/wire/bo.md',
+            contains: 'Moved two owner calls from Bo\'s task list into the human queue',
+          },
+        ],
+      },
+      {
         id: 'decision-offline-switch-stops-updates',
         title: 'Decide whether Manual App Offline Mode stops app updates or amends its promise',
         summary:
@@ -944,6 +983,36 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
           {
             path: 'src/engine/package.framework.json',
             contains: '"name": "@askkim/pedigree-engine"',
+          },
+        ],
+      },
+      {
+        id: 'decision-bench-date-label',
+        title: 'Name the Bench date field',
+        summary:
+          'The Bench entry form labels its date field with a word Kim does not accept. The page asks for one plain name for that field. The proposed name is "Entry date" (TERMS-BENCH-1). No code changes until Kim picks.',
+        action:
+          'Name the Bench date field. The proposed name is "Entry date"; say the word you want and the label work can start.',
+        doneWhen: 'The field name is chosen and the label work can start.',
+        tier: 'soft',
+        evidence: [
+          { path: 'docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md', contains: 'TERMS-BENCH-1' },
+        ],
+      },
+      {
+        id: 'decision-zoom-leftovers',
+        title: 'Decide the two zoom leftovers at 390 px',
+        summary:
+          'Two zoom items are left after the 2026-12-21 reflow work. The Add Rabbit Weight hint clips at 1280 and 400 percent zoom, and the 390 px widths (195 and 98 CSS px) are narrower than the 320 px reflow width, so 9 clips show at 200 percent zoom and 35 at 400 percent. Kim decides which of the two to fix and which to accept (ZOOM-CLIP-320-1).',
+        action:
+          'Say which zoom leftover to fix and which to accept: the Add Rabbit Weight hint at 1280 and 400 percent zoom, or the 390 px widths at 200 and 400 percent zoom.',
+        doneWhen: 'Both zoom leftovers have a decision and the chosen one has a work row.',
+        tier: 'soft',
+        evidence: [
+          {
+            path: 'docs/agent/state/ZOOM-CLIP-320-2026-12-21.md',
+            contains:
+              'The 390 px widths (195 and 98 CSS px) are narrower than the 320 px reflow width',
           },
         ],
       },

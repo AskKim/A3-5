@@ -274,6 +274,7 @@ export function HerdOverlays({
   >
     <AnimalEditorModal
       initialAnimal={editingAnimal}
+      workspaceRestoreAtIso={settings.lastRestoreMeta?.restoredAtIso}
       speciesProfile={speciesProfile}
       speciesAnimals={animals}
       speciesCages={cages}

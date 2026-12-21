@@ -255,6 +255,8 @@ function EditorWarning({
 
 interface AnimalEditorModalProps {
   initialAnimal: Animal | null;
+  /** The workspace restore stamp when the editor opened, so a later restore stops a stale save. */
+  workspaceRestoreAtIso?: string;
   speciesProfile: SpeciesProfile;
   speciesAnimals: Animal[];
   speciesCages: CageLocation[];
@@ -299,6 +301,7 @@ const FIELD_LABEL_CLASS = 'block text-xs font-medium text-[var(--workspace-muted
 
 export function AnimalEditorModal({
   initialAnimal,
+  workspaceRestoreAtIso,
   speciesProfile,
   speciesAnimals,
   speciesCages,
@@ -440,8 +443,9 @@ export function AnimalEditorModal({
   }, [submitGuardError]);
   const [concurrentConflict, setConcurrentConflict] = useState<{
     conflictingFields: AnimalConcurrentConflictField[];
-    remoteAnimal: Animal;
+    remoteAnimal: Animal | null;
     message: string;
+    reloadOnly: boolean;
   } | null>(null);
   const nameInputRef = useRef<HTMLInputElement | null>(null);
   // Field-level refusals, shown next to the field that is wrong (see `animalEditorGuards`).
@@ -468,11 +472,19 @@ export function AnimalEditorModal({
   const ageWarning = speciesAgeWarning(birthDateIso, speciesProfile.name, archived ? undefined : status, todayDateIso());
 
   const openedAnimalBaseRef = useRef<Animal | null>(initialAnimal);
+  const openedRestoreAtIsoRef = useRef<string | undefined>(workspaceRestoreAtIso);
   const prevInitialAnimalIdRef = useRef<string | undefined>(initialAnimal?.id);
   if (prevInitialAnimalIdRef.current !== initialAnimal?.id) {
     prevInitialAnimalIdRef.current = initialAnimal?.id;
     openedAnimalBaseRef.current = initialAnimal;
+    openedRestoreAtIsoRef.current = workspaceRestoreAtIso;
   }
+  const openedAnimalBaseForSave = (): AnimalSaveDraft['_concurrentBase'] => {
+    const base = openedAnimalBaseRef.current;
+    return base
+      ? { ...base, _openedAtRestoreIso: openedRestoreAtIsoRef.current }
+      : undefined;
+  };
 
   const remoteUpdatedWhileOpen = useMemo(() => {
     const base = openedAnimalBaseRef.current;
@@ -492,6 +504,7 @@ export function AnimalEditorModal({
 
   const applyLatestRemoteAnimalToForm = (remote: Animal) => {
     openedAnimalBaseRef.current = remote;
+    openedRestoreAtIsoRef.current = workspaceRestoreAtIso;
     setTattoo(remote.tattoo || '');
     setName(remote.name || '');
     setBreed(remote.breed || '');
@@ -984,7 +997,7 @@ export function AnimalEditorModal({
           {
             id: initialAnimal?.id,
             createdAt: initialAnimal?.createdAt,
-            _concurrentBase: openedAnimalBaseRef.current ?? undefined,
+            _concurrentBase: openedAnimalBaseForSave(),
             _forceConcurrentOverwrite: forceConcurrentOverwrite || undefined,
             tattoo: tattoo.trim(),
             name: name.trim(),
@@ -1050,6 +1063,7 @@ export function AnimalEditorModal({
             conflictingFields: err.conflictingFields,
             remoteAnimal: err.remoteAnimal,
             message: err.message,
+            reloadOnly: err.reloadOnly,
           });
           return;
         }
@@ -1853,46 +1867,80 @@ export function AnimalEditorModal({
               role="alert"
               className="p-4 rounded-xl bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-danger)] space-y-3 text-xs"
             >
-              <div className="flex items-start gap-2.5">
-                <AlertCircle
-                  className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="space-y-1">
-                  <div className="font-semibold text-[var(--workspace-ink)]">
-                    This animal changed in another tab.
+              {concurrentConflict.reloadOnly ? (
+                <>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <p className="text-[var(--workspace-ink)] leading-relaxed font-semibold">
+                      {concurrentConflict.message}
+                    </p>
                   </div>
-                  <p className="text-[var(--workspace-ink)] leading-relaxed">
-                    Reload to see the newer version, then make your change again. Your typed
-                    entries are kept.
-                  </p>
-                  <p className="text-[var(--workspace-muted)] leading-relaxed">
-                    Changed here too:{' '}
-                    <strong>
-                      {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
-                    </strong>
-                    .
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal)}
-                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
-                >
-                  Reload This Animal
-                </button>
-                <button
-                  type="button"
-                  disabled={submitLock.isSubmitting}
-                  onClick={() => void executeSave(true)}
-                  className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
-                >
-                  {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
-                </button>
-              </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => {
+                        const live =
+                          concurrentConflict.remoteAnimal ??
+                          (initialAnimal
+                            ? speciesAnimals.find((a) => a.id === initialAnimal.id) ?? null
+                            : null);
+                        if (live) applyLatestRemoteAnimalToForm(live);
+                        else onClose();
+                      }}
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                    >
+                      Reload This Animal
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-start gap-2.5">
+                    <AlertCircle
+                      className="w-5 h-5 text-[var(--workspace-danger)] mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-1">
+                      <div className="font-semibold text-[var(--workspace-ink)]">
+                        This animal changed in another tab.
+                      </div>
+                      <p className="text-[var(--workspace-ink)] leading-relaxed">
+                        Reload to see the newer version, then make your change again. Your typed
+                        entries are kept.
+                      </p>
+                      <p className="text-[var(--workspace-muted)] leading-relaxed">
+                        Changed here too:{' '}
+                        <strong>
+                          {concurrentConflict.conflictingFields.map((f) => f.label).join(', ')}
+                        </strong>
+                        .
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => applyLatestRemoteAnimalToForm(concurrentConflict.remoteAnimal!)}
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-xs font-medium hover:bg-[var(--workspace-subtle)] disabled:opacity-55"
+                    >
+                      Reload This Animal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={submitLock.isSubmitting}
+                      onClick={() => void executeSave(true)}
+                      className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-danger)] text-[var(--workspace-on-danger)] text-xs font-semibold hover:opacity-95 disabled:opacity-55"
+                    >
+                      {submitLock.isSubmitting ? 'Saving...' : 'Overwrite With My Edits'}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           )}
 
