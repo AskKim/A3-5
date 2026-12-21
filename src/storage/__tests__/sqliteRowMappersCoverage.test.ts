@@ -442,6 +442,7 @@ describe('mapSqliteAnimalRow', () => {
         for_sale: 1,
         offloaded_cold_key: 'cold/key',
         offloaded_at_iso: '2026-04-01',
+        deleted_at_iso: '2026-04-02T10:20:30.000Z',
         genotype_json: '["A","a"]',
         suspected_carrier_of_json: '[]',
         confirmed_carrier_of_json: '[]',
@@ -460,6 +461,7 @@ describe('mapSqliteAnimalRow', () => {
     expect(mapped.forSale).toBe(false);
     expect(mapped.offloadedColdKey).toBe('cold/key');
     expect(mapped.offloadedAtIso).toBe('2026-04-01');
+    expect(mapped.deletedAtIso).toBe('2026-04-02T10:20:30.000Z');
     expect(mapped.genotype).toEqual(['A', 'a']);
     expect(calls[0]?.contextLabel).toBe('animals(a-1).suspected_carrier_of_json');
   });

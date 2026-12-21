@@ -25,6 +25,7 @@ import {
   doesAnimalNeedAttention,
   getCullKind,
   isAnimalArchived,
+  isDeletedAnimalStub,
   isAnimalAvailableForSale,
   normalizeOwnershipType,
 } from '../../domain/models';
@@ -161,7 +162,9 @@ export function HerdListCard({
             {visibleAnimals.map((a, localIdx) => {
               const rowIndex = herdVirtual.windowRange.startIndex + localIdx;
               const isChecked = checkedIdSet.has(a.id);
+              const isDeleted = isDeletedAnimalStub(a);
               const isArch = isAnimalArchived(a);
+              const statusLabel = isDeleted ? 'Deleted' : a.status;
               const coi = visibleCoiByAnimalId.get(a.id);
               const coverPhoto = primaryPhotoByAnimalId.get(a.id);
               const photoCount = photosByAnimalId.get(a.id)?.length || 0;
@@ -176,7 +179,7 @@ export function HerdListCard({
               // text: the phone wraps the whole line, and the tooltip stays the desktop courtesy.
               const breedVariety = formatBreedVariety(a.breed, a.variety);
               const rowSubtitle = [
-                `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${a.status}`,
+                `${formatSexForSpecies(a.sex, speciesProfile)}${breedVariety ? ` · ${breedVariety}` : ''} · ${statusLabel}`,
                 normalizeOwnershipType(a.ownershipType) !== 'Owned'
                   ? normalizeOwnershipType(a.ownershipType)
                   : '',
@@ -264,11 +267,15 @@ export function HerdListCard({
                               {a.tattoo}
                             </span>
                           )}
-                          {isArch && (
+                          {isDeleted ? (
+                            <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
+                              · Deleted
+                            </span>
+                          ) : isArch ? (
                             <span className="text-[11px] font-medium text-[var(--workspace-muted)] shrink-0">
                               · Archived
                             </span>
-                          )}
+                          ) : null}
                           {isSampleAnimal(a) && (
                             <span
                               title="This animal belongs to the built-in sample herd"
@@ -347,7 +354,7 @@ export function HerdListCard({
                           </span>
                           {breedVariety ? ` · ${breedVariety}` : ''}
                           {' · '}
-                          {a.status}
+                          {statusLabel}
                           {normalizeOwnershipType(a.ownershipType) !== 'Owned'
                             ? ` · ${normalizeOwnershipType(a.ownershipType)}`
                             : ''}
