@@ -8,6 +8,7 @@
  * empty workspace. Each assertion reads what a breeder sees or the payload the screen hands back.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -631,6 +632,27 @@ describe('HomeSpeciesScreen — card alerts', () => {
       }),
     });
     expect(within(cardFor('Rabbit')).queryByText(/Due \/ Overdue Task/)).toBeTruthy();
+  });
+
+  it('wraps the species card rows and keeps its buttons on the page at high zoom', () => {
+    renderHome();
+    const card = cardFor('Rabbit');
+    expect(card.className).toContain('hs-card');
+    expect(within(card).getByRole('button', { name: 'Open Hub' }).parentElement?.className).toContain(
+      'hs-actions'
+    );
+    expect(
+      within(card).getByRole('button', { name: 'View Breeding Record' }).parentElement?.className
+    ).toContain('hs-alert');
+    expect(
+      within(card).getByRole('button', { name: 'Close Rabbit memo reminder' }).parentElement?.className
+    ).toContain('hs-memo-actions');
+    expect(
+      screen.getByRole('button', { name: 'Open All species Memo Pad' }).className
+    ).toContain('hs-allmemo');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 24rem\)\s*\{[\s\S]*?\.hs-allmemo,[\s\S]*?flex-wrap:\s*wrap/);
+    expect(css).toMatch(/\.hs-actions button,[^{]*\.hs-memo-actions button,[^{]*\{[^}]*min-width:\s*44px/);
   });
 
   it('reminds the owner of memo notes, with open and dismiss', () => {

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 13:52 CST — bo
+
+- Did: Fixed the five Home hub controls that clipped at 390 px and 400% zoom on origin/main 712710efa: HomeSpeciesScreen cards now carry hs-card, hs-head, hs-actions, hs-alert, hs-memo, hs-memo-actions and hs-allmemo layout classes, and a new max-width 24rem block in src/index.css wraps each card header, alert and memo row and gives every card button a 44 x 44 px minimum, so Open All species Memo Pad, Open Hub, View Breeding Record, Open Memo Pad and Close Rabbit memo reminder stay on the 98 px page and can be pressed, using the cards own layout with no hidden menu. One red-first test in homeSpeciesScreenFlows.render.test.tsx failed on main 712710efa (Expected hs-card) then passed; focused homeSpeciesScreenFlows and homeBannerCalm 43/43 tests, tsc, build, verify:gates, verify:bundle-budget both directions, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /, keeper direction) 1,241,915 B before and 1,241,915 B after (0 B added, cap 1,242,112 B unchanged) because HomeSpeciesScreen is a lazy chunk outside boot; 390x844 browser walk at 100%, 200% and 400% on keeper build assets/index-C57ZI-Mh.js (sha256 2fe9554fb3c6), 9 screenshots, 0 console errors, all five measured inside the page and pressed for real.
+- Ref: State page docs/agent/state/ZOOM-HOME-HUB-2026-12-21.md plus docs/README.md, docs/agent/README.md and LIVE_DOCS rows and the KNOWLEDGE_BASE.md inventory refresh; commit e2a122c94 on branch freebuff/877be029fd6905da699355c2, landing through the Merge Train (merge hash in final report); no prompt, scorecard, deploy file, ceiling, keep-off or AskKim/Pedigree change and no branch deleted.
+- Do not repeat: Home hub device-card Details and Close device capability notice still clip at 390 px and 400% and need their own DeviceCapabilityCard layout change; other surfaces from the finding stay clipped on purpose. Nothing needed from the owner unless the Merge Train refuses.
+
 ### 2026-12-21 13:32 CST — bo
 
 - Did: Added two MEMORY_JOGGER lines for Kim's 2026-12-21 12:56 notes: slot rules, the three-prompt cap on a project and the personal-task turnaround rule in AskKim/buffy work-chat-guidance.md and task-list-guidance.md, and the confidence rule with CHECK_BEFORE_YOU_SPEAK.md; added the Project Prompt Cap and Durable Work bullet to AGENTS.md §1 and regenerated AGENT_READING_MAP.md and PLATFORM_RULES_FINDINGS.md byte figures
