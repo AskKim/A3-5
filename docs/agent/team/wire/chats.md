@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:12 CST — chats (chat: refusal-focus)
+
+- Did: Fixed early-save refusals on Add animal and Log weight or care: weight refusal in Add animal now has a linked role=alert message and scrolls into view with focus on Weight; care journal now uses noValidate, puts focus on the refused Entry date or Weight row, gives Entry date its own error id/aria-invalid/describedby, and keeps weight-only error state on Weight. Red-first tests added in animalEditorModal.render.test.tsx and herdScreenResiduals.render.test.tsx; 45 focused tests pass; tsc, build, verify:gates, gen-preflight green; 390 screenshots in docs/agent/state/refusal-focus-2026-12-21/.
+- Ref: both forms now show one plain sentence per refused field, move the caret to the first refused row, keep the sentence until the field changes, and link the sentence for one screen-reader announcement; Add animal empty form was already correct and its name sibling code was not changed.
+- Do not repeat: nothing; ready for Merge Train.
+- Chat: refusal-focus
+
 ### 2026-12-21 01:34 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Fixed the four red tests on main: schemaMigrations expected version 19 with fixture 18; componentsBinding label selector now uses Kindling date; keeper-facing Settings instruction strings now say Backup, Install & Shortcuts to match the keeper heading; themeContrastPins now expects the renamed badge text Not needed for most keepers. sampleDataNudges scrollIntoView failure was shared-state/ordering and passes alone and in the full run.
