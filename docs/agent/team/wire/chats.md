@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: Land through the Merge Train.
 - Do not repeat: Merge Train landing.
 - Chat: freebuff-offline-gcal-links
+### 2026-12-20 20:18 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed M5 404 viewport meta gap: scripts/verify-indexability.ts now requires a phone viewport meta (name=viewport, content width=device-width) on 404.html and reports '404.html: no viewport meta, so a phone lays it out at 980 px.' when absent. Added two red-first tests in src/domain/__tests__/verifyIndexability.test.ts (red line: AssertionError expected [...23] to include '404.html: no viewport meta...'); 6/6 tests green; verify:indexability PASS on dist; one file and one fact only.
+- Ref: Fix lands on queue branch; M5's fixed symptom now has a standing gate check. Shape 19 note in AskKim/staging agent-notes/DEFECT_DONE_WITHOUT_CHECK_2026-12-21.md keeps M9 and C6 as written notes only (not keeper-reachable; a check would cost more machinery than it is worth).
+- Do not repeat: Nothing; staging claim claims/fix-404-viewport-meta.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
 
 ### 2026-12-20 20:01 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
