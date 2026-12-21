@@ -30,7 +30,7 @@ import {
 } from '../external-importer/useExternalImporterBindings';
 import { SaveFailureNotice } from '../SaveFailureNotice';
 import { PedigreeOcrScannerPanel } from '../PedigreeOcrScannerPanel';
-import { countLabel } from './HubHeader';
+import { countLabel, HUB_MUTED_TEXT_CLASS, HUB_SAGE_ICON_CLASS, HUB_SHRINK_ICON_CLASS } from './HubHeader';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
@@ -67,10 +67,6 @@ const HUB_CLASS_2 =
   'font-mono font-semibold tabular-nums text-[var(--workspace-ink)]';
 const HUB_CLASS_3 =
   'text-[var(--workspace-muted)]';
-const HUB_CLASS_4 =
-  'w-4 h-4 text-[var(--workspace-sage)] shrink-0';
-const HUB_CLASS_5 =
-  'text-[11px] text-[var(--workspace-muted)]';
 const HUB_CLASS_6 =
   'font-semibold text-[var(--workspace-ink)]';
 const HUB_CLASS_7 =
@@ -83,8 +79,6 @@ const HUB_CLASS_10 =
   'text-xs text-[var(--workspace-muted)] leading-relaxed';
 const HUB_CLASS_11 =
   'font-display text-lg font-semibold';
-const HUB_CLASS_12 =
-  'w-4 h-4 shrink-0';
 
 const STAT_CARD_CLASS =
   'p-2.5 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]';
@@ -363,7 +357,7 @@ export function HubImportsPanel({
             <div className={HUB_CLASS_6}>
               Large Restore Warning ({formatByteSizePure(pendingLargeRestore.file.size)})
             </div>
-            <p className={HUB_CLASS_5}>
+            <p className={HUB_MUTED_TEXT_CLASS}>
               &ldquo;{pendingLargeRestore.file.name}&rdquo; exceeds this Tier{' '}
               {activeDeviceTier} device&rsquo;s{' '}
               {formatByteSizePure(activeTierPolicy.maxSafeImportBytesHint)} comfort ceiling.
@@ -418,7 +412,7 @@ export function HubImportsPanel({
             onClick={() => mergeFileRef.current?.click()}
             className="min-h-[44px] px-3.5 py-2.5 rounded-xl bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5"
           >
-            <Upload className={HUB_CLASS_12} aria-hidden="true" />
+            <Upload className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
             <span>Merge (.JSON / .ZIP)</span>
           </button>
 
@@ -439,7 +433,7 @@ export function HubImportsPanel({
             onClick={() => replaceFileRef.current?.click()}
             className={HUB_CLASS_1}
           >
-            <Upload className={HUB_CLASS_4} aria-hidden="true" />
+            <Upload className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
             <span>Restore / Replace (.JSON / .ZIP)</span>
           </button>
 
@@ -467,10 +461,10 @@ export function HubImportsPanel({
                   : 'bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)]'
               }`}
             >
-              <Database className={HUB_CLASS_12} aria-hidden="true" />
+              <Database className={HUB_SHRINK_ICON_CLASS} aria-hidden="true" />
               <span>Replace Workspace (.SQLITE)</span>
             </button>
-            <p className={HUB_CLASS_5}>
+            <p className={HUB_MUTED_TEXT_CLASS}>
               This replaces everything on this device. It cannot merge two herds.
             </p>
           </div>
@@ -494,7 +488,7 @@ export function HubImportsPanel({
                   onClick={() => nativeCsvFileRef.current?.click()}
                   className={HUB_CLASS_1}
                 >
-                  <Upload className={HUB_CLASS_4} aria-hidden="true" />
+                  <Upload className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
                   <span>Import Herd (.CSV)</span>
                 </button>
                 <StarterCsvTemplateButton
@@ -528,7 +522,7 @@ export function HubImportsPanel({
         )}
 
         {csvImportEnabled && (
-          <p className={HUB_CLASS_5}>
+          <p className={HUB_MUTED_TEXT_CLASS}>
             <strong>Import Herd (.CSV)</strong> reads only the 41-column Herd (.CSV) this app
             writes in <strong>01 · System Backup</strong>. It opens in the review panel below before
             anything is written. Kintracs, ZooEasy, Hutch, Everbreed, CattleMax and other
@@ -539,14 +533,14 @@ export function HubImportsPanel({
         )}
 
         {isSqliteUnavailable && (
-          <p id={`${baseId}-import-sqlite-reason`} className={HUB_CLASS_5}>
+          <p id={`${baseId}-import-sqlite-reason`} className={HUB_MUTED_TEXT_CLASS}>
             Loading raw <span className="font-mono">.SQLITE</span> binaries is disabled in
             IndexedDB JSON compatibility mode. Use <strong>Merge (.JSON / .ZIP)</strong> or{' '}
             <strong>Restore / Replace (.JSON / .ZIP)</strong> above.
           </p>
         )}
 
-        <p className={HUB_CLASS_5}>
+        <p className={HUB_MUTED_TEXT_CLASS}>
           Merge adds new records and keeps what you already have; a matching record is replaced
           only when the file copy is newer. Restore replaces all records on this device with the
           backup, and saves a safety backup first when there is something to save.
@@ -569,12 +563,12 @@ export function HubImportsPanel({
             className="p-3.5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-sage)] text-xs space-y-2.5"
           >
             <div className="flex items-center gap-2 font-semibold text-[var(--workspace-ink)]">
-              <Lock className={HUB_CLASS_4} aria-hidden="true" />
+              <Lock className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
               <span>
                 Unlock Encrypted Backup &ldquo;{pendingRestorePassphrasePrompt.fileName}&rdquo;
               </span>
             </div>
-            <p className={HUB_CLASS_5}>
+            <p className={HUB_MUTED_TEXT_CLASS}>
               This {pendingRestorePassphrasePrompt.sourceFormat.toUpperCase()} archive is
               encrypted ({pendingRestorePassphrasePrompt.envelope.cipher}). Enter its
               passphrase to inspect records before restoring.
@@ -633,7 +627,7 @@ export function HubImportsPanel({
               <div>
                 <div className="font-semibold text-[var(--workspace-ink)] flex flex-wrap items-center gap-1.5">
                   <CheckCircle2
-                    className={HUB_CLASS_4}
+                    className={HUB_SAGE_ICON_CLASS}
                     aria-hidden="true"
                   />
                   <span>
@@ -954,7 +948,7 @@ export function HubImportsPanel({
         onClick={onOpenCalendarImport}
         className="min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] inline-flex items-center justify-center gap-1.5"
       >
-        <CalendarDays className={HUB_CLASS_4} aria-hidden="true" />
+        <CalendarDays className={HUB_SAGE_ICON_CLASS} aria-hidden="true" />
         <span>Review a Calendar (.ICS) File</span>
       </button>
     </div>
