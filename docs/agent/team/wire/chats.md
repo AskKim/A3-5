@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 15:20 CST — chats (chat: freebuff/r8-row11-opfs-write-retry-2026-12-21)
+
+- Did: Landed R8 row 11: added private OPFS handle-body and quota-retry helpers in opfsStream.ts and routed all three write paths through them; behavior and log text unchanged.
+- Ref: New OPFS write helper test covers clean close, failed body, single quota retry, second quota error and exact messages; storage tests, lint, layers, gates and budget pass; full suite has one pre-existing unrelated hook test failure also failing on base 740f6ba79.
+- Do not repeat: Staging ledger update after landing.
+- Chat: freebuff/r8-row11-opfs-write-retry-2026-12-21
+
 ### 2026-12-21 14:47 CST — chats (chat: freebuff/r8-row19-canvas-clamp-2026-12-21)
 
 - Did: Landed R8 row 19: one shared canvas area clamp in engine primitives, both callers keep their own ceiling defaults, helper grouped with offThreadWorkerClient so bundle numbers stayed unchanged.
