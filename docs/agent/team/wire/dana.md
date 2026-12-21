@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 12:24 CST — dana
+
+- Did: TEST-WEIGHT-SHARED-SETUP-MERGETRAIN-1: cached the seed bare repo in getTemplateBare() and cloned from it in setupBareFixture instead of rebuilding seed files per test; 28 tests still pass; file time 12.60 s -> 12.02 s. Fixture isolation preserved (per-test clones). Template kept local to this file.
+- Ref: commit 083b64e50 landed as merge edcf37bb8 on origin/main (98 s wait); no gate, ceiling or threshold changed; no product code; tsc, focused file, verify:gates and git diff --check passed.
+- Do not repeat: none.
+
 ### 2026-12-21 12:12 CST — dana
 
 - Did: TEST-WEIGHT-SHARED-SETUP-ROUTETABLE-1: shared the real workspace mount across the six mount tests in routeTable.test.tsx via beforeAll (each test now unmounts only its screen); 36 tests still pass; file time 18.27 s -> 12.60 s. tsc, focused file, neighbour developmentScreen.deep.render.test.tsx, verify:gates and git diff --check all passed.
