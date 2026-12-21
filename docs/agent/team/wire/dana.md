@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 09:35 CST — dana
+
+- Did: LISTBOX-ONE-TAB-1: Sire and Dam lists on the Edit animal form are each one Tab stop; ArrowDown/ArrowUp move through options, Enter or Space picks. 292 option buttons left the Tab order (328 to 38). Red-first test in parentPickerCases.render.test.tsx (options tabIndex -1, input tabIndex 0, ArrowDown/ArrowUp/Enter/Space) passes; focused tests 7/7, tsc, verify:gates, build and git diff --check pass. Browser walk at 390x844 and 1280x900: 38 forward stops, Sire stop 23 then Dam stop 26, no invisible/out-of-order/lost stops, no page or console errors, scrollWidth equals innerWidth; a real Sire (Redwood Sterling N3-7) and Dam (Timberline Velvet N4-14) were picked by keyboard and stayed saved after reopen and reload. State page docs/agent/state/LISTBOX-ONE-TAB-1-2026-12-21.md. Code commit 3de1c1bba already on main; this commit adds the red-first test, state page and doc rows.
+- Ref: LISTBOX-ONE-TAB-1 landed: one Tab stop per Sire/Dam list, Arrow keys move, Enter/Space pick, 328 to 38 stops, no keeper-visible look or text change.
+- Do not repeat: Nothing waits on another chat; small-stops and listbox target-size questions from TAB-ORDER-LONGEST-FORM-1 stay with the owner.
+
 ### 2026-12-21 08:50 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 round 1: checked the tree figures and file counts in AskKim/staging plans/workorder-after-tag-tidy.yaml on a fresh AskKim/A3-5 origin/main clone 99926ce6a. Corrected one wrong row: PHASE A state tracked files 244 to 243 and Markdown pages 17 to 16 (was 242 and 15). Kept past dates with was wording and named the commit and command for every count: 1683 files on 2026-12-09 at 69f3c1b8d, 4133 on 2026-12-15 at adbbad160, 5017 tracked files and docs/agent 1925 (state 1647, findings 177) and docs/screenshots 726 on 2026-12-19 at 2a31e6e58; screenshots 0 on 2026-12-20 at 9ee721d12 and 3 now at 99926ce6a; findings 68 to 66 and Markdown pages 29 to 27 at 489a336f2. Staging commit 881308d pushed to AskKim/staging main. No gate, ceiling, budget or gate-read number changed.
