@@ -219,7 +219,7 @@ describe('HubImportsPanel states', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /Merge \(\.JSON \/ \.ZIP\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Restore \/ Replace/ }));
-    fireEvent.click(screen.getByRole('button', { name: /Load \.SQLITE File/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Replace Workspace \(\.SQLITE\)/ }));
     fireEvent.click(screen.getByRole('button', { name: /Import Herd/ }));
 
     const inputs = Array.from(document.querySelectorAll('input[type="file"]')) as HTMLInputElement[];
@@ -269,7 +269,7 @@ describe('HubImportsPanel states', () => {
     render(<HubImportsPanel {...props} />);
     const reason = document.getElementById('hub-test-import-sqlite-reason');
     expect(reason?.textContent).toMatch(/SQLITE.*disabled in/i);
-    const sqliteButton = screen.getByRole('button', { name: /Load \.SQLITE File/ });
+    const sqliteButton = screen.getByRole('button', { name: /Replace Workspace \(\.SQLITE\)/ });
     expect(sqliteButton.getAttribute('aria-describedby')).toBe('hub-test-import-sqlite-reason');
     expect((sqliteButton as HTMLButtonElement).disabled).toBe(true);
     expect(props.handleSqliteUpload).not.toHaveBeenCalled();
