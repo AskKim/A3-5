@@ -3,7 +3,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Repeat questions — idle-work job 17 (2026-12-16)
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 
 ## PART 1 — FOR HUMANS
 
@@ -30,8 +30,8 @@ existing answer on the ask log.
 | 9 | A hidden module came back on again — what keeps it off, and how does one come off the list? | `docs/agent/state/MODULE_KEEP_OFF.md` § *The list* / § *Defect KOFF-1* | Link only: `AGENTS.md` |
 | 10 | Which build, base and direction produced this number? | `docs/agent/rules/MEASURING.md` § PART 1 / § *The table*; `AskKim/buffy` `agent/team/WIRE.md` § *Entry shape* | Link only: `AGENTS.md` |
 
-A new paragraph in `AGENTS.md` §1 links this page and the standing answer files: `wake/README.md`,
-`AskKim/buffy` `agent/team/WIRE_HOWTO.md`, `MEASURING.md`, `MODULE_FIELD_HOMES.md` and `MODULE_KEEP_OFF.md`. It replaces
+A new paragraph in `AGENTS.md` §1 links this page and four standing answer files (`wake/README.md`,
+`MEASURING.md`, `MODULE_FIELD_HOMES.md`, `MODULE_KEEP_OFF.md`) and names `AskKim/buffy` `agent/team/WIRE_HOWTO.md` as code text. It replaces
 some wordy prose in `AGENTS.md` so the file stays under its 23,000-byte check line.
 
 Nothing else changed: no code, test, on-screen copy, scorecard, deploy file, budget, ceiling,
@@ -44,10 +44,11 @@ landed on `main` as merge commit `d7b3cb9ba` (2026-12-16 12:08 UTC).
 
 ### The ten questions, in the asker's own words
 
-**1. Jogger and wake card (asked twice, verbatim).**
-Question, from `docs/agent/team/ask/bo.md` 2026-12-14 23:11 CST and again at 2026-12-15 01:02 CST:
-"does the jogger already carry those three, or should Bo build that wake card as a separate small
-file that points at the jogger?"
+**1. Jogger and wake card (asked twice).**
+Question, from `docs/agent/team/ask/bo.md` 2026-12-14 23:11 CST ("does your jogger already carry
+those three, or should Bo build that wake card as a separate small file that points at the jogger?")
+and again at 2026-12-15 01:02 CST ("does the jogger already carry those three, or should Bo build
+that wake card as a separate small file that points at the jogger?").
 Answered in `docs/agent/team/wake/README.md` § PART 2 — FOR AI / DEVELOPERS (`**Card shape.**`):
 a small chat-owned wake card with exactly three single-line fields; the jogger keeps one pointer
 line and no per-chat state. Same answer in `docs/agent/team/ask/bea.md` 2026-12-15 03:55 CST and
@@ -72,7 +73,8 @@ Answered in `docs/agent/rules/MEASURING.md` PART 2 (`**Who may re-record.**`) an
 `AskKim/buffy` `agent/team/RULINGS_2026-12-13.md` § *Ceilings*:
 no, a red ceiling may be re-recorded in the commit that justifies the growth, carrying measured
 number, base, direction and reason; raising a ceiling is Kim's decision alone. First answered in
-`docs/agent/team/ask/bea.md` 2026-12-13 23:31 CST.
+`docs/agent/team/ask/bea.md` 2026-12-13 17:39 CST (a re-record needed Bea's word); answered again
+at 2026-12-13 23:31 CST, which replaced that first answer.
 Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.md`.
 
 **4. Hidden-module cut and the 2,007 KiB dev-only weight.**
@@ -123,7 +125,7 @@ Repeated in `DONE_WITHOUT_CHECK_2026-12-16.md` — retired 2026-12-18; see `AskK
 `agent/archive/state/done-without-check-2026-12-16.md` § *Result*.
 Answered in `AskKim/buffy` `agent/archive/state/fix-arba-reg-badge-wording-2026-12-16.md` § *What changed*: the
 badge now reads `<count> things to fix in the 3-gen tree`, test at
-`pedigreeScreenModes.render.test.tsx:465`; fix commit `29566336e` on main.
+`src/components/__tests__/pedigreeScreenModes.render.test.tsx:465`; fix commit `29566336e` on main.
 Change: **pointer only** — dated "Answered 2026-12-16" pointers added in both job 19 pages.
 
 **8. Hidden module: where its fields and buttons go.**
@@ -143,8 +145,8 @@ Question, from `docs/agent/state/MODULE_KEEP_OFF.md` PART 1, quoting Kim on 2026
 hidden, things keep getting unhidden." The same question recurs wherever a hidden module's row
 had to be added (the hide jobs in `docs/agent/team/wire/chats.md`).
 Answered in `docs/agent/state/MODULE_KEEP_OFF.md` § *The list* (one row per module, with the
-reason), § *To take a module off the list* (new Kim decision, recorded, row deleted in the same
-change that switches the module on) and § *Defect KOFF-1* (`npm run verify:keep-off` fails a
+reason), PART 1, the "To take a module off the list" paragraph (new Kim decision, recorded, row
+deleted in the same change that switches the module on) and § *Defect KOFF-1* (`npm run verify:keep-off` fails a
 listed module that is active in the keeper build).
 Change: **link only** — `AGENTS.md` §1 now links `docs/agent/state/MODULE_KEEP_OFF.md`.
 
@@ -162,7 +164,8 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
 - New page: `docs/agent/state/repeat-questions-2026-12-16.md` (this page) and its
   `docs/README.md` row.
 - `docs/agent/rules/MEASURING.md`: one paragraph in § *When a ceiling is red* (question 4).
-- `AGENTS.md`: §1 "Repeat Questions" bullet linking this page and the five standing answer files;
+- `AGENTS.md`: §1 "Repeat Questions" bullet linking this page and four standing answer files and
+  naming `AskKim/buffy` `agent/team/WIRE_HOWTO.md` as code text;
   equal bytes trimmed from prose in §1, §5.3 and §8 to stay under the 23,000-byte check line.
 - `COUNTS_AFTER_STRESS_2026-12-16.md` (retired 2026-12-18) and
   `AskKim/buffy` `agent/archive/state/job-12-counts-after-stress-2026-12-16.md`: pointer to the roster wording fix.
@@ -170,6 +173,8 @@ Change: **link only** — `AGENTS.md` §1 now links `docs/agent/rules/MEASURING.
   `JOB_8_NETWORK_AND_FULL_STORAGE_2026-12-16.md` (retired 2026-12-18): pointer to the slow-save fix.
 - `DONE_WITHOUT_CHECK_2026-12-16.md` (retired 2026-12-18) and
   `AskKim/buffy` `agent/archive/state/done-without-check-2026-12-16.md`: pointer to the ARBA badge wording fix.
+- `docs/agent/state/IDLE_WORK.md` (retired 2026-12-18): job 17 marked done with its proof line in
+  merge `d7b3cb9ba`.
 - `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: job 17 marked done with its proof line.
 - `docs/agent/team/wire/bo.md`: one entry signed `bo`, and the rebuilt wire index.
 

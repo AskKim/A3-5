@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:30 CST — dana
+
+- Did: Fixed four repo-checkable breaks in docs/agent/state/repeat-questions-2026-12-16.md, ref REPEAT-QUESTIONS-FIX-1: Q1 now quotes both ask entries (23:11 says your jogger, 01:02 says the jogger) and drops the verbatim word; Q3 first answer now 17:39 CST with 23:31 replacing it; Q7 test path now src/components/__tests__/pedigreeScreenModes.render.test.tsx:465; Q9 now names the PART 1 paragraph instead of a heading; AGENTS paragraph now says WIRE_HOWTO is named as code text; Files changed adds docs/agent/state/IDLE_WORK.md (retired 2026-12-18) from merge d7b3cb9ba. Docs only.
+- Ref: REPEAT-QUESTIONS-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 15:51 CST — dana
 
 - Did: PLAN-COUNTS-TO-JOBS-1 final correction: restored 'two-line JSDoc' and 'the two-line comment' in AskKim/staging plans/handoff-v4-post-extraction-launch-readiness.yaml X6 row L17, keeping the rest of the row as it was, commit 6e86df1. This closes the job: 20 Dana staging commits from 2decedb to 6e86df1, 18 distinct plan rows or steps changed (21 row edits including restorations and this correction), plus one empty commit cb7eba0. A3-5 carries only this wire record.
