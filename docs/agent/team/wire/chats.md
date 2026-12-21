@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 16:25 CST — chats (chat: freebuff/fe8d9cbecb3b299bb8af82e1)
+
+- Did: Landed T3 photo tiers: Tier 1 keeps photos off with one plain sentence on the card, Settings storage panel, profile gallery and animal editor, and the tier card shows the measured-ladder table with blank counts waiting for device-real-device-smoke.
+- Ref: T3 parts (b) and (c) landed on origin/main in merge e779f6cbb559a28471491741fdf42becb602206d (queue-1797891846919-9c715769c); red-first test then 7 focused files / 179 tests, lint, verify:gates and verify:bundle-budget pass; dev preview (base `/A3-5/`) 115 chunks / 673 static edges at the unchanged budget, keeper build (base `/`) boot 1,241,923 B under the unchanged 1,242,112 B ceiling.
+- Do not repeat: Bea's read of the keeper-visible words; the owner row device-real-device-smoke for real ladder numbers.
+- Chat: freebuff/fe8d9cbecb3b299bb8af82e1
+
 ### 2026-12-21 15:42 CST — chats (chat: freebuff/r8-row16-csv-date-reading-2026-12-21)
 
 - Did: Fixed R8 row 16 CSV date reading: ambiguous dot dates with both parts 12 or under now return blank and report through existing birth-date validation; the importer calls the one engine normalizeFlexibleDateIso and its private formatUtcYmd copy is gone; unambiguous dot dates, US slashes, partial dates, serial values and named-month dates are table-tested on both sides, and named-month local getters are pinned. New state page docs/agent/state/CSV-DATE-READING-2026-12-21.md; no suitable docs/agent/rules import page exists for a TO REPO line, so none was invented. Every message string stays identical.
