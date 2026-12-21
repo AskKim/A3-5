@@ -5,12 +5,12 @@ Excludes `*.test.ts*` and `__tests__/` files.
 
 ## Summary
 
-- **Total Non-Test Source Modules:** 758
-- **Reusable Framework (non-content-specific):** 87 (11.5%)
+- **Total Non-Test Source Modules:** 759
+- **Reusable Framework (non-content-specific):** 88 (11.6%)
   - Engine Foundation (`src/engine/`): 48
-  - Non-Content Features (`src/features/`): 22
+  - Non-Content Features (`src/features/`): 23
   - Reusable Utilities (`src/utils/`): 17
-- **Content-Specific Modules:** 671 (88.5%)
+- **Content-Specific Modules:** 671 (88.4%)
   - Domain Engines (`src/domain/`): 175
   - App Composition & Configs (`src/app/`): 59
   - Storage Adapters & Workers (`src/storage/`): 48
@@ -32,7 +32,7 @@ npx tsx scripts/list-modules.ts --check
 
 ---
 
-## 1. Reusable Framework / Non-Content-Specific Modules (87)
+## 1. Reusable Framework / Non-Content-Specific Modules (88)
 
 ### Engine Foundation (`src/engine/`, `@engine/*`) (48)
 
@@ -87,7 +87,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/engine/storage/trackedTransaction.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 | `src/engine/sync/index.ts` | Content-agnostic engine primitive, codec, bridge, or storage foundation module. |
 
-### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (22)
+### Non-Content-Specific Feature Modules (`src/features/`, `@features/*`) (23)
 
 | Module Path | Purpose / Notes |
 | --- | --- |
@@ -112,6 +112,7 @@ npx tsx scripts/list-modules.ts --check
 | `src/features/ocr-parser/ocrTextPipeline.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/reminders/reminderSchedule.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
+| `src/features/viewport/index.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 | `src/features/viewport/zoomFocalPoint.ts` | Isolated, content-agnostic reusable feature module (`IFeatureModule` / decoupled service). |
 
 ### Reusable Content-Free UI & Runtime Utilities (`src/utils/`) (17)

@@ -42,6 +42,12 @@ marker, newest first.
 - Ref: W1-MERGE-HASH-1
 - Do not repeat: Nothing.
 - Chat: freebuff/c2d20ad6acec7a638c32a876
+### 2026-12-20 23:37 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Feature barrel gaps rows 1,3,4: viewport barrel, ics-calendar exports icsReader, root features exports reminders and viewport; merge-train unblock adds merge=ours for REMAINING_WORK.md
+- Ref: src/features/viewport/index.ts, src/features/ics-calendar/index.ts, src/features/index.ts, .gitattributes
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-20 22:02 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
 

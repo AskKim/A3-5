@@ -9,3 +9,4 @@
  */
 
 export * from './icsBuilder';
+export * from './icsReader';
