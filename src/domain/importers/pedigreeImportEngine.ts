@@ -817,11 +817,18 @@ export function buildPedigreeImportPreview(
     if (binaryUnsupportedNames.length > 0) {
       const sample = binaryUnsupportedNames.slice(0, 4).join(', ');
       const xpedx = binaryUnsupportedNames.find((name) => /\.xpedx$/i.test(name));
-      warnings.push(
-        xpedx
-          ? `Skipped "${xpedx}": Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`
-          : `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
-      );
+      const sqlite = binaryUnsupportedNames.find((name) => /\.(?:sqlite|sqlite3|db)$/i.test(name));
+      if (xpedx) {
+        warnings.push(`Skipped "${xpedx}": Evans .XPEDX pedigree file; the .XPEDX reader is not built yet.`);
+      } else if (sqlite) {
+        warnings.push(
+          `Skipped "${sqlite}": it is an app .SQLITE backup; restore it with Replace Workspace (.SQLITE) in section 2A above.`
+        );
+      } else {
+        warnings.push(
+          `Skipped unsupported file(s) (${sample}). Save Excel sheets as CSV; export other programs' pedigrees as CSV.`
+        );
+      }
     }
 
     // A table with no name column is not refused: the keeper's tag is still a real record, and the
