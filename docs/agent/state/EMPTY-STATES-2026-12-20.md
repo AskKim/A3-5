@@ -23,11 +23,11 @@ No count, filter, or stored value changed. No change to `src/App.tsx` or the boo
 
 | File | Old sentence or behavior | New sentence or behavior |
 | --- | --- | --- |
-| `src/components/economics/LedgerTab.tsx` (ledger empty, no filter) | `No ledger entries match the current filter. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.` | `No ledger entries yet. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.` (filter wording remains only when a filter is active) |
+| `src/components/economics/LedgerTab.tsx` (ledger empty, no filter) | `No ledger entries match the current filter.` | `No ledger entries yet. Record bedding, vet bills, equipment, show entries, or sales with compressed receipt photos.` (filter wording remains only when a filter is active) |
 | `src/components/economics/LedgerTab.tsx` (Per Litter margin empty) | `No breeding / litter records found for this species and date window yet.` | `No breeding or litter records in this date window yet. Log a breeding in Breeding Record to see its margin.` |
 | `src/components/economics/LedgerTab.tsx` (Per Animal margin empty) | `No individual animals have financial revenue or expenses in this window yet.` | `No animal has revenue or expenses in this window yet. Link a ledger entry to an animal or record a sale or purchase in Herd to see its margin.` |
-| `src/components/MileageTaxPanel.tsx` (mileage empty, no filter) | `No mileage logs match the current filter. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.` | `No mileage logs yet. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.` (filter wording remains only when a filter is active) |
-| `src/components/settings-sync/CalendarSection.tsx` (calendar export empty) | `0 open dated tasks available` | `No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.` |
+| `src/components/MileageTaxPanel.tsx` (mileage empty, no filter) | `No mileage logs match the current filter.` | `No mileage logs yet. Track show travel, vet runs, feed pickups, and deliveries for IRS Schedule F / C tax deduction documentation.` (filter wording remains only when a filter is active) |
+| `src/components/settings-sync/CalendarSection.tsx` (calendar export empty) | Old sentence no longer applies; `src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx:872` asserts `0 open dated tasks available` is null. | `No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.` |
 | `src/components/breeding/PairingLoggerSection.tsx` (dead hint) | `No Master Task List tasks are set up for this species yet.` | Removed; no line is shown for that unreachable branch. |
 | `src/components/ShowsScreen.tsx` (show editor active stock) | `activeAnimals={animals}` | `activeAnimals={activeAnimals}`, where `activeAnimals` filters out animals for which `isAnimalArchived` is true. |
 
@@ -57,9 +57,11 @@ the species editor keeps wean age at 1 day or more, so the branch was dead code.
 `breedingScreen.deep.render.test.tsx` showed the dead `No Master Task List tasks...` span and
 `showsScreen.render.test.tsx` showed archived `Hazel` in the active picker.
 
-**Green.** The two new tests pass, and the five related suites pass together: 141 tests across
+**Green.** The two new tests pass, and the five related suites pass together: 147 tests across
 `breedingScreen.deep.render`, `showsScreen.render`, `economicsLedger.render`,
-`mileageTaxPanelWorkflows.render` and `settingsAndSyncScreenFlows.render`.
+`mileageTaxPanelWorkflows.render` and `settingsAndSyncScreenFlows.render` (44 + 26 + 15 + 13 + 49).
+Six more than the 141 first counted: 2 high-zoom entry-button cases in `680774287` and 4 high-zoom
+show-editor modal cases in `e10120251`.
 
 **Checks.**
 

@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:28 CST — dana
+
+- Did: EMPTY-STATES-FIX-1: fixed docs/agent/state/EMPTY-STATES-2026-12-20.md: shortened the old ledger quote to the line at src/components/economics/LedgerTab.tsx:308, shortened the old mileage quote to the line at src/components/MileageTaxPanel.tsx:540, marked the old calendar sentence as no longer applying with the null assertion at src/components/__tests__/settingsAndSyncScreenFlows.render.test.tsx:872, and corrected the five-suite count from 141 to 147 (44 + 26 + 15 + 13 + 49); six extra cases come from 680774287 and e10120251.
+- Ref: EMPTY-STATES-FIX-1
+- Do not repeat: Nothing.
+
 ### 2026-12-20 20:05 CST — dana (chat: freebuff/921aa61fc817085100474f4a)
 
 - Did: RED-COVERAGE-TESTS-1: repaired the two stale tests that made verify:coverage red on fresh main. backupExportSurfaces.render.test.tsx:384 expected old button /Load \.SQLITE File/i and failed Unable to find accessible button; fe01e4f37 intentionally renamed it to Replace Workspace (.SQLITE), pinned by importExportHubSqliteWords.render.test.tsx, so the expectation now uses the new exact name. modularLayerArchitecture.test.ts:243 expected viteConfig to contain '\''es2018'\''; cddb9a55f moved vite.config.ts to BUILD_SYNTAX_TARGETS in scripts/buildTargets.ts (still contains es2018, enforced by verify:browser-floor), so the test now imports BUILD_SYNTAX_TARGETS, asserts it contains es2018 and viteConfig contains BUILD_SYNTAX_TARGETS. KNOWLEDGE_BASE test line count regenerated. No test deleted, no known-red row, no ceiling or floor changed. Before: verify:coverage exit 1 with 2 failing tests; after: exit 0 PASS, 9596 total tests, 0 failed (9595 passed, 1 skipped); coverage statements 94.98 percent, branches 86.44 percent, functions 93.25 percent, lines 96.19 percent. Focused vitest 6 files / 70 tests pass; tsc pass; verify:gates pass. Commit ffcb3ab94 pushed 2026-12-21 02:04:20 UTC, landed on main as c44dfccbc at 2026-12-21 02:04:34 UTC (wait 14 s).
