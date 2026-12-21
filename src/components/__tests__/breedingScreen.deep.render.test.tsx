@@ -150,14 +150,14 @@ function renderScreen(overrides: Partial<ScreenProps> = {}) {
 
 function openOutcomeFor(index = 0) {
   const buttons = screen.getAllByRole('button', {
-    name: new RegExp(`Log ${profile.birthEventLabel} / Counts`),
+    name: /Record births \/ counts/
   });
   fireEvent.click(buttons[index]);
   return screen.getByRole('dialog', { name: 'Update Kindling' });
 }
 
 function submitOutcome() {
-  fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
   // A 0-live, 0-stillborn litter asks once before it saves; these tests keep that path moving.
   const confirm = screen.queryByRole('button', { name: /Yes, no .* save it/ });
   if (confirm) fireEvent.click(confirm);
@@ -394,7 +394,7 @@ describe('BreedingScreen pairing logger', () => {
     fireEvent.change(screen.getByLabelText(`Dam (${profile.femaleLabel})`), {
       target: { value: dam.id },
     });
-    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type a new name/ })[0]);
     expect((submit as HTMLButtonElement).disabled).toBe(true);
     expect(
       screen.getByText(
@@ -458,7 +458,7 @@ describe('BreedingScreen pairing logger', () => {
     expect(screen.queryByText(/3-Gen Known: \d+ \/ \d+/)).toBeNull();
     expect(screen.queryByText(/Coat Explorer/i)).toBeNull();
     expect(screen.queryByText(/Pairing Comparison Matrix/i)).toBeNull();
-    const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ });
+    const cascade = screen.getByRole('checkbox', { name: /Schedule/ });
     expect((cascade as HTMLInputElement).checked).toBe(true);
     fireEvent.click(cascade);
     expect((cascade as HTMLInputElement).checked).toBe(false);
@@ -466,12 +466,12 @@ describe('BreedingScreen pairing logger', () => {
 
   it('words the subtitle from the genetics switch and re-words it on a sandbox override', () => {
     renderScreen();
-    const subtitle = screen.getByText(/Select or quick-type a/);
-    expect(subtitle.textContent).toContain('log the pairing and auto-schedule workspace tasks.');
-    expect(screen.queryByText(/coat color Punnett ratios/)).toBeNull();
+    const subtitle = screen.getByText(/Pick a/);
+    expect(subtitle.textContent).toContain('log the pairing and schedule tasks.');
+    expect(screen.queryByText(/coat color chances/)).toBeNull();
 
     act(() => setSandboxModuleOverride('genetics', 'active'));
-    expect(screen.getByText(/coat color Punnett ratios/)).toBeTruthy();
+    expect(screen.getByText(/coat color chances/)).toBeTruthy();
   });
 
   it('names the missing parent and date instead of printing a count of zero chores', () => {
@@ -485,7 +485,7 @@ describe('BreedingScreen pairing logger', () => {
       target: { value: dam.id },
     });
     expect(screen.getByText('To preview the tasks, pick a Buck.')).toBeTruthy();
-    const cascade = screen.getByRole('checkbox', { name: /Auto-cascade/ }) as HTMLInputElement;
+    const cascade = screen.getByRole('checkbox', { name: /Schedule/ }) as HTMLInputElement;
     expect(cascade.disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText('Breeding Date'), { target: { value: '' } });
@@ -529,7 +529,7 @@ describe('BreedingScreen pairing logger', () => {
 
   it('keeps the quick-typed parent fields neutral until a name is typed, then marks needs attention', () => {
     renderScreen();
-    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type a new name/ })[0]);
     const input = screen.getByLabelText(`Sire (${profile.maleLabel})`) as HTMLInputElement;
     const helperText = `Auto-adds to ${profile.name} Herd as ${profile.maleLabel} (Needs Attention)`;
     expect(input.className).toContain('border-[var(--workspace-border)]');
@@ -821,7 +821,7 @@ describe('BreedingScreen ledger', () => {
 
   it('opens the printable breeding certificate and edits its note', () => {
     renderScreen();
-    fireEvent.click(screen.getAllByRole('button', { name: /Breeding Cert/ })[0]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Breeding certificate/ })[0]);
     expect(
       screen.getByRole('dialog', {
         name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
@@ -846,12 +846,12 @@ describe('BreedingScreen litter outcome modal', () => {
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
 
-    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(screen.getByLabelText('Kindling date'), {
       target: { value: '2026-04-02' },
     });
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '7' } });
     fireEvent.change(screen.getByLabelText(/^Stillborn/), { target: { value: '1' } });
-    fireEvent.change(screen.getByLabelText(/^Fostered/), { target: { value: '-1' } });
+    fireEvent.change(screen.getByLabelText(/^Fostered kits/), { target: { value: '-1' } });
     fireEvent.change(screen.getByLabelText(/^Weaned/), { target: { value: '5' } });
     fireEvent.change(screen.getByLabelText('Scan Date'), {
       target: { value: '2026-03-20' },
@@ -927,7 +927,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     // The dialog opens on a blank date now, and a Born outcome without a real date is refused
     // before any draft is checked, so give it the kindling date this case is not about.
-    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(screen.getByLabelText('Kindling date'), {
       target: { value: '2026-04-02' },
     });
     fireEvent.change(screen.getByLabelText(/^Born/), {
@@ -962,7 +962,7 @@ describe('BreedingScreen litter outcome modal', () => {
     openOutcomeFor(0);
     // A blank kindling date is refused before the save reaches the importer, so set it first: this
     // case is about the importer's refusal, not about the date rule.
-    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(screen.getByLabelText('Kindling date'), {
       target: { value: '2026-04-02' },
     });
     submitOutcome();
@@ -1027,7 +1027,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     const dialog = openOutcomeFor(0);
-    fireEvent.change(within(dialog).getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(within(dialog).getByLabelText('Kindling date'), {
       target: { value: '2099-01-25' },
     });
     expect(within(dialog).getAllByText('Kindling cannot come after today.')).toHaveLength(1);
@@ -1049,7 +1049,7 @@ describe('BreedingScreen litter outcome modal', () => {
       within(dialog).getAllByText('Pick the actual kindling date before saving.')
     ).toHaveLength(1);
     expect(
-      within(dialog).getByLabelText('Actual Kindling Date').getAttribute('aria-invalid')
+      within(dialog).getByLabelText('Kindling date').getAttribute('aria-invalid')
     ).toBe('true');
   });
 
@@ -1103,7 +1103,7 @@ describe('BreedingScreen litter outcome modal', () => {
     );
     renderScreen({ onUpdateOutcome });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(screen.getByLabelText('Kindling date'), {
       target: { value: '2026-04-02' },
     });
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });
@@ -1133,7 +1133,7 @@ describe('BreedingScreen litter outcome modal', () => {
     const onGoToHerd = vi.fn();
     renderScreen({ onUpdateOutcome, onGoToHerd });
     openOutcomeFor(0);
-    fireEvent.change(screen.getByLabelText('Actual Kindling Date'), {
+    fireEvent.change(screen.getByLabelText('Kindling date'), {
       target: { value: '2026-04-02' },
     });
     fireEvent.change(screen.getByLabelText(/^Born/), { target: { value: '12' } });

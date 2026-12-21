@@ -349,7 +349,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
 
             {(pedigreePrintOptions.showWeights ?? true) && (
               <label
-                title="Display weights in traditional ARBA lbs.oz dot format (e.g., 10.04)"
+                title="Show weights as pounds and ounces (for example 10.04)"
                 className="inline-flex items-center gap-1.5 cursor-pointer select-none whitespace-nowrap"
               >
                 <input
@@ -363,7 +363,7 @@ export function PedigreeStylePanel(props: PedigreeStylePanelProps) {
                   }
                   className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
-                <span>ARBA lbs.oz (10.04)</span>
+                <span>Pounds &amp; ounces (10.04)</span>
               </label>
             )}
 

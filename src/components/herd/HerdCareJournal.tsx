@@ -234,7 +234,7 @@ export function HerdCareJournal({
             className="min-h-[44px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1 whitespace-nowrap"
           >
             <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-            Log Weight / Care
+            Log weight or care
           </button>
         </div>
       </div>
@@ -350,10 +350,10 @@ export function HerdCareJournal({
           })()}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <label className={CARE_FIELD_LABEL_CLASS}>
-              Short summary
+              Short note (optional)
               <input
                 type="text"
-                placeholder="Short summary (e.g. 12-week weight check)"
+                placeholder="Short note (e.g. 12-week weight check)"
                 value={logTitle}
                 onChange={(e) => setLogTitle(e.target.value)}
                 className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
@@ -396,10 +396,10 @@ export function HerdCareJournal({
             <ActionNotice notice={showLegNotice.notice} onDismiss={showLegNotice.dismiss} />
           )}
           <label className={CARE_FIELD_LABEL_CLASS}>
-            Optional notes
+            More details (optional)
             <input
               type="text"
-              placeholder="Optional notes"
+              placeholder="Anything else to remember"
               value={logNotes}
               onChange={(e) => setLogNotes(e.target.value)}
               className="block w-full min-h-[38px] px-2.5 py-1 rounded-lg bg-[var(--workspace-surface)] border border-[var(--workspace-border)]"
@@ -583,7 +583,7 @@ export function HerdCareJournal({
 
       {activeAnimalLogs.length === 0 ? (
         <p className="text-xs text-[var(--workspace-muted)]">
-          No care or weight entries yet. Use Log Weight / Care above to add the first entry.
+          No care or weight entries yet. Use Log weight or care above to add the first entry.
         </p>
       ) : (
         <div className="divide-y divide-[var(--workspace-border)]">

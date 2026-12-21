@@ -173,14 +173,14 @@ describe('HerdScreen strong residuals — preview photo state', () => {
       photos: [makePrimaryPhoto('photo-willow', willow.id, false)],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     await screen.findByRole('dialog', { name: /Formal Pedigree/ });
     await waitFor(() => expect(harness.loadAnimalPhotoDataUrl).toHaveBeenCalled());
     // Let the resolved photo land in state, so the untick below has one to clear.
     await act(async () => {});
     const before = harness.loadAnimalPhotoDataUrl.mock.calls.length;
 
-    const photoToggle = () => screen.getByLabelText('Include Primary Photo (This Export)');
+    const photoToggle = () => screen.getByLabelText('Include primary photo');
     fireEvent.click(photoToggle());
     await waitFor(() => expect((photoToggle() as HTMLInputElement).checked).toBe(false));
 
@@ -196,7 +196,7 @@ describe('HerdScreen strong residuals — preview photo state', () => {
       photos: [makePrimaryPhoto('photo-willow', willow.id, true)],
     });
 
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     await screen.findByRole('dialog', { name: /Formal Pedigree/ });
 
     expect(harness.loadAnimalPhotoDataUrl).not.toHaveBeenCalled();
@@ -206,7 +206,7 @@ describe('HerdScreen strong residuals — preview photo state', () => {
   it('skips family-portrait hydration when no relative carries a photo', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     const layout = await screen.findByLabelText('Pedigree layout preset');
     fireEvent.change(layout, { target: { value: 'family_portrait' } });
 
@@ -222,12 +222,12 @@ describe('HerdScreen strong residuals — preview photo state', () => {
   it('fills the breeder contact line into the formal pedigree on first open', async () => {
     renderHerd({ selectedAnimalId: willow.id });
 
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     const dialog = await screen.findByRole('dialog', { name: /Formal Pedigree/ });
     expect(dialog.textContent).toContain('Willow');
 
     // A second press rebuilds the same preview with the contact line already set.
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     expect(await screen.findByRole('dialog', { name: /Formal Pedigree/ })).toBeTruthy();
   });
 });
@@ -301,7 +301,7 @@ describe('HerdScreen strong residuals — selection and care entry', () => {
   it('clamps malformed health scores to zero instead of saving them raw', async () => {
     const harness = renderHerd({ selectedAnimalId: willow.id });
 
-    fireEvent.click(screen.getByRole('button', { name: /Log Weight \/ Care/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
     fireEvent.change(screen.getByLabelText('Care or weight log entry type'), {
       target: { value: 'Health Score / BCS' },
     });

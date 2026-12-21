@@ -322,11 +322,11 @@ describe('PrintPreviewModal option rails', () => {
     expect(layoutSelect.value).toBe(quickPreset.layoutPreset);
 
     fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
-    expect(within(toolbar).queryByLabelText('ARBA lbs.oz (10.04)')).toBeNull();
+    expect(within(toolbar).queryByLabelText('Pounds & ounces (10.04)')).toBeNull();
     fireEvent.click(within(toolbar).getByLabelText('Show Weights'));
 
     const arbaToggle = within(toolbar).getByLabelText(
-      'ARBA lbs.oz (10.04)'
+      'Pounds & ounces (10.04)'
     ) as HTMLInputElement;
     fireEvent.click(arbaToggle);
     expect(arbaToggle.checked).toBe(true);

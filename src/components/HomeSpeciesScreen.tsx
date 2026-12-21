@@ -465,7 +465,7 @@ export function HomeSpeciesScreen({
                   onClick={handleSaveVaultBackup}
                   className="min-h-[36px] px-3 py-1 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-[11px] font-semibold whitespace-nowrap disabled:opacity-60"
                 >
-                  {backupSaving ? 'Saving...' : 'Save to Vault'}
+                  {backupSaving ? 'Saving...' : 'Save a backup'}
                 </button>
               )}
               {onOpenImportExportHub && (
@@ -483,7 +483,7 @@ export function HomeSpeciesScreen({
                   onClick={() => void onSnoozeBackupReminder(24)}
                   className="min-h-[36px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:bg-[var(--workspace-subtle)] text-[11px] font-medium whitespace-nowrap"
                 >
-                  Snooze 24h
+                  Remind me in 24 hours
                 </button>
               )}
             </div>
@@ -673,7 +673,7 @@ export function HomeSpeciesScreen({
                   className="min-h-[32px] px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-[11px] font-semibold inline-flex items-center gap-1.5 disabled:opacity-45 whitespace-nowrap"
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                  Export Agenda .ICS ({agenda.exportableTasks.length})
+                  Export calendar (.ICS) ({agenda.exportableTasks.length})
                 </button>
               )}
             </div>
@@ -806,7 +806,7 @@ export function HomeSpeciesScreen({
       <section className="space-y-3" style={{ order: 4 }}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-semibold">
-            Your Livestock ({snapshot.speciesProfiles.length})
+            Species ({snapshot.speciesProfiles.length})
           </h2>
           <span className="text-xs text-[var(--workspace-muted)]">
             Use ↑ ↓ arrows (or drag a card) to sort
@@ -1265,7 +1265,7 @@ export function HomeSpeciesScreen({
               className="w-full min-h-[48px] px-5 py-3 rounded-2xl border border-[var(--workspace-border)] bg-[var(--workspace-surface)] hover:border-[var(--workspace-sage)] hover:bg-[var(--workspace-subtle)]/50 text-xs font-semibold text-[var(--workspace-ink)] inline-flex items-center justify-center gap-2 transition-colors"
             >
               <ArrowLeftRight className="w-4 h-4 text-[var(--workspace-sage)]" aria-hidden="true" />
-              Open Import/Export (Backups, Restore &amp; Sync)
+              Open Import / Export
             </button>
           )}
         </div>

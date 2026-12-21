@@ -109,7 +109,7 @@ function renderScreen(overrides: Partial<ScreenProps> = {}) {
 
 function openOutcome() {
   fireEvent.click(
-    screen.getAllByRole('button', { name: new RegExp(`Log ${profile.birthEventLabel} / Counts`) })[0]
+    screen.getAllByRole('button', { name: /Record births \/ counts/ })[0]
   );
   return screen.getByRole('dialog', { name: 'Update Kindling' });
 }
@@ -129,10 +129,10 @@ describe('BreedingScreen residual pairing paths', () => {
     // Units: each count is animals of this species, never a weight.
     expect(within(dialog).getByLabelText('Born (kits)')).toBeTruthy();
     expect(within(dialog).getByLabelText('Stillborn (kits)')).toBeTruthy();
-    expect(within(dialog).getByLabelText(/^Fostered \(kits/)).toBeTruthy();
+    expect(within(dialog).getByLabelText(/^Fostered kits/)).toBeTruthy();
     expect(within(dialog).getByLabelText('Weaned (kits)')).toBeTruthy();
 
-    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(within(dialog).getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-15' },
     });
     const warning = within(dialog).getByRole('status').textContent ?? '';
@@ -140,7 +140,7 @@ describe('BreedingScreen residual pairing paths', () => {
     expect(warning).toContain('14 days after the due date');
 
     // A date near the due date says nothing at all.
-    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(within(dialog).getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-02' },
     });
     expect(within(dialog).queryByRole('status')).toBeNull();
@@ -172,7 +172,7 @@ describe('BreedingScreen residual pairing paths', () => {
     fireEvent.change(screen.getByLabelText(`Sire (${profile.maleLabel})`), {
       target: { value: sire.id },
     });
-    fireEvent.click(screen.getAllByRole('button', { name: /Or type new/ })[1]);
+    fireEvent.click(screen.getAllByRole('button', { name: /Or type a new name/ })[1]);
     const damInput = screen.getByLabelText(`Dam (${profile.femaleLabel})`) as HTMLInputElement;
     expect(damInput.placeholder).toBe(`Type unlisted ${profile.femaleLabel} name...`);
     expect(
@@ -289,7 +289,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(screen.queryByRole('button', { name: '+21d' })).toBeNull();
 
     // Saving another outcome field does not drop the stored Growth milestone.
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     expect(onUpdateOutcome.mock.calls[0][1].litterWeightMilestones?.[0]).toMatchObject({
       ageDays: 21,
@@ -321,7 +321,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     const weaningDate = within(dialog).getByLabelText('Weaning Date') as HTMLInputElement;
     expect(weaningDate.value).toBe('2026-05-14');
     fireEvent.change(weaningDate, { target: { value: '2026-05-20' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     expect(onUpdateOutcome.mock.calls[0][1].weanedDateIso).toBe('2026-05-20');
   });
@@ -351,7 +351,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(
       within(dialog).getAllByText('Weaning cannot come before the kindling date.')
     ).toHaveLength(1);
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     await waitFor(() => expect(onUpdateOutcome).not.toHaveBeenCalled());
   });
 
@@ -374,11 +374,11 @@ describe('BreedingScreen residual litter outcome paths', () => {
     const dialog = openOutcome();
     expect(within(dialog).queryByText(/Stud \/ Service Fee/)).toBeNull();
     expect(within(dialog).queryByText(/^Amount \(/)).toBeNull();
-    fireEvent.change(within(dialog).getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(within(dialog).getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-02' },
     });
     fireEvent.change(within(dialog).getByLabelText(/^Born/), { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const patch = onUpdateOutcome.mock.calls[0][1];
     expect(patch.serviceFeeDirection).toBeUndefined();
@@ -395,7 +395,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
       expect(selectSpy, String(label)).toHaveBeenCalledTimes(1);
       selectSpy.mockRestore();
     }
-    fireEvent.click(within(dialog).getByRole('button', { name: /Ultrasound Confirmation/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Pregnancy scan confirmed/ }));
     const fetal = within(dialog).getByLabelText('Est. Fetal Count') as HTMLInputElement;
     const fetalSelect = vi.spyOn(fetal, 'select');
     fireEvent.focus(fetal);
@@ -425,7 +425,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     });
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
-    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(screen.getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-02' },
     });
 
@@ -439,7 +439,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
       (screen.getByLabelText('Milestone 1 live offspring weighed') as HTMLInputElement).value
     ).toBe('7');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     // These rows carry no live count, so the no-kits question comes first once.
     fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
@@ -459,7 +459,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     renderScreen({ onUpdateOutcome });
     openOutcome();
     // A Born/Weaned outcome now needs an actual date, so give the record one before saving.
-    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(screen.getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-02' },
     });
 
@@ -480,7 +480,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Remove milestone 2' }));
     expect(screen.queryByLabelText('Milestone 2 age in days')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await new Promise((resolve) => setTimeout(resolve, 50));
     // eslint-disable-next-line no-console
@@ -499,7 +499,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     );
     renderScreen({ onUpdateOutcome });
     openOutcome();
-    fireEvent.change(screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`), {
+    fireEvent.change(screen.getByLabelText(`${profile.birthEventLabel} date`), {
       target: { value: '2026-04-02' },
     });
     fireEvent.click(screen.getByRole('button', { name: 'Custom' }));
@@ -517,7 +517,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
       '4536'
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     const milestones = onUpdateOutcome.mock.calls[0][1].litterWeightMilestones ?? [];
@@ -532,7 +532,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     const dialog = openOutcome();
     fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Born' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     // Nothing is saved until the keeper answers the one question.
     expect(onUpdateOutcome).not.toHaveBeenCalled();
     const ask = screen.getByRole('alertdialog', { name: 'No kits at all?' });
@@ -544,7 +544,7 @@ describe('BreedingScreen residual litter outcome paths', () => {
     expect(onUpdateOutcome).not.toHaveBeenCalled();
 
     // The keeper's word saves it and stores the counts that were shown.
-    fireEvent.click(screen.getByRole('button', { name: 'Save Outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Save kindling outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Yes, no .* save it/ }));
     await waitFor(() => expect(onUpdateOutcome).toHaveBeenCalledTimes(1));
     expect(onUpdateOutcome.mock.calls[0][1]).toMatchObject({
@@ -564,10 +564,10 @@ describe('BreedingScreen residual litter outcome paths', () => {
     });
     fireEvent.change(within(dialog).getByLabelText('Status'), { target: { value: 'Born' } });
     expect(
-      (screen.getByLabelText(`Actual ${profile.birthEventLabel} Date`) as HTMLInputElement).value
+      (screen.getByLabelText(`${profile.birthEventLabel} date`) as HTMLInputElement).value
     ).toBe(todayDateIso());
 
-    fireEvent.click(within(dialog).getByRole('button', { name: /Breeding Cert/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /Breeding certificate/ }));
     const certificate = screen.getByRole('dialog', {
       name: `Breeding Certificate — ${dam.name} × ${sire.name}`,
     });

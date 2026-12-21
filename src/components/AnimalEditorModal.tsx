@@ -1186,7 +1186,7 @@ export function AnimalEditorModal({
                 : `Add ${speciesProfile.name}`}
             </h2>
             <p className="text-xs text-[var(--workspace-muted)]">
-              Species: {speciesProfile.name} · Parent links restricted to {speciesProfile.name} herd
+              Species: {speciesProfile.name} · Parents can only be {speciesProfile.name}s in this herd
             </p>
           </div>
           {!isEditing && quickAddSnapshot && !pendingOffloadPrompt && !deletedNotice && (
@@ -1315,8 +1315,8 @@ export function AnimalEditorModal({
           <details className="rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)]/40">
             <summary className="cursor-pointer select-none px-4 py-3 text-xs font-semibold text-[var(--workspace-ink)]">
               {isAppRouteEnabled('pedigree-cards')
-                ? 'More details (optional) — ownership, cost, sale and cull'
-                : 'More details (optional) — ownership, cost and cull'}
+                ? 'More details (optional) — owner, cost, sale and removal from breeding'
+                : 'More details (optional) — owner, cost and sale'}
             </summary>
             <div className="px-4 pb-4 pt-1 space-y-5">
 <AnimalEditorOwnershipFields

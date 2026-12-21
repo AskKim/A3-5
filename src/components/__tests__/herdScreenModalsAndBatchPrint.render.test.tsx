@@ -195,7 +195,7 @@ afterEach(() => {
 describe('HerdScreen preview options', () => {
   it('switches the pedigree to the family-portrait layout and hydrates ancestor photos', async () => {
     const harness = renderHerd(willow.id);
-    fireEvent.click(screen.getByRole('button', { name: '.HTM / PDF' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
 
     const layout = await screen.findByLabelText('Pedigree layout preset');
     fireEvent.change(layout, { target: { value: 'family_portrait' } });
@@ -213,7 +213,7 @@ describe('HerdScreen preview options', () => {
 
   it('keeps the birth-certificate companion and keepsake text as the breeder types them', async () => {
     renderHerd(willow.id);
-    fireEvent.click(screen.getByRole('button', { name: 'Birth Cert' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Birth Certificate' }));
 
     await screen.findByRole('dialog', { name: /Pet Birth Certificate — Willow/ });
     const companion = screen.getByLabelText('Companion or adopter family name');

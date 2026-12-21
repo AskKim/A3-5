@@ -25,6 +25,15 @@ import {
 
 import type { BreedingBindings } from './useBreedingBindings';
 
+function keeperBreedingStatus(
+  status: BreedingStatus,
+  speciesProfile: Parameters<typeof formatBreedingStatusForSpecies>[1]
+): string {
+  if (status === 'Palpated Positive') return 'Pregnancy check confirmed';
+  if (status === 'Missed') return 'Missed or slipped';
+  return formatBreedingStatusForSpecies(status, speciesProfile);
+}
+
 const sageButton =
   'min-h-[44px] px-3.5 py-2 rounded-lg border border-[var(--workspace-sage)] bg-[var(--workspace-surface)] text-xs font-semibold text-[var(--workspace-ink)] hover:brightness-95 whitespace-nowrap';
 const sageBanner =
@@ -108,7 +117,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
               <option value="all">All Statuses</option>
               {BREEDING_STATUSES.map((st) => (
                 <option key={st} value={st}>
-                  {formatBreedingStatusForSpecies(st, speciesProfile)}
+                  {keeperBreedingStatus(st, speciesProfile)}
                 </option>
               ))}
             </select>
@@ -182,7 +191,7 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                       <div className="text-sm font-semibold">
                         {formatPairingLabel(b.damName, b.sireName)}{' '}
                         <span className="text-xs font-normal text-[var(--workspace-muted)]">
-                          · {formatBreedingStatusForSpecies(b.status, speciesProfile)} · Inbreeding (COI){' '}
+                          · {keeperBreedingStatus(b.status, speciesProfile)} · Inbreeding (COI){' '}
                           {b.projectedCoiPercent.toFixed(2)}%
                         </span>
                       </div>
@@ -323,18 +332,18 @@ export function BreedingLedgerSection(props: BreedingLedgerSectionProps) {
                         onClick={() => openOutcomeModal(b)}
                         className="min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] whitespace-nowrap"
                       >
-                        Log {speciesProfile.birthEventLabel} / Counts
+                        Record births / counts
                       </button>
                       <button
                         type="button"
                         onClick={() =>
                           setBreedingCertPreview({ breeding: b, customNotes: '' })
                         }
-                        title="Generate printable Breeding Certificate"
+                        title="Generate printable breeding certificate"
                         className="min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5 whitespace-nowrap"
                       >
                         <FileText className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-                        Breeding Cert
+                        Breeding certificate
                       </button>
                       {pendingDeleteBreedingId === b.id ? (
                         <ConfirmDeletePrompt
