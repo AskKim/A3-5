@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:59 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Recorded OFFLINE-SW-BROWSER-UPDATE-1 evidence in V3_TAG: no app-side hook for browser-owned GET /sw.js; row stays leaking
+- Ref: docs/agent/V3_TAG.md
+- Do not repeat: V3 tag offline row evidence done; no code change
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
+
 ### 2026-12-21 03:43 CST — chats (chat: chat 2ebbed1c6a88)
 
 - Did: Fix row for shape 20 screen-reader findings on fresh origin/main 48554acc8: gave all five backup Restore buttons accessible names from each row's kind/date/size and gave each single-animal exporter Subject Animal picker a unique DOM id and label; updated SCREEN-READER-2026-12-21.md to 0 bad names; names, ids and labels only, no visual redesign, App.tsx untouched.
