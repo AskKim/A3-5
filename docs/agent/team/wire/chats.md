@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:34 CST — chats (chat: freebuff/b044035a89351c7633cc92b6)
+
+- Did: E7: recorded the fixed lists one new screen must edit, with file:line, in docs/app/admin/V4_ENGINE_SHAPE_SURVEY.md §2.5 and ARCHITECTURE_PASS.md finding 3. Master is the WorkspaceRoute union; none of the 15 lists is reachable from a package outside the app.
+- Ref: 15 lists (14 named + one new route file) with current file:line; master named; reachability stated. audit:docs, verify:readmes and git diff --check pass. No src/ change.
+- Do not repeat: Nothing waits on another chat; landing through the Merge Train.
+- Chat: freebuff/b044035a89351c7633cc92b6
+
 ### 2026-12-21 10:09 CST — chats (chat: freebuff/a5645157cf38452ff8af65e3)
 
 - Did: Fixed the Tasks list phone bottom clearance on branch freebuff/a5645157cf38452ff8af65e3, commit 6b80cb043: on a keeper build at 390x844 a 5-task list ended at 778.5 px with the bottom bar starting at 788 px (9.5 px gap, no overlap seen); the Task list section now carries pb-[calc(4rem+env(safe-area-inset-bottom,0px))] md:pb-0 so the last row ends at 714.5 px (73.5 px clear). One-task and empty state checked at 390 and 1280, no sideways scroll. One class test added, tasksScreen.render.test.tsx 21/21 pass. Keeper boot (base `/`) unchanged at 1,241,909 B (203 B room under 1,242,112 B cap; brief's 834 B was from an earlier landing, no ceiling moved).
