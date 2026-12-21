@@ -414,7 +414,7 @@ describe('backup downloads', () => {
   it('refuses an encrypted export until the passphrase is long enough', async () => {
     renderHub();
 
-    fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
     fireEvent.click(screen.getByRole('button', { name: /Timestamped Full Backup \(\.JSON\)/i }));
 
     expect((await screen.findByRole('alert')).textContent).toMatch(
@@ -1130,7 +1130,7 @@ async function acceptHeavyZipCaution(): Promise<void> {
 }
 
 async function enableBackupEncryption(passphrase: string): Promise<void> {
-  fireEvent.click(screen.getByRole('checkbox', { name: /Passphrase-encrypt exported/i }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /Protect exported backups with a passphrase/i }));
   fireEvent.change(screen.getByLabelText(/Backup Encryption Passphrase/i), {
     target: { value: passphrase },
   });

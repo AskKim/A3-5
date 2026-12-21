@@ -544,8 +544,8 @@ describe('AnimalProfileView — header, status and routing actions', () => {
       archive,
       move,
       screen.getByRole('button', { name: /Pedigree Tree/ }),
-      screen.getByRole('button', { name: /\.HTM \/ PDF/ }),
-      screen.getByRole('button', { name: /Birth Cert/ }),
+      screen.getByRole('button', { name: 'Print or save PDF' }),
+      screen.getByRole('button', { name: /Birth Certificate/ }),
       screen.getByRole('button', { name: /^Edit$/ }),
       screen.getByRole('button', { name: 'Inspect photo full size' }),
     ]) {
@@ -705,10 +705,10 @@ describe('AnimalProfileView — print and edit actions', () => {
       expect.objectContaining({ title: `Cage Card — Willow`, cageCardSubject: willow })
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /\.HTM \/ PDF/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Print or save PDF' }));
     expect(props.openFormalPedigreePreview).toHaveBeenCalledWith(willow);
 
-    fireEvent.click(screen.getByRole('button', { name: /Birth Cert/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Birth Certificate/ }));
     expect(props.openBirthCertificatePreview).toHaveBeenCalledWith(willow);
 
     fireEvent.click(screen.getByRole('button', { name: /Showcase/ }));
@@ -733,7 +733,7 @@ describe('AnimalProfileView — print and edit actions', () => {
     const props = renderView();
 
     const checkbox = screen.getByRole('checkbox', {
-      name: /Print primary photo on \.HTM \/ PDF pedigree/,
+      name: /Print primary photo on the PDF pedigree/,
     });
     expect((checkbox as HTMLInputElement).checked).toBe(true);
     fireEvent.click(checkbox);
@@ -793,7 +793,7 @@ describe('AnimalProfileView — phone first screen (C8)', () => {
     expect(note.className).toContain('col-span-full');
 
     // Every control and fact present before the change is still rendered and wired.
-    for (const name of ['Back', 'Move to Archived', 'Move Species', 'Pedigree Tree', 'Birth Cert', 'Edit']) {
+    for (const name of ['Back', 'Move to Archived', 'Move Species', 'Pedigree Tree', 'Birth Certificate', 'Edit']) {
       expect(screen.getByRole('button', { name })).toBeTruthy();
     }
     expect(facts!.textContent).toContain('4,000 g');
@@ -858,7 +858,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
     fireEvent.click(screen.getByRole('button', { name: /Clover \(D-1\)/ }));
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(dam.id);
 
-    expect(screen.getByText(/Recorded Kits \(1\)/)).toBeTruthy();
+    expect(screen.getByText(/Kits recorded \(1\)/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Pip \(K-1\)/ }));
     expect(props.store.setSelectedAnimalId).toHaveBeenCalledWith(kid.id);
   });
@@ -1051,7 +1051,7 @@ describe('AnimalProfileView — metrics, lineage and shows', () => {
         'No dam is recorded yet. One parent is missing — use Edit Details or Pedigree Tree to add or link one.'
       )
     ).toBeTruthy();
-    expect(screen.queryByText(/Recorded Kits/)).not.toBeTruthy();
+    expect(screen.queryByText(/Kits recorded/)).not.toBeTruthy();
   });
 
   it('shows the show honours, awards and the E-Leg vault lightbox', () => {

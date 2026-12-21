@@ -271,13 +271,13 @@ export function HubBackupPanel({
               className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
             />
             <Lock className="w-3.5 h-3.5 text-[var(--workspace-sage)]" aria-hidden="true" />
-            <span>Passphrase-encrypt exported .ZIP &amp; .JSON system backups</span>
+            <span>Protect exported backups with a passphrase</span>
             <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[var(--workspace-terracotta-tint)] text-[var(--workspace-terracotta)] border border-[var(--workspace-terracotta)]/50">
-              Not recommended
+              Not needed for most keepers
             </span>
           </label>
-          <span className="text-[10px] font-mono text-[var(--workspace-muted)]">
-            PBKDF2 · AES-256-GCM
+          <span className="text-[10px] text-[var(--workspace-muted)]">
+            Uses a passphrase only you know
           </span>
         </div>
         {encryptBackupExport && (

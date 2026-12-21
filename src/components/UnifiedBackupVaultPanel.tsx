@@ -145,7 +145,7 @@ export function UnifiedBackupVaultPanel({
           </h3>
           <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
             {opfsSupported
-              ? `Tier ${deviceTier} caps: ${tierPolicy.monthlyCap} monthly · ${tierPolicy.preUpgradeCap} pre-upgrade · ${tierPolicy.manualCap} manual (compressed backup) + ${tierPolicy.rollingIdbCap} rolling IndexedDB fallback${tierPolicy.dehydrateMirrorPhotos ? ' (thumbnail-light mirror)' : ''}.`
+              ? `Kept in this browser: up to ${tierPolicy.monthlyCap} monthly, ${tierPolicy.preUpgradeCap} before an upgrade and ${tierPolicy.manualCap} manual backups, plus ${tierPolicy.rollingIdbCap} rolling safety copies${tierPolicy.dehydrateMirrorPhotos ? ' without full photos' : ''}.`
               : `Local file storage is unavailable in this browser; retaining up to ${tierPolicy.rollingIdbCap} IndexedDB rolling fallback snapshot(s).`}
           </p>
         </div>
@@ -208,7 +208,7 @@ export function UnifiedBackupVaultPanel({
           <div className="space-y-0.5 min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] flex items-center gap-1.5">
               <FolderSync className="w-3.5 h-3.5 text-[var(--workspace-sage)] shrink-0" aria-hidden="true" />
-              <span>Pre-Prune Off-App Backup Sync Folder</span>
+              <span>Sync folder for extra backups</span>
             </div>
             <p id="vault-sync-availability-reason" className="text-[11px] text-[var(--workspace-muted)]">
               {!opfsSupported
@@ -216,7 +216,7 @@ export function UnifiedBackupVaultPanel({
                 : backupSyncStatus?.supported
                   ? backupSyncStatus.configured
                     ? `Connected: "${backupSyncStatus.folderName}" · Expiring backups copy here automatically before local cleanup.`
-                    : 'Choose a local Drive / OneDrive / SyncThing / iCloud-Desktop folder so expiring backups copy there before local cleanup.'
+                    : 'Choose a folder on this device or in cloud storage. Old backups copy there before they are removed.'
                   : 'Disabled: Persistent folder access (showDirectoryPicker) is unsupported in this browser (e.g., iOS Safari or older Firefox). Export manual .JSON backups off-device regularly.'}
             </p>
             {opfsSupported && backupSyncStatus?.configured && (

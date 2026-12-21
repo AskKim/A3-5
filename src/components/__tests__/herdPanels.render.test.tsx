@@ -112,12 +112,12 @@ describe('animal profile view', () => {
     renderHerd('a-doe');
     expect(screen.getByRole('heading', { name: 'Willow' })).toBeTruthy();
     expect(screen.getByText(/Care Journal/)).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Log Weight/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Log weight or care/ })).toBeTruthy();
   });
 
   it('opens the log form from the journal', () => {
     renderHerd('a-doe');
-    fireEvent.click(screen.getByRole('button', { name: /Log Weight/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Log weight or care/ }));
     expect(screen.getByLabelText('Entry date')).toBeTruthy();
   });
 });

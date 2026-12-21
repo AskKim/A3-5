@@ -93,7 +93,7 @@ inspectMock.fn.mockResolvedValue({ inspection });
 function ownRosterPreview(): PlatformImportPreview {
   return {
     platformId: 'universal-pedigree',
-    platformName: 'Spreadsheet & JSON Pedigree Importer',
+    platformName: 'Spreadsheet or backup file',
     archiveNames: ['herd-roster.csv'],
     diagnostics: [],
     stagedPhotos: [],
@@ -317,7 +317,7 @@ describe('HubImportsPanel', () => {
       expect(screen.queryByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeNull()
     );
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
-    expect(screen.queryByText('External Platform Importer')).toBeNull();
+    expect(screen.queryByText('Import from a file')).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.queryByText(/one press/i)).toBeNull();
   });
@@ -393,7 +393,7 @@ describe('HubImportsPanel', () => {
     await waitFor(() =>
       expect(screen.getByRole('button', { name: 'Remove other-program.csv' })).toBeTruthy()
     );
-    expect(screen.getByRole('heading', { name: 'External Platform Importer' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Import from a file' })).toBeTruthy();
     expect(screen.getByText(/2B · Other Platform Spreadsheets/i)).toBeTruthy();
     expect(screen.getByText(/Other programs’ spreadsheets and JSON pedigrees/i)).toBeTruthy();
     expect(screen.queryByText("This app's own CSV")).toBeNull();

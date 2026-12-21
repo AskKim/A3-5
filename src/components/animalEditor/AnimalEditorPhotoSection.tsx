@@ -55,7 +55,7 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <span className="text-xs font-medium text-[var(--workspace-muted)]">
-                  Attach Animal Photos (Auto-Optimized to {maxDimension}px WebP)
+                  Add photos (resized to {maxDimension}px for the app)
                 </span>
                 {stagedPhotos.length > 0 && (
                   <div className="text-[11px] font-mono text-[var(--workspace-sage)]">
@@ -79,7 +79,7 @@ export const AnimalEditorPhotoSection: React.FC<AnimalEditorPhotoSectionProps> =
                 className="min-h-[36px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] text-xs font-medium hover:bg-[var(--workspace-subtle)] inline-flex items-center gap-1.5"
               >
                 <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                {isOptimizingPhotos ? 'Optimizing...' : '+ Select Photo(s)'}
+                {isOptimizingPhotos ? 'Resizing...' : '+ Choose photos'}
               </button>
             </div>
 

@@ -125,7 +125,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Weights &amp; Care Logs</div>
+              <div className="text-[var(--workspace-muted)]">Weights and care</div>
               {/* A spreadsheet's weights arrive on the animals and add no care row, so the big number
                   counts the weights the preview holds; the care rows have their own number below. */}
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
@@ -137,7 +137,7 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
             </div>
 
             <div className="p-3 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)]">
-              <div className="text-[var(--workspace-muted)]">Matched Photos</div>
+              <div className="text-[var(--workspace-muted)]">Photos matched</div>
               <div className="font-mono text-lg font-semibold tabular-nums mt-0.5">
                 {preview.stagedPhotos.length}
               </div>
@@ -146,14 +146,14 @@ export function ImportPreviewSection(props: ImportPreviewSectionProps) {
                   ? `${formatByteSizePure(rawStagedPhotoBytes)} raw`
                   : preview.deferredMediaCount > 0
                     ? `${preview.deferredMediaCount} unmatched`
-                    : 'None in ZIP'}
+                    : 'No photos in this file'}
               </div>
             </div>
           </div>
 
           {preview.speciesDetected.length > 0 && (
             <div className="text-xs text-[var(--workspace-muted)]">
-              <strong>Isolated Species Detected:</strong>{' '}
+              <strong>Species in this file:</strong>{' '}
               <span className="text-[var(--workspace-ink)]">
                 {preview.speciesDetected.join(', ')}
               </span>

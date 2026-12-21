@@ -97,7 +97,7 @@ export function PreviewToolbar(props: PreviewToolbarProps) {
                   onChange={(e) => onToggleIncludePrimaryPhoto(e.target.checked)}
                   className="rounded border-[var(--workspace-border)] accent-[var(--workspace-sage)]"
                 />
-                <span>Include Primary Photo (This Export)</span>
+                <span>Include primary photo</span>
               </label>
             )}
 

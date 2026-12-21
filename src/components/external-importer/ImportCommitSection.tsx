@@ -37,19 +37,6 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
   // Breedings and care rows in the file. A weight is not one of them, so they only get a clause
   // when the file brings at least one: a zero here reads as if nothing is coming.
   const fileRecordCount = preview.breedings.length + preview.careLogs.length;
-  const fileTypes = Array.from(
-    new Set(
-      preview.archiveNames
-        .map((name) => {
-          const base = name.split('/').pop() ?? name;
-          const dot = base.lastIndexOf('.');
-          return dot > 0 ? base.slice(dot + 1).toUpperCase() : '';
-        })
-        .filter(Boolean)
-    )
-  );
-  const fileTypeLabel = fileTypes.length > 0 ? fileTypes.join(' / ') : 'Import';
-  const fileLabel = fileTypeLabel.includes('/') ? 'files' : 'file';
   const tableCount = preview.diagnostics.length;
 
   return (
@@ -63,7 +50,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               className="w-full px-3.5 py-2.5 text-xs font-medium flex items-center justify-between hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               <span>
-                Inspect {fileTypeLabel} {fileLabel} &amp; detected columns ({tableCount} table
+                View file details and column names ({tableCount} table
                 {tableCount === 1 ? '' : 's'})
               </span>
               {showDiagnostics ? (
@@ -77,8 +64,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
               <div className="p-3.5 border-t border-[var(--workspace-border)] space-y-2.5 text-xs">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] text-[var(--workspace-muted)]">
-                    Privacy-safe header summary (contains filenames &amp; column names only—no
-                    animal PII)
+                    File names and column names only. No animal details.
                   </span>
                   <button
                     type="button"
@@ -93,7 +79,7 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                     ) : (
                       <>
                         <Copy className="w-3 h-3" />
-                        Copy QA Schema Report
+                        Copy file details
                       </>
                     )}
                   </button>
@@ -102,12 +88,11 @@ export function ImportCommitSection(props: ImportCommitSectionProps) {
                 {manualCopyDiagnostic ? (
                   <div className="space-y-1.5">
                     <p role="status" className="text-[11px] text-[var(--workspace-terracotta)] font-medium">
-                      Clipboard access is blocked in this browser — tap the box below to select and
-                      copy manually.
+                      Copy is blocked in this browser. Tap the box below, then copy the text.
                     </p>
                     <textarea
                       readOnly
-                      aria-label="Selectable QA schema diagnostic report"
+                      aria-label="File details text"
                       value={preview.schemaDiagnosticReport}
                       onFocus={(e) => e.currentTarget.select()}
                       onClick={(e) => e.currentTarget.select()}
