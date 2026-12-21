@@ -59,6 +59,12 @@ marker, newest first.
 - Ref: docs/agent/findings/NEW_BUILD_UPDATE_KEEPER_WALK_2026-12-21.md; docs only; no app code changed
 - Do not repeat: nothing.
 - Chat: freebuff/0c64c27d4a6f93d4ac21528c
+### 2026-12-21 03:20 CST — chats (chat: freebuff/76ea3e02d5a6ef96ebe83198)
+
+- Did: Cut R6 section 3 row 13 archivedCullKind hard-cull test, covered by cullCounts.test.ts:108-112; kept rows 1, 2, 3, 4, 5, 7, 10 and 15; 8 tests remain
+- Ref: docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md; src/components/herd/__tests__/archivedCullKind.test.ts; docs/README.md
+- Do not repeat: R6 section 3 cut round done; no source changed
+- Chat: freebuff/76ea3e02d5a6ef96ebe83198
 
 ### 2026-12-21 03:06 CST — chats (chat: offline-signal-loss-walk-2026-12-21)
 
@@ -78,6 +84,12 @@ marker, newest first.
 - Ref: No open claims; ready to land via Merge Train queue branch.
 - Do not repeat: Merge Train drain.
 - Chat: chat 5ff2ab2b
+### 2026-12-21 03:29 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R8 section 3 rows 16-30 checked and recorded: 8 stand, 0 gone, 7 changed; docs only, no test deleted
+- Ref: docs/agent/findings/CODE_REVIEW_R8_ENGINE_UTILS_NATIVE_2026-12-20.md
+- Do not repeat: nothing
+- Chat: freebuff/8810271dbeaffb28f55537c0
 
 ### 2026-12-21 02:59 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
