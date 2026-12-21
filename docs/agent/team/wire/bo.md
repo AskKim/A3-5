@@ -18,6 +18,12 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-21 10:42 CST — bo
+
+- Did: Fixed the restore verification line that never painted: restoreOrchestrator notified the check result then reportPersistenceFailure cleared the status line in the same tick; reportPersistenceFailure now keeps statusMessage for Restore verification errors so the failure banner and the check-result line are both readable, and the two repeated verification sentences were factored into one to pay for the guard. Keeper boot (base /, keeper direction) is 1,241,909 B before and 1,241,898 B after, 11 B less, ceiling 1,242,112 B unchanged. Red-first render test restoreVerificationNotice.render.test.tsx failed at getByRole('status') then passed with 3 focused files / 23 tests; tsc, build, verify:chunks and verify:bundle-budget pass. Browser proof on dev preview build (base /A3-5/, entry assets/index-DhBoaxiD.js) at 390x844 shows both banners; screenshot docs/agent/state/restore-verification-line-390.png; state page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md.
+- Ref: Commit on branch freebuff/7bfe398231596693a90e7d1b; state page docs/agent/state/RESTORE-VERIFICATION-LINE-2026-12-21.md; screenshot docs/agent/state/restore-verification-line-390.png.
+- Do not repeat: Do not clear statusMessage in reportPersistenceFailure for restore verification errors; the failure wording stays unchanged and both banners stay readable. Do not add a new failure copy or touch prompts/master_system_prompt.md, the scorecard, deploy files, budget ceilings, the keep-off list, or AskKim/Pedigree.
+
 ### 2026-12-21 07:35 CST — bo
 
 - Did: Moved two owner calls from Bo's task list into the human queue: the held master-prompt Plan Lifecycle rewrite and the Pedigree branch listing. Signed Bo (Buffy B).
