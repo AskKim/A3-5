@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:55 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
+
+- Did: Fixed verify:bundle-budget refusal output: it now runs both directions and prints one line per over-ceiling number labelled by direction and count (dev chunks, dev precache, dev boot, keeper boot, keeper chunks), each with measured value, ceiling and biggest file, plus the note that numbers are measured on the branch as it stands on the merged tree and a branch alone can read lower. Added two red-first tests in src/domain/__tests__/bundleBudgetGate.test.ts (dev preview three-ceiling case and keeper boot/chunks case; red lines expected array length 3/2 but got 1); tests 14/14 green with reportFailedBranches suites, tsc exit 0, verify:gates 57/57 PASS after knowledge:write; ceilings and exit 0/1 behaviour unchanged.
+- Ref: Fix lands on queue branch; no keeper-visible change, only the Merge Train budget message format.
+- Do not repeat: Nothing; staging claim claims/fix-budget-message.md removed after landing.
+- Chat: freebuff/a08d975345484cbc9a34508e
+
 ### 2026-12-20 19:38 CST — chats (chat: freebuff/a08d975345484cbc9a34508e)
 
 - Did: Fixed extractFailedGate in scripts/report-failed-branches.ts to name the inner gate from a verify:gates refusal: real status description 'failed-1797814764519-ccaf079: verify:gates: [verify:gates] FAIL verify:wire' now returns verify:wire instead of verify:gates; outer verify:gates kept when no inner FAIL is present and conflicts still read merge conflict. Added scripts/report-failed-branches.test.ts (3 tests, red-first on line 23 expected verify:wire received verify:gates); focused reportFailedBranches suites 8/8 green; regenerated KNOWLEDGE_BASE.md; tsc exit 0; verify:gates 57/57 PASS.
