@@ -542,7 +542,7 @@ describe('AnimalEditorModal guards', () => {
     ));
     // H4: the editor stays open to say which animal went, and the keeper closes it.
     expect(spies.onClose).not.toHaveBeenCalled();
-    expect(screen.getByText(/moved to Archived/)).toBeTruthy();
+    expect(screen.getByText(/moved to Deleted/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(spies.onClose).toHaveBeenCalledTimes(1);
   });
