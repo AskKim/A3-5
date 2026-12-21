@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 08:39 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
+
+- Did: Landed DB-TIDY-1 on main as merge bd00d3d455b0fca9378bbad29221c8c21ea90ba6 via queue queue-1797863513256-477914e after merging fresh main. Review round added the keeper sentence Tidied chores cannot be brought back. in Confirm tidy, seen in the browser at 390x844 and 1280x900, and a drift test importing workspaceTidy for the Tasks inline title check and month-end 4-month clamp; red proof broke the inline clamp (expected 2027-02-28, got 2027-02-31) then restored it. Final focused run 31/31 tests pass, tsc 0, gates, preflight:lint, gen-preflight and verify:landing-tree pass. Keeper boot (base /) on the merged tree measured 1,242,003 B under the 1,242,112 B (1213 KiB) cap, 109 B margin; no ceiling or gate moved. State page docs/agent/state/DB-TIDY-1-2026-12-21.md updated with landed commit, final test count and new sentence; screenshots refreshed.
+- Ref: A3-5 merge bd00d3d455b0fca9378bbad29221c8c21ea90ba6; docs/wire follow-up branch freebuff/67eca5a4f1f771531e4f304b; state page docs/agent/state/DB-TIDY-1-2026-12-21.md.
+- Do not repeat: Nothing. A second read on keeper wording in the Dev Chat Box may bring one small follow-up and does not hold this landing.
+- Chat: freebuff/67eca5a4f1f771531e4f304b
+
 ### 2026-12-21 08:03 CST — chats (chat: freebuff/67eca5a4f1f771531e4f304b)
 
 - Did: Built DB-TIDY-1 keeper Tidy step on a branch from fresh main b350b0ec7: Tidy card in System Backup beside backup buttons explains in plain words that it removes only finished chores older than 12 months and task reminder entries pointing to no task, keeps every animal, breeding, care log, photo, open chore, recent chore and backup, requires Confirm tidy -> Tidy now, and adds an ordinary four-month Tidy app data chore (rescheduled when completed in Tasks). Red-first tests 30/30 pass, tsc 0, verify:bundle-budget PASS both directions, keeper boot (base `/`), keeper build 1,241,418 B under 1,242,112 B cap (694 B margin), browser proof at 390x844 and 1280x900 on keeper build index-DCCP-N2K.js; tag facts recorded: v0.1.0-alpha.3 released at baadeb2 and A3-5 bump a81f5e2246, so tidy came after the release and did not ride in it.
