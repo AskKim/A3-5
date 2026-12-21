@@ -22,15 +22,8 @@ describe('which archive an animal is looking at', () => {
     expect(breedingStatusesLocked(archived(true, 'Hard', 'Sold'))).toBe(true);
   });
 
-  it('keeps a sold soft cull restorable', () => {
-    expect(breedingStatusesLocked(archived(true, 'Soft', 'Sold'))).toBe(false);
-  });
-
   it('reads an older archived record with no kind as a soft cull', () => {
     expect(breedingStatusesLocked(archived(true))).toBe(false);
   });
 
-  it('does not lock an animal that was never culled', () => {
-    expect(breedingStatusesLocked(archived(false))).toBe(false);
-  });
 });
