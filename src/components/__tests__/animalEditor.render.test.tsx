@@ -197,7 +197,7 @@ describe('AnimalEditorModal', () => {
       screen.getByLabelText('Weight unit'),
       screen.getByLabelText('Sire (Buck)'),
       screen.getByLabelText('Memo Pad'),
-      screen.getByRole('button', { name: '+ Select Photo(s)' }),
+      screen.getByRole('button', { name: '+ Choose photos' }),
       screen.getByRole('button', { name: 'Cancel' }),
       screen.getByRole('button', { name: `Save ${speciesProfile.name}` }),
     ]) {

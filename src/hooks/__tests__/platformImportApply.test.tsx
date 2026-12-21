@@ -174,7 +174,7 @@ describe('Applying a platform import preview', () => {
     expect(animals).toHaveLength(5);
     expect(animals.filter((a) => a.weightGrams > 0)).toHaveLength(5);
     expect(view.result.current.statusMessage).toBe(
-      'Spreadsheet & JSON Pedigree Importer import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.'
+      'Spreadsheet or backup file import complete: 5 new animals (6 parent links), 5 weights saved on the animals, 0 breedings, 0 care journal entries.'
     );
   });
 
@@ -191,7 +191,7 @@ describe('Applying a platform import preview', () => {
 
     expect(view.result.current.snapshot?.animals).toHaveLength(5);
     expect(view.result.current.statusMessage).toBe(
-      'Spreadsheet & JSON Pedigree Importer import complete: 0 new animals (0 parent links), 0 weights saved on the animals, 0 breedings, 0 care journal entries.'
+      'Spreadsheet or backup file import complete: 0 new animals (0 parent links), 0 weights saved on the animals, 0 breedings, 0 care journal entries.'
     );
   });
 

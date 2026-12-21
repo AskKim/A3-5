@@ -11,8 +11,9 @@
  * It reads a chosen `.ics` file through `parseIcsEvents`, matches every event through
  * `matchCalendarEvents`, and shows the result as an editable list:
  *
- * - Matched rows appear by default, because that is the answer to "did it understand my calendar?".
- * - Unmatched, unknown-code and unreadable rows stay hidden behind "Show every calendar entry", which
+ * - Matched rows and pairing rows still waiting on a keeper decision appear by default, including
+ *   ones whose species or animal is unresolved, so the keeper can see what needs a look.
+ * - Rows that are not a pairing or carry no readable date stay hidden behind "Show every calendar entry", which
  *   is the checkbox a keeper ticks when something is missing and they want to find their typo.
  * - Every row offers three answers: use an animal already in the herd, create the animal the title
  *   names, or skip. A skipped row is named in the closing count, never dropped in silence — that
@@ -294,18 +295,13 @@ export function CalendarImportModal({
     setChoices((current) => ({ ...current, [row.eventId]: choice }));
 
   const matchedCount = rows.filter(rowMatched).length;
-  // A matched row is shown by default, and so is a row answered `create`: the stranded entry — the
-  // breeding whose animals are not in the herd yet — is the one this review exists to show.
-  // Show matched rows, rows answered `create`, and every unmatched row whose species is known so
-  // the keeper can pick the missing animal or choose Create instead of hunting behind the tick.
+  // Show every pairing row by default (matched, animal-unmatched, species-unknown) and a row
+  // answered `create`. A species-unknown row stays skipped and its Create/Herd controls stay
+  // disabled, so no parent or mate is guessed for it. Rows that are not a pairing or carry no
+  // readable date (`unparsed`) stay behind the tick.
   const visibleRows = showAll
     ? rows
-    : rows.filter(
-        (row) =>
-          rowMatched(row) ||
-          rowChoice(row) === 'create' ||
-          row.status === 'animal-unmatched'
-      );
+    : rows.filter((row) => row.status !== 'unparsed' || rowChoice(row) === 'create');
   const recentWindow = useMemo(
     () => calendarImportDateWindowPreset('recent', today),
     [today]
@@ -955,8 +951,8 @@ export function CalendarImportModal({
                             name={`calendar-import-choice-${row.eventId}`}
                             checked={choice === option}
                             disabled={
-                              option === 'create' &&
-                              (!row.speciesName || row.skipKind === 'unknown-parent')
+                              (!row.speciesName && option !== 'skip') ||
+                              (option === 'create' && row.skipKind === 'unknown-parent')
                             }
                             onChange={() => setChoice(row, option)}
                             className="w-4 h-4 accent-[var(--workspace-sage)]"

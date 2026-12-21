@@ -788,7 +788,7 @@ describe('ExternalImporterPanel spreadsheet review', () => {
 
     expect(screen.getByRole('heading', { name: 'Herd Review' })).toBeTruthy();
     expect(screen.getByText("This app's own CSV")).toBeTruthy();
-    expect(screen.queryByText('External Platform Importer')).toBeNull();
+    expect(screen.queryByText('Import from a file')).toBeNull();
     expect(screen.queryByText(/Other platforms · CSV · JSON/i)).toBeNull();
     expect(screen.queryByText(/Imports other programs’ spreadsheets/i)).toBeNull();
     expect(screen.getByText(/This file is the app's own herd roster export/i)).toBeTruthy();
@@ -1217,12 +1217,12 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     );
 
     const inspect = screen.getByRole('button', {
-      name: /Inspect CSV file & detected columns \(1 table\)/,
+      name: /View file details and column names \(1 table\)/,
     });
-    expect(inspect.textContent).toContain('Inspect CSV file & detected columns (1 table)');
+    expect(inspect.textContent).toContain('View file details and column names (1 table)');
     expect(inspect.textContent).not.toMatch(/ZIP|tables/);
     fireEvent.click(inspect);
-    fireEvent.click(screen.getByRole('button', { name: /Copy QA Schema Report/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Copy file details/ }));
 
     await waitFor(() =>
       expect(screen.getByRole('button', { name: /Copied/ })).toBeTruthy()
@@ -1235,9 +1235,9 @@ describe('ExternalImporterPanel commit and diagnostics', () => {
     fireEvent.click(screen.getByRole('button', { name: /Copied/ }));
 
     await waitFor(() =>
-      expect(screen.getByText(/Clipboard access is blocked in this browser/i)).toBeTruthy()
+      expect(screen.getByText(/Copy is blocked in this browser/i)).toBeTruthy()
     );
-    const textarea = screen.getByLabelText(/Selectable QA schema diagnostic report/i);
+    const textarea = screen.getByLabelText(/File details text/i);
     expect((textarea as HTMLTextAreaElement).value).toBe(
       'herd.csv · 1 row · headers: Name, Species'
     );

@@ -684,7 +684,7 @@ function resolveCsvParentLinksPass2(
 
 const UNIVERSAL_IMPORTER_META = {
   id: 'universal-pedigree',
-  name: 'Spreadsheet & JSON Pedigree Importer',
+  name: 'Spreadsheet or backup file',
 } as const;
 
 /**
@@ -823,13 +823,13 @@ function parseTablePedigreeFiles(
  */
 export const UniversalPedigreeImporter: PlatformImporter = {
   ...UNIVERSAL_IMPORTER_META,
-  badge: 'Other platforms · CSV · JSON',
+  badge: 'CSV, JSON or ZIP',
   supportsMultiZip: true,
   acceptedExtensions: ['.csv', '.tsv', '.txt', '.json', '.zip'],
   summary:
-    'Imports other programs’ spreadsheets — Kintracs / ZooEasy / Hutch / Everbreed / CattleMax multi-generation CSV/TSV/pipe files (UTF-8, UTF-16, or Windows-1252) — and generic JSON pedigrees. For the app’s own Herd (.CSV), use Import Herd (.CSV) in 2A above.',
+    'Imports another program’s spreadsheet (CSV, TSV or text), a JSON pedigree file, or a ZIP bundle. For the app’s own Herd (.CSV), use Import Herd (.CSV) in 2A above.',
   instructions:
-    'Drop another program’s CSV/TSV spreadsheets (even wide sheets with Sire/Dam/Grandparents columns), `.JSON` files, or `.ZIP` bundles. Binary `.PDF` or `.XLSX` files will display safe export instructions instead of crashing.',
+    'Add another program’s CSV, TSV or text spreadsheet, a JSON file, or a ZIP bundle. A PDF or Excel .XLSX file cannot be imported here; the app shows what to do instead.',
   parse: (inputs, existingSnapshot, options) =>
     parseTablePedigreeFiles(inputs, existingSnapshot, options),
 };
