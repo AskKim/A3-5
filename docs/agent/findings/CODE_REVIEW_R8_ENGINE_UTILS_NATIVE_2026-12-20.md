@@ -24,7 +24,7 @@ The chunk is `src/engine/` (all layers and tests), `src/features/` (including it
 | --- | --- |
 | 1. Files or groups that say the same thing twice | **28 groups** (row 13 gone, fixed by `a0f4e137c`; rows 1 to 29 checked: 1 gone, 28 stand) |
 | 2. Files nothing references and no reader needs | **0 files** |
-| 3. Tests that prove nothing a reader would miss | **53 tests** |
+| 3. Tests that prove nothing a reader would miss | **52 tests** (row 14 removed after check: it covers closing an untracked connection; rows 1 to 15 checked: 11 stand, 0 gone, 4 changed) |
 | 4. Doc statements stale or contradictory | **0 statements** (all 23 closed: rows 1, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 and 23 corrected; rows 2, 8, 9, 10 and 11 were already true, files left alone) |
 
 No production file can go whole. The strongest removals are duplicate logic inside live files: the browser parser and feature-gap copy in `deviceCapabilityProfile.ts`, three copies of staged `beginTransaction`, the CSV parser/date normalizer in `src/features/` duplicating `archiveAndCsvUtils.ts`, and the OPFS write/close/retry block written three times. The biggest test waste is duplicate coverage of the feature lifecycle factories, CSV helpers and the native bridge's origin/envelope paths. The native README names the wrong global (`window.AndroidBridge`), and the engine README claims only `bridge/` and `storage/` touch Web APIs while four other engine files do.
@@ -81,26 +81,28 @@ Three files look unreferenced by a naive import count and are not removal candid
 
 `src/engine/storage/schemaMigrator.interface.ts` similarly has no production caller of `runSafeSchemaMigration` (only `src/engine/__tests__/schemaMigrator.test.ts`), but it is exported from `storage/index.ts:22`, named in `src/engine/README.md:18`, and required by `docs/decisions/decisions.json:1698-1701`.
 
-### 3. Tests that prove nothing a reader would miss — 53 tests
+### 3. Tests that prove nothing a reader would miss — 52 tests
+
+Rows 1 to 15 checked on `c9bf15e9e`: **11 stand, 0 gone, 4 changed** (rows 1, 3 and 8 corrected lines or caveat; row 14's reason was wrong and the test should stay, so section 3 lists 52 tests).
 
 Several rows below test documented public surfaces with no app caller (`contentCodecRegistry`, `createEngineEventBus`); their caveat is in the last column. Delete a redundant test only after its duplicate and its source line are checked, and keep any contract test whose public surface is mandated by `docs/decisions/decisions.json:1687`.
 
 | # | Area | Test (file:line) | What it would catch (source line) | Why it earns nothing |
 | ---: | --- | --- | --- | --- |
-| 1 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:33` | `src/engine/codecs/contentCodec.interface.ts:82-102` duplicate-id registration guards | Only test/barrel reaches the registry; no app caller. `decisions.json:1687` mandates the public surface, so keep or retire surface + test together. |
+| 1 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:33` | `src/engine/codecs/contentCodec.interface.ts:82-102` duplicate-id registration guards | Only test/barrel reaches the registry; no app caller (rechecked on `c9bf15e9e`). `decisions.json:1686-1688` (decision at `:1688`) mandates the public surface, so keep or retire surface + test together. Caveat line moved since the review. |
 | 2 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:70` | `contentCodec.interface.ts:104-160` importer resolution/import | Same caveat as row 1. |
-| 3 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:100` | `contentCodec.interface.ts:132-190` unsupported-format refusal | Same caveat as row 1. |
+| 3 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:100` | `contentCodec.interface.ts:137-143` (`importFile` at `:132-167`) unsupported-format refusal | Same caveat as row 1. Row corrected: the old range ended past the 177-line file; the refusal is the `formatId: 'unsupported'` branch at `:137-143`. |
 | 4 | engine core | `src/engine/__tests__/contentCodecRegistry.test.ts:111` | `contentCodec.interface.ts:110-123` predicate exception isolation | Same caveat as row 1. |
 | 5 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:24` | `src/engine/primitives/diagnosticSink.ts:29-33` no-op `log()` | Only proves an empty method does not throw. |
 | 6 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:58` | `src/engine/primitives/engineEventBus.ts:28` `createEngineEventBus` delivery/unsubscribe | `createEngineEventBus` has no production caller (production uses only type `IEngineEventBus` at `src/features/featureModule.interface.ts:41`); surface is decision-mandated, so caveat row 1 applies. |
 | 7 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:73` | `engineEventBus.ts:28` listener snapshot/clear behavior | Same caveat. |
-| 8 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:92` | `engineEventBus.ts:28` listener exception isolation | Same caveat. |
+| 8 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:92` | `engineEventBus.ts:57-69` `once()` at-most-once delivery and early unsubscribe | Same caveat. Row corrected: the test at `:92` is "fires once() listeners at most once and respects early unsubscribe"; listener exception isolation is the test at `:109`. |
 | 9 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:109` | `engineEventBus.ts:28` buffered sink diagnostics | Same caveat. |
 | 10 | engine core | `src/engine/__tests__/diagnosticSinkAndEventBus.test.ts:132` | `engineEventBus.ts:28` clear/unsubscribe behavior | Same caveat. |
 | 11 | engine core | `src/engine/__tests__/appConfigRoutes.test.ts:50` | `src/engine/primitives/appConfig.ts:105-110` `listVisibleDeepLinkRoutes` | No reader outside `appConfig.ts` and this test (`git grep -l -w listVisibleDeepLinkRoutes`). |
 | 12 | engine core | `src/engine/__tests__/appConfigRoutes.test.ts:55` | `src/engine/primitives/appConfig.ts:115-125` `formatAppDocumentTitle` | No reader outside `appConfig.ts` and this test. |
 | 13 | engine storage | `src/engine/storage/__tests__/closeTrackedDb.test.ts:24` | `src/engine/storage/browserProbes.ts:257-265` tracked close | Duplicate of `src/engine/__tests__/browserProbesArms.test.ts:403-421`, which also covers null/undefined and a throwing close. |
-| 14 | engine storage | `src/engine/storage/__tests__/closeTrackedDb.test.ts:34` | `browserProbes.ts:257-265` never-tracked close | Same behavior as row 13; only `Set.delete` on an absent entry differs, also covered at `browserProbesArms.test.ts:407-412`. |
+| 14 | engine storage | `src/engine/storage/__tests__/closeTrackedDb.test.ts:34` | `browserProbes.ts:257-265` never-tracked close | **Not a duplicate; keep.** This test closes a non-null connection that was never tracked. `browserProbesArms.test.ts:403-422` always calls `trackActiveIdbConnection` before `closeTrackedDb` (`:409`) and covers only null, undefined, tracked close and a throwing tracked close. The old reason was wrong. |
 | 15 | engine storage | `src/engine/storage/__tests__/closeTrackedDb.test.ts:42` | `browserProbes.ts:260-264` swallow close error and untrack | Exact duplicate of `browserProbesArms.test.ts:414-421`. |
 | 16 | engine storage | `src/engine/storage/__tests__/closeTrackedDb.test.ts:55` | `browserProbes.ts:258` null/undefined guard | Exact duplicate of `browserProbesArms.test.ts:404-405`. |
 | 17 | engine storage | `src/engine/storage/__tests__/lanWebRtcTransport.test.ts:12` | `src/engine/storage/lanWebRtcTransport.ts:50-52` `supportsLanWebRtcP2p()` true | Duplicate of `src/engine/__tests__/engineBacklogResiduals2.test.ts:1407`; also exercised by every handshake test below it. |
