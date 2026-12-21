@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 03:04 CST — chats (chat: freebuff/b72bd888cf89ca612e860748)
+
+- Did: Answered why Reports is off in the keeper build: MODULE_STATUS.reports is HIDDEN, only admin flips in the dev preview, no keeper switch or stored setting, reports route omitted from the keeper build; off on purpose since d8a2db74b/CHANGELOG.md:38
+- Ref: Wrote docs/agent/findings/REPORTS_MODULE_OFF_BY_DEFAULT_2026-12-21.md with code and running-keeper-build evidence; no app code changed
+- Do not repeat: Nothing; docs-only landing
+- Chat: freebuff/b72bd888cf89ca612e860748
+
 ### 2026-12-21 02:43 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Recorded R8 section 1 rows 21-29 verdicts on 20ed4bdc9: 0 gone, 9 stand; rows 1-29 now 1 gone and 28 stand; section 1 done
