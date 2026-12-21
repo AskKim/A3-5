@@ -34,6 +34,13 @@ marker, newest first.
 - Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
 - Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+### 2026-12-20 19:12 CST — chats (chat: freebuff-findings-sweep)
+
+- Did: did: findings sweep round: corrected 10 findings pages where fixes landed (V3_TAG_PAGE_CHECK_2026-12-19, BOOT_NAMES_SWEEP_2026-12-20, CODE_REVIEW_D4_AGENT_TEXT_2026-12-20, CODE_REVIEW_R1_DOMAIN_2026-12-20, CODE_REVIEW_R5_SCREENS_2026-12-20, CODE_REVIEW_T2_SCRIPTS_LIB_2026-12-20, DEFECT_DONE_WITHOUT_CHECK_SWEEP_FRESH_EYES_2026-12-20, MEMORY_MAP_PAGE_CHECK_2026-12-20, SITE_FIELD_GUIDE_READ_2026-12-20, STANDING_CHECKS_2026-12-20)
+- Ref: claim: those findings pages now name the landed commits and tests where present; OFFLINE-SWITCH-NETWORK-WALK, KEEPER-ERROR-MESSAGES, docs-no-reader-2026-12-19 and R6/R7/R8/T1 reviews stay open because no fix landed or the repo cannot settle them
+- Do not repeat: waits: Merge Train landing of this branch
+- Chat: freebuff-findings-sweep
+
 ### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
 
 - Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.

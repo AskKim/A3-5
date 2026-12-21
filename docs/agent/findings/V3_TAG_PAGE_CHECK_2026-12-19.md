@@ -3,11 +3,11 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # V3 tag page check — 2026-12-19
 
-**Last-Edited Timestamp:** 2026-12-19
+**Last-Edited Timestamp:** 2026-12-21
 **Base:** fresh `origin/main` `4b6cc98b8` before landing (initial read `bd2cc681b`, also read at `f5b4aff89`). `AskKim/staging` at `28fd5fc`; `AskKim/buffy` at `d8cc010`, with `agent/team/RULINGS_2026-12-19.md` last changed at `13ea139`.
 **Job:** fresh-eyes read of `docs/agent/V3_TAG.md` and the tag blockers it names. Docs only. No source, test, workflow, deploy file, rule gate, ceiling or bundle value changed.
 
-**State today (2026-12-20):** Still real in part — the fixed lines hold in `docs/agent/V3_TAG.md`, `scripts/chunk-budget.json` reason text still says 1,216 KiB dev, and the packet-3 plans blocker no longer exists because the plans queue was dropped.
+**State today (2026-12-21):** Still real in part — the fixed lines hold in `docs/agent/V3_TAG.md`, `scripts/chunk-budget.json` reason text still says 1,216 KiB dev (true on this tip), the `FULL-STORAGE-CRASHLOG-1` open line is now fixed by `203202da8` and pinned by `src/storage/__tests__/crashLoggerSelfReporting.test.ts` (test `names a full-store history loss in the crash log the keeper can read`), and the packet-3 plans blocker no longer exists because the plans queue was dropped.
 
 ## PART 1 — FOR HUMANS
 
@@ -35,7 +35,7 @@ Nothing was moved, deleted, renamed or taken out of a ceiling.
 | Desktop measurement: 23,501 rows, 9.0 s, 392 MB; build, base and browser in `ONE_OWNER_STORE.md` | `AskKim/buffy` `agent/archive/state/ONE_OWNER_STORE.md` exists: preview build `0477536f`, base `/A3-5/`, one desktop Chromium in a clean profile, Detonate 23,501 rows in 9.0 s, heap 392 MB; page says it does not prove a phone. | **Keep.** |
 | Two tabs: closed in the animal editor with Reload This Animal, open for one-click save; `TWO_TABS.md` | `AskKim/buffy` `agent/archive/findings/TWO_TABS.md` exists and records the same two-tab test, one sentence, Reload This Animal, and the unguarded one-click save with its ceiling. | **Keep.** |
 | Full-storage message sentence in `useWorkspaceStore.ts` | Sentence exists in `src/hooks/useWorkspaceStore.ts:388`: "This app's storage in this browser is full." with the way out to free space or export a backup first. | **Keep.** |
-| Full-storage fixes from today's offline and full-storage walk | `AskKim/buffy` `agent/archive/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md` (moved there by Batch 24 today) records three fixes landed in `d7c68fc85`; `FULL-STORAGE-CRASHLOG-1` stays open as minor and non-visible. | **Added** one proved bullet for the three fixes and the open crashlog, linking its copy in `AskKim/buffy`. |
+| Full-storage fixes from today's offline and full-storage walk | `AskKim/buffy` `agent/archive/findings/OFFLINE_AND_FULL_STORAGE_WALK_2026-12-19.md` (moved there by Batch 24 today) records three fixes landed in `d7c68fc85`; `FULL-STORAGE-CRASHLOG-1` was open at this landing and is now fixed by `203202da8` (keeper-readable crash-log line; test `names a full-store history loss in the crash log the keeper can read` in `src/storage/__tests__/crashLoggerSelfReporting.test.ts`). | **Added** one proved bullet for the three fixes and the open crashlog at this landing; the crashlog is now fixed on main. |
 | Save-failure warning shows wherever the keeper is scrolled; wording "Not saved. Open the warning." is settled by Bea, not Kim's approval; retired page pointer | Code and tests hold (`SaveFailureNotice.tsx` scrolls to `[data-save-failure-banner]`; today's findings page re-walk confirms the notice). The old pointer `docs/agent/state/findings-retirement-landed-2026-12-18.md` is gone from A3-5; its copy is `AskKim/buffy` `agent/archive/state/findings-retirement-landed-2026-12-18.md`. The wording matches Bea's team ruling in `AskKim/buffy` `agent/archive/state/wording-two-jobs.md`; it is not Kim's approval. PART 2 called it "unconfirmed wording", which read as still open. | **Fixed:** stale pointer now points at the copy in `AskKim/buffy`; PART 2 says Bea's team wording, not Kim's approval, instead of "unconfirmed". |
 | Nine keeper actions hold offline; five network paths still leave with Manual App Offline Mode on; code read, not a seen screen | `AskKim/buffy` `agent/archive/state/manual-offline-five-network-paths.md` holds the nine-action audit and the five paths. `src/components/__tests__/developmentScreen.deep.render.test.tsx` still has the test "says at the switch which five paths can still use the network under Manual Offline Mode". | **Keep.** |
 | Keep-off list: eleven modules; five from `2026-12-14-five-hidden-modules-are-not-a-bundle`; `verify:keep-off`; `MODULE_KEEP_OFF.md` | `docs/agent/state/MODULE_KEEP_OFF.md` lists 11 modules. The live row is active, `level: soft`. `verify:keep-off` is in `scripts/gates.json` and `package.json`. | **Keep.** |
@@ -58,17 +58,12 @@ Nothing was moved, deleted, renamed or taken out of a ceiling.
 - The staging plan D1 prose and some `scripts/chunk-budget.json` reason text still say the dev boot
   ceiling is 1,216 KiB. The check computes 1,217 KiB (1,213 + 4 allowance). Whoever owns those two
   files should correct the prose; no ceiling value changed here.
-- Packet 3 is still **not landed**. Regenerated against staging `28fd5fc` it reads 17 plan files,
-  74 open rows, and Admin 17 / 17 free / 6 gated / 11 not blocked (0 claimed, 0 finished today). The
-  open count fell from 78 to 74 because W2, W4 and W7 in `workorder-spaghetti-shape-residuals` and F1
-  in `workorder-test-signals-and-fixtures` were marked `[DONE]` in the staging plans. It does not stay
-  on `main`: the merge train's `scripts/post-git-merge.sh` runs `plan-run-summary --write` and
-  `plans:index --write` on a runner with no `../staging/plans`, falls back to the empty
-  `docs/plans`, and rewrites both generated files to 0 plans / 0 rows. `fdaff58cb` was followed by
-  the bot commit `914907d45`, which reverted both files; Dana logged this in `AskKim/buffy` commit
-  `21fe74b`. Current `origin/main` still shows 0 plans / 0 open rows. That needs the train to check
-  out staging with `PLANS_ROOT`, or to stop rewriting those files, before packet 3 can stay landed.
-  No workflow or script was changed here.
+- Packet 3 was **not landed** at this landing. The plans queue was later dropped (`df408ca8a`,
+  "drop the plan queue from A3-5"); `docs/plans/` holds no plan files and `package.json` has no
+  plans commands, so the packet-3 blocker no longer exists. The paragraph above was true against
+  staging `28fd5fc`: 17 plan files, 74 open rows, Admin 17 / 17 free / 6 gated / 11 not blocked
+  (0 claimed, 0 finished today). `scripts/post-git-merge.sh` no longer runs `plan-run-summary --write`
+  or `plans:index --write` on this tip. This is a docs-only closure; no test pins it.
 
 ## PART 2 — FOR AI / DEVELOPERS
 

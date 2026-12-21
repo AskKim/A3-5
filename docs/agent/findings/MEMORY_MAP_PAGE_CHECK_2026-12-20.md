@@ -3,17 +3,19 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 # Memory map page check — 2026-12-20
 
-**Last-Edited Timestamp:** 2026-12-20
+**Last-Edited Timestamp:** 2026-12-21
 **Base:** fresh `origin/main` `0887baa05` before landing; initial read on `d403a01f2`. During the read another chat landed `10ea1c524 docs(state): fresh-eyes read of MEMORY_MAP`; the table and breaks below re-check the merged tree at `0887baa05`. `AskKim/buffy` main checked at `7f627c49d` (GitHub tree API at the same read).
-**Job:** fresh-eyes read of [`docs/agent/state/MEMORY_MAP.md`](../state/MEMORY_MAP.md). Docs only. The page is not fixed in this round; no source, test, rule, workflow, deploy, ceiling or bundle file changed. `docs/repo/README.md`, `docs/agent/state/REMAINING_WORK.md` and `docs/plans/` were not touched.
+**Job:** fresh-eyes read of [`docs/agent/state/MEMORY_MAP.md`](../state/MEMORY_MAP.md). Docs only. The target page was not fixed in this round; no source, test, rule, workflow, deploy, ceiling or bundle file changed. `docs/repo/README.md`, `docs/agent/state/REMAINING_WORK.md` and `docs/plans/` were not touched.
+
+**State today (2026-12-21):** B1–B5 are fixed by `8ee3c193e` (on `main`): the pedigree script, hand-built seed and `/tmp` raw output are named; the ten-photo numbers are marked not re-runnable; the commit line is `95592fcea`; browser setup is added; `MEASURING.md` and `backup-write-cost.ts` are named; SPDX lines are added; and the `seed-backup.ts` default-path warning is added. `d011dc24d` also marks the seed backup absent from the tree. `8ee3c193e` added the `MEASURING.md` pointer beside the commands, but no gate checks that the update rule or stated reader is enforced, so **B6 remains open**. Docs-only fixes; no test pins them; `npm run audit:docs -- --check` and `npm run check:doc-claims` pass on this tip. Line numbers below stay on the base `0887baa05`.
 
 ## PART 1 — FOR HUMANS
 
 The memory map's numbers, data files and named paths hold up. During this read another chat's landing (`10ea1c524`) fixed the false five-generation floor, added `npm run build` to the commands, corrected the generator count to four CSVs, fixed the reading settle and CDP range, corrected the seed byte count and added a Last-Edited Timestamp. Those are not breaks on the merged tree.
 
-What remains: the "After the first pass" numbers cannot be re-run from the page, the commit/base pair is wrong, the "Two reductions" intro does not match its three outcomes, a clean-checkout claim leaves out the browser install, the page still lacks the SPDX lines, and the page's update rule has no check.
+What remained at this read: the "After the first pass" numbers could not be re-run from the page, the commit/base pair was wrong, the "Two reductions" intro did not match its three outcomes, a clean-checkout claim left out the browser install, the page lacked the SPDX lines, and the page's update rule had no check. **On 2026-12-21, `8ee3c193e` fixes B1–B5** (reproducibility, commit pair, intro, browser setup and SPDX); B6's gate gap remains open.
 
-The worst remaining break is reproducibility: the 8-generation and 7-generation table and the ten-photo reading name no script, command, seed or raw output. The script that made the pedigree table, `docs/agent/memory-map/measure-pedigree-cap.mjs`, exists but is not named on the page and needs a hand-built `/tmp/mm-ped-390-before` profile. A cold agent can re-run the eight-step map (now the command includes `npm run build`) but cannot re-run the second-pass numbers.
+The worst break at this read was reproducibility: the 8-generation and 7-generation table and the ten-photo reading named no script, command, seed or raw output. `8ee3c193e` now names `measure-pedigree-cap.mjs`, the hand-built `/tmp/mm-ped-390-before` profile and the `/tmp/ped2-before-*.json` output, and marks the ten-photo numbers not re-runnable. A cold agent can re-run the eight-step map (now the command includes `npm run build`) and can follow the named script and seed for the pedigree table.
 
 ### The five checks
 
@@ -26,6 +28,8 @@ The worst remaining break is reproducibility: the 8-generation and 7-generation 
 | 5 | Anything a cold agent needs that the page leaves out. | (a) Line 70 says "after `npm run build`, a clean checkout needs nothing else prepared by hand"; on a clean rootless host `measure.mjs` / `seed.mjs` still need Playwright's Chromium and its libraries (`npx playwright install chromium` and `sh scripts/setup-browser-libs.sh`, `docs/agent/rules/BROWSER_EVIDENCE.md:86-87, 330-331`). (b) No mention of `docs/agent/memory-map/measure-pedigree-cap.mjs`, its `/tmp/mm-ped-390-before` seed, or its `/tmp` output file; no command, script or raw files for the pedigree table (lines 167-179) or the ten-photo reading (lines 190-192). (c) No pointer to the rule that owns the page and the command (`docs/agent/rules/MEASURING.md`), or to the `scripts/measure.ts` heap row. (d) No SPDX license lines: `MEMORY_MAP.md` starts with `# Memory map...` (line 1) and has a `**Last-Edited Timestamp:** 2026-12-19` (line 3) but no SPDX; 12 of 14 `docs/agent/state/*.md` pages carry SPDX (`SITE_FIELD_GUIDE.md` also lacks it) and 13 of 14 carry the timestamp (`REMAINING_WORK.md` lacks it). (e) The folder also holds `backup-write-cost.ts` (used for backup-writer timing) and `measure-pedigree-cap.mjs`, both unnamed on the page. (f) Running `npx tsx docs/agent/memory-map/seed-backup.ts` with no argument writes `docs/agent/memory-map/seed-backup.json` inside the repo, not `/tmp/mm-seed/seed-backup.json`; only `seed.mjs` passes the `/tmp` target. | **Break.** |
 
 ### Breaks, worst first (for a fix round)
+
+B1–B5 are fixed by `8ee3c193e`; B6 remains open on this tip. Rows and line numbers stay on the base `0887baa05`.
 
 | # | Where | What is wrong, proved | Suggested fix |
 | --- | --- | --- | --- |
@@ -46,7 +50,7 @@ The target changed between the initial read (`d403a01f2`) and the merge base (`0
 - Reading settle 700 ms -> 800 ms (line 61) and CDP gap 1.6-3.5 -> 2.2-3.6 MB (line 63); both match `measure.mjs` and the committed JSONs (computed diffs: min 2.2, max 3.6 across both widths).
 - Seed byte count 534,072 -> 534,143 B (lines 214-215); running `seed-backup.ts` produced a 534,143-byte file (the default-path output it wrote into `docs/agent/memory-map/` was removed; see row 5 (f)).
 - Added `**Last-Edited Timestamp:** 2026-12-19` (line 3) and the dev-preview build command wording (lines 249-251).
-- The initial read's other findings, still open above: wrong commit/base pair (B2), "two reductions" intro (B3), unnamed second-pass script/seed/raw output (B1), missing browser setup (B4), missing SPDX (B5), update rule unenforced (B6).
+- The initial read's other findings: wrong commit/base pair (B2), "two reductions" intro (B3), unnamed second-pass script/seed/raw output (B1), missing browser setup (B4), missing SPDX (B5) — all fixed by `8ee3c193e`; update rule unenforced (B6) remains open, though the `MEASURING.md` pointer beside the commands is now added.
 
 ### What was checked and what was not
 
