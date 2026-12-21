@@ -8,6 +8,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 **Work-order lines that gave the instruction:** `AskKim/staging` `plans/workorder-after-tag-tidy.yaml` line 39 (the `PHONE-WIDTH-PEDIGREE-1` row: 44 px toolbar buttons on the certificate and blank-template preview, and the subject picker clip at 390; leave the fit-on-open preview default for Kim's call) and `AskKim/staging` `plans/pretag-waiver-2026-12-21.md` row 7 (same scope, fit-on-open held).
 **Base:** fresh `origin/main` `0929b29caad61e94e9c05f87491f685f1709c82f`.
 **Outcome:** both open defects are already fixed on `main` from earlier landings. This landing adds this record and closes the row. The fit-on-open preview default stays held for Kim's call and was not changed.
+**Landing:** merge `4b9917d14ae0282d7089fa24057dc188468e924a` on `main` (source commit `68a7e1c28f41c5dd567280fc31165c2b1206d3d2`); the auto-claim commit after it is `d7fe7f346`.
 
 ## PART 1 — FOR HUMANS
 
