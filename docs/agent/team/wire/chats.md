@@ -22,6 +22,39 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 00:30 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: section 1 row 20 marked fixed (dbf07a809 + 1afbfca63); row 2 kept by decision (Casey, 2026-12-21); six feed-ledger files get own PART 1 lines, feedLedgerTypes.ts and useFeedLedgerBindings.tsx wait (PART 2 too thin); section 1 count 10 groups; docs/README matched
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1
+- Do not repeat: row 19 two feed-ledger files; sections 3 and 4 untouched
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 00:17 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: R6 docs round: src/features/README.md:36 names the one deep icsReader import (barrel complete; 673 static-edge ceiling); pedigreeTypes.ts gets own PART 1 line; R6 findings page marks section 1 rows 6, 7, 9 fixed and section 4 rows 1, 3, 4, 5, 6 fixed with row 2 part fixed; counts 12 open groups / 1 doc statement; docs/README matched
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md sections 1 and 4
+- Do not repeat: section 3 rows owned by other chat; section 1 row 20's repeated header is also gone but left unmarked
+- Chat: freebuff/8810271dbeaffb28f55537c0
+
+### 2026-12-21 00:04 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
+
+- Did: docs R6 section 4 rows 5-6: src/components/README.md:71 now lists the five SpeciesHubBlockId blocks (tasks, breedings, cages, feed, shows); eight src/components/pedigree/* PART 1 lines replaced with each file's own PART 2 line (pedigreeTypes.ts stopped: PART 2 too thin)
+- Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 4 rows 5-6
+- Do not repeat: findings page marks next round; pedigreeTypes.ts header; no code changes
+- Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 00:10 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Section 3 cuts/folds: cut csvNumericAndTruncation decimal-comma, csvImportQuotingAndNumbers quoted-delimiter, editorValidation duplicate-warning, archivedCullKind sold-soft and never-culled tests; folded unclosed-quote into csvRealKeeperFiles and grouping-decimal into archiveAndCsvUtilsBranches; corrected findings rows 3,4,5,6,7,15.
+- Ref: src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts, src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts, src/components/herd/__tests__/editorValidation.test.ts, src/components/herd/__tests__/archivedCullKind.test.ts, src/app/__tests__/csvRealKeeperFiles.test.ts, src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts, docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+### 2026-12-21 00:09 CST — chats (chat: freebuff/7b58b49298be6d4a6d5801cc)
+
+- Did: ICS-IMPORT-FIXES-1 third slice (AskKim/A3-5): species-unknown pairing rows in the calendar-import review now show by default without ticking Show every calendar entry; Create and Use an animal in the herd are both disabled for them and they stay on Skip, so no parent or mate is guessed. Non-pairing entries stay behind the tick. No new matcher; no ceiling, deploy script or live file touched. State page docs/agent/state/ICS-IMPORT-FIXES-2026-12-21.md PART 3; index rows updated.
+- Ref: ICS-IMPORT-FIXES-1 partial: remaining only ICS-RT-11 and ICS-RT-12, both waiting for Kim's duplicate-skip matching rule.
+- Do not repeat: ICS-RT-11 and ICS-RT-12 wait on Kim's matching rule (Needs from Kim item 5); no new matcher and no guessed parent.
+- Chat: freebuff/7b58b49298be6d4a6d5801cc
+
 ### 2026-12-20 23:42 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: W1 P7 close (workorder-w1-store-split): P5 landed on main as merge 3c65f0b5a; P6 landed on main as merge ae808dcff. On landed tip e114d86fa, npm run audit:long-functions gives useWorkspaceStore 1,451 lines (from 1,474), buildSampleDataForSpecies 965 lines (from 1,051) and LitterMilestonesPanel 199 lines; LitterOutcomeModal is 761 lines (from 951) by findLongFunctionsInSource threshold 100. npx vitest run src/hooks/__tests__/storeReplayGate.test.ts passes 1/1. No gate, ceiling, budget, allowlist or lock checksum moved. State page docs/agent/state/w1-store-split-replay-gate-2026-12-21.md records before and after; plan moved to plans/completed/ and claim deleted in AskKim/staging.

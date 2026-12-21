@@ -34,7 +34,7 @@ caller, and the app layer does the assembly (§ 1 and § 8 of
   terminology and schemas rather than importing `@domain/*`.
 - **No React.** These are pure TypeScript engines. UI lives in `src/components/`, wiring in `src/app/`.
 - **One public entry per feature.** `index.ts` is the surface; keep internals unexported so the
-  feature can be extracted later.
+  feature can be extracted later. One production import still reaches past a barrel: `src/components/CalendarImportModal.tsx` imports `parseIcsEntries` from `@features/ics-calendar/icsReader`; the barrel already exports the reader, so the move is one line when the dev preview static-edge ceiling of 673 has room, and it waits because the move adds two static edges to a ceiling with no slack.
 
 ## Verification
 

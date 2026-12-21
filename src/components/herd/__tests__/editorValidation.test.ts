@@ -53,12 +53,6 @@ describe('the animal form refuses what a rabbit cannot be', () => {
     );
   });
 
-  it('keeps the duplicate a warning, not a wall, so a reused number still saves', () => {
-    const message = duplicateTattooMessage('NZR-201', 'Copper Creek Firestorm');
-    expect(message).toMatch(/Save anyway\?$/);
-    expect(message).not.toMatch(/cannot|must not/i);
-  });
-
   it('refuses a Grand Champion number with no recorded show and judge', () => {
     expect(grandChampionEntryMessage('GC-20418', false)).toBe(
       'Record a show with a judge before adding a Grand Champion number.'

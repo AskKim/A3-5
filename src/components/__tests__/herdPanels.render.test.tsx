@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HerdScreen } from '../HerdScreen';
 import { buildHerdStoreStub } from './support/herdStoreStub';
 import type { ActiveSpeciesData } from '../../hooks/workspaceStore/storeFacades';
-import type { CareLog, WorkspaceSnapshot } from '../../domain/models';
+import type { Animal, CareLog, WorkspaceSnapshot } from '../../domain/models';
 import { addDaysIso, todayDateIso } from '../../domain/models';
 import { makeAnimal, makeEmptySnapshot, makeSettings, makeSpeciesProfile } from '../../domain/__tests__/testFixtures';
 import { activeDataFrom } from './activeSpeciesDataFixture';
@@ -40,11 +40,11 @@ const logs: CareLog[] = [
   },
 ];
 
-function renderHerd(selectedAnimalId: string | null = null) {
+function renderHerd(selectedAnimalId: string | null = null, animals: Animal[] = [willow, cedar]) {
   const snapshot: WorkspaceSnapshot = makeEmptySnapshot({
     settings: makeSettings({ preferredUnit: 'grams' }),
     speciesProfiles: [makeSpeciesProfile('Rabbit')],
-    animals: [willow, cedar],
+    animals,
     careLogs: logs,
   });
   const activeData: ActiveSpeciesData = activeDataFrom(snapshot, 'Rabbit');
@@ -104,6 +104,30 @@ describe('herd list card', () => {
     renderHerd();
     fireEvent.click(screen.getByLabelText('Select Willow'));
     expect(screen.getByText(/1 Rabbit selected/)).toBeTruthy();
+  });
+
+  it('marks a deleted marker Deleted and a normal Archived animal Archived', () => {
+    const deletedMarker = makeAnimal('a-deleted', {
+      name: 'Freya',
+      sex: 'Female',
+      status: 'Archived',
+      archived: true,
+      deletedAtIso: TS,
+    });
+    const archivedAnimal = makeAnimal('a-archived', {
+      name: 'Autumn',
+      sex: 'Female',
+      status: 'Archived',
+      archived: true,
+    });
+    renderHerd(null, [deletedMarker, archivedAnimal]);
+    fireEvent.change(screen.getByLabelText('Herd status'), { target: { value: 'Archived' } });
+
+    const freyaRow = screen.getByRole('button', { name: 'Open Freya' });
+    expect(freyaRow.textContent).toContain('· Deleted');
+    expect(freyaRow.textContent).not.toContain('Archived');
+    const autumnRow = screen.getByRole('button', { name: 'Open Autumn' });
+    expect(autumnRow.textContent).toContain('· Archived');
   });
 });
 

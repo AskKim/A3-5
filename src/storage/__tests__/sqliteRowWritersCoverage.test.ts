@@ -326,6 +326,7 @@ describe('upsertAnimalRow', () => {
       saleNotes: undefined,
       offloadedColdKey: undefined,
       offloadedAtIso: undefined,
+      deletedAtIso: undefined,
     } as unknown as Animal);
     let row = readRow('animals', 'a-1');
     expect(row.archived).toBe(0);
@@ -334,6 +335,7 @@ describe('upsertAnimalRow', () => {
     expect(row.culled).toBe(0);
     expect(row.for_sale).toBe(0);
     expect(row.sale_price_cents).toBe(0);
+    expect(row.deleted_at_iso).toBe('');
 
     upsertAnimalRow(db, {
       ...makeAnimal('a-2'),
@@ -356,6 +358,7 @@ describe('upsertAnimalRow', () => {
       saleNotes: 'sold',
       offloadedColdKey: 'cold',
       offloadedAtIso: TS,
+      deletedAtIso: TS,
     } as unknown as Animal);
     row = readRow('animals', 'a-2');
     expect(row.needs_attention).toBe(1);
@@ -366,6 +369,7 @@ describe('upsertAnimalRow', () => {
     expect(row.for_sale).toBe(1);
     expect(row.asking_price_cents).toBe(3001);
     expect(row.offloaded_cold_key).toBe('cold');
+    expect(row.deleted_at_iso).toBe(TS);
   });
 
   it('turns for-sale off for every status that cannot be sold and for negative prices', () => {
