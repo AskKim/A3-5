@@ -673,7 +673,6 @@ body:has([data-g]) [aria-label='Settings'] {
 
   /* Give flexible text columns inside wrapping rows a minimum threshold before buttons crowd/overflow */
   .flex-wrap > div.flex-1.min-w-0 {
-    flex-basis: 15rem;
     flex-basis: min(100%, 15rem);
   }
 
@@ -757,6 +756,14 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Reports list rows at high zoom: long words wrap only when they do not fit. */
+.rpt-w {
+  overflow-wrap: anywhere;
+}
+
+/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
+   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
+   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
 @media (max-width: 24rem) {
   .aad-p .aad-h,
   .aad-p .aad-b,
@@ -778,51 +785,7 @@ body:has([data-g]) [aria-label='Settings'] {
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-}
 
-@media (max-width: 12rem) {
-  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
-  .aad-t {
-    flex: 0 0 100% !important;
-  }
-
-  .aad-p label {
-    max-width: 100%;
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .aad-p summary {
-    padding-inline: 0.5rem;
-    overflow-wrap: anywhere;
-  }
-
-  .aad-p button {
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-    flex-wrap: wrap;
-    padding-inline: 0.35rem;
-  }
-
-  .aad-act {
-    width: 100%;
-  }
-
-  .aad-act > button {
-    flex: 1 1 100%;
-  }
-}
-
-/* Reports list rows at high zoom: long words wrap only when they do not fit. */
-.rpt-w {
-  overflow-wrap: anywhere;
-}
-
-/* Pedigree stacked tree at high zoom (browser zoom shrinks a 390 px phone to 195 px and 98 px).
-   One readable column per generation; ancestor names and IDs wrap instead of being clipped, and
-   every card button keeps a 44 x 44 px target. The 390 px 100% tree keeps its two-column grid. */
-@media (max-width: 24rem) {
   .shw {
     padding: 6px;
   }
@@ -875,9 +838,59 @@ body:has([data-g]) [aria-label='Settings'] {
   .safe-area-content {
     padding-bottom: 0;
   }
+
+  .ass {
+    padding: 0.25rem;
+  }
+
+  .ass > div {
+    flex-wrap: wrap;
+  }
+
+  .ass select {
+    flex: 1 1 100%;
+    padding: 0;
+  }
+
+  .rpt-f > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 }
 
 @media (max-width: 12rem) {
+  /* The title keeps inline flex: 1 so the 390 px header stays on one row; at 400% zoom it stacks. */
+  .aad-t {
+    flex: 0 0 100% !important;
+  }
+
+  .aad-p label {
+    max-width: 100%;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p summary {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+
+  .aad-p button {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    flex-wrap: wrap;
+    padding-inline: 0.35rem;
+  }
+
+  .aad-act {
+    width: 100%;
+  }
+
+  .aad-act > button {
+    flex: 1 1 100%;
+  }
+
   .ped-t,
   .ped-t .ped-card {
     padding: 0.25rem;
@@ -907,6 +920,25 @@ body:has([data-g]) [aria-label='Settings'] {
   nav.safe-area-nav > button {
     flex-basis: 50%;
     font-size: 8px;
+  }
+
+  .ass select {
+    font-size: 10px;
+  }
+
+  .pbtn,
+  .ped-k,
+  .shw-e {
+    overflow-wrap: anywhere;
+    padding: 0;
+  }
+
+  .pbtn {
+    flex-wrap: wrap;
+  }
+
+  .shw-e {
+    display: block;
   }
 }
 

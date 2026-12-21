@@ -265,7 +265,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               disabled={printHydrating}
               aria-busy={printHydrating}
               onClick={() => void handleOpenPrintModal('formal_certificate')}
-              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65"
+              className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-[var(--workspace-sage)] text-[var(--workspace-on-sage)] text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap disabled:opacity-65 pbtn"
             >
               <FileText className="w-3.5 h-3.5" aria-hidden="true" />
               {printHydrating ? 'Loading Ancestors...' : 'Export .HTM / Print PDF'}
@@ -286,7 +286,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
               type="button"
               onClick={handleOpenBlankTemplateModal}
               title="Generate a clean blank write-in pedigree template for printing or .HTM / PDF export"
-              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap"
+              className="min-h-[38px] px-3 py-1.5 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] hover:bg-[var(--workspace-subtle)] text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap pbtn"
             >
               <Printer className="w-3.5 h-3.5" aria-hidden="true" />
               Blank Template

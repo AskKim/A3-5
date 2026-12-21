@@ -211,7 +211,7 @@ export function SpeciesShowsList({
                                       <button
                                         type="button"
                                         onClick={() => onOpenAnimal(animalId)}
-                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5"
+                                        className="font-semibold text-[var(--workspace-ink)] hover:text-[var(--workspace-sage)] underline text-left inline-flex items-center min-h-[24px] py-0.5 -my-0.5 shw-e"
                                       >
                                         {animal
                                           ? `${animal.name}${animal.tattoo ? ` (${animal.tattoo})` : ''}`

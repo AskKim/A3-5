@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: branch fix-health-walk-findings based on origin/main cc6ec31d0; docs-only on one findings page; lands through the Merge Train
 - Do not repeat: Do not use 33208b27a as proof; it is on failed-1797757116998-33208b2, not main. Keep the screenshots unchanged.
 - Chat: freebuff-health-reference-findings
+### 2026-12-20 17:54 CST — chats (chat: zoom-reflow-7 form controls)
+
+- Did: Fixed form controls at 390 wide, 200% and 400% zoom on Pedigree, Reports and Shows: shared Species switcher (.ass) wraps label and select and fits Rabbit at 200% (161x44) and 400% (64x44, 10px CSS); Reports filter strip (.rpt-f) stacks all four selects and date inputs at 200% and 400% so boxes fit (145x44 / 48x44); Pedigree page-card buttons (.pbtn) and offspring chip (.ped-k) wrap at 400% (44-48 wide, 44-128 tall); Shows entry buttons (.shw-e) wrap at 400% (44x96/128); 100% unchanged. Added red-first 195/98 px tests in 4 suites (74 tests pass), npx tsc --noEmit, verify:gates, verify:bundle-budget both directions. Walked Pedigree, Reports and Shows at 100%, 200% and 400% with the audit build (base /, all modules), updated screenshots and rewrote finding page rows with native select/date/search text limits left per rule 3.
+- Ref: commits 680774287 + b012e1059 (merged main 003aac721; newer origin/main fa43472a9 and cc6ec31d0 absorbed); exact precache base /A3-5/ (dev preview) 5,075,956 B of 5,075,968 B (12 B headroom), CSS/JS growth paid by merging duplicate media blocks and trimming new declarations plus the duplicate flex-basis declaration in .flex-wrap > div.flex-1.min-w-0 (no existing selector removed); base / (keeper) 4,714,967 B of 4,750,336 B (35,369 B headroom).
+- Do not repeat: Do not re-fix header/nav, ancestor cards, report rows, Add animal dialog or show card actions; Pedigree subject select, Reports Sex & Age Filter/category/date/search text, and Add animal native selects remain text-limited without copy changes; Reports mobile preview, Show editor modal and other app screens remain out of scope.
+- Chat: zoom-reflow-7 form controls
 
 ### 2026-12-20 17:01 CST — chats (chat: zoom-reflow-6 app frame)
 

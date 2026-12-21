@@ -9,6 +9,7 @@
  * bench auto-advance queue actually run.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -101,6 +102,39 @@ describe('ReportsScreen', () => {
           expect(title?.className).not.toContain('truncate');
           expect(description?.className).not.toContain('truncate');
         }
+      } finally {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
+      }
+    }
+  );
+
+  it.each([195, 98])(
+    'stacks the report filter selects and date inputs inside the %i px viewport (high zoom)',
+    (width) => {
+      const originalInnerWidth = window.innerWidth;
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      try {
+        render(
+          <div style={{ width: `${width}px` }}>
+            <ReportsScreen
+              snapshot={snapshot}
+              activeSpeciesName={speciesName}
+              speciesProfiles={snapshot.speciesProfiles}
+            />
+          </div>
+        );
+
+        const strip = screen.getByLabelText('Sex & Age Filter').closest('.rpt-f');
+        expect(strip).not.toBeNull();
+        expect(strip?.querySelector('#report-audience-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-category-filter')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-from')).not.toBeNull();
+        expect(strip?.querySelector('#report-date-to')).not.toBeNull();
+
+        const css = fs.readFileSync('src/index.css', 'utf8');
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*min-width:\s*0/);
+        expect(css).toMatch(/\.rpt-f > \*\s*\{[^}]*flex:\s*1 1 100%/);
       } finally {
         Object.defineProperty(window, 'innerWidth', { configurable: true, value: originalInnerWidth });
       }
