@@ -23,7 +23,7 @@ This page reviews both together: **234 files** = 219 production code files + 14 
 | --- | --- |
 | 1. Duplicate code and repeated text | **7 groups** (rows 2 and 8 kept by decision; rows 1, 3, 4, 5, 6, 7, 9, 10, 12, 19, 20 and 21 fixed: row 1 in `942a49d16`, row 3 in `73c56235c`, row 4 in `601832ce9`, row 5 in `427c65444`, rows 6 and 7 in `23a5c3426`, row 9 in `758359346`, row 10 in `c7dab7415`, row 12 in `0f8c05d35`, row 19 in this round's prior pass, row 20 in `dbf07a809` and `1afbfca63`, row 21 in this round) |
 | 2. Files nothing references and no reader needs | **0 files** |
-| 3. Tests that prove nothing a reader would miss | **9 tests remain** (16 listed; rows 1 to 16 checked on `0fd0cfa2d`: 9 stand, 5 cut, 2 folded) |
+| 3. Tests that prove nothing a reader would miss | **8 tests remain** (16 listed; rows 1 to 16 checked on `0fd0cfa2d`; cut round on `b70cf3da0`: row 13 cut, rows 1, 2, 3, 4, 5, 7, 10 and 15 kept) |
 | 4. Doc statements out of date, wrong or contradictory | **1 statement** (row 2 part fixed: the barrel gap is closed, and `src/features/README.md:36` now names the one deep import; rows 1, 3 and 4 fixed in `c175e7980`; rows 5 and 6 fixed in `dbf07a809`, row 6's last file `pedigreeTypes.ts` in this round; the original 6 were 4 README quotes and 2 repeated headers, one README row appears 4 times and one header appears 9 times) |
 
 No file in the chunk can go whole. The largest find is inside live files: seven `src/components/pedigree/*` files declare a lazy `FounderAndHeritabilityPanel` wrapper that nothing in the file uses, and the same wrapper is live in two other files. Duplicate inline lock prop shapes span 11 files, and four feature lifecycle tests repeat one engine test. Four README statements contradict the files they describe.
@@ -66,9 +66,9 @@ Check: a read-only Python pass over all 234 files and every `.ts`/`.tsx` under `
 
 No file can go whole. Seven live files do hold an unreferenced local declaration (Section 1 row 12); those declarations can go, not the files.
 
-### 3. Tests that prove nothing a reader would miss — 9 tests remain (16 listed; 5 cut, 2 folded)
+### 3. Tests that prove nothing a reader would miss — 8 tests remain (16 listed; 6 cut, 2 folded)
 
-Rows 1 to 16 checked on `0fd0cfa2d`: **9 stand** (rows 1, 2, 3, 4, 5, 7, 10, 13, 15), **7 gone** — 5 cut (rows 9, 11, 12, 14, 16) and 2 folded into other test files (rows 6, 8), all in `258e699a2`. No test was deleted in this round.
+Rows 1 to 16 checked on `0fd0cfa2d`: **9 stand** (rows 1, 2, 3, 4, 5, 7, 10, 13, 15), **7 gone** — 5 cut (rows 9, 11, 12, 14, 16) and 2 folded into other test files (rows 6, 8), all in `258e699a2`. Cut round on `b70cf3da0`: **1 more cut** (row 13), 8 kept; **8 remain**.
 
 | # | File:line | Test | Proof line | Why it earns nothing | Verdict |
 | ---: | --- | --- | --- | --- | --- |
@@ -84,10 +84,22 @@ Rows 1 to 16 checked on `0fd0cfa2d`: **9 stand** (rows 1, 2, 3, 4, 5, 7, 10, 13,
 | 10 | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts:80` | keeps the unambiguous forms unchanged | `:81-85` weight conversions | Same engine weight parser and its literal cases are checked in `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts:175-181`; source `src/engine/codecs/archiveAndCsvUtils.ts:733`. | stands (test line moved from `:96` to `:80`) |
 | 11 | `src/features/csv-importer/__tests__/csvImportQuotingAndNumbers.test.ts:37` | still reads a quoted delimiter and a doubled quote | `:38-42` parsed rows | `src/features/csv-importer/__tests__/csvNumericAndTruncation.test.ts:48-54` and `src/app/__tests__/csvRealKeeperFiles.test.ts:47-55` already assert the same quoted delimiter/doubled quote; source quoted-field guard `src/features/csv-importer/csvParser.ts:108-149`. | gone — cut in `258e699a2`; same quoted cases stay at `src/app/__tests__/csvRealKeeperFiles.test.ts:48-57` |
 | 12 | `src/components/herd/__tests__/editorValidation.test.ts:56` | keeps the duplicate a warning, not a wall, so a reused number still saves | `:57-59` regex match on the same message | `:47-53` already asserts that exact message ends in `Save anyway?` for the same arguments; same source `src/domain/models/animalEditorGuards.ts:91`. | gone — cut in `258e699a2`; the exact-message assertion stays at `src/components/herd/__tests__/editorValidation.test.ts:47-53` |
-| 13 | `src/components/herd/__tests__/archivedCullKind.test.ts:20` | locks a finished hard cull and keeps it out of breeding | `:21-22` local `breedingStatusesLocked` calls | The test only checks the local one-line predicate `getCullKind(a) === 'Hard'` (`:17`), not the real restore or breeding rule; `src/domain/models/helpers.ts:752-755` (`canRestoreToHerd`) uses `getCullKind` and is covered by `src/domain/__tests__/cullCounts.test.ts:108-113`. Source helper `src/domain/models/helpers.ts:702`. | stands (source lines moved: helper `:702`, `canRestoreToHerd` `:752-755`) |
+| 13 | `src/components/herd/__tests__/archivedCullKind.test.ts:20` | locks a finished hard cull and keeps it out of breeding | `:21-22` local `breedingStatusesLocked` calls | The test only checks the local one-line predicate `getCullKind(a) === 'Hard'` (`:17`), not the real restore or breeding rule; `src/domain/models/helpers.ts:752-755` (`canRestoreToHerd`) uses `getCullKind` and is covered by `src/domain/__tests__/cullCounts.test.ts:108-113`. Source helper `src/domain/models/helpers.ts:702`. | cut on `b70cf3da0` — covered by `src/domain/__tests__/cullCounts.test.ts:108-112` |
 | 14 | `src/components/herd/__tests__/archivedCullKind.test.ts:25` | keeps a sold soft cull restorable | `:26` local predicate | Same local predicate; real restore path is `canRestoreToHerd` (`src/domain/models/helpers.ts:752-755`) and `cullCounts.test.ts:108-113`. | gone — cut in `258e699a2`; restore is covered at `src/domain/__tests__/cullCounts.test.ts:108-112` |
-| 15 | `src/components/herd/__tests__/archivedCullKind.test.ts:25` | reads an older archived record with no kind as a soft cull | `:26` local predicate | Same local predicate; the no-kind older record is not covered by `cullCounts.test.ts` (all fixtures carry an explicit `cullKind`), so this test stays. | stands (test line moved from `:29` to `:25`) |
+| 15 | `src/components/herd/__tests__/archivedCullKind.test.ts:20` | reads an older archived record with no kind as a soft cull | `:21` local predicate | Same local predicate; the no-kind older record is not covered by `cullCounts.test.ts` (all fixtures carry an explicit `cullKind`), so this test stays. | stands (test line moved from `:29` to `:20`) |
 | 16 | `src/components/herd/__tests__/archivedCullKind.test.ts:33` | does not lock an animal that was never culled | `:34` local predicate | Same local predicate; the never-culled restore path is `canRestoreToHerd` (`src/domain/models/helpers.ts:752-755`) and `cullCounts.test.ts:108-113`. | gone — cut in `258e699a2` |
+
+Cut round on `b70cf3da0` — one line per standing row:
+
+- Row 1: kept — `src/engine/__tests__/decoupledContracts.test.ts:191-199` proves start, config and dispose, but not the re-initialise-without-config reset.
+- Row 2: kept — `src/engine/__tests__/decoupledContracts.test.ts:210-217` proves start, schema id and dispose, but not the re-initialise-without-config reset.
+- Row 3: kept — `src/engine/__tests__/decoupledContracts.test.ts:219-226` proves only landscape config; portrait default and dispose retention have no other test.
+- Row 4: kept — `src/engine/__tests__/decoupledContracts.test.ts:237-244` proves tolerance 18 and `src/app/__tests__/utilsFeaturesAppResiduals.test.tsx:106-113` proves 4; default 10 and dispose retention have no other test.
+- Row 5: kept — `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts:187-194` proves `detectDelimiter` and `src/app/__tests__/csvRealKeeperFiles.test.ts:29-46` proves semicolon and tab, but no other test runs `parseCsvTable` on a pipe file.
+- Row 7: kept — `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts:120-131` proves quoted fields, but no other test checks `parseDelimitedTable` filling a missing trailing cell.
+- Row 10: kept — `src/engine/__tests__/archiveAndCsvUtilsBranches.test.ts:175-182` proves some forms, but not `'1.234'` lbs, `'8.5'` lbs or `'42'` kg.
+- Row 13: cut — `src/domain/__tests__/cullCounts.test.ts:108-112` proves `canRestoreToHerd` refuses hard culls; the test body is deleted from `archivedCullKind.test.ts`.
+- Row 15: kept — no other test covers a culled record with no `cullKind` (`plainArchived` in `cullCounts.test.ts` is not culled).
 
 ### 4. Doc statements out of date, wrong or contradictory — 1 statement (row 2 part fixed: the barrel gap is closed, and `src/features/README.md:36` now names the one deep import; rows 1, 3 and 4 fixed in `c175e7980`; rows 5 and 6 fixed in `dbf07a809`, row 6's last file `pedigreeTypes.ts` in this round)
 
