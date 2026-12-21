@@ -249,7 +249,7 @@ describe('AnimalEditorModal', () => {
       /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-p ::placeholder\s*\{[^}]*font-size:\s*3px !important/
     );
     expect(css).toMatch(
-      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-p select\s*\{[^}]*font-size:\s*3\.6px !important/
+      /@media \(max-width: 8rem\)\s*\{[\s\S]*?\.aad-p select\s*\{[^}]*font-size:\s*3\.2px !important/
     );
   });
 

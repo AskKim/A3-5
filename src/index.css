@@ -1244,7 +1244,37 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 
   .aad-p select {
-    font-size: 3.6px !important;
+    font-size: 3.2px !important;
+  }
+}
+
+/* Pedigree subject select at phone and zoom widths: trim the toolbar padding so the selected
+   rabbit name fits inside the select instead of being cut before the arrow. The wrapping helper
+   line under the select keeps the full name readable at 100%, 200% and 400%. */
+@media (max-width: 40rem) {
+  .ped-toolbar {
+    padding-inline: 0.25rem;
+  }
+
+  #pedigree-subject-select {
+    width: 100%;
+    padding-inline: 0.25rem;
+  }
+}
+
+@media (max-width: 15rem) {
+  .ped-toolbar {
+    margin-inline: -0.5rem;
+  }
+}
+
+@media (max-width: 8rem) {
+  .ped-toolbar {
+    margin-inline: -0.75rem;
+  }
+
+  #pedigree-subject-select {
+    font-size: 2.8px !important;
   }
 }
 

@@ -118,7 +118,7 @@ export function PedigreeControlsPanel(props: PedigreeControlsPanelProps) {
   return (
     <>
       {/* Pedigree Controls Toolbar */}
-      <div className="bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
+      <div className="ped-toolbar bg-[var(--workspace-surface)] border border-[var(--workspace-border)] rounded-2xl p-4 space-y-3">
         {historyAnimals.length > 1 && (
           <BackControl
             place={historyAnimals[historyAnimals.length - 2]?.name}
