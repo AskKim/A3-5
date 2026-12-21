@@ -13,6 +13,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ### What this is
 
 This is a read and report only. No app code was deleted, un-exported or changed. The plan file `docs/plans/workorder-spaghetti-shape-residuals.yaml` is no longer in `A3-5` (moved out in `eb603cd61`), so this page records the result for the owner; there is no plan row or claim to edit here.
+Later code change (not this job): commit `60f8ab4c4` removed the 9 dead exports and un-exported the 108 internal-only symbols.
 
 Bo already landed part of W2 on 2026-12-19: `3ef813998` un-exported 27 symbols, `7d183e563` removed the dead `PEDIGREE_APP_CONFIG` re-export, and Bo's wire entries (`251099ca8`, `95be799e0`, `7cec91f36`) record 28 dropped and 85 kept across `ModuleBadgeInspector.tsx`, `arbaBreeds.ts`, `pedigreeAppWiring.ts`, `vetDocsFolder.ts` and `themeColor.ts`. The list below is what is left on top of that work.
 
@@ -23,7 +24,7 @@ Bo already landed part of W2 on 2026-12-19: `3ef813998` un-exported 27 symbols, 
 - **9 can be deleted** as dead code: no read outside the file, no read inside the file, no dynamic import and no string mention.
 - **108 can be un-exported**: read only inside their own file; remove the `export` keyword only. A test move is not needed for these because no other file reads them by identifier. Deleting their bodies would need a check of their own-file callers.
 - **25 are kept for owner review**: 23 module files are loaded by dynamic import (8 in production, 15 in tests only) and 2 symbols have string mentions (both are test titles, not lookups).
-- **Needs a test move: 0.** No candidate has a direct test identifier reader.
+- **Needs a test move: 2.** `runRecoveryReportAction` has a test reader at `src/components/__tests__/routeErrorReport.render.test.tsx:11`, and `saveShowAction` has a test reader at `src/hooks/__tests__/showAndFeedActions.test.ts:248`.
 
 ### Scan method and reconciliation
 
@@ -185,7 +186,7 @@ These are not safe removals yet. **8** have a production dynamic importer, **15*
 | `describeBrowserForSupport` | function | `src/domain/supportBundle.ts:222-247` | 26 | 2 | dynamic import in production: src/components/CrashErrorBoundary.tsx:230,86; src/components/DevelopmentErrorBoundary.tsx:89; src/storage/offThreadWorkerClient.ts:471 | S 95.10→95.65, L 96.81→96.51, F 100.00→100.00, B 84.68→92.86; removed (total/covered) S 10/9, L 8/8, F 1/1, B 26/14 |
 | `redactDiagnosticEntry` | function | `src/domain/supportBundle.ts:250-260` | 11 | 1 | dynamic import in production: src/components/CrashErrorBoundary.tsx:230,86; src/components/DevelopmentErrorBoundary.tsx:89; src/storage/offThreadWorkerClient.ts:471 | S 95.10→94.79, L 96.81→96.63, F 100.00→100.00, B 84.68→84.30; removed (total/covered) S 6/6, L 5/5, F 1/1, B 3/3 |
 | `MAX_BUNDLE_LOG_ENTRIES` | const | `src/domain/supportBundle.ts:278` | 1 | 1 | dynamic import in production: src/components/CrashErrorBoundary.tsx:230,86; src/components/DevelopmentErrorBoundary.tsx:89; src/storage/offThreadWorkerClient.ts:471 | S 95.10→95.05, L 96.81→96.77, F 100.00→100.00, B 84.68→84.68; removed (total/covered) S 1/1, L 1/1, F 0/0, B 0/0 |
-| `PlatformBridge` | class | `src/engine/bridge/platformBridge.ts:320-880` | 561 | 2 | string mention (14 test titles): src/app/__tests__/bridgeDiagnosticDelivery.test.ts:37; src/domain/__tests__/alpha3ModularWiring.test.ts:216; src/domain/__tests__/deviceCapability.test.ts:389; src/engine/__tests__/engineBacklogResiduals2.test.ts:727,430,364,359,307,258,211,105; src/engine/bridge/__tests__/bridgeConformance.test.ts:370; src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts:85,16 | S 94.72→87.76, L 94.96→88.66, F 97.83→100.00, B 87.10→87.23; removed (total/covered) S 243/237, L 240/234, F 28/27, B 154/134 |
+| `PlatformBridge` | class | `src/engine/bridge/platformBridge.ts:320-880` | 561 | 2 | used in code: src/app/pedigreeAppWiring.ts:108 and src/App.tsx:45 (via createPlatformBridge and PlatformBridgeProvider); string mention (14 test titles): src/app/__tests__/bridgeDiagnosticDelivery.test.ts:37; src/domain/__tests__/alpha3ModularWiring.test.ts:216; src/domain/__tests__/deviceCapability.test.ts:389; src/engine/__tests__/engineBacklogResiduals2.test.ts:727,430,364,359,307,258,211,105; src/engine/bridge/__tests__/bridgeConformance.test.ts:370; src/engine/bridge/__tests__/platformBridgeFailureDiagnostics.test.ts:85,16 | S 94.72→87.76, L 94.96→88.66, F 97.83→100.00, B 87.10→87.23; removed (total/covered) S 243/237, L 240/234, F 28/27, B 154/134 |
 | `CLOUD_SYNC_CLIENT_PORT` | const | `src/hooks/workspaceStore/useCloudSyncActions.ts:48-54` | 7 | 1 | dynamic import in test: src/hooks/__tests__/syncActionsResiduals.test.ts:133 | S 100.00→100.00, L 100.00→100.00, F 100.00→100.00, B 100.00→100.00; removed (total/covered) S 1/1, L 1/1, F 0/0, B 0/0 |
 | `saveShowAction` | function | `src/hooks/workspaceStore/useShowAndFeedActions.ts:99-137` | 39 | 1 | string mention (1 test title): src/hooks/__tests__/showAndFeedActions.test.ts:248 | S 99.32→99.28, L 100.00→100.00, F 100.00→100.00, B 79.69→79.51; removed (total/covered) S 9/9, L 9/9, F 7/7, B 6/5 |
 | `SYNC_RESOLUTION_ENGINE` | const | `src/hooks/workspaceStore/useSyncConflictResolution.ts:40-43` | 4 | 2 | dynamic import in test: src/hooks/__tests__/syncActionsResiduals.test.ts:131 | S 97.14→97.10, L 96.88→96.83, F 100.00→100.00, B 90.91→90.91; removed (total/covered) S 1/1, L 1/1, F 0/0, B 0/0 |
@@ -213,7 +214,7 @@ Full suite on fresh `e9fe87d2e` with `--coverage`: **873 test files passed, 1 sk
 
 1. Pick the action for the 9 plain-delete symbols: delete the whole declaration (report says safe).
 2. Pick the action for the 108 un-export candidates: un-export only, or delete the declaration after checking own-file callers.
-3. Confirm the 25 keep items, especially the 2 string-title-only symbols (`PlatformBridge` and `saveShowAction`) and the 3 `simulatedFaults.ts` helpers with test-only dynamic importers.
+3. Confirm the 25 keep items, especially `PlatformBridge` (used in code via `src/app/pedigreeAppWiring.ts:108` and `src/App.tsx:45`), `saveShowAction` (test reader at `src/hooks/__tests__/showAndFeedActions.test.ts:248`) and the 3 `simulatedFaults.ts` helpers with test-only dynamic importers.
 4. If the W2 plan row should record these results, update it in `AskKim/staging`; the plan file is not in `A3-5`.
 
 ## PART 2 — FOR AI / DEVELOPERS
