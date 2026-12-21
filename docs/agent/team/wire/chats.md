@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: AskKim/staging commit b20f3d6 (plans/workorder-w1-store-split.yaml added; plans/completed/workorder-spaghetti-shape-residuals.yaml); src/domain/humanAttentionRegister.ts; no code, gate, budget, ceiling, prompt or live repo changed.
 - Do not repeat: W1 P1 starts next: write the recorded-replay proof gates first; no source move in the three named files until P1-P3 are DONE on main. Nothing waits on Kim.
 - Chat: freebuff/4649eb7bcf5759ead4e3abbe
+### 2026-12-20 18:53 CST — chats (chat: freebuff/site-field-guide-fix-2026-12-20)
+
+- Did: Fixed all 19 breaks B1-B19 in docs/agent/state/SITE_FIELD_GUIDE.md on fresh origin/main c9b337d03: completed the five-path Manual Offline Mode list, corrected the shell dialog count, Settings/header actions, Home labels, route screen labels, sample-mode label, herd sort count, task-cascade label, print-preview button and option names, SQLite id/_rev/updated_at facts, deleted planClaims.ts row, Alpaca sample size 324/357, IAGARB print-style gating, and the two AnimalProfileView wool line refs. Wire author used: chats.
+- Ref: Ref: docs/agent/state/SITE_FIELD_GUIDE.md; fixes follow docs/agent/findings/SITE_FIELD_GUIDE_READ_2026-12-20.md B1-B19; no source, test, workflow, rule, gate or budget file changed.
+- Do not repeat: Do not repeat: the six not-checkable or browser-observation claims stay as they are; MEMORY_MAP.md:244 pre-existing check:doc-claims failure is not part of this round.
+- Chat: freebuff/site-field-guide-fix-2026-12-20
 
 ### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
 

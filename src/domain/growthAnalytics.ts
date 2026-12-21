@@ -18,6 +18,7 @@ import {
   Animal,
   BreedingRecord,
   CareLog,
+  diffCalendarDaysIso,
   formatWeight,
   isSameSpecies,
   LitterWeightMilestone,
@@ -197,10 +198,7 @@ export function diffCalendarDaysSigned(
   fromIso: string | undefined,
   toIso: string | undefined
 ): number | null {
-  const a = parseIsoUtcMs(fromIso);
-  const b = parseIsoUtcMs(toIso);
-  if (a === null || b === null) return null;
-  return Math.round((b - a) / 86_400_000);
+  return diffCalendarDaysIso(fromIso?.trim() ?? '', toIso?.trim() ?? '');
 }
 
 /**

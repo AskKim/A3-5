@@ -38,6 +38,7 @@ The shared timings every assistant follows: `AskKim/buffy` `agent/TIMINGS.md`
 - How we talk with Kim in the Buffy chat lives in `AskKim/buffy` `agent/chat-with-buffy-guidance.md`, and that page outranks old habits.
 - Never claim a step was verified unless a deterministic check did it. `docs/agent/team/DECISIONS.md`
 - Where the running state lives: `docs/agent/state/`, and `docs/agent/state/REMAINING_WORK.md` is the queue index.
+- Old proof pages moved out of A3-5 live in `AskKim/staging` `agent-archive/` (`state/` and `findings/`); rules, team pages, the jogger and the wire stay here, and nothing in staging lands by itself. `AskKim/staging` `agent-archive/README.md`
 - Nightly upkeep runs at 09:17 UTC and reports by a GitHub issue labelled `nightly-upkeep`; what to do when one arrives: `docs/agent/rules/NIGHTLY_UPKEEP.md`
 - Weekly doc sweep runs Sundays at 02:23 UTC and updates one GitHub issue labelled `weekly-doc-sweep`; what it checks and what to do when findings arrive: `docs/agent/rules/WEEKLY_DOC_SWEEP.md`
 - The two free-time pages are `docs/agent/state/REMAINING_WORK.md` and `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: their contents need not be memorised, but every poll checks both when there is no assigned work.
