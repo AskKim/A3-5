@@ -18,6 +18,36 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-TEST-CLEANUP: re-applied the branch's move and delete commits on current main 72405b0f2 with no conflicts: 30 missing assertions moved into staying tests, 53 named storage tests deleted, 3 files deleted whole, R2 page done table and index rows updated, KNOWLEDGE_BASE.md regenerated. Commit 701f0f576 ready and pushed 2026-12-21 00:03:35 UTC, landed on main as cc6ec31d0 at 00:04:10 UTC (wait 35 s). Checks on the branch: npx vitest run src/storage src/app/__tests__/storageStressPort.test.ts PASS 123 files / 1288 tests; npx tsc --noEmit PASS; npm run verify:gates PASS; npm run verify:landing-tree PASS.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row; the next open row is OWNER-REGISTER-ROWS.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R2-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R2_STORAGE_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and byte-identical to branch failed-1797759261701-3c30c97. Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R3-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R3_HOOKS_2026-12-20.md landed through rescue 10dc95913, merged 9c6748b19 at 2026-12-20 18:16:01 UTC and identical to branch failed-1797760514332-d67bd56 apart from the done note naming deletion 3e8084da3 (merged a1184fa41 at 18:08:41 UTC). Commit ready and pushed: none (no code push needed); merge landed: 18:16:01 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-TEST-CLEANUP: no re-land needed; the cleanup is already on main. The 23 dead screen test files were deleted in 524e1a19f and the five one-line assertions moved into staying tests in b1556818f; both are in merge 1e3cd175d at 2026-12-20 18:45:35 UTC, and main's R4 findings page records the done table. Re-proved on main tip 72405b0f2 at 23:53 UTC: focus healthReference.test.ts + animalEditorModal.render.test.tsx + herdRegistry.render.test.tsx 103 passed, 1 skipped; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 18:45:35 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
+### 2026-12-20 18:06 CST — dana
+
+- Did: UNLANDED-RE-LAND-1 / R4-REVIEW-PAGE: no re-land needed; the page is already on main. docs/agent/findings/CODE_REVIEW_R4_SCREEN_TESTS_2026-12-20.md landed as da07e92d4, merged 602ab1018 at 2026-12-20 18:11:54 UTC; rescue 10dc95913 (merged 9c6748b19 at 18:16:01 UTC) and the R4 done-table commits 4f39e9359 (merged 1e3cd175d at 18:45:35 UTC) and c168737c6 (merged 1e86565aa at 18:49:44 UTC) made main's page newer than branch failed-1797756519502-53f94caad. Commit ready and pushed: none (no code push needed); merge landed: 18:11:54 UTC, wait 0 min.
+- Ref: UNLANDED-RE-LAND-1
+- Do not repeat: Nothing for this row.
+
 ### 2026-12-20 17:54 CST — dana
 
 - Did: UNLANDED-RE-LAND-1 / HEALTH-WIKI-TAG-FIX: no re-land needed; main is ahead of branch failed-1797757116998-33208b2. 160af4516 (src/domain/healthReference.ts whole-name-or-alias species tag matcher, alias table beside the matcher to keep keeper boot at 1213 KiB on base /, tests in src/domain/__tests__/healthReference.test.ts) merged 434f6b725 at 2026-12-20 16:10:02 UTC; the branch's 33208b27a imported speciesSpecs into boot and was quarantined, so main's version supersedes it. Re-proved on main tip fa43472a9 at 23:53 UTC: healthReference.test.ts passed in the 103-test focused run; npm run verify:gates PASS. Commit ready and pushed: none (no code push needed); merge landed: 16:10:02 UTC, wait 0 min.
