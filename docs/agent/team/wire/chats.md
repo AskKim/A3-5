@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
+
+- Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded
+- Ref: docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md; docs only; main not green, branch freebuff/875917f4fe7d7ee285880293
+- Do not repeat: land when main is green
+- Chat: shape 20 screen-reader one-flow 2026-12-21
 ### 2026-12-21 01:48 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: R8 round 4: section 4 rows 20-23 — row 20 utils import rule corrected (npm packages allowed, no other app layer, no Node built-ins); row 21 native bridge surface corrected (window.pedigreeNative Android, webkit messageHandlers iOS; AndroidBridge belongs to engine platformBridge); row 22 native README names all four bridge test files; row 23 OAUTH_RESULT comments now name Android and desktop wrappers; KNOWLEDGE_BASE.md regenerated for fresh inventory; R8 section 4 now 0 open; docs/README matched
