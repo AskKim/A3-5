@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 01:41 CST — chats (chat: shape 20 screen-reader one-flow 2026-12-21)
+
+- Did: Shape 20 look-only walk at 390 wide on fresh origin/main 00c570de65 (local production build assets/index-WxMf_pj0.js, builtAt 2026-12-21T07:22:43.205Z): fresh onboarding farm Willow Bend, Rabbit only, Add your first animal, Clover Doe 5 lb, Log weight or care 5.2 lb, plus Add/Edit form and all seven care types; read Chromium CDP Accessibility.getFullAXTree and ariaSnapshot at 390; 126 app controls plus 4 Chromium date-field sub-controls recorded, 0 bad controls (0 bare-number, 0 single-letter, 0 empty-name, 0 punctuation-only); noted duplicated date sub-control names Month Month/Day Day/Year Year/Show date picker and Week Ahead Clear in toggle name; wrote docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md with README rows and LIVE_DOCS line; no app code or copy changed; origin/main 00c570de65 build check failure so branch left unlanded
+- Ref: docs/agent/findings/SCREEN_READER_FLOW_2026-12-21.md; docs only; main not green, branch freebuff/875917f4fe7d7ee285880293
+- Do not repeat: land when main is green
+- Chat: shape 20 screen-reader one-flow 2026-12-21
+
 ### 2026-12-21 01:17 CST — chats (chat: idle-shape-24-foreign-backup)
 
 - Did: Idle-work shape 24 (old backup or file from another product): probe showed a foreign JSON/ZIP backup carrying animals or settings was accepted because the backup header never checked its format tag; added a canonical-tag check in parseWorkspaceBackupHeader and a plain keeper sentence in backupSentences; tests in schemaStampGuard.test.ts and importRestorePlainSentences.test.tsx (114 focused tests pass, tsc pass, verify:naming pass).

@@ -143,6 +143,7 @@ rewritten; a newer report is a new page.
 | [`STANDING_CHECKS_2026-12-20.md`](./findings/STANDING_CHECKS_2026-12-20.md) | Standing checks audit: 108 checks compared for proof, cost and break caught, with three keep or remove calls. |
 | [`IDLE_SHAPE_READ_1_2026-12-20.md`](./findings/IDLE_SHAPE_READ_1_2026-12-20.md) | Read-only check of open staging plan rows against A3-5 and staging: 92 rows, 19 with a stale path or command. |
 | [`MESSY_IMPORTS_2026-12-21.md`](./findings/MESSY_IMPORTS_2026-12-21.md) | Shape 9 messy import run: 8 purpose-wrong input files through the real readers; 8 defects MESSY-IMPORT-1..8 with input files; no code changed. |
+| [`SCREEN_READER_FLOW_2026-12-21.md`](./findings/SCREEN_READER_FLOW_2026-12-21.md) | Shape 20 screen-reader one-flow walk at 390 wide on build `00c570de65`: onboarding, first animal, first weight; 126 app controls recorded; 0 bad controls. |
 | [`TEST_DATA_SHELF_2026-12-21.md`](./findings/TEST_DATA_SHELF_2026-12-21.md) | Row D1 exportable test-data shelf: 4 rabbits + 1 task exported and re-imported into an empty workspace cleanly; set and probe deleted; proposal only. |
 | [`V3_TAG_PAGE_CHECK_2026-12-19.md`](./findings/V3_TAG_PAGE_CHECK_2026-12-19.md) | Fresh-eyes check of `V3_TAG.md` against rulings and today's pages: claim table, fixes and two related pages fixed. |
 | [`docs-no-reader-2026-12-19.md`](./findings/docs-no-reader-2026-12-19.md) | Docs-with-no-reader audit: 698 pages counted, 116 have a reader and 582 have none; full table, nothing moved. |
