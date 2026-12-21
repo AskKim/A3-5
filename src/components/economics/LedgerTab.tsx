@@ -9,6 +9,7 @@
  * owns every handler, lock and piece of state; this module renders the same element tree in the
  * same order and keeps the same guards and formatting.
  */
+import type { useAsyncKeyedLock } from '../../utils/useAsyncSubmitLock';
 import { ConfirmDeletePrompt } from '../ConfirmDeletePrompt';
 import {
   Edit3,
@@ -61,7 +62,7 @@ export interface LedgerTabProps {
   currencyCode: string;
   dateFromIso: string;
   dateToIso: string;
-  deleteLock: { lockedKeys: string[]; hasAnyLocked: boolean; isKeyLocked: (key: string) => boolean; runKeyLocked: <T>(key: string, fn: () => T | Promise<T>) => Promise<{ skipped: boolean; value?: T | undefined; }>; };
+  deleteLock: ReturnType<typeof useAsyncKeyedLock>;
   econSummary: SpeciesEconomicsSummary;
   filteredLedgerEntries: LedgerEntry[];
   herdById: Map<string, Animal>;

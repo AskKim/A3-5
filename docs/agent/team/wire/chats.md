@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:43 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Replaced inline keyed-lock prop type with ReturnType<typeof useAsyncKeyedLock> in ten files
+- Ref: All ten shapes matched the hook return type; no file left alone
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-20 20:35 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: Marked CODE_REVIEW_R6 row 12 fixed in docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md
