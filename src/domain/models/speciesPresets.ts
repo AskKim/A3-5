@@ -431,6 +431,11 @@ export const PREDEFINED_SPECIES_PRESETS: Omit<SpeciesProfile, 'createdAt' | 'upd
   },
 ];
 
+/** Trimmed, lower-cased preset species names, shared by custom-species and setup checks. */
+export const PREDEFINED_SPECIES_LOWER = new Set(
+  PREDEFINED_SPECIES_PRESETS.map((preset) => preset.name.trim().toLowerCase())
+);
+
 /**
  * Resolves a `SpeciesProfile` by name from configured profiles, falling back to presets or defaults.
  */

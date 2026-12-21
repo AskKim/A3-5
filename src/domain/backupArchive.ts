@@ -34,6 +34,7 @@ import {
 export { base64ToBytesPure, binaryToDataUrl, bytesToBase64Pure, dataUrlToBinary };
 import {
   isSvgImageInput,
+  isZipMagicBytes,
   MAX_JSON_BACKUP_BYTES,
   MAX_ZIP_ARCHIVE_BYTES,
   safeUnzipArchive,
@@ -998,10 +999,6 @@ export async function streamCompleteBackupZipArchive(
     }
     throw err;
   }
-}
-
-function isZipMagicBytes(bytes: Uint8Array): boolean {
-  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 }
 
 function findEntryCaseInsensitive(
