@@ -9,9 +9,9 @@
  * PART 2 — FOR AI / DEVELOPERS:
  *
  * The crossbreed rules are not a module of their own and are shared by staying screens and stored
- * data, so there is no new module id: the controls and sentences are hidden directly. The
- * deduction and parsing code in `src/domain/crossbreedFractions.ts` and the backup/storage readers
- * stay untouched.
+ * data, so there is no new module id: the controls and sentences are hidden directly. The dead
+ * fraction deduction module (`src/domain/crossbreedFractions.ts`) was deleted; stored crossbreed
+ * settings and the backup/storage readers stay untouched.
  */
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
