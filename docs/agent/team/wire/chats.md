@@ -41,6 +41,12 @@ marker, newest first.
 - Ref: CODE_REVIEW_R6_FEATURES_2026-12-20.md section 1 row 21
 - Do not repeat: sections 3 and 4 untouched; rows 11-18 not touched
 - Chat: freebuff/8810271dbeaffb28f55537c0
+### 2026-12-21 01:06 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Fixed offline leak (1) on the tag page: added the manual-offline switch check to the cacheFirst('ocr-engine') route so a cache miss no longer fetches, and added the same guard in src/storage/feedTagOcr.ts before the tesseract fallback. Added tests in serviceWorker and feedTagOcr proving no fetch offline. Bundle unchanged (dev preview, base /A3-5/: 673 static edges, 134 precache entries, 4961 KiB; keeper, base /: 627 static edges, 127 precache entries, 4610 KiB). Updated V3_TAG.md to mark leak (1) held.
+- Ref: Commit pending; npm run verify:gates, verify:bundle-budget, build, verify:chunks, check:doc-claims, git diff --check passed; npm test has 4 pre-existing unrelated failures on clean main.
+- Do not repeat: Merge train landing of this commit; report merge sha.
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
 
 ### 2026-12-21 00:45 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
