@@ -109,3 +109,18 @@ There is no wire-time rule (two UTC times and wait in minutes) on `LANDING.md`; 
 - `git diff --check`
 - `npm run wire:append -- --author chats --chat "freebuff/8810271dbeaffb28f55537c0" ...`
 - `npm run verify:wire`, `npm run verify:wire-index`, `npm run verify:live-docs`
+
+### Fix status (2026-12-21)
+
+`docs/agent/rules/LANDING.md` is fixed by this landing. All 10 rows were re-derived on fresh `origin/main` `100861264` and fixed; no row was a misread.
+
+- B1 — fixed: the page now names `defaultRunFastChecks` (three fast steps per batch) and `defaultRunBuildChecks` (two build steps once per drain), with the `-- --skip-build` and `--reuse-keeper-dist` flags.
+- B2 — fixed: the train cron now reads `*/15 * * * *`.
+- B3 — fixed: the drain order now says clean preflight first, preflight-failing after, oldest first inside each group, shortest name for duplicate SHAs.
+- B4 — fixed: `MODULES.md` is described as `merge=ours` with the post-merge hook rebuild, not a textual conflict.
+- B5 — fixed: the page now says merge `origin/main`; `refs/claim/base` is gone.
+- B6 — fixed: `8956134b` row now names the two `docs/plans/` claim files it dropped, and the paragraph uses the true first-parent story.
+- B7 — fixed: `4e191c53` row now names `imp-580.ts` entry and prose.
+- B8 — fixed: `87b67eee` row now names `imp-579.ts` entry and prose.
+- B9 — fixed: the shallow-clone sentence now says CI runs `verify:landing-merge`, not the deep audit.
+- B10 — fixed: both plan-lifecycle sentences now say the finished plan is deleted, with no `plans/completed/` move.
