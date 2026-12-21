@@ -593,7 +593,7 @@ export const HUMAN_REGISTER_SECTIONS: readonly HumanRegisterSection[] = Object.f
         tier: 'soft',
         note: 'Raised by the 2026-12-15 Herd screen keeper walk; the alert component belongs to the shell, not the Herd screen.',
         evidence: [
-          { path: 'src/domain/backupStatus.ts', contains: 'No external backup saved yet' },
+          { path: 'src/domain/backupStatus.ts', contains: 'No backup file saved yet' },
           { path: 'docs/app/admin/KEEPER_WALK_HERD_2026-12-15.md', contains: 'decision-herd-backup-alert-above-list' },
         ],
       },

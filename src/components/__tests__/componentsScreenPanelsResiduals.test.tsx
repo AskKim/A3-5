@@ -286,7 +286,7 @@ describe('PlatformSpeciesSelector residuals', () => {
   it('switches the source platform and drops the old column mapping', () => {
     const props = buildProps();
     render(<PlatformSpeciesSelector {...props} />);
-    fireEvent.change(screen.getByLabelText('Source Platform'), {
+    fireEvent.change(screen.getByLabelText('File type'), {
       target: { value: 'generic' },
     });
     expect(props.setSelectedPlatformId).toHaveBeenCalledWith('generic');

@@ -620,11 +620,11 @@ export function HubImportsPanel({
           </form>
         )}
 
-        {/* Pre-Restore Archive Inspector Dry-Run Preview */}
+        {/* Backup check dry-run preview */}
         {pendingRestoreInspection && restoreInspection && (
           <div
             role="region"
-            aria-label="Pre-Restore Archive Inspector"
+            aria-label="Backup check"
             className="p-4 rounded-xl bg-[var(--workspace-canvas)] border-2 border-[var(--workspace-sage)] text-xs space-y-3"
           >
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -635,7 +635,7 @@ export function HubImportsPanel({
                     aria-hidden="true"
                   />
                   <span>
-                    Pre-Restore Inspector: {restoreInspection.fileName}
+                    Backup check: {restoreInspection.fileName}
                   </span>
                   <span className="px-1.5 py-0.5 rounded bg-[var(--workspace-surface)] border border-[var(--workspace-border)] font-mono text-[10px] uppercase">
                     {restoreInspection.sourceFormat}
@@ -647,11 +647,11 @@ export function HubImportsPanel({
                   )}
                 </div>
                 <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
-                  {restoreInspection.workspaceName} · Mode:{' '}
+                  {restoreInspection.workspaceName} ·{' '}
                   <strong className={HUB_CLASS_8}>
                     {pendingRestoreInspection.mode === 'replace'
-                      ? 'Replace Current App Data'
-                      : 'Merge Into Current App Data'}
+                      ? 'Replace all data in this app'
+                      : 'Add to this app'}
                   </strong>
                   {restoreInspection.isPhotosOnly
                     ? ' · Photos-Only Archive'
@@ -740,7 +740,7 @@ export function HubImportsPanel({
                 </div>
               </div>
               <div className={STAT_CARD_CLASS}>
-                <div className={HUB_CLASS_3}>Integrity Checks</div>
+                <div className={HUB_CLASS_3}>Record checks</div>
                 <div className={`${HUB_CLASS_6} tabular-nums`} style={{ letterSpacing: '-0.05em' }}>
                   <div>{`Duplicate tattoos: ${restoreInspection.duplicateTattooCount}`}</div>
                   <div>{`Parent sex mismatch: ${restoreInspection.parentSexMismatchCount}`}</div>
@@ -766,7 +766,7 @@ export function HubImportsPanel({
             {restoreInspection.speciesBreakdown.length > 0 && (
               <div className={`${STAT_CARD_CLASS} space-y-1 text-[11px]`}>
                 <div className="font-semibold text-[var(--workspace-muted)]">
-                  Species Breakdown in Archive
+                  Species in this backup file
                 </div>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 font-mono tabular-nums">
                   {restoreInspection.speciesBreakdown.map((sp) => (
@@ -783,7 +783,7 @@ export function HubImportsPanel({
             {pendingRestoreInspection.mode === 'replace' && restoreInspection && replaceImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-terracotta-tint)] border border-[var(--workspace-terracotta)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
-                    Replace Impact Summary
+                    What replacing will change
                   </div>
                   <p className={HUB_CLASS_3}>
                     Current workspace (
@@ -837,7 +837,7 @@ export function HubImportsPanel({
             {pendingRestoreInspection.mode === 'merge' && mergeImpact && (
                 <div className="p-2.5 rounded-lg bg-[var(--workspace-sage-tint)] border border-[var(--workspace-sage)] text-[11px] space-y-0.5">
                   <div className={HUB_CLASS_6}>
-                    Merge Impact Summary
+                    What adding will change
                   </div>
                   <p className={HUB_CLASS_3}>
                     Will add{' '}

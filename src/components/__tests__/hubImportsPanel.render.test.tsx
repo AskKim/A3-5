@@ -236,7 +236,7 @@ describe('HubImportsPanel', () => {
     // The off-thread inspection is the read that produces the summary; the name is read after it.
     await waitFor(() => expect(inspectMock.fn).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(screen.getAllByText(/Willow Creek Rabbitry/).length).toBeGreaterThan(0));
-    expect(screen.getAllByText(/Animals to add|Merge impact|Replace impact/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/What adding will change|What replacing will change/i).length).toBeGreaterThan(0);
   });
 
   it('lists Shows with its count in the dry-run inspector', async () => {
@@ -245,7 +245,7 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const showsTile = Array.from(region.querySelectorAll('div')).find(
       (el) => el.textContent?.trim() === 'Shows'
     )?.parentElement;
@@ -258,14 +258,14 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'pedigree-full-backup-2026-11-28.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     const showsTile = Array.from(region.querySelectorAll('div')).find(
       (el) => el.textContent?.trim() === 'Shows'
     )?.parentElement;
     expect(showsTile?.textContent).toMatch(/Shows\s*No shows/);
   });
 
-  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Pre-Restore Inspector', async () => {
+  it('PRE-BIRTH-DATE-RESTORE-1 names pre-birth dates in the Backup check', async () => {
     inspectMock.fn.mockResolvedValueOnce({
       inspection: {
         ...inspection,
@@ -278,7 +278,7 @@ describe('HubImportsPanel', () => {
     fireEvent.change(fileInputs()[0], {
       target: { files: [new File(['{"schemaVersion":3}'], 'early-birth.json', { type: 'application/json' })] },
     });
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     expect(region.textContent).toContain('2026-05-01');
     expect(region.textContent).toContain('2026-06-01');
     expect(region.textContent).toMatch(/before the birth date/i);
@@ -434,7 +434,7 @@ describe('HubImportsPanel', () => {
       },
     });
 
-    const region = await screen.findByRole('region', { name: /Pre-Restore Archive Inspector/i });
+    const region = await screen.findByRole('region', { name: /Backup check/i });
     for (const warning of warnings) {
       expect(region.textContent).toContain(warning);
     }
