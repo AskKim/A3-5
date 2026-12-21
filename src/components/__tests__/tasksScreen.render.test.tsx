@@ -102,6 +102,13 @@ describe('Tasks screen', () => {
     expect(screen.getByText(message)).toBeTruthy();
   });
 
+  it('gives the task list phone bottom space for the bottom bar plus a little, and clears it from md up', () => {
+    renderScreen({ tasks: [task({ id: 'only-1', title: 'Fill water bottles' })] });
+    const list = screen.getByLabelText('Task list');
+    expect(list.className).toContain('pb-[calc(4rem+env(safe-area-inset-bottom,0px))]');
+    expect(list.className).toContain('md:pb-0');
+  });
+
   it('says why the Done list is empty and how to fill it', () => {
     renderScreen({ tasks: [task({ id: 'open-1', title: 'Fill water bottles' })] });
 
