@@ -11,6 +11,7 @@
  * proves the list, the filter, the three store calls and the add form, not the styling.
  */
 
+import fs from 'node:fs';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TasksScreen } from '../TasksScreen';
@@ -131,6 +132,20 @@ describe('Tasks screen', () => {
     expect(screen.queryByRole('button', { name: /Back to Home/ })).toBeNull();
     fireEvent.click(back);
     expect(onBackToHub).toHaveBeenCalledTimes(1);
+  });
+
+  it('ZOOM-TASKS-CONTROLS-1 keeps Back to Rabbit Hub and the Last filter on the page at 390 px and 400% zoom', () => {
+    renderScreen();
+    const back = screen.getByRole('button', { name: 'Back to Rabbit Hub' });
+    expect(back.getAttribute('data-back-control')).toBe('');
+    const last = screen.getByLabelText(/Last/i);
+    expect(last.id).toBe('breeding-tick-sheet-window');
+    expect(last.parentElement?.className).toContain('tick-window');
+    const css = fs.readFileSync('src/index.css', 'utf8');
+    expect(css).toMatch(/@media \(max-width: 8rem\)\s*\{[\s\S]*?\[data-back-control\]\s*\{[^}]*white-space:\s*normal/);
+    expect(css).toMatch(/\[data-back-control\]\s*\{[^}]*min-height:\s*44px/);
+    expect(css).toMatch(/\.tick-window\s*\{[^}]*flex:\s*1 1 100%/);
+    expect(css).toMatch(/#breeding-tick-sheet-window\s*\{[^}]*min-height:\s*44px/);
   });
 
   it('ticks, deletes and opens the animal a chore belongs to through its props', () => {

@@ -256,7 +256,7 @@ export function DeviceCapabilityCard({
     >
       {/* One-row summary under `sm`, so the workspace heading comes first on a phone. */}
       {isHome && !showHomeDetails && (
-        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}flex items-center gap-2 p-3`}>
+        <div className={`${isOnboardingHome ? 'sm:hidden ' : ''}dc-row flex items-center gap-2 p-3`}>
           <StatusIcon className={`w-4 h-4 shrink-0 ${iconColorClass}`} aria-hidden="true" />
           <div className="min-w-0 flex-1">
             <div className="font-semibold text-[var(--workspace-ink)] leading-tight">
@@ -268,7 +268,7 @@ export function DeviceCapabilityCard({
             aria-expanded={showHomeDetails}
             aria-controls={homeDetailsId}
             onClick={() => setShowHomeDetails(true)}
-            className="min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
+            className="dc-details min-h-[36px] min-w-fit shrink-0 px-2.5 py-1 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[11px] font-semibold text-[var(--workspace-ink)] whitespace-nowrap"
           >
             Details
           </button>
@@ -277,7 +277,7 @@ export function DeviceCapabilityCard({
               type="button"
               onClick={controller.dismissOnHome}
               aria-label="Close device capability notice"
-              className="min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
+              className="dc-close min-h-[36px] min-w-[36px] shrink-0 rounded-lg border border-[var(--workspace-border)] bg-[var(--workspace-surface)] text-[var(--workspace-ink)] inline-flex items-center justify-center"
             >
               <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>

@@ -1278,6 +1278,60 @@ body:has([data-g]) [aria-label='Settings'] {
   }
 }
 
+/* Device capability summary row on Home and the Tasks back control and Last filter at 98 px
+   (390 px at 400%): wrap the card padding, stack Details and Close under the summary, let the
+   shared back label wrap, and give the Last filter its own full-width row so the select and its
+   selected value stay on the page with 44 x 44 px targets. */
+@media (max-width: 8rem) {
+  .dc-row {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.25rem;
+  }
+
+  .dc-details,
+  .dc-close {
+    flex: 1 1 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  .dc-details {
+    white-space: normal;
+  }
+
+  [data-back-control] {
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    flex-wrap: wrap;
+    white-space: normal;
+    padding-inline: 0.25rem;
+  }
+
+  [data-back-control] > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tick-window {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    max-width: 100%;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+
+  #breeding-tick-sheet-window {
+    width: 100%;
+    max-width: 100%;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 0.25rem;
+  }
+}
+
 /* Reduce GPU compositing & VRAM pressure on older/low-RAM devices and reduced-transparency preferences */
 html.pedigree-low-power [class*='backdrop-blur'] {
   -webkit-backdrop-filter: none !important;

@@ -65,7 +65,7 @@ export function BreedingTickSheetPrintButton({
     <>
       <label
         htmlFor="breeding-tick-sheet-window"
-        className="min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold text-[var(--workspace-muted)]"
+        className="tick-window min-h-[36px] inline-flex items-center gap-1.5 px-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-[11px] font-semibold text-[var(--workspace-muted)]"
       >
         <span>Last</span>
         <select
