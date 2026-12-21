@@ -653,6 +653,11 @@ export function HubImportsPanel({
                     ? ' · Photos Folder Backup'
                     : ''}
                 </p>
+                {restoreInspection.transferShape === 'single-animal' && (
+                  <p className="text-[11px] text-[var(--workspace-muted)] mt-0.5">
+                    Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.
+                  </p>
+                )}
               </div>
             </div>
 

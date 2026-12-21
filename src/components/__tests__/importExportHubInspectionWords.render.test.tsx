@@ -105,5 +105,38 @@ describe('Import / Export hub — restore inspection card words', () => {
     expect(text).not.toContain('dup ·');
     expect(text).not.toContain('sex ·');
     expect(text).not.toContain('health');
+    expect(text).not.toContain('Animal Transfer File');
+  });
+
+  it('names an Animal Transfer File at the merge door, with what arrives and what is not linked', async () => {
+    inspectMock.fn.mockResolvedValue({
+      inspection: {
+        ...inspection,
+        fileName: 'willow-farm-mk-003-transfer-2026-12-21.json',
+        animalCount: 1,
+        activeAnimalCount: 1,
+        archivedAnimalCount: 0,
+        transferShape: 'single-animal',
+      },
+    });
+    renderHub({ section: 'imports' });
+    const mergeInput = fileInputs().find(
+      (input) => input.accept === '.json,.zip,application/json,application/zip'
+    );
+    if (!mergeInput) throw new Error('merge backup file input is missing');
+    fireEvent.change(mergeInput, {
+      target: {
+        files: [
+          new File(['{"schemaVersion":3}'], 'willow-farm-mk-003-transfer-2026-12-21.json', {
+            type: 'application/json',
+          }),
+        ],
+      },
+    });
+
+    const region = await screen.findByRole('region', { name: /Backup check/i });
+    expect(region.textContent ?? '').toContain(
+      'Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.'
+    );
   });
 });

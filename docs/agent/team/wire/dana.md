@@ -23,6 +23,11 @@ another author's file. `INDEX.md` is generated from these files by `npm run wire
 - Did: D1: added a temp-file round-trip test to src/domain/__tests__/ddRestore1.test.ts. It builds a small empty-workspace snapshot with one animal, writes exportWorkspaceBackupJson output to a temp JSON file, reads it back, parses it with parseWorkspaceBackupJson into an empty workspace, and checks the animal survives; the file is removed in a finally block. 10 of 10 tests pass. No sample data under src/ or public/, no new dependency, no gate or ceiling change.
 - Ref: D1 landed: smallest useful test-data shelf proof, export to temp file, re-import into empty workspace, clean git status after the run.
 - Do not repeat: Nothing waits on another chat; the full generate-tier-sample-sets.ts generator already exists for larger sets.
+### 2026-12-21 09:51 CST — dana
+
+- Did: code T1-TRANSFER-SHAPES-1 slice landed (single-animal transfer file shape): buildSingleAnimalTransferJson writes transferShape single-animal in the JSON envelope; parseWorkspaceBackupJsonWithStamp, parseBackupArchiveInput and the restore inspector carry it; the Backup check card now shows one plain sentence for that file: 'Animal Transfer File: one animal with its photos, tasks and care log, not a full backup; parents not in the file are not linked.' Small tests added in src/domain/__tests__/singleAnimalTransfer.test.ts and src/components/__tests__/importExportHubInspectionWords.render.test.tsx. Checks: tsc 0, focused 5 tests pass, verify:gates 0, build 0, git diff --check 0. Commit 2e7016c7b ready 2026-12-21T15:50:15Z, merged 68f653794 at 15:50:53Z (Merge Train wait 67 s).
+- Ref: T1-TRANSFER-SHAPES-1
+- Do not repeat: Only the single-animal transfer shape was sliced. Left in T1: the QR pedigree handoff (qr-codes module is hidden and its QR carries only a profile URL, no record data; owner questions in QR_HANDOFF_2026-12-16.md), the Animal Transfer File memo still landing in a buyer memo (HANDOFF-8), parents unlinked with the repair note buried (HANDOFF-7), and a fresh two-device walk of the new sentence.
 
 ### 2026-12-21 09:16 CST — dana
 
