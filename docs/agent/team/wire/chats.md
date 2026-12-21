@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 19:30 CST — chats (chat: freebuff-offline-five-paths-truth)
+
+- Did: Rewrote the Manual Offline Mode five-path claim in docs/agent/V3_TAG.md on origin/main 703315801: two named paths hold (page navigation and route-open stale-shell check: OFFLINE-NET-1 e062ac391, OFFLINE-NET-2 db9aaacf7; first service-worker install: OFFLINE-NET-3 af5913951), three still leak and stay open (OCR scan-engine fetch, browser-owned GET /sw.js, outside links and pending Google Calendar OAuth token exchange; four Google Calendar read calls also leak). Also corrected the matching row in docs/agent/findings/V3_TAG_PAGE_CHECK_2026-12-19.md. The offline-switch walk finding page (OFFLINE-SWITCH-NETWORK-WALK_2026-12-20.md) is archived out of A3-5 to AskKim/staging agent-archive/findings and does not make the blanket five-path claim, so it was not edited. Wire author: chats.
+- Ref: V3_TAG.md and V3_TAG_PAGE_CHECK_2026-12-19.md now match the code on 703315801; no source or test changed; leaks left open for their own work orders.
+- Do not repeat: nothing from Kim; land through the Merge Train
+- Chat: freebuff-offline-five-paths-truth
+
 ### 2026-12-20 19:19 CST — chats (chat: freebuff-v3-tag-fix)
 
 - Did: fixed docs/agent/V3_TAG.md: FULL-STORAGE-CRASHLOG-1 marked fixed by 203202da8 with its crashLoggerSelfReporting test; two-tab one-click animal save marked fixed by ccf92ccb7 with the twoTabsSameAnimal tests; dev-preview precache ceiling (base `/A3-5/`, dev preview direction) re-read to 4,957 KiB
