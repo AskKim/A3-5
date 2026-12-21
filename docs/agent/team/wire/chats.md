@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 20:29 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
+
+- Did: Rewrote the five-network-path row in docs/agent/V3_TAG.md for merge 1da22348d
+- Ref: Calendar reads, Calendar sign-in exchange and outside links now hold; scan engine and SW browser update still leak
+- Do not repeat: Nothing waits
+- Chat: freebuff/c9a8b71690ca4c2c32189fa2
+
 ### 2026-12-20 20:23 CST — chats (chat: freebuff/c9a8b71690ca4c2c32189fa2)
 
 - Did: deleted seven unused lazy FounderAndHeritabilityPanel wrappers in pedigree files
