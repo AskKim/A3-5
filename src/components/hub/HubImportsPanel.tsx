@@ -36,6 +36,31 @@ import type { Dispatch, FormEvent, RefObject, SetStateAction } from 'react';
 import type { useAsyncSubmitLock } from '../../utils/useAsyncSubmitLock';
 import type { DeviceCapabilityTierNumber, TierStoragePolicy } from '../../engine/primitives/deviceCapabilityProfile';
 
+export type PendingLargeRestore =
+  | { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; }
+  | null;
+
+export type PendingRestoreInspection =
+  | {
+      inspection: PreRestoreArchiveInspection;
+      mode: "merge" | "replace";
+      jsonText?: string | undefined;
+      archiveBytes?: Uint8Array<ArrayBufferLike> | undefined;
+      sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined;
+    }
+  | null;
+
+export type PendingRestorePassphrasePrompt =
+  | {
+      fileName: string;
+      sourceFormat: "json" | "zip";
+      mode: "merge" | "replace";
+      envelope: EncryptedPayloadEnvelope;
+      passphrase: string;
+      error: string | null;
+    }
+  | null;
+
 const HUB_CLASS_1 =
   'min-h-[44px] px-3.5 py-2.5 rounded-xl border border-[var(--workspace-border)] bg-[var(--workspace-canvas)] text-xs font-semibold hover:bg-[var(--workspace-subtle)] disabled:opacity-55 disabled:cursor-not-allowed inline-flex items-center justify-center gap-1.5';
 const HUB_CLASS_2 =
@@ -83,16 +108,16 @@ export interface HubImportsPanelProps {
   isSqliteUnavailable: boolean;
   mergeFileRef: RefObject<HTMLInputElement | null>;
   ocrScannerEnabled: boolean;
-  pendingLargeRestore: { file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null;
-  pendingRestoreInspection: { inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null;
-  pendingRestorePassphrasePrompt: { fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null;
+  pendingLargeRestore: PendingLargeRestore;
+  pendingRestoreInspection: PendingRestoreInspection;
+  pendingRestorePassphrasePrompt: PendingRestorePassphrasePrompt;
   platformImporterIds: string[];
   replaceFileRef: RefObject<HTMLInputElement | null>;
   restoreCommitLock: ReturnType<typeof useAsyncSubmitLock>;
   restoreInspectBusy: boolean;
-  setPendingLargeRestore: Dispatch<SetStateAction<{ file: File; kind: "archive" | "sqlite"; mode?: "merge" | "replace" | undefined; } | null>>;
-  setPendingRestoreInspection: Dispatch<SetStateAction<{ inspection: PreRestoreArchiveInspection; mode: "merge" | "replace"; jsonText?: string | undefined; archiveBytes?: Uint8Array<ArrayBufferLike> | undefined; sqliteBytes?: Uint8Array<ArrayBufferLike> | undefined; } | null>>;
-  setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<{ fileName: string; sourceFormat: "json" | "zip"; mode: "merge" | "replace"; envelope: EncryptedPayloadEnvelope; passphrase: string; error: string | null; } | null>>;
+  setPendingLargeRestore: Dispatch<SetStateAction<PendingLargeRestore>>;
+  setPendingRestoreInspection: Dispatch<SetStateAction<PendingRestoreInspection>>;
+  setPendingRestorePassphrasePrompt: Dispatch<SetStateAction<PendingRestorePassphrasePrompt>>;
   setStagedOcrPreview: Dispatch<SetStateAction<{ key: string; preview: PlatformImportPreview; } | null>>;
   showImportsSection: boolean;
   sqliteFileRef: RefObject<HTMLInputElement | null>;

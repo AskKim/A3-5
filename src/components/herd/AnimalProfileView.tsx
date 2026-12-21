@@ -67,6 +67,7 @@ import { buildBreederShowcaseFileName } from '../../domain/breederShowcase';
 import { generateThermalCageCardHtml } from '../../domain/syncAndExports/thermalCageCard';
 import type { OptimizedImagePayload } from '../../domain/imageOptimizationSpec';
 import type { HerdScreenStore } from '../herdScreenStoreProps';
+import type { PreviewDocument } from './HerdOverlays';
 import { formatGrandChampionNumber } from '../../domain/grandChampionLabel';
 import { AnimalPhotoGallery } from '../AnimalPhotoGallery';
 import { ColorGeneticsNotice } from '../ColorGeneticsNotice';
@@ -144,7 +145,7 @@ export interface AnimalProfileViewProps {
   setLogWeightUnit?: Dispatch<SetStateAction<WeightUnit>>;
   setLogWithdrawalDays: Dispatch<SetStateAction<string>>;
   setMigrationModalState: Dispatch<SetStateAction<{ mode: "multi-select" | "single"; animalIds: string[]; } | null>>;
-  setPreviewDoc: Dispatch<SetStateAction<{ title: string; filename: string; html: string; isPedigree?: boolean | undefined; isShowcase?: boolean | undefined; hasGenetics?: boolean | undefined; pedigreeSubject?: Animal | undefined; cageCardSubject?: Animal | undefined; birthCertSubject?: Animal | undefined; } | null>>;
+  setPreviewDoc: Dispatch<SetStateAction<PreviewDocument | null>>;
   setShowAnimalModal: Dispatch<SetStateAction<boolean>>;
   setShowColdStoreModal: Dispatch<SetStateAction<boolean>>;
   setShowLogForm: Dispatch<SetStateAction<boolean>>;
