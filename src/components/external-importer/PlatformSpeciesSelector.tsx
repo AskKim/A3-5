@@ -89,7 +89,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
           >
             Default Species (Pick from list or type custom)
           </label>
-          <div className="relative flex items-center">
+          <div className="relative flex items-center gap-2">
             <input
               id="importer-default-species-input"
               ref={speciesInputRef}
@@ -158,7 +158,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                 }
               }}
               placeholder="Select or type any species (e.g. Goat, Yak, Duck)..."
-              className="w-full min-h-[40px] pl-3 pr-9 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
+              className="w-full min-w-0 min-h-[44px] pl-3 py-2 rounded-lg bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs font-medium"
             />
             <button
               type="button"
@@ -177,7 +177,7 @@ export function PlatformSpeciesSelector(props: PlatformSpeciesSelectorProps) {
                   return next;
                 });
               }}
-              className="absolute right-1 top-1 bottom-1 w-7 rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
+              className="shrink-0 w-11 h-11 min-h-[44px] min-w-[44px] rounded-md flex items-center justify-center text-[var(--workspace-muted)] hover:text-[var(--workspace-ink)] hover:bg-[var(--workspace-subtle)] transition-colors"
             >
               {speciesMenuOpen ? (
                 <ChevronUp className="w-4 h-4" aria-hidden="true" />
