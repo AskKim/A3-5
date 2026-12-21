@@ -5,25 +5,27 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 
 **Last-Edited Timestamp:** 2026-12-21
 
-**Job:** idle work shape 4 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: every empty state. Read-only walk; no app code, copy, test, gate, ceiling, prompt, release file or `AskKim/Pedigree` change.
+**Job:** idle work shape 4 from `AskKim/buffy` `agent/IDLE_WORK_SHAPES.md`: every empty state, then the follow-up copy row for the three failing states (Herd Archived, Breeding Calendar Farm Schedule with nothing on the date, Tasks Done).
 
-**Base:** fresh `origin/main` from `AskKim/A3-5`, `df053b6fa3fbec56270275ba0b513aed00b7e87e`. Keeper build `npm run build` on that tree, `dist/assets/index-J645dF9x.js`; walked at 390 x 844 in headless Chromium from a fresh browser profile after Getting Started with `Add your first animal` (Rabbit only, no animals, no tasks, no memos).
+**Base walk:** fresh `origin/main` from `AskKim/A3-5`, `df053b6fa3fbec56270275ba0b513aed00b7e87e`. Keeper build `index-J645dF9x.js`; walked at 390 x 844 in headless Chromium after Getting Started with `Add your first animal` (Rabbit only, no animals, no tasks, no memos).
+
+**Base fix and rewalk:** fresh `origin/main` `695973fda`, copy-only edits, keeper build `npm run build` `dist/assets/index-DxeKfSsg.js`; walked at 390 x 844 on the same empty Rabbit workspace (no animals, no tasks, no memos).
 
 **Scope:** the 10 keeper screens a new keeper can open: Home, Dashboard (Rabbit Hub), Herd, Bench, Breeding Record, Pedigree, Memo Pad, Tasks, Import/Export and Settings. I also opened the empty tab and panel views inside those screens (`Herd -> Archived`, `Breeding Record -> Breeding Calendar`, `Tasks -> Done/All`, `Memo Pad -> Formatted View`, Home `Week Ahead`, all six Settings sections and all Import/Export sections). Hidden modules and the Developer console are outside keeper scope, as in the shape 5 error-words walk. Count-only stat cards and empty input placeholders are not counted as separate empty states.
 
 ## PART 1 — FOR HUMANS
 
-**Short answer: I walked 10 screens and checked 18 empty states. 3 empty states fail the shape: they do not say why the area is empty and what to do next.**
+**Result after the copy fix: 18 empty states checked, 0 fail. All 18 pass the shape.** The first walk on `df053b6fa` found 3 failures. The follow-up copy row fixed all 3, and the 390 x 844 rewalk on `695973fda` shows the new words on each screen.
 
-### The 3 failing empty states
+### The 3 fixed empty states
 
-| # | Screen | Words it shows now | What is missing |
-| --- | --- | --- | --- |
-| 1 | **Herd -> Archived** (`Herd status` set to `Archived (0)`) | `No rabbit has been archived yet. Archived records show here.` | It says why it is empty, but not what to do next. Add a next sentence such as `Archive an animal from its record first, then it shows here.` |
-| 2 | **Breeding Record -> Breeding Calendar -> Farm Schedule (0)** (selected day, Shows hidden in keeper build) | `No rabbit breeding events, tasks scheduled on this date.` | It says there is nothing on this date, but not what to do next. Add a next sentence to pick another date, or add a pairing, task or breeding. |
-| 3 | **Tasks -> Done** | `No tasks are ticked off yet.` | It says why it is empty, but not what to do next. Add a next sentence to add a task above, tick it off, then it shows here. |
+| # | Screen | Old words (first walk) | New words (after fix) | Result |
+| --- | --- | --- | --- | --- |
+| 1 | **Herd -> Archived** (`Herd status` set to `Archived (0)`) | `No rabbit has been archived yet. Archived records show here.` | `No rabbit has been archived yet. Open a rabbit and press Move to Archived to keep its record here.` | PASS: says why it is empty and names the button that fills it |
+| 2 | **Breeding Record -> Breeding Calendar -> Farm Schedule (0)** (selected day, Shows hidden in keeper build) | `No rabbit breeding events, tasks scheduled on this date.` | `No rabbit breeding events or tasks are scheduled on this date. Pick another date, or log a pairing or add a task with a date to fill the day.` | PASS: says why the day is empty and gives next steps; with Shows visible it reads `No rabbit breeding events, tasks, or shows are scheduled on this date. Pick another date, or log a pairing or add a task with a date to fill the day.` |
+| 3 | **Tasks -> Done** | `No tasks are ticked off yet.` | `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.` | PASS: says why it is empty and gives the next step |
 
-### What passed
+### What passed in the first walk and still passes (15)
 
 | Screen / empty state | Words it shows now | Result |
 | --- | --- | --- |
@@ -43,19 +45,28 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | Import/Export -> Exporters (Formal Pedigree and Animal Transfer File) | `No animals yet — add one in Herd first` / `Add or select an animal first.` | PASS |
 | Settings -> Calendar Integration | `No open task has a date yet, so add a date to a task in Tasks, then come back to export the calendar.` | PASS |
 
+### Checks for the copy fix
+
+- **Focused tests:** 4 test files, 92 tests passed (`herdScreenBulkAndFilters.render.test.tsx`, `breedingCalendarPanelFlows.render.test.tsx`, `tasksScreen.render.test.tsx`, `HelpDocumentationModal.test.tsx`).
+- **`npm run lint`:** PASS (`tsc --noEmit`).
+- **`npm run verify:gates`:** PASS after `npm run knowledge:write`.
+- **`npm run verify:bundle-budget`:** PASS on both directions. Dev preview `134 precache entries / 4961 KiB` against the unchanged 4961 KiB ceiling (115 chunks, 673 edges, boot 29 chunks / 1213 KiB + 4 KiB allowance). Keeper `127 precache entries / 4608 KiB` (107 chunks, 627 edges, boot 23 chunks / 1212 KiB). No ceiling was raised.
+- **390 x 844 rewalk:** checked the three screens on the keeper build; each shows its new sentence. No layout or screen-shape change and no `src/App.tsx` change.
+- **Not run:** full test suite, coverage, a 1280-wide rewalk, the other seven screens again, or a live deploy.
+
 ### Notes
 
-- **Build stamp.** `AskKim/A3-5` fresh `origin/main` `df053b6fa`, keeper build `index-J645dF9x.js`; browser 390 x 844. No screenshots committed.
-- **No app change.** This job is a look-and-record walk. It changes no source, copy, test, gate, ceiling, prompt or live file.
-- **No layout change seen on the failing states.** The failures are missing words only; each message sits in its normal empty panel.
-- **Next job this revealed:** fix the three failing empty-state sentences above in one copy row (Herd Archived, Breeding Calendar selected day, Tasks Done).
+- **Copy only.** The fix changes the three empty-state sentences and the matching Tasks help quote. No behavior, layout, styles, or screen shape changed. `src/App.tsx` was not touched.
+- **No screenshots committed.**
+- **Next job this revealed:** none for empty states; all 18 checked empty states pass shape 4.
 
 ## PART 2 — FOR AI / DEVELOPERS
 
-- **Walk path:** fresh browser storage -> wiped-recovery dialog `Start Over with an Empty App` -> Getting Started steps 1-3 with defaults (`Keep My Workspace`, `Keep Rabbit`) and `Add your first animal` -> `Finish setup`. Screens opened at `/`, `/dashboard/`, `/herd/`, `/bench/`, `/breeding/`, `/pedigree/`, `/memo/`, `/tasks/`, `/import-export/` and `/settings/` on the keeper build. Developer console was opened from Settings once for scope confirmation and excluded, like shape 5.
-- **Exact failing sources:**
-  - Herd Archived: `src/components/herd/HerdListCard.tsx:102` — `` `No ${speciesName} has been archived yet. Archived records show here.` `` (browser shows `No rabbit has been archived yet. Archived records show here.`).
-  - Breeding Calendar selected day: `src/components/BreedingCalendarPanel.tsx:865-867` — `No {speciesProfile.name.toLowerCase()} breeding events, tasks{showsVisible ? ', or shows' : ''} scheduled on this date.` (with Shows hidden, the visible text is `No rabbit breeding events, tasks scheduled on this date.`).
-  - Tasks Done: `src/components/TasksScreen.tsx:516` — `No tasks are ticked off yet.`
-- **Existing tests that pin the current words:** `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx:947,961` and `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx:406`; help text also quotes the Tasks Done sentence in `src/components/HelpDocumentationModal.tsx:432`. No tests changed here.
-- **Docs only:** this page, its rows in `docs/README.md`, `docs/agent/README.md` and `docs/agent/LIVE_DOCS.txt`, and the regenerated `KNOWLEDGE_BASE.md`. No `src/` or `scripts/` file changed.
+- **Walk path:** fresh browser storage -> wiped-recovery dialog `Start Over with an Empty App` -> Getting Started steps 1-3 with defaults (`Keep My Workspace`, `Keep Rabbit`) and `Add your first animal` -> `Finish setup`. Screens opened at `/`, `/dashboard/`, `/herd/`, `/bench/`, `/breeding/`, `/pedigree/`, `/memo/`, `/tasks/`, `/import-export/` and `/settings/` on the keeper build. Developer console was opened from Settings once for scope confirmation and excluded, like shape 5. The rewalk opened `/herd/` (`Herd status` = `Archived`), `/breeding/` -> `Breeding Calendar` (selected day with Farm Schedule 0), and `/tasks/` -> `Done`.
+- **Changed source copy:**
+  - Herd Archived: `src/components/herd/HerdListCard.tsx:102` — `` `No ${speciesName} has been archived yet. Open a ${speciesName} and press Move to Archived to keep its record here.` ``
+  - Breeding Calendar selected day: `src/components/BreedingCalendarPanel.tsx:865-868` — `No {speciesProfile.name.toLowerCase()} breeding events{showsVisible ? ', tasks, or shows' : ' or tasks'} are scheduled on this date. Pick another date, or log a pairing or add a task with a date to fill the day.`
+  - Tasks Done: `src/components/TasksScreen.tsx:516` — `No tasks are ticked off yet. Add a task above, tick it off when it is done, and it will show here.`
+  - Matching help quote: `src/components/HelpDocumentationModal.tsx:432`.
+- **Tests updated:** `src/components/__tests__/herdScreenBulkAndFilters.render.test.tsx:947,961`; `src/components/__tests__/breedingCalendarPanelFlows.render.test.tsx:406`; `src/components/__tests__/tasksScreen.render.test.tsx` (new Done empty-state guard); `src/components/__tests__/HelpDocumentationModal.test.tsx` (new Done help quote assertion).
+- **Docs updated:** this page, its rows in `docs/README.md`, `docs/agent/README.md` and `docs/agent/LIVE_DOCS.txt`, plus regenerated `KNOWLEDGE_BASE.md`. No `src/App.tsx`, no boot entry, no behavior or screen shape change, and no budget ceiling change.
