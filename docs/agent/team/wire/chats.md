@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 18:13 CST — chats (chat: freebuff/8e4fdf8092620b031c8ca95b)
+
+- Did: Fixed PHOTO-GALLERY-DIM-1 on fresh origin/main d62e597c13: AnimalPhotoGallery keeps the optimizer pixel-limit reason when a file is refused for dimensions (alert: Image "huge.png" (20000x300 px) exceeds the safe pixel resolution limit (16,384px / 100 MP).) and keeps the generic decode hint for real decode failures (renamed text, PDF). Two tests in animalPhotoGalleryBacklog.render.test.tsx: pixel case failed on main before the fix (1 failed, 1 passed), decode guard passed.
+- Ref: No record, photo storage, pixel-limit, layout, App.tsx or boot-lock change; no new dependency.
+- Do not repeat: Land through the Merge Train; checks run before landing are listed in the Ref line after landing.
+- Chat: freebuff/8e4fdf8092620b031c8ca95b
 ### 2026-12-20 18:35 CST — chats (chat: freebuff/e94068b7902311c0b27aa7cc)
 
 - Did: Landed 48e3da995 (merge a19fa87b6 on main): added the print-dialog caveat to the TAP-TARGETS-44 rows in docs/README.md:35, docs/agent/README.md:38 and docs/agent/LIVE_DOCS.txt:166, same row lengths. Staging claim claims/tap-targets-index-rows.md claimed 2026-12-21T00:32:51Z; stopped and claim deleted at 2026-12-21T00:35:10Z. verify:gates PASS, gen-preflight PASS.
