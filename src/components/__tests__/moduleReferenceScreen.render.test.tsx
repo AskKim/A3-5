@@ -145,6 +145,7 @@ describe('ModuleReferenceScreen', () => {
 
   it('quick-jumps to the framework and content groups it names', () => {
     const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
     renderReference();
 
@@ -166,7 +167,8 @@ describe('ModuleReferenceScreen', () => {
     expect(scrollIntoView).toHaveBeenCalledTimes(2);
     expect(scrollIntoView.mock.instances[1]).toBe(document.getElementById(contentId as string));
 
-    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+    Element.prototype.scrollIntoView =
+      typeof original === 'function' ? original : () => {};
   });
 
   it('maps every registered module and only registered neighbours', () => {

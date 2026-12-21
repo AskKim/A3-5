@@ -214,22 +214,23 @@ describe('SampleDataNotice removal menu', () => {
   });
 
   it('brings the confirmation into view when a species option opens it', async () => {
+    render(
+      <SampleDataNotice
+        snapshot={snapshot}
+        onRemoveAllSampleData={vi.fn()}
+        onRemoveSpeciesSampleData={vi.fn()}
+      />
+    );
     const scrollIntoView = vi.fn();
     const original = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = scrollIntoView;
     try {
-      render(
-        <SampleDataNotice
-          snapshot={snapshot}
-          onRemoveAllSampleData={vi.fn()}
-          onRemoveSpeciesSampleData={vi.fn()}
-        />
-      );
       openMenu();
       fireEvent.click(screen.getByRole('menuitem', { name: /Remove Rabbit sample data/ }));
       await waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
     } finally {
-      Element.prototype.scrollIntoView = original;
+      Element.prototype.scrollIntoView =
+        typeof original === 'function' ? original : () => {};
     }
   });
 
