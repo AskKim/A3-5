@@ -25,27 +25,19 @@
     try {
       var parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
-      var out = [];
-      for (var i = 0; i < parsed.length; i++) {
-        if (typeof parsed[i] === 'number' && isFinite(parsed[i])) {
-          out.push(parsed[i]);
-        }
-      }
-      return out;
+      return parsed.filter(function (ts) {
+        return typeof ts === 'number' && isFinite(ts);
+      });
     } catch (e) {
       return [];
     }
   }
 
   function filterRecentTs(list, now) {
-    var kept = [];
-    for (var i = 0; i < list.length; i++) {
-      var age = now - list[i];
-      if (age >= 0 && age <= CRASH_WINDOW_MS) {
-        kept.push(list[i]);
-      }
-    }
-    return kept;
+    return list.filter(function (ts) {
+      var age = now - ts;
+      return age >= 0 && age <= CRASH_WINDOW_MS;
+    });
   }
 
   function readSessionValue(key) {
@@ -75,11 +67,11 @@
       if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
         tasks.push(
           navigator.serviceWorker.getRegistrations().then(function (regs) {
-            var unreg = [];
-            for (var i = 0; i < regs.length; i++) {
-              unreg.push(regs[i].unregister());
-            }
-            return Promise.all(unreg);
+            return Promise.all(
+              regs.map(function (reg) {
+                return reg.unregister();
+              })
+            );
           })
         );
       }
@@ -90,11 +82,11 @@
       if ('caches' in window && window.caches && window.caches.keys) {
         tasks.push(
           window.caches.keys().then(function (keys) {
-            var dels = [];
-            for (var i = 0; i < keys.length; i++) {
-              dels.push(window.caches.delete(keys[i]));
-            }
-            return Promise.all(dels);
+            return Promise.all(
+              keys.map(function (key) {
+                return window.caches.delete(key);
+              })
+            );
           })
         );
       }
@@ -102,10 +94,7 @@
       // Ignore CacheStorage error
     }
     if (typeof Promise === 'function' && Promise.all && tasks.length > 0) {
-      Promise.all(tasks).then(
-        function () { if (onDone) onDone(); },
-        function () { if (onDone) onDone(); }
-      );
+      Promise.all(tasks).then(onDone, onDone);
     } else if (onDone) {
       onDone();
     }
@@ -162,10 +151,11 @@
     if (!guardEl) return;
     guardEl.style.display = 'block';
 
-    var itemsHtml = '';
-    for (var i = 0; i < opts.bullets.length; i++) {
-      itemsHtml += '<li>' + escapeHtmlText(opts.bullets[i]) + '</li>';
-    }
+    var itemsHtml = opts.bullets
+      .map(function (bullet) {
+        return '<li>' + escapeHtmlText(bullet) + '</li>';
+      })
+      .join('');
 
     guardEl.innerHTML =
       '<div class="pedigree-preflight-wrap" role="alert">' +
@@ -247,6 +237,7 @@
     writeSessionValue(CRASH_TS_KEY, null);
     writeSessionValue(PENDING_BOOT_KEY, null);
     purgeSwAndCachesPreservingDb();
+    var isOffline = typeof navigator !== 'undefined' && navigator.onLine === false;
     renderNoticeCard({
       badge: 'Startup Recovery Guard',
       title: 'Crash-Loop Protection Activated',
@@ -256,8 +247,9 @@
         'Your offline IndexedDB herd records and photos remain safely intact.',
         'Cached offline bundles were purged so the app can fetch clean files.'
       ],
-      footerHtml:
-        '<strong>Next step:</strong> Reload now, or open <strong>?emergency_reset=true</strong> anytime you need a clean cache reset.',
+      footerHtml: isOffline
+        ? 'You are offline. Clean files need the network. Reconnect, then press Reload Clean App.'
+        : '<strong>Next step:</strong> Reload now, or open <strong>?emergency_reset=true</strong> anytime you need a clean cache reset.',
       buttonLabel: 'Reload Clean App',
       onAction: function () {
         window.location.reload();
