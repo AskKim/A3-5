@@ -133,6 +133,31 @@ describe('the anchor download', () => {
     expect(blobs[1].type).toBe('text/csv;charset=utf-16');
   });
 
+  it.each<[string, string, string]>([
+    ['an existing charset', 'text/csv;charset=utf-16', 'text/csv;charset=utf-16'],
+    ['no charset', 'text/plain', 'text/plain;charset=utf-8'],
+    ['an empty type', '', ';charset=utf-8'],
+    ['an uppercase charset', 'text/csv;CHARSET=UTF-16', 'text/csv;charset=utf-16'],
+    ['a mixed-case charset', 'text/csv;CharSet=UTF-16', 'text/csv;charset=utf-16'],
+  ])(
+    'builds one MIME string for %s in downloadTextFile and downloadTextChunks',
+    async (_label, mimeType, expected) => {
+      const blobs: Blob[] = [];
+      createObjectURL.mockImplementation((blob: Blob) => {
+        blobs.push(blob);
+        return 'blob:mock-url';
+      });
+      const opfs = buildOpfs();
+      opfs.isSupported = vi.fn(() => false);
+      configureWebFileRuntime({ opfsTemp: opfs });
+
+      await downloadTextFile('case.txt', 'x', mimeType);
+      await downloadTextChunks('case.txt', ['x'], mimeType);
+
+      expect(blobs.map((blob) => blob.type)).toEqual([expected, expected]);
+    }
+  );
+
   it('downloads bytes as a blob of the declared type', async () => {
     const blobs: Blob[] = [];
     createObjectURL.mockImplementation((blob: Blob) => {

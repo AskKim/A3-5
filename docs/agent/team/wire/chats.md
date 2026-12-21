@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 06:47 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
+
+- Did: Shared the UTF-8 charset MIME wrapper in src/utils/webFileActions.ts: one local withUtf8Charset helper beside toDirectBlob now serves toDirectBlob and downloadTextChunks; output is the same for an existing charset, no charset, an empty type and an uppercase or mixed-case charset; charset table test added in src/utils/__tests__/webFileActionsBranches.test.ts; R8 row 25, section 1 count and heading and docs/README row updated
+- Ref: R8 section 1 row 25; same file only, no new module or import, static edges stay 627 keeper (base /) and 673 dev preview (base /A3-5/); no OPFS, share API, main.tsx, App.tsx, bootEntryLocks.ts, release or deploy change
+- Do not repeat: Row 25 fixed in this commit; section 1 count 19 groups (10 gone, 2 kept by decision, 17 open).
+- Chat: freebuff/4bad12444441a81329a86e9e
+
 ### 2026-12-21 05:39 CST — chats (chat: freebuff/6de48d30591e86f78f17a54b)
 
 - Did: Completed TERMS-TWO-NAMES-1 report-only shape 23 look on fresh origin/main 12f3e06bf, keeper build assets/index-nrBL5N5M.js at 390 x 844 and 1280 x 900: wrote docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md with 15 keeper-facing pairs (4 matter, 11 tidy-up), exact strings, routes, keep calls, wrong-control/file calls and source lines; no app code or copy changed.
