@@ -91,7 +91,7 @@ export interface PedigreePdfExportParams {
 
 /**
  * Builds a clean, vector-text + optional JPEG-image US Letter PDF (`Uint8Array`)
- * for 3–8 generation ARBA/Evans pedigrees.
+ * for 3–8 generation ARBA formal pedigrees.
  * - 3–5 Generations: Single-page US Letter certificate.
  * - 6–7 Generations: 2-page US Letter chart (Sire's Line, Dam's Line). Six generations used to
  *   share one sheet, which left a 6th-generation cell about 8 pt tall and cut a long name with an
