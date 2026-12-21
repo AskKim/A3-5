@@ -2,11 +2,15 @@
 
 Verified 2026-12-14 by reading every line of all three copies. Part 2 was re-read against this repo's
 file at `b3ce3c899` on 2026-12-19; the two live-repo copies were not re-read.
+Wording fixed on 2026-12-21 against `094904cbc0`; the facts were not re-read.
 
 ## PART 1 — FOR HUMANS
 
 Three files have the name `deploy-pages.yml`, and each one behaves differently. This page says which
 file publishes which site, so a reader does not have to guess from one copy.
+
+**Two words first.** The Merge Train is the service that lands a finished branch on `main` in this
+repo. A drain is one run of it that moves `main`, and that run is what starts the preview deploy.
 
 ### The three copies
 
@@ -34,11 +38,20 @@ The public site is `AskKim/Pedigree`, served from its `release` branch at
 `https://askkim.github.io/Pedigree/`. The preview is this repo, served under `/A3-5/`, and it sends
 `noindex, nofollow` and `Disallow: /` so search engines leave it alone.
 
+The push copy and the press copy publish that one address: GitHub Pages serves the newest deployment
+of the site, so whichever copy ran last is what a visitor sees. They are two ways to publish one
+site, not two sites.
+
 ### The rule that matters
 
 Nothing reaches `release`, or `main` in the live repo, without Kim. Reason: in `AskKim/Pedigree` a
 push starts the Pages workflow, so a push to either branch can publish the public site with no press
 and no review.
+
+The way through: work lands on `main` in this repo through the Merge Train, then a person copies
+`main` onto `release` in `AskKim/Pedigree` and the push publishes. The steps are in
+[`HOW_TO_UPDATE_RELEASE_FROM_MAIN.md`](./HOW_TO_UPDATE_RELEASE_FROM_MAIN.md), and they need no
+terminal.
 
 ### Why this confused us
 
