@@ -58,7 +58,7 @@ describe('a keeper file with one wrong thing', () => {
     const animal = snapshot.animals.find((a) => a.id === 'text-weight');
 
     expect(animal?.weightGrams).toBe(0);
-    expect(readWarnings.join(' ')).toContain('weight value(s) were not numbers');
+    expect(readWarnings.join(' ')).toContain('weight(s) were not numbers');
   });
 
   it('leaves a record that names no animal empty, so the gate can skip it with a sentence', () => {

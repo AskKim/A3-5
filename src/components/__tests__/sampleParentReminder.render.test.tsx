@@ -69,11 +69,8 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
     fireEvent.change(sire, { target: { value: 'seed-sire' } });
     const text = warning()?.textContent || '';
     expect(text).toMatch(/sample data too/i);
-    expect(text).toMatch(/sample delete group/i);
-    expect(text).toMatch(/removed when/i);
-    expect(text).toMatch(/backups that exclude sample animals/i);
-    expect(text).toMatch(/include sample animals/i);
-    expect(text).toMatch(/new animal/i);
+    expect(text).toMatch(/sample parent/i);
+    expect(text).toMatch(/save it as your own/i);
 
     fireEvent.change(sire, { target: { value: 'keeper-buck' } });
     expect(warning()).toBeNull();
@@ -88,7 +85,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
     renderEditor();
     const dam = screen.getByLabelText(/^Dam/) as HTMLSelectElement;
     fireEvent.change(dam, { target: { value: 'seed-dam' } });
-    expect(warning()?.textContent).toMatch(/sample delete group/i);
+    expect(warning()?.textContent).toMatch(/remove the sample parent/i);
     fireEvent.change(dam, { target: { value: 'keeper-doe' } });
     expect(warning()).toBeNull();
   });
@@ -102,7 +99,7 @@ describe('sample parent reminder in Add/Edit Rabbit', () => {
 
   it('warns on Edit Rabbit when a keeper animal already has a sample parent', () => {
     renderEditor(keeperChild);
-    expect(warning()?.textContent).toMatch(/sample delete group/i);
+    expect(warning()?.textContent).toMatch(/remove the sample parent/i);
   });
 
   it('does not warn for a built-in sample animal the keeper already edited', () => {
@@ -194,7 +191,7 @@ describe('sample parent reminder in Bench Quick Add', () => {
     );
     const sire = screen.getByLabelText(/^Sire/) as HTMLSelectElement;
     fireEvent.change(sire, { target: { value: 'seed-sire' } });
-    expect(warning()?.textContent).toMatch(/sample delete group/i);
+    expect(warning()?.textContent).toMatch(/remove the sample parent/i);
     fireEvent.change(sire, { target: { value: 'keeper-buck' } });
     expect(warning()).toBeNull();
   });

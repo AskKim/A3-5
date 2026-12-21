@@ -1070,10 +1070,8 @@ export function AnimalEditorLineageParents({
                     Sample parent selected — this animal will be sample data too
                   </p>
                   <p className="leading-relaxed">
-                    Saving this animal with a sample parent makes the new animal sample data too: it
-                    will be in the sample delete group and removed when you remove sample data, and
-                    it will be left out of backups that exclude sample animals (included only when
-                    you choose to include sample animals).
+                    This animal has a sample parent, so saving makes it sample data too. Remove the sample
+                    parent to save it as your own.
                   </p>
                 </div>
               </div>

@@ -228,7 +228,7 @@ describe('downloadOfflineIcsForTasksAction', () => {
     expect(
       downloadOfflineIcsForTasksAction(deps, [makeTask('a', { dueDateIso: 'next tuesday' })])
     ).toBe(0);
-    expect(notices).toEqual(['Selected task(s) have no due date to add to calendar.']);
+    expect(notices).toEqual(['Selected task(s) have no due date to add to calendar. Add a due date first.']);
     expect(downloadTextFileMock).not.toHaveBeenCalled();
   });
 

@@ -22,6 +22,13 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-21 02:06 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
+
+- Did: ERROR-WORDS fix: gave 35 of 36 dead-end keeper messages a plain way out (copy only, no new screen, behaviour or check). Slow-boot notice left as written because a keeper has no action; new error-page count 101 sentences with a way out, 1 dead end. Updated 36 pinned test files, error page and index rows. 390x844 walk reached six changed messages (sample parent, empty file, no-rows sheet, XPEDX importer, XPEDX backup refusal, calendar no-title) with no horizontal scroll and 0 page errors. lint, verify:bundle-budget PASS in both directions (dev preview base /A3-5/ and keeper base / pass; no ceiling change), verify:gates, landing-tree, preflight PASS; App.tsx untouched.
+- Ref: Land the copy fixes, updated error page and new state page through the Merge Train; no ceiling or budget change.
+- Do not repeat: Merge Train landing; nothing else.
+- Chat: freebuff/34633767ad918e1ce28feee4
+
 ### 2026-12-21 01:30 CST — chats (chat: freebuff/34633767ad918e1ce28feee4)
 
 - Did: Idle work shape 5 every error message a keeper can reach: built app walked at 390x844 (sample-data warning on Add Rabbit, empty-name alert, no-breed confirm) and current source read; landed docs/agent/state/ERROR-WORDS-2026-12-21.md with 102 keeper message families (66 plain sentence with a way out, 36 dead ends, 36 unchanged) each with screen, trigger and file; worst three named on the page; no app code or copy changed.

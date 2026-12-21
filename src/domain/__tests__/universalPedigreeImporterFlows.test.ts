@@ -102,8 +102,8 @@ describe('UniversalPedigreeImporter — species, delimiters and row selection', 
     );
 
     expect(preview.animals).toHaveLength(0);
-    expect(preview.warnings).toContain('Skipped empty file "blank.csv".');
-    expect(preview.warnings).toContain('Spreadsheet "header-only.csv" contained no data rows.');
+    expect(preview.warnings).toContain('Skipped empty file "blank.csv". Pick another file.');
+    expect(preview.warnings).toContain('Spreadsheet "header-only.csv" has no rows. Pick a file with animals.');
     // A real image is a staged media file, not an unsupported binary.
     expect(preview.warnings.some((warning) => warning.includes('herd-photo.jpg'))).toBe(false);
   });

@@ -264,7 +264,7 @@ describe('DEF-DEL-INUSE check: delete-animal-backup', () => {
 
     expect(state.animals.some((a) => a.id === 's1')).toBe(true);
     expect(deps.adapter.deleteAnimalsBatch).not.toHaveBeenCalled();
-    expect(deps.notify).toHaveBeenCalledWith('The safety copy failed; nothing was deleted.');
+    expect(deps.notify).toHaveBeenCalledWith('The safety copy failed, so nothing was deleted. Export a backup and try again.');
   });
 });
 

@@ -169,7 +169,7 @@ export function downloadOfflineIcsForTasksAction(
     }
   );
   if (!ics) {
-    notify('Selected task(s) have no due date to add to calendar.');
+    notify('Selected task(s) have no due date to add to calendar. Add a due date first.');
     return 0;
   }
 

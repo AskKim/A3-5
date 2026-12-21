@@ -510,7 +510,7 @@ export async function deleteAnimalsBatchAction(
       await deps.saveSafetyRollingBackup(snap);
     } catch (err) {
       deps.reportPersistenceFailure('safety copy', err);
-      deps.notify('The safety copy failed; nothing was deleted.');
+      deps.notify('The safety copy failed, so nothing was deleted. Export a backup and try again.');
       return false;
     }
 

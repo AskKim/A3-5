@@ -747,7 +747,7 @@ describe('prune warning and herd archives', () => {
     expect(h.setPruneSyncWarning).toHaveBeenCalledWith(null);
 
     await h.actions.downloadColdStoreBundle('missing-key');
-    expect(h.notify).toHaveBeenCalledWith('The saved offload file could not be found in this browser.');
+    expect(h.notify).toHaveBeenCalledWith('Could not find the saved offload file in this browser. Reload and try again.');
     expect(files.downloadBlob).not.toHaveBeenCalled();
   });
 

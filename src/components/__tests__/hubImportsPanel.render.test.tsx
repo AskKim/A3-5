@@ -370,8 +370,7 @@ describe('HubImportsPanel', () => {
     expect(alert.textContent).toContain(
       '"evans-shaped-invented.XPEDX" is an Evans .XPEDX pedigree file, not an app backup.'
     );
-    expect(alert.textContent).toContain('.XPEDX reader is not built yet');
-    expect(alert.textContent).toContain('Nothing in your records were changed.');
+    expect(alert.textContent).toContain('Pick an app backup instead; nothing was changed.');
     expect(alert.textContent).not.toContain('Try that file again');
   });
 

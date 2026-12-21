@@ -212,8 +212,7 @@ export function ColdStoreModal({
 
           {!opfsSupported ? (
             <div className="p-5 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-xs text-[var(--workspace-muted)]">
-              This browser cannot store offloaded animals. Sold and Deceased records stay in your
-              local Herd Archived tab.
+              This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser to store them.
             </div>
           ) : filteredArchives.length === 0 ? (
             <div className="p-6 rounded-xl bg-[var(--workspace-canvas)] border border-[var(--workspace-border)] text-center text-xs text-[var(--workspace-muted)]">

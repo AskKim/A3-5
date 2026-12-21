@@ -82,7 +82,7 @@ export async function offloadAnimalsToColdStoreUnqueued(
   const storage = resolveStorage(deps);
   if (!storage.isOpfsSupported()) {
     deps.notify(
-      'This browser cannot store offloaded animals. Animals remain in the local Archived tab.'
+      'This browser cannot store offloaded animals, so Sold and Deceased stay in Herd → Archived. Use a newer browser to store them.'
     );
     return null;
   }

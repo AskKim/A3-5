@@ -149,9 +149,9 @@ describe('HelpDocumentationModal', () => {
     );
     expect(doc.markdown).toContain('Rabbit uses 31 days.');
     expect(doc.markdown).toContain('The app says `Updated Atlas × Briar.`');
-    expect(doc.markdown).toContain('`Kindling cannot come after today.`');
+    expect(doc.markdown).toContain('`Kindling cannot come after today. Pick today or earlier.`');
     expect(doc.markdown).toContain('`Pick the actual kindling date before saving.`');
-    expect(doc.markdown).toContain('`Due date cannot come before the bred date.`');
+    expect(doc.markdown).toContain('`Due date cannot come before the bred date. Pick a later date.`');
     expect(doc.markdown).toContain(
       '`0 live and 0 stillborn means no kits at all. Is that what happened?`'
     );

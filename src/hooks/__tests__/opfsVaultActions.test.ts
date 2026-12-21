@@ -301,7 +301,7 @@ describe('restoreOpfsVaultBackupAction', () => {
 
     await restoreOpfsVaultBackupAction(deps, 'k');
 
-    expect(notify.mock.calls.at(-1)![0]).toBe('Could not read or verify that backup file.');
+    expect(notify.mock.calls.at(-1)![0]).toBe('Could not read or verify that backup file. Pick another backup.');
     expect(deps.replaceSnapshot).not.toHaveBeenCalled();
     expect(deps.reloadFromAdapter).not.toHaveBeenCalled();
   });
@@ -341,7 +341,7 @@ describe('downloadOpfsVaultBackupAction', () => {
     await downloadOpfsVaultBackupAction(deps, 'k');
 
     expect(port.downloadBlobDirect).not.toHaveBeenCalled();
-    expect(notify.mock.calls[0][0]).toBe('Could not read the backup file for download.');
+    expect(notify.mock.calls[0][0]).toBe('Could not read the backup file for download. Reload and try again.');
   });
 });
 
