@@ -729,7 +729,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/domain/upgradeGate.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/woolFiber.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
 - `src/domain/workspaceBackupParsing.ts` — `pedigree-domain` — Domain-specific business logic, catalog, or Alpha 2 compatibility facade.
-## 2. `src/features/` File-by-File Inventory (22 Non-Test Files — All `extractable-feature`)
+## 2. `src/features/` File-by-File Inventory (23 Non-Test Files — All `extractable-feature`)
 
 - `src/features/index.ts` — `extractable-feature` — Features layer barrel export.
 - `src/features/featureModule.interface.ts` — `extractable-feature` — Reusable feature module lifecycle contract (`IFeatureModule`).
@@ -752,6 +752,7 @@ These files preserve 100% of Alpha 2 public exports and domain defaults while de
 - `src/features/ics-calendar/icsReader.ts` — `extractable-feature` — Tolerant RFC 5545 reader: unfolding, text unescaping and titled events for the calendar import.
 - `src/features/ocr-parser/index.ts` — `extractable-feature` — OCR parser feature barrel.
 - `src/features/ocr-parser/ocrTextPipeline.ts` — `extractable-feature` — 2D word-box line grouping and schema-driven field extractor.
+- `src/features/viewport/index.ts` — `extractable-feature` — Viewport feature barrel.
 - `src/features/viewport/zoomFocalPoint.ts` — `extractable-feature` — Zoom-around-a-focal-point projection shared by the pedigree tree and the print preview.
 
 ---

@@ -20,3 +20,5 @@ export * from './backup-vault';
 export * from './document-export';
 export * from './ics-calendar';
 export * from './ocr-parser';
+export * from './reminders';
+export * from './viewport';
