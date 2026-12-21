@@ -22,6 +22,12 @@ marker, newest first.
 
 <!-- wire:entries -->
 
+### 2026-12-20 21:38 CST — chats (chat: freebuff/bcadc7ef7713a33a08bb6cb0)
+
+- Did: Claimed and closed workorder-android-sign-in-return: owner reported the A16 phone proof done, so the last row is DONE, the plan moved to plans/completed/ and the claim file was deleted (AskKim/staging 23da8ed91, f00363bee). verify:android PASS (26 checks).
+- Ref: Closed workorder-android-sign-in-return; no open row left.
+- Do not repeat: Nothing.
+- Chat: freebuff/bcadc7ef7713a33a08bb6cb0
 ### 2026-12-20 21:37 CST — chats (chat: freebuff/8810271dbeaffb28f55537c0)
 
 - Did: Marked R6 group 10 fixed in c7dab7415 on docs/agent/findings/CODE_REVIEW_R6_FEATURES_2026-12-20.md after confirming partitionCageAssignmentCandidates in src/domain/alerts.ts:703 and calls at FacilityPenCard.tsx:100 and SpeciesCagesList.tsx:104; corrected open count to 15 in the count table, section 1 header and docs/README.md.
