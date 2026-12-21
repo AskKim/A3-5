@@ -118,8 +118,11 @@ import {
   validateUploadFileSize,
 } from '../domain/inputSanitization';
 import { isAppRouteEnabled } from '../app/ModuleHider';
-import { detectCurrentDeviceTier, getImageOptimizerPort } from '../app/ports/imageOptimizer';
-import { photoOffNoticeForAssessment } from '../domain/photoMaintenance';
+import {
+  detectCurrentDeviceTier,
+  getImageOptimizerPort,
+  photoOffNoticeForAssessment,
+} from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogScrollBody, DialogShell } from './DialogShell';

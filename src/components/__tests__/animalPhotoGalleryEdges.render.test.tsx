@@ -26,7 +26,7 @@ import {
 import { buildFullPredefinedSampleSnapshot } from '../../domain/sampleData';
 import type { AnimalPhoto } from '../../domain/models';
 import { AnimalPhotoGallery, MAX_DECODED_GALLERY_PHOTOS } from '../AnimalPhotoGallery';
-import { PHOTO_OFF_DEVICE_SENTENCE } from '../../domain/photoMaintenance';
+import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
 
 const snapshot = buildFullPredefinedSampleSnapshot();
 const animal = snapshot.animals[0];

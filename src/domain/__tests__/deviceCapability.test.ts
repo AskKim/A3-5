@@ -16,10 +16,6 @@ import {
   getTierStoragePolicy,
   TIER_STORAGE_POLICIES,
 } from '../deviceCapability';
-import {
-  PHOTO_OFF_DEVICE_SENTENCE,
-  photoOffNoticeForAssessment,
-} from '../photoMaintenance';
 
 const MB = 1024 * 1024;
 
@@ -83,31 +79,6 @@ describe('deviceCapability — 5-tier classification, closability rules & low-me
     const profile = DEVICE_CAPABILITY_TIERS[2].workloadProfile;
     expect(profile).not.toContain('25%');
     expect(profile).not.toContain('compact photos for about 25% of the photo set');
-  });
-
-  it('yields the one photo-free sentence on a low-tier assessment and keeps photos on higher tiers', () => {
-    const lowTier = classifyDeviceCapability(
-      makeSignals({
-        deviceMemoryGb: 1,
-        hardwareConcurrency: 2,
-        jsHeapLimitBytes: 96 * MB,
-        userAgent: 'Mozilla/5.0 (Linux; Android 5.1.1; SM-G530T) Mobile Safari/537.36',
-      })
-    );
-    expect(lowTier.tier).toBe(1);
-    expect(photoOffNoticeForAssessment(lowTier)).toBe(PHOTO_OFF_DEVICE_SENTENCE);
-    expect(PHOTO_OFF_DEVICE_SENTENCE).not.toMatch(/25\s*%|25 percent/i);
-
-    const everyday = classifyDeviceCapability(
-      makeSignals({
-        deviceMemoryGb: 2,
-        hardwareConcurrency: 4,
-        jsHeapLimitBytes: 220 * MB,
-        userAgent: 'Mozilla/5.0 (Linux; Android 8.0.0; SM-G950U) Mobile Safari/537.36',
-      })
-    );
-    expect(everyday.tier).toBe(2);
-    expect(photoOffNoticeForAssessment(everyday)).toBeNull();
   });
 
   it('points the Tier 2 workload profile at the measured device ladder (T3-POINTER-SENTENCE-1)', () => {

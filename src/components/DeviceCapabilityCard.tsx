@@ -38,11 +38,12 @@ import {
 import { WorkspaceSettings } from '../domain/models';
 import type { DeviceCapabilityController } from '../app/ports/deviceCapabilityDetector';
 import { describeDatabaseLaneForDevice } from '../app/ports/databaseLane';
-import {
-  PHOTO_LADDER_WAITING_TEXT,
-  PHOTO_MEASURED_LADDER_NOTE,
-  photoOffNoticeForAssessment,
-} from '../domain/photoMaintenance';
+const PHOTO_OFF_DEVICE_SENTENCE =
+  'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
+const PHOTO_MEASURED_LADDER_NOTE =
+  'Record limits come from a measured ladder, not a guess. See the measured ladder below.';
+const PHOTO_LADDER_WAITING_TEXT =
+  'Waiting for the owner row device-real-device-smoke';
 
 interface InstallCardAction {
   label: string;
@@ -189,7 +190,7 @@ export function DeviceCapabilityCard({
   const workload = evaluateWorkloadForTier(totalWorkspaceRecords, assessment);
   const lowMemPatch = buildLowMemorySettingsPatch(settings, assessment);
   const tierPolicy = getTierStoragePolicy(tier);
-  const photoOffNotice = photoOffNoticeForAssessment(assessment);
+  const photoOffNotice = tier === 1 ? PHOTO_OFF_DEVICE_SENTENCE : null;
 
   const cardSurfaceClass =
     definition.severity === 'danger'

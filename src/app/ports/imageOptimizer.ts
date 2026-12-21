@@ -13,11 +13,16 @@
  * fake optimiser without a canvas.
  */
 import {
+  detectCurrentDeviceTier as detectDeviceTier,
   optimizeImageFile,
   optimizeStagedImporterPhotos,
   type BatchImportPhotoProgress,
 } from '../../storage/webImageOptimizer';
-import { detectCurrentDeviceCapability } from '../../storage/deviceCapabilityDetector';
+
+/** Kept as a local wrapper, not a re-export, so consumers do not add a direct edge to the storage chunk. */
+export function detectCurrentDeviceTier(): ReturnType<typeof detectDeviceTier> {
+  return detectDeviceTier();
+}
 
 export type { BatchImportPhotoProgress };
 
@@ -50,7 +55,37 @@ export function resetImageOptimizerPort(): void {
   activePort = browserImageOptimizerPort;
 }
 
-/** The detected tier for this device, so a photo surface can apply the photo-off policy. */
-export function detectCurrentDeviceTier(): ReturnType<typeof detectCurrentDeviceCapability>['tier'] {
-  return detectCurrentDeviceCapability().tier;
+export const PHOTO_OFF_DEVICE_SENTENCE =
+  'Photos are off on this device because it has very little memory, and photos can make the app slow or close.';
+
+export const PHOTO_MEASURED_LADDER_NOTE =
+  'Record limits come from a measured ladder, not a guess. See the measured ladder below.';
+
+export const PHOTO_LADDER_WAITING_TEXT =
+  'Waiting for the owner row device-real-device-smoke';
+
+/** True only on Tier 1, the very small phone. Tiers 2 to 5 keep photos. */
+export function photosAreOffForTier(
+  tier: ReturnType<typeof detectCurrentDeviceTier>
+): boolean {
+  return tier === 1;
+}
+
+/** True when the assessed device is the low tier that keeps no photos. */
+export function photosAreOffForAssessment(assessment: {
+  tier: ReturnType<typeof detectCurrentDeviceTier>;
+}): boolean {
+  return photosAreOffForTier(assessment.tier);
+}
+
+/** The one photo-free sentence for a low-tier assessment, or null on the other tiers. */
+export function photoOffNoticeForAssessment(assessment: {
+  tier: ReturnType<typeof detectCurrentDeviceTier>;
+}): string | null {
+  return photosAreOffForAssessment(assessment) ? PHOTO_OFF_DEVICE_SENTENCE : null;
+}
+
+/** The one photo-off sentence when this device is the low tier that keeps no photos, else null. */
+export function photoOffNoticeForCurrentDevice(): string | null {
+  return photoOffNoticeForAssessment({ tier: detectCurrentDeviceTier() });
 }

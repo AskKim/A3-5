@@ -96,7 +96,7 @@ Imports: `@engine/*` and its own files only. The domain is never imported by `@e
 | `csvExport.ts` | Writing the herd out as a readable spreadsheet. |
 | `handoverPack.ts` | The handover pack: the herd CSV, the kindling CSV and a short README in one zip, so a breeder has one thing to keep or send. |
 | `imageOptimizationSpec.ts` | Photo dimensions and quality per device budget. |
-| `photoMaintenance.ts` | Photo footprint measurement, orphan detection, and the photo-off wording and measured-ladder text for low-memory phones. |
+| `photoMaintenance.ts` | Photo footprint measurement and orphan detection. |
 | `deviceCapability.ts` | How much this device can hold, from what it reports. |
 
 ## Printing, shows and documents

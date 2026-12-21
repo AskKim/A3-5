@@ -14,7 +14,7 @@ import {
   ImageOptimizationPresetId,
 } from '../../domain/imageOptimizationSpec';
 import { STORAGE_FULL_SETTINGS_NOTE } from './settingsSyncTypes';
-import { photoOffNoticeForAssessment } from '../../domain/photoMaintenance';
+import { photoOffNoticeForAssessment } from '../../app/ports/imageOptimizer';
 import { DeviceCapabilityCard } from '.././DeviceCapabilityCard';
 import { ImageCompressionNotice } from '.././ImageCompressionNotice';
 

@@ -18,7 +18,7 @@ import {
   formatByteSizePure,
   OptimizedImagePayload,
 } from '../../domain/imageOptimizationSpec';
-import { PHOTO_OFF_DEVICE_SENTENCE } from '../../domain/photoMaintenance';
+import { PHOTO_OFF_DEVICE_SENTENCE } from '../../app/ports/imageOptimizer';
 
 export interface AnimalEditorPhotoSectionProps {
   inputRef: RefObject<HTMLInputElement | null>;

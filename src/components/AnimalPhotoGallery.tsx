@@ -42,11 +42,9 @@ import { revokeBlobUrlIfNeeded } from '../app/ports/photoHydration';
 import {
   detectCurrentDeviceTier,
   getImageOptimizerPort,
-} from '../app/ports/imageOptimizer';
-import {
   PHOTO_OFF_DEVICE_SENTENCE,
   photoOffNoticeForAssessment,
-} from '../domain/photoMaintenance';
+} from '../app/ports/imageOptimizer';
 import { useAccessibleDialog } from '../utils/useAccessibleDialog';
 import { useAsyncSubmitLock } from '../utils/useAsyncSubmitLock';
 import { DialogShell } from './DialogShell';

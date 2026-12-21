@@ -25,10 +25,14 @@ import { makeAnimal, makeSpeciesProfile } from '../../domain/__tests__/testFixtu
 // The optimizer is a module-level port, so the suite swaps it for a fake and never touches a canvas.
 const optimizer = vi.hoisted(() => ({ optimizeImageFile: vi.fn() }));
 
-vi.mock('../../app/ports/imageOptimizer', () => ({
-  detectCurrentDeviceTier: () => 5,
-  getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
-}));
+vi.mock('../../app/ports/imageOptimizer', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../app/ports/imageOptimizer')>();
+  return {
+    ...actual,
+    detectCurrentDeviceTier: () => 5,
+    getImageOptimizerPort: () => ({ optimizeImageFile: optimizer.optimizeImageFile }),
+  };
+});
 
 // The genetics block is gated by the module-hider store, which ships it off; this suite drives the
 // preset it owns.
