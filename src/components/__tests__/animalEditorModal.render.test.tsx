@@ -355,8 +355,12 @@ describe('AnimalEditorModal weight unit', () => {
     expect(alerts).toHaveLength(1);
     expect(alerts[0].textContent).toBe('Ounces must be 15 or less. Use 11.0.');
     expect(weight.getAttribute('aria-invalid')).toBe('true');
-    expect(weight.getAttribute('aria-describedby')).toBe(alerts[0].id);
     expect(alerts[0].id).toBeTruthy();
+    const hint = screen.getByText(/Enter weight like 10\.5 or 10#5/);
+    expect(hint.id).toBeTruthy();
+    const describedBy = (weight.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+    expect(describedBy).toContain(alerts[0].id);
+    expect(describedBy).toContain(hint.id);
   });
 
   it('saves the weight in the unit the keeper picks', async () => {
