@@ -28,6 +28,12 @@ marker, newest first.
 - Ref: Findings page docs/agent/findings/TERMS-TWO-NAMES-2026-12-21.md on base 12f3e06bf plus docs/README.md row, docs/agent/README.md row and docs/agent/LIVE_DOCS.txt line; docs only.
 - Do not repeat: No AskKim/staging row covers this; no staging row claimed or closed. Merge Train landing; report merge sha and next main tip.
 - Chat: freebuff/6de48d30591e86f78f17a54b
+### 2026-12-21 05:43 CST — chats (chat: freebuff/ea90f3d152c4bb4908bfb4f8)
+
+- Did: Landed FOCUS-TAB-ORDER-1 findings page on A3-5 main as merge d8aba8c91 (queue queue-1797853334102-bb2871d27): walked Add Rabbit (AnimalEditorModal) keyboard-only at 390x844 and 1280x900, 33 stops with both optional folds open; four focus findings plus one accepted pointer-only chevron; main dialog focus trap, focus restore and reading order pass; report only, no app code changed. Commit bb2871d27 pushed at 2026-12-21T11:42:14Z; merge landed at 2026-12-21T11:43:23Z; wait 1 minute (69 seconds).
+- Ref: Fresh origin/main 123cdf253 plus commit bb2871d27 and merge d8aba8c91; findings page docs/agent/findings/FOCUS-TAB-ORDER-2026-12-21.md.
+- Do not repeat: Nothing; real phone on-screen keyboard, native date picker and conditional Sold/Deceased/Cull fields were not driven.
+- Chat: freebuff/ea90f3d152c4bb4908bfb4f8
 
 ### 2026-12-21 04:59 CST — chats (chat: freebuff/4bad12444441a81329a86e9e)
 
